@@ -208,11 +208,11 @@ const InquirySetup = () => {
                 <div className="card-body">
                   <div className="form-validation">
                     <div className="row">
-                      <div className="col-xl-12">
+                      <div className="col-lg-12">
                         <div className="form-group mb-3 row">
                           <label
                             htmlFor="inquiry_list"
-                            className="col-md-4 col-lg-2 col-sm-6 col-form-label">
+                            className="col-lg-3 col-form-label">
                             Inquiry Id
                             <span className="text-danger ps-1">*</span>
                           </label>
@@ -250,7 +250,7 @@ const InquirySetup = () => {
                             <div className="form-group mb-1 row">
                               <label
                                 htmlFor="requirement"
-                                className="col-lg-2 col-sm-6 col-form-label">
+                                className="col-lg-3 col-form-label">
                                 Inquiry Description
                               </label>
                               <div className="col-lg-8 pt-1">
@@ -267,7 +267,7 @@ const InquirySetup = () => {
                             <div className="form-group mb-1 row">
                               <label
                                 htmlFor="requirement"
-                                className="col-lg-2 col-sm-6 col-form-label">
+                                className="col-lg-3 col-form-label">
                                 Customer Name
                               </label>
                               <div className="col-lg-8 pt-1">
@@ -282,10 +282,10 @@ const InquirySetup = () => {
                           </div>
                           <div className="col-xl-12">
                             <div className="row">
-                              <div className="col-xl-6">
+                              <div className="col-lg-12">
                                 <div className="form-group mb-1 row">
                                   <label
-                                    className="col-lg-4 col-form-label"
+                                    className="col-lg-3 col-form-label"
                                     htmlFor="email">
                                     Customer Email
                                   </label>
@@ -303,10 +303,10 @@ const InquirySetup = () => {
                           </div>
                           <div className="col-xl-12">
                             <div className="row">
-                              <div className="col-xl-6">
+                              <div className="col-lg-12">
                                 <div className="form-group mb-1 row">
                                   <label
-                                    className="col-lg-4 col-form-label"
+                                    className="col-lg-3 col-form-label"
                                     htmlFor="inquiryNumber">
                                     Customer Phone
                                   </label>
@@ -324,10 +324,10 @@ const InquirySetup = () => {
                           </div>
                           <div className="col-xl-12">
                             <div className="row">
-                              <div className="col-xl-6">
+                              <div className="col-lg-12">
                                 <div className="form-group mb-1 row">
                                   <label
-                                    className="col-lg-4 col-form-label"
+                                    className="col-lg-3 col-form-label"
                                     htmlFor="dateOfInquiry">
                                     Inquiry Date
                                   </label>
@@ -347,10 +347,10 @@ const InquirySetup = () => {
                           </div>
                           <div className="col-xl-12">
                             <div className="row">
-                              <div className="col-xl-6">
+                              <div className="col-lg-12">
                                 <div className="form-group mb-1 row">
                                   <label
-                                    className="col-lg-4 col-form-label"
+                                    className="col-lg-3 col-form-label"
                                     htmlFor="responseDate">
                                     Response Date
                                   </label>
@@ -367,46 +367,50 @@ const InquirySetup = () => {
                               </div>
                             </div>
                           </div>
-                          {!isClosed && <div className="col-xl-12">
-                            <div className="row">
-                              <div className="col-xl-12">
-                                <div className="form-group mb-3 row">
-                                  <label
-                                    className="col-md-4 col-lg-2 col-sm-6 col-form-label"
-                                    htmlFor="responseText">
-                                    Response Text
-                                    <span className="text-danger ps-1">*</span>
-                                  </label>
-                                  <div className="col-lg-8">
-                                    <input
-                                      type="text"
-                                      className="form-control border-light"
-                                      placeholder="Enter Response"
-                                      {...register('responseText')}
-                                    />
-                                    {errors && (
-                                      <p className="text-danger m-0">
-                                        {errors?.responseText?.message}
-                                      </p>
-                                    )}
+                          {!isClosed && (
+                            <div className="col-lg-12">
+                              <div className="row">
+                                <div className="col-lg-12">
+                                  <div className="form-group mb-3 row">
+                                    <label
+                                      className="col-md-4 col-lg-3 col-sm-6 col-form-label"
+                                      htmlFor="responseText">
+                                      Response Text
+                                      <span className="text-danger ps-1">
+                                        *
+                                      </span>
+                                    </label>
+                                    <div className="col-lg-8">
+                                      <input
+                                        type="text"
+                                        className="form-control border-light"
+                                        placeholder="Enter Response"
+                                        {...register('responseText')}
+                                      />
+                                      {errors && (
+                                        <p className="text-danger m-0">
+                                          {errors?.responseText?.message}
+                                        </p>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
                               </div>
                             </div>
-                          </div>}
+                          )}
 
                           {!responseStatusbyId && (
                             <div className="col-xl-12">
                               <div className="row">
-                                <div className="col-xl-6">
+                                <div className="col-lg-12">
                                   <div className="form-group mb-3 row">
                                     <label
                                       htmlFor="nextReminderDate"
-                                      className="col-lg-4 col-form-label">
+                                      className="col-lg-3 col-form-label">
                                       Next Reminder Date
                                     </label>
 
-                                    <div className="col-lg-8">
+                                    <div className="col-lg-4">
                                       <Controller
                                         control={control}
                                         name="nextReminderDate"
@@ -445,10 +449,10 @@ const InquirySetup = () => {
                           {!isClosed && (
                             <div className="col-xl-12">
                               <div className="row">
-                                <div className="col-xl-6">
+                                <div className="col-lg-12">
                                   <div className="form-group mb-3 row d-flex align-items-center">
                                     <label
-                                      className="col-lg-4 col-form-label"
+                                      className="col-lg-3 col-form-label"
                                       htmlFor="inquiryStatus">
                                       Status
                                     </label>
@@ -490,17 +494,19 @@ const InquirySetup = () => {
                             </div>
                           )}
 
-                          {!isClosed && <div className="d-flex justify-content-end">
-                            <button
-                              type="submit"
-                              style={{
-                                backgroundColor: '#362465',
-                                marginRight: '5px'
-                              }}
-                              className="btn btn-success ">
-                              Save Response
-                            </button>
-                          </div>}
+                          {!isClosed && (
+                            <div className="d-flex justify-content-end">
+                              <button
+                                type="submit"
+                                style={{
+                                  backgroundColor: '#362465',
+                                  marginRight: '5px'
+                                }}
+                                className="btn btn-success ">
+                                Save Response
+                              </button>
+                            </div>
+                          )}
                         </>
                       )}{' '}
                     </div>
