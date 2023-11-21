@@ -14,6 +14,7 @@ import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
 import locationSetupScheme from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
+import CustomSelect from '../hook-form-components/CustomSelect';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -73,7 +74,7 @@ export const LocationSetup = () => {
   );
 
   //city api
-  const { data: cityResponse, } = useTourQuery(
+  const { data: cityResponse, isLoading : cityIsLoading } = useTourQuery(
     [`city + ${countryId}`],
     `/tourCities/${countryId}`,
     {
@@ -223,11 +224,9 @@ export const LocationSetup = () => {
     setValue('localLanguage', data.localLanguage);
     setValue('weather', data.weather);
     setValue('isActive', data.isActive);
-    setValue('countryId', data.countryId);
-    setCountryId(data.countryId);
-    setTimeout(() => {
-      setValue('cityId', data.cityId);
-    }, 0);
+    setValue('countryId', data.country.id);
+    setCountryId(data.country.id);
+    setValue('cityId', data.city.id);
 
     if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
       if (data.locationTagSorts.length === 0) {
@@ -641,6 +640,7 @@ export const LocationSetup = () => {
                                   className="form-select"
                                   // defaultValue={''}
                                   {...register('cityId')}>
+                                    
                                   <option>--Select--</option>
                                   {cityResponse?.map((item) => (
                                     <option key={item?.id} value={item?.id}>
@@ -648,6 +648,21 @@ export const LocationSetup = () => {
                                     </option>
                                   ))}
                                 </select>
+
+                                <CustomSelect
+                                  control={control}
+                                  defaultValue={""}
+                                  name="cityId"
+                                  label="City"
+                                  options={
+                                    cityResponse?.length
+                                      ? cityResponse.map((i) => ({
+                                          label: i.cityName,
+                                          value: i.id
+                                        }))
+                                      : []
+                                  }
+                                />
                                 {errors && (
                                   <p className="text-danger m-0">
                                     {errors.cityId?.message}
