@@ -110,13 +110,13 @@ const dynamicMarkupSchema = yup.object().shape({
     })
     .test(
       "greaterThanZero",
-      "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+      "Min 1 digit, Max input value 99, after Decimal point 2 digits.",
       (value, context) => {
         // Check the condition based on type
         if (context.parent.markupType === "P") {
           return (
             parseInt(value) > 0 &&
-            parseInt(value) <= 100 &&
+            parseInt(value) < 100 &&
             value.match(/^\d+(?:\.\d{1,2})?$/)
           );
         }
@@ -361,8 +361,8 @@ const DynamicMarkup = () => {
       </div>
       <div className="col-lg-12">
         <div className="card">
-          <div className="card-header d-flex justify-content-between gap-2">
-            <h4 className="card-title col-lg-8">Dynamic Markup List</h4>
+          <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+            <h4 className="card-title">Dynamic Markup List</h4>
             <TableSearchBar />
           </div>
           <div className="card-body">

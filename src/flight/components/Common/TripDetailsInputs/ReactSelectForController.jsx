@@ -1,6 +1,6 @@
 import React, { Fragment, useEffect } from "react";
 import Select from "react-select";
-import SelectOptionsVirtualized from "../SelectOptionsVirtualized";
+import { VirtualizedReactSelectMenu } from "../FormComponents/ReactSelectInputController";
 
 const ReactSelectForController = ({
   field = {},
@@ -20,7 +20,7 @@ const ReactSelectForController = ({
         isMulti
         menuShouldScrollIntoView
         inputId={field?.name}
-        components={{ MenuList: SelectOptionsVirtualized }}
+        components={{ MenuList: VirtualizedReactSelectMenu }}
         isDisabled={disabledStatus}
         options={listOptions}
         getOptionLabel={(option) => option?.name}

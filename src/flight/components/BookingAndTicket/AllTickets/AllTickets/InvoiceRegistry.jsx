@@ -27,7 +27,7 @@ const InvoiceRegistry = () => {
         isBack={true}
       />
       <div className="col-lg-12">
-        <InvoiceRegistryActions bookingId={bookingId} />
+        <InvoiceRegistryActions />
 
         <div className="card">
           <div className="card-header">
@@ -42,6 +42,7 @@ const InvoiceRegistry = () => {
                 bookingId={bookingId}
                 allInvoices={allInvoices}
                 allInvoicesLoading={allInvoicesLoading}
+                refetchAllInvoices={refetchAllInvoices}
               />
             </div>
 

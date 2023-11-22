@@ -18,7 +18,7 @@ const AuthorizedOutlet = () => {
   // }
 
   if (!userFound) {
-    return <Navigate to={"/login"} replace={true} />;
+    return <Navigate to={"/login"} state={{ authSuccessRedirect: pathname }} />;
   }
 
   return (

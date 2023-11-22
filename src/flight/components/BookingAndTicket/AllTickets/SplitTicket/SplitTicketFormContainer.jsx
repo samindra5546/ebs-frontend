@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import React from "react";
-import { Controller, useFormState, useWatch } from "react-hook-form";
+import { useFormState, useWatch } from "react-hook-form";
 import { useParams } from "react-router-dom";
+import SelectInputController from "../../../Common/FormComponents/SelectInputController";
+import TextInputController from "../../../Common/FormComponents/TextInputController";
 import SplitTicketFormTable from "./SplitTicketFormTable";
 
 const SplitTicketFormContainer = ({
@@ -21,6 +23,7 @@ const SplitTicketFormContainer = ({
     exact: true,
     defaultValue: "",
   });
+  const invoiceIdRequired = !!nextAction && `${nextAction}` === "2";
 
   const ticketErrors =
     errors?.splitTicket?.[ticketIndex]?.passengersInfoSplitETicket ?? {};
@@ -30,9 +33,15 @@ const SplitTicketFormContainer = ({
       `/api/AllTicket/GetDropdownForInvoice?BookingId=${bookingId}&NextActionId=${nextAction}`,
     ],
     {
-      enabled: nextAction !== "" && nextAction !== 1,
+      enabled: invoiceIdRequired,
     },
   );
+
+  const nextActionDropDown = [
+    { id: 1, name: "No Action", hidden: ticketIndex !== 0 },
+    { id: 2, name: "Re-Issue" },
+    { id: 3, name: "Refund" },
+  ];
 
   return (
     <div className="card">
@@ -46,25 +55,10 @@ const SplitTicketFormContainer = ({
               Supplier PNR:
               <span className="text-danger ps-1">*</span>
             </label>
-            <Controller
+            <TextInputController
               name={`splitTicket.${ticketIndex}.supplierPnr`}
               control={control}
               defaultValue={""}
-              render={({ field, fieldState: { error } }) => {
-                return (
-                  <>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Enter Supplier PNR"
-                      {...field}
-                    />
-                    {!!error?.message && (
-                      <p className="text-danger m-0">{error?.message}</p>
-                    )}
-                  </>
-                );
-              }}
             />
           </div>
 
@@ -73,25 +67,10 @@ const SplitTicketFormContainer = ({
               Airline PNR:
               <span className="text-danger ps-1">*</span>
             </label>
-            <Controller
+            <TextInputController
               name={`splitTicket.${ticketIndex}.airlinePnr`}
               control={control}
               defaultValue={""}
-              render={({ field, fieldState: { error } }) => {
-                return (
-                  <>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Enter Airline PNR"
-                      {...field}
-                    />
-                    {!!error && (
-                      <p className="text-danger m-0">{error?.message}</p>
-                    )}
-                  </>
-                );
-              }}
             />
           </div>
 
@@ -100,75 +79,29 @@ const SplitTicketFormContainer = ({
               Next Action:
               <span className="text-danger ps-1">*</span>
             </label>
-            <Controller
-              name={`splitTicket.${ticketIndex}.nextAction`}
+            <SelectInputController
               control={control}
-              defaultValue={""}
-              render={({ field, fieldState: { error } }) => {
-                return (
-                  <>
-                    <select
-                      className={`form-select ${error ? "border-danger" : ""}`}
-                      role="button"
-                      {...field}
-                    >
-                      <option value="" hidden>
-                        -- Select --
-                      </option>
-                      <option value={1} hidden={ticketIndex !== 0}>
-                        No Change
-                      </option>
-                      <option value={2}>Re-Issue</option>
-                      <option value={3}>Refund</option>
-                    </select>
-
-                    {!!error && (
-                      <p className="text-danger m-0">{error?.message}</p>
-                    )}
-                  </>
-                );
-              }}
+              name={`splitTicket.${ticketIndex}.nextAction`}
+              defaultValue={ticketIndex === 0 ? "1" : ""}
+              options={nextActionDropDown}
             />
           </div>
 
-          {ticketIndex !== 0 && (
-            <div className="col-lg-3 form-group">
-              <label className="col-form-label" htmlFor="input-name">
-                Invoice:
-                <span className="text-danger ps-1">*</span>
-              </label>
-              <Controller
-                name={`splitTicket.${ticketIndex}.invoiceId`}
-                control={control}
-                defaultValue={ticketIndex === 0 ? 1 : ""}
-                render={({ field, fieldState: { error } }) => {
-                  return (
-                    <>
-                      <select
-                        className={`form-select ${
-                          error ? "border-danger" : ""
-                        }`}
-                        {...field}
-                      >
-                        <option value="" hidden>
-                          -- Select --
-                        </option>
-                        {invoiceDropdown?.map(({ id = 0, name = "" }) => (
-                          <option value={id} key={id}>
-                            {name}
-                          </option>
-                        ))}
-                      </select>
-
-                      {!!error && (
-                        <p className="text-danger m-0">{error?.message}</p>
-                      )}
-                    </>
-                  );
-                }}
-              />
-            </div>
-          )}
+          <div
+            className={`col-lg-3 form-group ${
+              !invoiceIdRequired ? "d-none" : ""
+            }`}
+          >
+            <label className="col-form-label" htmlFor="input-name">
+              Invoice ID:
+              <span className="text-danger ps-1">*</span>
+            </label>
+            <SelectInputController
+              control={control}
+              name={`splitTicket.${ticketIndex}.invoiceId`}
+              options={invoiceDropdown}
+            />
+          </div>
         </div>
       </div>
 

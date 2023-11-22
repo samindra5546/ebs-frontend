@@ -24,15 +24,11 @@ export const prettyDateTime = (date, descriptive = false) => {
 };
 
 export const getCurrentDateTime = () => {
-  return moment(
-    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" }),
-  ).format("YYYY-MM-DDTHH:mm");
+  return moment().format("YYYY-MM-DDTHH:mm");
 };
 
 export const getCurrentDate = () => {
-  return moment(
-    new Date().toLocaleString([], { timeZone: "Asia/Dhaka" }),
-  ).format("YYYY-MM-DD");
+  return moment().format("YYYY-MM-DD");
 };
 
 export const getSubtractedDate = (days) => {
@@ -40,11 +36,8 @@ export const getSubtractedDate = (days) => {
   return today.setDate(today.getDate() - days + 1); // +1 for today
 };
 
-export const fromDateTime = moment(new Date()).format("YYYY-MM-DDT00:00:00");
-
-export const toDateTime = moment(new Date()).format("YYYY-MM-DDT23:59:59");
-
-
+export const fromDateTime = moment().format("YYYY-MM-DDT00:00:00");
+export const toDateTime = moment().format("YYYY-MM-DDT23:59:59");
 
 export const formatDatewithMonth = (date) => {
   if (!date) return "";

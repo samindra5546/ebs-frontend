@@ -9,9 +9,12 @@ import {
   removeStartedState,
   removeTokens,
 } from "../../../utilities/localStorage";
+import { useUserContext } from "../../../context/UserProvider";
 
 const ProfileMenu = () => {
   const queryClient = useQueryClient();
+
+  const { userData } = useUserContext();
 
   const { mutateAsync: logoutMutation } = useMutation(
     (payload) => flightAPI.post("/api/Login/user-logout", payload),
@@ -36,6 +39,11 @@ const ProfileMenu = () => {
       align="right"
       className="mt-2 dropdown-menu dropdown-menu-end"
     >
+      <Dropdown.Item className="dropdown-item ai-icon ms-1 d-flex align-items-center">
+        <i className="material-icons">person</i>
+        <span className="ms-2 text-uppercase fw-bold">{userData.userName}</span>
+        <span className="ms-1 badge badge-primary ">{userData.roleName}</span>
+      </Dropdown.Item>
       <Dropdown.Item
         as={Link}
         to={"/change-password"}
@@ -44,6 +52,7 @@ const ProfileMenu = () => {
         <i className="material-icons">password</i>
         <span className="ms-2">Change Password</span>
       </Dropdown.Item>
+
       <button
         className="dropdown-item ai-icon ms-1 d-flex align-items-center"
         onClick={() => logoutHandler()}

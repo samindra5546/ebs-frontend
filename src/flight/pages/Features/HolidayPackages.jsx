@@ -12,10 +12,16 @@ import useFlightCreate from "../../hooks/useFlightCreate";
 import ImageDropzone from "../../components/Common/ImageDropzone";
 import { imageDimensionChecker } from "../../helpers/utilities";
 import HolidayPackagesTable from "../../components/Features/HolidayPackages/HolidayPackagesTable";
+import { useConfigurationContext } from "../../context/ConfigurationProvider";
 
 const HolidayPackages = () => {
   const [holidayPackageId, setHolidayPackageId] = useState("");
   const inputFormRef = useRef(null);
+  //image size configuration size
+  const { ImageConfiguration = {} } = useConfigurationContext();
+  const HolidayPackageImageWidth = ImageConfiguration?.HolidayPackageImageWidth;
+  const HolidayPackageImageHeight =
+    ImageConfiguration?.HolidayPackageImageHeight;
 
   // getting all data
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -109,8 +115,13 @@ const HolidayPackages = () => {
             })
             .test(
               "fileDimension",
-              "Logo should be width 622px and height 200px",
-              async (value) => await imageDimensionChecker(622, 200, value),
+              `Image should be width ${HolidayPackageImageWidth}px and height ${HolidayPackageImageHeight}px`,
+              async (value) =>
+                await imageDimensionChecker(
+                  HolidayPackageImageWidth,
+                  HolidayPackageImageHeight,
+                  value,
+                ),
             )
             .required("Image is required");
         } else {
@@ -299,7 +310,31 @@ const HolidayPackages = () => {
                           )}
                         </div>
                       </div>
-
+                      {/* Web Url  */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-web-url-name"
+                        >
+                          Web URL
+                          <span className="text-danger ps-1">*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="url"
+                            className="form-control"
+                            id="val-web-url-name"
+                            name="val-web-url-name"
+                            placeholder="Enter Web URL"
+                            {...register("webUrl")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.webUrl?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
                       {/* description  */}
                       <div className="form-group mb-3 row">
                         <label
@@ -327,31 +362,6 @@ const HolidayPackages = () => {
                       </div>
                     </div>
                     <div className="col-xl-6">
-                      {/* Web Url  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-web-url-name"
-                        >
-                          Web URL
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="url"
-                            className="form-control"
-                            id="val-web-url-name"
-                            name="val-web-url-name"
-                            placeholder="Enter Web URL"
-                            {...register("webUrl")}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.webUrl?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
                       {/* image */}
                       <div className="form-group mb-3 row">
                         <label
@@ -364,8 +374,11 @@ const HolidayPackages = () => {
                         <div className="col-lg-7" id="val-image">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 24px X Height: 24px)"}
-                            aspectRatioInfo={622 / 200}
+                            lengthInfo={"(Width: 24px X Height: 24px)"}
+                            aspectRatioInfo={
+                              HolidayPackageImageWidth /
+                              HolidayPackageImageHeight
+                            }
                             registerName={"image"}
                           />
                         </div>
@@ -424,7 +437,7 @@ const HolidayPackages = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Holiday Packages List</h4>
               <TableSearchBar />
             </div>
@@ -448,4 +461,3 @@ const HolidayPackages = () => {
 };
 
 export default HolidayPackages;
-

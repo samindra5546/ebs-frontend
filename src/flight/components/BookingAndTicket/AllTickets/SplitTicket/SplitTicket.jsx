@@ -15,24 +15,17 @@ const SplitTicket = () => {
   const { bookingId } = useParams();
   const navigate = useNavigate();
 
-  const { isLoading: ticketsDataLoading, data: { data: ticketInfo } = {} } =
-    useQuery(
-      [`/api/AllTicket/GetPassengerInfoForSplitTicket/${bookingId}`, bookingId],
-      {
-        cacheTime: 0,
-        retry: false,
-        onSuccess: ({ data }) => {
-          data["nextAction"] = 1;
-          setValue("splitTicket[0]", data);
-        },
-      },
-    );
-
   const splitTicketValidationSchema = yup.object().shape({
     splitTicket: yup.array().of(
       yup.object().shape({
-        supplierPnr: yup.string().required("Supplier PNR is required"),
-        airlinePnr: yup.string().required("Airline PNR is required"),
+        supplierPnr: yup
+          .string()
+          .required("Supplier PNR is required")
+          .matches(/^[a-zA-Z0-9\s]+$/, "Special characters are not allowed"),
+        airlinePnr: yup
+          .string()
+          .required("Airline PNR is required")
+          .matches(/^[a-zA-Z0-9\s]+$/, "Special characters are not allowed"),
         nextAction: yup
           .number()
           .transform((p, o) => (o === "" ? null : p))
@@ -43,7 +36,7 @@ const SplitTicket = () => {
           .transform((p, o) => (o === "" ? null : p))
           .typeError("Invoice ID must be a number")
           .when("nextAction", (value, schema) =>
-            value[0] === 1
+            value[0] !== 2
               ? schema.notRequired()
               : schema.required("Invoice ID is required"),
           ),
@@ -90,7 +83,7 @@ const SplitTicket = () => {
                 context.parent.nextAction === 1 ||
                 context.parent.nextAction === 2
               ) {
-                return value.some((v) => v.isLeadPax);
+                return value?.some((v) => v.isLeadPax);
               }
               return true;
             },
@@ -99,10 +92,27 @@ const SplitTicket = () => {
     ),
   });
 
-  const { control, handleSubmit, setValue } = useForm({
+  const { control, handleSubmit, setValue, reset } = useForm({
     mode: "all",
     resolver: yupResolver(splitTicketValidationSchema),
   });
+
+  const { isLoading: ticketsDataLoading, data: { data: ticketInfo } = {} } =
+    useQuery(
+      [`/api/AllTicket/GetPassengerInfoForSplitTicket/${bookingId}`, bookingId],
+      {
+        cacheTime: 0,
+        retry: false,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+        onSuccess: ({ data }) => {
+          data["nextAction"] = 1;
+          reset({
+            splitTicket: [data],
+          });
+        },
+      },
+    );
 
   const { mutate: splitTicektAddMutate, isLoading: splitTicektAddLoading } =
     useFlightCreate({
@@ -125,6 +135,7 @@ const SplitTicket = () => {
         isLeadPax: passenger?.isLeadPax,
         email: passenger?.email,
         phone: passenger?.phone,
+        phoneCountryCode: passenger?.phoneCountryCode,
       })),
     }));
 
@@ -176,6 +187,7 @@ const SplitTicket = () => {
                     <button
                       className="btn btn-primary w-100 mx-auto"
                       disabled={
+                        totalTickets <= 1 ||
                         ticketInfo?.passengersInfoSplitETicket?.length <= 1
                       }
                     >

@@ -74,13 +74,13 @@ const DefaultSupplierCommission = () => {
         })
         .test(
           "greaterThanZero",
-          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+          "Min 1 digit, Max input value 99, after Decimal point 2 digits.",
           (value, context) => {
             // Check the condition based on commissionType
             if (context.parent.commissionType === "P") {
               return (
                 parseInt(value) > 0 &&
-                parseInt(value) <= 100 &&
+                parseInt(value) < 100 &&
                 value.match(/^\d+(?:\.\d{1,2})?$/)
               );
             }
@@ -354,7 +354,7 @@ const DefaultSupplierCommission = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">Supllier List</h4>
+              <h4 className="card-title">Default Supplier Commission List</h4>
               {/* <div className="d-flex gap-2 justify-content-end">
                 <input
                   type="text"

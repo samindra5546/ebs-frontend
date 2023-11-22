@@ -163,6 +163,11 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                       &nbsp;&nbsp;&nbsp;
                       <span className="text-accent">Departs:</span>{" "}
                       {flight?.originCity} ({flight?.originAirportCode})
+                      <br />
+                      &nbsp;&nbsp;&nbsp;
+                      <span className="text-accent">Terminal:&nbsp;</span>{" "}
+                      {flight?.originTerminal ?? "N/A"}
+                      <br />
                     </td>
                     <td>{flight?.travelTime}</td>
                     <td className="fw-bold fs-12">
@@ -205,6 +210,10 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                       <span className="text-accent">Arrival: </span>
                       {flight?.destinationCity} (
                       {flight?.destinationAirportCode})
+                      <br />
+                      &nbsp;&nbsp;&nbsp;
+                      <span className="text-accent">Terminal:&nbsp;</span>{" "}
+                      {flight?.destinationTerminal ?? "N/A"}
                     </td>
                     <td></td>
                     <td className="fw-bold fs-12">{flight?.airlineModel}</td>

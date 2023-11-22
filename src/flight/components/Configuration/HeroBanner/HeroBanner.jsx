@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
+import { useConfigurationContext } from "../../../context/ConfigurationProvider";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import { imageDimensionChecker } from "../../../helpers/utilities";
@@ -254,7 +254,7 @@ const HeroBanner = () => {
       <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Hero Banner"
-        motherMenu="Promotion"
+        motherMenu="Configuration"
         pageContent="Hero Banner"
       />
       <div className="row">
@@ -436,7 +436,7 @@ const HeroBanner = () => {
                       </div>
                     </div>
                     <div className="col-xl-6">
-                      {/* imageUrl */}
+                      {/* Hero Banner Image */}
                       <div className="form-group mb-3 row">
                         <label className="col-lg-4 col-form-label">
                           Hero Banner Image
@@ -445,48 +445,30 @@ const HeroBanner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={`(Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`}
+                            lengthInfo={`(Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`}
                             aspectRatioInfo={
                               HeroBannerImageUrlWidthForWeb /
                               HeroBannerImageUrlHeightForWeb
                             }
                             registerName={"image"}
                           />
-                          {heroBannerId && (
-                            <a
-                              href={heroBannerSingleData?.image}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Click to view
-                            </a>
-                          )}
                         </div>
                       </div>
-                      {/* imageUrl */}
+                      {/* Home Ads Image */}
                       <div className="form-group mb-3 row">
                         <label className="col-lg-4 col-form-label">
-                          Home Ads URL
+                          Home Ads Image
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={`(Width: ${HeroBannerAdsUrlWidth}px X Height: ${HeroBannerAdsUrlHeight}px)`}
+                            lengthInfo={`(Width: ${HeroBannerAdsUrlWidth}px X Height: ${HeroBannerAdsUrlHeight}px)`}
                             aspectRatioInfo={
                               HeroBannerAdsUrlWidth / HeroBannerAdsUrlHeight
                             }
                             registerName={"homeAdsImage"}
                           />
-                          {heroBannerId && (
-                            <a
-                              href={heroBannerSingleData?.homeAdsImage}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Click to view
-                            </a>
-                          )}
                         </div>
                       </div>
                     </div>

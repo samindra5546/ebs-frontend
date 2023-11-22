@@ -3,11 +3,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Modal } from "react-bootstrap";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
+import { prettyDateTime } from "../../../../../../utilities/dateFormatter";
 import flightAPI from "../../../../../helpers/flightAPI";
 import mutationToaster from "../../../../../helpers/mutationToaster";
+import { getPassengerType } from "../../../../../helpers/utilities";
+import PhoneNumberInputController from "../../../../Common/FormComponents/PhoneNumberInputController";
+import TextInputController from "../../../../Common/FormComponents/TextInputController";
 import CustomTable from "../../../../Common/TableComponents/CustomTable";
 import CustomLoading from "../../../../SharedLayouts/CustomLoading";
-import { prettyDateTime } from "../../../../../../utilities/dateFormatter";
 
 const EditETicket = ({
   open = false,
@@ -27,20 +30,41 @@ const EditETicket = ({
   const passengerInfoValidationScheme = yup.object({
     passengerInfo: yup.array().of(
       yup.object().shape({
+        bookingPassengerId: yup.string().notRequired(),
+        isLeadPax: yup.boolean().notRequired(),
         email: yup
           .string()
-          .required("Email can not be empty")
-          .email("Must be a valid email"),
+          .when("isLeadPax", (value, schema) =>
+            value[0] === true
+              ? schema
+                  .required("Email is required for lead passenger")
+                  .email("Invalid email format")
+              : schema.notRequired(),
+          ),
         phone: yup
           .string()
-          .required("Phone number can not be empty")
-          .matches(/^\d{11}$/, "Phone number must be 11 digits"),
-        bookingPassengerId: yup.string().notRequired(),
+          .when("isLeadPax", (value, schema) =>
+            value[0] === true
+              ? schema.required("Phone number is required for lead passenger")
+              : schema.notRequired(),
+          ),
+        countryCode: yup
+          .string()
+          .when("isLeadPax", (value, schema) =>
+            value[0] === true
+              ? schema.required("Country code is required for lead passenger")
+              : schema.notRequired(),
+          ),
       }),
     ),
   });
 
-  const { control, handleSubmit, reset } = useForm({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm({
     mode: "all",
     resolver: yupResolver(passengerInfoValidationScheme),
   });
@@ -93,6 +117,40 @@ const EditETicket = ({
     },
     {
       field: "type",
+      renderCell: ({ index, value }) => {
+        return (
+          <Controller
+            name={`passengerInfo.${index}.type`}
+            control={control}
+            defaultValue={value}
+            render={({ field }) => (
+              <>
+                {getPassengerType(value)}
+                <input hidden {...field} />
+              </>
+            )}
+          />
+        );
+      },
+    },
+    {
+      field: "isLeadPax",
+      bodyClasses: "text-center",
+      renderCell: ({ index, value }) => {
+        return (
+          <Controller
+            name={`passengerInfo.${index}.isLeadPax`}
+            control={control}
+            defaultValue={value}
+            render={({ field }) => (
+              <>
+                {value ? "Yes" : "No"}
+                <input hidden {...field} />
+              </>
+            )}
+          />
+        );
+      },
     },
     {
       field: "ticketIssueDate",
@@ -100,27 +158,13 @@ const EditETicket = ({
     },
     {
       field: "email",
-      renderCell: ({ value, index }) => {
+      renderCell: ({ index, value }) => {
         return (
-          <Controller
-            name={`passengerInfo.${index}.email`}
+          <TextInputController
             control={control}
             defaultValue={value}
-            render={({ field, fieldState: { error } }) => (
-              <div>
-                <input
-                  type="email"
-                  className="form-control"
-                  placeholder="Enter passenger's email"
-                  {...field}
-                />
-                {!!error && (
-                  <p className="text-danger m-0 error-message">
-                    {error?.message}
-                  </p>
-                )}
-              </div>
-            )}
+            name={`passengerInfo.${index}.email`}
+            hideErrorMessage
           />
         );
       },
@@ -128,27 +172,13 @@ const EditETicket = ({
     {
       field: "phone",
       headerName: "Contact Number",
-      renderCell: ({ value, index }) => {
+      renderCell: ({ index, value }) => {
         return (
-          <Controller
-            name={`passengerInfo.${index}.phone`}
+          <PhoneNumberInputController
             control={control}
             defaultValue={value}
-            render={({ field, fieldState: { error } }) => (
-              <div>
-                <input
-                  type="tel"
-                  className="form-control"
-                  placeholder="Enter passenger's Contact Number"
-                  {...field}
-                />
-                {!!error && (
-                  <p className="text-danger m-0 error-message">
-                    {error?.message}
-                  </p>
-                )}
-              </div>
-            )}
+            name={`passengerInfo.${index}.phone`}
+            hideErrorMessage
           />
         );
       },
@@ -177,8 +207,27 @@ const EditETicket = ({
           <CustomLoading />
         ) : (
           <form className="m-3" onSubmit={handleSubmit(handleFormSubmit)}>
-            <CustomTable columns={columns} data={passengerInfo} />
-
+            <CustomTable
+              columns={columns}
+              data={passengerInfo}
+              responsive={false}
+            />
+            <div>
+              {errors?.passengerInfo?.length &&
+                errors?.passengerInfo?.map((err, idx) => {
+                  return Object.values(err).map((e, i) => {
+                    return (
+                      <span
+                        role="alert"
+                        key={`${idx}-${i}`}
+                        className="d-block text-danger"
+                      >
+                        * {e?.message}
+                      </span>
+                    );
+                  });
+                })}
+            </div>
             <div className="form-group my-3 ">
               <div className="ms-auto d-flex gap-2 px-1">
                 <button

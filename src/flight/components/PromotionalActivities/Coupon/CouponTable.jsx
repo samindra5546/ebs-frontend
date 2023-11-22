@@ -14,10 +14,10 @@ import { prettyDateTime } from "../../../../utilities/dateFormatter";
 const CouponTable = ({
   data,
   dataLoading,
-  updateHandler,
   page,
   size,
   refetch,
+  setCouponId: setCouponIdFromParent,
 }) => {
   const [couponId, setCouponId] = useState("");
 
@@ -68,6 +68,9 @@ const CouponTable = ({
               Discount Amount
             </th>
             <th scope="col" className="">
+              Flight Type Name
+            </th>
+            <th scope="col" className="">
               Valid From
             </th>
             <th scope="col" className="">
@@ -111,6 +114,7 @@ const CouponTable = ({
                   validTo,
                   activationStart,
                   activationEnd,
+                  flightTypeName,
                 } = item;
 
                 return (
@@ -129,8 +133,9 @@ const CouponTable = ({
                         </span>
                       ))}
                     </td>
-                    <td>{discountType}</td>
+                    <td>{discountType === "F" ? "Flat" : "Percentage"}</td>
                     <td>{discountValue?.toLocaleString("en-IN")}</td>
+                    <td>{flightTypeName}</td>
                     <td>{prettyDateTime(validFrom, true)}</td>
                     <td>{prettyDateTime(validTo, true)}</td>
                     <td>{prettyDateTime(activationStart, true)}</td>
@@ -151,7 +156,7 @@ const CouponTable = ({
                     <td className="sticky-col-right">
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => updateHandler(item)}
+                          onClick={() => setCouponIdFromParent(coupon_id)}
                           className="btn btn-primary shadow btn-xs sharp me-1"
                         >
                           <i className="fas fa-pencil-alt"></i>

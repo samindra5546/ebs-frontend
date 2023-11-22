@@ -1,6 +1,6 @@
 import { Controller } from "react-hook-form";
 import { getCurrentDateTime } from "../../../utilities/dateFormatter";
-import DatePickerController from "./DatePickerController";
+import DatePickerController from "./FormComponents/DatePickerController";
 
 const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
   return (
@@ -35,7 +35,7 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
               id="val-validTo"
               name={"validTo"}
               control={control}
-              min={watch("validFrom")}
+              min={watch("validFrom") || getCurrentDateTime()}
             />
           </div>
         </div>
@@ -52,8 +52,8 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
               id="val-activationStart"
               name={"activationStart"}
               control={control}
-              min={watch("validFrom")}
-              max={watch("validTo")}
+              min={getCurrentDateTime()}
+              max={watch("validFrom")}
             />
           </div>
         </div>
@@ -70,7 +70,7 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
               id="val-activationEnd"
               name={"activationEnd"}
               control={control}
-              min={watch("activationStart")}
+              min={watch("activationStart") || getCurrentDateTime()}
               max={watch("validTo")}
             />
           </div>

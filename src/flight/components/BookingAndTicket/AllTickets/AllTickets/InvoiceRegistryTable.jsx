@@ -1,5 +1,5 @@
 import { Fragment, useState } from "react";
-import { AiFillMail, AiFillPrinter } from "react-icons/ai";
+import { AiFillMail, AiFillPrinter, AiFillEdit } from "react-icons/ai";
 import {
   dateFormatter,
   timeFormatter,
@@ -7,14 +7,26 @@ import {
 import CustomTable from "../../../Common/TableComponents/CustomTable";
 import DownloadInvoice from "./Popups/DownloadInvoice";
 import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
+import EditReIssuedInvoice from "./AllTicketInvoice/EditReIssuedInvoice";
+import EditRefundedInvoice from "./AllTicketInvoice/EditRefundedInvoice";
+import EditCustomInvoice from "./AllTicketInvoice/EditCustomInvoice";
 
 const InvoiceRegistryTable = ({
   allInvoicesLoading = false,
   allInvoices = [],
+  refetchAllInvoices,
 }) => {
   const [invoiceForDownloadId, setInvoiceForDownloadId] = useState(null);
   const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
   const [invoiceTypeId, setInvoiceTypeId] = useState(null);
+  const [invoiceId, setInvoiceId] = useState(null);
+
+  const invoiceTypeEnum = {
+    ticketIssue: 1,
+    reissue: 2,
+    refund: 3,
+    custom: 4,
+  };
 
   const columns = [
     {
@@ -106,6 +118,17 @@ const InvoiceRegistryTable = ({
         <div className="d-flex gap-1 justify-content-center">
           <button
             className="btn p-0"
+            title="Edit Invoice"
+            disabled={!row?.hasInvoiceEditable}
+            onClick={() => {
+              setInvoiceId(row.id);
+              setInvoiceTypeId(row?.invoiceTypeId);
+            }}
+          >
+            <AiFillEdit className="cusotom-icon" />
+          </button>
+          <button
+            className="btn p-0"
             title="Print Invoice"
             onClick={() => {
               setInvoiceForDownloadId(row?.id);
@@ -136,7 +159,6 @@ const InvoiceRegistryTable = ({
         data={allInvoices}
         tableLoading={allInvoicesLoading}
       />
-
       {/* Download Invoice Confirm Modal */}
       {!!invoiceForDownloadId && (
         <DownloadInvoice
@@ -146,7 +168,6 @@ const InvoiceRegistryTable = ({
           invoiceTypeId={invoiceTypeId}
         />
       )}
-
       {/* Email Invoice Confirm Modal */}
       {!!invoiceForEmailId && (
         <SendInvoiceEmail
@@ -154,6 +175,47 @@ const InvoiceRegistryTable = ({
           handleClose={() => setInvoiceForEmailId(null)}
           bookingInvoiceId={invoiceForEmailId}
           invoiceTypeId={invoiceTypeId}
+        />
+      )}
+
+      {/* invoice Edit */}
+      {/* re-issued invoice */}
+      {!!invoiceId && invoiceTypeId === invoiceTypeEnum.reissue && (
+        <EditReIssuedInvoice
+          open={!!invoiceId}
+          modalClose={() => {
+            setInvoiceId(null);
+            setInvoiceTypeId(null);
+          }}
+          bookingInvoiceId={invoiceId}
+          setInvoiceId={setInvoiceId}
+          refetchAllInvoices={refetchAllInvoices}
+        />
+      )}
+      {/* re-fund invoice */}
+      {!!invoiceId && invoiceTypeId === invoiceTypeEnum.refund && (
+        <EditRefundedInvoice
+          open={!!invoiceId}
+          modalClose={() => {
+            setInvoiceId(null);
+            setInvoiceTypeId(null);
+          }}
+          bookingInvoiceId={invoiceId}
+          setInvoiceId={setInvoiceId}
+          refetchAllInvoices={refetchAllInvoices}
+        />
+      )}
+      {/* custom invoice */}
+      {!!invoiceId && invoiceTypeId === invoiceTypeEnum.custom && (
+        <EditCustomInvoice
+          open={!!invoiceId}
+          modalClose={() => {
+            setInvoiceId(null);
+            setInvoiceTypeId(null);
+          }}
+          bookingInvoiceId={invoiceId}
+          setInvoiceId={setInvoiceId}
+          refetchAllInvoices={refetchAllInvoices}
         />
       )}
     </Fragment>

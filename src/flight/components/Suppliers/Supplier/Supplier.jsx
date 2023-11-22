@@ -222,7 +222,6 @@ const Supplier = () => {
     setValue("supplierCode", `${data.supplierCode}`);
     setValue("supplierShortCode", `${data.supplierShortCode}`);
     setValue("supplierColorCode", `${data.supplierColorCode}`);
-    setValue("isAutoTicket", data.isAutoTicket);
     setFocus("name");
     window.scrollTo({
       behavior: "smooth",
@@ -242,7 +241,6 @@ const Supplier = () => {
     setValue("supplierCode", `${data.supplierCode}`);
     setValue("supplierShortCode", `${data.supplierShortCode}`);
     setValue("supplierColorCode", `${data.supplierColorCode}`);
-    setValue("isAutoTicket", data.isAutoTicket);
     setFocus("name");
   };
 
@@ -269,6 +267,7 @@ const Supplier = () => {
                 >
                   <div className="row">
                     <div className="col-xl-6">
+                      {/* supplier name  */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -553,37 +552,6 @@ const Supplier = () => {
                           )}
                         </div>
                       </div>
-                      {/* auto ticket Status  */}
-                      <div className="form-group mb-3 row align-items-center">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-isAutoTicket"
-                        >
-                          Auto Ticket
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              id="isAutoTicket"
-                              className="form-check-input"
-                              role="switch"
-                              type="checkbox"
-                              {...register("isAutoTicket")}
-                            />
-                            <label
-                              htmlFor="isAutoTicket"
-                              className="form-check-label"
-                            >
-                              Yes
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isAutoTicket?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
                     </div>
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row gap-2">
@@ -637,7 +605,7 @@ const Supplier = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Supplier List</h4>
               <TableSearchBar />
             </div>

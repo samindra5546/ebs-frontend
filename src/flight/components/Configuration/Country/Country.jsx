@@ -65,6 +65,19 @@ const Country = () => {
           /^[a-zA-Z\s]+$/,
           "Country Name should not contain special characters or numbers",
         ),
+      nationality: yup
+        .string()
+        .required("Country nationality is required")
+        .max(200, "Country nationality should not be more than 200 characters")
+        .matches(
+          /^[a-zA-Z\s]+$/,
+          "Country nationality should not contain special characters or numbers",
+        ),
+      shortCode: yup
+        .string()
+        .required("Country code is required")
+        .max(5, "Country code should not be more than 5 characters")
+        .min(1, "Country code should not be more than 5 characters"),
     })
     .required();
 
@@ -94,6 +107,8 @@ const Country = () => {
 
   const setFormValues = (data) => {
     setValue("name", data?.name);
+    setValue("shortCode", data?.shortCode);
+    setValue("nationality", data?.nationality);
   };
 
   const selectForUpdateHandler = (data) => {
@@ -154,6 +169,56 @@ const Country = () => {
                           )}
                         </div>
                       </div>
+                      {/* Shortcode input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-shortCode"
+                        >
+                          Short Code
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-shortCode"
+                            name="val-shortCode"
+                            placeholder="Enter short code"
+                            {...register("shortCode")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.shortCode?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* name input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-nationality"
+                        >
+                          Nationality
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-nationality"
+                            name="val-nationality"
+                            placeholder="Enter nationality"
+                            {...register("nationality")}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.nationality?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
 
                       {/* action buttons */}
                       <div className="form-group mb-3 row gap-2">
@@ -208,8 +273,8 @@ const Country = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title col-lg-8">Country List</h4>
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+              <h4 className="card-title">Country List</h4>
               <TableSearchBar />
             </div>
             <div className="card-body">

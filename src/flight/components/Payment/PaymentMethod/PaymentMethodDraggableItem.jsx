@@ -54,10 +54,10 @@ const PaymentMethodDraggableItem = ({
         </div>
       </td>
       <td {...attributes} {...listeners}>
-        {paymentMethod?.channel}
+        {paymentMethod?.paymentGatewayChannel}
       </td>
       <td {...attributes} {...listeners}>
-        {paymentMethod?.cardChannel}
+        {paymentMethod?.paymentGatewayCardType}
       </td>
       <td {...attributes} {...listeners}>
         {paymentMethod?.priority}

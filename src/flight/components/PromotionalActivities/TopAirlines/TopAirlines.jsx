@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
+import { useConfigurationContext } from "../../../context/ConfigurationProvider";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import { imageDimensionChecker } from "../../../helpers/utilities";
@@ -322,7 +322,7 @@ const TopAirlines = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={`(Width: ${TopAirlineImageUrlWidth}px X Height: ${TopAirlineImageUrlHeight}px)`}
+                            lengthInfo={`(Width: ${TopAirlineImageUrlWidth}px X Height: ${TopAirlineImageUrlHeight}px)`}
                             aspectRatioInfo={
                               TopAirlineImageUrlWidth / TopAirlineImageUrlHeight
                             }
@@ -348,7 +348,7 @@ const TopAirlines = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Top Airlines List</h4>
             </div>
             <div className="card-body">

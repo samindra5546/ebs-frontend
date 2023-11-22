@@ -1,6 +1,5 @@
-import React from "react";
 import JoditEditor from "jodit-react";
-import { useRef } from "react";
+import React, { useRef } from "react";
 
 const RichTextEditor = ({ setEditorData, editorData }) => {
   const editor = useRef(null);

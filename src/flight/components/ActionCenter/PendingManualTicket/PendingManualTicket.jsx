@@ -34,7 +34,7 @@ const PendingManualTicket = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title col-lg-8">Pending Manual Ticket</h4>
+              <h4 className="card-title">Pending Manual Ticket</h4>
               <TableSearchBar />
             </div>
 

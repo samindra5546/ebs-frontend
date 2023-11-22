@@ -9,6 +9,7 @@ import TablePagination from "../../Common/TableComponents/TablePagination";
 import Loader from "../../SharedLayouts/Loader";
 import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
 import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import useFlightDelete from "../../../hooks/useFlightDelete";
 
 const SupplierTable = ({
   allSupplier,
@@ -22,10 +23,10 @@ const SupplierTable = ({
 }) => {
   const [supplierId, setSupplierId] = useState("");
 
-  // Supplier Delete mutation
+  // Delete mutation
   const { mutate: supplierDeleteMutate, isLoading: supplierDeleteLoading } =
-    useMutation(() => flightAPI.delete(`/api/Supplier/Delete/${supplierId}`), {
-      enabled: !!supplierId,
+    useFlightDelete({
+      endpoint: "/api/Supplier/Delete",
       onSuccess: (response) => {
         Swal.fire("Deleted!", `${response.data.message}`, "success");
         refetch();
@@ -34,12 +35,13 @@ const SupplierTable = ({
       },
       onError: handleOnErrorValidationMessage,
     });
+
   const supplierDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setSupplierId(id);
-          supplierDeleteMutate();
+          supplierDeleteMutate(id);
         }
       });
     }
@@ -62,7 +64,6 @@ const SupplierTable = ({
             <th scope="col" className="text-center">
               Color
             </th>
-            <th scope="col">Auto Ticket</th>
             <th scope="col">Status</th>
             <th scope="col" className="text-center" style={{ width: "5%" }}>
               Action
@@ -88,7 +89,6 @@ const SupplierTable = ({
                   id: supplier_id,
                   supplierColorCode,
                   isActive,
-                  isAutoTicket,
                 } = item;
                 return (
                   <tr key={idx}>
@@ -110,17 +110,7 @@ const SupplierTable = ({
                         defaultValue={supplierColorCode ?? ""}
                       />
                     </td>
-                    <td>
-                      {isAutoTicket ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i> Yes
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i> No
-                        </div>
-                      )}
-                    </td>
+
                     <td>
                       {isActive ? (
                         <div className="d-flex align-items-center">
