@@ -1,15 +1,15 @@
 // result example: "testResults" -> "Test Results"
-export const convertToTitleCase = (str = "") => {
+export const convertToTitleCase = (str = '') => {
   return str
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
     .replace(/^./, (s) => s.toUpperCase());
 };
 
 // result example: "test-results" -> "Test Results"
-export const convertHyphenatedToTitleCase = (inputString = "") => {
+export const convertHyphenatedToTitleCase = (inputString = '') => {
   return inputString
     .replace(/-([a-z])/g, function (_, letter) {
-      return " " + letter.toUpperCase();
+      return ' ' + letter.toUpperCase();
     })
     .replace(/^\w/, function (firstLetter) {
       return firstLetter.toUpperCase();
@@ -25,8 +25,8 @@ export const scrollToTopOnAction = () => {
 export const scrollToForm = () => {
   if (window) {
     window.scrollTo({
-      behavior: "smooth",
-      top: 100,
+      behavior: 'smooth',
+      top: 100
     });
   }
 };

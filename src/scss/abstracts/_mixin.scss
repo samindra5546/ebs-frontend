@@ -12,43 +12,43 @@ Fixing Order => Base + Typography >> General Layout + Grid >> Page Layout + Comp
 */
 
 @mixin respond($breakpoint) {
-  @if ($breakpoint == "phone") {
+  @if ($breakpoint == 'phone') {
     @media only screen and (max-width: 35.9375rem) {
       @content;
     } //575
   }
 
-  @if ($breakpoint == "phone-land") {
+  @if ($breakpoint == 'phone-land') {
     @media only screen and (max-width: 47.9375rem) {
       @content;
     } //767
   }
 
-  @if ($breakpoint == "tab-port") {
+  @if ($breakpoint == 'tab-port') {
     @media only screen and (max-width: 61.9375rem) {
       @content;
     } //991
   }
 
-  @if ($breakpoint == "tab-land") {
+  @if ($breakpoint == 'tab-land') {
     @media only screen and (max-width: 74.9375rem) {
       @content;
     } //1199
   }
 
-  @if ($breakpoint == "laptop") {
+  @if ($breakpoint == 'laptop') {
     @media only screen and (max-width: 87.5rem) {
       @content;
     } //1400
   }
 
-  @if ($breakpoint == "desktop") {
+  @if ($breakpoint == 'desktop') {
     @media only screen and (min-width: 75rem) {
       @content;
     } //1200
   }
 
-  @if ($breakpoint == "big-desktop") {
+  @if ($breakpoint == 'big-desktop') {
     @media only screen and (min-width: 112.5rem) {
       @content;
     } //1800

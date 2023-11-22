@@ -1,19 +1,19 @@
-import React, { useState } from "react";
-import { useParams } from "react-router-dom";
-import GenerateInvoice from "./Popups/GenerateInvoice";
+import React, { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import GenerateInvoice from './Popups/GenerateInvoice';
 
 const InvoiceRegistryGenerateAction = ({
-  refetchAllInvoices = console.log,
+  refetchAllInvoices = console.log
 }) => {
   const [modalShow, setModalShow] = useState(false);
-  const { parentMenu = "" } = useParams();
+  const { parentMenu = '' } = useParams();
 
   const actionEnabled = [
-    "escalated-tickets",
-    "failed-auto-tickets",
-    "refund-requests",
-    "reissue-requests",
-    "all-tickets",
+    'escalated-tickets',
+    'failed-auto-tickets',
+    'refund-requests',
+    'reissue-requests',
+    'all-tickets'
   ].includes(parentMenu);
 
   return (

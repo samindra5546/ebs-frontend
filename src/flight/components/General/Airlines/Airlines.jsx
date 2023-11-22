@@ -1,35 +1,35 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
-import * as yup from "yup";
-import useFlightCreate from "../../../hooks/useFlightCreate";
-import useFlightUpdate from "../../../hooks/useFlightUpdate";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import AirlinesTable from "./AirlinesTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import * as yup from 'yup';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import AirlinesTable from './AirlinesTable';
 
 //Airline create schema
 const airline_schema = yup
   .object({
     name: yup
       .string()
-      .required("Airline Name is required")
-      .max(200, "Airline Name should not be more than 200 characters")
+      .required('Airline Name is required')
+      .max(200, 'Airline Name should not be more than 200 characters')
       .matches(
         /^[a-zA-Z\s]+$/,
-        "Airline Name should not contain special characters or numbers",
+        'Airline Name should not contain special characters or numbers'
       ),
     code: yup
       .string()
-      .required("Airline Code is required")
-      .max(50, "Airline Code should not be more than 50 characters")
+      .required('Airline Code is required')
+      .max(50, 'Airline Code should not be more than 50 characters')
       .matches(
         /^[a-zA-Z0-9]+$/,
-        "Airline Code should not contain special characters",
-      ),
+        'Airline Code should not contain special characters'
+      )
   })
   .required();
 
@@ -46,20 +46,20 @@ const Airlines = () => {
     setValue,
     setFocus,
     reset,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(airline_schema),
+    mode: 'all',
+    resolver: yupResolver(airline_schema)
   });
 
   // Airline List Query
   const {
     data: { data: allAirlines = {} } = {},
     isLoading: allAirlinesLoading,
-    refetch,
+    refetch
   } = useQuery(
     [
-      `/api/Airline/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Airline/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -67,29 +67,29 @@ const Airlines = () => {
       },
       onError: ({ response }) => {
         toast.error(response?.data?.message);
-      },
-    },
+      }
+    }
   );
 
   // Post Mutation
   const { mutate: airlinePostMutation, isLoading: airlinePostLoading } =
     useFlightCreate({
-      endpoint: "/api/Airline/Add",
+      endpoint: '/api/Airline/Add',
       onSuccess: () => {
         refetch();
         reset();
-      },
+      }
     });
 
   // Update Mutation
   const { mutate: airlineUpdateMutation, isLoading: airlineUpdateLoading } =
     useFlightUpdate({
-      endpoint: "/api/Airline/Update",
+      endpoint: '/api/Airline/Update',
       onSuccess: () => {
         setAirlineUpdate({});
         refetch();
         reset();
-      },
+      }
     });
 
   // Form submit handler
@@ -97,20 +97,20 @@ const Airlines = () => {
     if (!airlineUpdate?.id) {
       airlinePostMutation(data);
     } else {
-      data["id"] = airlineUpdate?.id;
+      data['id'] = airlineUpdate?.id;
       airlineUpdateMutation(data);
     }
   };
 
   const setFormValue = (airline) => {
-    setValue("name", airline?.name);
-    setValue("code", airline?.code);
-    setValue("isPaymentFirst", airline?.isPaymentFirst);
+    setValue('name', airline?.name);
+    setValue('code', airline?.code);
+    setValue('isPaymentFirst', airline?.isPaymentFirst);
 
-    setFocus("name");
+    setFocus('name');
     window.scrollTo({
       top: 90,
-      behavior: "smooth",
+      behavior: 'smooth'
     });
   };
 
@@ -132,22 +132,20 @@ const Airlines = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {airlineUpdate?.id ? "Update" : "Create"} Airline
+                {airlineUpdate?.id ? 'Update' : 'Create'} Airline
               </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
                 <form
                   className="form-valide"
-                  onSubmit={handleSubmit(handleFormSubmit)}
-                >
+                  onSubmit={handleSubmit(handleFormSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-name"
-                        >
+                          htmlFor="val-name">
                           Airline Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -158,7 +156,7 @@ const Airlines = () => {
                             id="val-name"
                             name="val-name"
                             placeholder="Enter Airline Name"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -170,8 +168,7 @@ const Airlines = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-code"
-                        >
+                          htmlFor="val-code">
                           Airline Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -182,7 +179,7 @@ const Airlines = () => {
                             id="val-code"
                             name="val-code"
                             placeholder="Enter Airline Code"
-                            {...register("code")}
+                            {...register('code')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -194,8 +191,7 @@ const Airlines = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="isPaymentFirst"
-                        >
+                          htmlFor="isPaymentFirst">
                           Payment First
                         </label>
                         <div className="col-lg-6">
@@ -205,12 +201,11 @@ const Airlines = () => {
                               type="checkbox"
                               role="switch"
                               id="isPaymentFirst"
-                              {...register("isPaymentFirst")}
+                              {...register('isPaymentFirst')}
                             />
                             <label
                               className="form-check-label"
-                              htmlFor="isPaymentFirst"
-                            >
+                              htmlFor="isPaymentFirst">
                               Yes
                             </label>
                           </div>
@@ -222,17 +217,15 @@ const Airlines = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={airlinePostLoading}
-                            >
-                              {airlinePostLoading ? `Saving...` : "Save"}
+                              disabled={airlinePostLoading}>
+                              {airlinePostLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={airlineUpdateLoading}
-                            >
-                              {airlineUpdateLoading ? "Updating..." : "Update"}
+                              disabled={airlineUpdateLoading}>
+                              {airlineUpdateLoading ? 'Updating...' : 'Update'}
                             </button>
                           )}
 
@@ -242,8 +235,7 @@ const Airlines = () => {
                               onClick={() => {
                                 setFormValue(airlineUpdate);
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -253,9 +245,8 @@ const Airlines = () => {
                               reset();
                               setAirlineUpdate({});
                             }}
-                            className="btn btn-danger"
-                          >
-                            {airlineUpdate?.id ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {airlineUpdate?.id ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
@@ -268,7 +259,7 @@ const Airlines = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Airlines List</h4>
               <TableSearchBar />
             </div>

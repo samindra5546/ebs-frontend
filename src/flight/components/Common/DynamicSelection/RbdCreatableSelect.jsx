@@ -1,10 +1,10 @@
-import React, { Fragment, useEffect } from "react";
-import CreatableSelect from "react-select/creatable";
+import React, { Fragment, useEffect } from 'react';
+import CreatableSelect from 'react-select/creatable';
 
 const RbdCreatableSelect = ({
   field = {},
   error = null,
-  disabledStatus = false,
+  disabledStatus = false
 }) => {
   useEffect(() => {
     if (disabledStatus) {
@@ -20,12 +20,12 @@ const RbdCreatableSelect = ({
         classNamePrefix="select"
         placeholder="Type to create new"
         isDisabled={disabledStatus}
-        noOptionsMessage={(input) => (!input ? "" : "Type to create new")}
+        noOptionsMessage={(input) => (!input ? '' : 'Type to create new')}
         getOptionValue={({ name }) => name}
         getOptionLabel={({ name }) => name}
         getNewOptionData={(value) => ({
           name: value,
-          __isNew__: true,
+          __isNew__: true
         })}
         {...field}
       />

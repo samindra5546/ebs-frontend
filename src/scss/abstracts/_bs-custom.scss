@@ -3,8 +3,8 @@ $enable-deprecation-messages: false;
 $ignore-warning: true;
 
 // Custom class not bootstrap
-$fn: "HelveticaNeue"; // fn = font normal
-$fm: "HelveticaNeueMed"; // fm = font Medium
+$fn: 'HelveticaNeue'; // fn = font normal
+$fm: 'HelveticaNeueMed'; // fm = font Medium
 $border-radius: 0.75rem;
 // Body
 // $body-bg   : #C7EBFC;
@@ -12,7 +12,7 @@ $body-bg: #c7ebfc;
 $body-color: #000;
 $headings-color: #374557;
 // Typography
-$font-family-base: "poppins", sans-serif, sans-serif;
+$font-family-base: 'poppins', sans-serif, sans-serif;
 $headings-font-weight: 500;
 // $headings-font-family:        $fm;
 
@@ -56,15 +56,15 @@ $grays: () !default;
 // stylelint-disable-next-line scss/dollar-variable-default
 $grays: map-merge(
   (
-    "100": $gray-100,
-    "200": $gray-200,
-    "300": $gray-300,
-    "400": $gray-400,
-    "500": $gray-500,
-    "600": $gray-600,
-    "700": $gray-700,
-    "800": $gray-800,
-    "900": $gray-900,
+    '100': $gray-100,
+    '200': $gray-200,
+    '300': $gray-300,
+    '400': $gray-400,
+    '500': $gray-500,
+    '600': $gray-600,
+    '700': $gray-700,
+    '800': $gray-800,
+    '900': $gray-900
   ),
   $grays
 );
@@ -78,19 +78,19 @@ $colors: () !default;
 // stylelint-disable-next-line scss/dollar-variable-default
 $colors: map-merge(
   (
-    "blue": $blue,
-    "indigo": $indigo,
-    "purple": $purple,
-    "pink": $pink,
-    "red": $red,
-    "orange": $orange,
-    "yellow": $yellow,
-    "green": $green,
-    "teal": $teal,
-    "cyan": $cyan,
-    "white": $white,
-    "gray": $gray-600,
-    "gray-dark": $gray-800,
+    'blue': $blue,
+    'indigo': $indigo,
+    'purple': $purple,
+    'pink': $pink,
+    'red': $red,
+    'orange': $orange,
+    'yellow': $yellow,
+    'green': $green,
+    'teal': $teal,
+    'cyan': $cyan,
+    'white': $white,
+    'gray': $gray-600,
+    'gray-dark': $gray-800
   ),
   $colors
 );
@@ -137,14 +137,14 @@ $theme-colors: () !default;
 // stylelint-disable-next-line scss/dollar-variable-default
 $theme-colors: map-merge(
   (
-    "primary": $primary,
-    "secondary": $secondary,
-    "success": $success,
-    "info": $info,
-    "warning": $warning,
-    "danger": $danger,
-    "light": $light,
-    "dark": $dark,
+    'primary': $primary,
+    'secondary': $secondary,
+    'success': $success,
+    'info': $info,
+    'warning': $warning,
+    'danger': $danger,
+    'light': $light,
+    'dark': $dark
   ),
   $theme-colors
 );
@@ -167,5 +167,5 @@ $grid-breakpoints: (
   md: 768px,
   lg: 992px,
   xl: 1200px,
-  xxl: 1440,
+  xxl: 1440
 );

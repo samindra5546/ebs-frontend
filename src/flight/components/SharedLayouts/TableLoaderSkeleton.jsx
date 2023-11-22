@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo } from 'react';
 
 const TableLoaderSkeleton = ({ rowCount = 10 }) => {
   const tablePlaceholder = useMemo(
@@ -13,7 +13,7 @@ const TableLoaderSkeleton = ({ rowCount = 10 }) => {
         ))}
       </tbody>
     ),
-    [rowCount],
+    [rowCount]
   );
 
   return tablePlaceholder;

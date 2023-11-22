@@ -93,7 +93,7 @@ code {
   border-radius: 0.1875rem;
   background: lighten($danger, 33%);
   color: $danger;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: rgba($danger, 0.1);
   }
 }

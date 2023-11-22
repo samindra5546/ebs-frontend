@@ -1,39 +1,39 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
-import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import BranchTable from "./BranchTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import * as yup from 'yup';
+import flightAPI from '../../../helpers/flightAPI';
+import mutationToaster from '../../../helpers/mutationToaster';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import BranchTable from './BranchTable';
 
 const Branch = () => {
-  const [branchId, setBranchId] = useState("");
+  const [branchId, setBranchId] = useState('');
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
   const [singleBranch, setSingleBranch] = useState({});
-  const [orgId, setOrgId] = useState("");
+  const [orgId, setOrgId] = useState('');
 
   //getting branch data
   const {
     isLoading: allBranchLoading,
     refetch,
-    data: allBranch,
+    data: allBranch
   } = useQuery(
     [
-      `/api/Branch/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Branch/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //getting Organization
@@ -44,8 +44,8 @@ const Branch = () => {
       cacheTime: 0,
       onError: (error) => {
         toast.error(error.response.data.message);
-      },
-    },
+      }
+    }
   );
   //getting company
   const { data: { data: company = [] } = {} } = useQuery(
@@ -57,12 +57,12 @@ const Branch = () => {
       },
       onSuccess: () => {
         setTimeout(() => {
-          if (!!singleBranch?.companyId) {
-            setValue("companyId", `${singleBranch?.companyId}`);
+          if (singleBranch?.companyId) {
+            setValue('companyId', `${singleBranch?.companyId}`);
           }
         }, 0);
-      },
-    },
+      }
+    }
   );
 
   //branch create validation schema
@@ -72,60 +72,60 @@ const Branch = () => {
       name: yup
         .string()
         .trim()
-        .required("Branch name is required")
-        .max(200, "Branch name can not be more than 200 characters"),
+        .required('Branch name is required')
+        .max(200, 'Branch name can not be more than 200 characters'),
       companyId: yup
         .mixed()
-        .oneOf(companyData ?? [], "Choose a company")
+        .oneOf(companyData ?? [], 'Choose a company')
         .required(),
       email: yup
         .string()
         .trim()
-        .email("Must enter valid email")
-        .required("Email is required")
-        .max(200, "Email can not be more than 200 characters"),
+        .email('Must enter valid email')
+        .required('Email is required')
+        .max(200, 'Email can not be more than 200 characters'),
       contactnumber: yup
         .string()
         .trim()
-        .max(20, "Contact number can not be more than 20 characters"),
+        .max(20, 'Contact number can not be more than 20 characters'),
       facebookUrl: yup
         .string()
         .trim()
-        .max(200, "Facebook url can not be more than 200 characters"),
+        .max(200, 'Facebook url can not be more than 200 characters'),
       instagramUrl: yup
         .string()
         .trim()
-        .max(200, "Instagram url can not be more than 200 characters"),
+        .max(200, 'Instagram url can not be more than 200 characters'),
       youTubeUrl: yup
         .string()
         .trim()
-        .max(200, "Youtube url can not be more than 200 characters"),
+        .max(200, 'Youtube url can not be more than 200 characters')
     })
     .required();
 
   // branch create mutation
   const { mutate: branchAddMutate, isLoading: branchLoading } = useMutation(
-    (payload) => mutationToaster(flightAPI.post("/api/Branch/Add", payload)),
+    (payload) => mutationToaster(flightAPI.post('/api/Branch/Add', payload)),
     {
       onSuccess: () => {
         reset();
         refetch();
         setSingleBranch(null);
-      },
-    },
+      }
+    }
   );
   // Branch update mutation
   const { mutate: branchUpdateMutate, isLoading: branchUpdateLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(flightAPI.put("/api/Branch/Update", payload)),
+        mutationToaster(flightAPI.put('/api/Branch/Update', payload)),
       {
         onSuccess: () => {
           refetch();
           reset();
-          setBranchId("");
-        },
-      },
+          setBranchId('');
+        }
+      }
     );
 
   // Module submit form
@@ -135,11 +135,10 @@ const Branch = () => {
     setValue,
     setFocus,
     reset,
-    clearErrors,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(branch_schema),
+    mode: 'all',
+    resolver: yupResolver(branch_schema)
   });
 
   const onSubmit = (data) => {
@@ -152,7 +151,7 @@ const Branch = () => {
         contactnumber: data.contactnumber,
         facebookUrl: data.facebookUrl,
         instagramUrl: data.instagramUrl,
-        youTubeUrl: data.youTubeUrl,
+        youTubeUrl: data.youTubeUrl
       });
     } else {
       branchAddMutate({
@@ -162,26 +161,26 @@ const Branch = () => {
         contactnumber: data.contactnumber,
         facebookUrl: data.facebookUrl,
         instagramUrl: data.instagramUrl,
-        youTubeUrl: data.youTubeUrl,
+        youTubeUrl: data.youTubeUrl
       });
     }
   };
 
   const setFormValues = (data) => {
     setOrgId(data?.organizationId);
-    setValue("name", data?.name);
-    setValue("organizationId", `${data?.organizationId}`);
-    setValue("companyId", `${data?.companyId}`);
-    setValue("email", `${data?.email}`);
-    setValue("contactnumber", `${data?.contactnumber}`);
-    setValue("facebookUrl", `${data?.facebookUrl}`);
-    setValue("instagramUrl", `${data?.instagramUrl}`);
-    setValue("youTubeUrl", `${data?.youTubeUrl}`);
+    setValue('name', data?.name);
+    setValue('organizationId', `${data?.organizationId}`);
+    setValue('companyId', `${data?.companyId}`);
+    setValue('email', `${data?.email}`);
+    setValue('contactnumber', `${data?.contactnumber}`);
+    setValue('facebookUrl', `${data?.facebookUrl}`);
+    setValue('instagramUrl', `${data?.instagramUrl}`);
+    setValue('youTubeUrl', `${data?.youTubeUrl}`);
 
-    setFocus("name");
+    setFocus('name');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
 
@@ -207,7 +206,7 @@ const Branch = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {branchId ? "Update" : "Add"} Branch
+                {branchId ? 'Update' : 'Add'} Branch
               </h4>
             </div>
             <div className="card-body">
@@ -216,15 +215,13 @@ const Branch = () => {
                   className="form-valide"
                   action="#"
                   method="post"
-                  onSubmit={handleSubmit(onSubmit)}
-                >
+                  onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-branchName"
-                        >
+                          htmlFor="val-branchName">
                           Branch Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -235,7 +232,7 @@ const Branch = () => {
                             id="val-branchName"
                             name="val-branchName"
                             placeholder="Enter branch name"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -247,8 +244,7 @@ const Branch = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-organizationId"
-                        >
+                          htmlFor="val-organizationId">
                           Organization Name
                         </label>
                         <div className="col-lg-6">
@@ -256,10 +252,9 @@ const Branch = () => {
                             className="form-select"
                             id="val-organizationId"
                             name="val-organizationId"
-                            {...register("organizationId")}
-                            onChange={(e) => setOrgId(e.target.value)}
-                          >
-                            <option value={""} hidden>
+                            {...register('organizationId')}
+                            onChange={(e) => setOrgId(e.target.value)}>
+                            <option value={''} hidden>
                               Please select organization
                             </option>
                             {organiazation?.map(({ name, id }) => (
@@ -273,8 +268,7 @@ const Branch = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-companyId"
-                        >
+                          htmlFor="val-companyId">
                           Company Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -283,9 +277,8 @@ const Branch = () => {
                             className="form-select"
                             id="val-companyId"
                             name="val-companyId"
-                            {...register("companyId")}
-                          >
-                            <option value={""} hidden>
+                            {...register('companyId')}>
+                            <option value={''} hidden>
                               Please select company
                             </option>
                             {company?.map(({ name, id }) => (
@@ -304,8 +297,7 @@ const Branch = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-email"
-                        >
+                          htmlFor="val-email">
                           Email
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -316,7 +308,7 @@ const Branch = () => {
                             id="val-email"
                             name="val-email"
                             placeholder="Enter email address"
-                            {...register("email")}
+                            {...register('email')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -330,8 +322,7 @@ const Branch = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-contactNo"
-                        >
+                          htmlFor="val-contactNo">
                           Contact No
                         </label>
                         <div className="col-lg-6">
@@ -341,7 +332,7 @@ const Branch = () => {
                             id="val-contactNo"
                             name="val-contactNo"
                             placeholder="Enter Contact Number"
-                            {...register("contactnumber")}
+                            {...register('contactnumber')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -353,8 +344,7 @@ const Branch = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-facebook"
-                        >
+                          htmlFor="val-facebook">
                           Facebook
                         </label>
                         <div className="col-lg-6">
@@ -364,7 +354,7 @@ const Branch = () => {
                             id="val-facebook"
                             name="val-facebook"
                             placeholder="Enter Facebook url"
-                            {...register("facebookUrl")}
+                            {...register('facebookUrl')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -376,8 +366,7 @@ const Branch = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-instagram"
-                        >
+                          htmlFor="val-instagram">
                           Instagram
                         </label>
                         <div className="col-lg-6">
@@ -387,7 +376,7 @@ const Branch = () => {
                             id="val-instagram"
                             name="val-instagram"
                             placeholder="Enter instagram url"
-                            {...register("instagramUrl")}
+                            {...register('instagramUrl')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -399,8 +388,7 @@ const Branch = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-youtube"
-                        >
+                          htmlFor="val-youtube">
                           YouTube
                         </label>
                         <div className="col-lg-6">
@@ -410,7 +398,7 @@ const Branch = () => {
                             id="val-youtube"
                             name="val-youtube"
                             placeholder="Enter youtube url"
-                            {...register("youTubeUrl")}
+                            {...register('youTubeUrl')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -427,17 +415,15 @@ const Branch = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={branchLoading}
-                            >
-                              {branchLoading ? `Saving...` : "Save"}
+                              disabled={branchLoading}>
+                              {branchLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={branchUpdateLoading}
-                            >
-                              {branchUpdateLoading ? "Updating..." : "Update"}
+                              disabled={branchUpdateLoading}>
+                              {branchUpdateLoading ? 'Updating...' : 'Update'}
                             </button>
                           )}
                           {branchId && (
@@ -446,8 +432,7 @@ const Branch = () => {
                               onClick={() => {
                                 setFormValues(singleBranch);
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -455,11 +440,10 @@ const Branch = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setBranchId("");
+                              setBranchId('');
                             }}
-                            className="btn btn-danger"
-                          >
-                            {branchId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {branchId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
@@ -472,8 +456,8 @@ const Branch = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title col-lg-8">Branches List</h4>
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+              <h4 className="card-title">Branches List</h4>
               <TableSearchBar />
             </div>
             <div className="card-body">

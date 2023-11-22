@@ -10,7 +10,7 @@
         &:after {
           background: $black;
           bottom: 0;
-          content: "";
+          content: '';
           left: 0;
           opacity: 0.5;
           position: absolute;
@@ -99,10 +99,10 @@
   position: relative;
   overflow: hidden;
   z-index: 0;
-  @include respond("tab-land") {
+  @include respond('tab-land') {
     padding: 42px 20px;
   }
-  @include respond("phone") {
+  @include respond('phone') {
     padding: 25px 20px;
   }
   border-radius: $radius;
@@ -116,7 +116,7 @@
     @include custommq($max: 78.125rem) {
       padding: 5px 5px;
     }
-    @include respond("phone") {
+    @include respond('phone') {
       padding: 8px 17px;
     }
   }
@@ -173,7 +173,7 @@
   .bootstrap-select > .dropdown-toggle {
     background-color: #fff;
     padding: 12px 20px;
-    @include respond("phone") {
+    @include respond('phone') {
       padding: 16px 20px;
     }
     &:after {
@@ -199,7 +199,7 @@
   .card-header {
     border-color: $border-color;
     padding: 15px 30px;
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       border-color: $d-border;
     }
     .title {
@@ -207,7 +207,7 @@
       margin-bottom: 0;
       color: $dark;
       &:after {
-        content: "";
+        content: '';
         height: 3px;
         width: 100%;
         background-color: var(--primary);
@@ -237,7 +237,7 @@
       font-size: 15px;
     }
   }
-  @include respond("phone") {
+  @include respond('phone') {
     .card-header {
       padding: 25px;
       .title {
@@ -309,7 +309,7 @@
       height: 48px;
       border-color: $border-color;
       overflow: hidden;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         border-color: $d-border;
       }
     }
@@ -394,7 +394,7 @@ a.btn.dz-load-more {
 }
 
 .btn-edit {
-  @include respond("phone") {
+  @include respond('phone') {
     display: none;
   }
 }

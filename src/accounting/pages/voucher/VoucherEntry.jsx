@@ -16,6 +16,8 @@ import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
 import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import formatDate from "../../utils/formatDate";
+import { BsEye } from "react-icons/bs";
+import CreateVoucherReviewPost from "../../components/voucher/voucherReview/CreateVoucherReviewPost";
 
 const searchFields = [
   {
@@ -86,8 +88,11 @@ function VoucherEntry() {
 
   const [searchValues, setSearchValues] = useState({});
   const [searchlayout, setSearchLayout] = useState(false);
-  const [addbtn, setAddBtn] = useState(true);
+  const [addbtn, setAddBtn] = useState(false);
   const [editData, setEditData] = useState({});
+  const [postData, setPostDate] = useState([]);
+  const [voucherDetails, setVoucherDetails] = useState([]);
+  const [voucherInfo, setVoucherInfo] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
@@ -143,11 +148,30 @@ function VoucherEntry() {
     setEditData(null);
   };
 
-  const fetchEditData = async (id) => {
-    const path = `${API.GetPrePostingTransactionById}/${id}`;
+  const fetchEditData = async (apiendpoint) => {
+    // const path = `${API.GetPrePostingTransactionById}/${id}`;
     try {
-      const response = await accountingAxiosInstance.get(path);
-      setEditData(response?.data?.data);
+      const response = await accountingAxiosInstance.get(apiendpoint);
+      
+      if (key === "postedTab") {
+        setVoucherDetails(
+          response?.data?.data?.transactionDetails?.map((item) => ({
+            ...item,
+            drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
+            crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0,
+          })),
+        );
+        setVoucherInfo({
+          transNo: response?.data?.data?.transNo,
+          transDate: response?.data?.data?.transDate,
+          clearingDate: response?.data?.data?.clearingDate,
+          prePostingTransactionId: response?.data?.data?.id,
+        });
+      } else {
+        setEditData(response?.data?.data);
+      }
+
+      
     } catch (error) {
       throw new Error("Error fetching data from API");
     }
@@ -155,12 +179,23 @@ function VoucherEntry() {
 
   const handleEdit = (item) => {
     setAddBtn(true);
-    fetchEditData(item?.id);
+    if (key === "postedTab") {
+      const apiendpoint = `${API.GetPostedTransactionById}/${item?.id}`;
+      fetchEditData(apiendpoint);
+    } else {
+      const apiendpoint = `${API.GetPrePostingTransactionById}/${item?.id}`;
+      fetchEditData(apiendpoint);
+    }
   };
 
   const actionIcons = [
     {
-      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      icon:
+        key === "postedTab" ? (
+          <BsEye color="white" size={16} />
+        ) : (
+          <MdModeEditOutline color="white" size={16} />
+        ), // Edit icon
       handler: handleEdit,
       bgColor: "btn-primary",
       tooltip: "Edit",
@@ -189,13 +224,23 @@ function VoucherEntry() {
               enableExport
               excelIsLoading={excelLoading}
             />
-            {addbtn === true && (
-              <CreateVoucherEntry
-                closebtn={handleCloseForm}
-                editItem={editData}
-                refetch={refetch}
-              />
-            )}
+            {addbtn === true &&
+              (key === "postedTab" ? (
+                <CreateVoucherReviewPost
+                  closebtn={handleCloseForm}
+                  voucherInfo={voucherInfo}
+                  voucherDetails={voucherDetails}
+                  postData={postData}
+                  refetch={refetch}
+                  tabKey={key}
+                />
+              ) : (
+                <CreateVoucherEntry
+                  closebtn={handleCloseForm}
+                  editItem={editData}
+                  refetch={refetch}
+                />
+              ))}
             {searchlayout && (
               <CommonFilterFields
                 fields={searchFields}
@@ -210,7 +255,12 @@ function VoucherEntry() {
                   id="uncontrolled-tab-example"
                   className="mb-3"
                   style={{ fontWeight: "bold", fontSize: "15px" }}
-                  onSelect={(k) => setKey(k)}
+                  onSelect={(k) => {
+                    setKey(k)
+                    setAddBtn(false) 
+                    setEditData(null)
+                    
+                  }}
                 >
                   <Tab eventKey="unpostedTab" title="Unposted List">
                     <CommonTable

@@ -7,7 +7,7 @@
   border: 0.0625rem solid $light;
   height: 2.5rem;
   background: $white;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $d-bg;
     border-color: $d-border;
   }
@@ -58,20 +58,20 @@
   color: $body-color;
   border-radius: $radius;
   border: 0.0625rem solid $light;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $d-bg;
     border-color: $d-border;
   }
 }
 .select2-search--dropdown .select2-search__field {
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $dark-card;
     border-color: $d-border;
   }
 }
 .select2-dropdown {
   border-color: $light;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $d-bg;
     border-color: $d-border;
   }

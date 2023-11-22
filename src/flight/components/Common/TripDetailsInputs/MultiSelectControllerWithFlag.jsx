@@ -1,14 +1,14 @@
-import React from "react";
-import { Controller } from "react-hook-form";
-import ReactSelectForControllerWithFlag from "./ReactSelectForControllerWithFlag";
+import React from 'react';
+import { Controller } from 'react-hook-form';
+import ReactSelectForControllerWithFlag from './ReactSelectForControllerWithFlag';
 
 const MultiSelectControllerWithFlag = ({
   control = {},
-  flagFieldName = "",
-  listFieldName = "",
+  flagFieldName = '',
+  listFieldName = '',
   isActive = false,
   listOptions = [],
-  defaultFlagType = "None",
+  defaultFlagType = 'None'
 }) => {
   return (
     <Controller

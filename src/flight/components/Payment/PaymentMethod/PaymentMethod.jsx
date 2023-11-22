@@ -1,20 +1,20 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
-import * as yup from "yup";
-import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
-import { imageDimensionChecker } from "../../../helpers/utilities";
-import useFlightCreate from "../../../hooks/useFlightCreate";
-import useFlightUpdate from "../../../hooks/useFlightUpdate";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import ImageDropzone from "../../Common/ImageDropzone";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import PaymentMethodTable from "./PaymentMethodTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import * as yup from 'yup';
+import { useConfigurationContext } from '../../../context/ConfigurationProvider';
+import { imageDimensionChecker } from '../../../helpers/utilities';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import ImageDropzone from '../../Common/ImageDropzone';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import PaymentMethodTable from './PaymentMethodTable';
 
 const PaymentMethod = () => {
-  const [paymentMethodId, setPaymentMethodId] = useState("");
+  const [paymentMethodId, setPaymentMethodId] = useState('');
   const { page, size, setPage, setSize } = useUrlPagination();
   const [singlePaymentMethod, setSinglePaymentMethod] = useState({});
   const inputFormRef = useRef(null);
@@ -28,8 +28,8 @@ const PaymentMethod = () => {
   const {
     data: allPaymentMethods = {},
     isLoading: allPaymentMethodLoading,
-    refetch,
-  } = useQuery(["/api/PaymentMethod/GetAll"], {
+    refetch
+  } = useQuery(['/api/PaymentMethod/GetAll'], {
     onSuccess: ({ data = {} }) => {
       // Go one page back
       if (page > 1 && page * size - size >= data?.totalRecords) {
@@ -38,7 +38,7 @@ const PaymentMethod = () => {
     },
     onError: (error) => {
       toast.error(error?.response?.data?.message);
-    },
+    }
   });
 
   //payment method create schema
@@ -48,36 +48,37 @@ const PaymentMethod = () => {
       name: yup
         .string()
         .trim()
-        .required("Payment method name is required")
-        .max(200, "Payment method name can not be more than 200 characters"),
-      channel: yup
+        .required('Payment method name is required')
+        .max(200, 'Payment method name can not be more than 200 characters'),
+      paymentGatewayChannel: yup
         .string()
-        .test("channel", "Channel number must be greater then 0 ", (value) => {
+        .test('channel', 'Channel number must be greater then 0 ', (value) => {
+          return value ? parseInt(value) > 0 : true;
+        })
+        .required('Payment Gatway Channel is required'),
+      paymentGatewayCardType: yup
+        .string()
+        .test('channel', 'Channel number must be greater then 0 ', (value) => {
           return value ? parseInt(value) > 0 : true;
         }),
-      cardChannel: yup
-        .string()
-        .test("channel", "Channel number must be greater then 0 ", (value) => {
-          return value ? parseInt(value) > 0 : true;
-        }),
-      isCash: yup.string().trim().required("Is Card is required"),
-      isBank: yup.string().trim().required("Is Bank is required"),
+      isCash: yup.string().trim().required('Is Card is required'),
+      isBank: yup.string().trim().required('Is Bank is required'),
       logo: yup
         .mixed()
-        .test("fileSize", "Maximum file size 3MB", (value) => {
+        .test('fileSize', 'Maximum file size 3MB', (value) => {
           return value?.size <= 3000000;
         })
         .test(
-          "fileDimension",
+          'fileDimension',
           `Image should be width ${PaymentMethodImageUrlWidth}px and height ${PaymentMethodImageUrlHeight}px`,
           async (value) =>
             await imageDimensionChecker(
               PaymentMethodImageUrlWidth,
               PaymentMethodImageUrlHeight,
-              value,
-            ),
+              value
+            )
         )
-        .required("Logo is required"),
+        .required('Logo is required')
     })
     .required();
 
@@ -86,69 +87,69 @@ const PaymentMethod = () => {
       name: yup
         .string()
         .trim()
-        .required("Payment method name is required")
-        .max(200, "Payment method name can not be more than 200 characters"),
-      channel: yup
+        .required('Payment method name is required')
+        .max(200, 'Payment method name can not be more than 200 characters'),
+      paymentGatewayChannel: yup
         .string()
-        .test("channel", "Channel number must be greater then 0 ", (value) => {
+        .test('channel', 'Channel number must be greater then 0 ', (value) => {
           return parseInt(value) > 0;
         })
         .matches(
           /^(?!0\d)\d{1,3}$/,
-          "Maximum number limit 3 digit and no decimal number",
+          'Maximum number limit 3 digit and no decimal number'
         )
-        .required("Channel number required"),
-      isCash: yup.string().trim().required("Is Card is required"),
+        .required('Channel number required'),
+      isCash: yup.string().trim().required('Is Card is required'),
       logo: yup.lazy((value) => {
-        if (typeof value === "object") {
+        if (typeof value === 'object') {
           return yup
             .mixed()
-            .test("fileSize", "Maximum file size 3MB", (value) => {
+            .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
             .test(
-              "fileDimension",
+              'fileDimension',
               `Image should be width ${PaymentMethodImageUrlWidth}px and height ${PaymentMethodImageUrlHeight}px`,
               async (value) =>
                 await imageDimensionChecker(
                   PaymentMethodImageUrlWidth,
                   PaymentMethodImageUrlHeight,
-                  value,
-                ),
+                  value
+                )
             )
-            .required("Image is required");
+            .required('Image is required');
         } else {
           return yup.string().notRequired();
         }
-      }),
+      })
     })
     .required();
 
   // payment method  create mutation
   const {
     mutate: paymentMethodAddMutate,
-    isLoading: paymentMethodCreationLoading,
+    isLoading: paymentMethodCreationLoading
   } = useFlightCreate({
-    endpoint: "/api/PaymentMethod/Add",
+    endpoint: '/api/PaymentMethod/Add',
     isMultiPart: true,
     onSuccess: () => {
       reset();
       refetch();
-    },
+    }
   });
 
   // payment method update mutation
   const {
     mutate: paymentMethodUpdateMutate,
-    isLoading: paymentMethodUpdateLoading,
+    isLoading: paymentMethodUpdateLoading
   } = useFlightUpdate({
     isMultiPart: true,
-    endpoint: "/api/PaymentMethod/Update",
+    endpoint: '/api/PaymentMethod/Update',
     onSuccess: () => {
       refetch();
       reset();
-      setPaymentMethodId("");
-    },
+      setPaymentMethodId('');
+    }
   });
 
   // payment method submit form
@@ -160,33 +161,33 @@ const PaymentMethod = () => {
     clearErrors,
     setFocus,
     control,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
+    mode: 'all',
     resolver: yupResolver(
-      paymentMethodId ? paymentMethodUpdateSchema : paymentMethodCreateSchema,
+      paymentMethodId ? paymentMethodUpdateSchema : paymentMethodCreateSchema
     ),
     defaultValues: {
-      logo: undefined,
-    },
+      logo: undefined
+    }
   });
 
   const onSubmit = (data) => {
     const formData = new FormData();
-    formData.append("name", data.name);
-    formData.append("channel", data.channel);
-    formData.append("cardChannel", data.cardChannel);
-    formData.append("isCash", data.isCash);
-    formData.append("isActive", data.isActive);
-    formData.append("isBank", data.isBank);
-    if (typeof data.logo === "object") {
-      formData.append("logo", data.logo);
+    formData.append('name', data.name);
+    formData.append('paymentGatewayChannel', data.paymentGatewayChannel);
+    formData.append('paymentGatewayCardType', data.paymentGatewayCardType);
+    formData.append('isCash', data.isCash);
+    formData.append('isActive', data.isActive);
+    formData.append('isBank', data.isBank);
+    if (typeof data.logo === 'object') {
+      formData.append('logo', data.logo);
     } else {
-      formData.append("logo", null);
+      formData.append('logo', null);
     }
 
     if (paymentMethodId) {
-      formData.append("id", paymentMethodId);
+      formData.append('id', paymentMethodId);
       paymentMethodUpdateMutate(formData);
     } else {
       paymentMethodAddMutate(formData);
@@ -195,18 +196,18 @@ const PaymentMethod = () => {
 
   const setFormValues = (data) => {
     clearErrors();
-    setValue("name", data.name);
-    setValue("logo", data.logoUrl);
-    setValue("channel", data.channel);
-    setValue("cardChannel", data.cardChannel);
-    setValue("isCash", data.isCash);
-    setValue("isActive", data.isActive);
-    setValue("isBank", data.isBank);
+    setValue('name', data.name);
+    setValue('logo', data.logoUrl);
+    setValue('paymentGatewayChannel', `${data.paymentGatewayChannel}`);
+    setValue('paymentGatewayCardType', `${data.paymentGatewayCardType}`);
+    setValue('isCash', data.isCash);
+    setValue('isActive', data.isActive);
+    setValue('isBank', data.isBank);
 
-    setFocus("name");
+    setFocus('name');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
   // payment method update handler
@@ -231,7 +232,7 @@ const PaymentMethod = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {paymentMethodId ? "Update" : "Add"} Payment Method
+                {paymentMethodId ? 'Update' : 'Add'} Payment Method
               </h4>
             </div>
             <div className="card-body">
@@ -242,8 +243,7 @@ const PaymentMethod = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-payment-method"
-                        >
+                          htmlFor="val-payment-method">
                           Payment Method Name
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -254,7 +254,7 @@ const PaymentMethod = () => {
                             id="val-payment-method"
                             name="val-payment-method"
                             placeholder="Enter payment method name"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -266,9 +266,9 @@ const PaymentMethod = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-channel"
-                        >
-                          Channel
+                          htmlFor="val-channel">
+                          Payment Gatway Channel
+                          <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -276,12 +276,12 @@ const PaymentMethod = () => {
                             className="form-control"
                             id="val-channel"
                             name="val-channel"
-                            placeholder="Enter channel"
-                            {...register("channel")}
+                            placeholder="Enter payment gateway channel"
+                            {...register('paymentGatewayChannel')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.channel?.message}
+                              {errors.paymentGatewayChannel?.message}
                             </p>
                           )}
                         </div>
@@ -289,9 +289,8 @@ const PaymentMethod = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-card-channel"
-                        >
-                          Card Channel
+                          htmlFor="val-card-channel">
+                          Payment Gatway Card Type
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -299,12 +298,12 @@ const PaymentMethod = () => {
                             className="form-control"
                             id="val-card-channel"
                             name="val-card-channel"
-                            placeholder="Enter card channel"
-                            {...register("cardChannel")}
+                            placeholder="Enter payment gateway card type"
+                            {...register('paymentGatewayCardType')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.cardChannel?.message}
+                              {errors.paymentGatewayCardType?.message}
                             </p>
                           )}
                         </div>
@@ -312,8 +311,7 @@ const PaymentMethod = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="isCash"
-                        >
+                          htmlFor="isCash">
                           Is Cash
                         </label>
                         <div className="col-lg-6">
@@ -323,12 +321,11 @@ const PaymentMethod = () => {
                               type="checkbox"
                               role="switch"
                               id="isCash"
-                              {...register("isCash")}
+                              {...register('isCash')}
                             />
                             <label
                               className="form-check-label"
-                              htmlFor="isCash"
-                            >
+                              htmlFor="isCash">
                               Yes
                             </label>
                             {errors && (
@@ -342,8 +339,7 @@ const PaymentMethod = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="isBank"
-                        >
+                          htmlFor="isBank">
                           Is Bank
                         </label>
                         <div className="col-lg-6">
@@ -353,12 +349,11 @@ const PaymentMethod = () => {
                               type="checkbox"
                               role="switch"
                               id="isBank"
-                              {...register("isBank")}
+                              {...register('isBank')}
                             />
                             <label
                               className="form-check-label"
-                              htmlFor="isBank"
-                            >
+                              htmlFor="isBank">
                               Yes
                             </label>
                             {errors && (
@@ -372,8 +367,7 @@ const PaymentMethod = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="isActive"
-                        >
+                          htmlFor="isActive">
                           Status
                         </label>
                         <div className="col-lg-6">
@@ -383,12 +377,11 @@ const PaymentMethod = () => {
                               type="checkbox"
                               role="switch"
                               id="isActive"
-                              {...register("isActive")}
+                              {...register('isActive')}
                             />
                             <label
                               className="form-check-label"
-                              htmlFor="isActive"
-                            >
+                              htmlFor="isActive">
                               Active
                             </label>
                             {errors && (
@@ -410,12 +403,12 @@ const PaymentMethod = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={`(Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`}
+                            lengthInfo={`(Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`}
                             aspectRatioInfo={
                               PaymentMethodImageUrlWidth /
                               PaymentMethodImageUrlHeight
                             }
-                            registerName={"logo"}
+                            registerName={'logo'}
                           />
                         </div>
                       </div>
@@ -427,21 +420,19 @@ const PaymentMethod = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={paymentMethodCreationLoading}
-                            >
+                              disabled={paymentMethodCreationLoading}>
                               {paymentMethodCreationLoading
                                 ? `Saving...`
-                                : "Save"}
+                                : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={paymentMethodUpdateLoading}
-                            >
+                              disabled={paymentMethodUpdateLoading}>
                               {paymentMethodUpdateLoading
-                                ? "Updating..."
-                                : "Update"}
+                                ? 'Updating...'
+                                : 'Update'}
                             </button>
                           )}
                           {paymentMethodId && (
@@ -450,8 +441,7 @@ const PaymentMethod = () => {
                               onClick={() => {
                                 setFormValues(singlePaymentMethod);
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -459,11 +449,10 @@ const PaymentMethod = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setPaymentMethodId("");
+                              setPaymentMethodId('');
                             }}
-                            className="btn btn-danger"
-                          >
-                            {paymentMethodId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {paymentMethodId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>

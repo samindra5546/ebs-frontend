@@ -1,10 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
-import React from "react";
-import { Controller } from "react-hook-form";
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { Controller } from 'react-hook-form';
 
 const DynamicMarkupInputExtras = ({ control }) => {
   const { data: { data: calculationTypeOptions = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForCalculationTypes",
+    '/api/CommonDropdown/DropdownForCalculationTypes'
   ]);
   return (
     <div className="row">
@@ -19,16 +19,15 @@ const DynamicMarkupInputExtras = ({ control }) => {
             <Controller
               control={control}
               name="markupType"
-              defaultValue={""}
+              defaultValue={''}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>
                     <select
                       className="form-select"
                       id="val-markupType"
-                      {...field}
-                    >
-                      <option value={""} hidden>
+                      {...field}>
+                      <option value={''} hidden>
                         Select one
                       </option>
                       {calculationTypeOptions?.map((item) => (
@@ -60,7 +59,7 @@ const DynamicMarkupInputExtras = ({ control }) => {
             <Controller
               control={control}
               name="markupValue"
-              defaultValue={""}
+              defaultValue={''}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>

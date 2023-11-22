@@ -1,12 +1,12 @@
-import React from "react";
-import { Controller } from "react-hook-form";
-import ReactSelectForController from "./ReactSelectForController";
+import React from 'react';
+import { Controller } from 'react-hook-form';
+import ReactSelectForController from './ReactSelectForController';
 
 const MultiSelectController = ({
   control = {},
-  listFieldName = "",
+  listFieldName = '',
   listOptions = [],
-  isActive = true,
+  isActive = true
 }) => {
   return (
     <Controller

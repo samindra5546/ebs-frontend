@@ -9,13 +9,13 @@
     font-size: 0.938rem;
     white-space: nowrap;
   }
-  @include respond("phone-land") {
+  @include respond('phone-land') {
     width: 100%;
     float: none;
     border: none;
     padding-bottom: 1.875rem !important;
   }
-  @include respond("phone") {
+  @include respond('phone') {
     padding-bottom: 0rem !important;
   }
 
@@ -90,7 +90,7 @@
         margin-bottom: 0;
       }
       &::before {
-        content: "";
+        content: '';
         display: block;
         background-color: var(--rgba-secondary-1);
         color: var(--secondary);
@@ -118,13 +118,13 @@
       }
     }
   }
-  @include respond("phone") {
+  @include respond('phone') {
     height: calc(100vh - 160px);
   }
 }
 input#checkAll.form-check-input {
   background-color: $white;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background-color: $d-bg;
   }
 }
@@ -172,7 +172,7 @@ input#checkAll.form-check-input:checked {
     @include media-breakpoint-between(sm, md) {
       padding-left: 1rem;
     }
-    @include respond("phone") {
+    @include respond('phone') {
       padding: 1rem;
     }
   }
@@ -186,10 +186,10 @@ input#checkAll.form-check-input:checked {
 
 .toolbar {
   height: 3.563rem;
-  @include respond("tab-land") {
+  @include respond('tab-land') {
     height: auto;
   }
-  @include respond("tab-port") {
+  @include respond('tab-port') {
     border-top: 1px solid $white;
     padding-top: 10px;
   }
@@ -206,18 +206,18 @@ input#checkAll.form-check-input:checked {
       // i {
       //     color: $white!important;
       // }
-      @include respond("tab-land") {
+      @include respond('tab-land') {
         padding: 0.5rem 1rem;
         font-size: 0.75rem;
       }
-      @include respond("phone") {
+      @include respond('phone') {
         padding: 0.3rem 0.3rem;
         .btn {
           font-size: 0.613rem;
         }
       }
       &::before {
-        content: "";
+        content: '';
         display: block;
         background-color: var(--primary);
         position: absolute;
@@ -227,7 +227,7 @@ input#checkAll.form-check-input:checked {
         width: 100%;
         height: 3px;
         @include transitionMedium;
-        @include respond("laptop") {
+        @include respond('laptop') {
           display: none;
         }
       }
@@ -243,7 +243,7 @@ input#checkAll.form-check-input:checked {
     }
     .btn.nav-link {
       &::before {
-        content: "";
+        content: '';
         display: block;
         background-color: var(--primary);
         position: absolute;
@@ -285,16 +285,16 @@ input#checkAll.form-check-input:checked {
   flex-wrap: wrap;
   .btn-group {
     margin-left: 1.125rem;
-    @include respond("phone") {
+    @include respond('phone') {
       margin-left: 0;
     }
   }
-  @include respond("phone-land") {
+  @include respond('phone-land') {
     flex-wrap: wrap;
   }
 
   .mail-tools {
-    @include respond("tab-land") {
+    @include respond('tab-land') {
       margin-left: 5.125rem;
     }
     a {
@@ -446,7 +446,7 @@ input#checkAll.form-check-input:checked {
       right: 10px;
       opacity: 0;
       transition-duration: 0.3s;
-      @include respond("phone") {
+      @include respond('phone') {
         display: none;
       }
     }
@@ -549,9 +549,9 @@ input#checkAll.form-check-input:checked {
         }
         .checkmark {
           font-weight: 900;
-          font-family: "font awesome 5 free";
+          font-family: 'font awesome 5 free';
           &:before {
-            content: "\f005";
+            content: '\f005';
             font-size: 1.25rem;
             border-color: #666666;
             font-weight: 100;
@@ -730,16 +730,16 @@ input#checkAll.form-check-input:checked {
     }
   }
 }
-[direction="rtl"] {
+[direction='rtl'] {
   .email-right-box {
     padding-left: 1rem;
     padding-right: 15rem;
-    @include respond("tab-port") {
+    @include respond('tab-port') {
       padding-left: 0;
       padding-right: 0;
       margin-right: 0;
     }
-    @include respond("phone") {
+    @include respond('phone') {
       padding-left: 0;
       padding-right: 0;
     }

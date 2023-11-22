@@ -1,11 +1,11 @@
-import moment from "moment";
+import moment from 'moment';
 import {
   FaDiceD20,
   FaEnvelope,
   FaMapMarkerAlt,
-  FaPhoneAlt,
-} from "react-icons/fa";
-import BrandLogo from "../../../../../images/logo/logo-full.svg";
+  FaPhoneAlt
+} from 'react-icons/fa';
+import BrandLogo from '../../../../../images/logo/logo-full.svg';
 
 const HeaderInfo = ({ reportName, invoiceData = {} }) => {
   return (
@@ -19,8 +19,8 @@ const HeaderInfo = ({ reportName, invoiceData = {} }) => {
             <b>
               Date
               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-            </b>{" "}
-            {moment(invoiceData?.generatedOn).format("ddd, DD MMM, YYYY")}
+            </b>{' '}
+            {moment(invoiceData?.generatedOn).format('ddd, DD MMM, YYYY')}
           </p>
           <p className="mb-0">
             <b>Invoice ID &nbsp;&nbsp;&nbsp;</b> {invoiceData?.invoiceCode}
@@ -35,20 +35,20 @@ const HeaderInfo = ({ reportName, invoiceData = {} }) => {
             <b>
               Booking ID
               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-            </b>{" "}
+            </b>{' '}
             {invoiceData?.bookingCode}
           </p>
           <p className="mb-0">
             <b>
               Airline PNR &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
               &nbsp;
-            </b>{" "}
+            </b>{' '}
             {invoiceData?.airlinePNR}
           </p>
         </div>
       </div>
       <div className="col-md-4 header-right-text">
-        {" "}
+        {' '}
         <p className="fw-bold margin-bottom">
           <FaDiceD20 /> &nbsp;&nbsp;FirstTrip LTD - WC
         </p>

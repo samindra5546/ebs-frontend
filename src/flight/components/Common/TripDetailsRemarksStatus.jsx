@@ -1,6 +1,6 @@
-import { Controller } from "react-hook-form";
-import { getCurrentDateTime } from "../../../utilities/dateFormatter";
-import DatePickerController from "./DatePickerController";
+import { Controller } from 'react-hook-form';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import DatePickerController from './FormComponents/DatePickerController';
 
 const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
   return (
@@ -14,7 +14,7 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
           <div className="col-lg-6">
             <DatePickerController
               id="val-validFrom"
-              name={"validFrom"}
+              name={'validFrom'}
               control={control}
               min={
                 !updateHanderData?.id
@@ -33,9 +33,9 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
           <div className="col-lg-6">
             <DatePickerController
               id="val-validTo"
-              name={"validTo"}
+              name={'validTo'}
               control={control}
-              min={watch("validFrom")}
+              min={watch('validFrom') || getCurrentDateTime()}
             />
           </div>
         </div>
@@ -43,17 +43,16 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
         <div className="form-group mb-3 row">
           <label
             className="col-lg-4 col-form-label"
-            htmlFor="val-activationStart"
-          >
+            htmlFor="val-activationStart">
             Activation Start
           </label>
           <div className="col-lg-6">
             <DatePickerController
               id="val-activationStart"
-              name={"activationStart"}
+              name={'activationStart'}
               control={control}
-              min={watch("validFrom")}
-              max={watch("validTo")}
+              min={getCurrentDateTime()}
+              max={watch('validFrom')}
             />
           </div>
         </div>
@@ -61,17 +60,16 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
         <div className="form-group mb-3 row">
           <label
             className="col-lg-4 col-form-label"
-            htmlFor="val-activationEnd"
-          >
+            htmlFor="val-activationEnd">
             Activation End
           </label>
           <div className="col-lg-6">
             <DatePickerController
               id="val-activationEnd"
-              name={"activationEnd"}
+              name={'activationEnd'}
               control={control}
-              min={watch("activationStart")}
-              max={watch("validTo")}
+              min={watch('activationStart') || getCurrentDateTime()}
+              max={watch('validTo')}
             />
           </div>
         </div>
@@ -122,7 +120,7 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
             <Controller
               control={control}
               name="remarks"
-              defaultValue={""}
+              defaultValue={''}
               render={({ field, fieldState: { error } }) => (
                 <>
                   <textarea

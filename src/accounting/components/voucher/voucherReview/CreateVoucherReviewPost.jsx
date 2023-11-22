@@ -102,11 +102,11 @@ function CreateVoucherReviewPost({
                 Viewed Info
               </legend>
 
-              <div className="d-flex justify-content-start gap-3">
+              <div className="d-flex justify-content-start gap-3 fs-3">
                 <Badge bg="info" className="mb-2">
                   TNX No - {voucherInfo?.transNo}
                 </Badge>
-                <Badge bg="success" className="mb-2">
+                <Badge bg="success" className="mb-2 ">
                   TXN Date - {formatDate(voucherInfo?.transDate)}
                 </Badge>
                 <Badge bg="primary" className="mb-2">

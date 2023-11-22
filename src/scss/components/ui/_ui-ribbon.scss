@@ -21,7 +21,7 @@
       border-top: 0.625rem solid #239132;
       border-left: 0.6875rem solid transparent;
       left: 0;
-      content: "";
+      content: '';
       bottom: -0.625rem;
     }
   }
@@ -99,7 +99,7 @@
       background-color: var(--rgba-primary-1);
       top: 0.1875rem;
       transform: rotate(45deg);
-      content: "";
+      content: '';
       height: 0.625rem;
       width: 0.625rem;
       position: absolute;
@@ -123,7 +123,7 @@
 
     &::before {
       position: absolute;
-      content: "";
+      content: '';
       width: 0;
       height: 0;
       border-style: solid;

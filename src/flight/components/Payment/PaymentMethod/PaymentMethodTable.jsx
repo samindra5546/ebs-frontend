@@ -1,18 +1,18 @@
-import { DndContext, closestCenter } from "@dnd-kit/core";
+import { DndContext, closestCenter } from '@dnd-kit/core';
 import {
   SortableContext,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import PaymentMethodDraggableItem from "./PaymentMethodDraggableItem";
-import useFlightDelete from "../../../hooks/useFlightDelete";
+  verticalListSortingStrategy
+} from '@dnd-kit/sortable';
+import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import Swal from 'sweetalert2';
+import flightAPI from '../../../helpers/flightAPI';
+import mutationToaster from '../../../helpers/mutationToaster';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import PaymentMethodDraggableItem from './PaymentMethodDraggableItem';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 
 const PaymentMethodTable = ({
   allPaymentMethods,
@@ -21,21 +21,21 @@ const PaymentMethodTable = ({
   allPaymentMethodLoading,
   refetch,
   reset,
-  setPaymentMethodId: setPaymentMethodIdfromParent,
+  setPaymentMethodId: setPaymentMethodIdfromParent
 }) => {
-  const [paymentMethodId, setPaymentMethodId] = useState("");
+  const [paymentMethodId, setPaymentMethodId] = useState('');
 
   // organization Delete mutation
   const { mutate: paymentMethodDeleteMutate } = useFlightDelete({
-    endpoint: "/api/PaymentMethod/Delete",
+    endpoint: '/api/PaymentMethod/Delete',
     enabled: !!paymentMethodId,
     onSuccess: (response) => {
-      Swal.fire("Deleted!", `${response.data.message}`, "success");
+      Swal.fire('Deleted!', `${response.data.message}`, 'success');
       refetch();
       reset();
-      setPaymentMethodId("");
-      setPaymentMethodIdfromParent("");
-    },
+      setPaymentMethodId('');
+      setPaymentMethodIdfromParent('');
+    }
   });
   const paymentMethodDeleteHandler = (id) => {
     if (id) {
@@ -50,12 +50,12 @@ const PaymentMethodTable = ({
 
   const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
     (payload) =>
-      mutationToaster(flightAPI.post("/api/PaymentMethod/Reorder", payload)),
+      mutationToaster(flightAPI.post('/api/PaymentMethod/Reorder', payload)),
     {
       onSuccess: () => {
         refetch();
-      },
-    },
+      }
+    }
   );
 
   // on draggable handler
@@ -65,10 +65,10 @@ const PaymentMethodTable = ({
     }
 
     const targetIndex = allPaymentMethods?.data?.findIndex(
-      (e) => e.id === over?.id,
+      (e) => e.id === over?.id
     );
     const activeIndex = allPaymentMethods?.data?.findIndex(
-      (e) => e.id === active?.id,
+      (e) => e.id === active?.id
     );
 
     const payload = {
@@ -85,7 +85,7 @@ const PaymentMethodTable = ({
 
         item.priority = priority;
         return item;
-      }),
+      })
     };
 
     reorderMutation(payload);
@@ -96,10 +96,10 @@ const PaymentMethodTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               Move
             </th>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col" className="w-50">
@@ -109,10 +109,10 @@ const PaymentMethodTable = ({
               Logo
             </th>
             <th scope="col" className="">
-              Channel
+              Payment Gateway Channel
             </th>
             <th scope="col" className="">
-             Card Channel
+              Payment Gateway Card Type
             </th>
             <th scope="col" className="">
               Priority
@@ -126,7 +126,7 @@ const PaymentMethodTable = ({
             <th scope="col" className="">
               Status
             </th>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -138,12 +138,10 @@ const PaymentMethodTable = ({
           <tbody>
             <DndContext
               collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
+              onDragEnd={handleDragEnd}>
               <SortableContext
                 items={allPaymentMethods?.data ?? []}
-                strategy={verticalListSortingStrategy}
-              >
+                strategy={verticalListSortingStrategy}>
                 {allPaymentMethods?.data?.map((paymentMethod = {}, i) => (
                   <PaymentMethodDraggableItem
                     i={i}

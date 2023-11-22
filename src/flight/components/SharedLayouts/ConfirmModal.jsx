@@ -1,5 +1,5 @@
-import { confirmAlert } from "react-confirm-alert"; // Import
-import "react-confirm-alert/src/react-confirm-alert.css"; // Import css
+import { confirmAlert } from 'react-confirm-alert'; // Import
+import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
 
 const ConfirmModal = ({ msg, setOpen, mutate }) => {
   const options = {
@@ -7,19 +7,19 @@ const ConfirmModal = ({ msg, setOpen, mutate }) => {
     message: msg,
     buttons: [
       {
-        label: "Yes",
+        label: 'Yes',
         onClick: () => {
           mutate();
           setOpen(false);
-        },
+        }
       },
       {
-        label: "No",
+        label: 'No',
         onClick: () => {
           setOpen(false);
-        },
-      },
-    ],
+        }
+      }
+    ]
   };
   return confirmAlert(options);
 };

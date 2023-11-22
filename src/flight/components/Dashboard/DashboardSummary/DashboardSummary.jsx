@@ -1,53 +1,53 @@
-import { FaSalesforce } from "react-icons/fa";
-import { HiOutlineTicket } from "react-icons/hi";
-import { LuFileWarning } from "react-icons/lu";
-import { MdManageSearch } from "react-icons/md";
-import { TbBrandBooking, TbTicketOff } from "react-icons/tb";
+import { FaSalesforce } from 'react-icons/fa';
+import { HiOutlineTicket } from 'react-icons/hi';
+import { LuFileWarning } from 'react-icons/lu';
+import { MdManageSearch } from 'react-icons/md';
+import { TbBrandBooking, TbTicketOff } from 'react-icons/tb';
 
 const DashboardSummary = ({ summaryData }) => {
   const arrSummaryData = [
     {
       id: 1,
-      title: "Total Booking",
+      title: 'Total Booking',
       price: summaryData?.totalBooking,
-      bgcolor: "bg-primary",
-      icon: <TbBrandBooking className="bg-white fs-1 rounded-circle p-1" />,
+      bgcolor: 'bg-primary',
+      icon: <TbBrandBooking className="bg-white fs-1 rounded-circle p-1" />
     },
     {
       id: 2,
-      title: "Total Ticket",
+      title: 'Total Ticket',
       price: summaryData?.totalTickets,
-      bgcolor: "bg-success",
-      icon: <HiOutlineTicket className="bg-white fs-1 rounded-circle p-1" />,
+      bgcolor: 'bg-success',
+      icon: <HiOutlineTicket className="bg-white fs-1 rounded-circle p-1" />
     },
     {
       id: 3,
-      title: "Total Sales",
+      title: 'Total Sales',
       price: summaryData?.totalSales,
-      bgcolor: "bg-warning",
-      icon: <FaSalesforce className="bg-white fs-1 rounded-circle p-1" />,
+      bgcolor: 'bg-warning',
+      icon: <FaSalesforce className="bg-white fs-1 rounded-circle p-1" />
     },
     {
       id: 4,
-      title: "Total Search",
+      title: 'Total Search',
       price: summaryData?.totalSearchs,
-      bgcolor: "bg-pink",
-      icon: <MdManageSearch className="bg-white fs-1 rounded-circle p-1" />,
+      bgcolor: 'bg-pink',
+      icon: <MdManageSearch className="bg-white fs-1 rounded-circle p-1" />
     },
     {
       id: 5,
-      title: "Total Failed Booking",
+      title: 'Total Failed Booking',
       price: summaryData?.totalFaildBooking,
-      bgcolor: "bg-secondary",
-      icon: <LuFileWarning className="bg-white fs-1 rounded-circle p-1" />,
+      bgcolor: 'bg-secondary',
+      icon: <LuFileWarning className="bg-white fs-1 rounded-circle p-1" />
     },
     {
       id: 6,
-      title: "Total Failed Ticket",
+      title: 'Total Failed Ticket',
       price: summaryData?.totalFaildTickets,
-      bgcolor: "bg-info",
-      icon: <TbTicketOff className="bg-white fs-1 rounded-circle p-1" />,
-    },
+      bgcolor: 'bg-info',
+      icon: <TbTicketOff className="bg-white fs-1 rounded-circle p-1" />
+    }
   ];
 
   return (

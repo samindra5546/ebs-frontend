@@ -1,18 +1,18 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
-import * as yup from "yup";
-import { useConfigurationContext } from "../../../context/ConfigurationProvider";
-import ImageDropzone from "../../components/Common/ImageDropzone";
-import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
-import HotDealsTable from "../../components/Features/HotDeals/HotDealsTable";
-import PageTitle from "../../components/SharedLayouts/PageTitle";
-import { imageDimensionChecker } from "../../helpers/utilities";
-import useFlightCreate from "../../hooks/useFlightCreate";
-import useFlightUpdate from "../../hooks/useFlightUpdate";
-import useUrlPagination from "../../hooks/useUrlPagination";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import ImageDropzone from '../../components/Common/ImageDropzone';
+import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
+import HotDealsTable from '../../components/Features/HotDeals/HotDealsTable';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
+import { useConfigurationContext } from '../../context/ConfigurationProvider';
+import { imageDimensionChecker } from '../../helpers/utilities';
+import useFlightCreate from '../../hooks/useFlightCreate';
+import useFlightUpdate from '../../hooks/useFlightUpdate';
+import useUrlPagination from '../../hooks/useUrlPagination';
+import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 
 const HotDeals = () => {
   const [hotDealsId, setHotDealsId] = useState(null);
@@ -27,16 +27,16 @@ const HotDeals = () => {
   const {
     isLoading: allHotDealsLoading,
     refetch,
-    data: allHotDeals,
+    data: allHotDeals
   } = useQuery(
     [
-      `/api/HotDeal/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/HotDeal/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //getting platform types
@@ -44,22 +44,20 @@ const HotDeals = () => {
     [`/api/CommonDropdown/DropdownForPlatformTypes`],
     {
       cacheTime: 0,
-      onError: (error) => {
-        console.log(error);
-        toast.error(error.response.data.message);
-      },
-    },
+      onError: () => {
+        handleOnErrorValidationMessage;
+      }
+    }
   );
   //getting b2c service code
   const { data: { data: serviceCodes = [] } = {} } = useQuery(
     [`/api/CommonDropdown/DropdownForB2CServiceCode`],
     {
       cacheTime: 0,
-      onError: (error) => {
-        console.log(error);
-        toast.error(error.response.data.message);
-      },
-    },
+      onError: () => {
+        handleOnErrorValidationMessage;
+      }
+    }
   );
 
   //hot deals create schema
@@ -70,40 +68,40 @@ const HotDeals = () => {
       name: yup
         .string()
         .trim()
-        .required("Hot Deals name is required")
-        .max(200, "Hot Deals name should be less than 200 characters"),
-      description: yup.string().trim().required("Description is required"),
+        .required('Hot Deals name is required')
+        .max(200, 'Hot Deals name should be less than 200 characters'),
+      description: yup.string().trim().required('Description is required'),
       platformType: yup
         .mixed()
-        .oneOf(platformTypesData ?? [], "Choose a platform type")
+        .oneOf(platformTypesData ?? [], 'Choose a platform type')
         .required(),
       serviceCode: yup
         .mixed()
-        .oneOf(serviceCodesData ?? [], "Choose a service code")
+        .oneOf(serviceCodesData ?? [], 'Choose a service code')
         .required(),
       webUrl: yup
         .string()
         .matches(
           /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
-          "Enter correct url!",
+          'Enter correct url!'
         )
-        .required("Web url required"),
+        .required('Web url required'),
       image: yup
         .mixed()
-        .test("fileSize", "Maximum file size 3MB", (value) => {
+        .test('fileSize', 'Maximum file size 3MB', (value) => {
           return value?.size <= 3000000;
         })
         .test(
-          "fileDimension",
+          'fileDimension',
           `Image should be width ${HotDealImageWidth}px and height ${HotDealImageWidthHeight}px`,
           async (value) =>
             await imageDimensionChecker(
               HotDealImageWidth,
               HotDealImageWidthHeight,
-              value,
-            ),
+              value
+            )
         )
-        .required("Image is required"),
+        .required('Image is required')
     })
     .required();
   const hotdeals_update_schema = yup
@@ -111,50 +109,50 @@ const HotDeals = () => {
       name: yup
         .string()
         .trim()
-        .required("Hot Deals name is required")
-        .max(200, "Hot Deals name should be less than 200 characters"),
-      description: yup.string().trim().required("Description is required"),
+        .required('Hot Deals name is required')
+        .max(200, 'Hot Deals name should be less than 200 characters'),
+      description: yup.string().trim().required('Description is required'),
       platformType: yup
         .mixed()
-        .oneOf(platformTypesData ?? [], "Choose a platform type")
+        .oneOf(platformTypesData ?? [], 'Choose a platform type')
         .required(),
       serviceCode: yup
         .mixed()
-        .oneOf(serviceCodesData ?? [], "Choose a service code")
+        .oneOf(serviceCodesData ?? [], 'Choose a service code')
         .required(),
       webUrl: yup
         .string()
-        .url("Enter a valid web url")
-        .required("Web url required"),
+        .url('Enter a valid web url')
+        .required('Web url required'),
       image: yup.lazy((value) => {
-        if (typeof value === "object") {
+        if (typeof value === 'object') {
           return yup
             .mixed()
-            .test("fileSize", "Maximum file size 3MB", (value) => {
+            .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
             .test(
-              "fileDimension",
+              'fileDimension',
               `Image should be width ${HotDealImageWidth}px and height ${HotDealImageWidthHeight}px`,
               async (value) =>
                 await imageDimensionChecker(
                   HotDealImageWidth,
                   HotDealImageWidthHeight,
-                  value,
-                ),
+                  value
+                )
             )
-            .required("Image is required");
+            .required('Image is required');
         } else {
           return yup.string().notRequired();
         }
-      }),
+      })
     })
     .required();
 
   //getting Single Data
   const {
     data: { data: hotDealsSingleData = {} } = {},
-    refetch: hotDealsSingleRefetch,
+    refetch: hotDealsSingleRefetch
   } = useQuery(
     [`/api/HotDeal/Get/${hotDealsId}`],
 
@@ -164,33 +162,32 @@ const HotDeals = () => {
       onSuccess: ({ data }) => {
         hotDealsUpdateHandler(data);
       },
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      },
-    },
+      onError: () => {
+        handleOnErrorValidationMessage;
+      }
+    }
   );
 
   // hot deals create mutation
   const { mutate: hotDealsAddMutate, isLoading: hotDealsLoading } =
     useFlightCreate({
-      endpoint: "/api/HotDeal/Add",
+      endpoint: '/api/HotDeal/Add',
       isMultiPart: true,
       onSuccess: () => {
         reset();
         refetch();
-      },
+      }
     });
 
   // hot deals update mutation
   const { mutate: hotDealsUpdateMutate } = useFlightUpdate({
-    endpoint: "/api/HotDeal/Update",
+    endpoint: '/api/HotDeal/Update',
     isMultiPart: true,
     onSuccess: () => {
       refetch();
       reset();
-      setHotDealsId("");
-      hotDealsSingleData("");
-    },
+      setHotDealsId('');
+    }
   });
 
   // hot deals submit form
@@ -202,31 +199,31 @@ const HotDeals = () => {
     reset,
     clearErrors,
     control,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
+    mode: 'all',
     resolver: yupResolver(
-      hotDealsId ? hotdeals_update_schema : hotdeals_create_schema,
-    ),
+      hotDealsId ? hotdeals_update_schema : hotdeals_create_schema
+    )
   });
 
   const onSubmit = (data) => {
     const formData = new FormData();
-    formData.append("name", data.name);
-    formData.append("description", data.description);
-    formData.append("webUrl", data.webUrl);
-    formData.append("platformType", `${data.platformType}`);
-    formData.append("serviceCode", `${data.serviceCode}`);
-    formData.append("isTrending", data.isTrending);
+    formData.append('name', data.name);
+    formData.append('description', data.description);
+    formData.append('webUrl', data.webUrl);
+    formData.append('platformType', `${data.platformType}`);
+    formData.append('serviceCode', `${data.serviceCode}`);
+    formData.append('isTrending', data.isTrending);
 
-    if (typeof data.image === "object") {
-      formData.append("image", data.image);
+    if (typeof data.image === 'object') {
+      formData.append('image', data.image);
     } else {
-      formData.append("image", null);
+      formData.append('image', null);
     }
 
     if (hotDealsId) {
-      formData.append("id", hotDealsId);
+      formData.append('id', hotDealsId);
       hotDealsUpdateMutate(formData);
     } else {
       hotDealsAddMutate(formData);
@@ -236,17 +233,17 @@ const HotDeals = () => {
   const hotDealsUpdateHandler = (data) => {
     setHotDealsId(data?.id);
     clearErrors();
-    setValue("name", data.name);
-    setValue("description", data.description);
-    setValue("webUrl", data.webUrl);
-    setValue("image", data.imageUrl);
-    setValue("platformType", `${data.platformType}`);
-    setValue("serviceCode", `${data.serviceCode}`);
-    setValue("isTrending", data.isTrending);
-    setFocus("name");
+    setValue('name', data.name);
+    setValue('description', data.description);
+    setValue('webUrl', data.webUrl);
+    setValue('image', data.imageUrl);
+    setValue('platformType', `${data.platformType}`);
+    setValue('serviceCode', `${data.serviceCode}`);
+    setValue('isTrending', data.isTrending);
+    setFocus('name');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
 
@@ -264,7 +261,7 @@ const HotDeals = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {hotDealsId ? "Update" : "Add"} Hot Deals
+                {hotDealsId ? 'Update' : 'Add'} Hot Deals
               </h4>
             </div>
             <div className="card-body">
@@ -275,8 +272,7 @@ const HotDeals = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-company-name"
-                        >
+                          htmlFor="val-company-name">
                           Hot Deals Name
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -287,7 +283,7 @@ const HotDeals = () => {
                             id="val-company-name"
                             name="val-company-name"
                             placeholder="Enter hot deals name"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -300,8 +296,7 @@ const HotDeals = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-description"
-                        >
+                          htmlFor="val-description">
                           Description
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -312,8 +307,7 @@ const HotDeals = () => {
                             name="val-description"
                             rows="3"
                             placeholder="Add description...."
-                            {...register("description")}
-                          ></textarea>
+                            {...register('description')}></textarea>
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.description?.message}
@@ -325,8 +319,7 @@ const HotDeals = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-serviceCode"
-                        >
+                          htmlFor="val-serviceCode">
                           Service Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -336,9 +329,8 @@ const HotDeals = () => {
                             id="val-serviceCode"
                             name="val-serviceCode"
                             defaultValue={hotDealsSingleData.serviceCode}
-                            {...register("serviceCode")}
-                          >
-                            <option value={""} hidden>
+                            {...register('serviceCode')}>
+                            <option value={''} hidden>
                               Please select service code
                             </option>
                             {serviceCodes?.map(({ name, id }) => (
@@ -358,8 +350,7 @@ const HotDeals = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-platform"
-                        >
+                          htmlFor="val-platform">
                           Platform Types
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -369,9 +360,8 @@ const HotDeals = () => {
                             id="val-platform"
                             name="val-platform"
                             defaultValue={hotDealsSingleData.platformType}
-                            {...register("platformType")}
-                          >
-                            <option value={""} hidden>
+                            {...register('platformType')}>
+                            <option value={''} hidden>
                               Please select platform type
                             </option>
                             {platformTypes?.map(({ name, id }) => (
@@ -394,9 +384,8 @@ const HotDeals = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={hotDealsLoading}
-                            >
-                              {hotDealsLoading ? `Saving...` : "Save"}
+                              disabled={hotDealsLoading}>
+                              {hotDealsLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button type="submit" className="btn btn-primary">
@@ -409,8 +398,7 @@ const HotDeals = () => {
                               onClick={() => {
                                 hotDealsSingleRefetch();
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -418,11 +406,10 @@ const HotDeals = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setHotDealsId("");
+                              setHotDealsId('');
                             }}
-                            className="btn btn-danger"
-                          >
-                            {hotDealsId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {hotDealsId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
@@ -431,8 +418,7 @@ const HotDeals = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-web-url"
-                        >
+                          htmlFor="val-web-url">
                           Web URL
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -443,7 +429,7 @@ const HotDeals = () => {
                             id="val-web-url"
                             name="val-web-url"
                             placeholder="Enter web URL"
-                            {...register("webUrl")}
+                            {...register('webUrl')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -455,8 +441,7 @@ const HotDeals = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="isTrending"
-                        >
+                          htmlFor="isTrending">
                           Is Trending
                         </label>
                         <div className="col-lg-6">
@@ -467,7 +452,7 @@ const HotDeals = () => {
                               type="checkbox"
                               role="switch"
                               id="isTrending"
-                              {...register("isTrending")}
+                              {...register('isTrending')}
                             />
                           </div>
                         </div>
@@ -480,18 +465,17 @@ const HotDeals = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={`(Width: ${HotDealImageWidth}px X Height: ${HotDealImageWidthHeight}px)`}
+                            lengthInfo={`(Width: ${HotDealImageWidth}px X Height: ${HotDealImageWidthHeight}px)`}
                             aspectRatioInfo={
                               HotDealImageWidth / HotDealImageWidthHeight
                             }
-                            registerName={"image"}
+                            registerName={'image'}
                           />
                           {hotDealsSingleData?.imageUrl && (
                             <a
                               href={hotDealsSingleData?.imageUrl}
                               target="_blank"
-                              rel="noopener noreferrer"
-                            >
+                              rel="noopener noreferrer">
                               Click to view
                             </a>
                           )}
@@ -506,7 +490,7 @@ const HotDeals = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Hot Details List</h4>
               <TableSearchBar />
             </div>
