@@ -11,6 +11,7 @@ import CommonFilterFields from "../../components/common/CommonFilterFields";
 import CommonTable from "../../components/common/CommonTable";
 import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
+import useIsSearching from "../../hooks/useIsSearching";
 import CurrencyList from "../../utils/CurrencyList.json";
 import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 
@@ -104,9 +105,14 @@ const CurrencyRate = () => {
   const handleCloseForm = () => {
     setAddBtn(false);
   };
+  
+  // check is searching or not
+  const isSearching = useIsSearching(searchValues);
+
   // Get fetch all Currency RATE
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.getallCurrencyRate + `PageNumber=${page}&PageSize=${size}`,
+    API.getallCurrencyRate +
+      `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     {
       ...searchValues,
       RateForDate: formatDatewithMonth(searchValues?.RateForDate),

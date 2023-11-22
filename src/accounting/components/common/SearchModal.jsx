@@ -117,7 +117,14 @@ const SearchModal = ({
   );
 
   const _handleSubmit = (formData) => {
-    setSearch(true);
+    const { accountType, accountName, categoryId, accountNo } = formData;
+
+    if (accountType || accountName || categoryId || accountNo) {
+      setSearch(true);
+    } else {
+      setSearch(false);
+    }
+
     const queryParams =
       `&accountType=${formData?.accountType || ""}&categoryId=${
         formData.categoryId || ""

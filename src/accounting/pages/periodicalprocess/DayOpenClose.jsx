@@ -9,6 +9,7 @@ import CommonTable from "../../components/common/CommonTable";
 import CommonTooltip from "../../components/common/CommonTooltip";
 import CreateDayOpenClose from "../../components/periodicalprocess/CreateDayOpenClose";
 import useGET from "../../hooks/use-get.hook";
+import useIsSearching from "../../hooks/useIsSearching";
 import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 
 const { PPROCESS_TITLE_TXT, DAYOC_TXT } = BREADCRUMB_TEXT.pprocess;
@@ -76,8 +77,13 @@ const DayOpenClose = () => {
   const [size, setSize] = useState(10);
 
   const fetchAllOpenandCloseDay = API.GetAllOpenCloseDate;
+
+  // check is searching or not
+  const isSearching = useIsSearching(searchValues);
+
   const { data, isLoading, isError, error, refetch } = useGET(
-    fetchAllOpenandCloseDay + `?PageNumber=${page}&PageSize=${size}`,
+    fetchAllOpenandCloseDay +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     {
       ...searchValues,
     },

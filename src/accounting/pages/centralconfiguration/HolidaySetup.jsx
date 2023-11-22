@@ -20,6 +20,7 @@ import CommonFilterFields from "../../components/common/CommonFilterFields";
 import CommonModal from "../../components/common/CommonModal";
 import useDelete from "../../hooks/use-delete";
 import useExcelDownload from "../../hooks/use-download-excel";
+import useIsSearching from "../../hooks/useIsSearching";
 import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import formatDate from "../../utils/formatDate";
 
@@ -44,9 +45,13 @@ const HolidaySetup = () => {
     refetch();
   };
 
+  // check is in searching mode or not
+  const isSearching = useIsSearching(searchValues);
+
   // Get All Holiday Year Function
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.GetAllHolidayYear + `PageNumber=${page}&PageSize=${size}`,
+    API.GetAllHolidayYear +
+      `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     {
       ...searchValues,
       StartDate: formatDate(searchValues.StartDate),
