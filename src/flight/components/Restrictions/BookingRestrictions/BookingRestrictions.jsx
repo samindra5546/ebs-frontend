@@ -1,10 +1,11 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import * as yup from "yup";
 
 import moment from "moment";
+import { scrollToForm } from "../../../../utilities/helperUtils";
 import flightAPI from "../../../helpers/flightAPI";
 import mutationToaster from "../../../helpers/mutationToaster";
 import useUrlPagination from "../../../hooks/useUrlPagination";
@@ -120,7 +121,6 @@ const bookingRestrictionSchema = yup.object().shape({
 });
 
 const BookingRestrictions = () => {
-  const inputFormRef = useRef(null);
   const [bookingRestrictionUpdateId, setBookingRestrictionUpdateId] =
     useState(null);
 
@@ -165,57 +165,35 @@ const BookingRestrictions = () => {
     [`/api/BookingRestriction/Get/${bookingRestrictionUpdateId}`],
     {
       enabled: !!bookingRestrictionUpdateId,
+      cacheTime: 0,
     },
   );
 
   const setFormValues = () => {
-    // check airlines flag
-    if (bookingRestrictionForUpdate?.airlineFlag !== "None") {
-      toggleActiveField("airline-switch", true);
-    }
-    // check trip type flag
-    if (bookingRestrictionForUpdate?.tripTypes?.length) {
-      toggleActiveField("tripTypes-switch", true);
-    }
-    // check cabin class flag
-    if (bookingRestrictionForUpdate?.cabinClasses?.length) {
-      toggleActiveField("cabinClasses-switch", true);
-    }
-    // check rbd class flag
-    if (bookingRestrictionForUpdate?.rbds?.length) {
-      toggleActiveField("bookingRestrictionRBDs-switch", true);
-    }
-    // check airport flag
-    if (
-      bookingRestrictionForUpdate?.originAirportFlag !== "None" ||
-      bookingRestrictionForUpdate?.destinationAirportFlag !== "None"
-    ) {
-      toggleActiveField("airport-switch", true);
-    }
-    // check city flag
-    if (
-      bookingRestrictionForUpdate?.originCityFlag !== "None" ||
-      bookingRestrictionForUpdate?.destinationCityFlag !== "None"
-    ) {
-      toggleActiveField("city-switch", true);
-    }
-    // check country flag
-    if (
-      bookingRestrictionForUpdate?.originCountryFlag !== "None" ||
-      bookingRestrictionForUpdate?.destinationCountryFlag !== "None"
-    ) {
-      toggleActiveField("country-switch", true);
-    }
+    setActiveFields({
+      "airlines-switch": Boolean(
+        bookingRestrictionForUpdate?.airlineFlag !== "None",
+      ),
+      "airport-switch": Boolean(
+        bookingRestrictionForUpdate?.originAirportFlag !== "None" ||
+          bookingRestrictionForUpdate?.destinationAirportFlag !== "None",
+      ),
+      "city-switch": Boolean(
+        bookingRestrictionForUpdate?.originCityFlag !== "None" ||
+          bookingRestrictionForUpdate?.destinationCityFlag !== "None",
+      ),
+      "country-switch": Boolean(
+        bookingRestrictionForUpdate?.originCountryFlag !== "None" ||
+          bookingRestrictionForUpdate?.destinationCountryFlag !== "None",
+      ),
+    });
 
     Object.entries(bookingRestrictionForUpdate).forEach(([key, value]) => {
       setValue(key, value);
     });
 
     setFocus("name");
-    window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
-    });
+    scrollToForm();
   };
 
   useEffect(() => {
@@ -283,7 +261,6 @@ const BookingRestrictions = () => {
         activeMenu="Booking Restrictions"
       />
       <div className="card">
-        <div ref={inputFormRef} />
         <div className="card-header">
           <h4 className="card-title">Add Booking Restriction</h4>
         </div>
@@ -321,7 +298,6 @@ const BookingRestrictions = () => {
 
               <TripDetailsInputs
                 control={control}
-                reset={handleReset}
                 toggleActiveField={toggleActiveField}
                 isFieldActive={isFieldActive}
               />

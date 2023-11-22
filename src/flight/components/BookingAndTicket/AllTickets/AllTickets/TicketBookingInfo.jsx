@@ -1,7 +1,6 @@
 import { prettyDateTime } from "../../../../../utilities/dateFormatter";
 
 const TicketBookingInfo = ({ bookingInfo = {} }) => {
-  console.log(bookingInfo);
   return (
     <div className="table-responsive">
       <table className="table table-borderless table-information">

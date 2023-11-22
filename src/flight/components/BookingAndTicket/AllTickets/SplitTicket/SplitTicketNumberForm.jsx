@@ -6,7 +6,7 @@ import * as yup from "yup";
 const SplitTicketNumberForm = ({
   disabled = false,
   totalTickets,
-  setNumberOfTickets = () => {},
+  handleTicketNumberChange = () => {},
 }) => {
   //split size  schema
   const splitTicketNumberFormSchema = yup
@@ -40,11 +40,7 @@ const SplitTicketNumberForm = ({
             Cannot split ticket with a single passenger
           </div>
         ) : (
-          <form
-            onSubmit={handleSubmit((data) =>
-              setNumberOfTickets(data?.splitSize),
-            )}
-          >
+          <form onSubmit={handleSubmit(handleTicketNumberChange)}>
             <div className="form-group row flex-wrap gap-3">
               <label
                 className="col-lg-2 col-form-label"
