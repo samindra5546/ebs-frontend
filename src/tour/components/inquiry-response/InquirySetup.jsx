@@ -212,8 +212,8 @@ const InquirySetup = () => {
                       urlPtah === 'generalInquiry'
                         ? navigate('/general-inquiry')
                         : urlPtah === 'tourPackageInquiry'
-                        ? navigate('/tour-package-inquiry')
-                        : navigate('/inquiry-response');
+                          ? navigate('/tour-package-inquiry')
+                          : navigate('/inquiry-response');
                     }}
                     style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
                     Back To List

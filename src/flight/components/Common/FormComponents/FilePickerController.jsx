@@ -1,10 +1,10 @@
-import React, { Fragment } from "react";
-import { Controller } from "react-hook-form";
+import React, { Fragment } from 'react';
+import { Controller } from 'react-hook-form';
 
 const FilePickerController = ({
   control = {},
-  name = "",
-  hideErrorMessage = false,
+  name = '',
+  hideErrorMessage = false
 }) => {
   return (
     <Controller
@@ -23,7 +23,7 @@ const FilePickerController = ({
 
             {!hideErrorMessage && !!error && (
               <p className="text-danger m-0">
-                {error?.message ?? "This field is required"}
+                {error?.message ?? 'This field is required'}
               </p>
             )}
           </Fragment>

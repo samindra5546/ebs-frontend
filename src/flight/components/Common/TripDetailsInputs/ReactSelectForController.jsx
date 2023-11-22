@@ -1,12 +1,12 @@
-import React, { Fragment, useEffect } from "react";
-import Select from "react-select";
-import { VirtualizedReactSelectMenu } from "../FormComponents/ReactSelectInputController";
+import React, { Fragment, useEffect } from 'react';
+import Select from 'react-select';
+import { VirtualizedReactSelectMenu } from '../FormComponents/ReactSelectInputController';
 
 const ReactSelectForController = ({
   field = {},
   error = null,
   disabledStatus = false,
-  listOptions = [],
+  listOptions = []
 }) => {
   useEffect(() => {
     if (disabledStatus) {
@@ -28,9 +28,9 @@ const ReactSelectForController = ({
         classNamePrefix="select"
         placeholder="Select one or more"
         style={{
-          lineHeight: "40px",
-          color: "#7e7e7e",
-          paddingLeft: "15px",
+          lineHeight: '40px',
+          color: '#7e7e7e',
+          paddingLeft: '15px'
         }}
         {...field}
       />

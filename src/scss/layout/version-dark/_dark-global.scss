@@ -1,4 +1,4 @@
-[data-theme-version="dark"] {
+[data-theme-version='dark'] {
   .card {
     background-color: $dark-card;
     box-shadow: none;
@@ -1028,7 +1028,7 @@
     .logo-color {
       display: none !important;
     }
-    @include respond("phone-land") {
+    @include respond('phone-land') {
       .logo-color {
         display: block !important;
       }

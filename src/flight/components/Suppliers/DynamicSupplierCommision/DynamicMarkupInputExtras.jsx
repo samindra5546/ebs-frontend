@@ -1,10 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
-import React from "react";
-import { Controller } from "react-hook-form";
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { Controller } from 'react-hook-form';
 
 const DynamicSupplierCommisionInputExtras = ({ control }) => {
   const { data: { data: calculationTypeOptions = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForCalculationTypes",
+    '/api/CommonDropdown/DropdownForCalculationTypes'
   ]);
 
   return (
@@ -14,8 +14,7 @@ const DynamicSupplierCommisionInputExtras = ({ control }) => {
         <div className="form-group mb-3 row">
           <label
             className="col-lg-4 col-form-label"
-            htmlFor="val-supplierCommissionType"
-          >
+            htmlFor="val-supplierCommissionType">
             Commission Type
             <span className="text-danger">&nbsp;*</span>
           </label>
@@ -23,16 +22,15 @@ const DynamicSupplierCommisionInputExtras = ({ control }) => {
             <Controller
               control={control}
               name="commissionType"
-              defaultValue={""}
+              defaultValue={''}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>
                     <select
                       className="form-select"
                       id="val-supplierCommissionType"
-                      {...field}
-                    >
-                      <option value={""} hidden>
+                      {...field}>
+                      <option value={''} hidden>
                         Select one
                       </option>
                       {calculationTypeOptions?.map((item) => (
@@ -57,8 +55,7 @@ const DynamicSupplierCommisionInputExtras = ({ control }) => {
         <div className="form-group mb-3 row">
           <label
             className="col-lg-4 col-form-label"
-            htmlFor="val-commissionValue"
-          >
+            htmlFor="val-commissionValue">
             Commission Value
             <span className="text-danger">&nbsp;*</span>
           </label>
@@ -66,7 +63,7 @@ const DynamicSupplierCommisionInputExtras = ({ control }) => {
             <Controller
               control={control}
               name="commissionValue"
-              defaultValue={""}
+              defaultValue={''}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>

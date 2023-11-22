@@ -1,29 +1,29 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import logo from "../../../images/logo/logo-full.svg";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import logo from '../../../images/logo/logo-full.svg';
 
-import PasswordHideShow from "../../../flight/components/Common/PasswordHideShow";
-import flightAPI from "../../../flight/helpers/flightAPI";
-import mutationToaster from "../../../flight/helpers/mutationToaster";
-import { removeTokens } from "../../../utilities/localStorage";
+import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
+import flightAPI from '../../../flight/helpers/flightAPI';
+import mutationToaster from '../../../flight/helpers/mutationToaster';
+import { removeTokens } from '../../../utilities/localStorage';
 
 // change password form schema
 const defaultPasswordChangeSchema = yup
   .object({
     newPassword: yup
       .string()
-      .required("Please enter your password.")
+      .required('Please enter your password.')
       .matches(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*[\]{}()?"\\,><':;|_~`=+-])[a-zA-Z\d!@#$%^&*[\]{}()?"\\,><':;|_~`=+-]{8,99}$/,
-        "Must contain at least 8 Characters, 1 Uppercase, 1 Lowercase, 1 Special Character, and 1 Number",
+        'Must contain at least 8 Characters, 1 Uppercase, 1 Lowercase, 1 Special Character, and 1 Number'
       ),
     confirmPassword: yup
       .string()
-      .required("Please re-type your password.")
-      .oneOf([yup.ref("newPassword")], "Your passwords do not match."),
+      .required('Please re-type your password.')
+      .oneOf([yup.ref('newPassword')], 'Your passwords do not match.')
   })
   .required();
 
@@ -38,14 +38,14 @@ const ChangeDefaultPassword = () => {
     register,
     handleSubmit,
     watch,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(defaultPasswordChangeSchema),
+    mode: 'all',
+    resolver: yupResolver(defaultPasswordChangeSchema)
   });
 
-  const watchedValue = watch("newPassword");
-  const watchedValue1 = watch("confirmPassword");
+  const watchedValue = watch('newPassword');
+  const watchedValue1 = watch('confirmPassword');
   //react hook form handler
   const onSubmit = (data) => {
     mutate(data);
@@ -55,9 +55,9 @@ const ChangeDefaultPassword = () => {
   const { mutate, isLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        flightAPI.put("/api/User/UpdateUserPassword", {
-          password: payload.newPassword,
-        }),
+        flightAPI.put('/api/User/UpdateUserPassword', {
+          password: payload.newPassword
+        })
       ),
     {
       onSuccess: () => {
@@ -65,8 +65,8 @@ const ChangeDefaultPassword = () => {
       },
       onError: () => {
         removeTokens();
-      },
-    },
+      }
+    }
   );
 
   return (
@@ -86,8 +86,7 @@ const ChangeDefaultPassword = () => {
                   </div>
                   <form
                     className=" dz-form pb-3"
-                    onSubmit={handleSubmit(onSubmit)}
-                  >
+                    onSubmit={handleSubmit(onSubmit)}>
                     <h3 className="form-title mb-3">
                       Change your default password
                     </h3>
@@ -97,20 +96,19 @@ const ChangeDefaultPassword = () => {
                     <div className="form-group mb-3 row">
                       <label
                         className="col-lg-12 col-form-label d-none"
-                        htmlFor="val-newPassword"
-                      >
+                        htmlFor="val-newPassword">
                         New Password
                         <span className="text-danger">&nbsp;*</span>
                       </label>
                       <div className="col-lg-12">
                         <div className="d-flex align-items-center gap-2 position-relative">
                           <input
-                            type={!passwordView ? "password" : "text"}
+                            type={!passwordView ? 'password' : 'text'}
                             id="val-newPassword"
                             name="val-newPassword"
                             className="form-control"
                             placeholder="New Password"
-                            {...register("newPassword")}
+                            {...register('newPassword')}
                           />
 
                           <PasswordHideShow
@@ -136,20 +134,19 @@ const ChangeDefaultPassword = () => {
                     <div className="form-group mb-3 row">
                       <label
                         className="col-lg-12 col-form-label d-none"
-                        htmlFor="val-confirmPassword"
-                      >
+                        htmlFor="val-confirmPassword">
                         Confirm Password
                         <span className="text-danger">&nbsp;*</span>
                       </label>
                       <div className="col-lg-12">
                         <div className="d-flex align-items-center gap-2 position-relative">
                           <input
-                            type={!passwordView1 ? "password" : "text"}
+                            type={!passwordView1 ? 'password' : 'text'}
                             className="form-control"
                             id="val-confirmPassword"
                             name="val-confirmPassword"
                             placeholder="Confirm Password"
-                            {...register("confirmPassword")}
+                            {...register('confirmPassword')}
                           />
 
                           <PasswordHideShow
@@ -171,9 +168,8 @@ const ChangeDefaultPassword = () => {
                       <button
                         type="submit"
                         className="btn btn-primary dz-xs-flex m-r5"
-                        disabled={isLoading}
-                      >
-                        {isLoading ? "Changing..." : "Change Password"}
+                        disabled={isLoading}>
+                        {isLoading ? 'Changing...' : 'Change Password'}
                       </button>
                       <button
                         type="button"
@@ -181,9 +177,8 @@ const ChangeDefaultPassword = () => {
                         onClick={() => {
                           queryClient.resetQueries();
                           removeTokens();
-                          window.location.href = "/login";
-                        }}
-                      >
+                          window.location.href = '/login';
+                        }}>
                         Login with Another Account
                       </button>
                     </div>

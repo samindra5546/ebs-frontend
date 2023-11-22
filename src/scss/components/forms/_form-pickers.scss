@@ -14,7 +14,7 @@
 .asColorPicker-trigger span {
   border-radius: 0 0.5rem 0.5rem 0;
 }
-[direction="rtl"] .asColorPicker-trigger {
+[direction='rtl'] .asColorPicker-trigger {
   left: 0;
   right: auto;
 }
@@ -120,7 +120,7 @@
   &__input {
     background-color: transparent !important;
 
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background-color: transparent !important;
       border: 0.0625rem solid $d-border;
     }

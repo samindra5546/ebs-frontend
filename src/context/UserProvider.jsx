@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { createContext, useContext } from "react";
-import flightAPI from "../flight/helpers/flightAPI";
+import { useQuery } from '@tanstack/react-query';
+import React, { createContext, useContext } from 'react';
+import flightAPI from '../flight/helpers/flightAPI';
 
 const UserContext = createContext();
 
@@ -8,11 +8,11 @@ const UserProvider = ({ children }) => {
   const {
     data: { data: { data: userData = {} } = {} } = {},
     isLoading: userLoading,
-    refetch: userRefetch,
-  } = useQuery(["userInfo"], () => flightAPI("/api/User/GetUserInfobyToken"), {
+    refetch: userRefetch
+  } = useQuery(['userInfo'], () => flightAPI('/api/User/GetUserInfobyToken'), {
     retry: false,
     refetchOnWindowFocus: false,
-    cacheTime: 0,
+    cacheTime: 0
   });
 
   const userContextValues = {
@@ -21,10 +21,10 @@ const UserProvider = ({ children }) => {
     userLoading,
     userFound: Boolean(!userLoading && !!userData?.id),
     isPasswordUpdatedByUser: Boolean(
-      !userLoading && !!userData?.isPasswordUpdatedByUser,
+      !userLoading && !!userData?.isPasswordUpdatedByUser
     ),
     // methods
-    userRefetch,
+    userRefetch
   };
 
   return (

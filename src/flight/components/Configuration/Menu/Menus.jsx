@@ -1,10 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useState } from "react";
-import { toast } from "react-toastify";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import ReactTreeView from "../../SharedLayouts/ReactTreeView/ReactTreeView";
-import { notifyError } from "../../SharedLayouts/Toaster";
-import MenuActionModal from "./MenuActionModal";
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useState } from 'react';
+import { toast } from 'react-toastify';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import ReactTreeView from '../../SharedLayouts/ReactTreeView/ReactTreeView';
+import { notifyError } from '../../SharedLayouts/Toaster';
+import MenuActionModal from './MenuActionModal';
 
 const convertToTreeNode = (data = [], parentKey = 0) => {
   return data?.map((item) => {
@@ -12,7 +12,7 @@ const convertToTreeNode = (data = [], parentKey = 0) => {
     const node = {
       key,
       title: item.name,
-      isLeaf: item?.isLeaf,
+      isLeaf: item?.isLeaf
     };
 
     if (!item?.isLeaf) {
@@ -26,8 +26,8 @@ const convertToTreeNode = (data = [], parentKey = 0) => {
 };
 
 const Menus = () => {
-  const [moduleId, setModuleId] = useState("");
-  const [serviceId, setServiceId] = useState("");
+  const [moduleId, setModuleId] = useState('');
+  const [serviceId, setServiceId] = useState('');
   const [menuActionType, setMenuActionType] = useState({});
 
   //getting modules
@@ -45,8 +45,8 @@ const Menus = () => {
       },
       onError: ({ response }) => {
         notifyError(response.data.message);
-      },
-    },
+      }
+    }
   );
 
   //getting Services
@@ -57,43 +57,43 @@ const Menus = () => {
       enabled: !!moduleId,
       onError: ({ response }) => {
         notifyError(response.data.message);
-      },
-    },
+      }
+    }
   );
 
   // service wise menu
   const { data: { data: menuData = [] } = {}, refetch: menuDataRefetch } =
     useQuery([`/api/Menu/GetAll?serviceId=${serviceId}`], {
-      enabled: !!serviceId,
+      enabled: !!serviceId
     });
 
   const treeData = convertToTreeNode(menuData);
 
   const contextActions = [
     {
-      title: "Add",
+      title: 'Add',
       hideCheck: (node) => !!node?.isLeaf,
       action: (node) => {
-        node["action"] = "add";
+        node['action'] = 'add';
         setMenuActionType(node);
-      },
+      }
     },
     {
-      title: "Edit",
-      hideCheck: (node) => node?.key === "0",
+      title: 'Edit',
+      hideCheck: (node) => node?.key === '0',
       action: (node) => {
-        node["action"] = "edit";
+        node['action'] = 'edit';
         setMenuActionType(node);
-      },
+      }
     },
     {
-      title: "Delete",
+      title: 'Delete',
       hideCheck: (node) => !!node?.children?.length,
       action: (node) => {
-        node["action"] = "delete";
+        node['action'] = 'delete';
         setMenuActionType(node);
-      },
-    },
+      }
+    }
   ];
 
   const clearMenuIds = () => {
@@ -121,8 +121,7 @@ const Menus = () => {
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="val-moduleId"
-                    >
+                      htmlFor="val-moduleId">
                       Module Name
                       <span className="text-danger">&nbsp;*</span>
                     </label>
@@ -133,11 +132,10 @@ const Menus = () => {
                         name="val-moduleId"
                         onChange={(e) => {
                           setModuleId(e.target.value);
-                          setServiceId("");
+                          setServiceId('');
                         }}
-                        value={moduleId}
-                      >
-                        <option value={""} hidden>
+                        value={moduleId}>
+                        <option value={''} hidden>
                           Please select module
                         </option>
                         {modules?.map(({ name, id }) => (
@@ -151,8 +149,7 @@ const Menus = () => {
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="val-serviceId"
-                    >
+                      htmlFor="val-serviceId">
                       Service Name
                       <span className="text-danger">&nbsp;*</span>
                     </label>
@@ -163,9 +160,8 @@ const Menus = () => {
                         name="val-serviceId"
                         onChange={(e) => setServiceId(e.target.value)}
                         value={serviceId}
-                        disabled={!moduleId}
-                      >
-                        <option value={""} hidden>
+                        disabled={!moduleId}>
+                        <option value={''} hidden>
                           Please select service
                         </option>
                         {services?.map(({ name, id }) => (

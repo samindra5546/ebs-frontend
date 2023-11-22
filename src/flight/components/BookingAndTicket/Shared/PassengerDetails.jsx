@@ -1,4 +1,4 @@
-import { prettyDateTime } from "../../../../utilities/dateFormatter";
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
 
 const PassengerDetails = ({ passengers = [] }) => {
   return (
@@ -16,15 +16,15 @@ const PassengerDetails = ({ passengers = [] }) => {
           {passengers?.map((passenger) => {
             return (
               <tr className="data" key={passenger?.id}>
-                <td>{passenger?.name || "N/A"}</td>
-                <td>{passenger?.type || "N/A"}</td>
-                <td>{passenger?.phone || "N/A"}</td>
-                <td>{passenger?.email || "N/A"}</td>
-                <td>{passenger?.eTicketNumber || "N/A"}</td>
+                <td>{passenger?.name || 'N/A'}</td>
+                <td>{passenger?.type || 'N/A'}</td>
+                <td>{passenger?.phone || 'N/A'}</td>
+                <td>{passenger?.email || 'N/A'}</td>
+                <td>{passenger?.eTicketNumber || 'N/A'}</td>
                 <td>
                   {passenger?.ticketIssueDate
                     ? prettyDateTime(passenger?.ticketIssueDate)
-                    : "N/A"}
+                    : 'N/A'}
                 </td>
               </tr>
             );

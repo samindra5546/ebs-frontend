@@ -1,12 +1,12 @@
-import React, { Fragment, useCallback } from "react";
-import { Controller } from "react-hook-form";
+import React, { Fragment, useCallback } from 'react';
+import { Controller } from 'react-hook-form';
 
 const SelectInputController = ({
   control = {},
-  name = "",
-  defaultValue = "",
+  name = '',
+  defaultValue = '',
   options = [],
-  hideErrorMessage = false,
+  hideErrorMessage = false
 }) => {
   const SelectOptions = useCallback(
     (field) => {
@@ -16,7 +16,7 @@ const SelectInputController = ({
             -- Select --
           </option>
           {options?.length ? (
-            options.map(({ name = "", id = 0, hidden = false }) => (
+            options.map(({ name = '', id = 0, hidden = false }) => (
               <option value={id} key={id} hidden={hidden}>
                 {name}
               </option>
@@ -29,7 +29,7 @@ const SelectInputController = ({
         </select>
       );
     },
-    [options],
+    [options]
   );
 
   return (
@@ -43,7 +43,7 @@ const SelectInputController = ({
 
           {!hideErrorMessage && !!error && (
             <p className="text-danger m-0">
-              {error?.message ?? "This field is required"}
+              {error?.message ?? 'This field is required'}
             </p>
           )}
         </Fragment>

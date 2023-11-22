@@ -1,15 +1,15 @@
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import Loader from "../../SharedLayouts/Loader";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
+import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import Swal from 'sweetalert2';
+import flightAPI from '../../../helpers/flightAPI';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import { notifySuccess } from '../../SharedLayouts/Toaster';
 
 const DefaultSupplierCommissionTable = ({
   allSupplierCommissions,
@@ -19,31 +19,31 @@ const DefaultSupplierCommissionTable = ({
   allSupplierLoading,
   refetch,
   reset,
-  setSupplierCommissionId: setSupplierCommissionIdFromParent,
+  setSupplierCommissionId: setSupplierCommissionIdFromParent
 }) => {
-  const [supplierCommissionId, setSupplierCommissionId] = useState("");
+  const [supplierCommissionId, setSupplierCommissionId] = useState('');
 
   // Supplier Delete mutation
   const {
     mutate: supplierCommissionDeleteMutate,
-    isLoading: supplierDeleteLoading,
+    isLoading: supplierDeleteLoading
   } = useMutation(
     () =>
       flightAPI.delete(
-        `/api/DefaultSupplierCommission/Delete/${supplierCommissionId}`,
+        `/api/DefaultSupplierCommission/Delete/${supplierCommissionId}`
       ),
 
     {
       onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
         notifySuccess(response.data.message);
         refetch();
         reset();
-        setSupplierCommissionId("");
-        setSupplierCommissionIdFromParent("");
+        setSupplierCommissionId('');
+        setSupplierCommissionIdFromParent('');
       },
-      onError: handleOnErrorValidationMessage,
-    },
+      onError: handleOnErrorValidationMessage
+    }
   );
   const supplierDeleteHandler = (id) => {
     if (id) {
@@ -61,13 +61,13 @@ const DefaultSupplierCommissionTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col">Supplier</th>
             <th scope="col">Commission Type</th>
             <th scope="col">Commission Value</th>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -85,7 +85,7 @@ const DefaultSupplierCommissionTable = ({
                   supplierName,
                   commissionType,
                   commissionValue,
-                  id: supplier_id,
+                  id: supplier_id
                 } = item;
                 return (
                   <tr key={idx}>
@@ -93,15 +93,14 @@ const DefaultSupplierCommissionTable = ({
                       {(page - 1) * size + (idx + 1)}
                     </th>
                     <td>{supplierName}</td>
-                    <td>{commissionType === "F" ? "Flat" : "Percentage"}</td>
-                    <td>{commissionValue?.toLocaleString("en-IN")}</td>
+                    <td>{commissionType === 'F' ? 'Flat' : 'Percentage'}</td>
+                    <td>{commissionValue?.toLocaleString('en-IN')}</td>
 
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => supplierUpdateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {supplierDeleteLoading &&
@@ -112,8 +111,7 @@ const DefaultSupplierCommissionTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               supplierDeleteHandler(supplier_id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}

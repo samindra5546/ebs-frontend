@@ -1,7 +1,7 @@
-import { Table } from "react-bootstrap";
-import CustomerInfo from "../Components/CustomerInfo";
-import HeaderInfo from "../Components/HeaderInfo";
-import InvoiceTitleHeader from "../Components/InvoiceTitleHeader";
+import { Table } from 'react-bootstrap';
+import CustomerInfo from '../Components/CustomerInfo';
+import HeaderInfo from '../Components/HeaderInfo';
+import InvoiceTitleHeader from '../Components/InvoiceTitleHeader';
 
 const ReissueInvoice = ({ invoiceData = {} }) => {
   return (
@@ -31,10 +31,10 @@ const ReissueInvoice = ({ invoiceData = {} }) => {
               </thead>
               <tbody>
                 {[
-                  "Price Adjustment for Reissue",
-                  "Reissue Penalty",
-                  "FirstTrip Service Charge",
-                  "Others Charge",
+                  'Price Adjustment for Reissue',
+                  'Reissue Penalty',
+                  'FirstTrip Service Charge',
+                  'Others Charge'
                 ].map((item) => (
                   <tr key={item}>
                     <td>
@@ -66,7 +66,7 @@ const ReissueInvoice = ({ invoiceData = {} }) => {
                   </td>
                   <td className="text-end td-pad-rig">
                     <p className="mb-0">
-                      {invoiceData?.adjustmentPrice?.toLocaleString("en-IN") ??
+                      {invoiceData?.adjustmentPrice?.toLocaleString('en-IN') ??
                         0}
                     </p>
                   </td>
@@ -74,14 +74,14 @@ const ReissueInvoice = ({ invoiceData = {} }) => {
                 <tr>
                   <td colSpan={2} className="text-end td-pad-rig">
                     <p className="mb-0">
-                      {invoiceData?.airlineCharge?.toLocaleString("en-IN") ?? 0}
+                      {invoiceData?.airlineCharge?.toLocaleString('en-IN') ?? 0}
                     </p>
                   </td>
                 </tr>
                 <tr>
                   <td colSpan={2} className="text-end td-pad-rig">
                     <p className="mb-0">
-                      {invoiceData?.serviceCharge?.toLocaleString("en-IN") ?? 0}
+                      {invoiceData?.serviceCharge?.toLocaleString('en-IN') ?? 0}
                     </p>
                   </td>
                 </tr>
@@ -89,7 +89,7 @@ const ReissueInvoice = ({ invoiceData = {} }) => {
                   <td>{invoiceData?.remarks}</td>
                   <td className="text-end td-pad-rig">
                     <p className="mb-0">
-                      {invoiceData?.otherCharge?.toLocaleString("en-IN") ?? 0}
+                      {invoiceData?.otherCharge?.toLocaleString('en-IN') ?? 0}
                     </p>
                   </td>
                 </tr>
@@ -101,7 +101,7 @@ const ReissueInvoice = ({ invoiceData = {} }) => {
                         <b>Grand Total</b>
                       </p>
                       <p className="m-0">
-                        {invoiceData?.ammount?.toLocaleString("en-IN") ?? 0}
+                        {invoiceData?.ammount?.toLocaleString('en-IN') ?? 0}
                       </p>
                     </div>
                   </td>

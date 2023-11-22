@@ -1,128 +1,128 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
-import moment from "moment";
-import React, { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import * as yup from "yup";
-import { scrollToForm } from "../../../../utilities/helperUtils";
-import useFlightCreate from "../../../hooks/useFlightCreate";
-import useFlightUpdate from "../../../hooks/useFlightUpdate";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import TripDetailsInputs from "../../Common/TripDetailsInputs";
-import TripDetailsRemarksStatus from "../../Common/TripDetailsRemarksStatus";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import DynamicDiscountInputExtras from "./DynamicDiscountInputExtras";
-import DynamicDiscountTable from "./DynamicDiscountTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import moment from 'moment';
+import React, { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import { scrollToForm } from '../../../../utilities/helperUtils';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import TripDetailsInputs from '../../Common/TripDetailsInputs';
+import TripDetailsRemarksStatus from '../../Common/TripDetailsRemarksStatus';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import DynamicDiscountInputExtras from './DynamicDiscountInputExtras';
+import DynamicDiscountTable from './DynamicDiscountTable';
 
-const FLAG_TYPES = ["None", "All", "Only", "AllExcept"];
-const REQUIRED_FLAG_TYPES = ["Only", "AllExcept"];
+const FLAG_TYPES = ['None', 'All', 'Only', 'AllExcept'];
+const REQUIRED_FLAG_TYPES = ['Only', 'AllExcept'];
 
 const dynamicDiscountSchema = yup.object().shape({
   name: yup
     .string()
-    .required("Name is required")
-    .max(200, "Name can not be more than 200 characters"),
+    .required('Name is required')
+    .max(200, 'Name can not be more than 200 characters'),
   discountCode: yup
     .string()
-    .required("Discount Code is required")
-    .max(50, "Discount Code can not be more than 200 characters"),
+    .required('Discount Code is required')
+    .max(50, 'Discount Code can not be more than 200 characters'),
   description: yup
     .string()
-    .required("Description is required")
-    .max(2000, "Description can not be more than 200 characters"),
-  suppliers: yup.array().min(1, "Suppliers are required"),
-  tripTypes: yup.array().min(1, "Trip types are required"),
-  cabinClasses: yup.array().min(1, "Cabin classes are required"),
+    .required('Description is required')
+    .max(2000, 'Description can not be more than 200 characters'),
+  suppliers: yup.array().min(1, 'Suppliers are required'),
+  tripTypes: yup.array().min(1, 'Trip types are required'),
+  cabinClasses: yup.array().min(1, 'Cabin classes are required'),
   airlineFlag: yup
     .string()
     .oneOf(FLAG_TYPES)
-    .required("Airline flag is required"),
+    .required('Airline flag is required'),
   airlines: yup
     .array()
-    .when("airlineFlag", (value, schema) =>
+    .when('airlineFlag', (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
-        ? schema.min(1, "Airlines are required")
-        : schema.notRequired(),
+        ? schema.min(1, 'Airlines are required')
+        : schema.notRequired()
     ),
   originAirportFlag: yup
     .string()
     .oneOf(FLAG_TYPES)
-    .required("Origin airport flag is required"),
+    .required('Origin airport flag is required'),
   originAirports: yup
     .array()
-    .when("originAirportFlag", (value, schema) =>
+    .when('originAirportFlag', (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
-        ? schema.min(1, "Origin airports are required")
-        : schema.notRequired(),
+        ? schema.min(1, 'Origin airports are required')
+        : schema.notRequired()
     ),
   destinationAirportFlag: yup
     .string()
     .oneOf(FLAG_TYPES)
-    .required("Destination airport flag is required"),
+    .required('Destination airport flag is required'),
   destinationAirports: yup
     .array()
-    .when("destinationAirportFlag", (value, schema) =>
+    .when('destinationAirportFlag', (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
-        ? schema.min(1, "Destination airports are required")
-        : schema.notRequired(),
+        ? schema.min(1, 'Destination airports are required')
+        : schema.notRequired()
     ),
   originCityFlag: yup
     .string()
     .oneOf(FLAG_TYPES)
-    .required("Origin city flag is required"),
+    .required('Origin city flag is required'),
   originCities: yup
     .array()
-    .when("originCityFlag", (value, schema) =>
+    .when('originCityFlag', (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
-        ? schema.min(1, "Origin Cities are required")
-        : schema.notRequired(),
+        ? schema.min(1, 'Origin Cities are required')
+        : schema.notRequired()
     ),
   destinationCityFlag: yup
     .string()
     .oneOf(FLAG_TYPES)
-    .required("Destination city flag is required"),
+    .required('Destination city flag is required'),
   destinationCities: yup
     .array()
-    .when("destinationCityFlag", (value, schema) =>
+    .when('destinationCityFlag', (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
-        ? schema.min(1, "Destination Cities are required")
-        : schema.notRequired(),
+        ? schema.min(1, 'Destination Cities are required')
+        : schema.notRequired()
     ),
   originCountryFlag: yup
     .string()
     .oneOf(FLAG_TYPES)
-    .required("Origin country flag is required"),
+    .required('Origin country flag is required'),
   originCountries: yup
     .array()
-    .when("originCountryFlag", (value, schema) =>
+    .when('originCountryFlag', (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
-        ? schema.min(1, "Origin Countries are required")
-        : schema.notRequired(),
+        ? schema.min(1, 'Origin Countries are required')
+        : schema.notRequired()
     ),
   destinationCountryFlag: yup
     .string()
     .oneOf(FLAG_TYPES)
-    .required("Destination country flag is required"),
+    .required('Destination country flag is required'),
   destinationCountries: yup
     .array()
-    .when("destinationCountryFlag", (value, schema) =>
+    .when('destinationCountryFlag', (value, schema) =>
       REQUIRED_FLAG_TYPES.includes(value[0])
-        ? schema.min(1, "Destination Countries are required")
-        : schema.notRequired(),
+        ? schema.min(1, 'Destination Countries are required')
+        : schema.notRequired()
     ),
-  discountType: yup.string().oneOf(["F", "P"], "Discount type is required"),
+  discountType: yup.string().oneOf(['F', 'P'], 'Discount type is required'),
   discountValue: yup
     .string()
-    .test("isValue", "Value type is not selected", (value, context) => {
+    .test('isValue', 'Value type is not selected', (value, context) => {
       return !!context.parent.discountValue;
     })
     .test(
-      "greaterThanZero",
-      "Min 1 digit, Max input value 99, after Decimal point 2 digits.",
+      'greaterThanZero',
+      'Min 1 digit, Max input value 99, after Decimal point 2 digits.',
       (value, context) => {
         // Check the condition based on type
-        if (context.parent.discountType === "P") {
+        if (context.parent.discountType === 'P') {
           return (
             parseInt(value) > 0 &&
             parseInt(value) < 100 &&
@@ -130,34 +130,34 @@ const dynamicDiscountSchema = yup.object().shape({
           );
         }
         return true;
-      },
+      }
     )
     .test(
-      "2DigitAndMax16Num",
-      "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+      '2DigitAndMax16Num',
+      'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
       (value, context) => {
         // Check the condition based on type
-        if (context.parent.discountType === "F") {
+        if (context.parent.discountType === 'F') {
           return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
         }
         return true;
-      },
+      }
     ),
   validFrom: yup
     .date()
-    .typeError("Valid from date must be a valid date")
-    .required("Valid from date is required"),
+    .typeError('Valid from date must be a valid date')
+    .required('Valid from date is required'),
   validTo: yup
     .date()
-    .typeError("Valid to date must be a valid date")
-    .required("Valid to date is required")
-    .when("validFrom", (value, schema) =>
+    .typeError('Valid to date must be a valid date')
+    .required('Valid to date is required')
+    .when('validFrom', (value, schema) =>
       value[0] instanceof Date && !isNaN(value[0])
-        ? schema.min(value[0], "Valid to must be greater than valid from")
-        : schema,
+        ? schema.min(value[0], 'Valid to must be greater than valid from')
+        : schema
     ),
-  isActive: yup.boolean().required("isActive is required"),
-  remarks: yup.string(),
+  isActive: yup.boolean().required('isActive is required'),
+  remarks: yup.string()
 });
 
 const DynamicDiscount = () => {
@@ -176,61 +176,61 @@ const DynamicDiscount = () => {
   const toggleActiveField = (fieldName, value = null) => {
     setActiveFields((prev) => ({
       ...prev,
-      [fieldName]: value ? value : !activeFields[fieldName],
+      [fieldName]: value ? value : !activeFields[fieldName]
     }));
   };
 
   const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
-    mode: "all",
-    resolver: yupResolver(dynamicDiscountSchema),
+    mode: 'all',
+    resolver: yupResolver(dynamicDiscountSchema)
   });
 
   const {
     refetch: refetchAllDynamicDiscounts,
     isLoading: isAllDynamicDiscountsLoading,
-    data: { data: allDynamicDiscounts = {} } = {},
+    data: { data: allDynamicDiscounts = {} } = {}
   } = useQuery(
     [
-      `/api/DynamicDiscount/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/DynamicDiscount/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   const { data: { data: dynamicDiscountForUpdate = {} } = {} } = useQuery(
     [`/api/DynamicDiscount/Get/${discountForUpdateId}`],
     {
-      enabled: !!discountForUpdateId,
-    },
+      enabled: !!discountForUpdateId
+    }
   );
 
   const setFormValues = () => {
     setActiveFields({
-      "airlines-switch": Boolean(
-        dynamicDiscountForUpdate?.airlineFlag !== "None",
+      'airlines-switch': Boolean(
+        dynamicDiscountForUpdate?.airlineFlag !== 'None'
       ),
-      "airport-switch": Boolean(
-        dynamicDiscountForUpdate?.originAirportFlag !== "None" ||
-          dynamicDiscountForUpdate?.destinationAirportFlag !== "None",
+      'airport-switch': Boolean(
+        dynamicDiscountForUpdate?.originAirportFlag !== 'None' ||
+          dynamicDiscountForUpdate?.destinationAirportFlag !== 'None'
       ),
-      "city-switch": Boolean(
-        dynamicDiscountForUpdate?.originCityFlag !== "None" ||
-          dynamicDiscountForUpdate?.destinationCityFlag !== "None",
+      'city-switch': Boolean(
+        dynamicDiscountForUpdate?.originCityFlag !== 'None' ||
+          dynamicDiscountForUpdate?.destinationCityFlag !== 'None'
       ),
-      "country-switch": Boolean(
-        dynamicDiscountForUpdate?.originCountryFlag !== "None" ||
-          dynamicDiscountForUpdate?.destinationCountryFlag !== "None",
-      ),
+      'country-switch': Boolean(
+        dynamicDiscountForUpdate?.originCountryFlag !== 'None' ||
+          dynamicDiscountForUpdate?.destinationCountryFlag !== 'None'
+      )
     });
 
     Object.entries(dynamicDiscountForUpdate).forEach(([key, value]) => {
       setValue(key, value);
     });
 
-    setFocus("name");
+    setFocus('name');
     scrollToForm();
   };
 
@@ -243,28 +243,28 @@ const DynamicDiscount = () => {
   // ADD mutation
   const { mutate: discountSubmission, isLoading: isDiscountSubmissionLoading } =
     useFlightCreate({
-      endpoint: "/api/DynamicDiscount/Add",
+      endpoint: '/api/DynamicDiscount/Add',
       onSuccess: () => {
         refetchAllDynamicDiscounts();
         handleReset();
-      },
+      }
     });
 
   // PUT mutation
   const { mutate: discountUpdate, isLoading: discountUpdateLoading } =
     useFlightUpdate({
-      endpoint: "/api/DynamicDiscount/Update",
+      endpoint: '/api/DynamicDiscount/Update',
       onSuccess: () => {
         refetchAllDynamicDiscounts();
         handleReset();
-      },
+      }
     });
 
   const handleFormSubmit = ({ validFrom, validTo, ...restData }) => {
     const payload = {
       ...restData,
-      validFrom: moment(validFrom).format("YYYY-MM-DDTHH:mm"),
-      validTo: moment(validTo).format("YYYY-MM-DDTHH:mm"),
+      validFrom: moment(validFrom).format('YYYY-MM-DDTHH:mm'),
+      validTo: moment(validTo).format('YYYY-MM-DDTHH:mm')
     };
 
     if (discountForUpdateId) {
@@ -305,7 +305,7 @@ const DynamicDiscount = () => {
                 <Controller
                   control={control}
                   name="name"
-                  defaultValue={""}
+                  defaultValue={''}
                   render={({ field, fieldState: { error } }) => (
                     <div className="col-lg-8">
                       <input
@@ -333,7 +333,7 @@ const DynamicDiscount = () => {
                 <Controller
                   control={control}
                   name="discountCode"
-                  defaultValue={""}
+                  defaultValue={''}
                   render={({ field, fieldState: { error } }) => (
                     <div className="col-lg-8">
                       <input
@@ -355,8 +355,7 @@ const DynamicDiscount = () => {
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
                   <label
                     htmlFor="description-switch"
-                    className="mb-1 ms-4 ps-1"
-                  >
+                    className="mb-1 ms-4 ps-1">
                     Description
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -365,7 +364,7 @@ const DynamicDiscount = () => {
                   <Controller
                     control={control}
                     name="description"
-                    defaultValue={""}
+                    defaultValue={''}
                     render={({ field, fieldState: { error } }) => (
                       <>
                         <textarea
@@ -409,13 +408,12 @@ const DynamicDiscount = () => {
                     className="btn btn-primary"
                     disabled={
                       isDiscountSubmissionLoading || discountUpdateLoading
-                    }
-                  >
+                    }>
                     {isDiscountSubmissionLoading || discountUpdateLoading
-                      ? "Loading..."
+                      ? 'Loading...'
                       : dynamicDiscountForUpdate?.id
-                      ? "Update"
-                      : "Add"}
+                        ? 'Update'
+                        : 'Add'}
                   </button>
                   {!!dynamicDiscountForUpdate?.id && (
                     <button
@@ -423,17 +421,15 @@ const DynamicDiscount = () => {
                       className="btn btn-info"
                       onClick={() =>
                         handleReset(discountForUpdateId ? false : true)
-                      }
-                    >
+                      }>
                       Reset
                     </button>
                   )}
                   <button
                     type="button"
                     className="btn btn-danger"
-                    onClick={() => handleReset(true)}
-                  >
-                    {dynamicDiscountForUpdate?.id ? "Cancel" : "Reset"}
+                    onClick={() => handleReset(true)}>
+                    {dynamicDiscountForUpdate?.id ? 'Cancel' : 'Reset'}
                   </button>
                 </div>
               </div>

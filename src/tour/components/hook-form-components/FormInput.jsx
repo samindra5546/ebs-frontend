@@ -14,7 +14,7 @@ const FormInput = ({
       name={name}
       control={control}
       defaultValue={defaultValue}
-      render={({ field, fieldState: { error  } }) => (
+      render={({ field, fieldState: { error } }) => (
         <Fragment>
           {!isMultiline ? (
             <input

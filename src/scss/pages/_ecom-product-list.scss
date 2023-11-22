@@ -22,7 +22,7 @@
     font-size: 1.5rem;
     margin-bottom: 0;
     float: right;
-    @include respond("phone") {
+    @include respond('phone') {
       float: none;
       margin-top: 0.625rem;
     }
@@ -60,7 +60,7 @@
     color: $d-ctl;
     font-size: 0.875rem;
   }
-  @include respond("phone") {
+  @include respond('phone') {
     margin-bottom: 0;
   }
 }

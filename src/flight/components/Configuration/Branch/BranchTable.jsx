@@ -1,15 +1,15 @@
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
 
-import { useMutation } from "@tanstack/react-query";
-import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import Loader from "../../SharedLayouts/Loader";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { useMutation } from '@tanstack/react-query';
+import Swal from 'sweetalert2';
+import flightAPI from '../../../helpers/flightAPI';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 
 const BranchTable = ({
   allBranch,
@@ -19,21 +19,21 @@ const BranchTable = ({
   allBranchLoading,
   refetch,
   reset,
-  setBranchId: setBranchIdFromParent,
+  setBranchId: setBranchIdFromParent
 }) => {
-  const [branchId, setBranchId] = useState("");
+  const [branchId, setBranchId] = useState('');
 
   // service Delete mutation
   const { mutate: branchDeleteMutate, isLoading: branchDeleteLoading } =
     useMutation(() => flightAPI.delete(`/api/Branch/Delete/${branchId}`), {
       enabled: !!branchId,
       onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
-        setBranchIdFromParent("");
+        setBranchIdFromParent('');
       },
-      onError: handleOnErrorValidationMessage,
+      onError: handleOnErrorValidationMessage
     });
   const branchDeleteHandler = (id) => {
     if (id) {
@@ -51,7 +51,7 @@ const BranchTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col" className="w-25">
@@ -75,7 +75,7 @@ const BranchTable = ({
             <th scope="col" className="w-25">
               Youtube
             </th>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -97,7 +97,7 @@ const BranchTable = ({
                   facebookUrl,
                   instagramUrl,
                   youTubeUrl,
-                  id: branch_id,
+                  id: branch_id
                 } = item;
                 return (
                   <tr key={idx}>
@@ -115,8 +115,7 @@ const BranchTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => branchUpdateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {branchDeleteLoading && branchId === branch_id ? (
@@ -126,8 +125,7 @@ const BranchTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               branchDeleteHandler(branch_id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}

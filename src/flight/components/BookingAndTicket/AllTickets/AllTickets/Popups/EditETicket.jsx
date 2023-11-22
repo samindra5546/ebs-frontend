@@ -1,30 +1,30 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Modal } from "react-bootstrap";
-import { Controller, useForm } from "react-hook-form";
-import * as yup from "yup";
-import { prettyDateTime } from "../../../../../../utilities/dateFormatter";
-import flightAPI from "../../../../../helpers/flightAPI";
-import mutationToaster from "../../../../../helpers/mutationToaster";
-import { getPassengerType } from "../../../../../helpers/utilities";
-import PhoneNumberInputController from "../../../../Common/FormComponents/PhoneNumberInputController";
-import TextInputController from "../../../../Common/FormComponents/TextInputController";
-import CustomTable from "../../../../Common/TableComponents/CustomTable";
-import CustomLoading from "../../../../SharedLayouts/CustomLoading";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Modal } from 'react-bootstrap';
+import { Controller, useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
+import flightAPI from '../../../../../helpers/flightAPI';
+import mutationToaster from '../../../../../helpers/mutationToaster';
+import { getPassengerType } from '../../../../../helpers/utilities';
+import PhoneNumberInputController from '../../../../Common/FormComponents/PhoneNumberInputController';
+import TextInputController from '../../../../Common/FormComponents/TextInputController';
+import CustomTable from '../../../../Common/TableComponents/CustomTable';
+import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const EditETicket = ({
   open = false,
   handleClose = console.log,
   refetchAllPassengers = console.log,
-  bookingId,
+  bookingId
 }) => {
   const quertClient = useQueryClient();
 
   const {
     data: { data: passengerInfo = [] } = {},
-    isLoading: passengerInfoLoading,
+    isLoading: passengerInfoLoading
   } = useQuery([`/api/AllTicket/GetPassengerInfoETicket/${bookingId}`], {
-    cacheTime: 0,
+    cacheTime: 0
   });
 
   const passengerInfoValidationScheme = yup.object({
@@ -34,65 +34,65 @@ const EditETicket = ({
         isLeadPax: yup.boolean().notRequired(),
         email: yup
           .string()
-          .when("isLeadPax", (value, schema) =>
+          .when('isLeadPax', (value, schema) =>
             value[0] === true
               ? schema
-                  .required("Email is required for lead passenger")
-                  .email("Invalid email format")
-              : schema.notRequired(),
+                  .required('Email is required for lead passenger')
+                  .email('Invalid email format')
+              : schema.notRequired()
           ),
         phone: yup
           .string()
-          .when("isLeadPax", (value, schema) =>
+          .when('isLeadPax', (value, schema) =>
             value[0] === true
-              ? schema.required("Phone number is required for lead passenger")
-              : schema.notRequired(),
+              ? schema.required('Phone number is required for lead passenger')
+              : schema.notRequired()
           ),
         countryCode: yup
           .string()
-          .when("isLeadPax", (value, schema) =>
+          .when('isLeadPax', (value, schema) =>
             value[0] === true
-              ? schema.required("Country code is required for lead passenger")
-              : schema.notRequired(),
-          ),
-      }),
-    ),
+              ? schema.required('Country code is required for lead passenger')
+              : schema.notRequired()
+          )
+      })
+    )
   });
 
   const {
     control,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(passengerInfoValidationScheme),
+    mode: 'all',
+    resolver: yupResolver(passengerInfoValidationScheme)
   });
 
   const {
     mutate: updatePassengerInfoMutation,
-    isLoading: updatePassengerInfoLoading,
+    isLoading: updatePassengerInfoLoading
   } = useMutation(
     (payload) =>
       mutationToaster(
-        flightAPI.put("/api/AllTicket/UpdatePassengerInfoETicket", payload),
+        flightAPI.put('/api/AllTicket/UpdatePassengerInfoETicket', payload)
       ),
     {
       onSuccess: () => {
         quertClient.invalidateQueries([
-          `/api/AllTicket/GetETicketHistory/${bookingId}`,
+          `/api/AllTicket/GetETicketHistory/${bookingId}`
         ]);
         refetchAllPassengers();
         handleClose();
-      },
-    },
+      }
+    }
   );
 
   const columns = [
     {
-      field: "bookingPassengerId",
-      headerName: "Id",
-      headerClasses: "w-5",
+      field: 'bookingPassengerId',
+      headerName: 'Id',
+      headerClasses: 'w-5',
       renderCell: ({ index, value }) => {
         return (
           <Controller
@@ -107,16 +107,16 @@ const EditETicket = ({
             )}
           />
         );
-      },
+      }
     },
     {
-      field: "eTicketNumber",
+      field: 'eTicketNumber'
     },
     {
-      field: "passengerName",
+      field: 'passengerName'
     },
     {
-      field: "type",
+      field: 'type',
       renderCell: ({ index, value }) => {
         return (
           <Controller
@@ -131,11 +131,11 @@ const EditETicket = ({
             )}
           />
         );
-      },
+      }
     },
     {
-      field: "isLeadPax",
-      bodyClasses: "text-center",
+      field: 'isLeadPax',
+      bodyClasses: 'text-center',
       renderCell: ({ index, value }) => {
         return (
           <Controller
@@ -144,20 +144,20 @@ const EditETicket = ({
             defaultValue={value}
             render={({ field }) => (
               <>
-                {value ? "Yes" : "No"}
+                {value ? 'Yes' : 'No'}
                 <input hidden {...field} />
               </>
             )}
           />
         );
-      },
+      }
     },
     {
-      field: "ticketIssueDate",
-      renderCell: ({ value }) => prettyDateTime(value),
+      field: 'ticketIssueDate',
+      renderCell: ({ value }) => prettyDateTime(value)
     },
     {
-      field: "email",
+      field: 'email',
       renderCell: ({ index, value }) => {
         return (
           <TextInputController
@@ -167,11 +167,11 @@ const EditETicket = ({
             hideErrorMessage
           />
         );
-      },
+      }
     },
     {
-      field: "phone",
-      headerName: "Contact Number",
+      field: 'phone',
+      headerName: 'Contact Number',
       renderCell: ({ index, value }) => {
         return (
           <PhoneNumberInputController
@@ -181,8 +181,8 @@ const EditETicket = ({
             hideErrorMessage
           />
         );
-      },
-    },
+      }
+    }
   ];
 
   const handleFormSubmit = (data) => {
@@ -195,8 +195,7 @@ const EditETicket = ({
       onHide={handleClose}
       aria-labelledby="edit-eticker-preview-modal"
       centered
-      size="xl"
-    >
+      size="xl">
       <Modal.Header closeButton>
         <Modal.Title id="edit-eticker-preview-modal" className="d-flex gap-3">
           Edit E-Ticket
@@ -220,8 +219,7 @@ const EditETicket = ({
                       <span
                         role="alert"
                         key={`${idx}-${i}`}
-                        className="d-block text-danger"
-                      >
+                        className="d-block text-danger">
                         * {e?.message}
                       </span>
                     );
@@ -233,9 +231,8 @@ const EditETicket = ({
                 <button
                   type="submit"
                   className="btn btn-primary"
-                  disabled={updatePassengerInfoLoading}
-                >
-                  {updatePassengerInfoLoading ? "Updating..." : "Update"}
+                  disabled={updatePassengerInfoLoading}>
+                  {updatePassengerInfoLoading ? 'Updating...' : 'Update'}
                 </button>
 
                 <button
@@ -243,8 +240,7 @@ const EditETicket = ({
                   onClick={() => {
                     reset();
                   }}
-                  className="btn btn-danger"
-                >
+                  className="btn btn-danger">
                   Reset
                 </button>
               </div>

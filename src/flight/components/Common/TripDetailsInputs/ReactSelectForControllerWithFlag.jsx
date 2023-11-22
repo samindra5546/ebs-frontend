@@ -1,28 +1,28 @@
-import React, { useEffect } from "react";
-import { Controller } from "react-hook-form";
-import ReactSelectForController from "./ReactSelectForController";
+import React, { useEffect } from 'react';
+import { Controller } from 'react-hook-form';
+import ReactSelectForController from './ReactSelectForController';
 
 const ReactSelectForControllerWithFlag = ({
   control = {},
   field = {},
-  listFieldName = "",
+  listFieldName = '',
   disabledStatus = false,
-  listOptions = [],
+  listOptions = []
 }) => {
   const conditions = [
-    { title: "None", value: "None" },
-    { title: "All", value: "All" },
-    { title: "Only", value: "Only" },
-    { title: "All Except", value: "AllExcept" },
+    { title: 'None', value: 'None' },
+    { title: 'All', value: 'All' },
+    { title: 'Only', value: 'Only' },
+    { title: 'All Except', value: 'AllExcept' }
   ];
 
   useEffect(() => {
     if (disabledStatus) {
-      field?.onChange("None");
+      field?.onChange('None');
     }
   }, [disabledStatus]);
 
-  const selectorDisabled = Boolean(["None", "All"].includes(field?.value));
+  const selectorDisabled = Boolean(['None', 'All'].includes(field?.value));
 
   return (
     <div className="row">
@@ -32,8 +32,7 @@ const ReactSelectForControllerWithFlag = ({
           id="val-roleId"
           name="val-roleId"
           disabled={disabledStatus}
-          {...field}
-        >
+          {...field}>
           {conditions?.map((item) => (
             <option value={item.value} key={item.value}>
               {item.title}

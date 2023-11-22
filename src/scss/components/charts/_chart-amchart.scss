@@ -198,7 +198,7 @@
 
 .amChartsPeriodSelector {
   & > fieldset > div {
-    @include respond("tab-port") {
+    @include respond('tab-port') {
       float: none !important;
       display: block !important;
       margin-bottom: 0.625rem;

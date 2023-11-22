@@ -1,42 +1,42 @@
-import { useQuery } from "@tanstack/react-query";
-import React from "react";
-import { convertToTitleCase } from "../../../../../../utilities/helperUtils";
-import FormInputLabel from "../../../../Common/FormComponents/FormInputLabel";
-import SelectInputController from "../../../../Common/FormComponents/SelectInputController";
-import TextInputController from "../../../../Common/FormComponents/TextInputController";
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
+import FormInputLabel from '../../../../Common/FormComponents/FormInputLabel';
+import SelectInputController from '../../../../Common/FormComponents/SelectInputController';
+import TextInputController from '../../../../Common/FormComponents/TextInputController';
 
 const BookingDetailsForm = ({ control = {} }) => {
   const { data: { data: tripTypeOptions = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForTripTypes",
+    '/api/CommonDropdown/DropdownForTripTypes'
   ]);
 
   const formInputs = [
     {
-      name: "bookingCode",
+      name: 'bookingCode',
       props: {
-        readOnly: true,
-      },
+        readOnly: true
+      }
     },
     {
-      name: "ticketStatus",
+      name: 'ticketStatus',
       props: {
-        readOnly: true,
-      },
+        readOnly: true
+      }
     },
     {
-      name: "supplierPNR",
+      name: 'supplierPNR'
     },
     {
-      name: "airlinePNR",
+      name: 'airlinePNR'
     },
     {
-      name: "tripTypeId",
-      label: "Journey Type",
+      name: 'tripTypeId',
+      label: 'Journey Type',
       controller: SelectInputController,
       props: {
-        options: tripTypeOptions,
-      },
-    },
+        options: tripTypeOptions
+      }
+    }
   ];
 
   return (
@@ -47,7 +47,7 @@ const BookingDetailsForm = ({ control = {} }) => {
             name,
             label,
             controller: InputController = TextInputController,
-            props = {},
+            props = {}
           }) => (
             <div className="col-xl-6 form-group mb-2 row " key={name}>
               <div className="col-lg-4">
@@ -61,7 +61,7 @@ const BookingDetailsForm = ({ control = {} }) => {
                 <InputController control={control} name={name} {...props} />
               </div>
             </div>
-          ),
+          )
         )}
       </div>
     </div>

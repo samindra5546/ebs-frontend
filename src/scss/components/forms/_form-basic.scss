@@ -22,11 +22,11 @@
     background: $body-bg;
     border-color: #ececec;
     color: #000;
-    &[type="file"] {
+    &[type='file'] {
       padding: 6px 10px;
     }
   }
-  &[type="file"] {
+  &[type='file'] {
     padding: 0 0.75rem;
   }
 }
@@ -41,8 +41,8 @@ textarea.form-control {
 }
 
 // Input Color
-[data-theme-version="light"],
-[data-theme-version="dark"] {
+[data-theme-version='light'],
+[data-theme-version='dark'] {
   .input-primary {
     .form-control {
       border-color: var(--primary);
@@ -90,8 +90,8 @@ textarea.form-control {
   }
 }
 // Input Outline
-[data-theme-version="light"],
-[data-theme-version="dark"] {
+[data-theme-version='light'],
+[data-theme-version='dark'] {
   .input-primary-o {
     .form-control {
       border-color: var(--primary);
@@ -188,7 +188,7 @@ textarea.form-control {
   background: #656c73;
   white-space: nowrap;
   color: $white;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $d-border;
     border-color: $d-border;
     color: $body-color;
@@ -215,7 +215,7 @@ textarea.form-control {
 .form-file {
   border: 0.0625rem solid $border;
   background: $white;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $d-bg;
     border-color: $d-border;
   }
@@ -311,7 +311,7 @@ textarea.form-control {
   font-size: 0.76563rem;
   border-radius: 0.5rem;
   height: calc(1.5em + 0.5rem + 2px);
-  &[type="file"] {
+  &[type='file'] {
     line-height: 2.5;
     padding: 0.257rem 0.5rem;
   }

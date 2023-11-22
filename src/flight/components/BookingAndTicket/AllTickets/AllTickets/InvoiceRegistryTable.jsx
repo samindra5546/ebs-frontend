@@ -1,20 +1,20 @@
-import { Fragment, useState } from "react";
-import { AiFillMail, AiFillPrinter, AiFillEdit } from "react-icons/ai";
+import { Fragment, useState } from 'react';
+import { AiFillMail, AiFillPrinter, AiFillEdit } from 'react-icons/ai';
 import {
   dateFormatter,
-  timeFormatter,
-} from "../../../../../utilities/dateFormatter";
-import CustomTable from "../../../Common/TableComponents/CustomTable";
-import DownloadInvoice from "./Popups/DownloadInvoice";
-import SendInvoiceEmail from "./Popups/SendInvoiceEmail";
-import EditReIssuedInvoice from "./AllTicketInvoice/EditReIssuedInvoice";
-import EditRefundedInvoice from "./AllTicketInvoice/EditRefundedInvoice";
-import EditCustomInvoice from "./AllTicketInvoice/EditCustomInvoice";
+  timeFormatter
+} from '../../../../../utilities/dateFormatter';
+import CustomTable from '../../../Common/TableComponents/CustomTable';
+import DownloadInvoice from './Popups/DownloadInvoice';
+import SendInvoiceEmail from './Popups/SendInvoiceEmail';
+import EditReIssuedInvoice from './AllTicketInvoice/EditReIssuedInvoice';
+import EditRefundedInvoice from './AllTicketInvoice/EditRefundedInvoice';
+import EditCustomInvoice from './AllTicketInvoice/EditCustomInvoice';
 
 const InvoiceRegistryTable = ({
   allInvoicesLoading = false,
   allInvoices = [],
-  refetchAllInvoices,
+  refetchAllInvoices
 }) => {
   const [invoiceForDownloadId, setInvoiceForDownloadId] = useState(null);
   const [invoiceForEmailId, setInvoiceForEmailId] = useState(null);
@@ -25,13 +25,13 @@ const InvoiceRegistryTable = ({
     ticketIssue: 1,
     reissue: 2,
     refund: 3,
-    custom: 4,
+    custom: 4
   };
 
   const columns = [
     {
-      field: "generatedOn",
-      headerClasses: "w-10",
+      field: 'generatedOn',
+      headerClasses: 'w-10',
       headerName: (
         <>
           Generated <br /> on
@@ -42,54 +42,54 @@ const InvoiceRegistryTable = ({
           {dateFormatter(value)} <br />
           {timeFormatter(value)}
         </>
-      ),
+      )
     },
     {
-      field: "generatedBy",
+      field: 'generatedBy',
       headerName: (
         <>
           Generated <br /> by
         </>
-      ),
+      )
     },
     {
-      field: "invoiceNumber",
+      field: 'invoiceNumber',
       headerName: (
         <>
           Invoice <br /> Number
         </>
-      ),
+      )
     },
     {
-      field: "costComponent",
+      field: 'costComponent',
       headerName: (
         <>
           Cost <br /> Component
         </>
-      ),
+      )
     },
     {
-      field: "remarks",
+      field: 'remarks'
     },
     {
-      field: "amount",
+      field: 'amount',
       headerName: (
         <>
           Invoice <br /> Amount <br /> (BDT)
         </>
       ),
-      renderCell: ({ value }) => value?.toLocaleString("en-IN") ?? 0,
+      renderCell: ({ value }) => value?.toLocaleString('en-IN') ?? 0
     },
     {
-      field: "paymentStatus",
+      field: 'paymentStatus',
       headerName: (
         <>
           Payment <br /> Status
         </>
-      ),
+      )
     },
     {
-      field: "paidOn",
+      field: 'paidOn',
       headerName: (
         <>
           Paid <br /> on
@@ -101,19 +101,19 @@ const InvoiceRegistryTable = ({
             {dateFormatter(value)} <br />
             {timeFormatter(value)}
           </>
-        ),
+        )
     },
     {
-      field: "trxId",
-      headerName: <>Trx ID</>,
+      field: 'trxId',
+      headerName: <>Trx ID</>
     },
     {
-      field: "paymentGatewayName",
-      headerName: <>PGW</>,
+      field: 'paymentGatewayName',
+      headerName: <>PGW</>
     },
     {
-      field: "action",
-      headerClasses: "w-5 text-center",
+      field: 'action',
+      headerClasses: 'w-5 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <button
@@ -123,8 +123,7 @@ const InvoiceRegistryTable = ({
             onClick={() => {
               setInvoiceId(row.id);
               setInvoiceTypeId(row?.invoiceTypeId);
-            }}
-          >
+            }}>
             <AiFillEdit className="cusotom-icon" />
           </button>
           <button
@@ -133,8 +132,7 @@ const InvoiceRegistryTable = ({
             onClick={() => {
               setInvoiceForDownloadId(row?.id);
               setInvoiceTypeId(row?.invoiceTypeId);
-            }}
-          >
+            }}>
             <AiFillPrinter className="cusotom-icon" />
           </button>
           <button
@@ -143,13 +141,12 @@ const InvoiceRegistryTable = ({
             onClick={() => {
               setInvoiceForEmailId(row?.id);
               setInvoiceTypeId(row?.invoiceTypeId);
-            }}
-          >
+            }}>
             <AiFillMail className="cusotom-icon" />
           </button>
         </div>
-      ),
-    },
+      )
+    }
   ];
 
   return (

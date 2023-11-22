@@ -1,13 +1,13 @@
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import React from "react";
-import { RxDragHandleHorizontal } from "react-icons/rx";
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import React from 'react';
+import { RxDragHandleHorizontal } from 'react-icons/rx';
 
 const PaymentMethodDraggableItem = ({
   i,
   paymentMethod,
   paymentMethodUpdateHandler,
-  paymentMethodDeleteHandler,
+  paymentMethodDeleteHandler
 }) => {
   const {
     attributes,
@@ -16,19 +16,19 @@ const PaymentMethodDraggableItem = ({
     transform,
     transition,
     isDragging,
-    isOver,
+    isOver
   } = useSortable({
     id: paymentMethod?.id,
     transition: {
       duration: 150, // milliseconds
-      easing: "cubic-bezier(0.25, 1, 0.5, 1)",
-    },
+      easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
+    }
   });
   const style = {
     transform: CSS.Transform.toString(transform),
     opacity: isDragging ? 0.5 : 1,
     transition,
-    color: isOver ? "blue" : undefined,
+    color: isOver ? 'blue' : undefined
   };
 
   return (
@@ -46,10 +46,10 @@ const PaymentMethodDraggableItem = ({
       <td {...attributes} {...listeners}>
         <div className="d-flex justify-content-center align-items-center">
           <img
-            src={paymentMethod?.logoUrl ?? "https://via.placeholder.com/150x40"}
+            src={paymentMethod?.logoUrl ?? 'https://via.placeholder.com/150x40'}
             alt=""
             className="rounded d-block"
-            height={"40px"}
+            height={'40px'}
           />
         </div>
       </td>
@@ -100,16 +100,14 @@ const PaymentMethodDraggableItem = ({
         <div className="d-flex gap-1 justify-content-center ">
           <button
             onClick={() => paymentMethodUpdateHandler(paymentMethod)}
-            className="btn btn-primary shadow btn-xs sharp me-1"
-          >
+            className="btn btn-primary shadow btn-xs sharp me-1">
             <i className="fas fa-pencil-alt"></i>
           </button>
           <button
             className="btn btn-danger shadow btn-xs sharp"
             onClick={() => {
               paymentMethodDeleteHandler(paymentMethod?.id);
-            }}
-          >
+            }}>
             <i className="fa fa-trash"></i>
           </button>
           {/* )} */}

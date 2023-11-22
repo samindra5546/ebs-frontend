@@ -1,7 +1,7 @@
-import { Table } from "react-bootstrap";
-import CustomerInfo from "../Components/CustomerInfo";
-import HeaderInfo from "../Components/HeaderInfo";
-import InvoiceTitleHeader from "../Components/InvoiceTitleHeader";
+import { Table } from 'react-bootstrap';
+import CustomerInfo from '../Components/CustomerInfo';
+import HeaderInfo from '../Components/HeaderInfo';
+import InvoiceTitleHeader from '../Components/InvoiceTitleHeader';
 
 const RefundCreditNote = ({ invoiceData = {} }) => {
   return (
@@ -31,10 +31,10 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
               </thead>
               <tbody>
                 {[
-                  "Original Ticket Price",
-                  "Refund Penalty",
-                  "FirstTrip Service Charge",
-                  "Others Charge",
+                  'Original Ticket Price',
+                  'Refund Penalty',
+                  'FirstTrip Service Charge',
+                  'Others Charge'
                 ].map((item) => (
                   <tr key={item}>
                     <td>
@@ -67,7 +67,7 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
                   <td className="text-end td-pad-rig">
                     <p className="mb-0">
                       {invoiceData?.originalTicketPrice?.toLocaleString(
-                        "en-IN",
+                        'en-IN'
                       ) ?? 0}
                     </p>
                   </td>
@@ -75,14 +75,14 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
                 <tr>
                   <td colSpan={2} className="text-end td-pad-rig">
                     <p className="mb-0">
-                      {invoiceData?.airlineCharge?.toLocaleString("en-IN") ?? 0}
+                      {invoiceData?.airlineCharge?.toLocaleString('en-IN') ?? 0}
                     </p>
                   </td>
                 </tr>
                 <tr>
                   <td colSpan={2} className="text-end td-pad-rig">
                     <p className="mb-0">
-                      {invoiceData?.serviceCharge?.toLocaleString("en-IN") ?? 0}
+                      {invoiceData?.serviceCharge?.toLocaleString('en-IN') ?? 0}
                     </p>
                   </td>
                 </tr>
@@ -90,7 +90,7 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
                   <td>{invoiceData?.remarks}</td>
                   <td className="text-end td-pad-rig">
                     <p className="mb-0">
-                      {invoiceData?.otherCharge?.toLocaleString("en-IN") ?? 0}
+                      {invoiceData?.otherCharge?.toLocaleString('en-IN') ?? 0}
                     </p>
                   </td>
                 </tr>
@@ -102,7 +102,7 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
                         <b>Grand Total</b>
                       </p>
                       <p className="m-0">
-                        {invoiceData?.ammount?.toLocaleString("en-IN") ?? 0}
+                        {invoiceData?.ammount?.toLocaleString('en-IN') ?? 0}
                       </p>
                     </div>
                   </td>

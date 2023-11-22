@@ -1,4 +1,4 @@
-import * as yup from "yup";
+import * as yup from 'yup';
 
 //organization create schema
 export const organizationSchema = yup
@@ -6,7 +6,7 @@ export const organizationSchema = yup
     name: yup
       .string()
       .trim()
-      .required("Organization name required")
-      .max(200, "Organization name should be less than 200 characters"),
+      .required('Organization name required')
+      .max(200, 'Organization name should be less than 200 characters')
   })
   .required();

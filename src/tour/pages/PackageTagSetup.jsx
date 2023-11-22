@@ -1,8 +1,6 @@
-import { PackageTag } from "../components/package-tag/PackageTag";
+import { PackageTag } from '../components/package-tag/PackageTag';
 
 const PackageTagSetup = () => {
-  return (
-    <PackageTag/>
-  )
-}
+  return <PackageTag />;
+};
 export default PackageTagSetup;

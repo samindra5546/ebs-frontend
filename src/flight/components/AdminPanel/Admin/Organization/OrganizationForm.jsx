@@ -1,19 +1,18 @@
-import React from "react";
-import FormInputLabel from "../../../Common/FormComponents/FormInputLabel";
-import TextInputController from "../../../Common/FormComponents/TextInputController";
+import React from 'react';
+import FormInputLabel from '../../../Common/FormComponents/FormInputLabel';
+import TextInputController from '../../../Common/FormComponents/TextInputController';
 
 const OrganizationForm = ({
   control = {},
   handleFormSubmit = () => {},
   formReset = () => {},
   isLoading = false,
-  isUpdating = false,
+  isUpdating = false
 }) => {
   return (
     <form
       className="form-valide"
-      onSubmit={control?.handleSubmit(handleFormSubmit)}
-    >
+      onSubmit={control?.handleSubmit(handleFormSubmit)}>
       <div className="row">
         <div className="col-xl-6">
           <div className="form-group mb-3 row">
@@ -38,30 +37,27 @@ const OrganizationForm = ({
                 <button
                   type="submit"
                   className="btn btn-primary"
-                  disabled={isLoading}
-                >
-                  {isLoading ? `Saving...` : "Save"}
+                  disabled={isLoading}>
+                  {isLoading ? `Saving...` : 'Save'}
                 </button>
               ) : (
                 <button type="submit" className="btn btn-primary">
-                  {isLoading ? `Updating...` : "Update"}
+                  {isLoading ? `Updating...` : 'Update'}
                 </button>
               )}
               {isUpdating && (
                 <button
                   type="button"
                   onClick={() => formReset(false)}
-                  className="btn btn-info"
-                >
+                  className="btn btn-info">
                   Reset
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => formReset()}
-                className="btn btn-danger"
-              >
-                {isUpdating ? "Cancel" : "Reset"}
+                className="btn btn-danger">
+                {isUpdating ? 'Cancel' : 'Reset'}
               </button>
             </div>
           </div>

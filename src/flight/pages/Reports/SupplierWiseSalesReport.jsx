@@ -1,42 +1,42 @@
-import React, { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { useQuery } from "@tanstack/react-query";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import PageTitle from "../../components/SharedLayouts/PageTitle";
-import Select from "react-select";
-import useFlightCreate from "../../hooks/useFlightCreate";
-import { downloadExcelCsvFile } from "../../helpers/downloadExelCsvFile";
-import { Table } from "react-bootstrap";
-import TableLoaderSkeleton from "../../components/SharedLayouts/TableLoaderSkeleton";
-import TableEmptyMessage from "../../components/SharedLayouts/TableEmptyMessage";
-import { Fragment } from "react";
+import React, { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { useQuery } from '@tanstack/react-query';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
+import Select from 'react-select';
+import useFlightCreate from '../../hooks/useFlightCreate';
+import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
+import { Table } from 'react-bootstrap';
+import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
+import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
+import { Fragment } from 'react';
 
 const SupplierWiseSalesReport = () => {
   const [downloadTypes] = useState([
-    { id: "excel", name: "Excel" },
-    { id: "csv", name: "CSV" },
+    { id: 'excel', name: 'Excel' },
+    { id: 'csv', name: 'CSV' }
   ]);
   const [donwloadPayload, setDonwloadPayload] = useState({});
 
   //.........getting sector Type data.........//
   const { data: { data: sectorsData = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForFlightTypes",
+    '/api/CommonDropdown/DropdownForFlightTypes'
   ]);
 
   //.........getting routes Type data.........//
   const { data: { data: routesData = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForTripTypes",
+    '/api/CommonDropdown/DropdownForTripTypes'
   ]);
 
   //.........getting Suppliers Type data.........//
   const { data: { data: suppliersData = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForSuppliers",
+    '/api/CommonDropdown/DropdownForSuppliers'
   ]);
 
   //.........getting data low to high Type data.........//
   const { data: { data: lowToHighData = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForFilterTypes",
+    '/api/CommonDropdown/DropdownForFilterTypes'
   ]);
 
   // POST search mutation
@@ -44,25 +44,25 @@ const SupplierWiseSalesReport = () => {
     mutate: allSuppliersReportsDataMutate,
     isLoading: allSuppliersReportsDataLoading,
     data: { data: allSuppliersReportsData = {} } = {},
-    reset: queryReset,
+    reset: queryReset
   } = useFlightCreate({
-    endpoint: "/api/Report/GetSupplierWiseSalesReportN",
-    onSuccess: () => {},
+    endpoint: '/api/Report/GetSupplierWiseSalesReportN',
+    onSuccess: () => {}
   });
 
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFile({
       payload: { ...donwloadPayload, type: downloadType },
-      apiEndoint: "/api/Report/GetSupplierWiseSalesReportNExport",
-      fileName: "Suppliers_WiseSalesReports",
-      type: downloadType,
+      apiEndoint: '/api/Report/GetSupplierWiseSalesReportNExport',
+      fileName: 'Suppliers_WiseSalesReports',
+      type: downloadType
     });
   };
 
   const filter_schema = yup.object({
-    fromDate: yup.string().trim().required("From date is required"),
-    toDate: yup.string().trim().required("To date is required"),
+    fromDate: yup.string().trim().required('From date is required'),
+    toDate: yup.string().trim().required('To date is required')
   });
 
   //  Hook form for  validation  and  form  handling //
@@ -72,21 +72,21 @@ const SupplierWiseSalesReport = () => {
     reset,
     control,
     watch,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(filter_schema),
+    mode: 'all',
+    resolver: yupResolver(filter_schema)
   });
 
   //onSubmit
   const onSubmit = (data) => {
     const {
-      fromDate = "",
-      toDate = "",
+      fromDate = '',
+      toDate = '',
       tripTypeIds = [],
       flightTypeIds = [],
       supplierIds = [],
-      filterTypeId = null,
+      filterTypeId = null
     } = data;
 
     const payload = {
@@ -97,7 +97,7 @@ const SupplierWiseSalesReport = () => {
       tripTypeIds: tripTypeIds.map((item) => item.id),
       flightTypeIds: flightTypeIds.map((item) => item.id),
       supplierIds: supplierIds.map((item) => item.id),
-      filterTypeId: filterTypeId ? parseInt(filterTypeId) : null,
+      filterTypeId: filterTypeId ? parseInt(filterTypeId) : null
     };
 
     if (fromDate && toDate) {
@@ -106,50 +106,50 @@ const SupplierWiseSalesReport = () => {
     }
   };
 
-  const fromDate = watch("fromDate");
-  const toDate = watch("toDate");
+  const fromDate = watch('fromDate');
+  const toDate = watch('toDate');
 
   const totalSalesAmount = allSuppliersReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainSalesAmount = data?.salesAmount;
       return sum + mainSalesAmount;
     },
-    0,
+    0
   );
   const totalSalesContribution = allSuppliersReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainSalesContribution = data?.salesContribution;
       return sum + mainSalesContribution;
     },
-    0,
+    0
   );
   const totalNumberOfTicket = allSuppliersReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainnumberOfTicket = data?.numberOfTicket;
       return sum + mainnumberOfTicket;
     },
-    0,
+    0
   );
   const totalSumOfTicketCount = allSuppliersReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainsumOfTicketCount = data?.sumOfTicketCount;
       return sum + mainsumOfTicketCount;
     },
-    0,
+    0
   );
   const grandTotalSegment = allSuppliersReportsData?.data?.data?.reduce(
     (sum, data) => {
       const maintotalSegment = data?.totalSegment;
       return sum + maintotalSegment;
     },
-    0,
+    0
   );
 
   return (
     <div>
       <PageTitle
-        activeMenu={"Supplier Wise Sales Report"}
-        motherMenu={"Sales Reports"}
+        activeMenu={'Supplier Wise Sales Report'}
+        motherMenu={'Sales Reports'}
       />
       <div className="row">
         <div className="col-lg-12">
@@ -163,15 +163,14 @@ const SupplierWiseSalesReport = () => {
                     id="downloadType"
                     name="downloadType"
                     disabled={!allSuppliersReportsData?.data?.data}
-                    {...register("type")}
+                    {...register('type')}
                     onChange={(e) => {
                       reportDonwloadhandler(e.target.value);
-                    }}
-                  >
-                    <option value={""} hidden>
+                    }}>
+                    <option value={''} hidden>
                       Download As
                     </option>
-                    {downloadTypes?.map(({ name = "", id = "" }) => (
+                    {downloadTypes?.map(({ name = '', id = '' }) => (
                       <option value={id} key={id}>
                         {name}
                       </option>
@@ -189,8 +188,7 @@ const SupplierWiseSalesReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="fromDate"
-                        >
+                          htmlFor="fromDate">
                           From Date
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -200,7 +198,7 @@ const SupplierWiseSalesReport = () => {
                             className="form-control"
                             id="fromDate"
                             name="fromDate"
-                            {...register("fromDate")}
+                            {...register('fromDate')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -215,8 +213,7 @@ const SupplierWiseSalesReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="toDate "
-                        >
+                          htmlFor="toDate ">
                           To Date
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -226,7 +223,7 @@ const SupplierWiseSalesReport = () => {
                             className="form-control"
                             id="toDate"
                             name="toDate"
-                            {...register("toDate")}
+                            {...register('toDate')}
                             min={fromDate}
                             disabled={!fromDate}
                           />
@@ -243,14 +240,13 @@ const SupplierWiseSalesReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="supplierIds"
-                        >
+                          htmlFor="supplierIds">
                           Suppliers
                         </label>
                         <div className="col-lg-12">
                           <Controller
                             control={control}
-                            name={"supplierIds"}
+                            name={'supplierIds'}
                             defaultValue={[]}
                             render={({ field }) => (
                               <Select
@@ -275,14 +271,13 @@ const SupplierWiseSalesReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="flightTypeIds"
-                        >
+                          htmlFor="flightTypeIds">
                           Sector
                         </label>
                         <div className="col-lg-12">
                           <Controller
                             control={control}
-                            name={"flightTypeIds"}
+                            name={'flightTypeIds'}
                             defaultValue={[]}
                             render={({ field }) => (
                               <Select
@@ -307,14 +302,13 @@ const SupplierWiseSalesReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="tripTypeIds"
-                        >
+                          htmlFor="tripTypeIds">
                           Route Type
                         </label>
                         <div className="col-lg-12">
                           <Controller
                             control={control}
-                            name={"tripTypeIds"}
+                            name={'tripTypeIds'}
                             defaultValue={[]}
                             render={({ field }) => (
                               <Select
@@ -339,8 +333,7 @@ const SupplierWiseSalesReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="filterTypeId"
-                        >
+                          htmlFor="filterTypeId">
                           High/Low
                         </label>
                         <div className="col-lg-12">
@@ -348,13 +341,12 @@ const SupplierWiseSalesReport = () => {
                             className="form-select"
                             id="filterTypeId"
                             name="filterTypeId"
-                            {...register("filterTypeId")}
-                            disabled={!fromDate || !toDate}
-                          >
-                            <option value={""} hidden>
+                            {...register('filterTypeId')}
+                            disabled={!fromDate || !toDate}>
+                            <option value={''} hidden>
                               Select one
                             </option>
-                            {lowToHighData?.map(({ name = "", id = "" }) => (
+                            {lowToHighData?.map(({ name = '', id = '' }) => (
                               <option value={id} key={id}>
                                 {name}
                               </option>
@@ -369,11 +361,10 @@ const SupplierWiseSalesReport = () => {
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          disabled={allSuppliersReportsDataLoading}
-                        >
+                          disabled={allSuppliersReportsDataLoading}>
                           {allSuppliersReportsDataLoading
-                            ? "Searching..."
-                            : "Search"}
+                            ? 'Searching...'
+                            : 'Search'}
                         </button>
                         <button
                           type="button"
@@ -381,8 +372,7 @@ const SupplierWiseSalesReport = () => {
                           onClick={() => {
                             queryReset();
                             reset();
-                          }}
-                        >
+                          }}>
                           Reset
                         </button>
                       </div>
@@ -400,10 +390,9 @@ const SupplierWiseSalesReport = () => {
               <div className="card-body">
                 <Table
                   responsive
-                  className="primary-table-bordered table-bordered"
-                >
+                  className="primary-table-bordered table-bordered">
                   <thead className="thead-primary text-center">
-                    <tr style={{ whiteSpace: "nowrap", fontWeight: "bold" }}>
+                    <tr style={{ whiteSpace: 'nowrap', fontWeight: 'bold' }}>
                       <th>Supplier</th>
                       <th>Carrier</th>
                       <th>Route</th>
@@ -501,4 +490,3 @@ const SupplierWiseSalesReport = () => {
 };
 
 export default SupplierWiseSalesReport;
-

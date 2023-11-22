@@ -1,10 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from '@tanstack/react-query';
 // import useUrlPagination from "../../../hooks/useUrlPagination";
-import axios from "axios";
-import FileSaver from "file-saver";
-import { getAccessToken } from "../../../../utilities/localStorage";
-import { FLIGHT_ADMIN_BASE_URL } from "../../../helpers/flightAPI";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
+import axios from 'axios';
+import FileSaver from 'file-saver';
+import { getAccessToken } from '../../../../utilities/localStorage';
+import { FLIGHT_ADMIN_BASE_URL } from '../../../helpers/flightAPI';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 
 const urlConstructor = (
   topic,
@@ -12,7 +12,7 @@ const urlConstructor = (
   FromDate,
   ToDate,
   pageNumber,
-  pageSize,
+  pageSize
   // terms,
   // getTerm,
 ) => {
@@ -35,22 +35,22 @@ export const useGetAllFilterData = (
   FromDate,
   ToDate,
   pageNumber,
-  pageSize,
+  pageSize
   // terms,
 ) => {
   // const { getTerm } = useUrlPagination();
   const url = urlConstructor(
     topic,
-    "",
+    '',
     FromDate,
     ToDate,
     pageNumber,
-    pageSize,
+    pageSize
     // terms,
     // getTerm,
   );
   const response = useQuery([url], {
-    onError: handleOnErrorValidationMessage,
+    onError: handleOnErrorValidationMessage
   });
   const { data: mainData } = response.data || {};
   return { ...response, mainData };
@@ -63,16 +63,16 @@ export const useDownloadFilterData = async (
   pageNumber,
   pageSize,
   // terms,
-  selectedDownload,
+  selectedDownload
   // getTerm,
 ) => {
   let apiEndpoint = urlConstructor(
     topic,
-    "Export",
+    'Export',
     FromDate,
     ToDate,
     pageNumber,
-    pageSize,
+    pageSize
     // terms,
     // getTerm,
   );
@@ -82,22 +82,22 @@ export const useDownloadFilterData = async (
     const response = await axios.get(apiEndpoint, {
       baseURL: FLIGHT_ADMIN_BASE_URL,
       headers: {
-        Authorization: `Bearer ${getAccessToken()}`,
+        Authorization: `Bearer ${getAccessToken()}`
       },
       timeout: 3000,
-      responseType: "blob",
+      responseType: 'blob'
     });
 
-    let fileName = "";
+    let fileName = '';
     // terms?.forEach((term) => {
     //   const termValue = getTerm(term);
     //   if (termValue?.length) fileName += `-${term}=${termValue}`;
     // });
     const fullFileName =
-      topic + fileName + "." + (selectedDownload === "CSV" ? "csv" : "xlsx");
+      topic + fileName + '.' + (selectedDownload === 'CSV' ? 'csv' : 'xlsx');
 
     var file = new File([response?.data], fullFileName, {
-      type: response.headers.get("Content-Type"),
+      type: response.headers.get('Content-Type')
     });
     FileSaver.saveAs(file);
   } catch (error) {

@@ -1,4 +1,4 @@
-import { prettyDateTime } from "../../../../../utilities/dateFormatter";
+import { prettyDateTime } from '../../../../../utilities/dateFormatter';
 
 const TicketBookingInfo = ({ bookingInfo = {} }) => {
   return (
@@ -15,16 +15,16 @@ const TicketBookingInfo = ({ bookingInfo = {} }) => {
           </tr>
 
           <tr className="data">
-            <td>{bookingInfo?.bookingCode || "N/A"}</td>
-            <td>{bookingInfo?.platformType || "N/A"}</td>
-            <td>{bookingInfo?.supplierName || "N/A"}</td>
-            <td>{bookingInfo?.supplierPnr || "N/A"}</td>
-            <td>{bookingInfo?.airlinePnr || "N/A"}</td>
+            <td>{bookingInfo?.bookingCode || 'N/A'}</td>
+            <td>{bookingInfo?.platformType || 'N/A'}</td>
+            <td>{bookingInfo?.supplierName || 'N/A'}</td>
+            <td>{bookingInfo?.supplierPnr || 'N/A'}</td>
+            <td>{bookingInfo?.airlinePnr || 'N/A'}</td>
 
             <td>
               {bookingInfo?.bookingDate
                 ? prettyDateTime(bookingInfo?.bookingDate)
-                : "N/A"}
+                : 'N/A'}
             </td>
           </tr>
         </tbody>

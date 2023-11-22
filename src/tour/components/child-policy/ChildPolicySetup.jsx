@@ -136,14 +136,14 @@ export const ChildPolicySetup = () => {
 
   const handlePolicyTypeChange = (e, handler) => {
     const selectedType = e.target.value;
-    if (selectedType === "NO_FEE") {
+    if (selectedType === 'NO_FEE') {
       setIsFeeApplicable(false);
-      setValue("feePercentage", 0);
+      setValue('feePercentage', 0);
     } else {
       setIsFeeApplicable(true);
     }
     handler(selectedType);
-  }
+  };
 
   const setFormValues = (data) => {
     clearErrors();
@@ -215,9 +215,7 @@ export const ChildPolicySetup = () => {
                       </div>
                       <div className="form-group mb-3 row">
                         <div className="col-lg-4">
-                          <FormLabel
-                            title="Child Policy Description"
-                          />
+                          <FormLabel title="Child Policy Description" />
                         </div>
 
                         <div className="col-lg-8">
@@ -267,7 +265,9 @@ export const ChildPolicySetup = () => {
                             placeholder="Enter Fee Percentage"
                             type="number"
                             conditions={{
-                              disabled: (!isFeeApplicable || watch("policyTypeField") === "NO_FEE")
+                              disabled:
+                                !isFeeApplicable ||
+                                watch('policyTypeField') === 'NO_FEE'
                             }}
                           />
                         </div>

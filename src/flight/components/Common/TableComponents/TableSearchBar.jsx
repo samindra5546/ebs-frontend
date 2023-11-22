@@ -1,14 +1,14 @@
-import React, { useRef } from "react";
-import { AiOutlineCloseCircle } from "react-icons/ai";
-import useUrlPagination from "../../../hooks/useUrlPagination";
+import React, { useRef } from 'react';
+import { AiOutlineCloseCircle } from 'react-icons/ai';
+import useUrlPagination from '../../../hooks/useUrlPagination';
 
-const TableSearchBar = ({ placeholderText = "Search" }) => {
+const TableSearchBar = ({ placeholderText = 'Search' }) => {
   const searchRef = useRef(null);
   const { searchParam, setSearch } = useUrlPagination();
 
   //search handler
   const searchHandler = () => {
-    setSearch(searchRef?.current?.value ?? "");
+    setSearch(searchRef?.current?.value ?? '');
   };
 
   const handleKeyDown = (event) => {
@@ -19,8 +19,8 @@ const TableSearchBar = ({ placeholderText = "Search" }) => {
   };
 
   const searchClearHandler = () => {
-    setSearch("");
-    searchRef.current.value = "";
+    setSearch('');
+    searchRef.current.value = '';
   };
 
   return (

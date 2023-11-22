@@ -1,55 +1,53 @@
-import { Fragment, useCallback, useMemo } from "react";
-import { Table } from "react-bootstrap";
-import { convertToTitleCase } from "../../../../utilities/helperUtils";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { Fragment, useCallback, useMemo } from 'react';
+import { Table } from 'react-bootstrap';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 
 const CustomTable = ({
   tableLoading = false,
   columns = [],
   data = [],
-  responsive = true,
+  responsive = true
 }) => {
   const renderHeader = useCallback(
     (
-      { headerClasses = "text-capitalize", headerName = "", field = "" },
-      index,
+      { headerClasses = 'text-capitalize', headerName = '', field = '' },
+      index
     ) => (
       <th
         key={`table-header-cell-for-${field}-${index}`}
         scope="col"
-        className={`${headerClasses}`}
-      >
+        className={`${headerClasses}`}>
         {headerName || convertToTitleCase(field)}
       </th>
     ),
-    [columns],
+    [columns]
   );
 
   const renderColumn = useCallback(
     (
       {
-        field = "",
-        bodyClasses = "",
-        renderCell = ({ value = "" }) => <Fragment>{value}</Fragment>,
+        field = '',
+        bodyClasses = '',
+        renderCell = ({ value = '' }) => <Fragment>{value}</Fragment>
       },
       index,
-      item,
+      item
     ) => {
       return (
         <td
           key={`table-body-cell-for${field}-${item?.id ?? index}`}
-          className={`${bodyClasses}`}
-        >
+          className={`${bodyClasses}`}>
           {renderCell({
             index,
             row: item,
-            value: item[field] ?? "",
+            value: item[field] ?? ''
           })}
         </td>
       );
     },
-    [data],
+    [data]
   );
 
   const tableBody = useMemo(
@@ -66,14 +64,13 @@ const CustomTable = ({
         )}
       </tbody>
     ),
-    [data, columns],
+    [data, columns]
   );
 
   return (
     <Table
       responsive={responsive}
-      className="primary-table-bordered table-bordered custom-table-container"
-    >
+      className="primary-table-bordered table-bordered custom-table-container">
       <thead className="thead-primary">
         <tr>
           {!!columns &&

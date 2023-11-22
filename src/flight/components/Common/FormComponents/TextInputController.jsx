@@ -1,19 +1,19 @@
-import React, { Fragment } from "react";
-import { Controller } from "react-hook-form";
-import { convertToTitleCase } from "../../../../utilities/helperUtils";
+import React, { Fragment } from 'react';
+import { Controller } from 'react-hook-form';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const TextInputController = ({
   control = {},
-  name = "",
-  defaultValue = "",
-  type = "text",
+  name = '',
+  defaultValue = '',
+  type = 'text',
   placeholder = null,
   readOnly = false,
-  hideErrorMessage = false,
+  hideErrorMessage = false
 }) => {
   const getPlaceholderTextFromName = (name) => {
-    const lastName = (name || "").trim().split(".").pop().trim();
-    return lastName ? `Enter ${convertToTitleCase(lastName)}` : "";
+    const lastName = (name || '').trim().split('.').pop().trim();
+    return lastName ? `Enter ${convertToTitleCase(lastName)}` : '';
   };
 
   return (
@@ -34,7 +34,7 @@ const TextInputController = ({
 
           {!hideErrorMessage && !!error && (
             <p className="text-danger m-0">
-              {error?.message ?? "This field is required"}
+              {error?.message ?? 'This field is required'}
             </p>
           )}
         </Fragment>

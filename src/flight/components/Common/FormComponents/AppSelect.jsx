@@ -5,7 +5,7 @@ export const AppSelect = ({
   isRequired,
   name,
   register,
-  errors,
+  errors
 }) => {
   return (
     <div className="form-group mb-3 row">
@@ -18,10 +18,9 @@ export const AppSelect = ({
           className="form-select"
           id={name}
           name={name}
-          {...(register && name && register(name))}
-        >
+          {...(register && name && register(name))}>
           <option value={0} hidden>
-            {placeholder || "Select one"}
+            {placeholder || 'Select one'}
           </option>
 
           {items?.map(({ name, id }) => (
