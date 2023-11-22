@@ -196,17 +196,27 @@ function VoucherReview() {
     { label: "Review Comment", className: "w-25", key: "reviewComment" },
   ];
 
-  const fetchEditData = async (id) => {
-    const path = `${API.GetPrePostingTransactionById}/${id}`;
+  const fetchEditData = async (apiendpoint) => {
     try {
-      const response = await accountingAxiosInstance.get(path);
-      setVoucherDetails(
-        response?.data?.data?.transactionDetailsGlobals?.map((item) => ({
-          ...item,
-          drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
-          crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0,
-        })),
-      );
+      const response = await accountingAxiosInstance.get(apiendpoint);
+      if (tabKey === "postedTab") {
+        setVoucherDetails(
+          response?.data?.data?.transactionDetails?.map((item) => ({
+            ...item,
+            drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
+            crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0,
+          })),
+        );
+      } else {
+        setVoucherDetails(
+          response?.data?.data?.transactionDetailsGlobals?.map((item) => ({
+            ...item,
+            drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
+            crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0,
+          })),
+        );
+      }
+
       setVoucherInfo({
         transNo: response?.data?.data?.transNo,
         transDate: response?.data?.data?.transDate,
@@ -219,9 +229,16 @@ function VoucherReview() {
   };
 
   const handleView = (item) => {
-    console.log("Item==== posted>", item)
+    console.log("Item==== posted>", item);
+
     setAddBtn(true);
-    fetchEditData(item?.id);
+    if (tabKey === "postedTab") {
+      const path2 = `${API.GetPostedTransactionById}/${item?.id}`;
+      fetchEditData(path2);
+    } else {
+      const path = `${API.GetPrePostingTransactionById}/${item?.id}`;
+      fetchEditData(path);
+    }
   };
 
   const actionIcons = [
@@ -311,7 +328,11 @@ function VoucherReview() {
                   defaultActiveKey="unpostedTab"
                   className="mb-3"
                   style={{ fontWeight: "bold", fontSize: "15px" }}
-                  onSelect={(k) => setTabKey(k)}
+                  onSelect={(k) => { 
+                    setTabKey(k)
+                    setAddBtn(false);
+                    setVoucherInfo("");
+                  }}
                 >
                   <Tab eventKey="unpostedTab" title="Unposted List">
                     <CommonTable

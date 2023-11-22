@@ -19,6 +19,7 @@ import usePut from "../../../hooks/use-put.hook";
 import CommonDataLoader from "../../common/CommonDataLoader";
 import { AutoComplete } from "../../common/CommonInputFields";
 import SearchModal from "../../common/SearchModal";
+import formatDate from "../../../utils/formatDate";
 
 export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // All Use State ...
@@ -230,8 +231,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // Handle Form Submit
   const _handleSubmit = (formData) => {
     const payload = {
-      fromDate: formData.fromDate,
-      toDate: formData.toDate,
+      fromDate: formatDate(formData.fromDate),
+      toDate: formatDate(formData.toDate),
       name: formData.name,
       isEffective: isEffective,
       retainedEarningGlcode: formData.retainedEarningGlcode,
@@ -274,7 +275,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                           dateFormat="dd MMM, yyyy"
                           className="form-control"
                           placeholderText="dd MMM, yyyy"
-                          disabled={data?.hasDependency || data?.totalRows > 1}
+                          disabled={data?.hasDependency}
                         />
                       );
                     }}

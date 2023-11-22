@@ -113,6 +113,7 @@ export const API = {
   AddAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Add`,
   UpdateAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Update`,
   AddVoucherReview: `${ApiPrefix}/Transaction/ReviewVoucher`,
+  GetPostedTransactionById: `${ApiPrefix}/Transaction/GetPostedTransaction`,
   // All Export API - POST
 
   //branch Export
