@@ -75,6 +75,7 @@ export const BookingForm = ({
     control,
     handleSubmit,
     reset: resetForm,
+    getValues,
     setValue,
     clearErrors,
     register,
@@ -1147,9 +1148,12 @@ export const BookingForm = ({
                                     }, 500);
 
                                   if (buttonType === 'add') {
-                                    appendChildAge(null, {
-                                      shouldFocus: false
-                                    });
+                                    appendChildAge(
+                                      { age: null },
+                                      {
+                                        shouldFocus: false
+                                      }
+                                    );
                                   } else {
                                     removeChildAge(childAges?.length - 1);
                                   }
@@ -1170,8 +1174,8 @@ export const BookingForm = ({
                                 return (
                                   <TourDialpadStyleSelect
                                     key={index}
-                                    value={childAges}
                                     setValue={setValue}
+                                    getValues={getValues}
                                     items={childAgesList?.map((childAge) => ({
                                       label: childAge?.age,
                                       value: childAge?.age
@@ -1885,7 +1889,7 @@ export const BookingForm = ({
           </div>
         </div>
       </div>
-      {/* <DevTool control={control} placement="bottom-left" /> */}
+      <DevTool control={control} placement="bottom-left" />
     </form>
   );
 };

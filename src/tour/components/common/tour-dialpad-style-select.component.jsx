@@ -20,8 +20,9 @@ import React, { useState } from 'react';
  */
 export const TourDialpadStyleSelect = ({
   items,
-  value,
   setValue = () => {},
+  getValues = () => {},
+  onOptionSelect = () => {}, // prop function, contains the selected item in the parameter
   fieldName,
   indexNumber,
   propertyName,
@@ -72,6 +73,8 @@ export const TourDialpadStyleSelect = ({
               onClick={() => {
                 setExpandPanel(false);
                 setValue(name, item?.value);
+                // setActiveValue(item?.value);
+                onOptionSelect(item);
               }}
               style={{
                 backgroundColor: 'white',
@@ -94,8 +97,8 @@ export const TourDialpadStyleSelect = ({
             transitionDuration: '0.2s, 0.4s',
             transitionTimingFunction: 'ease-in-out'
           }}>
-          {value?.age
-            ? JSON.stringify(value?.age)
+          {getValues(name)
+            ? getValues(name)
             : `Child ${
                 indexNumber + 1 > 0 && indexNumber + 1 < 10
                   ? `0${indexNumber + 1}`
