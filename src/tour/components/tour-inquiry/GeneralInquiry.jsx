@@ -3,6 +3,7 @@ import { GeneralInquiryTable } from './GeneralInquiryTable';
 import { useTourQuery } from '$tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
+import GeneralInquiryList from './GeneralInquiryList';
 
 export const GeneralInquiry = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -37,6 +38,17 @@ export const GeneralInquiry = () => {
             </div>
             <div className="card-body">
               <GeneralInquiryTable
+                allGeneralInquiries={generalInquiries}
+                allGeneralInquiriesLoading={generalInquiriesLoading}
+                page={page}
+                size={size}
+                setPage={setPage}
+                setSize={setSize}
+                refetch={generalInquiryRefetch}
+              />
+            </div>
+            <div className="card-body">
+              <GeneralInquiryList
                 allGeneralInquiries={generalInquiries}
                 allGeneralInquiriesLoading={generalInquiriesLoading}
                 page={page}

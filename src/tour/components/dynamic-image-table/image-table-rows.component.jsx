@@ -144,7 +144,7 @@ function ImageTableRows({
           </div>
           <div className="mb-3">
             <label className="col-lg-12 col-form-label" htmlFor="videoLink">
-              Video Link
+              Vlog Link
             </label>
             <div className="col-lg-12">
               <input
