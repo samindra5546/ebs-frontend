@@ -19,28 +19,6 @@ const PackageTagListComponent = () => {
 
   const packageTagActionFn = (tableInstance) => {
     const navigate = useNavigate();
-    const { mutate: deleteMutate, isLoading: deleteLoading } = useTourDelete(
-      `/packageTags/deleteTag`,
-      {
-        onSuccess: () => {
-          Swal.fire('Deleted!', 'Package Tag Deleted Successfully', 'success');
-          refetch();
-        },
-        onError: (response) => {
-          Swal.fire('Error', response.response.data.message, 'error');
-        }
-      }
-    );
-
-    const deleteHandler = (id) => {
-      if (id) {
-        deleteConfirmation().then((result) => {
-          if (result.isConfirmed) {
-            deleteMutate(id);
-          }
-        });
-      }
-    };
 
     return (
       <>
