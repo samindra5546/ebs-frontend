@@ -1173,16 +1173,23 @@ export const BookingForm = ({
                               {childAges.map((child, index) => {
                                 return (
                                   <TourDialpadStyleSelect
-                                    key={index}
-                                    setValue={setValue}
-                                    getValues={getValues}
                                     items={childAgesList?.map((childAge) => ({
                                       label: childAge?.age,
                                       value: childAge?.age
                                     }))}
+                                    placeholderFn={() => {
+                                      return `Child ${
+                                        index + 1 > 0 && index + 1 < 10
+                                          ? `0${index + 1}`
+                                          : index + 1
+                                      }`;
+                                    }}
                                     fieldName="childAges"
                                     indexNumber={index}
                                     propertyName="age"
+                                    key={index}
+                                    setValue={setValue}
+                                    getValues={getValues}
                                     register={register}
                                     errors={errors}
                                   />
