@@ -88,7 +88,9 @@ const InsuranceInquiryList = () => {
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Response"
               onClick={() =>
-                navigate(`/inquiry-list/response/${row?.insuranceBookingId}`)
+                navigate(
+                  `/insurance-inquiry-list/response/${row?.insuranceBookingId}`
+                )
               }>
               <i className="fas fa-reply"></i>
             </button>
@@ -97,7 +99,7 @@ const InsuranceInquiryList = () => {
               title="Booking"
               onClick={() =>
                 navigate(
-                  `/insurance-bookings/setup?requestId=${row?.insuranceBookingId}`
+                  `/insurance-booking-setup?requestId=${row?.insuranceBookingId}`
                 )
               }>
               <i className="fas fa-calendar-plus"></i>
