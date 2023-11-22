@@ -316,7 +316,6 @@ export const PackageInquirySetup = () => {
                       <div className="col-lg-8">
                         <p className="d-inline-block mb-0">
                           <input
-                            disabled={!isCreate}
                             type="radio"
                             checked={inquiryType === '2'}
                             className="form-check-input align-top"
@@ -329,8 +328,8 @@ export const PackageInquirySetup = () => {
                         </p>
                         <p className="d-inline-block mb-0 mx-3">
                           <input
-                            disabled={!isCreate}
                             type="radio"
+                            disabled={watch("isHajjUmrah") === true}
                             className="form-check-input align-top"
                             checked={inquiryType === '1'}
                             onClick={() => {
@@ -343,30 +342,55 @@ export const PackageInquirySetup = () => {
                       </div>
                     </div>
 
-                    {isTourSpecificInquiry && (
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isHajjUmrah">
-                          Hajj/Umrah
-                        </label>
-                        <div className="col-lg-8">
-                          <input
-                            disabled={!isCreate}
-                            defaultChecked={false}
-                            className="form-check-input align-bottom"
-                            role="switch"
-                            type="checkbox"
-                            {...register('isHajjUmrah', {
-                              onChange: (e) => {
-                                setSelectedDropdownPackage([])
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="isHajjUmrah">
+                        Hajj/Umrah
+                      </label>
+                      <div className="col-lg-8">
+                        <input
+                          defaultChecked={false}
+                          className="form-check-input align-bottom"
+                          role="switch"
+                          type="checkbox"
+                          {...register('isHajjUmrah', {
+                            onChange: (e) => {
+                              if (watch("isHajjUmrah") === true) {
+                                updateInquiryType('2');
+                                setIsTourSpecificInquiry(true);
                               }
-                            })}
-                          />
-                          <span className="px-3">Yes</span>
-                        </div>
+                              // setSelectedDropdownPackage([])
+                            }
+                          })}
+                        />
+                        <span className="px-3">Yes</span>
                       </div>
-                    )}
+                    </div>
+
+                    {/*{isTourSpecificInquiry && (*/}
+                    {/*  <div className="form-group mb-3 row">*/}
+                    {/*    <label*/}
+                    {/*      className="col-lg-4 col-form-label"*/}
+                    {/*      htmlFor="isHajjUmrah">*/}
+                    {/*      Hajj/Umrah*/}
+                    {/*    </label>*/}
+                    {/*    <div className="col-lg-8">*/}
+                    {/*      <input*/}
+                    {/*        defaultChecked={false}*/}
+                    {/*        className="form-check-input align-bottom"*/}
+                    {/*        role="switch"*/}
+                    {/*        type="checkbox"*/}
+                    {/*        {...register('isHajjUmrah', {*/}
+                    {/*          onChange: (e) => {*/}
+                    {/*            setSelectedDropdownPackage([])*/}
+                    {/*          }*/}
+                    {/*        })}*/}
+                    {/*      />*/}
+                    {/*      <span className="px-3">Yes</span>*/}
+                    {/*    </div>*/}
+                    {/*  </div>*/}
+                    {/*)}*/}
                   </div>
                 </div>
               </div>
