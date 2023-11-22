@@ -756,6 +756,37 @@ export const BookingForm = ({
     };
   }, []);
 
+  const handleTravelerAdd = () => {
+    const currentTipIndex =
+      formWatch?.childInformation?.length +
+      formWatch?.infantInformation?.length +
+      formWatch?.adultInformation?.length;
+
+    if (currentTipIndex < nonInputVariables?.noOfTravelers) {
+      if (formWatch?.childInformation?.length < nonInputVariables?.noOfChilds) {
+        appendChild(
+          bookingFormState?.travellerInformation?.[currentTipIndex] || {},
+          { shouldFocus: false }
+        );
+        // handleChildAddRemove();
+      } else if (
+        formWatch?.infantInformation?.length < nonInputVariables?.noOfInfants
+      ) {
+        appendInfant(
+          bookingFormState?.travellerInformation?.[currentTipIndex] || {},
+          { shouldFocus: false }
+        );
+      } else if (
+        formWatch?.adultInformation?.length < nonInputVariables?.noOfAdults
+      ) {
+        appendAdult(
+          bookingFormState?.travellerInformation?.[currentTipIndex] || {},
+          { shouldFocus: false }
+        );
+      }
+    }
+  };
+
   return (
     <form onSubmit={onSubmit} noValidate>
       <div className="card">
@@ -1484,45 +1515,7 @@ export const BookingForm = ({
             <div className="col-lg-10 d-flex gap-3 justify-content-end">
               <button
                 style={{ backgroundColor: '#362465' }}
-                onClick={() => {
-                  const currentTipIndex =
-                    formWatch?.childInformation?.length +
-                    formWatch?.infantInformation?.length +
-                    formWatch?.adultInformation?.length;
-
-                  if (
-                    formWatch?.childInformation?.length <
-                    nonInputVariables?.noOfChilds
-                  ) {
-                    appendChild(
-                      bookingFormState?.travellerInformation?.[
-                        currentTipIndex
-                      ] || {},
-                      { shouldFocus: false }
-                    );
-                    // handleChildAddRemove();
-                  } else if (
-                    formWatch?.infantInformation?.length <
-                    nonInputVariables?.noOfInfants
-                  ) {
-                    appendInfant(
-                      bookingFormState?.travellerInformation?.[
-                        currentTipIndex
-                      ] || {},
-                      { shouldFocus: false }
-                    );
-                  } else if (
-                    formWatch?.adultInformation?.length <
-                    nonInputVariables?.noOfAdults
-                  ) {
-                    appendAdult(
-                      bookingFormState?.travellerInformation?.[
-                        currentTipIndex
-                      ] || {},
-                      { shouldFocus: false }
-                    );
-                  }
-                }}
+                onClick={handleTravelerAdd}
                 type="button"
                 className="btn btn-primary">
                 Add More
