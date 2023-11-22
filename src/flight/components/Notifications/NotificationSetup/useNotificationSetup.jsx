@@ -1,14 +1,14 @@
-import { useReducer } from "react";
+import { useReducer } from 'react';
 
 const useNotificationSetup = () => {
   const initialNotifications = [];
 
   const notificationReducer = (state, action) => {
     switch (action.type) {
-      case "GetAllNotificationArea":
+      case 'GetAllNotificationArea':
         return action.payload;
 
-      case "EMAIL":
+      case 'EMAIL':
         return state.map((notification) => {
           if (
             notification.notificationAreaId ===
@@ -16,14 +16,14 @@ const useNotificationSetup = () => {
           ) {
             return {
               ...notification,
-              isEmailSend: action.payload.status,
+              isEmailSend: action.payload.status
             };
           } else {
             return notification;
           }
         });
 
-      case "SMS":
+      case 'SMS':
         return state.map((notification) => {
           if (
             notification.notificationAreaId ===
@@ -31,7 +31,7 @@ const useNotificationSetup = () => {
           ) {
             return {
               ...notification,
-              isSmsSend: action.payload.status,
+              isSmsSend: action.payload.status
             };
           } else {
             return notification;
@@ -45,12 +45,12 @@ const useNotificationSetup = () => {
 
   const [notifications, dispatch] = useReducer(
     notificationReducer,
-    initialNotifications,
+    initialNotifications
   );
 
   return {
     notifications,
-    notificationDispatch: dispatch,
+    notificationDispatch: dispatch
   };
 };
 

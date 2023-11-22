@@ -1,5 +1,5 @@
-import React from 'react'
-import { Controller } from 'react-hook-form'
+import React from 'react';
+import { Controller } from 'react-hook-form';
 
 export const formControlStyles = {
   background: '#fff',
@@ -15,31 +15,47 @@ export const formControlStyles = {
   border: '1px solid #9568ff',
   appearance: 'none',
   transition: 'border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out'
-}
+};
 
-export const AppTextarea = ({ control, name, label, placeholder, rows, twoColumns, isRequired }) => {
+export const AppTextarea = ({
+  control,
+  name,
+  label,
+  placeholder,
+  rows,
+  twoColumns,
+  isRequired
+}) => {
   return (
     <Controller
       control={control}
       name={name}
       render={({ field, fieldState }) => (
         <div className="form-group mb-3 row">
-          <label style={{ height: 'fit-content' }} className={`${twoColumns ? 'col-lg-2' : 'col-lg-4'} col-form-label`} htmlFor={name}>
+          <label
+            style={{ height: 'fit-content' }}
+            className={`${twoColumns ? 'col-lg-2' : 'col-lg-4'} col-form-label`}
+            htmlFor={name}>
             {label}
             {isRequired && <span className="text-danger">&nbsp;*</span>}
           </label>
           <div className={`${twoColumns ? 'col-lg-9' : 'col-lg-6'}`}>
             <textarea
-              style={Object.assign({}, formControlStyles, { height: null, resize: 'none' })}
+              style={Object.assign({}, formControlStyles, {
+                height: null,
+                resize: 'none'
+              })}
               rows={rows}
               id={name}
               placeholder={placeholder}
               {...field}
             />
-            {fieldState.error && <p className="text-danger m-0">{fieldState.error.message}</p>}
+            {fieldState.error && (
+              <p className="text-danger m-0">{fieldState.error.message}</p>
+            )}
           </div>
         </div>
       )}
     />
-  )
-}
+  );
+};

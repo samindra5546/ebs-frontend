@@ -1,29 +1,29 @@
-import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
-import { convertHyphenatedToTitleCase } from "../../../../../utilities/helperUtils";
-import PageTitle from "../../../SharedLayouts/PageTitle";
-import InvoiceRegistryActions from "./InvoiceRegistryActions";
-import InvoiceRegistryGenerateAction from "./InvoiceRegistryGenerateAction";
-import InvoiceRegistryTable from "./InvoiceRegistryTable";
-import InvoiceTicketHistory from "./InvoiceTicketHistory";
+import { useQuery } from '@tanstack/react-query';
+import { useParams } from 'react-router-dom';
+import { convertHyphenatedToTitleCase } from '../../../../../utilities/helperUtils';
+import PageTitle from '../../../SharedLayouts/PageTitle';
+import InvoiceRegistryActions from './InvoiceRegistryActions';
+import InvoiceRegistryGenerateAction from './InvoiceRegistryGenerateAction';
+import InvoiceRegistryTable from './InvoiceRegistryTable';
+import InvoiceTicketHistory from './InvoiceTicketHistory';
 
 const InvoiceRegistry = () => {
-  const { bookingId = "", parentMenu = "" } = useParams();
+  const { bookingId = '', parentMenu = '' } = useParams();
 
   const dynamicActiveMenu = convertHyphenatedToTitleCase(parentMenu);
 
   const {
     data: { data: allInvoices = [] } = {},
     refetch: refetchAllInvoices,
-    isLoading: allInvoicesLoading,
+    isLoading: allInvoicesLoading
   } = useQuery([`/api/AllTicket/GetInvoiceRegistry/${bookingId}`]);
 
   return (
     <>
       <PageTitle
-        activeMenu={dynamicActiveMenu || "All Tickets"}
+        activeMenu={dynamicActiveMenu || 'All Tickets'}
         motherMenu="Action Center"
-        subMenus={["Invoice Registry"]}
+        subMenus={['Invoice Registry']}
         isBack={true}
       />
       <div className="col-lg-12">

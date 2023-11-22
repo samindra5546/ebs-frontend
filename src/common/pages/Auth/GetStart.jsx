@@ -1,18 +1,18 @@
-import React, { useEffect, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
 
 // hook form
 
 // image
-import { useQuery } from "@tanstack/react-query";
-import { ClipLoader } from "react-spinners";
-import useUser from "../../../hooks/useUser";
-import bg6 from "../../../images/background/bg.png";
-import logo from "../../../images/logo/logo-full.svg";
+import { useQuery } from '@tanstack/react-query';
+import { ClipLoader } from 'react-spinners';
+import useUser from '../../../hooks/useUser';
+import bg6 from '../../../images/background/bg.png';
+import logo from '../../../images/logo/logo-full.svg';
 import {
   getStartedState,
-  setStartedState,
-} from "../../../utilities/localStorage";
+  setStartedState
+} from '../../../utilities/localStorage';
 
 const GetStart = () => {
   const { user_data = {} } = useUser();
@@ -24,9 +24,9 @@ const GetStart = () => {
 
   const userId = user_data?.data?.id;
 
-  const [selectOrgId, setSelectOrgId] = useState("");
-  const [selectComId, setSelectComId] = useState("");
-  const [selectBrnId, setSelectBrnId] = useState("");
+  const [selectOrgId, setSelectOrgId] = useState('');
+  const [selectComId, setSelectComId] = useState('');
+  const [selectBrnId, setSelectBrnId] = useState('');
 
   useEffect(() => {
     setSelectOrgId(state_value?.organizationId);
@@ -36,7 +36,7 @@ const GetStart = () => {
     userId,
     state_value?.branchId,
     state_value?.companyId,
-    state_value?.organizationId,
+    state_value?.organizationId
   ]);
 
   //organization_data fetching
@@ -44,7 +44,7 @@ const GetStart = () => {
     data: organization_data,
     error: organization_error,
     isFetching: organization_fetching,
-    isLoading: organization_loading,
+    isLoading: organization_loading
     // } = useQuery([`/api/Organization/GetByUserId?userId=${userId}`, userId], {
   } = useQuery([`/api/Organization/DropdownByCurrentUser`], {
     cacheTime: 0,
@@ -52,12 +52,12 @@ const GetStart = () => {
       if (Boolean(data.isSuccess)) {
         return setOrganization(data.data);
       } else if (!Boolean(data.isSuccess)) {
-        return setSelectComId("");
+        return setSelectComId('');
       }
     },
     onError: (error) => {
       console.log(error);
-    },
+    }
   });
 
   //company_data fetching
@@ -65,11 +65,11 @@ const GetStart = () => {
     data: company_data,
     error: company_error,
     isFetching: company_fetching,
-    isLoading: companyLoading,
+    isLoading: companyLoading
   } = useQuery(
     [
       `/api/Company/DropdownByOrganizationId?OrganizationId=${selectOrgId}`,
-      selectOrgId,
+      selectOrgId
     ],
     {
       cacheTime: 0,
@@ -77,12 +77,12 @@ const GetStart = () => {
         if (Boolean(data.isSuccess)) {
           return setCompany(data.data);
         } else if (!Boolean(data.isSuccess)) {
-          setSelectComId("");
+          setSelectComId('');
           setCompany([]);
           return;
         }
-      },
-    },
+      }
+    }
   );
 
   //branch_data fetching
@@ -90,7 +90,7 @@ const GetStart = () => {
     data: branch_data,
     error: branch_error,
     isFetching: branch_fetching,
-    isLoading: branchLoading,
+    isLoading: branchLoading
   } = useQuery(
     [`/api/Branch/DropdownByCompanyId?CompanyId=${selectComId}`, selectComId],
     {
@@ -99,12 +99,12 @@ const GetStart = () => {
         if (Boolean(data.isSuccess)) {
           return setBranch(data.data);
         } else if (!Boolean(data.isSuccess)) {
-          setSelectBrnId("");
+          setSelectBrnId('');
           setBranch([]);
           return;
         }
-      },
-    },
+      }
+    }
   );
 
   const getStartedSubmit = (e) => {
@@ -113,9 +113,9 @@ const GetStart = () => {
     setStartedState({
       organizationId: selectOrgId,
       companyId: selectComId,
-      branchId: selectBrnId,
+      branchId: selectBrnId
     });
-    navigate("/");
+    navigate('/');
   };
 
   return (
@@ -125,25 +125,22 @@ const GetStart = () => {
           <div className="browse-job login-style3">
             <div
               className="bg-img-fix overflow-hidden"
-              style={{ background: "#fff url(" + bg6 + ")", height: "100vh" }}
-            >
+              style={{ background: '#fff url(' + bg6 + ')', height: '100vh' }}>
               <div className="row gx-0">
                 <div className="col-xl-4 col-lg-5 col-md-6 col-sm-12 vh-100 bg-white">
                   <div
                     id="mCSB_1"
                     className="mCustomScrollBox mCS-light mCSB_vertical mCSB_inside"
-                    style={{ maxHeight: "653px" }}
-                  >
+                    style={{ maxHeight: '653px' }}>
                     <div
                       id="mCSB_1_container"
                       className="mCSB_container"
                       style={{
-                        position: "relative",
-                        top: "0",
-                        left: "0",
-                        dir: "ltr",
-                      }}
-                    >
+                        position: 'relative',
+                        top: '0',
+                        left: '0',
+                        dir: 'ltr'
+                      }}>
                       <div className="login-form style-2">
                         <div className="card-body">
                           <div className="logo-header">
@@ -156,14 +153,12 @@ const GetStart = () => {
                           <nav className="nav nav-tabs border-bottom-0">
                             <div
                               className="tab-content w-100"
-                              id="nav-tabContent"
-                            >
+                              id="nav-tabContent">
                               <div className="tab-pane active show fade">
                                 <form
                                   className="dz-form py-2"
                                   // onSubmit={handleSubmit(onSubmit)}
-                                  onSubmit={getStartedSubmit}
-                                >
+                                  onSubmit={getStartedSubmit}>
                                   <div className="d-flex justify-content-between align-items-center">
                                     <h3 className="form-title">
                                       Select your role
@@ -188,8 +183,7 @@ const GetStart = () => {
                                         setSelectOrgId(e.target.value);
                                       }}
                                       required
-                                      defaultValue={""}
-                                    >
+                                      defaultValue={''}>
                                       <option value="">
                                         Select Organization
                                       </option>
@@ -200,10 +194,9 @@ const GetStart = () => {
                                           selected={
                                             id ===
                                             parseInt(
-                                              state_value?.organizationId,
+                                              state_value?.organizationId
                                             )
-                                          }
-                                        >
+                                          }>
                                           {name}
                                         </option>
                                       ))}
@@ -223,8 +216,7 @@ const GetStart = () => {
                                         setSelectComId(e.target.value)
                                       }
                                       required
-                                      defaultValue={""}
-                                    >
+                                      defaultValue={''}>
                                       <option value="">Select Company</option>
                                       {company &&
                                         company?.map(({ id, name }) => (
@@ -234,8 +226,7 @@ const GetStart = () => {
                                             selected={
                                               id ===
                                               parseInt(state_value?.companyId)
-                                            }
-                                          >
+                                            }>
                                             {name}
                                           </option>
                                         ))}
@@ -255,8 +246,7 @@ const GetStart = () => {
                                       onChange={(e) =>
                                         setSelectBrnId(e.target.value)
                                       }
-                                      defaultValue={""}
-                                    >
+                                      defaultValue={''}>
                                       <option value="">Select Branch</option>
                                       {branch?.map(({ id, name }) => (
                                         <option
@@ -265,8 +255,7 @@ const GetStart = () => {
                                           selected={
                                             id ===
                                             parseInt(state_value?.branchId)
-                                          }
-                                        >
+                                          }>
                                           {name}
                                         </option>
                                       ))}
@@ -280,8 +269,7 @@ const GetStart = () => {
                                     <button
                                       type="submit"
                                       className="btn btn-primary"
-                                      disabled={Boolean(selectBrnId) === false}
-                                    >
+                                      disabled={Boolean(selectBrnId) === false}>
                                       Get start
                                     </button>
                                   </div>
@@ -316,7 +304,7 @@ const GetStart = () => {
           </div>
         </div>
       ) : (
-        <Navigate to={"/login"} replace={true} />
+        <Navigate to={'/login'} replace={true} />
       )}
     </>
   );

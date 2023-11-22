@@ -1,7 +1,7 @@
-import React from "react";
-import { convertToTitleCase } from "../../../../utilities/helperUtils";
-import FormInputLabel from "./FormInputLabel";
-import TextInputController from "./TextInputController";
+import React from 'react';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import FormInputLabel from './FormInputLabel';
+import TextInputController from './TextInputController';
 
 /**
  * Form Input Object Details:
@@ -17,24 +17,23 @@ import TextInputController from "./TextInputController";
 const SimpleFormBuilder = ({
   control = {},
   formInputs = [],
-  isSingleColumn = false,
+  isSingleColumn = false
 }) => {
   return (
-    <div className={`form-group row ${isSingleColumn ? "col-xl-8" : ""}`}>
+    <div className={`form-group row ${isSingleColumn ? 'col-xl-8' : ''}`}>
       {formInputs?.map(
         ({
-          name = "",
-          label = "",
+          name = '',
+          label = '',
           required = false,
           controller: InputController = TextInputController,
-          inputProps = {},
+          inputProps = {}
         }) => (
           <div
             className={`col-xl-${
-              isSingleColumn ? "12" : "6"
+              isSingleColumn ? '12' : '6'
             } form-group mb-3 row`}
-            key={name}
-          >
+            key={name}>
             <div className="col-lg-4">
               <FormInputLabel
                 label={label || convertToTitleCase(name)}
@@ -46,7 +45,7 @@ const SimpleFormBuilder = ({
               <InputController control={control} name={name} {...inputProps} />
             </div>
           </div>
-        ),
+        )
       )}
     </div>
   );

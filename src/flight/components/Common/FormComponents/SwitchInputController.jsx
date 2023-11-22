@@ -1,12 +1,12 @@
-import React from "react";
-import { Controller } from "react-hook-form";
+import React from 'react';
+import { Controller } from 'react-hook-form';
 
 const SwitchInputController = ({
   control = {},
-  name = "",
+  name = '',
   defaultValue = true,
-  activeText = "",
-  readOnly = false,
+  activeText = '',
+  readOnly = false
 }) => {
   return (
     <Controller

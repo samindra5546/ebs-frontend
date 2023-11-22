@@ -55,7 +55,7 @@ export const TourPackageInquiryTable = ({
       state: {
         selectedData: rowData.tourInquiryId,
         selectedinquiryNumber: rowData.inquiryNumber,
-        path : "tourPackageInquiry"
+        path: 'tourPackageInquiry'
       }
     });
   };

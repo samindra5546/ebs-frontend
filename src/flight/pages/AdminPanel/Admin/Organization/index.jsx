@@ -1,18 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useState } from "react";
-import { scrollToForm } from "../../../../../utilities/helperUtils";
-import OrganizationForm from "../../../../components/AdminPanel/Admin/Organization/OrganizationForm";
-import OrganizationTable from "../../../../components/AdminPanel/Admin/Organization/OrganizationTable";
-import TableSearchBar from "../../../../components/Common/TableComponents/TableSearchBar";
-import PageTitle from "../../../../components/SharedLayouts/PageTitle";
-import useFlightCreate from "../../../../hooks/useFlightCreate";
-import useFlightUpdate from "../../../../hooks/useFlightUpdate";
-import useUrlPagination from "../../../../hooks/useUrlPagination";
-import useValidatedForm from "../../../../hooks/useValidatedForm";
-import { organizationSchema } from "./validation";
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useState } from 'react';
+import { scrollToForm } from '../../../../../utilities/helperUtils';
+import OrganizationForm from '../../../../components/AdminPanel/Admin/Organization/OrganizationForm';
+import OrganizationTable from '../../../../components/AdminPanel/Admin/Organization/OrganizationTable';
+import TableSearchBar from '../../../../components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../../../components/SharedLayouts/PageTitle';
+import useFlightCreate from '../../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../../hooks/useFlightUpdate';
+import useUrlPagination from '../../../../hooks/useUrlPagination';
+import useValidatedForm from '../../../../hooks/useValidatedForm';
+import { organizationSchema } from './validation';
 
 const Organization = () => {
-  const [organizationId, setOrganizationId] = useState("");
+  const [organizationId, setOrganizationId] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   //#region Network-Operations
@@ -20,16 +20,16 @@ const Organization = () => {
   const {
     data: allOrganizations,
     isLoading: allOrganizationsLoading,
-    refetch: refetchAllOrganizations,
+    refetch: refetchAllOrganizations
   } = useQuery(
     [
-      `/api/Organization/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Organization/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   const { data: { data: organizationForUpdate = {} } = {} } = useQuery(
@@ -37,27 +37,27 @@ const Organization = () => {
     {
       enabled: !!organizationId,
       cacheTime: 0,
-      onSuccess: ({ data }) => setFormData(data),
-    },
+      onSuccess: ({ data }) => setFormData(data)
+    }
   );
 
   // organization create mutation
   const { mutate: orgAddMutate, isLoading: orgAddLoading } = useFlightCreate({
-    endpoint: "/api/Organization/Add",
+    endpoint: '/api/Organization/Add',
     onSuccess: () => {
       refetchAllOrganizations();
       clearFormData();
-    },
+    }
   });
 
   // organization update mutation
   const { mutate: orgUpdateMutate, isLoading: orgUpdateLoading } =
     useFlightUpdate({
-      endpoint: "/api/Organization/Update",
+      endpoint: '/api/Organization/Update',
       onSuccess: () => {
         refetchAllOrganizations();
         clearFormData();
-      },
+      }
     });
   //#endregion
 
@@ -68,7 +68,7 @@ const Organization = () => {
 
   const handleFormSubmit = (data) => {
     if (organizationId) {
-      data["id"] = organizationForUpdate?.id;
+      data['id'] = organizationForUpdate?.id;
       orgUpdateMutate(data);
     } else {
       orgAddMutate(data);
@@ -77,8 +77,8 @@ const Organization = () => {
 
   // organization update handler
   const setFormData = (data) => {
-    setValue("name", data?.name);
-    setFocus("name");
+    setValue('name', data?.name);
+    setFocus('name');
 
     scrollToForm();
   };
@@ -86,7 +86,7 @@ const Organization = () => {
   const clearFormData = (clearForm = true) => {
     if (clearForm) {
       reset();
-      setOrganizationId("");
+      setOrganizationId('');
     } else {
       setFormData(organizationForUpdate);
     }
@@ -102,7 +102,7 @@ const Organization = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {organizationId ? "Update" : "Add"} Organization
+                {organizationId ? 'Update' : 'Add'} Organization
               </h4>
             </div>
             <div className="card-body">

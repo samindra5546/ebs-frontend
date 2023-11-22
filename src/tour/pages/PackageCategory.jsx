@@ -1,8 +1,6 @@
-import { PackageCategorySetup } from "../components/package-category/PackageCategorySetup";
+import { PackageCategorySetup } from '../components/package-category/PackageCategorySetup';
 
 const PackageCategory = () => {
-  return (
-    <PackageCategorySetup/>
-  );
-}
+  return <PackageCategorySetup />;
+};
 export default PackageCategory;

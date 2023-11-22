@@ -1,10 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
-import React from "react";
-import { Controller } from "react-hook-form";
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { Controller } from 'react-hook-form';
 
 const DynamicDiscountInputExtras = ({ control }) => {
   const { data: { data: calculationTypeOptions = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForCalculationTypes",
+    '/api/CommonDropdown/DropdownForCalculationTypes'
   ]);
   return (
     <div className="row">
@@ -19,16 +19,15 @@ const DynamicDiscountInputExtras = ({ control }) => {
             <Controller
               control={control}
               name="discountType"
-              defaultValue={""}
+              defaultValue={''}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>
                     <select
                       className="form-select"
                       id="val-discountType"
-                      {...field}
-                    >
-                      <option value={""} hidden>
+                      {...field}>
+                      <option value={''} hidden>
                         Select one
                       </option>
                       {calculationTypeOptions?.map((item) => (
@@ -54,8 +53,7 @@ const DynamicDiscountInputExtras = ({ control }) => {
         <div className="form-group mb-3 row">
           <label
             className="col-lg-4 col-form-label"
-            htmlFor="val-discountValue"
-          >
+            htmlFor="val-discountValue">
             Discount Value
             <span className="text-danger">&nbsp;*</span>
           </label>
@@ -63,7 +61,7 @@ const DynamicDiscountInputExtras = ({ control }) => {
             <Controller
               control={control}
               name="discountValue"
-              defaultValue={""}
+              defaultValue={''}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>

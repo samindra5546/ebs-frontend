@@ -1,15 +1,15 @@
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import Loader from "../../SharedLayouts/Loader";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
+import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import Swal from 'sweetalert2';
+import flightAPI from '../../../helpers/flightAPI';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import { notifySuccess } from '../../SharedLayouts/Toaster';
 
 const DefaultMarkupTable = ({
   allMarkups,
@@ -19,9 +19,9 @@ const DefaultMarkupTable = ({
   defaultMarkUpUpdateHandler,
   refetch,
   reset,
-  setMarkUpId: setMarkUpIdFromParent,
+  setMarkUpId: setMarkUpIdFromParent
 }) => {
-  const [markUpId, setMarkUpId] = useState("");
+  const [markUpId, setMarkUpId] = useState('');
 
   // user Delete mutation
   const { mutate: markupDeleteMutate, isLoading: userDeleteLoading } =
@@ -30,15 +30,15 @@ const DefaultMarkupTable = ({
       {
         enabled: !!markUpId,
         onSuccess: (response) => {
-          Swal.fire("Deleted!", `${response.data.message}`, "success");
+          Swal.fire('Deleted!', `${response.data.message}`, 'success');
           notifySuccess(response.data.message);
           refetch();
           reset();
-          setMarkUpId("");
-          setMarkUpIdFromParent("");
+          setMarkUpId('');
+          setMarkUpIdFromParent('');
         },
-        onError: handleOnErrorValidationMessage,
-      },
+        onError: handleOnErrorValidationMessage
+      }
     );
   const markUpDeleteHandler = (id) => {
     if (id) {
@@ -55,7 +55,7 @@ const DefaultMarkupTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               SL
             </th>
             <th scope="col" className="">
@@ -73,7 +73,7 @@ const DefaultMarkupTable = ({
             <th scope="col" className="">
               Discount Value
             </th>
-            <th scope="col" className="text-center" style={{ width: "7%" }}>
+            <th scope="col" className="text-center" style={{ width: '7%' }}>
               Action
             </th>
           </tr>
@@ -92,7 +92,7 @@ const DefaultMarkupTable = ({
                   markupValue,
                   discountType,
                   discountValue,
-                  id: markup_id,
+                  id: markup_id
                 } = item;
                 return (
                   <tr key={idx}>
@@ -100,20 +100,19 @@ const DefaultMarkupTable = ({
                       {(page - 1) * size + (idx + 1)}
                     </th>
                     <td>{supplierName}</td>
-                    <td>{markupType === "F" ? "Flat" : "Percentage"}</td>
+                    <td>{markupType === 'F' ? 'Flat' : 'Percentage'}</td>
                     <td>{markupValue}</td>
-                    <td>{discountType === "F" ? "Flat" : "Percentage"}</td>
+                    <td>{discountType === 'F' ? 'Flat' : 'Percentage'}</td>
                     <td>{discountValue}</td>
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => defaultMarkUpUpdateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {Boolean(
-                          userDeleteLoading && markUpId === markup_id,
+                          userDeleteLoading && markUpId === markup_id
                         ) ? (
                           <Loader userDeleteLoading />
                         ) : (
@@ -121,8 +120,7 @@ const DefaultMarkupTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               markUpDeleteHandler(markup_id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}

@@ -1,53 +1,53 @@
-import { useQuery } from "@tanstack/react-query";
-import React from "react";
-import { useFormState, useWatch } from "react-hook-form";
-import { useParams } from "react-router-dom";
-import SelectInputController from "../../../Common/FormComponents/SelectInputController";
-import TextInputController from "../../../Common/FormComponents/TextInputController";
-import SplitTicketFormTable from "./SplitTicketFormTable";
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { useFormState, useWatch } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
+import SelectInputController from '../../../Common/FormComponents/SelectInputController';
+import TextInputController from '../../../Common/FormComponents/TextInputController';
+import SplitTicketFormTable from './SplitTicketFormTable';
 
 const SplitTicketFormContainer = ({
   ticketIndex,
   control,
   totalTickets,
-  setValue,
+  setValue
 }) => {
   const { bookingId } = useParams();
   const { errors } = useFormState({
-    control,
+    control
   });
 
   const nextAction = useWatch({
     name: `splitTicket.${ticketIndex}.nextAction`,
     control,
     exact: true,
-    defaultValue: "",
+    defaultValue: ''
   });
-  const invoiceIdRequired = !!nextAction && `${nextAction}` === "2";
+  const invoiceIdRequired = !!nextAction && `${nextAction}` === '2';
 
   const ticketErrors =
     errors?.splitTicket?.[ticketIndex]?.passengersInfoSplitETicket ?? {};
 
   const { data: { data: invoiceDropdown = [] } = {} } = useQuery(
     [
-      `/api/AllTicket/GetDropdownForInvoice?BookingId=${bookingId}&NextActionId=${nextAction}`,
+      `/api/AllTicket/GetDropdownForInvoice?BookingId=${bookingId}&NextActionId=${nextAction}`
     ],
     {
-      enabled: invoiceIdRequired,
-    },
+      enabled: invoiceIdRequired
+    }
   );
 
   const nextActionDropDown = [
-    { id: 1, name: "No Action", hidden: ticketIndex !== 0 },
-    { id: 2, name: "Re-Issue" },
-    { id: 3, name: "Refund" },
+    { id: 1, name: 'No Action', hidden: ticketIndex !== 0 },
+    { id: 2, name: 'Re-Issue' },
+    { id: 3, name: 'Refund' }
   ];
 
   return (
     <div className="card">
       <div className="card-header d-block">
         <h5 className="card-title mb-2">
-          {ticketIndex === 0 ? "Original Ticket" : `New Ticket ${ticketIndex}`}
+          {ticketIndex === 0 ? 'Original Ticket' : `New Ticket ${ticketIndex}`}
         </h5>
         <div className="row">
           <div className="col-lg-3 form-group">
@@ -58,7 +58,7 @@ const SplitTicketFormContainer = ({
             <TextInputController
               name={`splitTicket.${ticketIndex}.supplierPnr`}
               control={control}
-              defaultValue={""}
+              defaultValue={''}
             />
           </div>
 
@@ -70,7 +70,7 @@ const SplitTicketFormContainer = ({
             <TextInputController
               name={`splitTicket.${ticketIndex}.airlinePnr`}
               control={control}
-              defaultValue={""}
+              defaultValue={''}
             />
           </div>
 
@@ -82,16 +82,15 @@ const SplitTicketFormContainer = ({
             <SelectInputController
               control={control}
               name={`splitTicket.${ticketIndex}.nextAction`}
-              defaultValue={ticketIndex === 0 ? "1" : ""}
+              defaultValue={ticketIndex === 0 ? '1' : ''}
               options={nextActionDropDown}
             />
           </div>
 
           <div
             className={`col-lg-3 form-group ${
-              !invoiceIdRequired ? "d-none" : ""
-            }`}
-          >
+              !invoiceIdRequired ? 'd-none' : ''
+            }`}>
             <label className="col-form-label" htmlFor="input-name">
               Invoice ID:
               <span className="text-danger ps-1">*</span>
@@ -121,8 +120,7 @@ const SplitTicketFormContainer = ({
                   <span
                     role="alert"
                     key={`${idx}-${i}`}
-                    className="d-block text-danger"
-                  >
+                    className="d-block text-danger">
                     * {e?.message}
                   </span>
                 );

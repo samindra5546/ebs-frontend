@@ -1,19 +1,19 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
-import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError } from "../../SharedLayouts/Toaster";
-import SupplierTable from "./SupplierTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import * as yup from 'yup';
+import flightAPI from '../../../helpers/flightAPI';
+import mutationToaster from '../../../helpers/mutationToaster';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import { notifyError } from '../../SharedLayouts/Toaster';
+import SupplierTable from './SupplierTable';
 
 const Supplier = () => {
-  const [supplierId, setSupplierId] = useState("");
+  const [supplierId, setSupplierId] = useState('');
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -22,7 +22,7 @@ const Supplier = () => {
 
   //.........getting Type data.........//
   const { data: { data: feesType = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForCalculationTypes",
+    '/api/CommonDropdown/DropdownForCalculationTypes'
   ]);
 
   let feesTypeData = feesType?.map((item = {}) => `${item?.id}`);
@@ -31,17 +31,17 @@ const Supplier = () => {
   const {
     isLoading: allSupplierLoading,
     data: allSupplier = {},
-    refetch,
+    refetch
   } = useQuery(
     [
-      `/api/Supplier/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Supplier/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
 
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //getting supplier type
@@ -52,12 +52,12 @@ const Supplier = () => {
       cacheTime: 0,
       onError: (error) => {
         notifyError(error?.response?.data?.message);
-      },
-    },
+      }
+    }
   );
 
   const isAggreator = supplierType
-    ?.find((supplier) => supplier?.name?.toLowerCase() === "aggregator")
+    ?.find((supplier) => supplier?.name?.toLowerCase() === 'aggregator')
     ?.id?.toString();
 
   //getting currency
@@ -68,8 +68,8 @@ const Supplier = () => {
       cacheTime: 0,
       onError: (error) => {
         toast.error(error.response.data.message);
-      },
-    },
+      }
+    }
   );
 
   //supplier create validation schema
@@ -80,27 +80,27 @@ const Supplier = () => {
   const { mutate: supplierCreateMutate, isLoading: supplierCreateLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(flightAPI.post("/api/Supplier/Add", payload)),
+        mutationToaster(flightAPI.post('/api/Supplier/Add', payload)),
       {
         onSuccess: () => {
           reset();
           refetch();
-        },
-      },
+        }
+      }
     );
 
   // supplier update mutation
   const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(flightAPI.put("/api/Supplier/Update", payload)),
+        mutationToaster(flightAPI.put('/api/Supplier/Update', payload)),
       {
         onSuccess: () => {
           refetch();
           reset();
-          setSupplierId("");
-        },
-      },
+          setSupplierId('');
+        }
+      }
     );
 
   const supplierSchema = yup
@@ -108,57 +108,57 @@ const Supplier = () => {
       name: yup
         .string()
         .trim()
-        .required("Supplier name is required")
-        .max(200, "Supplier name should be less than 200 characters"),
+        .required('Supplier name is required')
+        .max(200, 'Supplier name should be less than 200 characters'),
       description: yup
         .string()
         .trim()
-        .required("Description is required")
-        .max(500, "Description should be less than 500 characters"),
+        .required('Description is required')
+        .max(500, 'Description should be less than 500 characters'),
       supplierCode: yup
         .string()
         .trim()
-        .required("Supplier code is required")
-        .max(50, "Supplier code should be less than 50 characters"),
+        .required('Supplier code is required')
+        .max(50, 'Supplier code should be less than 50 characters'),
       supplierShortCode: yup
         .string()
         .trim()
-        .required("Supplier short code is required")
-        .max(50, "Supplier short code should be less than 50 characters"),
+        .required('Supplier short code is required')
+        .max(50, 'Supplier short code should be less than 50 characters'),
       supplierColorCode: yup
         .string()
         .trim()
-        .required("Supplier Color is required")
-        .max(50, "Supplier Color should be less than 50 characters"),
+        .required('Supplier Color is required')
+        .max(50, 'Supplier Color should be less than 50 characters'),
       supplierTypeId: yup
         .mixed()
-        .oneOf(supplierTypeData ?? [], "Choose a supplier type")
+        .oneOf(supplierTypeData ?? [], 'Choose a supplier type')
         .required(),
       currencyId: yup
         .mixed()
-        .oneOf(currencyData ?? [], "Choose a currency")
+        .oneOf(currencyData ?? [], 'Choose a currency')
         .required(),
       feesType: yup
         .mixed()
-        .when("supplierTypeId", (supplierTypeId, schema) =>
+        .when('supplierTypeId', (supplierTypeId, schema) =>
           supplierTypeId[0] === isAggreator
             ? schema
-                .required("Fees Type is required")
-                .oneOf(feesTypeData ?? [], "Choose a type")
-            : schema.notRequired(),
+                .required('Fees Type is required')
+                .oneOf(feesTypeData ?? [], 'Choose a type')
+            : schema.notRequired()
         ),
       feesValue: yup
         .string()
-        .when("supplierTypeId", (supplierTypeId, schema) =>
+        .when('supplierTypeId', (supplierTypeId, schema) =>
           supplierTypeId[0] === isAggreator
             ? schema
-                .required("Fees Value is required")
+                .required('Fees Value is required')
                 .matches(
                   /^(?=.*\d)\d{0,16}(\.\d{1,2})?$/,
-                  "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+                  'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
                 )
-            : schema.notRequired(),
-        ),
+            : schema.notRequired()
+        )
     })
     .required();
 
@@ -171,39 +171,39 @@ const Supplier = () => {
     clearErrors,
     reset,
     watch,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(supplierSchema),
+    mode: 'all',
+    resolver: yupResolver(supplierSchema)
   });
 
   const onSubmit = (data) => {
     if (supplierId) {
       data.id = supplierId;
       supplierUpdateMutate(
-        watch("supplierTypeId") === isAggreator
+        watch('supplierTypeId') === isAggreator
           ? {
               ...data,
               supplierTypeId: parseInt(data.supplierTypeId),
-              currencyId: parseInt(data.currencyId),
+              currencyId: parseInt(data.currencyId)
             }
           : {
               ...data,
               supplierTypeId: parseInt(data.supplierTypeId),
               currencyId: parseInt(data.currencyId),
-              feesType: "",
-              feesValue: 0,
-            },
+              feesType: '',
+              feesValue: 0
+            }
       );
     } else {
       supplierCreateMutate(
-        watch("supplierTypeId") === isAggreator
+        watch('supplierTypeId') === isAggreator
           ? data
           : {
               ...data,
-              feesType: "",
-              feesValue: 0,
-            },
+              feesType: '',
+              feesValue: 0
+            }
       );
     }
   };
@@ -212,36 +212,36 @@ const Supplier = () => {
     clearErrors();
     setSupplierId(data?.id);
     setSingleSupplier(data);
-    setValue("name", data.name);
-    setValue("description", data.description);
-    setValue("isActive", data.isActive);
-    setValue("feesType", `${data.feesType}`);
-    setValue("feesValue", data.feesValue);
-    setValue("supplierTypeId", `${data.supplierTypeId}`);
-    setValue("currencyId", `${data.currencyId}`);
-    setValue("supplierCode", `${data.supplierCode}`);
-    setValue("supplierShortCode", `${data.supplierShortCode}`);
-    setValue("supplierColorCode", `${data.supplierColorCode}`);
-    setFocus("name");
+    setValue('name', data.name);
+    setValue('description', data.description);
+    setValue('isActive', data.isActive);
+    setValue('feesType', `${data.feesType}`);
+    setValue('feesValue', data.feesValue);
+    setValue('supplierTypeId', `${data.supplierTypeId}`);
+    setValue('currencyId', `${data.currencyId}`);
+    setValue('supplierCode', `${data.supplierCode}`);
+    setValue('supplierShortCode', `${data.supplierShortCode}`);
+    setValue('supplierColorCode', `${data.supplierColorCode}`);
+    setFocus('name');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
 
   const singleUpdate = (data) => {
     clearErrors();
-    setValue("name", data.name);
-    setValue("description", data.description);
-    setValue("isActive", data.isActive);
-    setValue("feesType", `${data.feesType}`);
-    setValue("feesValue", data.feesValue);
-    setValue("supplierTypeId", `${data.supplierTypeId}`);
-    setValue("currencyId", `${data.currencyId}`);
-    setValue("supplierCode", `${data.supplierCode}`);
-    setValue("supplierShortCode", `${data.supplierShortCode}`);
-    setValue("supplierColorCode", `${data.supplierColorCode}`);
-    setFocus("name");
+    setValue('name', data.name);
+    setValue('description', data.description);
+    setValue('isActive', data.isActive);
+    setValue('feesType', `${data.feesType}`);
+    setValue('feesValue', data.feesValue);
+    setValue('supplierTypeId', `${data.supplierTypeId}`);
+    setValue('currencyId', `${data.currencyId}`);
+    setValue('supplierCode', `${data.supplierCode}`);
+    setValue('supplierShortCode', `${data.supplierShortCode}`);
+    setValue('supplierColorCode', `${data.supplierColorCode}`);
+    setFocus('name');
   };
 
   return (
@@ -254,7 +254,7 @@ const Supplier = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {supplierId ? "Update" : "Create"} Supplier
+                {supplierId ? 'Update' : 'Create'} Supplier
               </h4>
             </div>
             <div className="card-body">
@@ -263,16 +263,14 @@ const Supplier = () => {
                   className="form-valide"
                   action="#"
                   method="post"
-                  onSubmit={handleSubmit(onSubmit)}
-                >
+                  onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
                       {/* supplier name  */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-name"
-                        >
+                          htmlFor="val-name">
                           Supplier Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -283,7 +281,7 @@ const Supplier = () => {
                             id="val-name"
                             name="val-name"
                             placeholder="Enter supplier name"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -297,8 +295,7 @@ const Supplier = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-supplierTypeId"
-                        >
+                          htmlFor="val-supplierTypeId">
                           Supplier Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -307,11 +304,10 @@ const Supplier = () => {
                             className="form-select"
                             id="val-supplierTypeId"
                             name="val-supplierTypeId"
-                            defaultValue={singleSupplier.supplierTypeId ?? ""}
-                            {...register("supplierTypeId")}
-                          >
-                            <option value={""} hidden>
-                              Select a type{" "}
+                            defaultValue={singleSupplier.supplierTypeId ?? ''}
+                            {...register('supplierTypeId')}>
+                            <option value={''} hidden>
+                              Select a type{' '}
                             </option>
                             {supplierType?.map(({ name, id }) => (
                               <option value={id} key={id}>
@@ -327,13 +323,12 @@ const Supplier = () => {
                         </div>
                       </div>
 
-                      {watch("supplierTypeId") === isAggreator && (
+                      {watch('supplierTypeId') === isAggreator && (
                         <>
                           <div className="form-group mb-3 row">
                             <label
                               className="col-lg-4 col-form-label"
-                              htmlFor="val-feesType"
-                            >
+                              htmlFor="val-feesType">
                               Fees Type
                               <span className="text-danger">&nbsp;*</span>
                             </label>
@@ -342,9 +337,8 @@ const Supplier = () => {
                                 className="form-select"
                                 id="val-feesType"
                                 name="val-feesType"
-                                defaultValue={""}
-                                {...register("feesType")}
-                              >
+                                defaultValue={''}
+                                {...register('feesType')}>
                                 {feesType?.map(({ id, name }) => (
                                   <option key={id} value={id}>
                                     {name}
@@ -361,8 +355,7 @@ const Supplier = () => {
                           <div className="form-group mb-3 row">
                             <label
                               className="col-lg-4 col-form-label"
-                              htmlFor="val-feesValue"
-                            >
+                              htmlFor="val-feesValue">
                               Fees Value
                               <span className="text-danger">&nbsp;*</span>
                             </label>
@@ -373,7 +366,7 @@ const Supplier = () => {
                                 id="val-feesValue"
                                 name="val-feesValue"
                                 placeholder="Enter Platform Fees value"
-                                {...register("feesValue")}
+                                {...register('feesValue')}
                               />
                               {errors && (
                                 <p className="text-danger m-0">
@@ -389,8 +382,7 @@ const Supplier = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-supplierTypeId"
-                        >
+                          htmlFor="val-supplierTypeId">
                           Currency
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -399,11 +391,10 @@ const Supplier = () => {
                             className="form-select"
                             id="val-currencyId"
                             name="val-currencyId"
-                            defaultValue={singleSupplier.currencyId ?? ""}
-                            {...register("currencyId")}
-                          >
-                            <option value={""} hidden>
-                              Select One{" "}
+                            defaultValue={singleSupplier.currencyId ?? ''}
+                            {...register('currencyId')}>
+                            <option value={''} hidden>
+                              Select One{' '}
                             </option>
                             {currency?.map(({ name, id }) => (
                               <option value={id} key={id}>
@@ -423,8 +414,7 @@ const Supplier = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-description"
-                        >
+                          htmlFor="val-description">
                           Supplier Description
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -435,8 +425,7 @@ const Supplier = () => {
                             name="val-description"
                             rows="3"
                             placeholder="Message"
-                            {...register("description")}
-                          ></textarea>
+                            {...register('description')}></textarea>
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.description?.message}
@@ -450,8 +439,7 @@ const Supplier = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-supplierCode"
-                        >
+                          htmlFor="val-supplierCode">
                           Supplier Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -462,7 +450,7 @@ const Supplier = () => {
                             id="val-supplierCode"
                             name="val-supplierCode"
                             placeholder="Enter Supplier Code"
-                            {...register("supplierCode")}
+                            {...register('supplierCode')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -475,8 +463,7 @@ const Supplier = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-supplierShortCode"
-                        >
+                          htmlFor="val-supplierShortCode">
                           Supplier Short Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -487,7 +474,7 @@ const Supplier = () => {
                             id="val-supplierShortCode"
                             name="val-supplierShortCode"
                             placeholder="Enter Short Code"
-                            {...register("supplierShortCode")}
+                            {...register('supplierShortCode')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -501,8 +488,7 @@ const Supplier = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-supplierColorCode"
-                        >
+                          htmlFor="val-supplierColorCode">
                           Supplier Color Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -512,7 +498,7 @@ const Supplier = () => {
                             className="form-control"
                             id="val-supplierColorCode"
                             name="val-supplierColorCode"
-                            {...register("supplierColorCode")}
+                            {...register('supplierColorCode')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -525,8 +511,7 @@ const Supplier = () => {
                       <div className="form-group mb-3 row align-items-center">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive"
-                        >
+                          htmlFor="val-isActive">
                           Status
                         </label>
                         <div className="col-lg-6">
@@ -536,12 +521,11 @@ const Supplier = () => {
                               className="form-check-input"
                               role="switch"
                               type="checkbox"
-                              {...register("isActive")}
+                              {...register('isActive')}
                             />
                             <label
                               htmlFor="isActive"
-                              className="form-check-label"
-                            >
+                              className="form-check-label">
                               Active
                             </label>
                           </div>
@@ -560,17 +544,15 @@ const Supplier = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={supplierCreateLoading}
-                            >
-                              {supplierCreateLoading ? `Saving...` : "Save"}
+                              disabled={supplierCreateLoading}>
+                              {supplierCreateLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={supplierUpdateLoading}
-                            >
-                              {supplierUpdateLoading ? "Updating..." : "Update"}
+                              disabled={supplierUpdateLoading}>
+                              {supplierUpdateLoading ? 'Updating...' : 'Update'}
                             </button>
                           )}
                           {supplierId && (
@@ -579,8 +561,7 @@ const Supplier = () => {
                               onClick={() => {
                                 singleUpdate(singleSupplier);
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -588,11 +569,10 @@ const Supplier = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setSupplierId("");
+                              setSupplierId('');
                             }}
-                            className="btn btn-danger"
-                          >
-                            {supplierId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {supplierId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>

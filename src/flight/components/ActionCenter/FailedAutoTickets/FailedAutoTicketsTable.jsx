@@ -1,143 +1,142 @@
-import React from "react";
-import { AiFillEye } from "react-icons/ai";
-import { Link, useLocation } from "react-router-dom";
-import { prettyDateTime } from "../../../../utilities/dateFormatter";
-import { convertToTitleCase } from "../../../../utilities/helperUtils";
-import CustomTable from "../../Common/TableComponents/CustomTable";
-import TablePagination from "../../Common/TableComponents/TablePagination";
+import React from 'react';
+import { AiFillEye } from 'react-icons/ai';
+import { Link, useLocation } from 'react-router-dom';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import TablePagination from '../../Common/TableComponents/TablePagination';
 
 const FailedAutoTicketsTable = ({
   allFailedAutoTicketData,
   allFailedAutoTicketLoading,
   page,
-  size,
+  size
 }) => {
   const { pathname } = useLocation();
 
   const columns = [
     {
-      field: "id",
-      headerName: "SL",
-      headerClasses: "w-5 text-center",
-      bodyClasses: "text-center fw-bold",
-      renderCell: ({ index }) => (page - 1) * size + (index + 1),
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: "userId",
-      headerName: "User ID",
+      field: 'userId',
+      headerName: 'User ID'
     },
     {
-      field: "bookingCode",
-      headerName: "Booking ID",
+      field: 'bookingCode',
+      headerName: 'Booking ID'
     },
     {
-      field: "platformType",
+      field: 'platformType'
     },
     {
-      field: "supplierName",
+      field: 'supplierName'
     },
     {
-      field: "supplierPNR",
+      field: 'supplierPNR'
     },
     {
-      field: "airlinePNR",
+      field: 'airlinePNR'
     },
     {
-      field: "bookingDate",
-      headerName: "Booking date & time",
+      field: 'bookingDate',
+      headerName: 'Booking date & time',
       renderCell: ({ value }) => {
         return value ? prettyDateTime(value, true) : null;
-      },
+      }
     },
     {
-      field: "airline",
+      field: 'airline'
     },
     {
-      field: "route",
+      field: 'route',
       renderCell: ({ value }) => {
-        return value?.split(",")?.map((route, idx) => {
+        return value?.split(',')?.map((route, idx) => {
           return (
             <p key={idx} className="m-0">
               {route}
             </p>
           );
         });
-      },
+      }
     },
     {
-      field: "flightDate",
+      field: 'flightDate',
       renderCell: ({ value }) => {
-        return value?.split(",")?.map((date, idx) => {
+        return value?.split(',')?.map((date, idx) => {
           return (
             <p key={idx} className="m-0">
               {prettyDateTime(date, true)}
             </p>
           );
         });
-      },
+      }
     },
     {
-      field: "pax",
-      headerName: "Pax",
+      field: 'pax',
+      headerName: 'Pax',
       renderCell: ({ value }) => {
-        return value?.split(",")?.map((p, i) => {
+        return value?.split(',')?.map((p, i) => {
           return (
             <p key={i} className="m-0">
               {p}
             </p>
           );
         });
-      },
+      }
     },
     {
-      field: "primaryTravelerName",
+      field: 'primaryTravelerName'
     },
     {
-      field: "primaryTravelerPhone",
+      field: 'primaryTravelerPhone'
     },
     {
-      field: "tripType",
+      field: 'tripType'
     },
     {
-      field: "customerStatus",
-      renderCell: ({ value }) => convertToTitleCase(value),
+      field: 'customerStatus',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: "bookingStatus",
-      renderCell: ({ value }) => convertToTitleCase(value),
+      field: 'bookingStatus',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: "paymentStatus",
-      renderCell: ({ value }) => convertToTitleCase(value),
+      field: 'paymentStatus',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: "ticketStatus",
-      renderCell: ({ value }) => convertToTitleCase(value),
+      field: 'ticketStatus',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: "refundStatus",
-      renderCell: ({ value }) => convertToTitleCase(value),
+      field: 'refundStatus',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: "reissueStatus",
-      renderCell: ({ value }) => convertToTitleCase(value),
+      field: 'reissueStatus',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: "action",
-      headerName: "Action",
-      headerClasses: "text-center sticky-col-right",
-      bodyClasses: "text-center sticky-col-right",
+      field: 'action',
+      headerName: 'Action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
         return (
           <Link
             to={`/${pathname?.substring(1)}/invoice-registry/${row?.id}`}
-            title="View Details"
-          >
+            title="View Details">
             <AiFillEye className="text-primary fs-3" />
           </Link>
         );
-      },
-    },
+      }
+    }
   ];
 
   return (

@@ -1,57 +1,57 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import CountryTable from "./CountryTable";
-import useFlightCreate from "../../../hooks/useFlightCreate";
-import useFlightUpdate from "../../../hooks/useFlightUpdate";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import CountryTable from './CountryTable';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 
 const Country = () => {
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [countryUpdate, setCountryUpdate] = useState("");
+  const [countryUpdate, setCountryUpdate] = useState('');
 
   //getting country data
   const {
     refetch,
     isLoading: countryDataLoading,
-    data: { data: countryData = {} } = {},
+    data: { data: countryData = {} } = {}
   } = useQuery(
     [
-      `/api/Country/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Country/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   // Add Mutation
   const { mutate: addCountryMutation, isLoading: addCountryLoading } =
     useFlightCreate({
-      endpoint: "/api/Country/Add",
+      endpoint: '/api/Country/Add',
       onSuccess: () => {
         refetch();
         reset();
-      },
+      }
     });
 
   // Update Mutation
   const { mutate: updateCountryMutation, isLoading: updateCountryLoading } =
     useFlightUpdate({
-      endpoint: "/api/Country/Update",
+      endpoint: '/api/Country/Update',
       onSuccess: () => {
         setCountryUpdate(null);
         refetch();
         reset();
-      },
+      }
     });
 
   // Country validation schema
@@ -59,25 +59,25 @@ const Country = () => {
     .object({
       name: yup
         .string()
-        .required("Country Name is required")
-        .max(200, "Country Name should not be more than 200 characters")
+        .required('Country Name is required')
+        .max(200, 'Country Name should not be more than 200 characters')
         .matches(
           /^[a-zA-Z\s]+$/,
-          "Country Name should not contain special characters or numbers",
+          'Country Name should not contain special characters or numbers'
         ),
       nationality: yup
         .string()
-        .required("Country nationality is required")
-        .max(200, "Country nationality should not be more than 200 characters")
+        .required('Country nationality is required')
+        .max(200, 'Country nationality should not be more than 200 characters')
         .matches(
           /^[a-zA-Z\s]+$/,
-          "Country nationality should not contain special characters or numbers",
+          'Country nationality should not contain special characters or numbers'
         ),
       shortCode: yup
         .string()
-        .required("Country code is required")
-        .max(5, "Country code should not be more than 5 characters")
-        .min(1, "Country code should not be more than 5 characters"),
+        .required('Country code is required')
+        .max(5, 'Country code should not be more than 5 characters')
+        .min(1, 'Country code should not be more than 5 characters')
     })
     .required();
 
@@ -88,10 +88,10 @@ const Country = () => {
     setValue,
     setFocus,
     reset,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(countrySchema),
+    mode: 'all',
+    resolver: yupResolver(countrySchema)
   });
 
   const formSubmitHandler = (data) => {
@@ -100,25 +100,25 @@ const Country = () => {
     } else {
       updateCountryMutation({
         ...countryUpdate,
-        ...data,
+        ...data
       });
     }
   };
 
   const setFormValues = (data) => {
-    setValue("name", data?.name);
-    setValue("shortCode", data?.shortCode);
-    setValue("nationality", data?.nationality);
+    setValue('name', data?.name);
+    setValue('shortCode', data?.shortCode);
+    setValue('nationality', data?.nationality);
   };
 
   const selectForUpdateHandler = (data) => {
     setCountryUpdate(data);
     setFormValues(data);
 
-    setFocus("name");
+    setFocus('name');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop - 100,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop - 100
     });
   };
 
@@ -132,7 +132,7 @@ const Country = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {countryUpdate?.id ? "Update" : "Add"} Country
+                {countryUpdate?.id ? 'Update' : 'Add'} Country
               </h4>
             </div>
             <div className="card-body">
@@ -140,16 +140,14 @@ const Country = () => {
                 {/* input form section */}
                 <form
                   className="form-valide"
-                  onSubmit={handleSubmit(formSubmitHandler)}
-                >
+                  onSubmit={handleSubmit(formSubmitHandler)}>
                   <div className="row">
                     <div className="col-xl-6">
                       {/* name input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-name"
-                        >
+                          htmlFor="val-name">
                           Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -160,7 +158,7 @@ const Country = () => {
                             id="val-name"
                             name="val-name"
                             placeholder="Enter name"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -173,8 +171,7 @@ const Country = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-shortCode"
-                        >
+                          htmlFor="val-shortCode">
                           Short Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -185,7 +182,7 @@ const Country = () => {
                             id="val-shortCode"
                             name="val-shortCode"
                             placeholder="Enter short code"
-                            {...register("shortCode")}
+                            {...register('shortCode')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -198,8 +195,7 @@ const Country = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-nationality"
-                        >
+                          htmlFor="val-nationality">
                           Nationality
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -210,7 +206,7 @@ const Country = () => {
                             id="val-nationality"
                             name="val-nationality"
                             placeholder="Enter nationality"
-                            {...register("nationality")}
+                            {...register('nationality')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -227,17 +223,15 @@ const Country = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={addCountryLoading}
-                            >
-                              {addCountryLoading ? `Saving...` : "Save"}
+                              disabled={addCountryLoading}>
+                              {addCountryLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={updateCountryLoading}
-                            >
-                              {updateCountryLoading ? "Updating..." : "Update"}
+                              disabled={updateCountryLoading}>
+                              {updateCountryLoading ? 'Updating...' : 'Update'}
                             </button>
                           )}
 
@@ -247,8 +241,7 @@ const Country = () => {
                               className="btn btn-info"
                               onClick={() => {
                                 setFormValues(countryUpdate);
-                              }}
-                            >
+                              }}>
                               Reset
                             </button>
                           )}
@@ -258,9 +251,8 @@ const Country = () => {
                               reset();
                               setCountryUpdate({});
                             }}
-                            className="btn btn-danger"
-                          >
-                            {countryUpdate?.id ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {countryUpdate?.id ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>

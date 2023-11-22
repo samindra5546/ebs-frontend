@@ -1,21 +1,21 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
-import * as yup from "yup";
-import { useConfigurationContext } from "../../../context/ConfigurationProvider";
-import { imageDimensionChecker } from "../../../helpers/utilities";
-import useFlightCreate from "../../../hooks/useFlightCreate";
-import useFlightUpdate from "../../../hooks/useFlightUpdate";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import ImageDropzone from "../../Common/ImageDropzone";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import CompanyTable from "./CompanyTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import * as yup from 'yup';
+import { useConfigurationContext } from '../../../context/ConfigurationProvider';
+import { imageDimensionChecker } from '../../../helpers/utilities';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import ImageDropzone from '../../Common/ImageDropzone';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import CompanyTable from './CompanyTable';
 
 const Company = () => {
-  const [companyId, setCompanyId] = useState("");
+  const [companyId, setCompanyId] = useState('');
   const inputFormRef = useRef(null);
 
   // getting company data
@@ -29,17 +29,17 @@ const Company = () => {
   const {
     isLoading: allCompaniesLoading,
     refetch,
-    data: allcompanies,
+    data: allcompanies
   } = useQuery(
     [
-      `/api/Company/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Company/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
 
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //getting organizations
@@ -51,20 +51,20 @@ const Company = () => {
       onError: (error) => {
         console.log(error);
         toast.error(error.response.data.message);
-      },
-    },
+      }
+    }
   );
 
   // getting Ticket histoy details data
   const {
     data: { data: companyDetailsData = {} } = {},
-    refetch: companyDetailsDataRefetch,
+    refetch: companyDetailsDataRefetch
   } = useQuery([`/api/Company/Get/${companyId}`], {
     enabled: !!companyId,
     cacheTime: 0,
     onSuccess: ({ data: response }) => {
       updateFormData(response);
-    },
+    }
   });
 
   //company create schema
@@ -74,67 +74,67 @@ const Company = () => {
       name: yup
         .string()
         .trim()
-        .required("Company name is required")
-        .max(200, "Company name should be less than 200 characters"),
+        .required('Company name is required')
+        .max(200, 'Company name should be less than 200 characters'),
       email: yup
         .string()
-        .required("Email can not be empty")
-        .email("Must be a valid email"),
+        .required('Email can not be empty')
+        .email('Must be a valid email'),
       phone: yup
         .string()
-        .required("Phone number can not be empty")
-        .matches(/^\d{11}$/, "Phone number must be 11 digits"),
+        .required('Phone number can not be empty')
+        .matches(/^\d{11}$/, 'Phone number must be 11 digits'),
       organizationId: yup
         .mixed()
-        .oneOf(organizationData ?? [], "Choose a organization")
+        .oneOf(organizationData ?? [], 'Choose a organization')
         .required(),
-      addressFirstLine: yup.string().required("Address one is required"),
-      addressSecondLine: yup.string().required("Address two is required"),
+      addressFirstLine: yup.string().required('Address one is required'),
+      addressSecondLine: yup.string().required('Address two is required'),
       logo: yup.lazy((value) => {
-        if (typeof value === "object") {
+        if (typeof value === 'object') {
           return yup
             .mixed()
-            .test("fileSize", "Maximum file size 3MB", (value) => {
+            .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
             .test(
-              "fileDimension",
+              'fileDimension',
               `Image should be width ${CompanyImageWidth}px and height ${CompanyImageWidthHeight}px`,
               async (value) =>
                 await imageDimensionChecker(
                   CompanyImageWidth,
                   CompanyImageWidthHeight,
-                  value,
-                ),
+                  value
+                )
             )
-            .required("logo is required");
+            .required('logo is required');
         } else {
           return yup.string().required();
         }
-      }),
+      })
     })
     .required();
 
   // company create mutation
   const { mutate: companyAddMutate, isLoading: companyLoading } =
     useFlightCreate({
-      endpoint: "/api/Company/Add",
+      endpoint: '/api/Company/Add',
       isMultiPart: true,
       onSuccess: () => {
         reset();
         refetch();
-      },
+      }
     });
 
   // company update mutation
   const { mutate: companyUpdateMutate } = useFlightUpdate({
-    endpoint: "/api/Company/Update",
+    endpoint: '/api/Company/Update',
     isMultiPart: true,
     onSuccess: () => {
       refetch();
       reset();
-      setCompanyId("");
-    },
+      setCompanyId('');
+    }
   });
 
   // company submit form
@@ -146,15 +146,15 @@ const Company = () => {
     setFocus,
     reset,
     clearErrors,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(company_schema),
+    mode: 'all',
+    resolver: yupResolver(company_schema)
   });
 
   // on submit
   const onSubmit = (data) => {
-    setValue("logo", typeof data.logo === "object" ? data.logo : null);
+    setValue('logo', typeof data.logo === 'object' ? data.logo : null);
     const mutateFunction = companyId ? companyUpdateMutate : companyAddMutate;
     mutateFunction(data);
   };
@@ -162,18 +162,18 @@ const Company = () => {
   const updateFormData = (data) => {
     setCompanyId(data?.id);
     clearErrors();
-    setValue("id", data.id);
-    setValue("name", data.name);
-    setValue("email", data.email);
-    setValue("phone", data.phone);
-    setValue("organizationId", `${data.organizationId}`);
-    setValue("addressFirstLine", data.addressFirstLine);
-    setValue("addressSecondLine", data.addressSecondLine);
-    setValue("logo", data.logoUrl);
-    setFocus("name");
+    setValue('id', data.id);
+    setValue('name', data.name);
+    setValue('email', data.email);
+    setValue('phone', data.phone);
+    setValue('organizationId', `${data.organizationId}`);
+    setValue('addressFirstLine', data.addressFirstLine);
+    setValue('addressSecondLine', data.addressSecondLine);
+    setValue('logo', data.logoUrl);
+    setFocus('name');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
 
@@ -195,7 +195,7 @@ const Company = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {companyId ? "Update" : "Add"} Company
+                {companyId ? 'Update' : 'Add'} Company
               </h4>
             </div>
             <div className="card-body">
@@ -206,8 +206,7 @@ const Company = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-company-name"
-                        >
+                          htmlFor="val-company-name">
                           Company Name
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -218,7 +217,7 @@ const Company = () => {
                             id="val-company-name"
                             name="val-company-name"
                             placeholder="Enter company name"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -232,8 +231,7 @@ const Company = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-company-phone"
-                        >
+                          htmlFor="val-company-phone">
                           Phone
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -244,7 +242,7 @@ const Company = () => {
                             id="val-company-phone"
                             name="val-company-phone"
                             placeholder="Enter company phone"
-                            {...register("phone")}
+                            {...register('phone')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -257,8 +255,7 @@ const Company = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-company-email"
-                        >
+                          htmlFor="val-company-email">
                           Email
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -269,7 +266,7 @@ const Company = () => {
                             id="val-company-email"
                             name="val-company-email"
                             placeholder="Enter company email"
-                            {...register("email")}
+                            {...register('email')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -292,7 +289,7 @@ const Company = () => {
                             aspectRatioInfo={
                               CompanyImageWidth / CompanyImageWidthHeight
                             }
-                            registerName={"logo"}
+                            registerName={'logo'}
                           />
                         </div>
                       </div>
@@ -302,8 +299,7 @@ const Company = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-organizationId"
-                        >
+                          htmlFor="val-organizationId">
                           Organization Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -312,9 +308,8 @@ const Company = () => {
                             className="form-select"
                             id="val-organizationId"
                             name="val-organizationId"
-                            {...register("organizationId")}
-                          >
-                            <option value={""} hidden>
+                            {...register('organizationId')}>
+                            <option value={''} hidden>
                               Please select organization
                             </option>
                             {organizations?.map(({ name, id }) => (
@@ -334,8 +329,7 @@ const Company = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-address-one"
-                        >
+                          htmlFor="val-address-one">
                           Address 01<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -345,8 +339,7 @@ const Company = () => {
                             name="address-one"
                             rows="4"
                             placeholder="Write your address here..."
-                            {...register("addressFirstLine")}
-                          ></textarea>
+                            {...register('addressFirstLine')}></textarea>
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.addressFirstLine?.message}
@@ -358,8 +351,7 @@ const Company = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-address-two"
-                        >
+                          htmlFor="val-address-two">
                           Address 02<span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -369,8 +361,7 @@ const Company = () => {
                             name="address-two"
                             rows="4"
                             placeholder="Write your address here..."
-                            {...register("addressSecondLine")}
-                          ></textarea>
+                            {...register('addressSecondLine')}></textarea>
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.addressSecondLine?.message}
@@ -387,9 +378,8 @@ const Company = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={companyLoading}
-                            >
-                              {companyLoading ? `Saving...` : "Save"}
+                              disabled={companyLoading}>
+                              {companyLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button type="submit" className="btn btn-primary">
@@ -402,8 +392,7 @@ const Company = () => {
                               onClick={() => {
                                 companyDetailsDataRefetch();
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -411,11 +400,10 @@ const Company = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setCompanyId("");
+                              setCompanyId('');
                             }}
-                            className="btn btn-danger"
-                          >
-                            {companyId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {companyId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>

@@ -1,104 +1,104 @@
-import { useQuery } from "@tanstack/react-query";
-import React from "react";
-import { useFieldArray } from "react-hook-form";
-import { convertToTitleCase } from "../../../../../../utilities/helperUtils";
-import DatePickerController from "../../../../Common/FormComponents/DatePickerController";
-import FormInputLabel from "../../../../Common/FormComponents/FormInputLabel";
-import ReactSelectInputController from "../../../../Common/FormComponents/ReactSelectInputController";
-import SelectInputController from "../../../../Common/FormComponents/SelectInputController";
-import SwitchInputController from "../../../../Common/FormComponents/SwitchInputController";
-import TextInputController from "../../../../Common/FormComponents/TextInputController";
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { useFieldArray } from 'react-hook-form';
+import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
+import DatePickerController from '../../../../Common/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../Common/FormComponents/FormInputLabel';
+import ReactSelectInputController from '../../../../Common/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../../Common/FormComponents/SelectInputController';
+import SwitchInputController from '../../../../Common/FormComponents/SwitchInputController';
+import TextInputController from '../../../../Common/FormComponents/TextInputController';
 
 const FlightDetailsForm = ({ control = {} }) => {
   const {
     fields: flightDetails = [],
     append,
-    remove,
+    remove
   } = useFieldArray({
     control,
-    name: "flightDetails",
-    exact: true,
+    name: 'flightDetails',
+    exact: true
   });
 
   const { data: { data: airlinesOptions = [] } = {} } = useQuery([
-    "/api/Airline/DropdownForAirlines",
+    '/api/Airline/DropdownForAirlines'
   ]);
 
   const { data: { data: airportOptions = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForAirports",
+    '/api/CommonDropdown/DropdownForAirports'
   ]);
 
   const { data: { data: cabinClassesOptions = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForCabinClasses",
+    '/api/CommonDropdown/DropdownForCabinClasses'
   ]);
 
   const formInputs = [
     {
-      name: "originAirportId",
-      label: "Origin Airport",
+      name: 'originAirportId',
+      label: 'Origin Airport',
       controller: ReactSelectInputController,
       props: {
-        options: airportOptions,
-      },
+        options: airportOptions
+      }
     },
     {
-      name: "destinationAirportId",
-      label: "Destination Airport",
+      name: 'destinationAirportId',
+      label: 'Destination Airport',
       controller: ReactSelectInputController,
       props: {
-        options: airportOptions,
-      },
+        options: airportOptions
+      }
     },
     {
-      name: "depatureDate",
-      controller: DatePickerController,
+      name: 'depatureDate',
+      controller: DatePickerController
     },
     {
-      name: "arivalDate",
-      controller: DatePickerController,
+      name: 'arivalDate',
+      controller: DatePickerController
     },
     {
-      name: "airlineId",
-      label: "Airline",
+      name: 'airlineId',
+      label: 'Airline',
       controller: ReactSelectInputController,
       props: {
-        options: airlinesOptions,
-      },
+        options: airlinesOptions
+      }
     },
     {
-      name: "flightNumber",
+      name: 'flightNumber'
     },
     {
-      name: "cabinClassId",
-      label: "Cabin Class",
+      name: 'cabinClassId',
+      label: 'Cabin Class',
       controller: SelectInputController,
       props: {
-        options: cabinClassesOptions,
-      },
+        options: cabinClassesOptions
+      }
     },
     {
-      name: "bookingClass",
-      label: "RBD",
+      name: 'bookingClass',
+      label: 'RBD'
     },
     {
-      name: "airlineModel",
+      name: 'airlineModel'
     },
     {
-      name: "travelTime",
+      name: 'travelTime'
     },
     {
-      name: "techStops",
+      name: 'techStops',
       props: {
-        type: "number",
-      },
+        type: 'number'
+      }
     },
     {
-      name: "isReturning",
+      name: 'isReturning',
       controller: SwitchInputController,
       props: {
-        defaultValue: false,
-      },
-    },
+        defaultValue: false
+      }
+    }
   ];
 
   return (
@@ -108,8 +108,7 @@ const FlightDetailsForm = ({ control = {} }) => {
         <button
           className="btn btn-secondary"
           type="button"
-          onClick={() => append({})}
-        >
+          onClick={() => append({})}>
           + Segment
         </button>
       </div>
@@ -121,13 +120,12 @@ const FlightDetailsForm = ({ control = {} }) => {
               <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
                 <h6 className="m-0">
                   <u>Segment {index + 1}:</u>
-                </h6>{" "}
+                </h6>{' '}
                 <button
                   className="btn btn-danger"
                   type="button"
                   disabled={flightDetails?.length <= 1}
-                  onClick={() => remove(index)}
-                >
+                  onClick={() => remove(index)}>
                   <i className="fa fa-trash"></i>
                 </button>
               </div>
@@ -138,7 +136,7 @@ const FlightDetailsForm = ({ control = {} }) => {
                   name,
                   label,
                   controller: InputController = TextInputController,
-                  props = {},
+                  props = {}
                 }) => (
                   <div className="col-xl-6 form-group mb-2 row " key={name}>
                     <div className="col-lg-4">
@@ -159,11 +157,11 @@ const FlightDetailsForm = ({ control = {} }) => {
                       />
                     </div>
                   </div>
-                ),
+                )
               )}
 
               {/* Baggage Forms */}
-              {["adult", "child", "infant"].map((type) => (
+              {['adult', 'child', 'infant'].map((type) => (
                 <div className="col-xl-6 form-group mb-2 row" key={type}>
                   <div className="col-lg-4">
                     <FormInputLabel

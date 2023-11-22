@@ -1,22 +1,22 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { toFormData } from "multipart-object";
-import { useRef, useState } from "react";
-import { Modal, Nav, Tab } from "react-bootstrap";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import { exportPdfToBase64Async } from "../../../../../../utilities/exportPdfUtils";
-import flightAPI from "../../../../../helpers/flightAPI";
-import mutationToaster from "../../../../../helpers/mutationToaster";
-import DynamicInvoiceByType from "../../../../Common/ReportTemplates/DynamicInvoiceByType";
-import CustomLoading from "../../../../SharedLayouts/CustomLoading";
-import EmailConfigurations from "./EmailConfigurations";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { toFormData } from 'multipart-object';
+import { useRef, useState } from 'react';
+import { Modal, Nav, Tab } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import { exportPdfToBase64Async } from '../../../../../../utilities/exportPdfUtils';
+import flightAPI from '../../../../../helpers/flightAPI';
+import mutationToaster from '../../../../../helpers/mutationToaster';
+import DynamicInvoiceByType from '../../../../Common/ReportTemplates/DynamicInvoiceByType';
+import CustomLoading from '../../../../SharedLayouts/CustomLoading';
+import EmailConfigurations from './EmailConfigurations';
 
 const SendInvoiceEmail = ({
   open = false,
   handleClose = console.log,
   bookingInvoiceId,
-  invoiceTypeId = { invoiceTypeId },
+  invoiceTypeId = { invoiceTypeId }
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
   const printRef = useRef();
@@ -24,22 +24,22 @@ const SendInvoiceEmail = ({
   // validation schema
   const validationSchema = yup
     .object({
-      to: yup.array().min(1, "Select at least one option"),
+      to: yup.array().min(1, 'Select at least one option'),
       cc: yup.array().notRequired(),
-      subject: yup.string().trim().required("Subject is required"),
-      body: yup.string().trim().required("Message is required"),
+      subject: yup.string().trim().required('Subject is required'),
+      body: yup.string().trim().required('Message is required')
     })
     .required();
 
   const { control, handleSubmit, reset } = useForm({
-    mode: "all",
-    resolver: yupResolver(validationSchema),
+    mode: 'all',
+    resolver: yupResolver(validationSchema)
   });
 
   const {
     data: { data: emailConfigs = {} } = {},
     isLoading: emailConfigsLoading,
-    error: emailError = {},
+    error: emailError = {}
   } = useQuery(
     [`/api/AllTicket/GetEmailReceiverInfoForInvoice/${bookingInvoiceId}`],
     {
@@ -49,41 +49,41 @@ const SendInvoiceEmail = ({
             to: emailConfigs?.to?.map((mail) => ({ value: mail, label: mail })),
             cc: emailConfigs?.cc?.map((mail) => ({ value: mail, label: mail })),
             subject: emailConfigs?.subject,
-            body: emailConfigs?.htmlBody,
+            body: emailConfigs?.htmlBody
           });
         }
-      },
-    },
+      }
+    }
   );
 
   const { mutate: emailEticketMutation } = useMutation(
     (payload) =>
       mutationToaster(
-        flightAPI.post("/api/Email/SendEmail", payload, {
+        flightAPI.post('/api/Email/SendEmail', payload, {
           headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }),
+            'Content-Type': 'multipart/form-data'
+          }
+        })
       ),
     {
       onSuccess: () => {
         handleClose();
       },
-      onSettled: () => setIsMailSending(false),
-    },
+      onSettled: () => setIsMailSending(false)
+    }
   );
 
   const handleEmailSend = async (data) => {
     setIsMailSending(true);
-    data["base64Data"] = await exportPdfToBase64Async(printRef);
-    data["to"] = data?.to?.map((e) => e?.value);
-    data["cc"] = data?.cc?.map((e) => e?.value);
-    data["base64FileName"] = `Invoice ID ${bookingInvoiceId}`;
+    data['base64Data'] = await exportPdfToBase64Async(printRef);
+    data['to'] = data?.to?.map((e) => e?.value);
+    data['cc'] = data?.cc?.map((e) => e?.value);
+    data['base64FileName'] = `Invoice ID ${bookingInvoiceId}`;
 
     emailEticketMutation(
       toFormData(data, {
-        separator: "bracket",
-      }),
+        separator: 'bracket'
+      })
     );
   };
 
@@ -93,20 +93,19 @@ const SendInvoiceEmail = ({
       onHide={handleClose}
       aria-labelledby="download-eticker-preview-modal"
       centered
-      size="xl"
-    >
+      size="xl">
       <Modal.Header closeButton></Modal.Header>
       <Modal.Body className="m-0 p-0 custom-tab-1 modal-ticket-container-body">
-        <Tab.Container defaultActiveKey={""}>
+        <Tab.Container defaultActiveKey={''}>
           <Nav as="ul" className="nav-tabs">
             <Nav.Item as="li">
-              <Nav.Link eventKey={""}>
+              <Nav.Link eventKey={''}>
                 <i className="material-icons">mail</i>
                 Email Configuration
               </Nav.Link>
             </Nav.Item>
             <Nav.Item as="li">
-              <Nav.Link eventKey={"ticket"}>
+              <Nav.Link eventKey={'ticket'}>
                 <i className="material-icons">confirmation_number</i>
                 Invoice Preview
               </Nav.Link>
@@ -117,12 +116,11 @@ const SendInvoiceEmail = ({
             <CustomLoading />
           ) : (
             <Tab.Content className="pt-4">
-              <Tab.Pane eventKey={""}>
+              <Tab.Pane eventKey={''}>
                 {emailConfigs?.subject ? (
                   <form
                     className="form-valide"
-                    onSubmit={handleSubmit(handleEmailSend)}
-                  >
+                    onSubmit={handleSubmit(handleEmailSend)}>
                     <EmailConfigurations
                       reset={reset}
                       control={control}
@@ -134,12 +132,12 @@ const SendInvoiceEmail = ({
                     <h4>
                       <i className="fa fa-exclamation-triangle text-warning me-2 fs-3" />
                       {emailError?.response?.data?.message ??
-                        "Email template not found, Please set the template."}
+                        'Email template not found, Please set the template.'}
                     </h4>
                   </div>
                 )}
               </Tab.Pane>
-              <Tab.Pane eventKey={"ticket"}>
+              <Tab.Pane eventKey={'ticket'}>
                 <DynamicInvoiceByType
                   ref={printRef}
                   bookingInvoiceId={bookingInvoiceId}

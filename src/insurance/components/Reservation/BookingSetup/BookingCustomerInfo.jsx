@@ -1,39 +1,38 @@
-import React from "react";
-import TextInputController from "../../../../flight/components/Common/FormComponents/TextInputController";
-import FormInputLabel from "../../../../flight/components/Common/FormComponents/FormInputLabel";
-import { convertToTitleCase } from "../../../../utilities/helperUtils";
+import React from 'react';
+import TextInputController from '../../../../flight/components/Common/FormComponents/TextInputController';
+import FormInputLabel from '../../../../flight/components/Common/FormComponents/FormInputLabel';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const BookingCustomerInfo = ({ control }) => {
   const formInputs = [
     {
-      name: "customerName",
+      name: 'customerName'
     },
     {
-      name: "phoneNumber",
+      name: 'phoneNumber'
     },
     {
-      name: "customerEmailAddress",
+      name: 'customerEmailAddress',
       inputProps: {
-        type: "email",
-      },
-    },
+        type: 'email'
+      }
+    }
   ];
   return (
     <div className="from-group row">
       <h4>Booking Customer Info</h4>
       {formInputs.map(
         ({
-          name = " ",
-          label = "",
+          name = ' ',
+          label = '',
           required = false,
           controller: InputController = TextInputController,
-          inputProps = {},
+          inputProps = {}
         }) => (
           <div
             className="col-xl-6
                  form-group mb-3 row"
-            key={name}
-          >
+            key={name}>
             <div className="col-lg-4">
               <FormInputLabel
                 label={label || convertToTitleCase(name)}
@@ -45,11 +44,10 @@ const BookingCustomerInfo = ({ control }) => {
               <InputController control={control} name={name} {...inputProps} />
             </div>
           </div>
-        ),
+        )
       )}
     </div>
   );
 };
 
 export default BookingCustomerInfo;
-

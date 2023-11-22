@@ -1,7 +1,7 @@
-import { notifyError } from "../components/SharedLayouts/Toaster";
+import { notifyError } from '../components/SharedLayouts/Toaster';
 
 export const handleOnErrorValidationMessage = ({
-  response: { data: { data, message = "" } = {} } = {},
+  response: { data: { data, message = '' } = {} } = {}
 }) => {
   if (data?.length) {
     data?.forEach(notifyError);

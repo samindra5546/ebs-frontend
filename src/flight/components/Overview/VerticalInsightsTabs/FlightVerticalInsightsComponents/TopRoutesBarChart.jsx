@@ -1,31 +1,31 @@
-import { useQuery } from "@tanstack/react-query";
-import React from "react";
-import ReactApexChart from "react-apexcharts";
-import { Card } from "react-bootstrap";
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import ReactApexChart from 'react-apexcharts';
+import { Card } from 'react-bootstrap';
 
 const TOP_ROUTES_CHART_OPTIONS = {
   chart: {
-    type: "bar",
+    type: 'bar',
     toolbar: {
-      show: false,
-    },
+      show: false
+    }
   },
   plotOptions: {
     bar: {
       borderRadius: 4,
-      horizontal: true,
-    },
+      horizontal: true
+    }
   },
   dataLabels: {
-    enabled: false,
-  },
+    enabled: false
+  }
 };
 
 const TopRoutesBarChart = ({ filterDateFrom, today }) => {
   const { data: { data = [] } = {} } = useQuery([
     `/api/Dashboard/GetDashboardTopRouteInfo?FromDate=${
       filterDateFrom || today
-    }&ToDate=${today}`,
+    }&ToDate=${today}`
   ]);
 
   return (
@@ -38,13 +38,13 @@ const TopRoutesBarChart = ({ filterDateFrom, today }) => {
           options={{
             ...TOP_ROUTES_CHART_OPTIONS,
             xaxis: {
-              categories: data?.map((e) => e?.routeName),
-            },
+              categories: data?.map((e) => e?.routeName)
+            }
           }}
           series={[
             {
-              data: data?.map((e) => e?.totalRoute),
-            },
+              data: data?.map((e) => e?.totalRoute)
+            }
           ]}
           type="bar"
           height={400}

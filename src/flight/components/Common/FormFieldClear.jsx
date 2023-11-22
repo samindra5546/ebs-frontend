@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 const FormFieldClear = ({ reset, setState, dispatch }) => {
   return (
@@ -8,15 +8,14 @@ const FormFieldClear = ({ reset, setState, dispatch }) => {
         onClick={() => {
           setState(1);
           dispatch({
-            type: "SET_SPLIT_SIZE",
+            type: 'SET_SPLIT_SIZE',
             payload: {
-              splitSize: 1,
-            },
+              splitSize: 1
+            }
           });
           reset();
           tableReset();
-        }}
-      >
+        }}>
         <button className="btn btn-danger">Reset</button>
       </div>
     </>

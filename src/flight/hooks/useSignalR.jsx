@@ -1,11 +1,11 @@
-import { HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
-import { useEffect, useState } from "react";
-import { getAccessToken } from "../../utilities/localStorage";
-import { FLIGHT_ADMIN_BASE_URL } from "../helpers/flightAPI";
+import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
+import { useEffect, useState } from 'react';
+import { getAccessToken } from '../../utilities/localStorage';
+import { FLIGHT_ADMIN_BASE_URL } from '../helpers/flightAPI';
 
 const useSignalR = ({
   host = FLIGHT_ADMIN_BASE_URL,
-  endpoint = "/signalr/push-notification",
+  endpoint = '/signalr/push-notification'
 } = {}) => {
   const [connectionRef, setConnection] = useState();
 
@@ -13,7 +13,7 @@ const useSignalR = ({
     const con = new HubConnectionBuilder()
       .withUrl(`${host}${endpoint}`, {
         accessTokenFactory: () => getAccessToken(),
-        withCredentials: false,
+        withCredentials: false
       })
       .withAutomaticReconnect()
       .configureLogging(LogLevel.None)

@@ -1,32 +1,32 @@
-import React from "react";
-import { useForm } from "react-hook-form";
-import DatePickerController from "../../../../flight/components/Common/FormComponents/DatePickerController";
-import SelectInputController from "../../../../flight/components/Common/FormComponents/SelectInputController";
-import TextInputController from "../../../../flight/components/Common/FormComponents/TextInputController";
-import { convertToTitleCase } from "../../../../utilities/helperUtils";
+import React from 'react';
+import { useForm } from 'react-hook-form';
+import DatePickerController from '../../../../flight/components/Common/FormComponents/DatePickerController';
+import SelectInputController from '../../../../flight/components/Common/FormComponents/SelectInputController';
+import TextInputController from '../../../../flight/components/Common/FormComponents/TextInputController';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const BookingListFilters = () => {
   const { control, reset, handleSubmit } = useForm();
   const searchFields = [
     {
-      name: "visaPackageName",
-      controller: SelectInputController,
+      name: 'visaPackageName',
+      controller: SelectInputController
     },
     {
-      name: "country",
-      controller: SelectInputController,
+      name: 'country',
+      controller: SelectInputController
     },
     {
-      name: "visaMode",
-      controller: SelectInputController,
+      name: 'visaMode',
+      controller: SelectInputController
     },
     {
-      name: "bookingCustomerName",
+      name: 'bookingCustomerName'
     },
     {
-      name: "requestDateRange",
-      controller: DatePickerController,
-    },
+      name: 'requestDateRange',
+      controller: DatePickerController
+    }
   ];
 
   return (
@@ -36,12 +36,12 @@ const BookingListFilters = () => {
           <div className="form-group row">
             {searchFields?.map(
               ({
-                name = "",
-                label = "",
+                name = '',
+                label = '',
                 controller: InputController = TextInputController,
-                inputProps = {},
+                inputProps = {}
               }) => (
-                <div className={"form-group mb-3 col-xl-3"} key={name}>
+                <div className={'form-group mb-3 col-xl-3'} key={name}>
                   <div>
                     <label className="fs-5" htmlFor={`input-${name}`}>
                       {`${label || convertToTitleCase(name)}:`}
@@ -55,7 +55,7 @@ const BookingListFilters = () => {
                     />
                   </div>
                 </div>
-              ),
+              )
             )}
           </div>
 
@@ -70,8 +70,7 @@ const BookingListFilters = () => {
             <button
               type="button"
               onClick={() => reset()}
-              className="btn btn-danger ms-2"
-            >
+              className="btn btn-danger ms-2">
               Reset
             </button>
           </div>

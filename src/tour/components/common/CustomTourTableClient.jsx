@@ -44,7 +44,10 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
                       <tr key={headerGroup.id}>
                         <th scope="col">SL</th>
                         {headerGroup.headers.map((header) => (
-                          <th colSpan={header.colSpan} className="" key={header.id}>
+                          <th
+                            colSpan={header.colSpan}
+                            className=""
+                            key={header.id}>
                             {header.isPlaceholder
                               ? null
                               : flexRender(

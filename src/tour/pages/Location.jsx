@@ -1,4 +1,4 @@
-import { LocationSetup } from "../components/location/LocationSetup";
+import { LocationSetup } from '../components/location/LocationSetup';
 
 const Location = () => {
   return (

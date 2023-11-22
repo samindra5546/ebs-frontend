@@ -1,10 +1,10 @@
-import React from "react";
-import { AiFillEye } from "react-icons/ai";
-import { Link, useLocation } from "react-router-dom";
-import { prettyDateTime } from "../../../../utilities/dateFormatter";
-import CustomTable from "../../Common/TableComponents/CustomTable";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
-import { convertToTitleCase } from "../../../../utilities/helperUtils";
+import React from 'react';
+import { AiFillEye } from 'react-icons/ai';
+import { Link, useLocation } from 'react-router-dom';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import ReactPagination from '../../SharedLayouts/ReactPagination';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const EscalatedTicketsTable = ({
   allFailedBookingData,
@@ -12,49 +12,49 @@ const EscalatedTicketsTable = ({
   page,
   size,
   setPage,
-  setSize,
+  setSize
 }) => {
   const { pathname } = useLocation();
 
   const columns = [
     {
-      field: "id",
-      headerName: "SL",
-      headerClasses: "w-5 text-center",
-      bodyClasses: "text-center fw-bold",
-      renderCell: ({ index }) => (page - 1) * size + (index + 1),
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: "userId",
-      headerName: "User ID",
+      field: 'userId',
+      headerName: 'User ID'
     },
     {
-      field: "bookingCode",
-      headerName: "Booking ID",
+      field: 'bookingCode',
+      headerName: 'Booking ID'
     },
     {
-      field: "platformType",
+      field: 'platformType'
     },
     {
-      field: "supplierPNR",
+      field: 'supplierPNR',
       headerName: (
         <span>
           Supplier <br />
           PNR
         </span>
-      ),
+      )
     },
     {
-      field: "airlinePNR",
+      field: 'airlinePNR',
       headerName: (
         <span>
           Airline <br />
           PNR
         </span>
-      ),
+      )
     },
     {
-      field: "bookingDate",
+      field: 'bookingDate',
       headerName: (
         <span>
           Booking <br /> date &<br />
@@ -63,97 +63,96 @@ const EscalatedTicketsTable = ({
       ),
       renderCell: ({ value }) => {
         return prettyDateTime(value, true);
-      },
+      }
     },
     {
-      field: "airline",
-      headerName: "Airline",
+      field: 'airline',
+      headerName: 'Airline'
     },
     {
-      field: "route",
+      field: 'route',
       renderCell: ({ value }) => {
-        return value?.split(",")?.map((route, idx) => {
+        return value?.split(',')?.map((route, idx) => {
           return (
             <p key={idx} className="m-0">
               {route}
             </p>
           );
         });
-      },
+      }
     },
     {
-      field: "flightDate",
+      field: 'flightDate',
       renderCell: ({ value }) => {
-        return value?.split(",")?.map((date, idx) => {
+        return value?.split(',')?.map((date, idx) => {
           return (
             <p key={idx} className="m-0">
               {prettyDateTime(date, true)}
             </p>
           );
         });
-      },
+      }
     },
     {
-      field: "pax",
-      headerName: "Pax",
+      field: 'pax',
+      headerName: 'Pax'
     },
     {
-      field: "primaryTravelerName",
+      field: 'primaryTravelerName',
       headerName: (
         <span>
           Primary <br /> Traveler <br /> Name
         </span>
-      ),
+      )
     },
     {
-      field: "primaryTravelerPhone",
+      field: 'primaryTravelerPhone',
       headerName: (
         <span>
           Primary <br /> Traveler <br /> Phone
         </span>
-      ),
+      )
     },
     {
-      field: "tripType",
+      field: 'tripType'
     },
     {
-      field: "customerStatus",
-      renderCell: ({ value }) => convertToTitleCase(value),
+      field: 'customerStatus',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: "bookingStatus",
-      renderCell: ({ value }) => convertToTitleCase(value),
+      field: 'bookingStatus',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: "paymentStatus",
-      renderCell: ({ value }) => convertToTitleCase(value),
+      field: 'paymentStatus',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: "ticketStatus",
-      renderCell: ({ value }) => convertToTitleCase(value),
+      field: 'ticketStatus',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: "refundStatus",
-      renderCell: ({ value }) => convertToTitleCase(value),
+      field: 'refundStatus',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: "reissueStatus",
-      renderCell: ({ value }) => convertToTitleCase(value),
+      field: 'reissueStatus',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: "actions",
-      headerName: "Action",
-      headerClasses: "text-center sticky-col-right",
-      bodyClasses: "text-center sticky-col-right",
+      field: 'actions',
+      headerName: 'Action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <Link
           to={`/${pathname?.substring(1)}/invoice-registry/${row?.id}`}
-          title="View Details"
-        >
+          title="View Details">
           <AiFillEye className="text-primary fs-3" />
         </Link>
-      ),
-    },
+      )
+    }
   ];
   return (
     <div>
@@ -172,8 +171,7 @@ const EscalatedTicketsTable = ({
               name="page"
               id="page"
               className="form-select"
-              onChange={(e) => setSize(e.target.value)}
-            >
+              onChange={(e) => setSize(e.target.value)}>
               <option value={10}>10</option>
               <option value={20}>20</option>
               <option value={50}>50</option>
