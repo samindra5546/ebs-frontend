@@ -126,6 +126,7 @@ const BranchSetup = () => {
     },
   ];
 
+
   //getting branch data
   const { isLoading: allBranchLoading, refetch } = useQuery(
     [
