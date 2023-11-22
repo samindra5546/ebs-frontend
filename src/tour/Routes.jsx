@@ -37,104 +37,100 @@ const BookingPackageInvoicePage = lazy(() =>
   import('./pages/bookingPackageInvoicePage')
 );
 
-const TourRoutes = {
-  path: '',
-  element: <AuthorizedOutlet />,
-  children: [
-    {
-      path: 'package',
-      element: <Package />
-    },
-    {
-      path: 'package/list',
-      element: <PackageList />
-    },
-    {
-      path: 'child-policy',
-      element: <ChildPolicy />
-    },
-    {
-      path: 'child-policy/list',
-      element: <ChildPolicyList />
-    },
-    {
-      path: 'tour-dashboard',
-      element: <TourDashboard />
-    },
-    {
-      path: 'booked-package',
-      element: <BookedPackage />
-    },
-    {
-      path: 'booking-package-invoice',
-      element: <BookingPackageInvoicePage />
-    },
-    {
-      path: 'general-policy',
-      element: <GeneralPolicy />
-    },
+const TourRoutes = [
+  {
+    path: 'package',
+    element: <Package />
+  },
+  {
+    path: 'package/list',
+    element: <PackageList />
+  },
+  {
+    path: 'child-policy',
+    element: <ChildPolicy />
+  },
+  {
+    path: 'child-policy/list',
+    element: <ChildPolicyList />
+  },
+  {
+    path: 'tour-dashboard',
+    element: <TourDashboard />
+  },
+  {
+    path: 'booked-package',
+    element: <BookedPackage />
+  },
+  {
+    path: 'booking-package-invoice',
+    element: <BookingPackageInvoicePage />
+  },
+  {
+    path: 'general-policy',
+    element: <GeneralPolicy />
+  },
 
-    {
-      path: 'location',
-      element: <Location />
-    },
-    {
-      path: 'location/list',
-      element: <LocationList />
-    },
-    {
-      path: 'package-tag',
-      element: <PackageTagSetup />
-    },
-    {
-      path: 'package-tag/list',
-      element: <PackageTagList />
-    },
-    {
-      path: 'package-category',
-      element: <PackageCategory />
-    },
-    {
-      path: 'package-category/list',
-      element: <PackageCategoryList />
-    },
-    {
-      path: 'package-inquiry',
-      element: <PackageInquiry />
-    },
-    {
-      path: 'inquiry-response',
-      element: <InquiryResponse />
-    },
-    {
-      path: 'tour-package-inquiry',
-      element: <TourPackageInquirySetup />
-    },
-    {
-      path: 'package-booking',
-      element: <PackageBooking />
-    },
-    {
-      path: 'refund-policy',
-      element: <RefundPolicySetup />
-    },
-    {
-      path: 'refund-policy/list',
-      element: <RefundPolicyList />
-    },
-    {
-      path: 'general-inquiry',
-      element: <GeneralInquirySetup />
-    },
-    {
-      path: 'email-setup',
-      element: <MailSetup />
-    },
-    {
-      path: 'tour-package-report',
-      element: <TourPackageReport />
-    }
-  ]
-};
+  {
+    path: 'location',
+    element: <Location />
+  },
+  {
+    path: 'location/list',
+    element: <LocationList />
+  },
+  {
+    path: 'package-tag',
+    element: <PackageTagSetup />
+  },
+  {
+    path: 'package-tag/list',
+    element: <PackageTagList />
+  },
+  {
+    path: 'package-category',
+    element: <PackageCategory />
+  },
+  {
+    path: 'package-category/list',
+    element: <PackageCategoryList />
+  },
+  {
+    path: 'package-inquiry',
+    element: <PackageInquiry />
+  },
+  {
+    path: 'inquiry-response',
+    element: <InquiryResponse />
+  },
+  {
+    path: 'tour-package-inquiry',
+    element: <TourPackageInquirySetup />
+  },
+  {
+    path: 'package-booking',
+    element: <PackageBooking />
+  },
+  {
+    path: 'refund-policy',
+    element: <RefundPolicySetup />
+  },
+  {
+    path: 'refund-policy/list',
+    element: <RefundPolicyList />
+  },
+  {
+    path: 'general-inquiry',
+    element: <GeneralInquirySetup />
+  },
+  {
+    path: 'email-setup',
+    element: <MailSetup />
+  },
+  {
+    path: 'tour-package-report',
+    element: <TourPackageReport />
+  }
+];
 
 export default TourRoutes;
