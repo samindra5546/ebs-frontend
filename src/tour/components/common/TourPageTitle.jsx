@@ -1,0 +1,46 @@
+import React from "react";
+import { Helmet } from "react-helmet-async";
+import { IoMdArrowRoundBack } from "react-icons/io";
+
+const TourPageTitle = ({ motherMenu, activeMenu, subMenus, isBack }) => {
+  return (
+    <>
+      <Helmet>
+        <title>
+          {activeMenu} - {motherMenu} - FirstTrip - Admin
+        </title>
+      </Helmet>
+      <div className="row page-titles mx-0">
+        <div className="d-flex justify-content-between align-items-center">
+          <ol className="breadcrumb">
+            <li className="breadcrumb-item active">
+              {motherMenu}
+              {/* <Link to={`/${path[path.length - 1]}`}>{motherMenu}</Link> */}
+            </li>
+            <li className="breadcrumb-item  ">
+              {/* <Link to={`/${path[path.length - 1]}`}>{activeMenu}</Link> */}
+              {activeMenu}
+            </li>
+            {subMenus?.length &&
+              subMenus?.map((menu, i) => (
+                <li key={i} className="breadcrumb-item">
+                  {menu}
+                </li>
+              ))}
+          </ol>
+          <div>
+            {isBack && (
+              <IoMdArrowRoundBack
+                className="text-primary cursor-pointer"
+                style={{ fontSize: "26px", cursor: "pointer" }}
+                onClick={() => window.history.back()}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default TourPageTitle;
