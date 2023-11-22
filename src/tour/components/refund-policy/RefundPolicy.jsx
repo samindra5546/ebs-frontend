@@ -4,12 +4,7 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { PolicyTypeTable } from './PolicyTypeTable';
 import { useLocation, useNavigate } from 'react-router-dom';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '$tour-api/tourQueryClient';
+import { useTourPost, useTourPut } from '$tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import { CreateOrBackToList } from '../common/CustomTourTableActions';
@@ -36,23 +31,6 @@ export const RefundPolicy = () => {
       }
     ]
   };
-
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useTourUrlPagination();
-  const {
-    data: allRefundPolicies,
-    isLoading: allRefundPoliciesLoading,
-    refetch: refetch
-  } = useTourQuery(
-    ['refund-policy', page, size],
-    `/refundPolicies?page=${page}&size=${size}&search=${searchParam}`,
-
-    {
-      onSuccess: (data) => {
-        rollbackPageByRecords(data?.totalRecords);
-      }
-    }
-  );
 
   //refund policy create schema
   const refundPolicy_schema = yup.object().shape({
@@ -84,9 +62,9 @@ export const RefundPolicy = () => {
               (value, scheme) => {
                 const policyTypeId = scheme.parent.policyTypeId;
                 const customMessages = {
-                  1: 'Percentage should be 100 when refund policy is full refund',
-                  3: 'Percentage should be 0 when refund policy is no refund',
-                  2: `Percentage cannot be ${value} when refund policy is partial`
+                  1: 'Invalid value',
+                  3: 'Invalid value',
+                  2: `Percentage cannot be ${value}`
                 };
                 if (policyTypeId === 1 && value !== 100) {
                   return scheme.createError({
@@ -113,12 +91,12 @@ export const RefundPolicy = () => {
             .max(365, 'Max Value 365')
             .test(
               'is-positive-integer',
-              'Prior Days must be a positive integer',
+              'Must be a positive integer',
               (value, scheme) => {
                 const policyTypeId = scheme.parent.policyTypeId;
                 const customMessages = {
-                  1: 'should be greater than 0 when refund type is full',
-                  2: `should be greater than 0 when refund type is partial`
+                  1: 'Should be greater than 0',
+                  2: `Should be greater than 0`
                 };
                 if (
                   (policyTypeId === 1 || policyTypeId === 2) &&
@@ -140,12 +118,12 @@ export const RefundPolicy = () => {
             .max(365, 'Max Value 365')
             .test(
               'is-positive-integer',
-              'Adjustment Days must be a positive integer',
+              'Must be a positive integer',
               (value, scheme) => {
                 const policyTypeId = scheme.parent.policyTypeId;
                 const customMessages = {
-                  1: 'should be greater than 0 when refund type is full',
-                  2: `should be greater than 0 when refund type is partial`
+                  1: 'Should be greater than 0',
+                  2: `Should be greater than 0`
                 };
                 if (
                   (policyTypeId === 1 || policyTypeId === 2) &&
