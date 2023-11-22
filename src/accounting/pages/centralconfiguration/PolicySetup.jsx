@@ -74,12 +74,13 @@ const PolicySetup = () => {
   );
   const handleAddBtn = () => {
     setAddBtn(true);
+    setTitle("");
   };
   const handleCloseBtn = () => {
     setAddBtn(false);
     setTitle("");
     refetch();
-    setEdititem(null);
+
   };
 
   const handleEdit = (item) => {
@@ -94,16 +95,15 @@ const PolicySetup = () => {
     refetch();
   };
 
-const updatePolicy = API.getupdatePolicy;
- const { mutate: PolicydUpdate } = usePut(updatePolicy, onSuccess);
+  const updatePolicy = API.getupdatePolicy;
+  const { mutate: PolicydUpdate } = usePut(updatePolicy, onSuccess);
 
   const handleDelete = (item) => {
-    console.log("Item :===>", item);
     let payload = {
       branchId: [],
-      policyRuleId: item?.policyRuleId, 
+      policyRuleId: item?.policyRuleId,
       policyRulesName: item?.policyRulesName,
-    }
+    };
     if (item?.policyRuleId) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {

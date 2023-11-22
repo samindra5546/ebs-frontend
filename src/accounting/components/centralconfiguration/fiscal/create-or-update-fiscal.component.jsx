@@ -16,10 +16,10 @@ import { formatDatewithMonth } from "../../../../utilities/dateFormatter";
 import useGET from "../../../hooks/use-get.hook";
 import usePost from "../../../hooks/use-post.hook";
 import usePut from "../../../hooks/use-put.hook";
-import formatDate from "../../../utils/formatDate";
 import CommonDataLoader from "../../common/CommonDataLoader";
 import { AutoComplete } from "../../common/CommonInputFields";
 import SearchModal from "../../common/SearchModal";
+import formatDate from "../../../utils/formatDate";
 
 export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // All Use State ...
@@ -27,6 +27,15 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
 
   const [isEffective, setIsEffective] = useState(false);
   const [chartofid, setChartOfId] = useState(data?.chartofAccountId);
+  // const [datename, setName] = useState(`${data?.fromDate} to ${data?.toDate}`);
+
+  // useEffect(() => {
+  //   const fDate = watch("fromDate");
+  //   const tDate = watch("toDate");
+  //   const fromDate = formatDatewithMonth(fDate);
+  //   const tooDate = formatDatewithMonth(tDate);
+  //   setName(`${fromDate} to ${tooDate}`);
+  // }, [data]);
 
   useEffect(() => {
     setIsEffective(false);
@@ -54,12 +63,10 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   }, []);
 
   // Get Status
-  
 
   // For Status Checkbox Selection
   const handleCheckboxChange = useCallback((e) => {
     const isChecked = e.target.checked;
-   
 
     setIsEffective(isChecked);
   }, []);
@@ -73,9 +80,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   const formInitialValues = {
     retainedEarningGlcode: data?.retainedEarningGlcode || "",
     isEffective: data?.isEffective ? true : false,
-    name: data?.name || "",
-    fromDate: data ? formatDatewithMonth(new Date(data?.fromDate)) : "",
-    toDate: data ? formatDatewithMonth(new Date(data?.toDate)) : "",
+    fromDate: data ? new Date(data?.fromDate) : "",
+    toDate: data ? new Date(data?.toDate) : "",
     retainedEarningGlcodeName: data ? data?.retainedEarningGlcodeName : "",
     chartofAccountId: data?.setChartOfIdchartofAccountId || "",
   };
@@ -150,29 +156,20 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       );
       setIsEffective(lastYearData?.data?.isEffective);
       setChartOfId(lastYearData?.data?.chartofAccountId);
-    } else {
-      if (data) {
-        const lastYearToDate = new Date(data?.toDate);
-        // lastYearToDate.setDate(lastYearToDate.getDate() + 1);
-
-        // Calculate the new toDate based on lastYearToDate + 1 year
-        const newToDate = new Date(lastYearToDate);
-        const fromDate = formatDatewithMonth(lastYearToDate); 
-        const tooDate = formatDatewithMonth(newToDate);
-        // newToDate.setFullYear(newToDate.getFullYear() + 1);
-        // newToDate.setDate(newToDate.getDate());
-        // newToDate.setDate(newToDate.getDate() - 1);
-
-        setValue("fromDate", fromDate);
-        setValue("toDate", tooDate);
-        // const formattedFromDate = formatDatewithMonth(lastYearToDate);
-        // const formattedToDate = formatDatewithMonth(newToDate);
-        setValue("name", `${fromDate} to ${tooDate}`);
-        setValue("retainedEarningGlcode", data?.retainedEarningGlcode);
-        setValue("retainedEarningGlcodeName", data?.retainedEarningGlcodeName);
-        setIsEffective(data?.isEffective);
-        setChartOfId(data?.chartofAccountId);
-      }
+    }
+    if (data) {
+      setValue("fromDate", data?.fromDate);
+      setValue("toDate", data?.toDate);
+      setValue(
+        "name",
+        `${formatDatewithMonth(data?.fromDate)} to ${formatDatewithMonth(
+          data?.toDate,
+        )}`,
+      );
+      setValue("retainedEarningGlcode", data?.retainedEarningGlcode);
+      setValue("retainedEarningGlcodeName", data?.retainedEarningGlcodeName);
+      setIsEffective(data?.isEffective);
+      setChartOfId(data?.chartofAccountId);
     }
   };
 
@@ -233,10 +230,9 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     );
   // Handle Form Submit
   const _handleSubmit = (formData) => {
-   
     const payload = {
-      fromDate: formatDatewithMonth(formData.fromDate),
-      toDate: formatDatewithMonth(formData.toDate),
+      fromDate: formatDate(formData.fromDate),
+      toDate: formatDate(formData.toDate),
       name: formData.name,
       isEffective: isEffective,
       retainedEarningGlcode: formData.retainedEarningGlcode,
@@ -269,12 +265,6 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                     control={control}
                     name="fromDate"
                     render={({ field: { value, onChange } }) => {
-                      // console.log(
-
-                      //   lastYearData?.totalRows >= 1,
-                      //   lastYearData?.hasDependency,
-                      //   "@@",
-                      // );
                       return (
                         <DatePicker
                           selected={value && new Date(value)}
@@ -285,12 +275,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                           dateFormat="dd MMM, yyyy"
                           className="form-control"
                           placeholderText="dd MMM, yyyy"
-                          disabled={
-                            data?.hasDependency ||
-                            data?.totalRows > 1 ||
-                            lastYearData?.data?.totalRows >= 1 ||
-                            lastYearData?.data?.hasDependency
-                          }
+                          disabled={data?.hasDependency}
                         />
                       );
                     }}
