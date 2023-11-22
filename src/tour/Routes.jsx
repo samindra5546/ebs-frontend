@@ -9,7 +9,6 @@ const TourPackageReport = lazy(() =>
   import('./pages/Reports/TourPackageReport')
 );
 const PackageList = lazy(() => import('./pages/PackageList'));
-const AuthorizedOutlet = lazy(() => import('../outlets/AuthorizedOutlet')); //Outlets/MainOutlets
 const BookedPackage = lazy(() => import('../tour/pages/BookedPackage'));
 const TourDashboard = lazy(() => import('../tour/pages/TourDashboard'));
 const TourPackageInquirySetup = lazy(() =>

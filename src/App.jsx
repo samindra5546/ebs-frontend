@@ -12,6 +12,8 @@ import TourRoutes from './tour/Routes';
 
 // project routes
 import FlightRoutes from './flight/FlightRoutes';
+import InsuranceRoutes from './insurance/InsuranceRoutes';
+import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
 
 //#region Lazy imports
@@ -81,6 +83,11 @@ const MainApp = () => {
               path: '',
               element: <FlightAdminOutlet />,
               children: FlightRoutes
+            },
+            {
+              path: 'insurance',
+              element: <InsuranceAdminOutlet />,
+              children: InsuranceRoutes
             },
             {
               path: '',
