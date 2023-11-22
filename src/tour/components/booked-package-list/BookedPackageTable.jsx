@@ -125,7 +125,13 @@ const BookedPackageTable = ({
                         ? moment(item.journeyDate).format('DD-MMM-YYYY')
                         : null}
                     </td>
-                    <td>{item.noOfDays}</td>
+                    <td>
+                      {item.packageMode == 'ACTIVITY_BASED' &&
+                        item.activityDuration + ' hr'}
+
+                      {item.packageMode == 'NIGHT_STAY' &&
+                        item.noOfNights + ' nights, ' + item.noOfDays + ' days'}
+                    </td>
                     <td>{item.packageSalesPrice}</td>
                     <td>{item.totalPaid}</td>
                     <td>{item.totalDue}</td>

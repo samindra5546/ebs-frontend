@@ -8,13 +8,14 @@ export const PaymentHistoryTable = ({ tableData, setShowModal }) => {
 
   const paymentHistoryActionFn = (tableInstance) => {
     return (
-      <div
-        role="button"
-        className="text-primary text-center"
-        onClick={() => {
-          setShowModal && setShowModal(true);
-        }}>
-        Email
+      <div className="text-center">
+        <button
+          className="btn btn-info shadow btn-xs sharp me-1"
+          onClick={() => {
+            setShowModal && setShowModal(true);
+          }}>
+          <i className="fas fa-envelope"></i>
+        </button>
       </div>
     );
   };
@@ -44,7 +45,7 @@ export const PaymentHistoryTable = ({ tableData, setShowModal }) => {
       header: () => <span>Remarks</span>
     }),
     columnHelper.accessor('id', {
-      header: () => <span>Action</span>,
+      header: () => <span className="d-block text-center">Action</span>,
       cell: paymentHistoryActionFn
     })
   ];

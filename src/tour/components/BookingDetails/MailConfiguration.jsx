@@ -77,75 +77,103 @@ const MailConfiguration = ({ mailData, invoice }) => {
         <form className="form-valide" onSubmit={handleSubmit(handleEmailSend)}>
           <div className="row">
             <div className="col-md-12">
-              <label className="form-label">
-                To
-                <span className="text-danger">&nbsp;*</span>
-              </label>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="To"
-                {...register('toMailAddress')}
-              />
-              {errors && (
-                <p className="text-danger m-0">
-                  {errors.toMailAddress?.message}
-                </p>
-              )}
-            </div>
-          </div>
+              <div className="row">
+                <div className="col-md-2">
+                  <label className="form-label">
+                    To
+                    <span className="text-danger">&nbsp;*</span>
+                  </label>
+                </div>
 
-          <div className="row mt-3">
-            <div className="col-md-12">
-              <label className="form-label">
-                Subject
-                <span className="text-danger">&nbsp;*</span>
-              </label>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Subject"
-                {...register('subject')}
-              />
-              {errors && (
-                <p className="text-danger m-0">{errors.subject?.message}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="row mt-3">
-            <div className="col-md-12">
-              <label className="form-label">
-                Body
-                <span className="text-danger">&nbsp;*</span>
-              </label>
-              <div className="">
-                <MyJoditEditor
-                  //   value={formData?.exclusion ?? ''}
-                  control={control}
-                  name="mailBody"
-                />
-                {errors && (
-                  <p className="text-danger m-0">{errors.mailBody?.message}</p>
-                )}
+                <div className="col-md-10">
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="To"
+                    {...register('toMailAddress')}
+                  />
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.toMailAddress?.message}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           </div>
 
           <div className="row mt-3">
             <div className="col-md-12">
-              <label className="form-label">
-                Attached File
-                <span className="text-danger">&nbsp;</span>
-              </label>
-              <input
-                className="form-control"
-                type="file"
-                {...register('file')}
-              />
-              {errors && (
-                <p className="text-danger m-0">{errors.file?.message}</p>
-              )}
+              <div className="row">
+                <div className="col-md-2">
+                  <label className="form-label">
+                    Subject
+                    <span className="text-danger">&nbsp;*</span>
+                  </label>
+                </div>
+
+                <div className="col-md-10">
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Subject"
+                    {...register('subject')}
+                  />
+                  {errors && (
+                    <p className="text-danger m-0">{errors.subject?.message}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="row mt-3">
+            <div className="col-md-12">
+              <div className="row">
+                <div className="col-md-2">
+                  <label className="form-label">
+                    Body
+                    <span className="text-danger">&nbsp;*</span>
+                  </label>
+                </div>
+
+                <div className="col-md-10">
+                  <MyJoditEditor
+                    //   value={formData?.exclusion ?? ''}
+                    control={control}
+                    name="mailBody"
+                  />
+                  {errors && (
+                    <p className="text-danger m-0">
+                      {errors.mailBody?.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="row mt-3">
+            <div className="col-md-12">
+              <div className="row">
+                <div className="col-md-2">
+                  <label className="form-label">
+                    Attached File
+                    <span className="text-danger">&nbsp;</span>
+                  </label>
+                </div>
+
+                <div className="col-md-10">
+                  <input
+                    className="form-control"
+                    type="file"
+                    {...register('file')}
+                  />
+                  {errors && (
+                    <p className="text-danger m-0">{errors.file?.message}</p>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 

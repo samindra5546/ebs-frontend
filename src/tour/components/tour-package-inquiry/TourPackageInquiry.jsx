@@ -1,13 +1,13 @@
 import React, { Fragment, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
-import TourPageTitle from '../common/TourPageTitle';
+import TableSearchBar from '$flight/components/Common/TableComponents/TableSearchBar';
+import useTourUrlPagination from '$tour-hooks/useTourUrlPagination';
+import { useTourQuery } from '$tour-api/tourQueryClient';
+import TourPageTitle from '$tour-components/common/TourPageTitle';
 import { TourPackageInquiryTable } from './TourPackageInquiryTable';
 
 export const TourPackageInquiry = () => {
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
+  const { page, size, setPage, setSize, rollbackPageByRecords } =
     useTourUrlPagination();
 
   let search = useLocation().search;
@@ -21,7 +21,7 @@ export const TourPackageInquiry = () => {
     isLoading: allPackageInquiriesLoading,
     refetch: refetch
   } = useTourQuery(
-    ['tour_inquiry_list' + isHajjUmrahPackage, searchParam, page, size],
+    ['tour_inquiry_list' + isHajjUmrahPackage, page, size],
     `/tourInquiries/getAllInquiriesByInquiryFor?page=${page}&size=${size}&isUmrah=${isHajjUmrahPackage}`,
     {
       onSuccess: ({ data = {} }) => {
@@ -100,6 +100,8 @@ export const TourPackageInquiry = () => {
                 refetch={refetch}
                 page={page}
                 size={size}
+                setPage={setPage}
+                setSize={setSize}
               />
             </div>
           </div>
