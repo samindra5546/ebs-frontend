@@ -33,18 +33,35 @@ const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
     );
   };
 
+  const durationColumn = (row) => {
+    return (
+      <span>
+        <p>{row.email}</p>
+      </span>
+    );
+  };
+
   const GeneralInquiryColumns = [
     columnHelper.accessor('inquiryNumber', {
       header: () => <span>Inquiry ID</span>
     }),
     columnHelper.accessor('email', {
       header: () => <span>Tag Identifier</span>,
-      cell: (row) => (
-        <td>
-          {/* <span>{row.original.name}</span> <br />
-          <span style={{ color: '#999999' }}>{row.original.email}</span> */}
-        </td>
-      )
+      // cell: (row) => (
+      //   <td>
+      //     <span>{row.name}</span> <br />
+      //     <span style={{ color: '#999999' }}>{row.email}</span>
+      //   </td>
+      // )
+      // accessorFn: durationColumn
+      cell: ({ row }) => {
+        return (
+          <div>
+            <span className="class-for-name">{row.original.name}</span>
+            <span className="class-for-description">{row.original.email}</span>
+          </div>
+        );
+      }
     }),
     columnHelper.accessor('dateOfInquiry', {
       header: () => <span>Date of Inquiry</span>
