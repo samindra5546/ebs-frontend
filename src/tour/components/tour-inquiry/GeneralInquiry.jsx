@@ -16,6 +16,7 @@ export const GeneralInquiry = () => {
   } = useTourQuery(
     [`general-inquiry`, page, size],
     `/tourInquiries?page=${page}&size=${size}`,
+    // `/tourInquiries?page=${1}&size=${1000}`,
     {
       onSuccess: (data) => {
         rollbackPageByRecords(data?.content);
@@ -51,10 +52,10 @@ export const GeneralInquiry = () => {
               <GeneralInquiryList
                 allGeneralInquiries={generalInquiries}
                 allGeneralInquiriesLoading={generalInquiriesLoading}
-                page={page}
-                size={size}
-                setPage={setPage}
-                setSize={setSize}
+                // page={page}
+                // size={size}
+                // setPage={setPage}
+                // setSize={setSize}
                 refetch={generalInquiryRefetch}
               />
             </div>
