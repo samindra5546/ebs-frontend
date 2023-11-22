@@ -105,10 +105,10 @@ const CreateOrEditPackage = () => {
 
   const { data: dataChildPolicy } = useTourQuery(
     ['child_policy'],
-    `/childPolicies?page=1&size=100`,
+    `/childPolicies/active-all`,
     {
       select: (res) =>
-        res?.content?.map((item) => ({
+        res?.map((item) => ({
           value: item?.id,
           label: item?.policyTitle
         }))
