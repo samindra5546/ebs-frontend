@@ -4,6 +4,7 @@ import { Button, Col, Row } from "react-bootstrap";
 import "react-datepicker/dist/react-datepicker.css";
 import { useForm } from "react-hook-form";
 import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
+import { dateFormatter } from "../../../utilities/dateFormatter";
 import { API } from "../../api/endpoints";
 import useGET from "../../hooks/use-get.hook";
 import usePost from "../../hooks/use-post.hook";
@@ -11,8 +12,13 @@ import formatDate from "../../utils/formatDate";
 import CommonInputFields from "../common/CommonInputFields";
 import DayOpenCloseSchema from "./validation/DayOpenSchema";
 
-const CreateDayOpenClose = () => {
+const CreateDayOpenClose = ({ refetch }) => {
   const [id, setId] = useState();
+
+  const { data: getOpenData } = useGET(
+    API.GetDayOpenClose + (id ? `branchId=${id}` : ""),
+  ); // Only add branchId if id is not null
+
   const {
     handleSubmit,
     reset,
@@ -21,11 +27,19 @@ const CreateDayOpenClose = () => {
     formState: { errors },
   } = useForm({
     resolver: yupResolver(DayOpenCloseSchema),
+    defaultValues: {
+      closeDate: getOpenData
+        ? getOpenData.data?.dateToBeClosed
+          ? getOpenData?.data?.dateToBeClosed
+          : dateFormatter(new Date())
+        : "",
+      openDate: getOpenData
+        ? getOpenData.data?.dateToBeOpen
+          ? getOpenData?.data?.dateToBeOpen
+          : dateFormatter(new Date())
+        : "",
+    },
   });
-
-  const { data: getOpenData } = useGET(
-    API.GetDayOpenClose + (id ? `branchId=${id}` : ""),
-  ); // Only add branchId if id is not null
 
   const getSelectedValue = (obj) => {
     if (!obj) return;
@@ -43,10 +57,16 @@ const CreateDayOpenClose = () => {
 
   const onSuccess = (message) => {
     notifySuccess(message);
+
+    refetch();
+    refetchBranchSelect();
   };
 
   const apiEndpoint = API.PostDayOpenClose;
-  const { mutate: submitDayOpenClose } = usePost(apiEndpoint, onSuccess);
+  const { mutate: submitDayOpenClose, refetch: refetchBranchSelect } = usePost(
+    apiEndpoint,
+    onSuccess,
+  );
 
   const _handleSubmit = (data) => {
     const payload = {
@@ -104,20 +124,19 @@ const CreateDayOpenClose = () => {
                         errors={errors}
                         type="date"
                         placeholder="Close Date"
-                        required="true"
                         name="closeDate"
                         control={control}
                         disabled="true"
                         // {...field}
                       />
                     </div>
+
                     <div className="col-lg-6">
                       <CommonInputFields
                         label="Day To Be Open "
                         errors={errors}
                         type="date"
                         placeholder="Open Date"
-                        required="true"
                         name={"openDate"}
                         control={control}
                         disabled="true"

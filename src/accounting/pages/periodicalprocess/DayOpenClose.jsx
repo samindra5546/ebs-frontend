@@ -1,15 +1,16 @@
 import React, { Fragment, useState } from "react";
+import { RiCheckboxCircleFill, RiCloseCircleFill } from "react-icons/ri";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import CreateDayOpenClose from "../../components/periodicalprocess/CreateDayOpenClose";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
+import { formatDatewithMonth } from "../../../utilities/dateFormatter";
+import { API } from "../../api/endpoints";
 import CommonCardHeader from "../../components/common/CommonCardHeader";
 import CommonFilterFields from "../../components/common/CommonFilterFields";
 import CommonTable from "../../components/common/CommonTable";
-import useGET from "../../hooks/use-get.hook";
-import { API } from "../../api/endpoints";
 import CommonTooltip from "../../components/common/CommonTooltip";
-import { RiCheckboxCircleFill, RiCloseCircleFill } from "react-icons/ri";
-import { formatDatewithMonth } from "../../../utilities/dateFormatter";
+import CreateDayOpenClose from "../../components/periodicalprocess/CreateDayOpenClose";
+import useGET from "../../hooks/use-get.hook";
+import useIsSearching from "../../hooks/useIsSearching";
+import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 
 const { PPROCESS_TITLE_TXT, DAYOC_TXT } = BREADCRUMB_TEXT.pprocess;
 
@@ -20,7 +21,7 @@ const headings = [
     key: "branchName",
   },
   {
-    label: "Close Date",
+    label: "Transaction Date",
     className: "w-25",
     key: "transDate",
     render: (value) => {
@@ -67,32 +68,35 @@ const searchFields = [
   },
 ];
 
-
 const DayOpenClose = () => {
   const [searchValues, setSearchValues] = useState({});
   const [searchlayout, setSearchLayout] = useState(false);
   const [addbtn, setAddBtn] = useState(false);
 
-  console.log("SearchValues: ", searchValues);
-
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
 
   const fetchAllOpenandCloseDay = API.GetAllOpenCloseDate;
+
+  // check is searching or not
+  const isSearching = useIsSearching(searchValues);
+
   const { data, isLoading, isError, error, refetch } = useGET(
-    fetchAllOpenandCloseDay + `?PageNumber=${page}&PageSize=${size}`,
+    fetchAllOpenandCloseDay +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     {
       ...searchValues,
     },
   );
-  console.log("===>", data);
 
   const handleAddBtn = () => {
     setAddBtn(true);
   };
+
   const handleCloseBtn = () => {
     setAddBtn(false);
   };
+
   return (
     <Fragment>
       <PageTitle
@@ -113,7 +117,7 @@ const DayOpenClose = () => {
               addbtn={addbtn}
             />
             {/* <div className="card-header fs-3">Financial Report</div> */}
-            {addbtn && <CreateDayOpenClose />}
+            {addbtn && <CreateDayOpenClose refetch={refetch} />}
             {searchlayout && (
               <CommonFilterFields
                 fields={searchFields}

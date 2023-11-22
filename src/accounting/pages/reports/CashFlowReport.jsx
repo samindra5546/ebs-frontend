@@ -31,7 +31,7 @@ const fields = [
   {
     id: 1,
     type: "radioGroup",
-    name: "DateFilter",
+    name: "dateFilter",
     title: "Date Filter",
     dataLabel: "label",
     dataValue: "value",
@@ -71,7 +71,7 @@ const fields = [
     options: [
       {
         label: "Branch Code",
-        name: "BranchId",
+        name: "branchId",
         type: "dropdown",
         asyncOptionsUrl: API.Branchdropdownyear,
         placeholder: "All Branch",
@@ -81,7 +81,7 @@ const fields = [
       },
       {
         label: "Branch Name",
-        name: "BranchName",
+        name: "branchName",
         type: "labelText",
         disabled: true,
       },

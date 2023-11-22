@@ -30,7 +30,7 @@ const fields = [
   {
     id: 1,
     type: "radioGroup",
-    name: "DateFilter",
+    name: "dateFilter",
     title: "Date Filter",
     dataLabel: "label",
     dataValue: "value",
@@ -51,7 +51,7 @@ const fields = [
     dataLabel: "label",
     dataValue: "value",
     type: "radioGroup",
-    name: "GLType",
+    name: "glType",
     title: "GLType",
     options: [
       {
@@ -72,7 +72,7 @@ const fields = [
     options: [
       {
         label: "Account Number",
-        name: "AccountNumber",
+        name: "accountNumber",
         placeholder: "Enter Account Number",
         type: "autocomplete",
         inputDisable: true,
@@ -82,7 +82,7 @@ const fields = [
       },
       {
         label: "Account Name",
-        name: "AccountName",
+        name: "accountName",
         type: "text",
         disabled: true,
         // placeholder: "Subsidary GL Name",

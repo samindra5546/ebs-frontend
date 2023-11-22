@@ -16,6 +16,7 @@ import CommonTooltip from "../../components/common/CommonTooltip";
 import useDelete from "../../hooks/use-delete";
 import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
+import useIsSearching from "../../hooks/useIsSearching";
 import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
 import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
@@ -117,9 +118,13 @@ function CashFlowStatement() {
     setAddBtn(false);
   };
 
+  // check is searching or not
+  const isSearching = useIsSearching(searchValues);
+
   // Get fetch all CSF Parent Details
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.GetAllCSFParentDetails + `PageNumber=${page}&PageSize=${size}`,
+    API.GetAllCSFParentDetails +
+      `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     { ...searchValues },
   );
 

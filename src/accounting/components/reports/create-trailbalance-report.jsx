@@ -32,8 +32,8 @@ const CreateTrailbalanceReport = ({ fields }) => {
       reportType: "summary",
       isIgnoreZero: true,
       isIgnorClosingYear: false,
-      BranchId: userData?.branchId || "",
-      BranchName: userData?.branchName || "",
+      branchId: userData?.branchId || "",
+      branchName: userData?.branchName || "",
       fromDate: new Date(),
       toDate: new Date(),
     },
@@ -49,7 +49,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
   };
 
   const getSelectedValue = (obj) => {
-    setValue("BranchName", obj?.name ?? "");
+    setValue("branchName", obj?.name ?? "");
 
     if (obj?.name) {
       setIsDisable(false);
@@ -73,7 +73,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
               <Col
                 key={index}
                 sm={
-                  item?.name === "BranchSelection" || item?.name === "DateRange"
+                  item?.name === "BranchSelection" || item?.name === "dateRange"
                     ? 12
                     : 6
                 }
@@ -105,7 +105,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
                         </div>
                       ))}
                     </div>
-                  ) : item?.name === "DateRange" ? (
+                  ) : item?.name === "dateRange" ? (
                     <div className="row">
                       {item?.options?.map((field, index) => (
                         <div key={index} className="col-md-6">

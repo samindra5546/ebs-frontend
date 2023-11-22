@@ -17,8 +17,8 @@ const CreateLedgerReport = ({ fields }) => {
 
   const getItemFromParentGlTable = (obj) => {
     if (!obj) return;
-    setValue("AccountNumber", obj?.accountNo);
-    setValue("AccountName", obj?.accName);
+    setValue("accountNumber", obj?.accountNo);
+    setValue("accountName", obj?.accName);
   };
   const {
     handleSubmit,
@@ -30,7 +30,7 @@ const CreateLedgerReport = ({ fields }) => {
   } = useForm({
     resolver: yupResolver(LedgerReportSchema),
     defaultValues: {
-      DateFilter: "vd",
+      dateFilter: "vd",
       GLType: "c",
       fromDate: new Date(),
       toDate: new Date(),
@@ -39,12 +39,12 @@ const CreateLedgerReport = ({ fields }) => {
 
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
-    setValue("AccountName", obj?.accName);
+    setValue("accountName", obj?.accName);
   };
 
-  const GLType = watch("GLType");
+  const GLType = watch("glType");
   useEffect(() => {
-    setValue("AccountNumber", "");
+    setValue("accountNumber", "");
   }, [GLType]);
   const _handleSubmit = (data) => {
     const searchParams = new URLSearchParams({
@@ -91,7 +91,7 @@ const CreateLedgerReport = ({ fields }) => {
                                 name={field?.name}
                                 control={control}
                                 {...field}
-                                {...(field?.name === "AccountNumber" && {
+                                {...(field?.name === "accountNumber" && {
                                   getSelectedValue:
                                     getSelectedValueParentGlName,
                                   asyncOptionsUrl:
@@ -101,7 +101,7 @@ const CreateLedgerReport = ({ fields }) => {
                                 })}
                               />
 
-                              {field?.name === "AccountNumber" && (
+                              {field?.name === "accountNumber" && (
                                 <Button
                                   className="position-absolute top-0 p-2"
                                   variant="outline-primary"

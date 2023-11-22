@@ -16,6 +16,7 @@ import CommonTooltip from "../../components/common/CommonTooltip";
 import useDelete from "../../hooks/use-delete";
 import useExcelDownload from "../../hooks/use-download-excel";
 import useGET from "../../hooks/use-get.hook";
+import useIsSearching from "../../hooks/useIsSearching";
 import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
 
@@ -25,8 +26,6 @@ const CurrencySetup = () => {
   const [searchlayout, setSearchLayout] = useState(false);
   const [addbtn, setAddBtn] = useState();
   const [searchValues, setSearchValues] = useState({});
-  console.log("SearchValues ===> ", searchValues);
-
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [edititem, setEdititem] = useState();
@@ -99,8 +98,8 @@ const CurrencySetup = () => {
   };
   const handleAddBtn = () => {
     setAddBtn(true);
-     setTitle("");
-     setEdititem("");
+    setTitle("");
+    setEdititem("");
   };
   const handleCloseBtn = () => {
     setAddBtn(false);
@@ -111,11 +110,17 @@ const CurrencySetup = () => {
   const handleCloseForm = () => {
     setAddBtn(false);
   };
+
+  // check is in searching mode or not
+  const isSearching = useIsSearching(searchValues);
+
   // Get fetch all weekend
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.getallCurrency + `PageNumber=${page}&PageSize=${size}`,
+    API.getallCurrency +
+      `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues,
   );
+
   const onSuccess = (message) => {
     notifySuccess(message);
     // reset();
