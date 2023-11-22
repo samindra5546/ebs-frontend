@@ -11,8 +11,10 @@ import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
 import TourRoutes from './tour/Routes';
 
 // project routes
+import AccountingRoutes from './accounting/AccountingRoutes';
 import FlightRoutes from './flight/FlightRoutes';
 import InsuranceRoutes from './insurance/InsuranceRoutes';
+import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
 import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
 
@@ -88,6 +90,11 @@ const MainApp = () => {
               path: '',
               element: <InsuranceAdminOutlet />,
               children: InsuranceRoutes
+            },
+            {
+              path: "",
+              element: <AccountingAdminOutlet />,
+              children: AccountingRoutes,
             },
             {
               path: '',
