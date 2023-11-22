@@ -436,9 +436,6 @@ const InquirySetup = () => {
                                         }) => (
                                           <>
                                             <input
-                                              // onChange={(date) => {
-                                              //   console.log(date);
-                                              // }}
                                               id="val-validFrom"
                                               type="date"
                                               // min={getCurrentDateTime}

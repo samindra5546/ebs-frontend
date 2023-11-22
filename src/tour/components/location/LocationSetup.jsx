@@ -212,7 +212,6 @@ export const LocationSetup = () => {
   };
 
   const updateHandler = async (data) => {
-    console.log({ data });
     setLocationSetupId(data.id);
     setValue('locationName', data.locationName);
     setValue('description', data.description);
