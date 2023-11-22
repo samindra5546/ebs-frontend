@@ -1,70 +1,71 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import RichTextEditor from "../../Common/RichTextEditor";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import EmailTemplateTable from "./EmailTemplateTable";
-import useFlightCreate from "../../../hooks/useFlightCreate";
-import useFlightUpdate from "../../../hooks/useFlightUpdate";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import RichTextEditor from '../../Common/RichTextEditor';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import EmailTemplateTable from './EmailTemplateTable';
+import flightAPI from '../../../../flight/helpers/flightAPI';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import mutationToaster from '../../../helpers/mutationToaster';
 
 const EmailTemplate = () => {
+  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
-  const [editorData, setEditorData] = useState("");
-  const [mailFormatVal, setMailFormatVal] = useState("");
+  const [editorData, setEditorData] = useState('');
+  const [mailFormatVal, setMailFormatVal] = useState('');
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [emailTemplateUpdate, setEmailTemplateUpdate] = useState("");
+  const [emailTemplateUpdate, setEmailTemplateUpdate] = useState('');
 
   //getting email template data
   const {
     refetch,
     isLoading: emailTemplateDataLoading,
-    data: { data: emailTemplateData = {} } = {},
+    data: { data: emailTemplateData = {} } = {}
   } = useQuery(
     [
-      `/api/EmailTemplate/GetAll?Subject=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/EmailTemplate/GetAll?Subject=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //getting notification Area data
   const { data: { data: notificationAreaData = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForNotificationArea",
+    '/api/CommonDropdown/DropdownForNotificationArea'
   ]);
   //getting notification receiver data
   const { data: { data: notificationReceiverAreaData = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForNotificationReceiver",
+    '/api/CommonDropdown/DropdownForNotificationReceiver'
   ]);
   //getting notification option data
   const { data: { data: notificationOptionData = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForNotificationData",
+    '/api/CommonDropdown/DropdownForNotificationData'
   ]);
 
   const notificationAreaIds = notificationAreaData.map((item) => `${item.id}`);
   const notificationOptionIds = notificationOptionData.map(
-    (item) => `${item.id}`,
+    (item) => `${item.id}`
   );
   // validation schema
   const validationSchema = yup
     .object({
       notificationAreaId: yup
         .mixed()
-        .required("Notification area is required")
-        .oneOf(notificationAreaIds ?? [], "Notification area is required"),
+        .required('Notification area is required')
+        .oneOf(notificationAreaIds ?? [], 'Notification area is required'),
       notificationReceiverId: yup
         .mixed()
-        .required("Select one receiver type")
-        .oneOf(notificationOptionIds ?? [], "Notification area is required"),
-      subject: yup.string().trim().required("Subject is required"),
+        .required('Select one receiver type')
+        .oneOf(notificationOptionIds ?? [], 'Notification area is required'),
+      subject: yup.string().trim().required('Subject is required')
       // body: yup.string().trim().required("Subject is required"),
     })
     .required();
@@ -77,57 +78,64 @@ const EmailTemplate = () => {
     setFocus,
     reset,
     clearErrors,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(validationSchema),
+    mode: 'all',
+    resolver: yupResolver(validationSchema)
   });
 
   // Add Mutation
   const {
     mutate: addEmailTemplateMutation,
-    isLoading: addEmailTemplateLoading,
-  } = useFlightCreate({
-    endpoint: "/api/EmailTemplate/Add",
-    onSuccess: () => {
-      refetch();
-      setEditorData("");
-      reset();
-    },
-  });
+    isLoading: addEmailTemplateLoading
+  } = useMutation(
+    (payload) =>
+      mutationToaster(flightAPI.post('/api/EmailTemplate/Add', payload)),
+    {
+      onSuccess: () => {
+        refetch();
+        setEditorData('');
+        reset();
+      }
+    }
+  );
 
   // Update Mutation
   const {
     mutate: updateEmailTemplateMutation,
-    isLoading: updateEmailTemplateLoading,
-  } = useFlightUpdate({
-    endpoint: "/api/EmailTemplate/Update",
-    onSuccess: () => {
-      setEmailTemplateUpdate(null);
-      setEditorData("");
-      refetch();
-      reset();
-    },
-  });
+    isLoading: updateEmailTemplateLoading
+  } = useMutation(
+    (payload) =>
+      mutationToaster(flightAPI.put('/api/EmailTemplate/Update', payload)),
+    {
+      onSuccess: () => {
+        setEmailTemplateUpdate(null);
+        setEditorData('');
+        refetch();
+        reset();
+      }
+    }
+  );
 
   const formSubmitHandler = (data) => {
+    console.log(data);
     if (!emailTemplateUpdate?.id) {
       addEmailTemplateMutation({ ...data, body: editorData });
     } else {
       updateEmailTemplateMutation({
         ...emailTemplateUpdate,
         ...data,
-        body: editorData,
+        body: editorData
       });
     }
   };
 
   const setFormData = (data) => {
-    setValue("notificationAreaId", `${data?.notificationAreaId}`);
-    setValue("notificationReceiverId", `${data?.notificationReceiverId}`);
-    setValue("subject", data?.subject);
-    setValue("body", data?.body);
-    setFocus("notificationAreaId");
+    setValue('notificationAreaId', `${data?.notificationAreaId}`);
+    setValue('notificationReceiverId', `${data?.notificationReceiverId}`);
+    setValue('subject', data?.subject);
+    setValue('body', data?.body);
+    setFocus('notificationAreaId');
   };
 
   const selectForUpdateHandler = (data) => {
@@ -135,26 +143,28 @@ const EmailTemplate = () => {
     setEmailTemplateUpdate(data);
     setEditorData(data?.body);
     setFormData(data);
-    setFocus("notificationAreaId");
+    setFocus('notificationAreaId');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop - 100,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop - 100
     });
   };
 
   const handleCopy = async (text) => {
     try {
       const textToCopy = text;
-      // await navigator.clipboard.writeText(textToCopy);
+      await navigator.clipboard.writeText(textToCopy);
       setMailFormatVal(textToCopy);
       let insertIndex = editorData.length - 4;
       let modifiedString =
         editorData.slice(0, insertIndex) +
         textToCopy +
         editorData.slice(insertIndex);
+
       setEditorData(modifiedString);
+      console.log(modifiedString);
     } catch (error) {
-      console.error("Failed to copy text:", error);
+      console.error('Failed to copy text:', error);
     }
   };
 
@@ -168,7 +178,7 @@ const EmailTemplate = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {emailTemplateUpdate?.id ? "Update" : "Create"} Email Template
+                {!!emailTemplateUpdate?.id ? 'Update' : 'Create'} Email Template
               </h4>
             </div>
             <div className="card-body">
@@ -176,16 +186,14 @@ const EmailTemplate = () => {
                 {/* input form section */}
                 <form
                   className="form-valide"
-                  onSubmit={handleSubmit(formSubmitHandler)}
-                >
+                  onSubmit={handleSubmit(formSubmitHandler)}>
                   <div className="row">
                     <div className="col-xl-12">
                       {/* notification area input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-3 col-form-label"
-                          htmlFor="val-notificationAreaId"
-                        >
+                          htmlFor="val-notificationAreaId">
                           Notification Area
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -194,17 +202,16 @@ const EmailTemplate = () => {
                             className="form-select"
                             id="val-notificationAreaId"
                             name="notificationAreaId"
-                            {...register("notificationAreaId")}
-                          >
-                            <option value={""} hidden>
+                            {...register('notificationAreaId')}>
+                            <option value={''} hidden>
                               Please select one
                             </option>
                             {notificationAreaData?.map(
-                              ({ name = "", id = "" }) => (
+                              ({ name = '', id = '' }) => (
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
-                              ),
+                              )
                             )}
                           </select>
                           {errors && (
@@ -218,8 +225,7 @@ const EmailTemplate = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-3 col-form-label"
-                          htmlFor="val-receiverId"
-                        >
+                          htmlFor="val-receiverId">
                           Receiver
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -228,17 +234,16 @@ const EmailTemplate = () => {
                             className="form-select"
                             id="val-receiverId"
                             name="notificationReceiverId"
-                            {...register("notificationReceiverId")}
-                          >
-                            <option value={""} hidden>
+                            {...register('notificationReceiverId')}>
+                            <option value={''} hidden>
                               Please select one
                             </option>
                             {notificationReceiverAreaData?.map(
-                              ({ name = "", id = "" }) => (
+                              ({ name = '', id = '' }) => (
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
-                              ),
+                              )
                             )}
                           </select>
                           {errors && (
@@ -252,8 +257,7 @@ const EmailTemplate = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-3 col-form-label"
-                          htmlFor="val-name"
-                        >
+                          htmlFor="val-name">
                           Subject
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -265,7 +269,7 @@ const EmailTemplate = () => {
                             name="subject"
                             placeholder="Enter email subject"
                             maxLength={200}
-                            {...register("subject")}
+                            {...register('subject')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -279,26 +283,24 @@ const EmailTemplate = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-3 col-form-label"
-                          htmlFor="val-body"
-                        >
+                          htmlFor="val-body">
                           Body
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-9">
                           <div className="pb-3">
-                            {" "}
+                            {' '}
                             Format:
                             {notificationOptionData?.map(
-                              ({ name = "", id = "" }) => (
+                              ({ name = '', id = '' }) => (
                                 <span
                                   key={id}
                                   className="text-primary m-1 inline-block"
                                   role="button"
-                                  onClick={() => handleCopy(name)}
-                                >
+                                  onClick={() => handleCopy(name)}>
                                   {name},
                                 </span>
-                              ),
+                              )
                             )}
                           </div>
 
@@ -318,19 +320,17 @@ const EmailTemplate = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={addEmailTemplateLoading}
-                            >
-                              {addEmailTemplateLoading ? `Saving...` : "Save"}
+                              disabled={addEmailTemplateLoading}>
+                              {addEmailTemplateLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={updateEmailTemplateLoading}
-                            >
+                              disabled={updateEmailTemplateLoading}>
                               {updateEmailTemplateLoading
-                                ? "Updating..."
-                                : "Update"}
+                                ? 'Updating...'
+                                : 'Update'}
                             </button>
                           )}
                           {emailTemplateUpdate?.id && (
@@ -339,8 +339,7 @@ const EmailTemplate = () => {
                               className="btn btn-info"
                               onClick={() => {
                                 setFormData(emailTemplateUpdate);
-                              }}
-                            >
+                              }}>
                               Reset
                             </button>
                           )}
@@ -349,11 +348,10 @@ const EmailTemplate = () => {
                             onClick={() => {
                               reset();
                               setEmailTemplateUpdate({});
-                              setEditorData("");
+                              setEditorData('');
                             }}
-                            className="btn btn-danger"
-                          >
-                            {emailTemplateUpdate?.id ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {emailTemplateUpdate?.id ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
@@ -366,8 +364,8 @@ const EmailTemplate = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Email Template List</h4>
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title col-lg-8">Email Template List</h4>
               <TableSearchBar />
             </div>
             <div className="card-body">
