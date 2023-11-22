@@ -222,9 +222,9 @@ export const LocationSetup = () => {
     setValue('localLanguage', data.localLanguage);
     setValue('weather', data.weather);
     setValue('isActive', data.isActive);
-    setValue('countryId', data.country.id);
+    setValue('countryId', data?.country?.id);
     setCountryId(data.country.id);
-    setValue('cityId', data.city.id);
+    setValue('cityId', data?.city?.id);
 
     if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
       if (data.locationTagSorts.length === 0) {
