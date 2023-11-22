@@ -1,8 +1,5 @@
-import React from 'react'
+import React from 'react';
 
 export default function ExportToExcel() {
-    
-  return (
-    <div>ExportToExcel</div>
-  )
+  return <div>ExportToExcel</div>;
 }

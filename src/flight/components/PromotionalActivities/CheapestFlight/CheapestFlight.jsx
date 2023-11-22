@@ -1,18 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
-import { Fragment, useEffect, useRef, useState } from "react";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import { AppInput, AppSelect, AppSwitch } from "../../Common/FormComponents";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import { CheapestFlightTable } from "./CheapestFlightTable";
+import { useQuery } from '@tanstack/react-query';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import { AppInput, AppSelect, AppSwitch } from '../../Common/FormComponents';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import { CheapestFlightTable } from './CheapestFlightTable';
 import {
   getCheapestFlightsForm,
-  setCheapestFlightsForm,
-} from "./cheapestFlightFormState";
+  setCheapestFlightsForm
+} from './cheapestFlightFormState';
 import {
   useAddCheapestFlightData,
   useGetAllCheapestFlightsData,
-  useUpdateCheapestFlightData,
-} from "./useCheapestFlightData";
+  useUpdateCheapestFlightData
+} from './useCheapestFlightData';
 
 const CheapestFlight = () => {
   const inputFormRef = useRef(null);
@@ -28,7 +28,7 @@ const CheapestFlight = () => {
     handleSubmit,
     formState: { errors },
     setValue,
-    setFocus,
+    setFocus
   } = getCheapestFlightsForm();
 
   // Get All Query
@@ -37,16 +37,16 @@ const CheapestFlight = () => {
     isLoading: getAllCheapestFlightsLoading,
     data: allCheapestFlightsData,
     refetch: refetchData,
-    isSuccess: allCheapestFlightsSuccess,
+    isSuccess: allCheapestFlightsSuccess
   } = useGetAllCheapestFlightsData(page, size, setPage);
 
   // Dropdowns
   const { data: { data: tripTypes = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForTripTypes",
+    '/api/CommonDropdown/DropdownForTripTypes'
   ]);
 
   const { data: { data: airports = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForAirports",
+    '/api/CommonDropdown/DropdownForAirports'
   ]);
 
   // Add Mutation
@@ -54,7 +54,7 @@ const CheapestFlight = () => {
   const {
     mutate: addCheapestFlightMutation,
     isSuccess: addCheapestFlightSuccess,
-    isLoading: addCheapestFlightLoading,
+    isLoading: addCheapestFlightLoading
   } = useAddCheapestFlightData();
 
   // Update
@@ -62,7 +62,7 @@ const CheapestFlight = () => {
   const {
     mutate: updateCheapestFlightMutation,
     isSuccess: updateCheapestFlightSuccess,
-    isLoading: updateCheapestFlightLoading,
+    isLoading: updateCheapestFlightLoading
   } = useUpdateCheapestFlightData();
 
   const cheapestFlightUpdateHandler = (data) => {
@@ -70,8 +70,8 @@ const CheapestFlight = () => {
     setDataForUpdate(data);
     setCheapestFlightsForm(data, setValue, setFocus);
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
 
@@ -108,7 +108,7 @@ const CheapestFlight = () => {
   }, [
     addCheapestFlightSuccess,
     updateCheapestFlightSuccess,
-    allCheapestFlightsData,
+    allCheapestFlightsData
   ]);
 
   // Reset Handlers
@@ -138,7 +138,7 @@ const CheapestFlight = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {updateMode ? "Update" : "Create"} Cheapest Flight
+                {updateMode ? 'Update' : 'Create'} Cheapest Flight
               </h4>
             </div>
 
@@ -182,15 +182,14 @@ const CheapestFlight = () => {
                             disabled={
                               addCheapestFlightLoading ||
                               updateCheapestFlightLoading
-                            }
-                          >
+                            }>
                             {updateMode
                               ? updateCheapestFlightLoading
-                                ? "Updating..."
-                                : "Update"
+                                ? 'Updating...'
+                                : 'Update'
                               : addCheapestFlightLoading
-                              ? "Saving..."
-                              : "Save"}
+                                ? 'Saving...'
+                                : 'Save'}
                           </button>
 
                           {updateMode ? (
@@ -198,15 +197,13 @@ const CheapestFlight = () => {
                               <button
                                 type="button"
                                 onClick={resetHandlerForUpdateMode}
-                                className="btn btn-info"
-                              >
+                                className="btn btn-info">
                                 Reset
                               </button>
                               <button
                                 type="button"
                                 onClick={cancelHandlerForUpdateMode}
-                                className="btn btn-danger"
-                              >
+                                className="btn btn-danger">
                                 Cancel
                               </button>
                             </>
@@ -214,8 +211,7 @@ const CheapestFlight = () => {
                             <button
                               type="button"
                               onClick={resetHandlerForAddMode}
-                              className="btn btn-danger"
-                            >
+                              className="btn btn-danger">
                               Reset
                             </button>
                           )}

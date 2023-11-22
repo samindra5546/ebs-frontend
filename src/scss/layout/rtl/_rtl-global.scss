@@ -1,7 +1,7 @@
 // html[dir="rtl"] {
 
 //content body
-[direction="rtl"] {
+[direction='rtl'] {
   .select2-container--default
     .select2-selection--single
     .select2-selection__arrow {
@@ -32,7 +32,7 @@
   .content-body {
     margin-right: 21.563rem;
     margin-left: auto;
-    @at-root [data-sidebar-style="modern"]#{&} {
+    @at-root [data-sidebar-style='modern']#{&} {
       margin-right: 9.375rem;
     }
     .page-titles {
@@ -40,12 +40,12 @@
     }
   }
   .doctor-info-details .media-body span i,
-  .recovered-chart-deta .col [class*="bg-"] {
+  .recovered-chart-deta .col [class*='bg-'] {
     margin-right: 0;
     margin-left: 10px;
   }
   .patients-chart-deta .col,
-  .patients-chart-deta .col [class*="bg-"],
+  .patients-chart-deta .col [class*='bg-'],
   .recovered-chart-deta .col {
     margin-right: 0;
     margin-left: 15px;
@@ -173,7 +173,7 @@
   .profile-tab .nav-item .nav-link {
     margin-right: 0;
     margin-left: 30px;
-    @include respond("phone") {
+    @include respond('phone') {
       margin-left: 0px;
     }
   }
@@ -244,7 +244,7 @@
   .chatbox .chatbox-close {
     left: 340px;
     right: auto;
-    @include respond("phone") {
+    @include respond('phone') {
       left: 280px;
     }
   }
@@ -301,7 +301,7 @@
     padding: 25px 0px 0px 50px;
   }
   .widget-timeline-icon {
-    @include respond("phone") {
+    @include respond('phone') {
       .timeline {
         margin-left: 0;
         margin-right: 10px;
@@ -348,7 +348,7 @@
     }
   }
 
-  &[data-layout="horizontal"] {
+  &[data-layout='horizontal'] {
     .content-body {
       margin-right: 0;
     }
@@ -358,19 +358,19 @@
     }
   }
 
-  &[data-sidebar-style="mini"]:not([data-layout="horizontal"]) {
+  &[data-sidebar-style='mini']:not([data-layout='horizontal']) {
     .content-body {
       margin-right: 6.25rem;
     }
   }
 
-  &[data-sidebar-style="compact"]:not([data-layout="horizontal"]) {
+  &[data-sidebar-style='compact']:not([data-layout='horizontal']) {
     .content-body {
       margin-right: 11.25rem;
     }
   }
 
-  &[data-sidebar-style="overlay"] {
+  &[data-sidebar-style='overlay'] {
     .content-body {
       margin-right: 0;
     }
@@ -383,7 +383,7 @@
     margin-left: 15px;
     margin-right: 0;
   }
-  &[data-sidebar-style="compact"] {
+  &[data-sidebar-style='compact'] {
     .deznav .metismenu .has-arrow:after {
       -webkit-transform: rotate(-45deg) translateY(-50%);
       transform: rotate(-45deg) translateY(-50%);
@@ -393,14 +393,14 @@
     -webkit-transform: rotate(-135deg) translateY(-50%);
     transform: rotate(-135deg) translateY(-50%);
   }
-  .deznav .metismenu .has-arrow[aria-expanded="true"]:after,
+  .deznav .metismenu .has-arrow[aria-expanded='true']:after,
   .deznav .metismenu .mm-active > .has-arrow:after {
     -webkit-transform: rotate(-135deg) translateY(-50%);
     transform: rotate(-135deg);
   }
-  &[data-sidebar-style="full"] {
-    &[data-layout="vertical"] {
-      .deznav .metismenu .has-arrow[aria-expanded="true"]:after,
+  &[data-sidebar-style='full'] {
+    &[data-layout='vertical'] {
+      .deznav .metismenu .has-arrow[aria-expanded='true']:after,
       .deznav .metismenu .mm-active > .has-arrow:after {
         -webkit-transform: rotate(-45deg) translateY(-50%);
         transform: rotate(-45deg);
@@ -517,7 +517,7 @@
 
 // }
 @media only screen and (max-width: 1350px) and (min-width: 1200px) {
-  [direction="rtl"] {
+  [direction='rtl'] {
     .content-body {
       margin-right: 17rem;
     }

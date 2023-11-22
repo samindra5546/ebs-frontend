@@ -1,17 +1,17 @@
-import React, { Fragment, useState } from "react";
-import { Table } from "react-bootstrap";
+import React, { Fragment, useState } from 'react';
+import { Table } from 'react-bootstrap';
 
-import Swal from "sweetalert2";
+import Swal from 'sweetalert2';
 import {
   defaultConfirmation,
-  deleteConfirmation,
-} from "../../../helpers/swalConfirmations";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import Loader from "../../SharedLayouts/Loader";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import useFlightDelete from "../../../hooks/useFlightDelete";
-import useFlightUpdate from "../../../hooks/useFlightUpdate";
+  deleteConfirmation
+} from '../../../helpers/swalConfirmations';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 
 const PaymentMethodCardInformationTable = ({
   data,
@@ -19,27 +19,27 @@ const PaymentMethodCardInformationTable = ({
   page,
   size,
   refetch,
-  setCardInfoId: setCardInfoIdFromParent,
+  setCardInfoId: setCardInfoIdFromParent
 }) => {
-  const [paymentMethodCardInfoId, setPaymentMethodCardInfoId] = useState("");
+  const [paymentMethodCardInfoId, setPaymentMethodCardInfoId] = useState('');
 
   // PaymentMethodCardInformation Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
-    endpoint: "/api/PaymentMethodCardInformation/Delete",
+    endpoint: '/api/PaymentMethodCardInformation/Delete',
     onSuccess: () => {
-      Swal.fire("Deleted!", "Entry has been deleted.", "success");
+      Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
       refetch();
-      setPaymentMethodCardInfoId("");
-    },
+      setPaymentMethodCardInfoId('');
+    }
   });
   // PaymentMethodCardInformation default mutation
   const { mutate: defaultMutate } = useFlightUpdate({
     endpoint: `/api/PaymentMethodCardInformation/updateIsDefaultProperty?id=${paymentMethodCardInfoId}`,
     onSuccess: () => {
-      Swal.fire("Default!", "Entry has been default.", "success");
+      Swal.fire('Default!', 'Entry has been default.', 'success');
       refetch();
-      setPaymentMethodCardInfoId("");
-    },
+      setPaymentMethodCardInfoId('');
+    }
   });
 
   const deleteHandler = (id) => {
@@ -68,7 +68,7 @@ const PaymentMethodCardInformationTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col">Name</th>
@@ -79,7 +79,7 @@ const PaymentMethodCardInformationTable = ({
             <th scope="col">Card Type</th>
             <th scope="col">Default</th>
             <th scope="col">Status</th>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -93,15 +93,15 @@ const PaymentMethodCardInformationTable = ({
             ) : (
               data?.data?.map((item, idx) => {
                 const {
-                  id = "",
-                  name = "",
-                  paymentMethodBankInformationName = "",
-                  channel = "",
-                  cardChannel = "",
-                  brandType = "",
-                  cardType = "",
+                  id = '',
+                  name = '',
+                  paymentMethodBankInformationName = '',
+                  channel = '',
+                  cardChannel = '',
+                  brandType = '',
+                  cardType = '',
                   isDefault = false,
-                  isActive = false,
+                  isActive = false
                 } = item;
                 return (
                   <tr key={idx}>
@@ -129,12 +129,12 @@ const PaymentMethodCardInformationTable = ({
                     <td>
                       {isActive ? (
                         <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i>{" "}
+                          <i className="fa fa-circle text-success me-1"></i>{' '}
                           Active
                         </div>
                       ) : (
                         <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i>{" "}
+                          <i className="fa fa-circle text-danger me-1"></i>{' '}
                           Inactive
                         </div>
                       )}
@@ -146,14 +146,12 @@ const PaymentMethodCardInformationTable = ({
                           disabled={Boolean(isDefault)}
                           onClick={() => defaultHandler(id)}
                           className="btn btn-warning shadow btn-xs sharp me-1"
-                          title="Set as Default"
-                        >
+                          title="Set as Default">
                           <i className="fa-solid fa-gear"></i>
                         </button>
                         <button
                           onClick={() => setCardInfoIdFromParent(id)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {deleteLoading && paymentMethodCardInfoId === id ? (
@@ -163,8 +161,7 @@ const PaymentMethodCardInformationTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               deleteHandler(id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}

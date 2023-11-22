@@ -19,7 +19,7 @@
   background: var(--rgba-primary-1);
   border-color: var(--rgba-primary-1);
   color: var(--primary);
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: var(--rgba-primary-1);
     border-color: var(--rgba-primary-1);
   }
@@ -29,7 +29,7 @@
   background: $secondary-light;
   border-color: $secondary-light;
   color: $secondary;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $secondary-opacity;
     border-color: $secondary-opacity;
     color: $white;
@@ -40,7 +40,7 @@
   background: $success-light;
   border-color: $success-light;
   color: $success;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $success-opacity;
     border-color: $success-opacity;
   }
@@ -50,7 +50,7 @@
   background: $warning-light;
   border-color: $warning-light;
   color: $warning;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $warning-opacity;
     border-color: $warning-opacity;
   }
@@ -60,7 +60,7 @@
   background: $danger-light;
   border-color: $danger-light;
   color: $danger;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $danger-opacity;
     border-color: $danger-opacity;
   }
@@ -70,7 +70,7 @@
   background: lighten($info, 35%);
   border-color: lighten($info, 35%);
   color: $info;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $info-opacity;
     border-color: $info-opacity;
   }
@@ -80,7 +80,7 @@
   background: lighten($dark, 50%);
   border-color: lighten($dark, 50%);
   color: $dark;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $dark-opacity;
     border-color: $dark-opacity;
     color: $white;
@@ -340,7 +340,7 @@
     // margin-left: 6.25rem;
   }
 }
-[direction="rtl"] {
+[direction='rtl'] {
   .left-icon-big .alert-left-icon-big,
   .alert-social .alert-social-icon {
     margin-right: 0;

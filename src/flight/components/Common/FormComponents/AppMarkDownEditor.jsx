@@ -1,31 +1,31 @@
-import JoditEditor from "jodit-react";
+import JoditEditor from 'jodit-react';
 
-const AppMarkDownEditor = ({ value = "<p></p>", onChange = console.log }) => {
+const AppMarkDownEditor = ({ value = '<p></p>', onChange = console.log }) => {
   const editorButtons = [
-    "bold",
-    "italic",
-    "underline",
-    "strikethrough",
-    "superscript",
-    "subscript",
-    "ul",
-    "ol",
-    "outdent",
-    "indent",
-    "font",
-    "fontsize",
-    "brush",
-    "paragraph",
-    "hr",
-    "table",
-    "link",
-    "image",
-    "undo",
-    "redo",
-    "cut",
-    "copy",
-    "paste",
-    "selectall",
+    'bold',
+    'italic',
+    'underline',
+    'strikethrough',
+    'superscript',
+    'subscript',
+    'ul',
+    'ol',
+    'outdent',
+    'indent',
+    'font',
+    'fontsize',
+    'brush',
+    'paragraph',
+    'hr',
+    'table',
+    'link',
+    'image',
+    'undo',
+    'redo',
+    'cut',
+    'copy',
+    'paste',
+    'selectall'
   ];
 
   const bodyEditorConfig = {
@@ -34,7 +34,7 @@ const AppMarkDownEditor = ({ value = "<p></p>", onChange = console.log }) => {
     buttonsXS: editorButtons,
     buttonsSM: editorButtons,
     buttonsMD: editorButtons,
-    toolbarButtonSize: "middle",
+    toolbarButtonSize: 'middle'
   };
 
   return (

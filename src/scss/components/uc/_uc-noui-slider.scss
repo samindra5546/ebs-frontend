@@ -1,4 +1,4 @@
-@import "../../abstracts/variable";
+@import '../../abstracts/variable';
 
 .noUi-target {
   border-color: transparent;
@@ -61,7 +61,7 @@
   top: -0.4375rem;
   cursor: pointer;
 }
-html:not([dir="rtl"]) .noUi-horizontal .noUi-handle {
+html:not([dir='rtl']) .noUi-horizontal .noUi-handle {
   right: -0.375rem;
 }
 #slider-toggle {

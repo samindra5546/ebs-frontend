@@ -23,7 +23,7 @@
   &::after,
   &::before {
     // these are used to create a shadow effect at the sides of the timeline
-    content: "";
+    content: '';
     position: absolute;
     z-index: 2;
     top: 0;
@@ -80,7 +80,7 @@
 
   &::after {
     // this is used to create the event spot
-    content: "";
+    content: '';
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
@@ -136,7 +136,7 @@
 
   &::after {
     // arrow icon
-    content: "";
+    content: '';
     position: absolute;
     height: 1rem;
     width: 1rem;
@@ -235,7 +235,7 @@
   margin: var(--space-xs) auto;
 
   &::before {
-    content: "- ";
+    content: '- ';
   }
 }
 

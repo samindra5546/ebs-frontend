@@ -1,5 +1,5 @@
 //header styles
-[direction="rtl"] {
+[direction='rtl'] {
   .header {
     padding: 0;
     padding-right: 21.563rem;
@@ -17,15 +17,15 @@
         padding-right: 3.5rem;
         padding-left: 0.938rem;
       }
-      @at-root [data-sidebar-style="compact"]#{&} {
+      @at-root [data-sidebar-style='compact']#{&} {
         padding-right: 1.875rem;
       }
-      @at-root [data-sidebar-style="modern"]#{&} {
+      @at-root [data-sidebar-style='modern']#{&} {
         padding-right: 5.3125rem;
       }
-      @at-root [data-sidebar-style="overlay"]#{&} {
+      @at-root [data-sidebar-style='overlay']#{&} {
         padding-right: 5.3125rem;
-        @include respond("phone") {
+        @include respond('phone') {
           padding-right: 0.5rem;
         }
       }
@@ -40,7 +40,7 @@
     padding-left: 0;
     padding-right: 1.25rem;
     margin-right: 0 !important;
-    @include respond("phone-land") {
+    @include respond('phone-land') {
       padding-right: 0.5rem;
     }
   }
@@ -70,15 +70,15 @@
           padding-right: 1.25rem;
           padding-left: auto;
           text-align: right;
-          @include respond("laptop") {
+          @include respond('laptop') {
             padding-right: 0.625rem;
           }
         }
-        @include respond("laptop") {
+        @include respond('laptop') {
           margin-right: 0.625rem;
           padding-right: 1.25rem;
         }
-        @include respond("phone") {
+        @include respond('phone') {
           margin-right: 0rem;
           padding-right: 0rem;
           border-right: 0;
@@ -91,7 +91,7 @@
       .dropdown-menu,
       .dropdown-menu.show {
         right: 2.5rem !important;
-        @include respond("phone") {
+        @include respond('phone') {
           right: -6.25rem !important;
         }
       }
@@ -100,14 +100,14 @@
         border-bottom-left-radius: 0;
         border-top-right-radius: 5rem;
         border-bottom-right-radius: 5rem;
-        @include respond("phone") {
+        @include respond('phone') {
           border-radius: 5rem;
         }
       }
     }
   }
 
-  &[data-layout="horizontal"] {
+  &[data-layout='horizontal'] {
     .header {
       padding: 0;
       padding-right: 21.563rem;
@@ -117,41 +117,41 @@
         padding-left: 2.5rem;
       }
     }
-    &[data-sidebar-style="full"] {
+    &[data-sidebar-style='full'] {
       .nav-header .brand-logo {
         padding-right: 2.5rem;
       }
     }
   }
-  &[data-layout="horizontal"][data-sidebar-style="mini"] {
+  &[data-layout='horizontal'][data-sidebar-style='mini'] {
     .header {
       padding-right: 7.75rem;
     }
   }
-  &[data-sidebar-style="mini"] {
+  &[data-sidebar-style='mini'] {
     .header {
       padding-right: 6.25rem;
     }
   }
 
-  &[data-sidebar-style="compact"] {
+  &[data-sidebar-style='compact'] {
     .header {
       padding: 0 0.9375rem;
       padding-right: 11.25rem;
     }
-    &[data-layout="horizontal"] {
+    &[data-layout='horizontal'] {
       .header {
         padding: 0;
         padding-right: 21.563rem;
       }
     }
   }
-  &[data-sidebar-style="modern"] {
+  &[data-sidebar-style='modern'] {
     .header {
       padding: 0 0.9375rem;
       padding-right: 10.625rem;
     }
-    &[data-layout="horizontal"] {
+    &[data-layout='horizontal'] {
       .header {
         padding: 0;
         padding-right: 16rem;

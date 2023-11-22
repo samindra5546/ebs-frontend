@@ -14,10 +14,10 @@
 #world-map,
 #usa {
   height: 25rem;
-  @include respond("tab-port") {
+  @include respond('tab-port') {
     height: 21.875rem;
   }
-  @include respond("phone") {
+  @include respond('phone') {
     height: 14.375rem;
   }
 }

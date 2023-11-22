@@ -1,4 +1,8 @@
 .select__control {
+  &--is-focused {
+    box-shadow: 0 0 0 0.25rem rgba(149, 104, 255, 0.25) !important;
+  }
+
   .select__multi {
     &-value {
       border-radius: 5px;
@@ -16,5 +20,13 @@
   .select__value-container {
     max-height: 130px;
     overflow-y: auto;
+  }
+}
+
+.select__menu {
+  li {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

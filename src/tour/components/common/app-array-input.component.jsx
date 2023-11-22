@@ -11,7 +11,7 @@ export const AppArrayInput = ({
   errors,
   type = 'text'
 }) => {
-  const name = `${fieldName}.${indexNumber}.${propertyName}`
+  const name = `${fieldName}.${indexNumber}.${propertyName}`;
   return (
     <div className="form-group mb-3 row">
       <label
@@ -36,5 +36,5 @@ export const AppArrayInput = ({
         )}
       </div>
     </div>
-  )
-}
+  );
+};

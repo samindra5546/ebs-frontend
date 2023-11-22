@@ -32,7 +32,7 @@ const CustomerInfo = ({ invoiceData = {} }) => {
               <p className="m-0">Payment Method</p>
             </td>
             <td className="px-5">
-              <p className="m-0">{invoiceData?.paymentMethod ?? "N/A"}</p>
+              <p className="m-0">{invoiceData?.paymentMethod ?? 'N/A'}</p>
             </td>
           </tr>
         </tbody>

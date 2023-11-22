@@ -6,15 +6,15 @@
   height: 100vh;
   z-index: 999999;
   overflow: visible;
-  background: var(--rgba-primary-1) url("@images/loader.gif") no-repeat center
+  background: var(--rgba-primary-1) url('@images/loader.gif') no-repeat center
     center;
-  @include respond("tab-port") {
-    background: var(--rgba-primary-1) url("@images/loader-small.gif") no-repeat
+  @include respond('tab-port') {
+    background: var(--rgba-primary-1) url('@images/loader-small.gif') no-repeat
       center center;
   }
 }
 
-[data-theme-version="light"] {
+[data-theme-version='light'] {
   #loader {
     background-color: $d-bg;
   }

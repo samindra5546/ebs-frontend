@@ -1,58 +1,58 @@
-import React, { useState } from "react";
-import ReactApexChart from "react-apexcharts";
+import React, { useState } from 'react';
+import ReactApexChart from 'react-apexcharts';
 
 const HighestSellingSuppliersChart = ({ cData }) => {
   const [chartData, setChartData] = useState({
     series: [
       {
-        name: "Suppliers",
-        data: cData?.map((item = {}, idx) => item.sellingAmount),
-      },
+        name: 'Suppliers',
+        data: cData?.map((item = {}, idx) => item.sellingAmount)
+      }
     ],
     options: {
       chart: {
-        type: "bar",
+        type: 'bar',
         height: 230,
         toolbar: {
-          show: false,
-        },
+          show: false
+        }
       },
       plotOptions: {
         bar: {
           horizontal: false,
-          columnWidth: "40px",
+          columnWidth: '40px',
           dataLabels: {
-            position: "top",
-          },
-        },
+            position: 'top'
+          }
+        }
       },
-      colors: ["#F0A901"],
+      colors: ['#F0A901'],
       legend: {
         show: false,
-        position: "top",
-        horizontalAlign: "left",
+        position: 'top',
+        horizontalAlign: 'left'
       },
       dataLabels: {
         enabled: false,
         offsetX: -6,
         style: {
-          fontSize: "12px",
+          fontSize: '12px'
           // colors: ["#fff"],
-        },
+        }
       },
       stroke: {
-        show: false,
+        show: false
       },
       yaxis: {
         lines: {
-          show: false,
-        },
+          show: false
+        }
       },
       xaxis: {
         show: false,
-        categories: cData?.map((item = {}, idx) => item.supplierName),
-      },
-    },
+        categories: cData?.map((item = {}, idx) => item.supplierName)
+      }
+    }
   });
   return (
     <div className="card">

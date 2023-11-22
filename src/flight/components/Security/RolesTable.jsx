@@ -1,13 +1,13 @@
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../helpers/validationMessageHandler";
-import TablePagination from "../Common/TableComponents/TablePagination";
-import Loader from "../SharedLayouts/Loader";
-import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
-import useFlightDelete from "../../hooks/useFlightDelete";
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import Swal from 'sweetalert2';
+import { deleteConfirmation } from '../../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
+import TablePagination from '../Common/TableComponents/TablePagination';
+import Loader from '../SharedLayouts/Loader';
+import TableEmptyMessage from '../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../SharedLayouts/TableLoaderSkeleton';
+import useFlightDelete from '../../hooks/useFlightDelete';
 
 const RolesTable = ({
   data,
@@ -17,23 +17,23 @@ const RolesTable = ({
   size,
   refetch,
   reset,
-  setRoleId: setRoleIdFromParent,
+  setRoleId: setRoleIdFromParent
 }) => {
-  const [roleId, setRoleId] = useState("");
+  const [roleId, setRoleId] = useState('');
 
   // role Delete mutation
   const { mutate: roleDeleteMutate, isLoading: roleDeleteLoading } =
     useFlightDelete({
-      endpoint: "/api/Role/Delete",
+      endpoint: '/api/Role/Delete',
       enabled: !!roleId,
       onSuccess: () => {
-        Swal.fire("Deleted!", "Entry has been deleted.", "success");
+        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
         // notifySuccess(response.data.message);
         refetch();
         reset();
-        setRoleIdFromParent("");
+        setRoleIdFromParent('');
       },
-      onError: handleOnErrorValidationMessage,
+      onError: handleOnErrorValidationMessage
     });
 
   const deleteHandler = (id) => {
@@ -53,13 +53,13 @@ const RolesTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               SL
             </th>
             <th scope="col" className="w-50">
               Role Name
             </th>
-            <th scope="col" className="text-center" style={{ width: "7%" }}>
+            <th scope="col" className="text-center" style={{ width: '7%' }}>
               Action
             </th>
           </tr>
@@ -84,8 +84,7 @@ const RolesTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => updateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {roleDeleteLoading && roleId === role_id ? (
@@ -95,8 +94,7 @@ const RolesTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               deleteHandler(role_id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}

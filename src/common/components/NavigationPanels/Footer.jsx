@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 const Footer = () => {
   var d = new Date();
@@ -6,10 +6,10 @@ const Footer = () => {
     <div className="footer out-footer">
       <div className="copyright">
         <p>
-          Copyright © Designed &amp; Developed by{" "}
+          Copyright © Designed &amp; Developed by{' '}
           <a href="https://technonext.com/" target="_blank" rel="noreferrer">
             TechnoNext
-          </a>{" "}
+          </a>{' '}
           {d.getFullYear()}
         </p>
       </div>

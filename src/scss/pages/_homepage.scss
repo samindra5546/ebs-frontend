@@ -4,7 +4,7 @@
   width: 60px;
   height: 60px;
   display: inline-block;
-  background: url("@images/like.png");
+  background: url('@images/like.png');
   cursor: pointer;
   margin: -25px -15px;
 }
@@ -49,7 +49,7 @@
       box-shadow: none;
       border-color: transparent;
       outline: 0;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         border-color: $dark-card;
       }
     }
@@ -77,13 +77,13 @@
     .list {
       top: -3.875rem;
       left: -4.8125rem;
-      @include respond("phone-land") {
+      @include respond('phone-land') {
         top: unset;
         left: 0rem;
       }
     }
   }
-  @include respond("phone-land") {
+  @include respond('phone-land') {
     position: unset;
     flex-direction: row;
     height: auto;
@@ -100,7 +100,7 @@
       flex-direction: row;
     }
   }
-  @include respond("phone") {
+  @include respond('phone') {
     .search-coundry {
       display: none !important;
     }
@@ -129,7 +129,7 @@
     bottom: 0;
     left: 0;
     width: 100%;
-    @include respond("phone-land") {
+    @include respond('phone-land') {
       position: unset;
     }
   }
@@ -158,18 +158,18 @@
     color: var(--secondary);
     line-height: 1.2;
     margin-top: 10px;
-    @include respond("laptop") {
+    @include respond('laptop') {
       font-size: 26px;
       width: 44%;
     }
-    @include respond("tab-port") {
+    @include respond('tab-port') {
       font-size: 20px;
     }
-    @include respond("phone") {
+    @include respond('phone') {
       width: 100%;
     }
   }
-  @include respond("tab-land") {
+  @include respond('tab-land') {
     margin-left: 0;
   }
   p {
@@ -177,7 +177,7 @@
     margin-bottom: 1.8rem;
     width: 55%;
     line-height: 1.5;
-    @include respond("phone") {
+    @include respond('phone') {
       width: 100%;
     }
   }
@@ -192,7 +192,7 @@
         width: 300px;
         bottom: -10px;
       }
-      @include respond("laptop") {
+      @include respond('laptop') {
         width: 300px;
         bottom: -11px;
       }
@@ -200,11 +200,11 @@
         width: 245px;
         bottom: -10px;
       }
-      @include respond("phone-land") {
+      @include respond('phone-land') {
         width: 233px;
         bottom: -9px;
       }
-      @include respond("phone") {
+      @include respond('phone') {
         width: 170px;
         bottom: -7px;
       }
@@ -216,7 +216,7 @@
   overflow: hidden;
   &:after {
     position: absolute;
-    content: "";
+    content: '';
     height: 266px;
     width: 251px;
     background: var(--primary-dark);
@@ -224,13 +224,13 @@
     top: -5.6rem;
     left: 23.5rem;
     border-radius: 50%;
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background: var(--rgba-primary-1);
     }
   }
   &:before {
     position: absolute;
-    content: "";
+    content: '';
     height: 199px;
     width: 188px;
     background: var(--primary-dark);
@@ -238,7 +238,7 @@
     bottom: -2.3rem;
     left: -1rem;
     border-radius: 50%;
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background: var(--rgba-primary-1);
     }
   }
@@ -248,7 +248,7 @@
 }
 .bubles-down {
   &:after {
-    content: "";
+    content: '';
     position: absolute;
     height: 343px;
     width: 325px;
@@ -257,7 +257,7 @@
     z-index: -1;
     bottom: -6.5rem;
     right: -43px;
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background: var(--rgba-primary-1);
     }
   }
@@ -267,7 +267,7 @@
   font-weight: 600;
   color: var(--secondary);
   margin: 0;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     color: $white;
   }
   @include custommq($max: 111.875rem) {
@@ -304,7 +304,7 @@
       font-weight: 700;
       color: var(--primary);
       margin-bottom: 0;
-      @include respond("tab-port") {
+      @include respond('tab-port') {
         font-size: 30px;
       }
     }
@@ -343,7 +343,7 @@
       position: relative;
       padding-bottom: 13px;
       &:after {
-        content: "";
+        content: '';
         height: 4px;
         position: absolute;
         bottom: 0;
@@ -359,7 +359,7 @@
           width: 100%;
         }
       }
-      @include respond("laptop") {
+      @include respond('laptop') {
         font-size: 18px;
       }
     }
@@ -371,7 +371,7 @@
         font-weight: 500;
         color: var(--secondary);
         text-transform: capitalize;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           color: var(--primary);
         }
         &.active {
@@ -453,14 +453,14 @@
       font-size: 18px;
       &::placeholder {
         color: var(--secondary);
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           color: var(--primary);
         }
       }
       @include custommq($max: 105rem) {
         height: 48px;
       }
-      @include respond("laptop") {
+      @include respond('laptop') {
         font-size: 15px;
       }
     }
@@ -533,7 +533,7 @@
     font-weight: 500;
     color: var(--primary);
   }
-  @include respond("laptop") {
+  @include respond('laptop') {
     font-size: 18px;
   }
 }
@@ -550,7 +550,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.825rem 1.8rem;
-  @include respond("phone") {
+  @include respond('phone') {
     padding: 0.825rem 1rem;
   }
   .pre-icon {
@@ -576,7 +576,7 @@
   }
   &:hover {
     background-color: var(--rgba-primary-1);
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background-color: var(--primary);
       color: $white;
     }
@@ -587,7 +587,7 @@
 }
 .toatal-email {
   margin: 2rem 0;
-  @include respond("phone") {
+  @include respond('phone') {
     margin: 0.4rem 0;
   }
   h3 {
@@ -617,7 +617,7 @@
     flex: 1 1;
     padding: 10px 30px;
     font-weight: 500;
-    @include respond("tab-port") {
+    @include respond('tab-port') {
       padding: 3px 15px;
     }
   }
@@ -635,16 +635,16 @@
       padding: 3px 30px;
       width: 33.33%;
       white-space: nowrap;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         color: $success;
       }
       &:first-child {
         color: #8f3939;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           color: $danger;
         }
       }
-      @include respond("tab-port") {
+      @include respond('tab-port') {
         padding: 3px 15px;
       }
     }
@@ -668,7 +668,7 @@
   border-top: 1px solid $border-color;
   border-bottom: 1px solid $border-color;
   padding: 10px 30px;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     border-color: var(--primary);
   }
 }
@@ -680,7 +680,7 @@
   justify-content: space-between;
   width: 80%;
   margin-top: -8px;
-  @include respond("laptop") {
+  @include respond('laptop') {
     width: 100%;
   }
 }
@@ -858,7 +858,7 @@
   padding: 6px;
   border: 1px solid var(--primary);
   border-radius: $radius-sm;
-  @include respond("phone") {
+  @include respond('phone') {
     border: 0;
   }
 
@@ -871,7 +871,7 @@
     &:active {
       background-color: var(--primary);
     }
-    @include respond("phone-land") {
+    @include respond('phone-land') {
       padding: 0.5rem 0.6rem;
       font-size: 1rem;
     }
@@ -894,10 +894,10 @@
   a {
     padding: 0.3875rem 1.119rem;
     font-size: 1rem;
-    @include respond("phone-land") {
+    @include respond('phone-land') {
       padding: 0.3875rem 0.519rem;
     }
-    @include respond("phone") {
+    @include respond('phone') {
       font-size: 0.8rem;
     }
   }
@@ -908,7 +908,7 @@
     }
   }
 }
-.site-filters .active > [class*="site-button"] {
+.site-filters .active > [class*='site-button'] {
   border-radius: $radius;
   color: #fff;
   background-color: var(--primary);
@@ -991,12 +991,12 @@
   }
 }
 .email-susb {
-  @include respond("laptop") {
+  @include respond('laptop') {
     img {
       width: 80px;
     }
   }
-  @include respond("tab-land") {
+  @include respond('tab-land') {
     img {
       width: unset;
     }
@@ -1018,10 +1018,10 @@
 .p2p-select {
   margin-left: 1.5rem;
   margin-right: 1.5rem;
-  @include respond("tab-land") {
+  @include respond('tab-land') {
     margin-left: 1rem;
   }
-  @include respond("phone") {
+  @include respond('phone') {
     margin-left: 0rem;
   }
 }
@@ -1031,10 +1031,10 @@
 }
 .check-filter {
   height: 200px;
-  @include respond("tab-land") {
+  @include respond('tab-land') {
     height: 175px;
   }
-  @include respond("phone") {
+  @include respond('phone') {
     height: 150px;
   }
 }
@@ -1073,19 +1073,19 @@
 }
 .pill {
   svg {
-    @include respond("tab-land") {
+    @include respond('tab-land') {
       height: 20px !important;
       width: 20px !important;
       transform: rotateZ(90deg);
     }
   }
 }
-@include respond("tab-land") {
+@include respond('tab-land') {
   .server-chart {
     margin-top: -14.5rem;
   }
 }
-@include respond("tab-port") {
+@include respond('tab-port') {
   .server-chart {
     margin-top: -13.6rem;
   }
@@ -1132,7 +1132,7 @@
       border-radius: 0.5rem;
       border-color: #eeee !important;
       //box-shadow: 0px 7px 15px 0px rgba(61, 70, 83, 0.1)!important;
-      @include respond("phone") {
+      @include respond('phone') {
         height: 40px;
       }
     }

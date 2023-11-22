@@ -1,5 +1,5 @@
-[data-theme-version="dark"] {
-  &[data-sidebar-style="mini"] {
+[data-theme-version='dark'] {
+  &[data-sidebar-style='mini'] {
     .deznav .metismenu li > ul {
       background-color: $dark-card;
     }
@@ -16,13 +16,13 @@
       background-color: $d-bg;
     }
   }
-  &[data-layout="vertical"] {
-    &[data-sidebar-position="fixed"] {
+  &[data-layout='vertical'] {
+    &[data-sidebar-position='fixed'] {
       .deznav {
         border-color: $d-border;
       }
     }
-    &[data-sidebar-style="compact"] {
+    &[data-sidebar-style='compact'] {
       .deznav {
         .metismenu {
           & > li {

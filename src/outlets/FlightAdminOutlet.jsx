@@ -1,6 +1,7 @@
-import React, { Suspense } from "react";
-import { Outlet } from "react-router-dom";
-import CustomLoading from "../flight/components/SharedLayouts/CustomLoading";
+import React, { Suspense } from 'react';
+import { Outlet } from 'react-router-dom';
+import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
+import ConfigurationProvider from '../flight/context/ConfigurationProvider';
 
 const FlightAdminOutlet = () => {
   return (
@@ -11,7 +12,10 @@ const FlightAdminOutlet = () => {
         backends.
         */}
       {/* <QueryClientProvider client={flightQueryClient}> */}
-      <Outlet />
+
+      <ConfigurationProvider>
+        <Outlet />
+      </ConfigurationProvider>
       {/* </QueryClientProvider> */}
     </Suspense>
   );

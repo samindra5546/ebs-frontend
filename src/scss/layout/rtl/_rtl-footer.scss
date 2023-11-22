@@ -1,6 +1,6 @@
-html[dir="rtl"] {
+html[dir='rtl'] {
   //footer
-  [direction="rtl"] {
+  [direction='rtl'] {
     .footer {
       padding-right: 17.1875rem;
       padding-left: 0;
@@ -10,7 +10,7 @@ html[dir="rtl"] {
       }
     }
 
-    &[data-sidebar-style="overlay"] {
+    &[data-sidebar-style='overlay'] {
       .footer {
         padding-right: 0;
       }
@@ -22,19 +22,19 @@ html[dir="rtl"] {
       }
     }
 
-    &[data-container="boxed"] {
+    &[data-container='boxed'] {
       .footer {
         padding-right: 0;
       }
     }
 
-    &[data-sidebar-style="mini"]:not([data-layout="horizontal"]) {
+    &[data-sidebar-style='mini']:not([data-layout='horizontal']) {
       .footer {
         padding-right: 3.75rem;
       }
     }
 
-    &[data-sidebar-style="compact"]:not([data-layout="horizontal"]) {
+    &[data-sidebar-style='compact']:not([data-layout='horizontal']) {
       .footer {
         padding-right: 9.375rem;
       }

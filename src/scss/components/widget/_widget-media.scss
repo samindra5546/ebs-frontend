@@ -24,35 +24,35 @@
         &-primary {
           background: var(--rgba-primary-1);
           color: var(--primary);
-          @at-root [data-theme-version="dark"] & {
+          @at-root [data-theme-version='dark'] & {
             background-color: var(--rgba-primary-1);
           }
         }
         &-info {
           background: $info-light;
           color: $info;
-          @at-root [data-theme-version="dark"] & {
+          @at-root [data-theme-version='dark'] & {
             background-color: $info-opacity;
           }
         }
         &-warning {
           background: $warning-light;
           color: $warning;
-          @at-root [data-theme-version="dark"] & {
+          @at-root [data-theme-version='dark'] & {
             background-color: $warning-opacity;
           }
         }
         &-danger {
           background: $danger-light;
           color: $danger;
-          @at-root [data-theme-version="dark"] & {
+          @at-root [data-theme-version='dark'] & {
             background-color: $danger-opacity;
           }
         }
         &-success {
           background: $success-light;
           color: $success;
-          @at-root [data-theme-version="dark"] & {
+          @at-root [data-theme-version='dark'] & {
             background-color: $success-opacity;
           }
         }
@@ -77,7 +77,7 @@
     }
   }
 }
-.card[class*="bg-"] {
+.card[class*='bg-'] {
   .timeline {
     .timeline-panel {
       border-color: rgba(255, 255, 255, 0.2) !important;
