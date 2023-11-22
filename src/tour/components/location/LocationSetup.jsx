@@ -14,14 +14,13 @@ import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
 import locationSetupScheme from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
-import CustomSelect from '../hook-form-components/CustomSelect';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
   const [togglePointOfInterest, setTogglePointOfInterest] = useState(false);
   const [locationSetupId, setLocationSetupId] = useState(null);
-  const [countryId, setCountryId] = useState('');
+  const [countryId, setCountryId] = useState(state?.country?.id ?? '');
   const [locationStatus, setLocationStatus] = useState(true);
   const [loadingState, setLoadingState] = useState({
     locationContents: false,
@@ -74,13 +73,13 @@ export const LocationSetup = () => {
   );
 
   //city api
-  const { data: cityResponse, isLoading : cityIsLoading } = useTourQuery(
-    [`city + ${countryId}`],
-    `/tourCities/${countryId}`,
-    {
-      enabled: !!countryId
-    }
-  );
+  const {
+    data: cityResponse,
+    refetch: cityRefetch,
+    isLoading: cityIsLoading
+  } = useTourQuery([`city + ${countryId}`], `/tourCities/${countryId}`, {
+    enabled: !!countryId
+  });
 
   // Location submit form
   const {
@@ -347,9 +346,10 @@ export const LocationSetup = () => {
 
   useEffect(() => {
     if (state) {
+      cityRefetch();
       updateHandler(state);
     }
-  }, [state, tagIdentifierResponse]);
+  }, [state, tagIdentifierResponse, cityResponse]);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -640,7 +640,6 @@ export const LocationSetup = () => {
                                   className="form-select"
                                   // defaultValue={''}
                                   {...register('cityId')}>
-                                    
                                   <option>--Select--</option>
                                   {cityResponse?.map((item) => (
                                     <option key={item?.id} value={item?.id}>
@@ -649,20 +648,6 @@ export const LocationSetup = () => {
                                   ))}
                                 </select>
 
-                                <CustomSelect
-                                  control={control}
-                                  defaultValue={""}
-                                  name="cityId"
-                                  label="City"
-                                  options={
-                                    cityResponse?.length
-                                      ? cityResponse.map((i) => ({
-                                          label: i.cityName,
-                                          value: i.id
-                                        }))
-                                      : []
-                                  }
-                                />
                                 {errors && (
                                   <p className="text-danger m-0">
                                     {errors.cityId?.message}
