@@ -1,16 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useState } from "react";
-import { toast } from "react-toastify";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError } from "../../SharedLayouts/Toaster";
-import RoleWiseMenuTable from "./RoleWiseMenuTable";
-import useMenuLogicHandler from "./useMenuLogicHandler";
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useState } from 'react';
+import { toast } from 'react-toastify';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import { notifyError } from '../../SharedLayouts/Toaster';
+import RoleWiseMenuTable from './RoleWiseMenuTable';
+import useMenuLogicHandler from './useMenuLogicHandler';
 
 const RoleWiseMenu = () => {
-  const [roleId, setRoleId] = useState("");
-  const [moduleId, setModuleId] = useState("");
-  const [serviceId, setServiceId] = useState("");
+  const [roleId, setRoleId] = useState('');
+  const [moduleId, setModuleId] = useState('');
+  const [serviceId, setServiceId] = useState('');
   const { menuDispatch, menus } = useMenuLogicHandler();
 
   const { page, size, setPage, setSize } = useUrlPagination();
@@ -19,23 +19,23 @@ const RoleWiseMenu = () => {
   const {
     isLoading: allMenuLoading,
     refetch,
-    data: allMenu = {},
+    data: allMenu = {}
   } = useQuery(
     [
       `/api/RoleWiseMenu/GetAll?RoleId=${roleId}&ServiceId=${serviceId}`,
-      serviceId,
+      serviceId
     ],
 
     {
       enabled: !!serviceId,
       cacheTime: 0,
       onSuccess: (res) => {
-        menuDispatch({ type: "GetAllMenu", payload: res.data });
+        menuDispatch({ type: 'GetAllMenu', payload: res.data });
       },
       onError: (error) => {
         notifyError(error.message);
-      },
-    },
+      }
+    }
   );
   // console.log(allMenu);
   //getting Roles
@@ -46,9 +46,9 @@ const RoleWiseMenu = () => {
       cacheTime: 0,
       onError: (error) => {
         console.log(error);
-        toast.error("Unexpected Error");
-      },
-    },
+        toast.error('Unexpected Error');
+      }
+    }
   );
 
   //getting modules
@@ -59,9 +59,9 @@ const RoleWiseMenu = () => {
       cacheTime: 0,
       onError: (error) => {
         console.log(error);
-        toast.error("Unexpected Error");
-      },
-    },
+        toast.error('Unexpected Error');
+      }
+    }
   );
 
   //getting Services
@@ -73,9 +73,9 @@ const RoleWiseMenu = () => {
       enabled: !!moduleId,
       onError: (error) => {
         console.log(error);
-        toast.error("Unexpected Error");
-      },
-    },
+        toast.error('Unexpected Error');
+      }
+    }
   );
 
   return (
@@ -96,8 +96,7 @@ const RoleWiseMenu = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-roleId"
-                        >
+                          htmlFor="val-roleId">
                           Role Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -109,12 +108,11 @@ const RoleWiseMenu = () => {
                             // {...register("roleId")}
                             onChange={(e) => {
                               setRoleId(e.target.value);
-                              setModuleId("");
-                              setServiceId("");
+                              setModuleId('');
+                              setServiceId('');
                             }}
-                            value={roleId}
-                          >
-                            <option value={""} hidden>
+                            value={roleId}>
+                            <option value={''} hidden>
                               Please select role
                             </option>
                             {roles?.map(({ name, id }) => (
@@ -128,8 +126,7 @@ const RoleWiseMenu = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-moduleId"
-                        >
+                          htmlFor="val-moduleId">
                           Module Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -141,11 +138,10 @@ const RoleWiseMenu = () => {
                             // {...register("moduleId")}
                             onChange={(e) => {
                               setModuleId(e.target.value);
-                              setServiceId("");
+                              setServiceId('');
                             }}
-                            value={moduleId}
-                          >
-                            <option value={""} hidden>
+                            value={moduleId}>
+                            <option value={''} hidden>
                               Please select module
                             </option>
                             {modules?.map(({ name, id }) => (
@@ -159,8 +155,7 @@ const RoleWiseMenu = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-serviceId"
-                        >
+                          htmlFor="val-serviceId">
                           Service Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -171,9 +166,8 @@ const RoleWiseMenu = () => {
                             id="val-serviceId"
                             name="val-serviceId"
                             // {...register("serviceId")}
-                            onChange={(e) => setServiceId(e.target.value)}
-                          >
-                            <option value={""} hidden>
+                            onChange={(e) => setServiceId(e.target.value)}>
+                            <option value={''} hidden>
                               Please select service
                             </option>
                             {services?.map(({ name, id }) => (

@@ -7,9 +7,9 @@
 
 //background for nav header
 @each $name, $color in $theme_backgrounds {
-  [data-nav-headerbg="#{$name}"][data-theme-version="dark"],
-  [data-nav-headerbg="#{$name}"] {
-    @if $name != "color_1" {
+  [data-nav-headerbg='#{$name}'][data-theme-version='dark'],
+  [data-nav-headerbg='#{$name}'] {
+    @if $name != 'color_1' {
       --nav-headbg: #{$color};
 
       .nav-header {
@@ -23,7 +23,7 @@
               fill: $white;
             }
 
-            @include respond("phone-land") {
+            @include respond('phone-land') {
               .line-2 {
                 fill: var(--primary);
               }
@@ -66,9 +66,9 @@
 
 //background for nav header
 @each $name, $color in $theme_backgrounds {
-  [data-sidebarbg="#{$name}"][data-theme-version="dark"],
-  [data-sidebarbg="#{$name}"] {
-    @if $name != "color_1" {
+  [data-sidebarbg='#{$name}'][data-theme-version='dark'],
+  [data-sidebarbg='#{$name}'] {
+    @if $name != 'color_1' {
       --sidebar-bg: #{$color};
 
       /* .hamburger .line{
@@ -83,7 +83,7 @@
         background: rgba($white, 0.5);
       }
 
-      &[data-layout="vertical"] {
+      &[data-layout='vertical'] {
         .deznav {
           .metismenu {
             & > li {
@@ -106,11 +106,11 @@
         }
       }
 
-      &[data-sidebar-style="mini"],
-      &[data-sidebar-style="modern"],
-      &[data-sidebar-style="compact"],
-      &[data-sidebar-style="icon-hover"][data-layout="horizontal"],
-      &[data-sidebar-style="full"][data-layout="horizontal"] {
+      &[data-sidebar-style='mini'],
+      &[data-sidebar-style='modern'],
+      &[data-sidebar-style='compact'],
+      &[data-sidebar-style='icon-hover'][data-layout='horizontal'],
+      &[data-sidebar-style='full'][data-layout='horizontal'] {
         .deznav {
           .metismenu li ul {
             background-color: lighten($color: $color, $amount: 10%);
@@ -129,7 +129,7 @@
 						background:transparent;
 				}	
 			} */
-      &[data-sidebar-style="compact"][data-layout="vertical"] {
+      &[data-sidebar-style='compact'][data-layout='vertical'] {
         .deznav {
           .metismenu {
             & > li {
@@ -306,9 +306,9 @@
 
 //background for nav header
 @each $name, $color in $theme_backgrounds {
-  [data-headerbg="#{$name}"][data-theme-version="dark"],
-  [data-headerbg="#{$name}"] {
-    @if $name != "color_1" {
+  [data-headerbg='#{$name}'][data-theme-version='dark'],
+  [data-headerbg='#{$name}'] {
+    @if $name != 'color_1' {
       --headerbg: #{$color};
 
       .search-area .input-group-text,
@@ -436,9 +436,9 @@
 
 //background for nav header
 @each $name, $color in $theme_backgrounds {
-  [data-primary="#{$name}"][data-nav-headerbg="#{$name}"][data-theme-version="light"],
-  [data-nav-headerbg="#{$name}"] {
-    @if $name == "color_1" {
+  [data-primary='#{$name}'][data-nav-headerbg='#{$name}'][data-theme-version='light'],
+  [data-nav-headerbg='#{$name}'] {
+    @if $name == 'color_1' {
       .nav-header {
         .brand-logo {
           .logo-abbr {
@@ -467,21 +467,21 @@
         }
       }
 
-      &[data-layout="horizontal"] {
+      &[data-layout='horizontal'] {
         .header .header-content {
           padding-left: 0;
         }
       }
 
-      &[data-sidebar-style="mini"],
-      &[data-sidebar-style="modern"],
-      &[data-sidebar-style="compact"] {
+      &[data-sidebar-style='mini'],
+      &[data-sidebar-style='modern'],
+      &[data-sidebar-style='compact'] {
         .color-title {
           display: none !important;
         }
       }
 
-      &[data-sidebar-style="icon-hover"] {
+      &[data-sidebar-style='icon-hover'] {
         .color-title {
           display: none !important;
         }
@@ -493,25 +493,25 @@
         }
       }
 
-      &[data-sidebar-style="icon-hover"][data-layout="horizontal"] {
+      &[data-sidebar-style='icon-hover'][data-layout='horizontal'] {
         .color-title {
           display: block !important;
         }
       }
 
-      &[data-sidebar-style="morden"][data-layout="horizontal"] {
+      &[data-sidebar-style='morden'][data-layout='horizontal'] {
         .color-title {
           display: block !important;
         }
       }
 
-      &[data-sidebar-style="compact"][data-layout="horizontal"] {
+      &[data-sidebar-style='compact'][data-layout='horizontal'] {
         .color-title {
           display: block !important;
         }
       }
 
-      &[data-sidebar-style="compact"][data-layout="vertical"] {
+      &[data-sidebar-style='compact'][data-layout='vertical'] {
         .menu-toggle {
           .color-title {
             display: block !important;

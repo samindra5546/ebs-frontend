@@ -1,4 +1,4 @@
-@import "../../abstracts/variable";
+@import '../../abstracts/variable';
 
 .bootstrap-tagsinput {
   flex: 1;
@@ -18,7 +18,7 @@
     border: 0.0625rem solid $border;
   }
 
-  input[type="text"] {
+  input[type='text'] {
     flex: 1;
     height: 2.1rem;
     border-radius: 0;

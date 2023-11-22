@@ -1,20 +1,20 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import { useConfigurationContext } from "../../../context/ConfigurationProvider";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
-import { imageDimensionChecker } from "../../../helpers/utilities";
-import ImageDropzone from "../../Common/ImageDropzone";
-import CustomLoader from "../../SharedLayouts/CustomLoader";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import BannersTable from "./BannersTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import { useConfigurationContext } from '../../../context/ConfigurationProvider';
+import flightAPI from '../../../helpers/flightAPI';
+import mutationToaster from '../../../helpers/mutationToaster';
+import { imageDimensionChecker } from '../../../helpers/utilities';
+import ImageDropzone from '../../Common/ImageDropzone';
+import CustomLoader from '../../SharedLayouts/CustomLoader';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import BannersTable from './BannersTable';
 
 const Banner = () => {
   const inputFormRef = useRef(null);
-  const [bannerId, setBannerId] = useState("");
+  const [bannerId, setBannerId] = useState('');
   const [bannerSingleData, setBannerSingleData] = useState({});
   const { ImageConfiguration = {} } = useConfigurationContext();
 
@@ -25,32 +25,32 @@ const Banner = () => {
   const {
     data: bannerData = {},
     isLoading: bannerDataLoading,
-    refetch,
-  } = useQuery(["/api/Banner/GetAll"]);
+    refetch
+  } = useQuery(['/api/Banner/GetAll']);
 
   //POST Add Banner
   const { isLoading: addBannerLoading, mutate: addBannerMutate } = useMutation(
-    (payload) => mutationToaster(flightAPI.post("/api/Banner/Add", payload)),
+    (payload) => mutationToaster(flightAPI.post('/api/Banner/Add', payload)),
     {
       onSuccess: () => {
         reset();
         refetch();
-      },
-    },
+      }
+    }
   );
 
   //update  Banner
   const { isLoading: bannerUpdateLoading, mutate: bannerUpdateMutate } =
     useMutation(
       (payload) =>
-        mutationToaster(flightAPI.put("/api/Banner/Update", payload)),
+        mutationToaster(flightAPI.put('/api/Banner/Update', payload)),
       {
         onSuccess: () => {
-          setBannerId("");
+          setBannerId('');
           refetch();
           reset();
-        },
-      },
+        }
+      }
     );
 
   //banner create schema
@@ -60,62 +60,62 @@ const Banner = () => {
         .string()
         .matches(
           /^[a-zA-Z\s]+$/,
-          "Banner name must contain only letters and spaces",
+          'Banner name must contain only letters and spaces'
         )
-        .required("This field is required"),
+        .required('This field is required'),
       action: yup
         .string()
-        .url("This is must be a valid url")
-        .required("This field is required"),
+        .url('This is must be a valid url')
+        .required('This field is required'),
       image: yup
         .mixed()
-        .test("fileSize", "Maximum file size 3MB", (value) => {
+        .test('fileSize', 'Maximum file size 3MB', (value) => {
           return value?.size <= 3000000;
         })
         .test(
-          "fileDimension",
+          'fileDimension',
           `Image should be width ${BannerImageUrlWidth}px and height ${BannerImageUrlHeight}px`,
           async (value) =>
             await imageDimensionChecker(
               BannerImageUrlWidth,
               BannerImageUrlHeight,
-              value,
-            ),
+              value
+            )
         )
-        .required("Image is required"),
+        .required('Image is required')
     })
     .required();
 
   //banner update schema
   const bannerUpdateSchema = yup
     .object({
-      name: yup.string().trim().required("This field is required"),
+      name: yup.string().trim().required('This field is required'),
       action: yup
         .string()
-        .url("This is must be a valid url")
-        .required("This field is required"),
+        .url('This is must be a valid url')
+        .required('This field is required'),
       image: yup.lazy((value) => {
-        if (typeof value === "object") {
+        if (typeof value === 'object') {
           return yup
             .mixed()
-            .test("fileSize", "Maximum file size 3MB", (value) => {
+            .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
             .test(
-              "fileDimension",
+              'fileDimension',
               `Image should be width ${BannerImageUrlWidth}px and height ${BannerImageUrlHeight}px`,
               async (value) =>
                 await imageDimensionChecker(
                   BannerImageUrlWidth,
                   BannerImageUrlHeight,
-                  value,
-                ),
+                  value
+                )
             )
-            .required("Image is required");
+            .required('Image is required');
         } else {
           return yup.string().notRequired();
         }
-      }),
+      })
     })
     .required();
 
@@ -129,44 +129,44 @@ const Banner = () => {
     // watch,
     control,
     reset,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
+    mode: 'all',
     resolver: yupResolver(bannerId ? bannerUpdateSchema : bannerSchema),
     defaultValues: {
-      image: undefined,
-    },
+      image: undefined
+    }
   });
 
   const handleFormSubmit = (data) => {
     const formData = new FormData();
-    formData.append("name", data.name);
-    formData.append("action", data.action);
-    formData.append("isActive", data.isActive);
+    formData.append('name', data.name);
+    formData.append('action', data.action);
+    formData.append('isActive', data.isActive);
 
-    if (typeof data.image === "object") {
-      formData.append("image", data.image);
+    if (typeof data.image === 'object') {
+      formData.append('image', data.image);
     } else {
-      formData.append("image", null);
+      formData.append('image', null);
     }
 
     if (!bannerId) {
       // top banner add mutation
       addBannerMutate(formData);
     } else {
-      formData.append("id", bannerId);
+      formData.append('id', bannerId);
       // top banner update mutation
       bannerUpdateMutate(formData);
     }
   };
 
   const setFormValues = (data) => {
-    setValue("name", data?.name);
-    setValue("action", data?.action);
-    setValue("isActive", data?.isActive);
-    setValue("image", data?.imageUrl);
+    setValue('name', data?.name);
+    setValue('action', data?.action);
+    setValue('isActive', data?.isActive);
+    setValue('image', data?.imageUrl);
 
-    setFocus("name");
+    setFocus('name');
   };
 
   const bannerUpdateHandler = (data) => {
@@ -175,10 +175,10 @@ const Banner = () => {
     setBannerSingleData(data);
     setFormValues(data);
 
-    setFocus("name");
+    setFocus('name');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
 
@@ -195,23 +195,21 @@ const Banner = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {bannerId ? "Update" : "Create"} Banner
+                {bannerId ? 'Update' : 'Create'} Banner
               </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
                 <form
                   className="form-valide"
-                  onSubmit={handleSubmit(handleFormSubmit)}
-                >
+                  onSubmit={handleSubmit(handleFormSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
                       {/* Banner name  */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-banner-name"
-                        >
+                          htmlFor="val-banner-name">
                           Name
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -222,7 +220,7 @@ const Banner = () => {
                             id="val-banner-name"
                             name="val-banner-name"
                             placeholder="Type banner name"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -236,8 +234,7 @@ const Banner = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-action-url"
-                        >
+                          htmlFor="val-action-url">
                           Action URL
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -248,7 +245,7 @@ const Banner = () => {
                             id="val-action-url"
                             name="val-action-url"
                             placeholder="Enter action URL"
-                            {...register("action")}
+                            {...register('action')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -262,8 +259,7 @@ const Banner = () => {
                       <div className="form-group mb-3 row align-items-center">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive"
-                        >
+                          htmlFor="val-isActive">
                           Status
                         </label>
                         <div className="col-lg-6">
@@ -274,12 +270,11 @@ const Banner = () => {
                               className="form-check-input"
                               type="checkbox"
                               defaultChecked={true}
-                              {...register("isActive")}
+                              {...register('isActive')}
                             />
                             <label
                               htmlFor="isActive"
-                              className="form-check-label"
-                            >
+                              className="form-check-label">
                               Is Active
                             </label>
                           </div>
@@ -298,17 +293,15 @@ const Banner = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={addBannerLoading}
-                            >
-                              {addBannerLoading ? `Saving...` : "Save"}
+                              disabled={addBannerLoading}>
+                              {addBannerLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={bannerUpdateLoading}
-                            >
-                              {bannerUpdateLoading ? "Updating..." : "Update"}
+                              disabled={bannerUpdateLoading}>
+                              {bannerUpdateLoading ? 'Updating...' : 'Update'}
                             </button>
                           )}
                           {bannerId && (
@@ -317,8 +310,7 @@ const Banner = () => {
                               onClick={() => {
                                 setFormValues(bannerSingleData);
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -326,11 +318,10 @@ const Banner = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setBannerId("");
+                              setBannerId('');
                             }}
-                            className="btn btn-danger"
-                          >
-                            {bannerId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {bannerId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
@@ -349,14 +340,13 @@ const Banner = () => {
                             aspectRatioInfo={
                               BannerImageUrlWidth / BannerImageUrlHeight
                             }
-                            registerName={"image"}
+                            registerName={'image'}
                           />
                           {bannerSingleData?.imageUrl && (
                             <a
                               href={bannerSingleData?.imageUrl}
                               target="_blank"
-                              rel="noopener noreferrer"
-                            >
+                              rel="noopener noreferrer">
                               Click to view
                             </a>
                           )}

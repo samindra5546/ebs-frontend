@@ -1,19 +1,19 @@
-import { useQuery } from "@tanstack/react-query";
-import React from "react";
-import { Button, Modal } from "react-bootstrap";
-import PassengerDetails from "../../../Shared/PassengerDetails";
-import FlightDetails from "../../../Shared/FlightDetails";
-import FareDetails from "../../../Shared/FareDetails";
-import CustomLoading from "../../../../SharedLayouts/CustomLoading";
-import TicketBookingInfo from "../TicketBookingInfo";
-import InvoiceRegistryTable from "../InvoiceRegistryTable";
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { Button, Modal } from 'react-bootstrap';
+import PassengerDetails from '../../../Shared/PassengerDetails';
+import FlightDetails from '../../../Shared/FlightDetails';
+import FareDetails from '../../../Shared/FareDetails';
+import CustomLoading from '../../../../SharedLayouts/CustomLoading';
+import TicketBookingInfo from '../TicketBookingInfo';
+import InvoiceRegistryTable from '../InvoiceRegistryTable';
 
 const TicketHistoryDetailsPopup = ({ show, handleClose, ticketBookingId }) => {
   // getting Ticket histoy details data
   const { data: { data: ticketHistoryDetailsData = {} } = {}, isLoading } =
     useQuery([`/api/Booking/BookingTreeHistoryDetail/${ticketBookingId}`], {
       enabled: !!ticketBookingId,
-      cacheTime: 0,
+      cacheTime: 0
     });
 
   return (
@@ -23,9 +23,8 @@ const TicketHistoryDetailsPopup = ({ show, handleClose, ticketBookingId }) => {
         onHide={handleClose}
         backdrop="static"
         keyboard={false}
-        centered={"center"}
-        size="xl"
-      >
+        centered={'center'}
+        size="xl">
         <Modal.Header closeButton className=" px-4">
           <Modal.Title>Ticket History</Modal.Title>
         </Modal.Header>
@@ -75,8 +74,7 @@ const TicketHistoryDetailsPopup = ({ show, handleClose, ticketBookingId }) => {
             variant="danger"
             onClick={() => {
               handleClose();
-            }}
-          >
+            }}>
             Close
           </Button>
         </Modal.Footer>

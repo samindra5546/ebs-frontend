@@ -1,19 +1,19 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import PasswordHideShow from "../../Common/PasswordHideShow";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import { notifyError } from "../../SharedLayouts/Toaster";
-import UserTable from "./UserTable";
-import useFlightCreate from "../../../hooks/useFlightCreate";
-import useFlightUpdate from "../../../hooks/useFlightUpdate";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import PasswordHideShow from '../../Common/PasswordHideShow';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import { notifyError } from '../../SharedLayouts/Toaster';
+import UserTable from './UserTable';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 
 const Users = () => {
-  const [userId, setUserId] = useState("");
+  const [userId, setUserId] = useState('');
   const [passwordView, setPasswordView] = useState(false);
   const inputFormRef = useRef(null);
 
@@ -25,16 +25,16 @@ const Users = () => {
   const {
     isLoading: allUserLoading,
     refetch,
-    data: { data: allUsers = {} } = {},
+    data: { data: allUsers = {} } = {}
   } = useQuery(
     [
-      `/api/User/GetAll?UserName=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/User/GetAll?UserName=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //getting roles
@@ -44,8 +44,8 @@ const Users = () => {
       cacheTime: 0,
       onError: ({ response }) => {
         notifyError(response?.data?.message);
-      },
-    },
+      }
+    }
   );
 
   //user create validation schema
@@ -56,23 +56,23 @@ const Users = () => {
       userName: yup
         .string()
         .trim()
-        .required("User name is required")
-        .max(200, "User name should be less than 200 characters"),
+        .required('User name is required')
+        .max(200, 'User name should be less than 200 characters'),
       password: yup
         .string()
         .trim()
-        .required("Password is required")
-        .max(200, "Password should be less than 200 characters"),
+        .required('Password is required')
+        .max(200, 'Password should be less than 200 characters'),
       email: yup
         .string()
         .trim()
-        .email("Must enter valid email")
-        .required("Email is required")
-        .max(200, "Email should be less than 200 characters"),
+        .email('Must enter valid email')
+        .required('Email is required')
+        .max(200, 'Email should be less than 200 characters'),
       roleId: yup
         .mixed()
-        .oneOf(rolesData ?? [], "Choose a Role")
-        .required(),
+        .oneOf(rolesData ?? [], 'Choose a Role')
+        .required()
     })
     .required();
 
@@ -82,38 +82,38 @@ const Users = () => {
       userName: yup
         .string()
         .trim()
-        .required("User name is required")
-        .max(200, "User name should be less than 200 characters"),
+        .required('User name is required')
+        .max(200, 'User name should be less than 200 characters'),
       email: yup
         .string()
         .trim()
-        .email("Must enter valid email")
-        .required("Email is required")
-        .max(200, "Email should be less than 200 characters"),
+        .email('Must enter valid email')
+        .required('Email is required')
+        .max(200, 'Email should be less than 200 characters'),
       roleId: yup
         .mixed()
-        .oneOf(rolesData ?? [], "Choose a Role")
-        .required(),
+        .oneOf(rolesData ?? [], 'Choose a Role')
+        .required()
     })
     .required();
 
   // user create mutation
   const { mutate: userAddMutate, isLoading: userLoading } = useFlightCreate({
-    endpoint: "/api/User/Add",
+    endpoint: '/api/User/Add',
     onSuccess: () => {
       refetch();
       reset();
-    },
+    }
   });
   // user update mutation
   const { mutate: userUpdateMutate, isLoading: userUpdateLoading } =
     useFlightUpdate({
-      endpoint: "/api/User/Update",
+      endpoint: '/api/User/Update',
       onSuccess: () => {
-        setUserId("");
+        setUserId('');
         refetch();
         reset();
-      },
+      }
     });
 
   // user submit form
@@ -125,12 +125,12 @@ const Users = () => {
     clearErrors,
     reset,
     watch,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(userId ? user_update_schema : user_create_schema),
+    mode: 'all',
+    resolver: yupResolver(userId ? user_update_schema : user_create_schema)
   });
-  const watchedValue = watch("password");
+  const watchedValue = watch('password');
   const onSubmit = (data) => {
     if (userId) {
       userUpdateMutate({ ...data, id: userId });
@@ -145,20 +145,20 @@ const Users = () => {
     clearErrors();
     setUserId(data?.id);
     setFormValues(data);
-    setFocus("userName");
+    setFocus('userName');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
 
   const setFormValues = (data) => {
     setUserId(data?.id);
-    setValue("userName", data.userName);
-    setValue("email", data.email);
-    setValue("roleId", `${data.roleId}`);
-    setValue("isActive", data.isActive);
-    setFocus("userName");
+    setValue('userName', data.userName);
+    setValue('email', data.email);
+    setValue('roleId', `${data.roleId}`);
+    setValue('isActive', data.isActive);
+    setFocus('userName');
   };
 
   return (
@@ -170,7 +170,7 @@ const Users = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">{userId ? "Update" : "Add"} User</h4>
+              <h4 className="card-title">{userId ? 'Update' : 'Add'} User</h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
@@ -180,8 +180,7 @@ const Users = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-userName"
-                        >
+                          htmlFor="val-userName">
                           User Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -193,7 +192,7 @@ const Users = () => {
                             id="val-userName"
                             name="val-userName"
                             placeholder="Enter user name"
-                            {...register("userName")}
+                            {...register('userName')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -207,8 +206,7 @@ const Users = () => {
                         <div className="form-group mb-3 row">
                           <label
                             className="col-lg-4 col-form-label"
-                            htmlFor="val-password"
-                          >
+                            htmlFor="val-password">
                             Password
                             <span className="text-danger">&nbsp;*</span>
                           </label>
@@ -216,10 +214,10 @@ const Users = () => {
                             <div className="d-flex align-items-center gap-2 position-relative">
                               <input
                                 id="val-password"
-                                type={!passwordView ? "password" : "text"}
+                                type={!passwordView ? 'password' : 'text'}
                                 className="form-control"
                                 placeholder="Password"
-                                {...register("password")}
+                                {...register('password')}
                               />
 
                               <PasswordHideShow
@@ -240,8 +238,7 @@ const Users = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-email"
-                        >
+                          htmlFor="val-email">
                           Email
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -252,7 +249,7 @@ const Users = () => {
                             id="val-email"
                             name="val-email"
                             placeholder="Enter email"
-                            {...register("email")}
+                            {...register('email')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -266,8 +263,7 @@ const Users = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-roleId"
-                        >
+                          htmlFor="val-roleId">
                           Role
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -276,9 +272,8 @@ const Users = () => {
                             className="form-select"
                             id="val-roleId"
                             name="val-roleId"
-                            {...register("roleId")}
-                          >
-                            <option value={""} hidden>
+                            {...register('roleId')}>
+                            <option value={''} hidden>
                               Please Select Role
                             </option>
                             {roles?.map(({ name, id }) => (
@@ -298,8 +293,7 @@ const Users = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive"
-                        >
+                          htmlFor="val-isActive">
                           Status
                         </label>
                         <div className="col-lg-6">
@@ -309,12 +303,11 @@ const Users = () => {
                               className="form-check-input"
                               type="checkbox"
                               role="switch"
-                              {...register("isActive")}
+                              {...register('isActive')}
                             />
                             <label
                               htmlFor="isActive"
-                              className="form-check-label"
-                            >
+                              className="form-check-label">
                               Active
                             </label>
                           </div>
@@ -333,17 +326,15 @@ const Users = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={userLoading}
-                            >
-                              {userLoading ? `Saving...` : "Save"}
+                              disabled={userLoading}>
+                              {userLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={userUpdateLoading}
-                            >
-                              {userUpdateLoading ? "Updating..." : "Update"}
+                              disabled={userUpdateLoading}>
+                              {userUpdateLoading ? 'Updating...' : 'Update'}
                             </button>
                           )}
                           {userId && (
@@ -352,8 +343,7 @@ const Users = () => {
                               onClick={() => {
                                 setFormValues(singleUser);
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -361,11 +351,10 @@ const Users = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setUserId("");
+                              setUserId('');
                             }}
-                            className="btn btn-danger"
-                          >
-                            {userId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {userId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>

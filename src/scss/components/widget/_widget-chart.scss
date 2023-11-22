@@ -116,7 +116,7 @@
 
 .ccc-widget {
   & > div {
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background: $dark-card !important;
       border-color: $d-border !important;
     }

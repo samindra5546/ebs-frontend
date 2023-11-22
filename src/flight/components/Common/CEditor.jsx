@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 
 const CEditor = ({ editorData, setEditorData }) => {
   const handleEditorChange = (event, editor) => {

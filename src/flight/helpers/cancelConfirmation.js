@@ -1,4 +1,4 @@
-import Swal from 'sweetalert2'
+import Swal from 'sweetalert2';
 
 export const cancelConfirmation = () => {
   return Swal.fire({
@@ -13,8 +13,8 @@ export const cancelConfirmation = () => {
     inputPlaceholder: 'Please enter remarks',
     inputValidator(value) {
       if (!value || value === '') {
-        return 'Please enter some remarks.'
+        return 'Please enter some remarks.';
       }
     }
-  })
-}
+  });
+};

@@ -1,41 +1,41 @@
-import { useQuery } from "@tanstack/react-query";
-import MultiRbdController from "./DynamicSelection/MultiRbdController";
-import MultiSelectController from "./TripDetailsInputs/MultiSelectController";
-import MultiSelectControllerWithFlag from "./TripDetailsInputs/MultiSelectControllerWithFlag";
+import { useQuery } from '@tanstack/react-query';
+import MultiRbdController from './DynamicSelection/MultiRbdController';
+import MultiSelectController from './TripDetailsInputs/MultiSelectController';
+import MultiSelectControllerWithFlag from './TripDetailsInputs/MultiSelectControllerWithFlag';
 
 const TripDetailsInputs = ({
   control = {},
   isFieldActive = () => false,
   toggleActiveField = () => {},
-  defaultFlagType = "None",
-  loadTripTypeAndCabinOptions = false,
+  defaultFlagType = 'None',
+  loadTripTypeAndCabinOptions = false
 }) => {
   const { data: { data: supplierOptions = [] } = {} } = useQuery([
-    "/api/Supplier/DropdownForSuppliers",
+    '/api/Supplier/DropdownForSuppliers'
   ]);
 
   const { data: { data: airlinesOptions = [] } = {} } = useQuery([
-    "/api/Airline/DropdownForAirlines",
+    '/api/Airline/DropdownForAirlines'
   ]);
 
   const { data: { data: tripTypeOptions = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForTripTypes",
+    '/api/CommonDropdown/DropdownForTripTypes'
   ]);
 
   const { data: { data: cabinClassesOptions = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForCabinClasses",
+    '/api/CommonDropdown/DropdownForCabinClasses'
   ]);
 
   const { data: { data: airportOptions = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForAirports",
+    '/api/CommonDropdown/DropdownForAirports'
   ]);
 
   const { data: { data: cityOptions = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForCities",
+    '/api/CommonDropdown/DropdownForCities'
   ]);
 
   const { data: { data: countryOptions = [] } = {} } = useQuery([
-    "/api/Country/DropdownForCountries",
+    '/api/Country/DropdownForCountries'
   ]);
 
   return (
@@ -46,9 +46,8 @@ const TripDetailsInputs = ({
           <label
             htmlFor="val-supplier"
             className={`mb-1 ${
-              !loadTripTypeAndCabinOptions ? "ms-4 ps-1" : ""
-            }`}
-          >
+              !loadTripTypeAndCabinOptions ? 'ms-4 ps-1' : ''
+            }`}>
             Supplier
             <span className="text-danger">&nbsp;*</span>
           </label>
@@ -68,9 +67,8 @@ const TripDetailsInputs = ({
           <label
             htmlFor="trip-type-switch"
             className={`mb-1 ${
-              !loadTripTypeAndCabinOptions ? "ms-4 ps-1" : ""
-            }`}
-          >
+              !loadTripTypeAndCabinOptions ? 'ms-4 ps-1' : ''
+            }`}>
             Trip Type
             {loadTripTypeAndCabinOptions && (
               <span className="text-danger">&nbsp;*</span>
@@ -92,9 +90,8 @@ const TripDetailsInputs = ({
           <label
             htmlFor="cabin-class-switch"
             className={`mb-1 ${
-              !loadTripTypeAndCabinOptions ? "ms-4 ps-1" : ""
-            }`}
-          >
+              !loadTripTypeAndCabinOptions ? 'ms-4 ps-1' : ''
+            }`}>
             Cabin Class
             {loadTripTypeAndCabinOptions && (
               <span className="text-danger">&nbsp;*</span>
@@ -116,9 +113,8 @@ const TripDetailsInputs = ({
           <label
             htmlFor="bookingRestrictionRBDs-switch"
             className={`mb-1 ${
-              !loadTripTypeAndCabinOptions ? "ms-4 ps-1" : ""
-            }`}
-          >
+              !loadTripTypeAndCabinOptions ? 'ms-4 ps-1' : ''
+            }`}>
             RBD
           </label>
         </div>
@@ -136,8 +132,8 @@ const TripDetailsInputs = ({
               type="checkbox"
               name="airlines-switch"
               id="airlines-switch"
-              checked={isFieldActive("airlines-switch")}
-              onChange={() => toggleActiveField("airlines-switch")}
+              checked={isFieldActive('airlines-switch')}
+              onChange={() => toggleActiveField('airlines-switch')}
             />
           )}
           <label htmlFor="airlines-switch" className="mb-1">
@@ -152,7 +148,7 @@ const TripDetailsInputs = ({
             listFieldName="airlines"
             defaultFlagType={defaultFlagType}
             listOptions={airlinesOptions}
-            isActive={isFieldActive("airlines-switch")}
+            isActive={isFieldActive('airlines-switch')}
           />
         </div>
       </div>
@@ -166,8 +162,8 @@ const TripDetailsInputs = ({
               type="checkbox"
               name="airport-origin-destination-switch"
               id="airport-origin-destination-switch"
-              checked={isFieldActive("airport-switch")}
-              onChange={() => toggleActiveField("airport-switch")}
+              checked={isFieldActive('airport-switch')}
+              onChange={() => toggleActiveField('airport-switch')}
             />
           )}
           <label htmlFor="airport-origin-destination-switch" className="mb-1">
@@ -186,7 +182,7 @@ const TripDetailsInputs = ({
                 listFieldName="originAirports"
                 defaultFlagType={defaultFlagType}
                 listOptions={airportOptions}
-                isActive={isFieldActive("airport-switch")}
+                isActive={isFieldActive('airport-switch')}
               />
             </div>
           </div>
@@ -201,7 +197,7 @@ const TripDetailsInputs = ({
                 listFieldName="destinationAirports"
                 defaultFlagType={defaultFlagType}
                 listOptions={airportOptions}
-                isActive={isFieldActive("airport-switch")}
+                isActive={isFieldActive('airport-switch')}
               />
             </div>
           </div>
@@ -217,8 +213,8 @@ const TripDetailsInputs = ({
               type="checkbox"
               name="city-origin-destination-switch"
               id="city-origin-destination-switch"
-              checked={isFieldActive("city-switch")}
-              onChange={() => toggleActiveField("city-switch")}
+              checked={isFieldActive('city-switch')}
+              onChange={() => toggleActiveField('city-switch')}
             />
           )}
           <label htmlFor="city-origin-destination-switch" className="mb-1">
@@ -237,7 +233,7 @@ const TripDetailsInputs = ({
                 listFieldName="originCities"
                 defaultFlagType={defaultFlagType}
                 listOptions={cityOptions}
-                isActive={isFieldActive("city-switch")}
+                isActive={isFieldActive('city-switch')}
               />
             </div>
           </div>
@@ -252,7 +248,7 @@ const TripDetailsInputs = ({
                 listFieldName="destinationCities"
                 defaultFlagType={defaultFlagType}
                 listOptions={cityOptions}
-                isActive={isFieldActive("city-switch")}
+                isActive={isFieldActive('city-switch')}
               />
             </div>
           </div>
@@ -268,8 +264,8 @@ const TripDetailsInputs = ({
               type="checkbox"
               name="country-origin-destination-switch"
               id="country-origin-destination-switch"
-              checked={isFieldActive("country-switch")}
-              onChange={() => toggleActiveField("country-switch")}
+              checked={isFieldActive('country-switch')}
+              onChange={() => toggleActiveField('country-switch')}
             />
           )}
           <label htmlFor="country-origin-destination-switch" className="mb-1">
@@ -288,7 +284,7 @@ const TripDetailsInputs = ({
                 listFieldName="originCountries"
                 defaultFlagType={defaultFlagType}
                 listOptions={countryOptions}
-                isActive={isFieldActive("country-switch")}
+                isActive={isFieldActive('country-switch')}
               />
             </div>
           </div>
@@ -303,7 +299,7 @@ const TripDetailsInputs = ({
                 listFieldName="destinationCountries"
                 defaultFlagType={defaultFlagType}
                 listOptions={countryOptions}
-                isActive={isFieldActive("country-switch")}
+                isActive={isFieldActive('country-switch')}
               />
             </div>
           </div>

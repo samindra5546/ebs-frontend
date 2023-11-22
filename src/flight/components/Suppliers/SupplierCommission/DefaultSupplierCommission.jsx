@@ -1,17 +1,17 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
-import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import SupplierCommissionTable from "./DefaultSupplierCommissionTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import * as yup from 'yup';
+import flightAPI from '../../../helpers/flightAPI';
+import mutationToaster from '../../../helpers/mutationToaster';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import SupplierCommissionTable from './DefaultSupplierCommissionTable';
 
 const DefaultSupplierCommission = () => {
-  const [supplierCommissionId, setSupplierCommissionId] = useState("");
+  const [supplierCommissionId, setSupplierCommissionId] = useState('');
   const inputFormRef = useRef(null);
 
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -22,18 +22,18 @@ const DefaultSupplierCommission = () => {
   const {
     isLoading: allSupplierLoading,
     data: allSupplierCommissions = {},
-    refetch,
+    refetch
   } = useQuery(
     [
       `/api/DefaultSupplierCommission/GetAll?PageNumber=${page}&PageSize=${size}`,
       page,
-      size,
+      size
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //getting suppliers
@@ -43,8 +43,8 @@ const DefaultSupplierCommission = () => {
       cacheTime: 0,
       onError: (error) => {
         toast.error(error?.response?.data?.message);
-      },
-    },
+      }
+    }
   );
 
   //supplier commission create validation schema
@@ -52,7 +52,7 @@ const DefaultSupplierCommission = () => {
 
   //.........getting Type data.........//data?.discountType
   const { data: { data: type = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForCalculationTypes",
+    '/api/CommonDropdown/DropdownForCalculationTypes'
   ]);
 
   let typeData = type?.map((item = {}) => `${item?.id}`);
@@ -61,23 +61,23 @@ const DefaultSupplierCommission = () => {
     .object({
       supplierId: yup
         .mixed()
-        .oneOf(supplierData ?? [], "Choose a supplier")
+        .oneOf(supplierData ?? [], 'Choose a supplier')
         .required(),
       commissionType: yup
         .mixed()
-        .oneOf(typeData ?? [], "Choose a type")
+        .oneOf(typeData ?? [], 'Choose a type')
         .required(),
       commissionValue: yup
         .string()
-        .test("isValue", "Value type is not selected", (value, context) => {
+        .test('isValue', 'Value type is not selected', (value, context) => {
           return !!context.parent.commissionType;
         })
         .test(
-          "greaterThanZero",
-          "Min 1 digit, Max input value 99, after Decimal point 2 digits.",
+          'greaterThanZero',
+          'Min 1 digit, Max input value 99, after Decimal point 2 digits.',
           (value, context) => {
             // Check the condition based on commissionType
-            if (context.parent.commissionType === "P") {
+            if (context.parent.commissionType === 'P') {
               return (
                 parseInt(value) > 0 &&
                 parseInt(value) < 100 &&
@@ -85,19 +85,19 @@ const DefaultSupplierCommission = () => {
               );
             }
             return true;
-          },
+          }
         )
         .test(
-          "2DigitAndMax16Num",
-          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+          '2DigitAndMax16Num',
+          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
           (value, context) => {
             // Check the condition based on commissionType
-            if (context.parent.commissionType === "F") {
+            if (context.parent.commissionType === 'F') {
               return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
-          },
-        ),
+          }
+        )
     })
     .required();
 
@@ -106,29 +106,29 @@ const DefaultSupplierCommission = () => {
     useMutation(
       (payload) =>
         mutationToaster(
-          flightAPI.post("/api/DefaultSupplierCommission/Add", payload),
+          flightAPI.post('/api/DefaultSupplierCommission/Add', payload)
         ),
       {
         onSuccess: () => {
           reset();
           refetch();
-        },
-      },
+        }
+      }
     );
   // supplier commission update mutation
   const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
     useMutation(
       (payload) =>
         mutationToaster(
-          flightAPI.put("/api/DefaultSupplierCommission/Update", payload),
+          flightAPI.put('/api/DefaultSupplierCommission/Update', payload)
         ),
       {
         onSuccess: () => {
           refetch();
           reset();
-          setSupplierCommissionId("");
-        },
-      },
+          setSupplierCommissionId('');
+        }
+      }
     );
 
   // supplier commission submit form
@@ -139,10 +139,10 @@ const DefaultSupplierCommission = () => {
     setFocus,
     reset,
     clearErrors,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(supplierSchema),
+    mode: 'all',
+    resolver: yupResolver(supplierSchema)
   });
 
   const onSubmit = (data) => {
@@ -162,15 +162,15 @@ const DefaultSupplierCommission = () => {
 
   const setFormValues = (data) => {
     clearErrors();
-    setValue("supplierId", data.supplierId);
-    setValue("commissionType", `${data.commissionType}`);
-    setValue("commissionValue", `${data.commissionValue}`);
+    setValue('supplierId', data.supplierId);
+    setValue('commissionType', `${data.commissionType}`);
+    setValue('commissionValue', `${data.commissionValue}`);
     setSingleSupplierCommission(data);
 
-    setFocus("supplierId");
+    setFocus('supplierId');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
 
@@ -187,7 +187,7 @@ const DefaultSupplierCommission = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {supplierCommissionId ? "Update" : "Add"} Default Supplier
+                {supplierCommissionId ? 'Update' : 'Add'} Default Supplier
                 Commission
               </h4>
             </div>
@@ -197,16 +197,14 @@ const DefaultSupplierCommission = () => {
                   className="form-valide"
                   action="#"
                   method="post"
-                  onSubmit={handleSubmit(onSubmit)}
-                >
+                  onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
                       {/*Supplier*/}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-supplierId"
-                        >
+                          htmlFor="val-supplierId">
                           Supplier
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -216,11 +214,10 @@ const DefaultSupplierCommission = () => {
                             id="val-supplierId"
                             name="val-supplierId"
                             defaultValue={
-                              singleSupplierCommission.supplierId ?? ""
+                              singleSupplierCommission.supplierId ?? ''
                             }
-                            {...register("supplierId")}
-                          >
-                            <option value={""} hidden>
+                            {...register('supplierId')}>
+                            <option value={''} hidden>
                               Select Supplier Name
                             </option>
                             {suppliers?.map(({ name, id }) => (
@@ -241,8 +238,7 @@ const DefaultSupplierCommission = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-commissionTypeId"
-                        >
+                          htmlFor="val-commissionTypeId">
                           Commission Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -252,11 +248,10 @@ const DefaultSupplierCommission = () => {
                             id="val-commissionTypeId"
                             name="val-commissionTypeId"
                             defaultValue={
-                              singleSupplierCommission.commissionType ?? ""
+                              singleSupplierCommission.commissionType ?? ''
                             }
-                            {...register("commissionType")}
-                          >
-                            <option value={""} hidden>
+                            {...register('commissionType')}>
+                            <option value={''} hidden>
                               Select Commission Type
                             </option>
 
@@ -278,8 +273,7 @@ const DefaultSupplierCommission = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-commissionValue"
-                        >
+                          htmlFor="val-commissionValue">
                           Commission Value
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -291,7 +285,7 @@ const DefaultSupplierCommission = () => {
                             name="val-commissionValue"
                             placeholder="Enter commission value"
                             step="0.01"
-                            {...register("commissionValue")}
+                            {...register('commissionValue')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -308,17 +302,15 @@ const DefaultSupplierCommission = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={supplierCreateLoading}
-                            >
-                              {supplierCreateLoading ? `Saving...` : "Save"}
+                              disabled={supplierCreateLoading}>
+                              {supplierCreateLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={supplierUpdateLoading}
-                            >
-                              {supplierUpdateLoading ? "Updating..." : "Update"}
+                              disabled={supplierUpdateLoading}>
+                              {supplierUpdateLoading ? 'Updating...' : 'Update'}
                             </button>
                           )}
                           {supplierCommissionId && (
@@ -327,8 +319,7 @@ const DefaultSupplierCommission = () => {
                               onClick={() => {
                                 setFormValues(singleSupplierCommission);
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -336,11 +327,10 @@ const DefaultSupplierCommission = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setSupplierCommissionId("");
+                              setSupplierCommissionId('');
                             }}
-                            className="btn btn-danger"
-                          >
-                            {supplierCommissionId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {supplierCommissionId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>

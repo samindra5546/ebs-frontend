@@ -1,11 +1,11 @@
-@import "../abstracts/maps";
-@import "./../vendor/animate/animate.min.css";
-@import "./../vendor/aos/css/aos.min.css";
-@import "./../vendor/perfect-scrollbar/css/perfect-scrollbar.css";
-@import "./../vendor/metismenu/css/metisMenu.min.css";
-@import "./../vendor/react-datepicker/react-datepicker.min.css";
-@import "./../vendor/react-suite/rsuite-no-reset.min.css";
-@import "./../vendor/react-phone-input/react-phone-input.min.css";
+@import '../abstracts/maps';
+@import './../vendor/animate/animate.min.css';
+@import './../vendor/aos/css/aos.min.css';
+@import './../vendor/perfect-scrollbar/css/perfect-scrollbar.css';
+@import './../vendor/metismenu/css/metisMenu.min.css';
+@import './../vendor/react-datepicker/react-datepicker.min.css';
+@import './../vendor/react-suite/rsuite-no-reset.min.css';
+@import './../vendor/react-phone-input/react-phone-input.min.css';
 * {
   outline: none;
   padding: 0;
@@ -130,14 +130,14 @@ a {
 .fs-16 {
   font-size: 1rem !important;
   line-height: 1.6;
-  @include respond("phone") {
+  @include respond('phone') {
     font-size: 0.875rem !important;
   }
 }
 .fs-18 {
   font-size: 1.125rem !important;
   line-height: 1.5;
-  @include respond("phone") {
+  @include respond('phone') {
     font-size: 1rem !important;
   }
 }
@@ -160,7 +160,7 @@ a {
 .fs-28 {
   font-size: 1.75rem !important;
   line-height: 1.4;
-  @include respond("phone") {
+  @include respond('phone') {
     font-size: 1.5rem !important;
   }
 }
@@ -294,7 +294,7 @@ h6,
 .sp4 {
   margin-left: -0.125rem;
   margin-right: -0.125rem;
-  [class*="col-"] {
+  [class*='col-'] {
     padding-left: 0.125rem;
     padding-right: 0.125rem;
   }
@@ -334,7 +334,7 @@ h6,
   margin-top: 3.125rem;
   border-bottom: 0.0625rem solid $border;
   padding-bottom: 0.625rem;
-  @at-root [direction="rtl"] #{&} {
+  @at-root [direction='rtl'] #{&} {
     text-align: right;
   }
 }

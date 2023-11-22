@@ -1,70 +1,70 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { Fragment, useEffect } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
-import * as yup from "yup";
-import flightAPI from "../../../../../helpers/flightAPI";
-import mutationToaster from "../../../../../helpers/mutationToaster";
-import CustomLoading from "../../../../SharedLayouts/CustomLoading";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { Fragment, useEffect } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
+import * as yup from 'yup';
+import flightAPI from '../../../../../helpers/flightAPI';
+import mutationToaster from '../../../../../helpers/mutationToaster';
+import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
-const TicketManualRefund = ({ bookingId = "" }) => {
+const TicketManualRefund = ({ bookingId = '' }) => {
   const navigate = useNavigate();
 
   const {
     data: { data: invoiceInfo = {} } = {},
-    isLoading: invoiceInfoLoading,
+    isLoading: invoiceInfoLoading
   } = useQuery(
     [`/api/PendingManualRefund/GetInvoiceInfoForPayment/${bookingId}`],
-    { enabled: !!bookingId },
+    { enabled: !!bookingId }
   );
 
   const { data: { data: paymentMethodOptions = [] } = {} } = useQuery([
-    "/api/PaymentMethod/DropdownForPaymentMethods",
+    '/api/PaymentMethod/DropdownForPaymentMethods'
   ]);
 
   //#region validation schema and form methods
   const manualRefund_schema = yup.object().shape({
-    paymentMethodId: yup.string().trim().required("Payment Method is required"),
-    transactionId: yup.string().trim().required("Transaction Id is required"),
-    evidence: yup.mixed().required("Please select a file."),
+    paymentMethodId: yup.string().trim().required('Payment Method is required'),
+    transactionId: yup.string().trim().required('Transaction Id is required'),
+    evidence: yup.mixed().required('Please select a file.'),
     isCardType: yup.string().notRequired(),
     paymentMethodCardInformationId: yup
       .string()
-      .when("isCardType", (isCardType, schema) =>
-        isCardType[0] === "true"
-          ? schema.required("Payment Card is required")
-          : schema.notRequired(),
-      ),
+      .when('isCardType', (isCardType, schema) =>
+        isCardType[0] === 'true'
+          ? schema.required('Payment Card is required')
+          : schema.notRequired()
+      )
   });
 
   const { control, watch, handleSubmit, setValue, reset } = useForm({
-    mode: "all",
-    resolver: yupResolver(manualRefund_schema),
+    mode: 'all',
+    resolver: yupResolver(manualRefund_schema)
   });
   //#endregion
 
   //#region Payment for card
   const { data: { data: paymentMethodTypeDetails = {} } = {} } = useQuery(
-    [`/api/PaymentMethod/Get/${watch("paymentMethodId")}`],
+    [`/api/PaymentMethod/Get/${watch('paymentMethodId')}`],
     {
-      enabled: !!watch("paymentMethodId"),
-    },
+      enabled: !!watch('paymentMethodId')
+    }
   );
 
   useEffect(() => {
     if (paymentMethodTypeDetails?.id) {
-      setValue("isCardType", paymentMethodTypeDetails?.isCard);
+      setValue('isCardType', paymentMethodTypeDetails?.isCard);
     }
   }, [paymentMethodTypeDetails]);
 
   const { data: { data: paymentMethodCardOptions = [] } = {} } = useQuery(
     [
       `/api/PaymentMethodCardInformation/DropdownForPaymentMethods?paymentMethodId=${watch(
-        "paymentMethodId",
-      )}`,
+        'paymentMethodId'
+      )}`
     ],
-    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isCard },
+    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isCard }
   );
   //#endregion
 
@@ -73,20 +73,20 @@ const TicketManualRefund = ({ bookingId = "" }) => {
       (payload) =>
         mutationToaster(
           flightAPI.post(
-            "/api/PendingManualRefund/AddInvoiceInfoForManualRefund",
+            '/api/PendingManualRefund/AddInvoiceInfoForManualRefund',
             payload,
             {
               headers: {
-                "Content-Type": "multipart/form-data",
-              },
-            },
-          ),
+                'Content-Type': 'multipart/form-data'
+              }
+            }
+          )
         ),
       {
         onSuccess: () => {
           navigate(-1);
-        },
-      },
+        }
+      }
     );
 
   const handleRefundSubmit = (data) => {
@@ -94,7 +94,7 @@ const TicketManualRefund = ({ bookingId = "" }) => {
       bookingInvoiceId: invoiceInfo?.bookingInvoiceId,
       evidence: data?.evidence,
       transactionId: data?.transactionId,
-      paymentMethodId: data?.paymentMethodId,
+      paymentMethodId: data?.paymentMethodId
     };
 
     if (data?.paymentMethodCardInformationId) {
@@ -123,7 +123,7 @@ const TicketManualRefund = ({ bookingId = "" }) => {
             <div className="row">
               <p className="col-md-5 fw-bold">Amount:</p>
               <p className="col-md-7">
-                {invoiceInfo?.amount?.toLocaleString("en-IN") ?? 0}
+                {invoiceInfo?.amount?.toLocaleString('en-IN') ?? 0}
               </p>
             </div>
           </div>
@@ -139,21 +139,20 @@ const TicketManualRefund = ({ bookingId = "" }) => {
               <div className="col-md-7">
                 <Controller
                   control={control}
-                  name={"paymentMethodId"}
-                  defaultValue={""}
+                  name={'paymentMethodId'}
+                  defaultValue={''}
                   render={({ field, fieldState: { error } }) => (
                     <>
                       <select
                         className={`form-select ${
-                          error?.message ? "border-danger" : ""
+                          error?.message ? 'border-danger' : ''
                         }`}
                         id="val-paymentMethodId"
-                        {...field}
-                      >
-                        <option value={""} hidden>
+                        {...field}>
+                        <option value={''} hidden>
                           Select one
                         </option>
-                        {paymentMethodOptions?.map(({ name = "", id = "" }) => (
+                        {paymentMethodOptions?.map(({ name = '', id = '' }) => (
                           <option value={id} key={id}>
                             {name}
                           </option>
@@ -175,8 +174,7 @@ const TicketManualRefund = ({ bookingId = "" }) => {
                   <div className="col-md-5 fw-bold">
                     <label
                       className="col-form-label"
-                      htmlFor="val-paymentMethodCardInformationId"
-                    >
+                      htmlFor="val-paymentMethodCardInformationId">
                       Payment Card:
                       <span className="text-danger">&nbsp;*</span>
                     </label>
@@ -189,21 +187,20 @@ const TicketManualRefund = ({ bookingId = "" }) => {
                         <>
                           <select
                             className={`form-select ${
-                              error?.message ? "border-danger" : ""
+                              error?.message ? 'border-danger' : ''
                             }`}
                             id="val-paymentMethodCardInformationId"
                             disabled={!paymentMethodTypeDetails?.isCard}
-                            {...field}
-                          >
-                            <option value={""} hidden>
+                            {...field}>
+                            <option value={''} hidden>
                               Select one
                             </option>
                             {paymentMethodCardOptions?.map(
-                              ({ name = "", id = "" }) => (
+                              ({ name = '', id = '' }) => (
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
-                              ),
+                              )
                             )}
                           </select>
 
@@ -228,13 +225,13 @@ const TicketManualRefund = ({ bookingId = "" }) => {
               <div className="col-md-7">
                 <Controller
                   control={control}
-                  name={"transactionId"}
-                  defaultValue={""}
+                  name={'transactionId'}
+                  defaultValue={''}
                   render={({ field, fieldState: { error } }) => (
                     <>
                       <input
                         className={`form-control ${
-                          error?.message ? "border-danger" : ""
+                          error?.message ? 'border-danger' : ''
                         }`}
                         type="text"
                         id="val-transactionId"
@@ -261,12 +258,12 @@ const TicketManualRefund = ({ bookingId = "" }) => {
               <div className="col-md-7">
                 <Controller
                   control={control}
-                  name={"evidence"}
+                  name={'evidence'}
                   render={({ field, fieldState: { error } }) => (
                     <>
                       <input
                         className={`form-control ${
-                          error?.message ? "border-danger" : ""
+                          error?.message ? 'border-danger' : ''
                         }`}
                         type="file"
                         id="val-evidence"
@@ -286,15 +283,13 @@ const TicketManualRefund = ({ bookingId = "" }) => {
               <button
                 type="submit"
                 className="btn btn-primary"
-                disabled={paymentRefundLoading}
-              >
+                disabled={paymentRefundLoading}>
                 Submit
               </button>
               <button
                 type="button"
                 className="btn btn-warning"
-                onClick={() => reset()}
-              >
+                onClick={() => reset()}>
                 Clear
               </button>
             </div>

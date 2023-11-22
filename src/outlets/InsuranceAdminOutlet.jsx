@@ -1,7 +1,7 @@
-import React, { Suspense } from "react";
-import { Outlet } from "react-router-dom";
-import CustomLoading from "../flight/components/SharedLayouts/CustomLoading";
-import ConfigurationProvider from "../flight/context/ConfigurationProvider";
+import React, { Suspense } from 'react';
+import { Outlet } from 'react-router-dom';
+import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
+import ConfigurationProvider from '../flight/context/ConfigurationProvider';
 
 const InsuranceAdminOutlet = () => {
   return (

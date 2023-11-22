@@ -1,6 +1,6 @@
-import { QueryClient } from "@tanstack/react-query";
-import { ON_PRODUCTION } from "../../constants/envVariables";
-import flightAPI from "./flightAPI";
+import { QueryClient } from '@tanstack/react-query';
+import { ON_PRODUCTION } from '../../constants/envVariables';
+import flightAPI from './flightAPI';
 
 const defaultQueryFn = async ({ queryKey, signal }) => {
   const { data } = await flightAPI(`${queryKey[0]}`, { signal });
@@ -14,9 +14,9 @@ const flightQueryClient = new QueryClient({
       refetchOnMount: true,
       refetchOnWindowFocus: ON_PRODUCTION,
       refetchOnReconnect: ON_PRODUCTION,
-      queryFn: defaultQueryFn,
-    },
-  },
+      queryFn: defaultQueryFn
+    }
+  }
 });
 
 export default flightQueryClient;

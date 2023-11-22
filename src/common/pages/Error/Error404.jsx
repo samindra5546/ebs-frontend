@@ -1,5 +1,5 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const Error404 = () => {
   const navigate = useNavigate();
@@ -17,15 +17,13 @@ const Error404 = () => {
           <div className="d-flex gap-4 justify-content-center">
             <button
               className="btn btn-primary d-flex align-items-center gap-1"
-              onClick={() => navigate("/")}
-            >
+              onClick={() => navigate('/')}>
               <i className="material-icons d-block">home</i>
               <span>Back to Home</span>
             </button>
             <button
               className="btn btn-primary d-flex align-items-center gap-1"
-              onClick={() => navigate(-1)}
-            >
+              onClick={() => navigate(-1)}>
               <i className="material-icons d-block">arrow_back</i>
               <span>Back to Previous</span>
             </button>

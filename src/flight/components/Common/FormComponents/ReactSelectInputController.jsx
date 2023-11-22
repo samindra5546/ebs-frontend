@@ -1,16 +1,16 @@
-import React, { Fragment, useMemo } from "react";
-import { Controller } from "react-hook-form";
-import Select from "react-select";
-import { FixedSizeList as List } from "react-window";
+import React, { Fragment, useMemo } from 'react';
+import { Controller } from 'react-hook-form';
+import Select from 'react-select';
+import { FixedSizeList as List } from 'react-window';
 
 const ReactSelectInputController = ({
   control = {},
-  name = "",
+  name = '',
   options = [],
   readOnly = false,
   isMulti = false,
-  defaultValue = isMulti ? [] : "",
-  hideErrorMessage = false,
+  defaultValue = isMulti ? [] : '',
+  hideErrorMessage = false
 }) => {
   return (
     <Controller
@@ -23,7 +23,7 @@ const ReactSelectInputController = ({
             ? value
             : {
                 id: value,
-                name: options.find((o) => o.id === value)?.name,
+                name: options.find((o) => o.id === value)?.name
               };
         }, [isMulti, value, options]);
 
@@ -44,14 +44,14 @@ const ReactSelectInputController = ({
               getOptionLabel={(option) => option?.name}
               getOptionValue={(option) => option?.id}
               classNamePrefix="select"
-              placeholder={isMulti ? "Select one or more" : "--- Select ---"}
+              placeholder={isMulti ? 'Select one or more' : '--- Select ---'}
               onChange={handleSelectChange}
               value={!value ? value : selectedOption}
             />
 
             {!hideErrorMessage && !!error && (
               <p className="text-danger m-0">
-                {error?.message ?? "This field is required"}
+                {error?.message ?? 'This field is required'}
               </p>
             )}
           </Fragment>
@@ -75,8 +75,7 @@ export const VirtualizedReactSelectMenu = ({ options, children, getValue }) => {
       height={listHeight}
       itemSize={optionHeight}
       itemCount={children.length}
-      initialScrollOffset={options.indexOf(value) * optionHeight}
-    >
+      initialScrollOffset={options.indexOf(value) * optionHeight}>
       {({ index, style }) => <li style={style}>{children[index]}</li>}
     </List>
   ) : (

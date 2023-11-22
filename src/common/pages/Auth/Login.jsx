@@ -1,31 +1,31 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
-import React, { useState } from "react";
-import { useForm } from "react-hook-form";
-import { useLocation, useNavigate } from "react-router-dom";
-import * as yup from "yup";
-import PasswordHideShow from "../../../flight/components/Common/PasswordHideShow";
-import { FLIGHT_ADMIN_BASE_URL } from "../../../flight/helpers/flightAPI";
-import mutationToaster from "../../../flight/helpers/mutationToaster";
-import logo from "../../../images/logo/logo-full.svg";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useLocation, useNavigate } from 'react-router-dom';
+import * as yup from 'yup';
+import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
+import { FLIGHT_ADMIN_BASE_URL } from '../../../flight/helpers/flightAPI';
+import mutationToaster from '../../../flight/helpers/mutationToaster';
+import logo from '../../../images/logo/logo-full.svg';
 import {
   removeTokens,
   setAccessToken,
-  setRefreshToken,
-} from "../../../utilities/localStorage";
+  setRefreshToken
+} from '../../../utilities/localStorage';
 
 //login schema
 const login_schema = yup
   .object({
     email: yup
       .string()
-      .required("Email is required")
+      .required('Email is required')
       .matches(
         /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
-        "Valid email is required",
+        'Valid email is required'
       ),
-    password: yup.string().trim().required("Password is required"),
+    password: yup.string().trim().required('Password is required')
   })
   .required();
 
@@ -39,20 +39,20 @@ const Login = () => {
     register,
     handleSubmit,
     watch,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(login_schema),
+    mode: 'all',
+    resolver: yupResolver(login_schema)
   });
   const onSubmit = (data) => {
     mutate(data);
   };
 
-  const watchedValue = watch("password");
+  const watchedValue = watch('password');
   const { mutate, isLoading: loginLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        axios.post(`${FLIGHT_ADMIN_BASE_URL}/api/Login/user-login`, payload),
+        axios.post(`${FLIGHT_ADMIN_BASE_URL}/api/Login/user-login`, payload)
       ),
     {
       onSuccess: (response) => {
@@ -61,14 +61,14 @@ const Login = () => {
         queryClient.resetQueries();
         if (state?.authSuccessRedirect) {
           navigate(state?.authSuccessRedirect, {
-            replace: true,
+            replace: true
           });
         }
       },
       onError: () => {
         removeTokens();
-      },
-    },
+      }
+    }
   );
 
   return (
@@ -91,8 +91,7 @@ const Login = () => {
                   </div>
                   <form
                     className=" dz-form pb-3"
-                    onSubmit={handleSubmit(onSubmit)}
-                  >
+                    onSubmit={handleSubmit(onSubmit)}>
                     <h3 className="form-title m-t0">Login Information</h3>
                     <p>Enter your e-mail address and password.</p>
                     <div className="form-group mb-3">
@@ -100,17 +99,17 @@ const Login = () => {
                         type="email"
                         className="form-control"
                         placeholder="Email"
-                        {...register("email")}
+                        {...register('email')}
                       />
                       <p className="text-danger">{errors.email?.message}</p>
                     </div>
                     <div className="form-group mb-3">
                       <div className="d-flex align-items-center gap-2 position-relative">
                         <input
-                          type={!passwordView ? "password" : "text"}
+                          type={!passwordView ? 'password' : 'text'}
                           className="form-control"
                           placeholder="Password"
-                          {...register("password")}
+                          {...register('password')}
                         />
 
                         <PasswordHideShow
@@ -125,9 +124,8 @@ const Login = () => {
                       <button
                         type="submit"
                         className="btn btn-primary dz-xs-flex m-r5"
-                        disabled={loginLoading}
-                      >
-                        {loginLoading ? "Logging..." : "Login"}
+                        disabled={loginLoading}>
+                        {loginLoading ? 'Logging...' : 'Login'}
                       </button>
                     </div>
                   </form>
@@ -135,7 +133,7 @@ const Login = () => {
               </div>
               <div className="col-lg-12 text-center copyright-notice">
                 <span>
-                  © Copyright by{" "}
+                  © Copyright by{' '}
                   <strong className="text-primary">FirstTrip 2023</strong>. All
                   rights reserved.
                 </span>

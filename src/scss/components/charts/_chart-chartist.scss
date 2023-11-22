@@ -112,7 +112,7 @@
 }
 
 #pie-chart .ct-label {
-  @include respond("phone-land") {
+  @include respond('phone-land') {
     color: #fff;
     fill: #fff;
   }

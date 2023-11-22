@@ -1,12 +1,12 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
-import React from "react";
-import { Controller, useForm } from "react-hook-form";
-import * as yup from "yup";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import * as yup from 'yup';
 
 const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
   const { data: { data: suppliers = [] } = {} } = useQuery([
-    "/api/Supplier/DropdownForSuppliers",
+    '/api/Supplier/DropdownForSuppliers'
   ]);
 
   //branch create validation schema
@@ -17,13 +17,13 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
       SupplierId: yup
         .number()
         .typeError()
-        .oneOf(supplierIds ?? []),
+        .oneOf(supplierIds ?? [])
     })
     .required();
 
   const { control, handleSubmit } = useForm({
-    mode: "all",
-    resolver: yupResolver(ticketInfoQuery_schema),
+    mode: 'all',
+    resolver: yupResolver(ticketInfoQuery_schema)
   });
 
   const handleSearchSubmit = (data) => {
@@ -41,16 +41,15 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
             <div className="form-group row">
               <label
                 className={`col-lg-6 col-form-label ${
-                  error ? "text-danger" : ""
+                  error ? 'text-danger' : ''
                 }`}
-                htmlFor="val-Supplier"
-              >
+                htmlFor="val-Supplier">
                 Supplier PNR
               </label>
               <div className="col-lg-6">
                 <input
                   type="text"
-                  className={`form-control  ${error ? "border-danger" : ""}`}
+                  className={`form-control  ${error ? 'border-danger' : ''}`}
                   id="val-Supplier"
                   name="val-Supplier"
                   {...field}
@@ -64,25 +63,23 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
         <Controller
           control={control}
           name="SupplierId"
-          defaultValue={""}
+          defaultValue={''}
           render={({ field, fieldState: { error } }) => (
             <div className="form-group mb-3 row">
               <label
                 className={`col-lg-4 col-form-label ${
-                  error ? "text-danger" : ""
+                  error ? 'text-danger' : ''
                 }`}
-                htmlFor="val-Supplier"
-              >
+                htmlFor="val-Supplier">
                 Supplier
               </label>
               <div className="col-lg-8">
                 <select
-                  className={`form-select  ${error ? "border-danger" : ""}`}
+                  className={`form-select  ${error ? 'border-danger' : ''}`}
                   id="val-Supplier"
                   name="val-Supplier"
-                  {...field}
-                >
-                  <option value={""} hidden>
+                  {...field}>
+                  <option value={''} hidden>
                     Select Supplier
                   </option>
                   {suppliers?.map((supplier) => (
@@ -101,9 +98,8 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
           <button
             type="submit"
             className="btn btn-primary w-100"
-            disabled={isDisabled}
-          >
-            {isDisabled ? "Searching" : "Search"}
+            disabled={isDisabled}>
+            {isDisabled ? 'Searching' : 'Search'}
           </button>
         </div>
       </div>

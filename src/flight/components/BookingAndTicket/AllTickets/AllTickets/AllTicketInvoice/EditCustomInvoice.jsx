@@ -1,20 +1,20 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React from "react";
-import { Controller, useForm } from "react-hook-form";
-import * as yup from "yup";
-import useFlightUpdate from "../../../../../hooks/useFlightUpdate";
-import { Modal } from "react-bootstrap";
-import CustomLoading from "../../../../SharedLayouts/CustomLoading";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import useFlightUpdate from '../../../../../hooks/useFlightUpdate';
+import { Modal } from 'react-bootstrap';
+import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 
 const customInvoiceSchema = yup
   .object({
     otherCharge: yup
       .number()
-      .transform((p, o) => (o === "" ? 0 : p))
+      .transform((p, o) => (o === '' ? 0 : p))
       .min(0)
       .max(999999999999999),
-    remarks: yup.string(),
+    remarks: yup.string()
   })
   .required();
 
@@ -22,7 +22,7 @@ const EditCustomInvoice = ({
   modalClose,
   bookingInvoiceId,
   setInvoiceId,
-  refetchAllInvoices,
+  refetchAllInvoices
 }) => {
   const {
     data: {
@@ -31,47 +31,47 @@ const EditCustomInvoice = ({
         taxPurchasePrice = 0,
         websitePrice = 0,
         supplierPrice = 0,
-        bookingCode = "",
+        bookingCode = '',
         invoiceCode = 0,
-        invoiceId = 0,
-      } = {},
+        invoiceId = 0
+      } = {}
     } = {},
-    isLoading: invoiceDataLoading,
+    isLoading: invoiceDataLoading
   } = useQuery(
     [
       `/api/AllTicket/GetInvoiceInformationForUpdate/${bookingInvoiceId}`,
-      bookingInvoiceId,
+      bookingInvoiceId
     ],
     {
       enabled: !!bookingInvoiceId,
       cacheTime: 0,
       onSuccess: ({ data }) => {
-        setValue("otherCharge", data?.otherCharge);
-        setValue("remarks", data?.remarks);
-      },
-    },
+        setValue('otherCharge', data?.otherCharge);
+        setValue('remarks', data?.remarks);
+      }
+    }
   );
   const {
     control,
     handleSubmit,
     setValue,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(customInvoiceSchema),
+    mode: 'all',
+    resolver: yupResolver(customInvoiceSchema)
   });
 
   // PUT mutation
   const {
     mutate: customInvoiceUpdateMutate,
-    isLoading: customInvoiceUpdateLoading,
+    isLoading: customInvoiceUpdateLoading
   } = useFlightUpdate({
-    endpoint: "/api/AllTicket/UpdateInvoiceForCustom",
+    endpoint: '/api/AllTicket/UpdateInvoiceForCustom',
     onSuccess: () => {
       refetchAllInvoices();
       setInvoiceId(null);
       modalClose();
-    },
+    }
   });
 
   const handleFormSubmit = (data) => {
@@ -86,12 +86,11 @@ const EditCustomInvoice = ({
           onHide={modalClose}
           aria-labelledby="invoice-edit"
           centered
-          size="xl"
-        >
+          size="xl">
           <Modal.Header closeButton className="px-4">
             <Modal.Title className="fs-5" id="invoice-edit">
               <span className="text-primary">Custom: </span>
-              Invoice no. {invoiceCode ?? ""}
+              Invoice no. {invoiceCode ?? ''}
             </Modal.Title>
           </Modal.Header>
 
@@ -101,17 +100,16 @@ const EditCustomInvoice = ({
             <Modal.Body className="px-4 py-3">
               <form
                 className="table-responsive "
-                onSubmit={handleSubmit(handleFormSubmit)}
-              >
+                onSubmit={handleSubmit(handleFormSubmit)}>
                 <table className="table table-information table-borderless">
                   <tbody className="title">
                     <tr className="text-center">
-                      <td style={{ width: "10%" }}>Item</td>
+                      <td style={{ width: '10%' }}>Item</td>
                       <td></td>
                       <td>Description</td>
                       <td></td>
                       <td></td>
-                      <td style={{ width: "10%" }}>Item Cost (BDT)</td>
+                      <td style={{ width: '10%' }}>Item Cost (BDT)</td>
                     </tr>
                   </tbody>
                   <tbody>
@@ -122,7 +120,7 @@ const EditCustomInvoice = ({
                         <Controller
                           control={control}
                           name="remarks"
-                          defaultValue={""}
+                          defaultValue={''}
                           render={({ field }) => {
                             return (
                               <input
@@ -146,7 +144,7 @@ const EditCustomInvoice = ({
                             return (
                               <input
                                 className={`form-control text-center table-input ${
-                                  error ? "border-danger" : ""
+                                  error ? 'border-danger' : ''
                                 }`}
                                 type="number"
                                 min={0}
@@ -165,14 +163,13 @@ const EditCustomInvoice = ({
                       Object.keys(errors).map((key) => (
                         <span
                           key={key}
-                          className="d-block text-danger text-capitalize"
-                        >
+                          className="d-block text-danger text-capitalize">
                           * {errors[key].message}
                         </span>
                       ))}
                   </div>
                   <button className="btn btn-primary" type="submit">
-                    {customInvoiceUpdateLoading ? "Updating..." : "Update"}
+                    {customInvoiceUpdateLoading ? 'Updating...' : 'Update'}
                   </button>
                 </div>
               </form>

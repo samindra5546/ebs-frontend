@@ -1,15 +1,15 @@
-import React, { Fragment } from "react";
-import { Controller } from "react-hook-form";
-import PhoneInput from "react-phone-input-2";
+import React, { Fragment } from 'react';
+import { Controller } from 'react-hook-form';
+import PhoneInput from 'react-phone-input-2';
 
 const PhoneNumberInputController = ({
   control = {},
-  name = "",
-  defaultValue = "",
-  defaultCountryCode = "880",
-  countryCodeKey = "countryCode",
+  name = '',
+  defaultValue = '',
+  defaultCountryCode = '880',
+  countryCodeKey = 'countryCode',
   hideErrorMessage = false,
-  readOnly = false,
+  readOnly = false
 }) => {
   return (
     <Controller
@@ -18,7 +18,7 @@ const PhoneNumberInputController = ({
       defaultValue={defaultCountryCode}
       render={({
         field: { value: countryCodeValue, onChange: countryCodeOnChange },
-        fieldState: { error: countryCodeError },
+        fieldState: { error: countryCodeError }
       }) => (
         <Controller
           control={control}
@@ -26,19 +26,19 @@ const PhoneNumberInputController = ({
           defaultValue={defaultValue}
           render={({
             field: { value: phoneNumberValue, onChange: phoneNumberOnChange },
-            fieldState: { error: phoneNumberError },
+            fieldState: { error: phoneNumberError }
           }) => (
             <Fragment>
               <PhoneInput
                 disabled={readOnly}
                 countryCodeEditable={false}
-                preferredCountries={["bd"]}
+                preferredCountries={['bd']}
                 inputClass="w-100"
                 placeholder="Enter phone number"
                 value={`${countryCodeValue}${phoneNumberValue}`}
                 onChange={(value, data) => {
                   phoneNumberOnChange(
-                    value?.slice(data?.dialCode?.length || 0),
+                    value?.slice(data?.dialCode?.length || 0)
                   );
                   if (countryCodeValue !== data?.dialCode) {
                     countryCodeOnChange(data?.dialCode);
@@ -48,13 +48,13 @@ const PhoneNumberInputController = ({
 
               {!hideErrorMessage && !!countryCodeError && (
                 <p className="text-danger m-0">
-                  {countryCodeError?.message ?? "This field is required"}
+                  {countryCodeError?.message ?? 'This field is required'}
                 </p>
               )}
 
               {!hideErrorMessage && !!phoneNumberError && (
                 <p className="text-danger m-0">
-                  {phoneNumberError?.message ?? "This field is required"}
+                  {phoneNumberError?.message ?? 'This field is required'}
                 </p>
               )}
             </Fragment>

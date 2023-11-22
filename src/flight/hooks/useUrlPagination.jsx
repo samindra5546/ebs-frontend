@@ -1,21 +1,21 @@
-import { useSearchParams } from "react-router-dom";
-import { fromDateTime, toDateTime } from "../../utilities/dateFormatter";
+import { useSearchParams } from 'react-router-dom';
+import { fromDateTime, toDateTime } from '../../utilities/dateFormatter';
 
 const useUrlPagination = () => {
   const [queryParams, setQueryParams] = useSearchParams();
-  const page = parseInt(queryParams.get("page")) || 1;
-  const size = parseInt(queryParams.get("size")) || 10;
-  const searchParam = queryParams.get("search") || "";
-  const fromDate = queryParams.get("FromDate")
-    ? queryParams.get("FromDate")
+  const page = parseInt(queryParams.get('page')) || 1;
+  const size = parseInt(queryParams.get('size')) || 10;
+  const searchParam = queryParams.get('search') || '';
+  const fromDate = queryParams.get('FromDate')
+    ? queryParams.get('FromDate')
     : fromDateTime;
-  const toDate = queryParams.get("ToDate")
-    ? queryParams.get("ToDate")
+  const toDate = queryParams.get('ToDate')
+    ? queryParams.get('ToDate')
     : toDateTime;
 
   const setPage = (page) => {
     setQueryParams((params) => {
-      params.set("page", page);
+      params.set('page', page);
       return params;
     });
   };
@@ -30,30 +30,30 @@ const useUrlPagination = () => {
 
   const setSize = (size) => {
     setQueryParams((params) => {
-      params.set("size", size);
-      params.set("page", 1);
+      params.set('size', size);
+      params.set('page', 1);
       return params;
     });
   };
 
   const setSearch = (search) => {
     setQueryParams((params) => {
-      params.set("search", search);
-      params.set("page", 1);
+      params.set('search', search);
+      params.set('page', 1);
       return params;
     });
   };
 
   const setFromDate = (fromDate) => {
     setQueryParams((params) => {
-      params.set("FromDate", fromDate);
+      params.set('FromDate', fromDate);
       return params;
     });
   };
 
   const setToDate = (toDate) => {
     setQueryParams((params) => {
-      params.set("ToDate", toDate);
+      params.set('ToDate', toDate);
       return params;
     });
   };
@@ -69,7 +69,7 @@ const useUrlPagination = () => {
     setPage,
     setSize,
     setSearch,
-    rollbackPageByRecords,
+    rollbackPageByRecords
   };
 };
 

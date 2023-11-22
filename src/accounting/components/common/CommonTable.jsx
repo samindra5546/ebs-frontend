@@ -1,0 +1,130 @@
+import React, { Fragment } from "react";
+import { Table } from "react-bootstrap";
+
+import ReactPagination from "../../../flight/components/SharedLayouts/ReactPagination";
+import TableLoaderSkeleton from "../../../flight/components/SharedLayouts/TableLoaderSkeleton";
+import { scrollToTopOnAction } from "../../../utilities/helperUtils";
+import CommonTooltip from "./CommonTooltip";
+
+const CommonTable = ({
+  headings,
+  data,
+  isLoading,
+  actionIcons,
+  size,
+  setSize,
+  page,
+  setPage,
+  disablePagination = false,
+  children,
+}) => {
+  return (
+    <Fragment>
+      <Table
+        responsive
+        className="primary-table-bordered table-bordered table-hover"
+      >
+        <thead className="thead-primary">
+          <tr>
+            <th>SL</th>
+            {headings?.map((heading, index) => (
+              <th
+                key={index}
+                scope="col"
+                className={heading?.className}
+                style={heading?.style}
+              >
+                {heading?.label}
+              </th>
+            ))}
+            {actionIcons && (
+              <th scope="col" className="text-center" style={{ width: "5%" }}>
+                Action
+              </th>
+            )}
+          </tr>
+        </thead>
+
+        {isLoading ? (
+          <TableLoaderSkeleton rowCount={10} />
+        ) : (
+          <tbody>
+            {data?.data?.length === 0 || data?.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={headings?.length + 1}
+                  className="text-center text-danger"
+                >
+                  No data found
+                </td>
+              </tr>
+            ) : (
+              (data?.data || data)?.map((item, index) => (
+                <tr key={index}>
+                  <td>{(page - 1) * size + index + 1}</td>
+                  {headings?.map((heading, colIndex) => (
+                    <td key={colIndex} className={heading.className}>
+                      {heading.render
+                        ? heading.render(item[heading.key], item)
+                        : item[heading.key]}
+                    </td>
+                  ))}
+                  {actionIcons && (
+                    <td>
+                      <div className="d-flex gap-1 justify-content-center">
+                        {actionIcons?.map((action, index) => (
+                          <CommonTooltip key={index} text={action.tooltip}>
+                            <button
+                              key={index}
+                              onClick={() => {
+                                action.handler(item);
+                                scrollToTopOnAction();
+                              }}
+                              className={` btn  shadow btn-xs sharp me-1 ${action.bgColor}`}
+                              style={{ backgroundColor: action.bgColor }} // Set the background color
+                            >
+                              {action?.icon}
+                            </button>
+                          </CommonTooltip>
+                        ))}
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))
+            )}
+            {children}
+          </tbody>
+        )}
+      </Table>
+      {data?.data?.length > 0 && !disablePagination && (
+        <div className="d-flex gap-2 justify-content-between align-items-center pt-4">
+          <div>
+            <select
+              name="page"
+              id="page"
+              className="form-select"
+              value={size}
+              onChange={(e) => {
+                setSize(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <ReactPagination
+            currentPage={page}
+            setCurrentPage={setPage}
+            totalPages={data?.totalPages}
+          />
+        </div>
+      )}
+    </Fragment>
+  );
+};
+
+export default CommonTable;

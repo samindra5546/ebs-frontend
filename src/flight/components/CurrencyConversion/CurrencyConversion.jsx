@@ -1,14 +1,14 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import useUrlPagination from "../../hooks/useUrlPagination";
-import TableSearchBar from "../Common/TableComponents/TableSearchBar";
-import PageTitle from "../SharedLayouts/PageTitle";
-import CurrenyConversionTable from "./CurrenyConversionTable";
-import useFlightCreate from "../../hooks/useFlightCreate";
-import useFlightUpdate from "../../hooks/useFlightUpdate";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import useUrlPagination from '../../hooks/useUrlPagination';
+import TableSearchBar from '../Common/TableComponents/TableSearchBar';
+import PageTitle from '../SharedLayouts/PageTitle';
+import CurrenyConversionTable from './CurrenyConversionTable';
+import useFlightCreate from '../../hooks/useFlightCreate';
+import useFlightUpdate from '../../hooks/useFlightUpdate';
 
 const CurrencyConversion = () => {
   const inputFormRef = useRef(null);
@@ -21,24 +21,24 @@ const CurrencyConversion = () => {
   const {
     data: allCurrencyConversionData = {},
     isLoading: allCurrencyConversionLoading,
-    refetch,
+    refetch
   } = useQuery(
     [
       `/api/CurrencyConversion/GetAll?CurrencyName=${searchParam}&PageNumber=${page}&PageSize=${size}`,
       searchParam,
       page,
-      size,
+      size
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //getting currencies for dropdown
   const { data: { data: currencies = [] } = {} } = useQuery([
-    "/api/Currency/DropdownForCurrencies",
+    '/api/Currency/DropdownForCurrencies'
   ]);
 
   //currency conv create validation schema
@@ -48,45 +48,45 @@ const CurrencyConversion = () => {
     .object({
       rate: yup
         .string()
-        .test("greater then 0", "Enter number greater then 0", (value) => {
+        .test('greater then 0', 'Enter number greater then 0', (value) => {
           return value > 0;
         })
         .matches(
           /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/,
-          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
         ),
       fromCurrencyId: yup
         .mixed()
-        .oneOf(currenciesData ?? [], "Choose a from currency")
+        .oneOf(currenciesData ?? [], 'Choose a from currency')
         .required(),
       toCurrencyId: yup
         .mixed()
-        .oneOf(currenciesData ?? [], "Choose a to currency")
-        .required(),
+        .oneOf(currenciesData ?? [], 'Choose a to currency')
+        .required()
     })
     .required();
 
   // currency conversion create mutation
   const { mutate: currencyConvAddMutate, isLoading: currencyConvLoading } =
     useFlightCreate({
-      endpoint: "/api/CurrencyConversion/Add",
+      endpoint: '/api/CurrencyConversion/Add',
       onSuccess: () => {
         reset();
         refetch();
-      },
+      }
     });
 
   // currency conversion update mutation
   const {
     mutate: currencyConversionUpdateMutate,
-    isLoading: currencyConversionUpdateLoading,
+    isLoading: currencyConversionUpdateLoading
   } = useFlightUpdate({
-    endpoint: "/api/CurrencyConversion/Update",
+    endpoint: '/api/CurrencyConversion/Update',
     onSuccess: () => {
       setSingleCurrencyCon({});
       refetch();
       reset();
-    },
+    }
   });
 
   // currency conversion submit form
@@ -96,10 +96,10 @@ const CurrencyConversion = () => {
     setValue,
     setFocus,
     reset,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(currencyConvSchema),
+    mode: 'all',
+    resolver: yupResolver(currencyConvSchema)
   });
 
   const onSubmit = (data) => {
@@ -108,7 +108,7 @@ const CurrencyConversion = () => {
         id: singleCurrencyCon?.id,
         fromCurrencyId: parseInt(data.fromCurrencyId),
         toCurrencyId: parseInt(data.toCurrencyId),
-        rate: data.rate,
+        rate: data.rate
       });
     } else {
       currencyConvAddMutate(data);
@@ -122,14 +122,14 @@ const CurrencyConversion = () => {
   };
 
   const setFormValues = (data) => {
-    setValue("fromCurrencyId", `${data.fromCurrencyId}`);
-    setValue("toCurrencyId", `${data.toCurrencyId}`);
-    setValue("rate", `${data.rate}`);
+    setValue('fromCurrencyId', `${data.fromCurrencyId}`);
+    setValue('toCurrencyId', `${data.toCurrencyId}`);
+    setValue('rate', `${data.rate}`);
 
-    setFocus("rate");
+    setFocus('rate');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
 
@@ -143,7 +143,7 @@ const CurrencyConversion = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {singleCurrencyCon?.id ? "Update" : "Add"} Currency Conversion
+                {singleCurrencyCon?.id ? 'Update' : 'Add'} Currency Conversion
               </h4>
             </div>
             <div className="card-body">
@@ -152,15 +152,13 @@ const CurrencyConversion = () => {
                   className="form-valide"
                   action="#"
                   method="post"
-                  onSubmit={handleSubmit(onSubmit)}
-                >
+                  onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-from-currency"
-                        >
+                          htmlFor="val-from-currency">
                           From Currency
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -170,8 +168,7 @@ const CurrencyConversion = () => {
                             id="val-from-currency"
                             name="val-from-currency"
                             disabled={!!singleCurrencyCon?.id}
-                            {...register("fromCurrencyId")}
-                          >
+                            {...register('fromCurrencyId')}>
                             <option hidden>Please select from currency</option>
                             {currencies?.map(({ name, id }) => (
                               <option value={id} key={id}>
@@ -189,8 +186,7 @@ const CurrencyConversion = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-to-currency"
-                        >
+                          htmlFor="val-to-currency">
                           To Currency
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -200,8 +196,7 @@ const CurrencyConversion = () => {
                             id="val-to-currency"
                             name="val-to-currency"
                             disabled={!!singleCurrencyCon?.id}
-                            {...register("toCurrencyId")}
-                          >
+                            {...register('toCurrencyId')}>
                             <option hidden>Please select to currency</option>
                             {currencies?.map(({ name, id }) => (
                               <option value={id} key={id}>
@@ -219,8 +214,7 @@ const CurrencyConversion = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-rate"
-                        >
+                          htmlFor="val-rate">
                           Rate
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -232,7 +226,7 @@ const CurrencyConversion = () => {
                             name="val-rate"
                             placeholder="Enter conversion rate 0.00"
                             step="0.01"
-                            {...register("rate")}
+                            {...register('rate')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -248,19 +242,17 @@ const CurrencyConversion = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={currencyConvLoading}
-                            >
-                              {currencyConvLoading ? `Saving...` : "Save"}
+                              disabled={currencyConvLoading}>
+                              {currencyConvLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={currencyConversionUpdateLoading}
-                            >
+                              disabled={currencyConversionUpdateLoading}>
                               {currencyConversionUpdateLoading
-                                ? "Updating..."
-                                : "Update"}
+                                ? 'Updating...'
+                                : 'Update'}
                             </button>
                           )}
                           {singleCurrencyCon?.id && (
@@ -269,8 +261,7 @@ const CurrencyConversion = () => {
                               onClick={() => {
                                 setFormValues(singleCurrencyCon);
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -280,9 +271,8 @@ const CurrencyConversion = () => {
                               reset();
                               setSingleCurrencyCon({});
                             }}
-                            className="btn btn-danger"
-                          >
-                            {singleCurrencyCon?.id ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {singleCurrencyCon?.id ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>

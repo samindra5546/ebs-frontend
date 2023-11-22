@@ -1,39 +1,39 @@
-import React from "react";
-import TextInputController from "../../../../flight/components/Common/FormComponents/TextInputController";
-import FormInputLabel from "../../../../flight/components/Common/FormComponents/FormInputLabel";
-import { convertToTitleCase } from "../../../../utilities/helperUtils";
-import { useFieldArray } from "react-hook-form";
-import DatePickerController from "../../../../flight/components/Common/FormComponents/DatePickerController";
-import SelectInputController from "../../../../flight/components/Common/FormComponents/SelectInputController";
+import React from 'react';
+import TextInputController from '../../../../flight/components/Common/FormComponents/TextInputController';
+import FormInputLabel from '../../../../flight/components/Common/FormComponents/FormInputLabel';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import { useFieldArray } from 'react-hook-form';
+import DatePickerController from '../../../../flight/components/Common/FormComponents/DatePickerController';
+import SelectInputController from '../../../../flight/components/Common/FormComponents/SelectInputController';
 
 const TravellersInformation = ({ control }) => {
   const {
     fields: travellersInfo = [],
     append,
-    remove,
+    remove
   } = useFieldArray({
     control,
-    name: "travellersInfo",
+    name: 'travellersInfo'
   });
   const formInputs = [
     {
-      name: "name",
+      name: 'name'
     },
     {
-      name: "dateOfBirth",
-      controller: DatePickerController,
+      name: 'dateOfBirth',
+      controller: DatePickerController
     },
     {
-      name: "nationality",
-      controller: SelectInputController,
+      name: 'nationality',
+      controller: SelectInputController
     },
     {
-      name: "passportNumber",
+      name: 'passportNumber'
     },
     {
-      name: "passportExpiryDate",
-      controller: DatePickerController,
-    },
+      name: 'passportExpiryDate',
+      controller: DatePickerController
+    }
   ];
 
   return (
@@ -43,8 +43,7 @@ const TravellersInformation = ({ control }) => {
         <button
           className="btn btn-secondary"
           type="button"
-          onClick={() => append({})}
-        >
+          onClick={() => append({})}>
           + Segment
         </button>
       </div>
@@ -55,13 +54,12 @@ const TravellersInformation = ({ control }) => {
             <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
               <h6 className="m-0">
                 <u>Segment {index + 1}:</u>
-              </h6>{" "}
+              </h6>{' '}
               <button
                 className="btn btn-danger"
                 type="button"
                 disabled={travellersInfo?.length <= 1}
-                onClick={() => remove(index)}
-              >
+                onClick={() => remove(index)}>
                 <i className="fa fa-trash"></i>
               </button>
             </div>
@@ -69,16 +67,15 @@ const TravellersInformation = ({ control }) => {
             {/* Form  */}
             {formInputs.map(
               ({
-                name = " ",
-                label = "",
+                name = ' ',
+                label = '',
                 controller: InputController = TextInputController,
-                inputProps = {},
+                inputProps = {}
               }) => (
                 <div
                   className="col-xl-6
                  form-group mb-3 row"
-                  key={name}
-                >
+                  key={name}>
                   <div className="col-lg-4">
                     <FormInputLabel
                       label={label || convertToTitleCase(name)}
@@ -93,7 +90,7 @@ const TravellersInformation = ({ control }) => {
                     />
                   </div>
                 </div>
-              ),
+              )
             )}
           </div>
         );
@@ -103,4 +100,3 @@ const TravellersInformation = ({ control }) => {
 };
 
 export default TravellersInformation;
-

@@ -1,50 +1,50 @@
-import { useQuery } from "@tanstack/react-query";
-import React from "react";
-import ReactApexChart from "react-apexcharts";
-import { Card } from "react-bootstrap";
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import ReactApexChart from 'react-apexcharts';
+import { Card } from 'react-bootstrap';
 
 const TOP_AIRLINE_CHART_OPTIONS = {
   chart: {
-    type: "bar",
+    type: 'bar',
     stacked: true,
     toolbar: {
-      show: false,
-    },
+      show: false
+    }
   },
   plotOptions: {
     bar: {
       borderRadius: 4,
-      horizontal: false,
-    },
+      horizontal: false
+    }
   },
   dataLabels: {
-    enabled: false,
+    enabled: false
   },
   legend: {
-    position: "bottom",
+    position: 'bottom',
     offsetX: -10,
-    offsetY: 8,
+    offsetY: 8
   },
   fill: {
-    opacity: 0.9,
-  },
+    opacity: 0.9
+  }
 };
 
 const TopAirlinesBarChart = ({ filterDateFrom, today }) => {
   const { data: { data = [] } = {} } = useQuery([
     `/api/Dashboard/GetDashboardTopAirlineInfo?FromDate=${
       filterDateFrom || today
-    }&ToDate=${today}`,
+    }&ToDate=${today}`
   ]);
 
   const domesticTicketData = {
-    name: "Domestic",
-    data: data?.map((e) => e?.domesticTicket),
+    name: 'Domestic',
+    data: data?.map((e) => e?.domesticTicket)
   };
 
   const internationalTicketData = {
-    name: "International",
-    data: data?.map((e) => e?.internationalTicket),
+    name: 'International',
+    data: data?.map((e) => e?.internationalTicket)
   };
 
   return (
@@ -57,8 +57,8 @@ const TopAirlinesBarChart = ({ filterDateFrom, today }) => {
           options={{
             ...TOP_AIRLINE_CHART_OPTIONS,
             xaxis: {
-              categories: data?.map((e) => e?.airlineCode),
-            },
+              categories: data?.map((e) => e?.airlineCode)
+            }
           }}
           series={[domesticTicketData, internationalTicketData]}
           type="bar"

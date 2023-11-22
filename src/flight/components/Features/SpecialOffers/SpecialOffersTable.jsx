@@ -1,14 +1,14 @@
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import Loader from "../../SharedLayouts/Loader";
+import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import Swal from 'sweetalert2';
+import flightAPI from '../../../helpers/flightAPI';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
 
 const SpecialOffersTable = ({
   data,
@@ -16,20 +16,20 @@ const SpecialOffersTable = ({
   page,
   size,
   refetch,
-  setSpecialOffersId: setSpecialOffersIdFromParent,
+  setSpecialOffersId: setSpecialOffersIdFromParent
 }) => {
-  const [SpecialOfferId, setSpecialOfferId] = useState("");
+  const [SpecialOfferId, setSpecialOfferId] = useState('');
 
   // Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
     () => flightAPI.delete(`/api/SpecialOffer/Delete/${SpecialOfferId}`),
     {
       onSuccess: () => {
-        Swal.fire("Deleted!", "Entry has been deleted.", "success");
+        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
-    },
+      onError: handleOnErrorValidationMessage
+    }
   );
 
   const deleteHandler = (id) => {
@@ -48,7 +48,7 @@ const SpecialOffersTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               SL
             </th>
             <th scope="col" className="">
@@ -72,7 +72,7 @@ const SpecialOffersTable = ({
             <th scope="col" className="">
               Is Trending
             </th>
-            <th scope="col" className="text-center" style={{ width: "7%" }}>
+            <th scope="col" className="text-center" style={{ width: '7%' }}>
               Action
             </th>
           </tr>
@@ -93,7 +93,7 @@ const SpecialOffersTable = ({
                   platformTypeName,
                   webUrl,
                   imageUrl,
-                  isTrending,
+                  isTrending
                 } = item;
 
                 return (
@@ -124,8 +124,7 @@ const SpecialOffersTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => setSpecialOffersIdFromParent(id)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {deleteLoading && SpecialOfferId === id ? (
@@ -135,8 +134,7 @@ const SpecialOffersTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               deleteHandler(id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}
@@ -159,6 +157,3 @@ const SpecialOffersTable = ({
 };
 
 export default SpecialOffersTable;
-
-
-

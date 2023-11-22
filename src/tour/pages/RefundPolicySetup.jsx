@@ -1,8 +1,6 @@
-import { RefundPolicy } from "../components/refund-policy/RefundPolicy";
+import { RefundPolicy } from '../components/refund-policy/RefundPolicy';
 
 const RefundPolicySetup = () => {
-  return(
-    <RefundPolicy/>
-  );
-}
+  return <RefundPolicy />;
+};
 export default RefundPolicySetup;

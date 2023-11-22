@@ -1,19 +1,19 @@
-import React from "react";
-import { useForm } from "react-hook-form";
-import { useSearchParams } from "react-router-dom";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import BookingCustomerInfo from "../../components/Reservation/BookingSetup/BookingCustomerInfo";
-import BookingInfo from "../../components/Reservation/BookingSetup/BookingInfo";
-import PaymentDetails from "../../components/Reservation/BookingSetup/PaymentDetails";
-import TravellersInformation from "../../components/Reservation/BookingSetup/TravellersInformation";
+import React from 'react';
+import { useForm } from 'react-hook-form';
+import { useSearchParams } from 'react-router-dom';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import BookingCustomerInfo from '../../components/Reservation/BookingSetup/BookingCustomerInfo';
+import BookingInfo from '../../components/Reservation/BookingSetup/BookingInfo';
+import PaymentDetails from '../../components/Reservation/BookingSetup/PaymentDetails';
+import TravellersInformation from '../../components/Reservation/BookingSetup/TravellersInformation';
 
 const InsuranceBookingSetup = () => {
   const [searchParams] = useSearchParams();
-  const requestId = searchParams.get("requestId");
+  const requestId = searchParams.get('requestId');
   const { control } = useForm({
     defaultValues: {
-      requestId,
-    },
+      requestId
+    }
   });
   const onFormSubmit = (data) => console.log(data);
 
@@ -22,8 +22,8 @@ const InsuranceBookingSetup = () => {
   return (
     <div>
       <PageTitle
-        activeMenu={"Travel Insurance Booking Setup"}
-        motherMenu={"Inquiry & Bookings"}
+        activeMenu={'Travel Insurance Booking Setup'}
+        motherMenu={'Inquiry & Bookings'}
       />
       <div className="row">
         <div className="col-lg-12">
@@ -35,8 +35,7 @@ const InsuranceBookingSetup = () => {
               <div className="form-validation">
                 <form
                   className="form-valide"
-                  onSubmit={control?.handleSubmit(onFormSubmit)}
-                >
+                  onSubmit={control?.handleSubmit(onFormSubmit)}>
                   <BookingInfo control={control} onFormSubmit={onFormSubmit} />
                   <hr />
                   <BookingCustomerInfo
@@ -54,16 +53,15 @@ const InsuranceBookingSetup = () => {
                     onFormSubmit={onFormSubmit}
                   />
 
-                  <div className={"form-group my-2 row "}>
-                    <div className={"col-lg-10 ps-1 ms-auto"}>
+                  <div className={'form-group my-2 row '}>
+                    <div className={'col-lg-10 ps-1 ms-auto'}>
                       <button type="submit" className="btn btn-primary">
                         Save
                       </button>
                       <button
                         type="button"
                         onClick={() => control?._reset()}
-                        className="btn btn-danger ms-2"
-                      >
+                        className="btn btn-danger ms-2">
                         Reset
                       </button>
                     </div>
