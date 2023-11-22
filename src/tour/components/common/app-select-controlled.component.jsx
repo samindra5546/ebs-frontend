@@ -14,7 +14,7 @@ export const AppSelectControlled = ({
     <Controller
       control={control}
       name={name}
-      render={({ field, fieldState }) => (
+      render={({ field, fieldState: { error } }) => (
         <div className="form-group mb-3 row">
           <label className="col-lg-4 col-form-label" htmlFor={name}>
             {label}
@@ -39,9 +39,7 @@ export const AppSelectControlled = ({
                 </option>
               ))}
             </select>
-            {fieldState.error && (
-              <p className="text-danger m-0">{fieldState.error.message}</p>
-            )}
+            {error && <p className="text-danger m-0">{error.message}</p>}
           </div>
         </div>
       )}
