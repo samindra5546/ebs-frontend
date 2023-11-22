@@ -1160,6 +1160,9 @@ export const BookingForm = ({
                                 }}
                               />
                             </div>
+                          </div>
+
+                          <div className="col-xl-12">
                             {nonInputVariables?.noOfChilds > 0 && (
                               <p
                                 className="font-weight-light"
@@ -1167,66 +1170,39 @@ export const BookingForm = ({
                                 Select age of child
                               </p>
                             )}
-                            <div className="d-flex gap-2">
-                              {/* {Array(nonInputVariables?.noOfChilds)
-                                .fill(0) */}
+                            <div className="row gy-3 mb-3">
                               {childAges.map((child, index) => {
                                 return (
-                                  <TourDialpadStyleSelect
-                                    items={childAgesList?.map((childAge) => ({
-                                      label: childAge?.age,
-                                      value: childAge?.age
-                                    }))}
-                                    placeholderFn={() => {
-                                      return `Child ${
-                                        index + 1 > 0 && index + 1 < 10
-                                          ? `0${index + 1}`
-                                          : index + 1
-                                      }`;
-                                    }}
-                                    fieldName="childAges"
-                                    indexNumber={index}
-                                    propertyName="age"
+                                  <div
                                     key={index}
-                                    setValue={setValue}
-                                    getValues={getValues}
-                                    register={register}
-                                    errors={errors}
-                                  />
-                                  // <div key={index}>
-                                  //   <Controller
-                                  //     control={control}
-                                  //     name={`childAges.${index}`}
-                                  //     render={({ field }) => {
-                                  //       return (
-                                  //         <select
-                                  //           className="form-select"
-                                  //           {...field}>
-                                  //           <option value={0} hidden>
-                                  //             {`Child ${
-                                  //               index + 1 > 0 &&
-                                  //               index + 1 < 10
-                                  //                 ? `0${index + 1}`
-                                  //                 : index + 1
-                                  //             }`}
-                                  //           </option>
-
-                                  //           {childAgesList?.map(
-                                  //             ({ id, age, ageText }) => {
-                                  //               return (
-                                  //                 <option
-                                  //                   value={age}
-                                  //                   key={id}>
-                                  //                   {ageText}
-                                  //                 </option>
-                                  //               );
-                                  //             }
-                                  //           )}
-                                  //         </select>
-                                  //       );
-                                  //     }}
-                                  //   />
-                                  // </div>
+                                    className="col-6 col-sm-6 col-md-4">
+                                    <div
+                                      className="mx-auto"
+                                      style={{ width: 'fit-content' }}>
+                                      <TourDialpadStyleSelect
+                                        items={childAgesList?.map(
+                                          (childAge) => ({
+                                            label: childAge?.age,
+                                            value: childAge?.age
+                                          })
+                                        )}
+                                        placeholderFn={() => {
+                                          return `Child ${
+                                            index + 1 > 0 && index + 1 < 10
+                                              ? `0${index + 1}`
+                                              : index + 1
+                                          }`;
+                                        }}
+                                        fieldName="childAges"
+                                        indexNumber={index}
+                                        propertyName="age"
+                                        setValue={setValue}
+                                        getValues={getValues}
+                                        register={register}
+                                        errors={errors}
+                                      />
+                                    </div>
+                                  </div>
                                 );
                               })}
                             </div>

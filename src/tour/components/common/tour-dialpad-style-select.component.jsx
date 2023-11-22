@@ -54,7 +54,7 @@ export const TourDialpadStyleSelect = ({
           width: '12.5rem',
           height: expandPanel ? '13.6rem' : '2rem',
           transitionProperty: 'opacity, height',
-          transitionDuration: '0.3s',
+          transitionDuration: '0.2s',
           transitionTimingFunction: 'ease-in-out',
           backgroundColor: '#F1F5F9',
           border: '1px solid #D8B4FE'
@@ -69,7 +69,7 @@ export const TourDialpadStyleSelect = ({
               height: expandPanel ? '100%' : '0',
               opacity: expandPanel ? '1' : '0',
               transitionProperty: 'height, opacity',
-              transitionDuration: '0.3s',
+              transitionDuration: '0.2s',
               transitionTimingFunction: 'ease-in-out'
             }}>
             {items?.map((item, index) => (
@@ -96,7 +96,7 @@ export const TourDialpadStyleSelect = ({
               opacity: expandPanel ? '0' : '1',
               height: expandPanel ? '0' : '100%',
               transitionProperty: 'opacity, height',
-              transitionDuration: '0.3s',
+              transitionDuration: '0.2s',
               transitionTimingFunction: 'ease-in-out'
             }}>
             {getValues(name) ? getValues(name) : placeholderFn()}
