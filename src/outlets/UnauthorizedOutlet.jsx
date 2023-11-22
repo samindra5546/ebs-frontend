@@ -8,6 +8,7 @@ const UnauthorizedOutlet = () => {
   if (userFound && !isPasswordUpdatedByUser) {
     return <Navigate to={'/change-default-password'} replace={true} />;
   }
+  //below code will be deleted end
 
   if (userFound && isPasswordUpdatedByUser) {
     return <Navigate to={'/'} replace={true} />;

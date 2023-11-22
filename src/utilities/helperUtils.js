@@ -16,6 +16,12 @@ export const convertHyphenatedToTitleCase = (inputString = '') => {
     });
 };
 
+export const scrollToTopOnAction = () => {
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth",
+  });
+};
 export const scrollToForm = () => {
   if (window) {
     window.scrollTo({
