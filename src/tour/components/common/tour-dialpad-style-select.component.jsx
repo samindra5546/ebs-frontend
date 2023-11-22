@@ -20,8 +20,10 @@ import React, { useState } from 'react';
  */
 export const TourDialpadStyleSelect = ({
   items,
-  value,
   setValue = () => {},
+  getValues = () => {},
+  onOptionSelect = () => {}, // prop function, outputs the selected item to this components parent
+  placeholderFn = () => {}, // returns a string that is used as a placeholder
   fieldName,
   indexNumber,
   propertyName,
@@ -45,62 +47,60 @@ export const TourDialpadStyleSelect = ({
     <div>
       <input type="hidden" {...register(name)} />
       <div
-        className="rounded-1 overflow-hidden"
+        role="button"
+        onClick={() => setExpandPanel((prev) => !prev)}
+        className="rounded-1 overflow-hidden d-flex justify-content-center align-items-center"
         style={{
           width: '12.5rem',
+          height: expandPanel ? '13.6rem' : '2rem',
+          transitionProperty: 'opacity, height',
+          transitionDuration: '0.2s',
+          transitionTimingFunction: 'ease-in-out',
           backgroundColor: '#F1F5F9',
           border: '1px solid #D8B4FE'
         }}>
-        <div
-          className="overflow-hidden"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'auto auto',
-            gap: '0.5rem',
-            padding: expandPanel ? '0.5rem' : '0',
-            opacity: expandPanel ? '1' : '0',
-            height: expandPanel ? '13.4rem' : '0rem',
-            transitionProperty: 'opacity, height, padding',
-            transitionDuration: '0.2s, 0.4s, 0.4s',
-            transitionTimingFunction: 'ease-in-out'
-          }}>
-          {items?.map((item, index) => (
-            <div
-              key={index}
-              role="button"
-              className="g-col-6 text-center rounded-1"
-              onClick={() => {
-                setExpandPanel(false);
-                setValue(name, item?.value);
-              }}
-              style={{
-                backgroundColor: 'white',
-                border: '1px solid #CBD5E1'
-              }}>
-              {item?.label}
-            </div>
-          ))}
-        </div>
-        <div
-          role="button"
-          className="d-flex justify-content-center align-items-center"
-          onClick={() => {
-            setExpandPanel(true);
-          }}
-          style={{
-            opacity: expandPanel ? '0' : '1',
-            height: expandPanel ? '0rem' : '2rem',
-            transitionProperty: 'opacity, height',
-            transitionDuration: '0.2s, 0.4s',
-            transitionTimingFunction: 'ease-in-out'
-          }}>
-          {value?.age
-            ? JSON.stringify(value?.age)
-            : `Child ${
-                indexNumber + 1 > 0 && indexNumber + 1 < 10
-                  ? `0${indexNumber + 1}`
-                  : indexNumber + 1
-              }`}
+        <div style={{ width: '92%', height: '92%' }}>
+          <div
+            className="overflow-hidden"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'auto auto',
+              gap: '0.5rem',
+              height: expandPanel ? '100%' : '0',
+              opacity: expandPanel ? '1' : '0',
+              transitionProperty: 'height, opacity',
+              transitionDuration: '0.2s',
+              transitionTimingFunction: 'ease-in-out'
+            }}>
+            {items?.map((item, index) => (
+              <div
+                key={index}
+                role="button"
+                className="g-col-6 text-center rounded-1"
+                onClick={() => {
+                  setValue(name, item?.value);
+                  onOptionSelect(item);
+                }}
+                style={{
+                  backgroundColor: 'white',
+                  border: '1px solid #CBD5E1'
+                }}>
+                {item?.label}
+              </div>
+            ))}
+          </div>
+          <div
+            role="button"
+            className="d-flex justify-content-center align-items-center"
+            style={{
+              opacity: expandPanel ? '0' : '1',
+              height: expandPanel ? '0' : '100%',
+              transitionProperty: 'opacity, height',
+              transitionDuration: '0.2s',
+              transitionTimingFunction: 'ease-in-out'
+            }}>
+            {getValues(name) ? getValues(name) : placeholderFn()}
+          </div>
         </div>
       </div>
       {errors && (
