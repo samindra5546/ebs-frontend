@@ -1,10 +1,10 @@
-import { Fragment } from "react";
-import FareDetails from "../../Shared/FareDetails";
-import FlightDetails from "../../Shared/FlightDetails";
-import PassengerDetails from "../../Shared/PassengerDetails";
-import TicketDetailsHeader from "../../Shared/TicketDetailsHeader";
-import InvoiceRegistryTable from "./InvoiceRegistryTable";
-import TicketBookingInfo from "./TicketBookingInfo";
+import { Fragment } from 'react';
+import FareDetails from '../../Shared/FareDetails';
+import FlightDetails from '../../Shared/FlightDetails';
+import PassengerDetails from '../../Shared/PassengerDetails';
+import TicketDetailsHeader from '../../Shared/TicketDetailsHeader';
+import InvoiceRegistryTable from './InvoiceRegistryTable';
+import TicketBookingInfo from './TicketBookingInfo';
 
 const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
   return (

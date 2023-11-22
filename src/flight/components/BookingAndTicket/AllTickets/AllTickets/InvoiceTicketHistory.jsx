@@ -1,18 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
-import { Tab, Tabs } from "react-bootstrap";
-import TicketDetails from "./TicketDetails";
-import TicketHistoryTreeView from "./TicketHistoryTreeView";
-import { useState } from "react";
+import { useQuery } from '@tanstack/react-query';
+import { Tab, Tabs } from 'react-bootstrap';
+import TicketDetails from './TicketDetails';
+import TicketHistoryTreeView from './TicketHistoryTreeView';
+import { useState } from 'react';
 
-const InvoiceTicketHistory = ({ bookingId = "" }) => {
+const InvoiceTicketHistory = ({ bookingId = '' }) => {
   // const [ticketBookingId, setTicketBookingId] = useState("");
   // console.log(ticketBookingId);
 
   const { data: { data: ticketHistory = [] } = {} } = useQuery([
-    `/api/AllTicket/GetETicketHistory/${bookingId}`,
+    `/api/AllTicket/GetETicketHistory/${bookingId}`
   ]);
   const orderedTicketHistory = ticketHistory.sort(
-    (a, b) => b.ticketSlNo - a.ticketSlNo,
+    (a, b) => b.ticketSlNo - a.ticketSlNo
   );
 
   // // getting Ticket histoy data
@@ -45,10 +45,9 @@ const InvoiceTicketHistory = ({ bookingId = "" }) => {
     <Tabs
       defaultActiveKey={1}
       id="uncontrolled-tab-example"
-      className="mb-3 custom-tab"
-    >
+      className="mb-3 custom-tab">
       {orderedTicketHistory.length > 1 && (
-        <Tab title={"Ticket History"} eventKey={0}>
+        <Tab title={'Ticket History'} eventKey={0}>
           <TicketHistoryTreeView bookingId={bookingId} />
         </Tab>
       )}

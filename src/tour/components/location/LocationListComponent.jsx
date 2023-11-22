@@ -3,7 +3,10 @@ import { createColumnHelper } from '@tanstack/react-table';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import {
   ActiveInactive,
-  CreateOrBackToList, CustomCell, DeleteAction, EditAction
+  CreateOrBackToList,
+  CustomCell,
+  DeleteAction,
+  EditAction
 } from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 // import { LocationColumns } from '../common/CustomTourTableColumns';
@@ -11,15 +14,12 @@ import TourPageTitle from '../common/TourPageTitle';
 import { useNavigate } from 'react-router-dom';
 
 const LocationListComponent = () => {
-
   const columnHelper = createColumnHelper();
-
 
   const { data, refetch } = useTourQuery(
     ['location-list'],
     `/locations?pageNumber=${1}&pageSize=${1000}`
   );
-
 
   const locationActionFn = ({ row }) => {
     const navigate = useNavigate();
@@ -39,54 +39,52 @@ const LocationListComponent = () => {
             apiEndpoint={`/locations`}
             title={'Location'}
             id={row?.original?.id}
-           refetch={refetch}
+            refetch={refetch}
           />
         </div>
       </>
     );
   };
 
-  
-const LocationColumns = [
-  columnHelper.accessor('locationName', {
-    header: () => <span>Location Name</span>
-  }),
-  columnHelper.accessor('country.name', {
-    header: () => <span>Country</span>
-  }),
-  columnHelper.accessor('city.cityName', {
-    header: () => <span>City</span>
-  }),
-  columnHelper.accessor('description', {
-    header: () => <span>Description</span>,
-    cell: (props) => <CustomCell props={props} />
-  }),
-  columnHelper.accessor('latitude', {
-    header: () => <span>Latitude</span>
-  }),
-  columnHelper.accessor('longitude', {
-    header: () => <span>Longitude</span>
-  }),
-  columnHelper.accessor('weather', {
-    header: () => <span>Weather Information</span>,
-    cell: (props) => <CustomCell props={props} />
-  }),
-  columnHelper.accessor('localCurrency', {
-    header: () => <span>Local Currency</span>
-  }),
-  columnHelper.accessor('localLanguage', {
-    header: () => <span>Local Language</span>
-  }),
-  columnHelper.accessor('isActive', {
-    header: () => <span>Status</span>,
-    cell: (props) => <ActiveInactive props={props} />
-  }),
-  columnHelper.accessor('id', {
-    header: () => <span>Action</span>,
-    cell: locationActionFn
-  })
-];
-
+  const LocationColumns = [
+    columnHelper.accessor('locationName', {
+      header: () => <span>Location Name</span>
+    }),
+    columnHelper.accessor('country.name', {
+      header: () => <span>Country</span>
+    }),
+    columnHelper.accessor('city.cityName', {
+      header: () => <span>City</span>
+    }),
+    columnHelper.accessor('description', {
+      header: () => <span>Description</span>,
+      cell: (props) => <CustomCell props={props} />
+    }),
+    columnHelper.accessor('latitude', {
+      header: () => <span>Latitude</span>
+    }),
+    columnHelper.accessor('longitude', {
+      header: () => <span>Longitude</span>
+    }),
+    columnHelper.accessor('weather', {
+      header: () => <span>Weather Information</span>,
+      cell: (props) => <CustomCell props={props} />
+    }),
+    columnHelper.accessor('localCurrency', {
+      header: () => <span>Local Currency</span>
+    }),
+    columnHelper.accessor('localLanguage', {
+      header: () => <span>Local Language</span>
+    }),
+    columnHelper.accessor('isActive', {
+      header: () => <span>Status</span>,
+      cell: (props) => <ActiveInactive props={props} />
+    }),
+    columnHelper.accessor('id', {
+      header: () => <span>Action</span>,
+      cell: locationActionFn
+    })
+  ];
 
   return (
     <Fragment>

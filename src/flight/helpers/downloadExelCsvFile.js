@@ -1,23 +1,23 @@
-import FileSaver from "file-saver";
-import flightAPI from "./flightAPI";
-import { handleOnErrorValidationMessage } from "./validationMessageHandler";
+import FileSaver from 'file-saver';
+import flightAPI from './flightAPI';
+import { handleOnErrorValidationMessage } from './validationMessageHandler';
 
 export const downloadExcelCsvFile = async ({
   payload,
   apiEndoint,
   type,
-  fileName,
+  fileName
 }) => {
   try {
     const response = await flightAPI.post(apiEndoint, payload, {
       timeout: 3000,
-      responseType: "blob",
+      responseType: 'blob'
     });
 
-    let file_name = fileName + "." + (type === "excel" ? "xlsx" : "csv");
+    let file_name = fileName + '.' + (type === 'excel' ? 'xlsx' : 'csv');
 
     var file = new File([response?.data], file_name, {
-      type: response.headers.get("Content-Type"),
+      type: response.headers.get('Content-Type')
     });
     FileSaver.saveAs(file);
   } catch (error) {
@@ -30,18 +30,18 @@ export const downloadExcelCsvFile = async ({
 export const downloadExcelCsvFileGet = async ({
   apiEndoint,
   type,
-  fileName,
+  fileName
 }) => {
   try {
     const response = await flightAPI.get(apiEndoint, {
       timeout: 3000,
-      responseType: "blob",
+      responseType: 'blob'
     });
 
-    let file_name = fileName + "." + (type === "excel" ? "xlsx" : "csv");
+    let file_name = fileName + '.' + (type === 'excel' ? 'xlsx' : 'csv');
 
     var file = new File([response?.data], file_name, {
-      type: response.headers.get("Content-Type"),
+      type: response.headers.get('Content-Type')
     });
     FileSaver.saveAs(file);
   } catch (error) {
@@ -51,4 +51,3 @@ export const downloadExcelCsvFileGet = async ({
     });
   }
 };
-

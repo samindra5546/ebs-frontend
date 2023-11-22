@@ -1,13 +1,13 @@
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import React from "react";
-import { RxDragHandleHorizontal } from "react-icons/rx";
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import React from 'react';
+import { RxDragHandleHorizontal } from 'react-icons/rx';
 
 const TopAirlinesDraggableItem = ({
   i,
   topAirline,
   topAirlineUpdateHandler,
-  topAirlineDeleteHandler,
+  topAirlineDeleteHandler
 }) => {
   const {
     attributes,
@@ -16,19 +16,19 @@ const TopAirlinesDraggableItem = ({
     transform,
     transition,
     isDragging,
-    isOver,
+    isOver
   } = useSortable({
     id: topAirline.id,
     transition: {
       duration: 150, // milliseconds
-      easing: "cubic-bezier(0.25, 1, 0.5, 1)",
-    },
+      easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
+    }
   });
   const style = {
     transform: CSS.Transform.toString(transform),
     opacity: isDragging ? 0.5 : 1,
     transition,
-    color: isOver ? "blue" : undefined,
+    color: isOver ? 'blue' : undefined
   };
 
   return (
@@ -43,11 +43,11 @@ const TopAirlinesDraggableItem = ({
       <td {...attributes} {...listeners}>
         <div className="">
           <img
-            src={topAirline?.imageUrl ?? "https://via.placeholder.com/150x40"}
+            src={topAirline?.imageUrl ?? 'https://via.placeholder.com/150x40'}
             alt=""
             className="rounded d-block"
-            width={"100px"}
-            height={"40px"}
+            width={'100px'}
+            height={'40px'}
           />
         </div>
       </td>
@@ -70,8 +70,7 @@ const TopAirlinesDraggableItem = ({
         <div className="d-flex gap-1 justify-content-center ">
           <button
             onClick={() => topAirlineUpdateHandler(topAirline)}
-            className="btn btn-primary shadow btn-xs sharp me-1"
-          >
+            className="btn btn-primary shadow btn-xs sharp me-1">
             <i className="fas fa-pencil-alt"></i>
           </button>
           {/* {Boolean(
@@ -83,8 +82,7 @@ const TopAirlinesDraggableItem = ({
             className="btn btn-danger shadow btn-xs sharp"
             onClick={() => {
               topAirlineDeleteHandler(topAirline?.id);
-            }}
-          >
+            }}>
             <i className="fa fa-trash"></i>
           </button>
           {/* )} */}

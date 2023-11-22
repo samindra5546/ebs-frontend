@@ -10,7 +10,7 @@
       border-color: #a098ae;
       right: 0;
     }
-    @include respond("phone") {
+    @include respond('phone') {
       height: 2.5rem;
       padding-left: 0.75rem;
       line-height: 2.8;
@@ -41,7 +41,7 @@
       position: relative;
       z-index: 0;
       font-size: 14px;
-      @include respond("phone") {
+      @include respond('phone') {
         font-size: 0.75rem !important;
       }
     }
@@ -49,13 +49,13 @@
       top: 3.875rem;
       bottom: 0;
       position: absolute;
-      content: " ";
+      content: ' ';
       width: 0.125rem;
       height: calc(100% - 1.875rem);
       left: 1.4625rem;
       margin-right: -0.0938rem;
       background: #eeee;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         background: $d-border;
       }
     }
@@ -64,7 +64,7 @@
         content: none;
       }
     }
-    @include respond("phone") {
+    @include respond('phone') {
       padding: 0.5rem 0;
       flex-wrap: wrap;
       &:before {
@@ -75,7 +75,7 @@
   .panel {
     margin-left: 1.125rem;
     flex: 1;
-    @include respond("phone") {
+    @include respond('phone') {
       margin-left: 1rem;
     }
     .badge {
@@ -87,7 +87,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      @include respond("phone") {
+      @include respond('phone') {
         height: 2.5rem;
         width: 2.5rem;
         min-width: 2.5rem;
@@ -99,7 +99,7 @@
         font-weight: 500;
         margin-right: 0.625rem;
         font-size: 1rem;
-        @include respond("phone") {
+        @include respond('phone') {
           font-size: 0.875rem;
         }
         strong {
@@ -110,7 +110,7 @@
   }
   .modulel {
     display: inline-flex;
-    @include respond("phone") {
+    @include respond('phone') {
       padding: 0.5rem 0.5rem;
       & > div {
         align-items: center;
@@ -121,7 +121,7 @@
       padding: 0.8125rem 1.0625rem;
       border-radius: 0.625rem;
       margin: 1.0625rem 0;
-      @include respond("phone") {
+      @include respond('phone') {
         margin: 0.4625rem 0;
       }
       h4 {
@@ -185,7 +185,7 @@
     position: relative;
     &:after {
       position: absolute;
-      content: "";
+      content: '';
       width: 100%;
       border-top: 0.0625rem solid #dbdbdb;
       top: 0.75rem;
@@ -242,22 +242,22 @@
         height: 100%;
         object-fit: cover;
       }
-      @include respond("tab-land") {
+      @include respond('tab-land') {
         width: 14rem;
         height: 10.5rem;
         margin-right: 1rem;
         margin-bottom: 1rem;
       }
-      @include respond("tab-port") {
+      @include respond('tab-port') {
         width: 15rem;
         margin-right: 1rem;
         margin-bottom: 1rem;
       }
-      @include respond("phone-land") {
+      @include respond('phone-land') {
         width: 14rem;
         height: 9rem;
       }
-      @include respond("phone") {
+      @include respond('phone') {
         width: 12rem;
         height: 8rem;
       }
@@ -265,7 +265,7 @@
   }
 }
 .acti-space {
-  @include respond("phone") {
+  @include respond('phone') {
     .default-select {
       display: none;
     }

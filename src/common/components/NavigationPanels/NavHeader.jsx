@@ -1,21 +1,21 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 /// React router dom
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
 
 //images
-import logo2 from "../../../images/logo/logo-mini.svg";
-import logo1 from "../../../images/logo/logo-white.png";
+import logo2 from '../../../images/logo/logo-mini.svg';
+import logo1 from '../../../images/logo/logo-white.png';
 
 // theme context
 // import { ThemeContext } from "../../../../context/ThemeContext";
 
 export function NavMenuToggle() {
   setTimeout(() => {
-    let mainwrapper = document.querySelector("#main-wrapper");
-    if (mainwrapper.classList.contains("menu-toggle")) {
-      mainwrapper.classList.remove("menu-toggle");
+    let mainwrapper = document.querySelector('#main-wrapper');
+    if (mainwrapper.classList.contains('menu-toggle')) {
+      mainwrapper.classList.remove('menu-toggle');
     } else {
-      mainwrapper.classList.add("menu-toggle");
+      mainwrapper.classList.add('menu-toggle');
     }
   }, 200);
 }
@@ -27,9 +27,8 @@ const NavHeader = () => {
     <div
       className="nav-header"
       style={{
-        borderRadius: "0",
-      }}
-    >
+        borderRadius: '0'
+      }}>
       <Link to="/" className="brand-logo">
         <img
           src={!toggle ? logo1 : logo2}
@@ -37,7 +36,7 @@ const NavHeader = () => {
             !toggle ? `width-180 img-fluid mt-1` : `width-40 img-fluid`
           }
           alt=""
-          style={{ transitionDuration: "0.8s" }}
+          style={{ transitionDuration: '0.8s' }}
         />
         {/* <img src={logotext1} className="brand-title" alt="" />
         <img src={logoColor} className="logo-color" alt="" />
@@ -50,9 +49,8 @@ const NavHeader = () => {
           setToggle(!toggle);
           //openMenuToggle();
           NavMenuToggle();
-        }}
-      >
-        <div className={`hamburger ${toggle ? "is-active" : ""}`}>
+        }}>
+        <div className={`hamburger ${toggle ? 'is-active' : ''}`}>
           <span className="line"></span>
           <span className="line"></span>
           <span className="line"></span>
@@ -61,8 +59,7 @@ const NavHeader = () => {
             height="26"
             viewBox="0 0 26 26"
             fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
+            xmlns="http://www.w3.org/2000/svg">
             <rect x="22" y="11" width="4" height="4" rx="2" fill="#2A353A" />
             <rect x="11" width="4" height="4" rx="2" fill="#2A353A" />
             <rect x="22" width="4" height="4" rx="2" fill="#2A353A" />

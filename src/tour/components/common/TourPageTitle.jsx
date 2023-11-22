@@ -1,6 +1,6 @@
-import React from "react";
-import { Helmet } from "react-helmet-async";
-import { IoMdArrowRoundBack } from "react-icons/io";
+import React from 'react';
+import { Helmet } from 'react-helmet-async';
+import { IoMdArrowRoundBack } from 'react-icons/io';
 
 const TourPageTitle = ({ motherMenu, activeMenu, subMenus, isBack }) => {
   return (
@@ -32,7 +32,7 @@ const TourPageTitle = ({ motherMenu, activeMenu, subMenus, isBack }) => {
             {isBack && (
               <IoMdArrowRoundBack
                 className="text-primary cursor-pointer"
-                style={{ fontSize: "26px", cursor: "pointer" }}
+                style={{ fontSize: '26px', cursor: 'pointer' }}
                 onClick={() => window.history.back()}
               />
             )}

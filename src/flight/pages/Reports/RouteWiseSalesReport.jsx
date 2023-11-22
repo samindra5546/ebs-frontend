@@ -1,36 +1,36 @@
-import React, { Fragment, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { useQuery } from "@tanstack/react-query";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import PageTitle from "../../components/SharedLayouts/PageTitle";
-import Select from "react-select";
-import useFlightCreate from "../../hooks/useFlightCreate";
-import { downloadExcelCsvFile } from "../../helpers/downloadExelCsvFile";
-import { Table } from "react-bootstrap";
-import TableLoaderSkeleton from "../../components/SharedLayouts/TableLoaderSkeleton";
-import TableEmptyMessage from "../../components/SharedLayouts/TableEmptyMessage";
+import React, { Fragment, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { useQuery } from '@tanstack/react-query';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
+import Select from 'react-select';
+import useFlightCreate from '../../hooks/useFlightCreate';
+import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
+import { Table } from 'react-bootstrap';
+import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
+import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 
 const RouteWiseSalesReport = () => {
   const [downloadTypes] = useState([
-    { id: "excel", name: "Excel" },
-    { id: "csv", name: "CSV" },
+    { id: 'excel', name: 'Excel' },
+    { id: 'csv', name: 'CSV' }
   ]);
   const [donwloadPayload, setDonwloadPayload] = useState({});
 
   //.........getting sector Type data?.........//
   const { data: { data: sectorsData = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForFlightTypes",
+    '/api/CommonDropdown/DropdownForFlightTypes'
   ]);
 
   //.........getting routes Type data?.........//
   const { data: { data: routesData = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForTripTypes",
+    '/api/CommonDropdown/DropdownForTripTypes'
   ]);
 
   //.........getting data low to high Type data?.........//
   const { data: { data: lowToHighData = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForFilterTypes",
+    '/api/CommonDropdown/DropdownForFilterTypes'
   ]);
 
   // POST search mutation
@@ -38,24 +38,24 @@ const RouteWiseSalesReport = () => {
     mutate: allRoutesReportsDataMutate,
     isLoading: allRoutesReportsDataLoading,
     data: { data: allRoutesReportsData = {} } = {},
-    reset: queryReset,
+    reset: queryReset
   } = useFlightCreate({
-    endpoint: "/api/Report/GetRouteWiseSalesReport",
-    onSuccess: () => {},
+    endpoint: '/api/Report/GetRouteWiseSalesReport',
+    onSuccess: () => {}
   });
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFile({
       payload: { ...donwloadPayload, type: downloadType },
-      apiEndoint: "/api/Report/GetRouteWiseSalesReportExport",
-      fileName: "Routes_WiseSalesReports",
-      type: downloadType,
+      apiEndoint: '/api/Report/GetRouteWiseSalesReportExport',
+      fileName: 'Routes_WiseSalesReports',
+      type: downloadType
     });
   };
 
   const filter_schema = yup.object({
-    fromDate: yup.string().trim().required("From date is required"),
-    toDate: yup.string().trim().required("To date is required"),
+    fromDate: yup.string().trim().required('From date is required'),
+    toDate: yup.string().trim().required('To date is required')
   });
 
   //  Hook form for  validation  and  form  handling //
@@ -65,20 +65,20 @@ const RouteWiseSalesReport = () => {
     reset,
     control,
     watch,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(filter_schema),
+    mode: 'all',
+    resolver: yupResolver(filter_schema)
   });
 
   //onSubmit
   const onSubmit = (data) => {
     const {
-      fromDate = "",
-      toDate = "",
+      fromDate = '',
+      toDate = '',
       tripTypeIds = [],
       flightTypeIds = [],
-      filterTypeId = null,
+      filterTypeId = null
     } = data;
 
     const payload = {
@@ -88,7 +88,7 @@ const RouteWiseSalesReport = () => {
       toDate,
       tripTypeIds: tripTypeIds.map((item) => item.id),
       flightTypeIds: flightTypeIds.map((item) => item.id),
-      filterTypeId: filterTypeId ? parseInt(filterTypeId) : null,
+      filterTypeId: filterTypeId ? parseInt(filterTypeId) : null
     };
 
     if (fromDate && toDate) {
@@ -97,50 +97,50 @@ const RouteWiseSalesReport = () => {
     }
   };
 
-  const fromDate = watch("fromDate");
-  const toDate = watch("toDate");
+  const fromDate = watch('fromDate');
+  const toDate = watch('toDate');
 
   const totalSalesAmount = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainSalesAmount = data?.salesAmount;
       return sum + mainSalesAmount;
     },
-    0,
+    0
   );
   const totalSalesContribution = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainSalesContribution = data?.salesContribution;
       return sum + mainSalesContribution;
     },
-    0,
+    0
   );
   const totalNumberOfTicket = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainnumberOfTicket = data?.numberOfTicket;
       return sum + mainnumberOfTicket;
     },
-    0,
+    0
   );
   const totalSumOfTicketCount = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainsumOfTicketCount = data?.sumOfTicketCount;
       return sum + mainsumOfTicketCount;
     },
-    0,
+    0
   );
   const grandTotalSegment = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
       const maintotalSegment = data?.totalSegment;
       return sum + maintotalSegment;
     },
-    0,
+    0
   );
 
   return (
     <div>
       <PageTitle
-        activeMenu={"Route Wise Sales Report"}
-        motherMenu={"Sales Reports"}
+        activeMenu={'Route Wise Sales Report'}
+        motherMenu={'Sales Reports'}
       />
       <div className="row">
         <div className="col-lg-12">
@@ -154,15 +154,14 @@ const RouteWiseSalesReport = () => {
                     id="downloadType"
                     name="downloadType"
                     disabled={!allRoutesReportsData?.data?.data}
-                    {...register("type")}
+                    {...register('type')}
                     onChange={(e) => {
                       reportDonwloadhandler(e.target.value);
-                    }}
-                  >
-                    <option value={""} hidden>
+                    }}>
+                    <option value={''} hidden>
                       Download As
                     </option>
-                    {downloadTypes?.map(({ name = "", id = "" }) => (
+                    {downloadTypes?.map(({ name = '', id = '' }) => (
                       <option value={id} key={id}>
                         {name}
                       </option>
@@ -180,8 +179,7 @@ const RouteWiseSalesReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="fromDate"
-                        >
+                          htmlFor="fromDate">
                           From Date
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -191,7 +189,7 @@ const RouteWiseSalesReport = () => {
                             className="form-control"
                             id="fromDate"
                             name="fromDate"
-                            {...register("fromDate")}
+                            {...register('fromDate')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -206,8 +204,7 @@ const RouteWiseSalesReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="toDate "
-                        >
+                          htmlFor="toDate ">
                           To Date
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -217,7 +214,7 @@ const RouteWiseSalesReport = () => {
                             className="form-control"
                             id="toDate"
                             name="toDate"
-                            {...register("toDate")}
+                            {...register('toDate')}
                             min={fromDate}
                             disabled={!fromDate}
                           />
@@ -235,14 +232,13 @@ const RouteWiseSalesReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="flightTypeIds"
-                        >
+                          htmlFor="flightTypeIds">
                           Sector
                         </label>
                         <div className="col-lg-12">
                           <Controller
                             control={control}
-                            name={"flightTypeIds"}
+                            name={'flightTypeIds'}
                             defaultValue={[]}
                             render={({ field }) => (
                               <Select
@@ -267,14 +263,13 @@ const RouteWiseSalesReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="tripTypeIds"
-                        >
+                          htmlFor="tripTypeIds">
                           Route Type
                         </label>
                         <div className="col-lg-12">
                           <Controller
                             control={control}
-                            name={"tripTypeIds"}
+                            name={'tripTypeIds'}
                             defaultValue={[]}
                             render={({ field }) => (
                               <Select
@@ -299,8 +294,7 @@ const RouteWiseSalesReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="filterTypeId"
-                        >
+                          htmlFor="filterTypeId">
                           High/Low
                         </label>
                         <div className="col-lg-12">
@@ -308,13 +302,12 @@ const RouteWiseSalesReport = () => {
                             className="form-select"
                             id="filterTypeId"
                             name="filterTypeId"
-                            {...register("filterTypeId")}
-                            disabled={!fromDate || !toDate}
-                          >
-                            <option value={""} hidden>
+                            {...register('filterTypeId')}
+                            disabled={!fromDate || !toDate}>
+                            <option value={''} hidden>
                               Select one
                             </option>
-                            {lowToHighData?.map(({ name = "", id = "" }) => (
+                            {lowToHighData?.map(({ name = '', id = '' }) => (
                               <option value={id} key={id}>
                                 {name}
                               </option>
@@ -329,11 +322,10 @@ const RouteWiseSalesReport = () => {
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          disabled={allRoutesReportsDataLoading}
-                        >
+                          disabled={allRoutesReportsDataLoading}>
                           {allRoutesReportsDataLoading
-                            ? "Searching..."
-                            : "Search"}
+                            ? 'Searching...'
+                            : 'Search'}
                         </button>
                         <button
                           type="button"
@@ -341,8 +333,7 @@ const RouteWiseSalesReport = () => {
                           onClick={() => {
                             queryReset();
                             reset();
-                          }}
-                        >
+                          }}>
                           Reset
                         </button>
                       </div>
@@ -360,10 +351,9 @@ const RouteWiseSalesReport = () => {
               <div className="card-body">
                 <Table
                   responsive
-                  className="primary-table-bordered table-bordered"
-                >
+                  className="primary-table-bordered table-bordered">
                   <thead className="thead-primary text-center">
-                    <tr style={{ whiteSpace: "nowrap", fontWeight: "bold" }}>
+                    <tr style={{ whiteSpace: 'nowrap', fontWeight: 'bold' }}>
                       <th colSpan={2}>Route and Airlines Code</th>
                       <th>Sales</th>
                       <th>Sales Contribution</th>
@@ -394,7 +384,7 @@ const RouteWiseSalesReport = () => {
                             {data?.detailsList.map((details) => (
                               <tr key={details.airlinesCode}>
                                 <td></td>
-                                <td>{details.airlinesCode || ""}</td>
+                                <td>{details.airlinesCode || ''}</td>
                                 <td>{details.salesAmount?.toFixed(2)}</td>
                                 <td>
                                   {details.salesContribution?.toFixed(2)}%
@@ -432,4 +422,3 @@ const RouteWiseSalesReport = () => {
 };
 
 export default RouteWiseSalesReport;
-

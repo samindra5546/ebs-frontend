@@ -1,17 +1,17 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import useUrlPagination from "../../hooks/useUrlPagination";
-import TableSearchBar from "../Common/TableComponents/TableSearchBar";
-import PageTitle from "../SharedLayouts/PageTitle";
-import RolesTable from "./RolesTable";
-import useFlightCreate from "../../hooks/useFlightCreate";
-import useFlightUpdate from "../../hooks/useFlightUpdate";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import useUrlPagination from '../../hooks/useUrlPagination';
+import TableSearchBar from '../Common/TableComponents/TableSearchBar';
+import PageTitle from '../SharedLayouts/PageTitle';
+import RolesTable from './RolesTable';
+import useFlightCreate from '../../hooks/useFlightCreate';
+import useFlightUpdate from '../../hooks/useFlightUpdate';
 
 const Roles = () => {
-  const [roleId, setRoleId] = useState("");
+  const [roleId, setRoleId] = useState('');
   const inputFormRef = useRef(null);
 
   //getting roles data
@@ -22,17 +22,17 @@ const Roles = () => {
   const {
     isLoading: allRolesLoading,
     refetch,
-    data: { data: allRoles = {} } = {},
+    data: { data: allRoles = {} } = {}
   } = useQuery(
     [
-      `/api/Role/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Role/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
 
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //role create schema
@@ -41,27 +41,27 @@ const Roles = () => {
       name: yup
         .string()
         .trim()
-        .required("Role is required")
-        .max(200, "Role should be less than 200 characters"),
+        .required('Role is required')
+        .max(200, 'Role should be less than 200 characters')
     })
     .required();
 
   // role create mutation
   const { mutate: roleAddMutate, isLoading: roleLoading } = useFlightCreate({
-    endpoint: "/api/Role/Add",
+    endpoint: '/api/Role/Add',
     onSuccess: () => {
       reset();
       refetch();
-    },
+    }
   });
   // role update mutation
   const { mutate: roleUpdateMutate } = useFlightUpdate({
-    endpoint: "/api/Role/Update",
+    endpoint: '/api/Role/Update',
     onSuccess: () => {
       refetch();
       reset();
-      setRoleId("");
-    },
+      setRoleId('');
+    }
   });
 
   // role submit form
@@ -72,17 +72,17 @@ const Roles = () => {
     setFocus,
     clearErrors,
     reset,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(role_schema),
+    mode: 'all',
+    resolver: yupResolver(role_schema)
   });
 
   const onSubmit = (data) => {
     if (roleId) {
       roleUpdateMutate({
         id: roleId,
-        name: data.name,
+        name: data.name
       });
     } else {
       roleAddMutate(data);
@@ -93,18 +93,18 @@ const Roles = () => {
     setRoleId(data?.id);
     setSingleRole(data);
     clearErrors();
-    setValue("name", data.name);
-    setFocus("name");
+    setValue('name', data.name);
+    setFocus('name');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
 
   const singleUpdate = (data) => {
     clearErrors();
-    setValue("name", data.name);
-    setFocus("name");
+    setValue('name', data.name);
+    setFocus('name');
   };
 
   return (
@@ -126,8 +126,7 @@ const Roles = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-rolename"
-                        >
+                          htmlFor="val-rolename">
                           Role Name
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -138,7 +137,7 @@ const Roles = () => {
                             id="val-rolename"
                             name="val-rolename"
                             placeholder="Enter role name"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -153,9 +152,8 @@ const Roles = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={roleLoading}
-                            >
-                              {roleLoading ? `Saving...` : "Save"}
+                              disabled={roleLoading}>
+                              {roleLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button type="submit" className="btn btn-primary">
@@ -168,8 +166,7 @@ const Roles = () => {
                               onClick={() => {
                                 singleUpdate(singleRole);
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -177,11 +174,10 @@ const Roles = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setRoleId("");
+                              setRoleId('');
                             }}
-                            className="btn btn-danger"
-                          >
-                            {roleId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {roleId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>

@@ -1,11 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useState } from "react";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import FailedAutoTicketsTable from "./FailedAutoTicketsTable";
-import AdvanceFilter from "../../Common/AdvanceFilter/AdvanceFilter";
-import AdvanceFilterIcon from "../../Common/AdvanceFilter/AdvanceFilterIcon";
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useState } from 'react';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import FailedAutoTicketsTable from './FailedAutoTicketsTable';
+import AdvanceFilter from '../../Common/AdvanceFilter/AdvanceFilter';
+import AdvanceFilterIcon from '../../Common/AdvanceFilter/AdvanceFilterIcon';
 
 const FailedAutoTickets = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -19,16 +19,16 @@ const FailedAutoTickets = () => {
   //getting all  data
   const {
     isLoading: allFailedAutoTicketLoading,
-    data: { data: allFailedAutoTicketData = {} } = {},
+    data: { data: allFailedAutoTicketData = {} } = {}
   } = useQuery(
     [
-      `/api/FailedAutoTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`,
+      `/api/FailedAutoTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   return (
@@ -40,7 +40,7 @@ const FailedAutoTickets = () => {
             <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Failed Auto Tickets</h4>
               <div className="d-flex gap-2 align-items-center">
-                <TableSearchBar placeholderText={"Enter booking id"} />
+                <TableSearchBar placeholderText={'Enter booking id'} />
                 <AdvanceFilterIcon
                   show={show}
                   handleShow={handleShow}

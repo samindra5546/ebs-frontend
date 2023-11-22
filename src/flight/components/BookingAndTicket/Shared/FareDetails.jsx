@@ -1,4 +1,4 @@
-import { getPassengerType } from "../../../helpers/utilities";
+import { getPassengerType } from '../../../helpers/utilities';
 
 const FareDetails = ({ ticket = {} }) => {
   return (
@@ -19,11 +19,11 @@ const FareDetails = ({ ticket = {} }) => {
               <tr className="" key={index}>
                 <td>{index + 1}</td>
                 <td>{getPassengerType(fare?.type)}</td>
-                <td>{fare?.baseSellingPrice?.toLocaleString("en-IN") ?? 0}</td>
-                <td>{fare?.taxSellingPrice?.toLocaleString("en-IN") ?? 0}</td>
-                <td>{fare?.ait?.toLocaleString("en-IN") ?? 0}</td>
+                <td>{fare?.baseSellingPrice?.toLocaleString('en-IN') ?? 0}</td>
+                <td>{fare?.taxSellingPrice?.toLocaleString('en-IN') ?? 0}</td>
+                <td>{fare?.ait?.toLocaleString('en-IN') ?? 0}</td>
                 <td>{fare?.count}</td>
-                <td>{fare?.totalAmount?.toLocaleString("en-IN") ?? 0}</td>
+                <td>{fare?.totalAmount?.toLocaleString('en-IN') ?? 0}</td>
               </tr>
             );
           })}
@@ -31,46 +31,46 @@ const FareDetails = ({ ticket = {} }) => {
             <td colSpan={5}></td>
             <td className="title">Sub Total</td>
             <td className="title">
-              {" "}
-              {ticket?.totalGrossSellingPrice?.toLocaleString("en-IN") ?? 0}
+              {' '}
+              {ticket?.totalGrossSellingPrice?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
             <td colSpan={5}></td>
             <td>Travel Insurance</td>
             <td>
-              {ticket?.totalInsuranceAmount?.toLocaleString("en-IN") ?? 0}
+              {ticket?.totalInsuranceAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
             <td colSpan={5}></td>
             <td>Platform Fees</td>
             <td>
-              {ticket?.totalPlatformFeesAmount?.toLocaleString("en-IN") ?? 0}
+              {ticket?.totalPlatformFeesAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
             <td colSpan={5}></td>
             <td>Gateway Charge</td>
-            <td>{ticket?.totalGatewayCharge?.toLocaleString("en-IN") ?? 0}</td>
+            <td>{ticket?.totalGatewayCharge?.toLocaleString('en-IN') ?? 0}</td>
           </tr>
           <tr className="">
             <td colSpan={5}></td>
             <td>Coupon (-)</td>
-            <td>{ticket?.totalCouponAmount?.toLocaleString("en-IN") ?? 0}</td>
+            <td>{ticket?.totalCouponAmount?.toLocaleString('en-IN') ?? 0}</td>
           </tr>
           <tr className="">
             <td colSpan={5}></td>
             <td>Special Coupon (-)</td>
             <td>
-              {ticket?.totalSpecialCouponAmount?.toLocaleString("en-IN") ?? 0}
+              {ticket?.totalSpecialCouponAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr className="">
             <td colSpan={5}></td>
             <td className="title">Grand Total</td>
             <td className="title">
-              {ticket?.totalCustomerReceivable?.toLocaleString("en-IN") ?? 0}
+              {ticket?.totalCustomerReceivable?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
         </tbody>

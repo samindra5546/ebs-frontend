@@ -128,7 +128,6 @@ const ReportTable = ({ data, reportValue }) => {
 
   return (
     <div>
-
       <CustomTourTableClient
         columns={
           reportValue == '1'

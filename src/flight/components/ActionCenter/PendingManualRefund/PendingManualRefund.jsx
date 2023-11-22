@@ -1,11 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useState } from "react";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import PendingManualRefundTable from "./PendingManualRefundTable";
-import AdvanceFilterIcon from "../../Common/AdvanceFilter/AdvanceFilterIcon";
-import AdvanceFilter from "../../Common/AdvanceFilter/AdvanceFilter";
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useState } from 'react';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import PendingManualRefundTable from './PendingManualRefundTable';
+import AdvanceFilterIcon from '../../Common/AdvanceFilter/AdvanceFilterIcon';
+import AdvanceFilter from '../../Common/AdvanceFilter/AdvanceFilter';
 
 const PendingManualRefund = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -20,16 +20,16 @@ const PendingManualRefund = () => {
   //getting all  data
   const {
     isLoading: allPendingManualRefundLoading,
-    data: { data: allPendingManualRefundData = {} } = {},
+    data: { data: allPendingManualRefundData = {} } = {}
   } = useQuery(
     [
-      `/api/PendingManualRefund/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`,
+      `/api/PendingManualRefund/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   return (
@@ -44,7 +44,7 @@ const PendingManualRefund = () => {
             <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Pending Manual Refund</h4>
               <div className="d-flex gap-2 align-items-center">
-                <TableSearchBar placeholderText={"Enter booking id"} />
+                <TableSearchBar placeholderText={'Enter booking id'} />
                 <AdvanceFilterIcon
                   show={show}
                   handleShow={handleShow}

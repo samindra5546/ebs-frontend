@@ -25,7 +25,7 @@
     @include custommq($min: 48rem, $max: 74.9375rem) {
       display: none;
     }
-    @at-root [data-sibebarbg="color_2"] & {
+    @at-root [data-sibebarbg='color_2'] & {
       color: $white;
     }
   }

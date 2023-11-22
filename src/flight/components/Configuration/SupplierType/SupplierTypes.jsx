@@ -1,14 +1,14 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import SupplierTypeTable from "./SupplierTypesTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import flightAPI from '../../../helpers/flightAPI';
+import mutationToaster from '../../../helpers/mutationToaster';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import SupplierTypeTable from './SupplierTypesTable';
 
 // supplier type validation schema
 const supplierTypeSchema = yup
@@ -16,13 +16,13 @@ const supplierTypeSchema = yup
     name: yup
       .string()
       .trim()
-      .required("Supplier Name is required")
-      .max(200, "Supplier Name should be less than 200 characters"),
+      .required('Supplier Name is required')
+      .max(200, 'Supplier Name should be less than 200 characters'),
     description: yup
       .string()
       .trim()
-      .required("Description is required")
-      .max(500, "Description should be less than 500 characters"),
+      .required('Description is required')
+      .max(500, 'Description should be less than 500 characters')
   })
   .required();
 
@@ -31,8 +31,8 @@ const SupplierTypes = () => {
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [supplierTypeId, setSupplierTypeId] = useState("");
-  const [singleSupplierType, setSingleSupplierType] = useState("");
+  const [supplierTypeId, setSupplierTypeId] = useState('');
+  const [singleSupplierType, setSingleSupplierType] = useState('');
 
   // Module submit form
   const {
@@ -42,55 +42,55 @@ const SupplierTypes = () => {
     setFocus,
     reset,
     clearErrors,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(supplierTypeSchema),
+    mode: 'all',
+    resolver: yupResolver(supplierTypeSchema)
   });
 
   //getting supplierType data
   const {
     refetch,
     isLoading: supplierTypeDataLoading,
-    data: { data: supplierTypeData = {} } = {},
+    data: { data: supplierTypeData = {} } = {}
   } = useQuery(
     [
-      `/api/SupplierType/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/SupplierType/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   // Add Mutation
   const { mutate: addSupplierTypeMutation, isLoading: addSupplierTypeLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(flightAPI.post("/api/SupplierType/Add", payload)),
+        mutationToaster(flightAPI.post('/api/SupplierType/Add', payload)),
       {
         onSuccess: () => {
           refetch();
           reset();
-        },
-      },
+        }
+      }
     );
 
   // Update Mutation
   const {
     mutate: updateSupplierTypeMutation,
-    isLoading: updateSupplierTypeLoading,
+    isLoading: updateSupplierTypeLoading
   } = useMutation(
     (payload) =>
-      mutationToaster(flightAPI.put("/api/SupplierType/Update", payload)),
+      mutationToaster(flightAPI.put('/api/SupplierType/Update', payload)),
     {
       onSuccess: () => {
         setSingleSupplierType(null);
         refetch();
         reset();
-      },
-    },
+      }
+    }
   );
 
   const formSubmitHandler = (data) => {
@@ -99,9 +99,9 @@ const SupplierTypes = () => {
     } else {
       updateSupplierTypeMutation({
         ...singleSupplierType,
-        ...data,
+        ...data
       });
-      setSupplierTypeId("");
+      setSupplierTypeId('');
     }
   };
 
@@ -109,20 +109,20 @@ const SupplierTypes = () => {
     clearErrors();
     setSingleSupplierType(data);
     setSupplierTypeId(data?.id);
-    setValue("name", data?.name);
-    setValue("description", data?.description);
-    setFocus("name");
+    setValue('name', data?.name);
+    setValue('description', data?.description);
+    setFocus('name');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop - 100,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop - 100
     });
   };
 
   const singleUpdate = (data) => {
     clearErrors();
-    setValue("name", data?.name);
-    setValue("description", data?.description);
-    setFocus("name");
+    setValue('name', data?.name);
+    setValue('description', data?.description);
+    setFocus('name');
   };
 
   return (
@@ -135,7 +135,7 @@ const SupplierTypes = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {!!supplierTypeId ? "Update" : "Add"} Supplier Type
+                {!!supplierTypeId ? 'Update' : 'Add'} Supplier Type
               </h4>
             </div>
             <div className="card-body">
@@ -143,16 +143,14 @@ const SupplierTypes = () => {
                 {/* input form section */}
                 <form
                   className="form-valide"
-                  onSubmit={handleSubmit(formSubmitHandler)}
-                >
+                  onSubmit={handleSubmit(formSubmitHandler)}>
                   <div className="row">
                     <div className="col-xl-6">
                       {/* name input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-name"
-                        >
+                          htmlFor="val-name">
                           Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -163,7 +161,7 @@ const SupplierTypes = () => {
                             id="val-name"
                             name="val-name"
                             placeholder="Enter name"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -176,8 +174,7 @@ const SupplierTypes = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-description"
-                        >
+                          htmlFor="val-description">
                           Description
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -188,8 +185,7 @@ const SupplierTypes = () => {
                             name="val-description"
                             rows="3"
                             placeholder="Add description...."
-                            {...register("description")}
-                          ></textarea>
+                            {...register('description')}></textarea>
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.description?.message}
@@ -204,19 +200,17 @@ const SupplierTypes = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={addSupplierTypeLoading}
-                            >
-                              {addSupplierTypeLoading ? `Saving...` : "Save"}
+                              disabled={addSupplierTypeLoading}>
+                              {addSupplierTypeLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={updateSupplierTypeLoading}
-                            >
+                              disabled={updateSupplierTypeLoading}>
                               {updateSupplierTypeLoading
-                                ? "Updating..."
-                                : "Update"}
+                                ? 'Updating...'
+                                : 'Update'}
                             </button>
                           )}
                           {supplierTypeId && (
@@ -225,8 +219,7 @@ const SupplierTypes = () => {
                               onClick={() => {
                                 singleUpdate(singleSupplierType);
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -236,9 +229,8 @@ const SupplierTypes = () => {
                               reset();
                               setSupplierTypeId(null);
                             }}
-                            className="btn btn-danger"
-                          >
-                            {supplierTypeId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {supplierTypeId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>

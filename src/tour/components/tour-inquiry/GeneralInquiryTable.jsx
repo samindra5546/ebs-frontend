@@ -53,7 +53,7 @@ export const GeneralInquiryTable = ({
       state: {
         selectedData: rowData.tourInquiryId,
         selectedinquiryNumber: rowData.inquiryNumber,
-        path  :"generalInquiry"
+        path: 'generalInquiry'
       }
     });
   };

@@ -1,71 +1,71 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import SMSTemplateTable from "./SMSTemplateTable";
-import useFlightCreate from "../../../hooks/useFlightCreate";
-import useFlightUpdate from "../../../hooks/useFlightUpdate";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import SMSTemplateTable from './SMSTemplateTable';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 
 const SMSTemplate = () => {
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [smsTemplateUpdate, setSMSTemplateUpdate] = useState("");
+  const [smsTemplateUpdate, setSMSTemplateUpdate] = useState('');
 
   //getting sms template data
   const {
     refetch,
     isLoading: smsTemplateDataLoading,
-    data: { data: smsTemplateData = {} } = {},
+    data: { data: smsTemplateData = {} } = {}
   } = useQuery(
     [
-      `/api/SMSTemplate/GetAll?Message=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/SMSTemplate/GetAll?Message=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //getting notification Area data
   const { data: { data: notificationAreaData = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForNotificationArea",
+    '/api/CommonDropdown/DropdownForNotificationArea'
   ]);
   //getting notification receiver data
   const { data: { data: notificationReceiverAreaData = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForNotificationReceiver",
+    '/api/CommonDropdown/DropdownForNotificationReceiver'
   ]);
   //getting notification option data
   const { data: { data: notificationOptionData = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForNotificationData",
+    '/api/CommonDropdown/DropdownForNotificationData'
   ]);
 
   const notificationAreaIds = notificationAreaData.map((item) => `${item.id}`);
   const notificationOptionIds = notificationOptionData.map(
-    (item) => `${item.id}`,
+    (item) => `${item.id}`
   );
   // validation schema
   const validationSchema = yup
     .object({
       notificationAreaId: yup
         .mixed()
-        .required("Notification area is required")
-        .oneOf(notificationAreaIds ?? [], "Notification area is required"),
+        .required('Notification area is required')
+        .oneOf(notificationAreaIds ?? [], 'Notification area is required'),
       notificationReceiverId: yup
         .mixed()
-        .required("Select one receiver type")
-        .oneOf(notificationOptionIds ?? [], "Notification area is required"),
+        .required('Select one receiver type')
+        .oneOf(notificationOptionIds ?? [], 'Notification area is required'),
       message: yup
         .string()
         .trim()
-        .required("Messge is required")
-        .max(500, "Message should be less than 500 characters"),
+        .required('Messge is required')
+        .max(500, 'Message should be less than 500 characters')
     })
     .required();
 
@@ -78,33 +78,33 @@ const SMSTemplate = () => {
     reset,
     clearErrors,
     getValues,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(validationSchema),
+    mode: 'all',
+    resolver: yupResolver(validationSchema)
   });
 
   // Add Mutation
   const { mutate: addSMSTemplateMutation, isLoading: addSMSTemplateLoading } =
     useFlightCreate({
-      endpoint: "/api/SMSTemplate/Add",
+      endpoint: '/api/SMSTemplate/Add',
       onSuccess: () => {
         refetch();
         reset();
-      },
+      }
     });
 
   // Update Mutation
   const {
     mutate: updateSMSlTemplateMutation,
-    isLoading: updateSMSlTemplateLoading,
+    isLoading: updateSMSlTemplateLoading
   } = useFlightUpdate({
-    endpoint: "/api/SMSTemplate/Update",
+    endpoint: '/api/SMSTemplate/Update',
     onSuccess: () => {
       setSMSTemplateUpdate(null);
       refetch();
       reset();
-    },
+    }
   });
 
   const formSubmitHandler = (data) => {
@@ -113,26 +113,26 @@ const SMSTemplate = () => {
     } else {
       updateSMSlTemplateMutation({
         ...smsTemplateUpdate,
-        ...data,
+        ...data
       });
     }
   };
 
   const setFormData = (data) => {
-    setValue("notificationAreaId", `${data?.notificationAreaId}`);
-    setValue("notificationReceiverId", `${data?.notificationReceiverId}`);
-    setValue("message", data?.message);
-    setFocus("notificationAreaId");
+    setValue('notificationAreaId', `${data?.notificationAreaId}`);
+    setValue('notificationReceiverId', `${data?.notificationReceiverId}`);
+    setValue('message', data?.message);
+    setFocus('notificationAreaId');
   };
 
   const selectForUpdateHandler = (data) => {
     clearErrors();
     setSMSTemplateUpdate(data);
     setFormData(data);
-    setFocus("notificationAreaId");
+    setFocus('notificationAreaId');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop - 100,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop - 100
     });
   };
 
@@ -140,11 +140,11 @@ const SMSTemplate = () => {
     try {
       const textToCopy = text;
       // await navigator.clipboard.writeText(textToCopy);
-      let messageVal = getValues("message");
+      let messageVal = getValues('message');
       let modiString = messageVal + textToCopy;
-      setValue("message", modiString);
+      setValue('message', modiString);
     } catch (error) {
-      console.error("Failed to copy text:", error);
+      console.error('Failed to copy text:', error);
     }
   };
 
@@ -158,7 +158,7 @@ const SMSTemplate = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {smsTemplateUpdate?.id ? "Update" : "Create"} SMS Template
+                {smsTemplateUpdate?.id ? 'Update' : 'Create'} SMS Template
               </h4>
             </div>
             <div className="card-body">
@@ -166,16 +166,14 @@ const SMSTemplate = () => {
                 {/* input form section */}
                 <form
                   className="form-valide"
-                  onSubmit={handleSubmit(formSubmitHandler)}
-                >
+                  onSubmit={handleSubmit(formSubmitHandler)}>
                   <div className="row">
                     <div className="col-xl-12">
                       {/* notification area input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-notificationAreaId"
-                        >
+                          htmlFor="val-notificationAreaId">
                           Notification Area
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -184,17 +182,16 @@ const SMSTemplate = () => {
                             className="form-select"
                             id="val-notificationAreaId"
                             name="notificationAreaId"
-                            {...register("notificationAreaId")}
-                          >
-                            <option value={""} hidden>
+                            {...register('notificationAreaId')}>
+                            <option value={''} hidden>
                               Please select one
                             </option>
                             {notificationAreaData?.map(
-                              ({ name = "", id = "" }) => (
+                              ({ name = '', id = '' }) => (
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
-                              ),
+                              )
                             )}
                           </select>
                           {errors && (
@@ -208,8 +205,7 @@ const SMSTemplate = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-receiverId"
-                        >
+                          htmlFor="val-receiverId">
                           Receiver
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -218,17 +214,16 @@ const SMSTemplate = () => {
                             className="form-select"
                             id="val-receiverId"
                             name="notificationReceiverId"
-                            {...register("notificationReceiverId")}
-                          >
-                            <option value={""} hidden>
+                            {...register('notificationReceiverId')}>
+                            <option value={''} hidden>
                               Please select one
                             </option>
                             {notificationReceiverAreaData?.map(
-                              ({ name = "", id = "" }) => (
+                              ({ name = '', id = '' }) => (
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
-                              ),
+                              )
                             )}
                           </select>
                           {errors && (
@@ -243,26 +238,24 @@ const SMSTemplate = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-message"
-                        >
+                          htmlFor="val-message">
                           Message
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <div className="pb-3">
-                            {" "}
+                            {' '}
                             Format:
                             {notificationOptionData?.map(
-                              ({ name = "", id = "" }) => (
+                              ({ name = '', id = '' }) => (
                                 <span
                                   key={id}
                                   className="text-primary m-1 inline-block"
                                   role="button"
-                                  onClick={() => handleCopy(name)}
-                                >
+                                  onClick={() => handleCopy(name)}>
                                   {name},
                                 </span>
-                              ),
+                              )
                             )}
                           </div>
                           <textarea
@@ -271,8 +264,7 @@ const SMSTemplate = () => {
                             name="message"
                             rows="5"
                             placeholder="Write your message here..."
-                            {...register("message")}
-                          ></textarea>
+                            {...register('message')}></textarea>
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.message?.message}
@@ -307,19 +299,17 @@ const SMSTemplate = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={addSMSTemplateLoading}
-                            >
-                              {addSMSTemplateLoading ? `Saving...` : "Save"}
+                              disabled={addSMSTemplateLoading}>
+                              {addSMSTemplateLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={updateSMSlTemplateLoading}
-                            >
+                              disabled={updateSMSlTemplateLoading}>
                               {updateSMSlTemplateLoading
-                                ? "Updating..."
-                                : "Update"}
+                                ? 'Updating...'
+                                : 'Update'}
                             </button>
                           )}
                           {smsTemplateUpdate?.id && (
@@ -328,8 +318,7 @@ const SMSTemplate = () => {
                               className="btn btn-info"
                               onClick={() => {
                                 setFormData(smsTemplateUpdate);
-                              }}
-                            >
+                              }}>
                               Reset
                             </button>
                           )}
@@ -339,9 +328,8 @@ const SMSTemplate = () => {
                               reset();
                               setSMSTemplateUpdate({});
                             }}
-                            className="btn btn-danger"
-                          >
-                            {smsTemplateUpdate?.id ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {smsTemplateUpdate?.id ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>

@@ -1,31 +1,31 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import React from "react";
-import { Controller, useForm } from "react-hook-form";
-import * as yup from "yup";
+import { yupResolver } from '@hookform/resolvers/yup';
+import React from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import * as yup from 'yup';
 
 const SplitTicketNumberForm = ({
   disabled = false,
   totalTickets,
-  setNumberOfTickets = () => {},
+  handleTicketNumberChange = () => {}
 }) => {
   //split size  schema
   const splitTicketNumberFormSchema = yup
     .object({
       splitSize: yup
         .number()
-        .typeError("Please enter a valid number")
-        .min(2, "Minimum number of tickets is 2")
-        .required("Number of tickets is required"),
+        .typeError('Please enter a valid number')
+        .min(2, 'Minimum number of tickets is 2')
+        .required('Number of tickets is required')
     })
     .required();
 
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(splitTicketNumberFormSchema),
+    mode: 'all',
+    resolver: yupResolver(splitTicketNumberFormSchema)
   });
 
   return (
@@ -40,16 +40,11 @@ const SplitTicketNumberForm = ({
             Cannot split ticket with a single passenger
           </div>
         ) : (
-          <form
-            onSubmit={handleSubmit((data) =>
-              setNumberOfTickets(data?.splitSize),
-            )}
-          >
+          <form onSubmit={handleSubmit(handleTicketNumberChange)}>
             <div className="form-group row flex-wrap gap-3">
               <label
                 className="col-lg-2 col-form-label"
-                htmlFor="val-splitSize"
-              >
+                htmlFor="val-splitSize">
                 Split into:
                 <span className="text-danger">&nbsp;*</span>
               </label>
@@ -86,8 +81,7 @@ const SplitTicketNumberForm = ({
                 <button
                   type="submit"
                   className="btn btn-primary w-100"
-                  disabled={!!errors.splitSize || disabled}
-                >
+                  disabled={!!errors.splitSize || disabled}>
                   Apply
                 </button>
               </div>

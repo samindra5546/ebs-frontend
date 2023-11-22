@@ -1,7 +1,7 @@
-import { Fragment } from 'react'
-import Dropzone from 'react-dropzone'
-import { Controller } from 'react-hook-form'
-import { sizeOfFile } from '../../tour-utils/helperUtils'
+import { Fragment } from 'react';
+import Dropzone from 'react-dropzone';
+import { Controller } from 'react-hook-form';
+import { sizeOfFile } from '../../tour-utils/helperUtils';
 
 export const BrochureUpload = ({ control, path }) => {
   return (
@@ -13,7 +13,7 @@ export const BrochureUpload = ({ control, path }) => {
           <Fragment>
             <Dropzone
               onDrop={(files) => {
-                onChange(files[0])
+                onChange(files[0]);
               }}
               noClick
               accept={{
@@ -69,5 +69,5 @@ export const BrochureUpload = ({ control, path }) => {
         )}
       />
     </Fragment>
-  )
-}
+  );
+};

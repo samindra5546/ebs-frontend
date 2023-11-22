@@ -1,34 +1,34 @@
-import React, { useEffect, useLayoutEffect, useReducer, useState } from "react";
+import React, { useEffect, useLayoutEffect, useReducer, useState } from 'react';
 
-import { useQuery } from "@tanstack/react-query";
-import { Dropdown } from "react-bootstrap";
-import { FaBell, FaUserAlt } from "react-icons/fa";
-import { useLocation, useNavigate } from "react-router-dom";
-import { useMenuContext } from "../../../context/MenuProvider";
+import { useQuery } from '@tanstack/react-query';
+import { Dropdown } from 'react-bootstrap';
+import { FaBell, FaUserAlt } from 'react-icons/fa';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useMenuContext } from '../../../context/MenuProvider';
 import {
   notifyError,
-  notifySuccess,
-} from "../../../flight/components/SharedLayouts/Toaster";
-import useSignalR from "../../../flight/hooks/useSignalR";
-import ProfileMenu from "./ProfileMenu";
-import UnreadNotification from "./UnreadNotification";
+  notifySuccess
+} from '../../../flight/components/SharedLayouts/Toaster';
+import useSignalR from '../../../flight/hooks/useSignalR';
+import ProfileMenu from './ProfileMenu';
+import UnreadNotification from './UnreadNotification';
 
 // REDUCER LOGICS
 function pushNotificationReducer(state, action) {
   let slicedNotifications;
 
   switch (action.type) {
-    case "SET_INITIAL_NOTIFICATIONS":
+    case 'SET_INITIAL_NOTIFICATIONS':
       return {
         unreadNotifications: action.payload?.data,
-        unreadCount: action.payload?.totalRecords,
+        unreadCount: action.payload?.totalRecords
       };
 
-    case "ADD_NOTIFICATION":
+    case 'ADD_NOTIFICATION':
       slicedNotifications = state.unreadNotifications?.slice(0, 19);
       return {
         unreadNotifications: [action.payload, ...slicedNotifications],
-        unreadCount: state.unreadCount + 1,
+        unreadCount: state.unreadCount + 1
       };
 
     default:
@@ -38,7 +38,7 @@ function pushNotificationReducer(state, action) {
 
 const initialState = {
   unreadNotifications: [],
-  unreadCount: 0,
+  unreadCount: 0
 };
 
 const Header = () => {
@@ -54,10 +54,10 @@ const Header = () => {
       setHeaderFix(window.scrollY > 50);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener('scroll', handleScroll);
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener('scroll', handleScroll);
     };
   }, []);
 
@@ -70,33 +70,33 @@ const Header = () => {
 
     // methods
     handleModuleIdChange,
-    handleServiceIdChange,
+    handleServiceIdChange
   } = useMenuContext();
 
   const handleModuleChange = (id) => {
-    navigate("/");
+    navigate('/');
     handleModuleIdChange(id);
   };
 
   const handleServiceChange = (id) => {
-    navigate("/");
+    navigate('/');
     handleServiceIdChange(id);
   };
 
   const [{ unreadNotifications, unreadCount }, dispatch] = useReducer(
     pushNotificationReducer,
-    initialState,
+    initialState
   );
 
   const {
     data: { data: notificationData } = {},
-    refetch: refetchUnreadNotifications,
+    refetch: refetchUnreadNotifications
   } = useQuery([
-    "/api/PushNotification/GetAll?PushNotificationType=3&PageNumber=1&PageSize=20",
+    '/api/PushNotification/GetAll?PushNotificationType=3&PageNumber=1&PageSize=20'
   ]);
 
   useLayoutEffect(() => {
-    dispatch({ type: "SET_INITIAL_NOTIFICATIONS", payload: notificationData });
+    dispatch({ type: 'SET_INITIAL_NOTIFICATIONS', payload: notificationData });
   }, [notificationData]);
 
   const handlePushNotification = (notification) => {
@@ -106,11 +106,11 @@ const Header = () => {
       notifyError(`${notification?.message}`);
     }
 
-    dispatch({ type: "ADD_NOTIFICATION", payload: notification });
+    dispatch({ type: 'ADD_NOTIFICATION', payload: notification });
   };
 
   useLayoutEffect(() => {
-    notifyConn?.on("PushNotification", handlePushNotification);
+    notifyConn?.on('PushNotification', handlePushNotification);
   }, [notifyConn]);
 
   // useLayoutEffect(() => {
@@ -119,8 +119,7 @@ const Header = () => {
 
   return (
     <div
-      className={`header ${headerFix || pathname === "/" ? "is-fixed" : ""}`}
-    >
+      className={`header ${headerFix || pathname === '/' ? 'is-fixed' : ''}`}>
       <div className="header-content">
         <nav className="navbar navbar-expand">
           <div className="collapse navbar-collapse justify-content-between">
@@ -132,8 +131,7 @@ const Header = () => {
                 {/* module selector */}
                 <div
                   className="form-group col-md-3 p-0 d-none d-md-block"
-                  style={{ width: "150px" }}
-                >
+                  style={{ width: '150px' }}>
                   <select
                     className="form-select"
                     id="val-modules"
@@ -141,8 +139,7 @@ const Header = () => {
                     value={moduleId}
                     onChange={(e) => {
                       handleModuleChange(e.target.value);
-                    }}
-                  >
+                    }}>
                     {!moduleData?.length ? (
                       <option value="">No Modules</option>
                     ) : (
@@ -158,8 +155,7 @@ const Header = () => {
                 {/* service selector */}
                 <div
                   className="form-group col-md-3 p-0 d-none d-md-block"
-                  style={{ width: "150px" }}
-                >
+                  style={{ width: '150px' }}>
                   <select
                     className="form-select"
                     id="val-services"
@@ -183,16 +179,14 @@ const Header = () => {
                 {/* action buttons */}
                 <Dropdown
                   as="li"
-                  className="nav-item dropdown notification_dropdown"
-                >
+                  className="nav-item dropdown notification_dropdown">
                   <Dropdown.Toggle
                     className="nav-link i-false c-pointer header-nav-toggle notification_toggle"
-                    variant=""
-                  >
+                    variant="">
                     <FaBell />
                     {!!unreadCount && (
                       <span className="badge badge-pill badge-danger notification_badge">
-                        {unreadCount > 99 ? "99+" : unreadCount}
+                        {unreadCount > 99 ? '99+' : unreadCount}
                       </span>
                     )}
                   </Dropdown.Toggle>
@@ -207,8 +201,7 @@ const Header = () => {
                 <Dropdown as="li" className="nav-item dropdown ">
                   <Dropdown.Toggle
                     className="nav-link i-false c-pointer header-nav-toggle"
-                    variant=""
-                  >
+                    variant="">
                     <FaUserAlt />
                   </Dropdown.Toggle>
                   <ProfileMenu />

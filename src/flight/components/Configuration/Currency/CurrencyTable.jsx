@@ -1,13 +1,13 @@
-import React, { Fragment, useState } from "react";
-import { Table } from "react-bootstrap";
+import React, { Fragment, useState } from 'react';
+import { Table } from 'react-bootstrap';
 
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import Loader from "../../SharedLayouts/Loader";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import useFlightDelete from "../../../hooks/useFlightDelete";
+import Swal from 'sweetalert2';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 
 const CurrencyTable = ({
   data,
@@ -15,17 +15,17 @@ const CurrencyTable = ({
   updateHandler,
   page,
   size,
-  refetch,
+  refetch
 }) => {
-  const [currencyId, setCurrencyId] = useState("");
+  const [currencyId, setCurrencyId] = useState('');
 
   // service Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
-    endpoint: "/api/Currency/Delete",
+    endpoint: '/api/Currency/Delete',
     onSuccess: () => {
-      Swal.fire("Deleted!", "Entry has been deleted.", "success");
+      Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
       refetch();
-    },
+    }
   });
 
   const deleteHandler = (id) => {
@@ -44,7 +44,7 @@ const CurrencyTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col">Country</th>
@@ -52,7 +52,7 @@ const CurrencyTable = ({
             <th scope="col">Code</th>
             <th scope="col">Symbol</th>
             <th scope="col">Status</th>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -66,12 +66,12 @@ const CurrencyTable = ({
             ) : (
               data?.data?.map((item, idx) => {
                 const {
-                  id = "",
-                  name = "",
-                  countryName = "",
-                  code = "",
-                  symbol = "",
-                  isActive = false,
+                  id = '',
+                  name = '',
+                  countryName = '',
+                  code = '',
+                  symbol = '',
+                  isActive = false
                 } = item;
                 return (
                   <tr key={idx}>
@@ -85,12 +85,12 @@ const CurrencyTable = ({
                     <td>
                       {isActive ? (
                         <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i>{" "}
+                          <i className="fa fa-circle text-success me-1"></i>{' '}
                           Active
                         </div>
                       ) : (
                         <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i>{" "}
+                          <i className="fa fa-circle text-danger me-1"></i>{' '}
                           Inactive
                         </div>
                       )}
@@ -100,8 +100,7 @@ const CurrencyTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => updateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {deleteLoading && currencyId === id ? (
@@ -111,8 +110,7 @@ const CurrencyTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               deleteHandler(id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}

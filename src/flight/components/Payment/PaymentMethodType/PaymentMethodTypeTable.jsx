@@ -1,13 +1,13 @@
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import flightAPI from "../../../helpers/flightAPI";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import ConfirmModal from "../../SharedLayouts/ConfirmModal";
-import Loader from "../../SharedLayouts/Loader";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
+import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import flightAPI from '../../../helpers/flightAPI';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import ConfirmModal from '../../SharedLayouts/ConfirmModal';
+import Loader from '../../SharedLayouts/Loader';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import { notifySuccess } from '../../SharedLayouts/Toaster';
 
 const PaymentMethodTypeTable = ({
   allPaymentMethodTypes,
@@ -15,25 +15,25 @@ const PaymentMethodTypeTable = ({
   size,
   paymentUpdateHandler,
   allPaymentMethodTypesLoading,
-  refetch,
+  refetch
 }) => {
   const [open, setOpen] = useState(false);
-  const [PamentMethodTypeId, setPamentMethodTypeId] = useState("");
+  const [PamentMethodTypeId, setPamentMethodTypeId] = useState('');
 
   // payment Delete mutation
   const { mutate: paymentDeleteMutate, isLoading: paymentDeleteLoading } =
     useMutation(
       () =>
         flightAPI.delete(
-          `/api/PaymentMethodType/Delete?PamentMethodTypeId=${PamentMethodTypeId}`,
+          `/api/PaymentMethodType/Delete?PamentMethodTypeId=${PamentMethodTypeId}`
         ),
       {
         enabled: !!PamentMethodTypeId,
         onSuccess: (response) => {
           notifySuccess(response.data.message);
           refetch();
-        },
-      },
+        }
+      }
     );
   const paymentDeleteHandler = (id) => {
     // eslint-disable-next-line no-restricted-globals
@@ -42,7 +42,7 @@ const PaymentMethodTypeTable = ({
     if (id) {
       setPamentMethodTypeId(id);
     } else {
-      setPamentMethodTypeId("");
+      setPamentMethodTypeId('');
     }
   };
   if (paymentDeleteLoading || allPaymentMethodTypesLoading) {
@@ -52,7 +52,7 @@ const PaymentMethodTypeTable = ({
     <>
       {open && (
         <ConfirmModal
-          msg={"Are you sure to delete this?"}
+          msg={'Are you sure to delete this?'}
           setOpen={setOpen}
           mutate={paymentDeleteMutate}
         />
@@ -60,13 +60,13 @@ const PaymentMethodTypeTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               SL
             </th>
             <th scope="col" className="w-50">
               Payment Method Type
             </th>
-            <th scope="col" className="text-center" style={{ width: "7%" }}>
+            <th scope="col" className="text-center" style={{ width: '7%' }}>
               Action
             </th>
           </tr>
@@ -89,13 +89,11 @@ const PaymentMethodTypeTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => paymentUpdateHandler(role_id)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {Boolean(
-                          paymentDeleteLoading &&
-                            PamentMethodTypeId === role_id,
+                          paymentDeleteLoading && PamentMethodTypeId === role_id
                         ) ? (
                           <Loader roleDeleteLoading />
                         ) : (
@@ -103,15 +101,14 @@ const PaymentMethodTypeTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               paymentDeleteHandler(role_id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}
                       </div>
                     </td>
                   </tr>
-                ),
+                )
               )
             )}
           </tbody>

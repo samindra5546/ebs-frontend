@@ -359,7 +359,7 @@ export const PackageInquirySetup = () => {
                             type="checkbox"
                             {...register('isHajjUmrah', {
                               onChange: (e) => {
-                                setSelectedDropdownPackage([])
+                                setSelectedDropdownPackage([]);
                               }
                             })}
                           />
@@ -402,11 +402,11 @@ export const PackageInquirySetup = () => {
                             options={
                               packageDropdownList ? packageDropdownList : []
                             }
-                            filterOption={option => {
-                              if (watch("isHajjUmrah")) {
-                                return option?.value?.isHajjUmrah === true
+                            filterOption={(option) => {
+                              if (watch('isHajjUmrah')) {
+                                return option?.value?.isHajjUmrah === true;
                               }
-                              return option?.value?.isHajjUmrah === false
+                              return option?.value?.isHajjUmrah === false;
                             }}
                             placeholder="Search a package"
                             styles={customReactSelectStyles}
@@ -471,7 +471,7 @@ export const PackageInquirySetup = () => {
                         <span className="text-danger">&nbsp;*</span>
                       </label>
                       <div className="col-lg-8">
-                        <div className='position-relative'>
+                        <div className="position-relative">
                           <Controller
                             control={control}
                             name="journeyDate"
@@ -493,8 +493,14 @@ export const PackageInquirySetup = () => {
                               />
                             )}
                           />
-                          <img src='/src/images/svg/calenderLogo.svg' alt='Calender logo' width={16} height={16} className='position-absolute'
-                            style={{ top: "calc(50% - 8px)", right: "10px" }} />
+                          <img
+                            src="/src/images/svg/calenderLogo.svg"
+                            alt="Calender logo"
+                            width={16}
+                            height={16}
+                            className="position-absolute"
+                            style={{ top: 'calc(50% - 8px)', right: '10px' }}
+                          />
                         </div>
                         {errors && (
                           <p className="text-danger m-0">
