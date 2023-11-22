@@ -1,0 +1,125 @@
+//hook
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+
+//components
+import { Button, Col, Row } from "react-bootstrap";
+import CommonInputFields from "../common/CommonInputFields";
+
+// APIs
+import { API } from "../../api/endpoints";
+
+//notification toast
+import { BiSearch } from "react-icons/bi";
+import SearchModal from "../common/SearchModal";
+
+const CommonFilterFields = ({
+  fields,
+  getSearchFieldsValue,
+  refetch,
+  searchValues,
+}) => {
+  const [showModal, setShowModal] = useState(false);
+
+  // All Function
+  const {
+    handleSubmit,
+    control,
+    reset,
+    setValue,
+    formState: { errors },
+  } = useForm({
+    defaultValues: searchValues ? searchValues : null,
+  });
+
+  const _handleSubmit = (data) => {
+    getSearchFieldsValue(data);
+  };
+
+  // Close Modal ...
+  const handleCloseModal = () => {
+    setShowModal(false);
+  };
+
+  const getItemFromParentGlTable = (obj) => {
+    obj?.accountNo && setValue("accParent", obj?.accountNo);
+  };
+
+  return (
+    <div className="card-body">
+      <div className="form-validation">
+        <form onSubmit={handleSubmit(_handleSubmit)}>
+          <Row>
+            {fields?.length > 0 &&
+              fields?.map((field) => (
+                <Col xs={12} sm={6} key={field?.name}>
+                  <div className="position-relative">
+                    <CommonInputFields
+                      label={field?.label}
+                      errors={errors}
+                      type={field?.type}
+                      name={field?.name}
+                      control={control}
+                      {...field}
+                      {...(field?.name === "accParent" && {
+                        asyncOptionsUrl:
+                          API.ChartOfParentAccountGetByGLCodeAndTypeId +
+                          `?isActive=true&glCode=`,
+                      })}
+                    />
+                    {field?.name === "accParent" && (
+                      <Button
+                        className="position-absolute top-0 "
+                        variant="outline-primary"
+                        style={{ padding: 6, left: "77%" }}
+                      >
+                        <BiSearch
+                          size={25}
+                          onClick={() => {
+                            setShowModal(true);
+                          }}
+                        />
+                      </Button>
+                    )}
+                  </div>
+                </Col>
+              ))}
+          </Row>
+
+          <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
+            <Button type="submit" variant="primary" className="mt-2">
+              {"Search"}
+            </Button>
+            <button
+              type="button"
+              className="btn btn-danger mt-2"
+              onClick={() => {
+                getSearchFieldsValue({});
+                refetch();
+                const emptyObject = {};
+                for (const key in searchValues) {
+                  // eslint-disable-next-line no-prototype-builtins
+                  if (searchValues.hasOwnProperty(key)) {
+                    emptyObject[key] = "";
+                  }
+                }
+                reset(emptyObject);
+              }}
+            >
+              Clear
+            </button>
+          </div>
+        </form>
+        <SearchModal
+          show={showModal}
+          onClose={handleCloseModal}
+          size={"lg"}
+          criteria={"p"}
+          getItemFromParentGlTable={getItemFromParentGlTable}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default CommonFilterFields;
