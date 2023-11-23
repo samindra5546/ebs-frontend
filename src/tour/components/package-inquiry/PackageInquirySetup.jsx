@@ -3,7 +3,7 @@ import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import Select from 'react-select';
 import * as yup from 'yup';
 import {
@@ -12,12 +12,9 @@ import {
 	useTourQuery
 } from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
-import { TourSmallCounter } from '$tour/components/package-booking/tour-small-counter.component'
-import { TourDialpadStyleSelect } from '$tour/components/common/tour-dialpad-style-select.component'
-import { childAgesList } from '$tour/components/package-booking/staticData/staticData'
-import {
-	getChildAgesArray
-} from '$tour/components/package-booking/package-booking-form-state'
+import { TourSmallCounter } from '$tour/components/package-booking/tour-small-counter.component';
+import { TourDialpadStyleSelect } from '$tour/components/common/tour-dialpad-style-select.component';
+import { childAgesList } from '$tour/components/package-booking/staticData/staticData';
 
 export const PackageInquirySetup = () => {
 	const inputFormRef = useRef(null);
@@ -31,10 +28,8 @@ export const PackageInquirySetup = () => {
 	const [inquiryType, setInquiryType] = useState('2');
 	const [selectedDropdownPackage, setSelectedDropdownPackage] = useState([]);
 	const [selectedJourneyDate, setSelectedJourneyDate] = useState('');
-
 	const [travelerAddPanelOpenStatus, setTravelerAddPanelOpenStatus] = useState(false);
 	const nonInputVariablesInitial = {
-		noOfTravelers: 1,
 		noOfAdults: 1,
 		noOfChilds: 0,
 		noOfInfants: 0
@@ -71,7 +66,7 @@ export const PackageInquirySetup = () => {
 			customerEmail: yup
 				.string()
 				.trim()
-				.nullable()
+				.required('Email is required')
 				.email('Must be a valid email address')
 				.max(100, 'Maximum email length can be 100 characters'),
 			customerMobile: yup
@@ -158,7 +153,10 @@ export const PackageInquirySetup = () => {
 		fields: childAges,
 		append: appendChildAge,
 		remove: removeChildAge
-	} = getChildAgesArray(control);
+	} = useFieldArray({
+		name: 'childAges',
+		control: control
+	});
 
 	const { mutate: piCreateMutation } = useTourPost(`/packageInquiries`, {
 		onSuccess: (response) => {
@@ -199,8 +197,6 @@ export const PackageInquirySetup = () => {
 		);
 		data.childAges = data.childAges.map(item => item.age);
 		data = {...data, ...nonInputVariables}
-		console.log(data)
-		// return
 
 		if (isCreate) {
 			piCreateMutation(data);
@@ -248,8 +244,7 @@ export const PackageInquirySetup = () => {
 		setNonInputVariables({
 			noOfAdults: data.noOfAdults,
 			noOfChilds: data.noOfChilds,
-			noOfInfants: data.noOfInfants,
-			noOfTravelers: data.noOfTravelers,
+			noOfInfants: data.noOfInfants
 		});
 		data.childAges.map(age => {
 			appendChildAge({ "age": age });
@@ -335,6 +330,7 @@ export const PackageInquirySetup = () => {
 												className="col-lg-4 col-form-label"
 												htmlFor="customerEmail">
 												Email Address
+												<span className="text-danger">&nbsp;*</span>
 											</label>
 											<div className="col-lg-8">
 												<input
@@ -360,7 +356,7 @@ export const PackageInquirySetup = () => {
 											</label>
 											<div className="col-lg-8" onClick={(e) => e.stopPropagation()}>
 												<div
-													className="form-control d-flex align-items-center user-select-none justify-content-between text-muted fs-6"
+													className="form-control d-flex align-items-center user-select-none justify-content-between text-dark fs-16"
 													onClick={() => setTravelerAddPanelOpenStatus((prev) => !prev)}
 												>
                         <span>
@@ -442,7 +438,7 @@ export const PackageInquirySetup = () => {
 																		return (
 																			<div
 																				key={index}
-																				className="col-6 col-sm-6 col-md-4">
+																				className="col-6">
 																				<div
 																					className="mx-auto"
 																					style={{ width: 'fit-content' }}>
@@ -557,30 +553,6 @@ export const PackageInquirySetup = () => {
 												<span className="px-3">Yes</span>
 											</div>
 										</div>
-
-										{/*{isTourSpecificInquiry && (*/}
-										{/*  <div className="form-group mb-3 row">*/}
-										{/*    <label*/}
-										{/*      className="col-lg-4 col-form-label"*/}
-										{/*      htmlFor="isHajjUmrah">*/}
-										{/*      Hajj/Umrah*/}
-										{/*    </label>*/}
-										{/*    <div className="col-lg-8">*/}
-										{/*      <input*/}
-										{/*        defaultChecked={false}*/}
-										{/*        className="form-check-input align-bottom"*/}
-										{/*        role="switch"*/}
-										{/*        type="checkbox"*/}
-										{/*        {...register('isHajjUmrah', {*/}
-										{/*          onChange: (e) => {*/}
-										{/*            setSelectedDropdownPackage([])*/}
-										{/*          }*/}
-										{/*        })}*/}
-										{/*      />*/}
-										{/*      <span className="px-3">Yes</span>*/}
-										{/*    </div>*/}
-										{/*  </div>*/}
-										{/*)}*/}
 									</div>
 								</div>
 							</div>
@@ -709,7 +681,7 @@ export const PackageInquirySetup = () => {
 													/>
 													<img
 														src="/src/images/svg/calenderLogo.svg"
-														alt="Calender logo"
+														alt="Calender Icon"
 														width={16}
 														height={16}
 														className="position-absolute"
