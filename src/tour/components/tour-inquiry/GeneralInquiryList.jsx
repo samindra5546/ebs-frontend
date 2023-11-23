@@ -1,17 +1,23 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { useNavigate } from 'react-router-dom';
 import { createColumnHelper } from '@tanstack/react-table';
 import {
+  DeclineAction,
   DeleteAction,
   EditAction,
   ResponseAction
 } from '../common/CustomTourTableActions';
 import { dateFormatter } from '$utilities/dateFormatter';
+import { declineConfirmation } from '../../tour-utils/swal';
+import { useTourPatch } from '$tour-api/tourQueryClient';
+import Swal from 'sweetalert2';
 
 const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
   const navigate = useNavigate();
   const columnHelper = createColumnHelper();
+  const [generalInquiryId, setGeneralInquiryId] = useState(null);
+  
 
   const customerTypes = {
     Reminder: 'New',
@@ -19,6 +25,29 @@ const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
     Declined: 'Closed',
     Closed: 'Closed',
     Booked: 'Booked'
+  };
+
+  //decline mutate
+  const {
+    mutate: generalInquiryDeclineMutate,
+    isLoading: generalInquiryDeclineLoading
+  } = useTourPatch(`tourInquiries/decline/${generalInquiryId}`, {
+    onSuccess: () => {
+      Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success');
+      refetch();
+      setGeneralInquiryId(null);
+    }
+  });
+  const generalInquiryDeclineHandler = (tourInquiryId) => {
+    console.log({tourInquiryId})
+    if (tourInquiryId) {
+      declineConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setGeneralInquiryId(tourInquiryId);
+          generalInquiryDeclineMutate();
+        }
+      });
+    }
   };
 
   //action function
@@ -35,6 +64,7 @@ const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
           />
           <ResponseAction
             onCLick={() => {
+              console.log({tableInstance})
               navigate('/inquiry-response', {
                 state: {
                   selectedData: tableInstance?.row?.original.tourInquiryId,
@@ -46,11 +76,13 @@ const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
             }}
           />
 
-          <DeleteAction
-            title="Package Tag"
-            apiEndpoint={`/packageTags/deleteTag`}
-            id={tableInstance?.row?.original?.id}
-            refetch={generalInquiryRefetch}
+          <DeclineAction
+            onClick={() => {
+               console.log({ tableInstance });
+              generalInquiryDeclineHandler(
+                tableInstance?.row?.original.tourInquiryId
+              );
+            }}
           />
         </div>
       </>
