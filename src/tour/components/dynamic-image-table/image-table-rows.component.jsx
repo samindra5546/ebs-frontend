@@ -150,7 +150,7 @@ function ImageTableRows({
               <input
                 type="text"
                 className="form-control"
-                placeholder="Enter Video Link"
+                placeholder="Enter Vlog Link"
                 {...register(
                   `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.videoLink`
                 )}
