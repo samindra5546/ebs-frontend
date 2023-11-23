@@ -21,7 +21,7 @@ button {
     box-shadow: none !important;
   }
 
-  @include respond("laptop") {
+  @include respond('laptop') {
     padding: 0.625rem 1rem;
     font-size: 0.813rem;
   }
@@ -34,12 +34,12 @@ button {
     color: $white;
   }
 
-  @include respond("laptop") {
+  @include respond('laptop') {
     font-size: 0.813rem;
   }
   &.btn-danger-rounded {
     background-color: $danger;
-    
+
     border-color: $danger;
     padding: 0rem 0.8rem;
 
@@ -48,7 +48,7 @@ button {
     g [fill] {
       fill: $danger;
     }
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background-color: $danger-opacity;
       border-color: transparent;
     }
@@ -135,7 +135,7 @@ button {
     g [fill] {
       fill: $success;
     }
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background-color: $success-opacity;
       border-color: transparent;
     }
@@ -156,7 +156,7 @@ button {
     g [fill] {
       fill: $info;
     }
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background-color: $info-opacity;
       border-color: transparent;
     }
@@ -176,7 +176,7 @@ button {
     g [fill] {
       fill: var(--primary);
     }
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background-color: var(--rgba-primary-1);
       border-color: transparent;
       color: $white;
@@ -197,7 +197,7 @@ button {
     g [fill] {
       fill: $secondary;
     }
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background-color: $secondary-opacity;
       border-color: transparent;
       color: $white;
@@ -218,7 +218,7 @@ button {
     g [fill] {
       fill: $warning;
     }
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background-color: $warning-opacity;
       border-color: transparent;
     }
@@ -238,7 +238,7 @@ button {
     g [fill] {
       fill: $danger;
     }
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background-color: $danger-opacity;
       border-color: transparent;
     }
@@ -258,7 +258,7 @@ button {
     g [fill] {
       fill: $danger;
     }
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background-color: $danger-opacity;
       border-color: transparent;
     }
@@ -278,7 +278,7 @@ button {
     g [fill] {
       fill: $dark;
     }
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background-color: $dark-opacity;
       border-color: transparent;
       color: $white;
@@ -574,7 +574,7 @@ button {
 .btn-lg {
   padding: 1rem 2rem;
   font-size: 1.125rem !important;
-  @include respond("phone") {
+  @include respond('phone') {
     padding: 0.75rem 1.25rem;
   }
 }
@@ -611,14 +611,14 @@ button {
   margin: -0.3rem 0.35rem -0.2rem -0.888rem;
   padding: 0.3rem 0.6rem 0.2rem;
   float: left;
-  @include respond("laptop") {
+  @include respond('laptop') {
     margin: -0.3rem 0.75rem -0.5rem -0.5rem;
   }
 }
-[direction="rtl"] {
+[direction='rtl'] {
   .btn-icon-start {
     margin: -0.5rem 0.5rem -0.5rem -1rem;
-    @include respond("laptop") {
+    @include respond('laptop') {
       margin: -0.5rem 0.75rem -0.5rem -0.88rem;
     }
   }
@@ -751,17 +751,17 @@ button {
 }
 .btn-outline-light {
   color: $dark;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     color: $body-color;
   }
 }
 .btn-outline-secondary {
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     color: $body-color;
   }
 }
 .btn-outline-dark {
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     color: $body-color;
   }
 }
@@ -1076,4 +1076,10 @@ button {
 .btn-close:focus {
   // box-shadow:0 0 0 0.25rem var(--rgba-primary-5);
   box-shadow: none;
+}
+
+.action-btn-rounded {
+  border-radius: 100%;
+  height: 35px;
+  width: 35px;
 }

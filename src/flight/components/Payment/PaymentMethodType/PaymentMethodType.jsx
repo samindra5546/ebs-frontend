@@ -1,18 +1,18 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
-import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import PaymentMethodTypeTable from "./PaymentMethodTypeTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import * as yup from 'yup';
+import flightAPI from '../../../helpers/flightAPI';
+import mutationToaster from '../../../helpers/mutationToaster';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import PaymentMethodTypeTable from './PaymentMethodTypeTable';
 
 const PaymentMethodType = () => {
-  const [paymentMethodTypeId, setPaymentMethodTypeId] = useState("");
+  const [paymentMethodTypeId, setPaymentMethodTypeId] = useState('');
   const inputFormRef = useRef(null);
 
   //getting payment method type data
@@ -22,17 +22,17 @@ const PaymentMethodType = () => {
   const {
     data: allPaymentMethodTypes,
     isLoading: allPaymentMethodTypesLoading,
-    refetch,
+    refetch
   } = useQuery(
     [
-      `/api/PaymentMethodType/GetAll?PaymentMethodTypeName=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/PaymentMethodType/GetAll?PaymentMethodTypeName=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
 
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //payment method type create schema
@@ -40,19 +40,19 @@ const PaymentMethodType = () => {
     .object({
       paymentMethodType: yup
         .string()
-        .required("Payment method type is required"),
+        .required('Payment method type is required')
     })
     .required();
   // payment method type create mutation
   const { mutate: paymentAddMutate, isLoading: paymentLoading } = useMutation(
     (payload) =>
-      mutationToaster(flightAPI.post("/api/PaymentMethodType/Add", payload)),
+      mutationToaster(flightAPI.post('/api/PaymentMethodType/Add', payload)),
     {
       onSuccess: () => {
         reset();
         refetch();
-      },
-    },
+      }
+    }
   );
 
   // payment method type update mutation
@@ -60,15 +60,15 @@ const PaymentMethodType = () => {
     useMutation(
       (payload) =>
         mutationToaster(
-          flightAPI.put("/api/PaymentMethodType/Update", payload),
+          flightAPI.put('/api/PaymentMethodType/Update', payload)
         ),
       {
         onSuccess: () => {
           refetch();
           reset();
-          setPaymentMethodTypeId("");
-        },
-      },
+          setPaymentMethodTypeId('');
+        }
+      }
     );
 
   // payment method type submit form
@@ -78,17 +78,17 @@ const PaymentMethodType = () => {
     setValue,
     setFocus,
     reset,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(payment_method_schema),
+    mode: 'all',
+    resolver: yupResolver(payment_method_schema)
   });
 
   const onSubmit = (data) => {
     if (paymentMethodTypeId) {
       paymentUpdateMutate({
         id: paymentMethodTypeId,
-        paymentMethodTypeName: data.paymentMethodTypeName,
+        paymentMethodTypeName: data.paymentMethodTypeName
       });
     } else {
       paymentAddMutate(data);
@@ -104,19 +104,19 @@ const PaymentMethodType = () => {
   const { isLoading: singlePaymentMethodTypeLoading } = useQuery(
     [
       `/api/PaymentMethodType/Get?PaymentId=${paymentMethodTypeId}`,
-      paymentMethodTypeId,
+      paymentMethodTypeId
     ],
 
     {
       enabled: !!paymentMethodTypeId,
       onSuccess: (res) => {
         if (res.isSuccess) {
-          setValue("paymentMethodTypeName", res.data.paymentMethodTypeName);
+          setValue('paymentMethodTypeName', res.data.paymentMethodTypeName);
 
-          setFocus("paymentMethodTypeName");
+          setFocus('paymentMethodTypeName');
           window.scrollTo({
-            behavior: "smooth",
-            top: inputFormRef.current?.offsetTop,
+            behavior: 'smooth',
+            top: inputFormRef.current?.offsetTop
           });
         } else {
           toast.error(res.message);
@@ -125,8 +125,8 @@ const PaymentMethodType = () => {
       onError: (error) => {
         console.log(error);
         // toast.error("Unexpected Error");
-      },
-    },
+      }
+    }
   );
 
   return (
@@ -154,8 +154,7 @@ const PaymentMethodType = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-paymentMethodtype"
-                        >
+                          htmlFor="val-paymentMethodtype">
                           Payment Method Type
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -166,7 +165,7 @@ const PaymentMethodType = () => {
                             id="val-paymentMethodtype"
                             name="val-paymentMethodtype"
                             placeholder="Enter payment method type"
-                            {...register("paymentMethodType")}
+                            {...register('paymentMethodType')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -181,9 +180,8 @@ const PaymentMethodType = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={paymentLoading}
-                            >
-                              {paymentLoading ? `Saving...` : "Save"}
+                              disabled={paymentLoading}>
+                              {paymentLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button type="submit" className="btn btn-primary">
@@ -194,10 +192,9 @@ const PaymentMethodType = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setPaymentMethodTypeId("");
+                              setPaymentMethodTypeId('');
                             }}
-                            className="btn btn-danger"
-                          >
+                            className="btn btn-danger">
                             Reset
                           </button>
                         </div>

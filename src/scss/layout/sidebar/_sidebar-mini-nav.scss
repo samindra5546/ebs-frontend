@@ -1,8 +1,8 @@
-@import "../../abstracts/_mixin";
-@import "../../abstracts/_variable";
+@import '../../abstracts/_mixin';
+@import '../../abstracts/_variable';
 
 @include custommq($min: 48rem) {
-  [data-sidebar-style="mini"] {
+  [data-sidebar-style='mini'] {
     .nav-header {
       width: 6.25rem;
 
@@ -24,7 +24,7 @@
     }
     .header .header-content {
       padding-left: 1.875rem;
-      @at-root [direction="rtl"]#{&} {
+      @at-root [direction='rtl']#{&} {
         padding-right: 1.875rem;
       }
     }
@@ -100,7 +100,7 @@
             border-radius: $radius;
             background: #fff;
 
-            @at-root [direction="rtl"]:not([data-layout="horizontal"])#{&} {
+            @at-root [direction='rtl']:not([data-layout='horizontal'])#{&} {
               left: auto;
               right: 6.25rem;
               box-shadow: 0rem 0rem 2.5rem 0rem rgba(82, 63, 105, 0.1);
@@ -160,7 +160,7 @@
       // padding-left: 6.5rem;
     }
 
-    &[data-header-position="fixed"] {
+    &[data-header-position='fixed'] {
       .content-body {
         padding-top: 5rem;
         @include custommq($max: 63.9375rem) {
@@ -170,11 +170,11 @@
     }
   }
 
-  [data-sidebar-style="mini"][data-layout="vertical"] {
+  [data-sidebar-style='mini'][data-layout='vertical'] {
     .deznav {
       position: absolute !important;
       .metismenu {
-        .has-arrow[aria-expanded="true"]:after,
+        .has-arrow[aria-expanded='true']:after,
         .mm-active > .has-arrow:after {
           -webkit-transform: rotate(-225deg) translateY(-50%) !important;
           transform: rotate(-225deg) translateY(-50%) !important;
@@ -199,7 +199,7 @@
             }
           }
 
-          @include respond("tab-land") {
+          @include respond('tab-land') {
             &:nth-last-child(-n + 1) {
               & > ul {
                 bottom: 0;
@@ -226,7 +226,7 @@
                 &:after {
                   content: none;
                 }
-                @at-root [direction="rtl"]#{&} {
+                @at-root [direction='rtl']#{&} {
                   left: auto;
                   right: 13rem;
                 }
@@ -259,7 +259,7 @@
               }
 
               .nav-text {
-                @at-root [direction="rtl"]#{&} {
+                @at-root [direction='rtl']#{&} {
                   padding-left: auto;
                   padding-right: 1.6875rem;
                 }
@@ -277,10 +277,10 @@
               padding: 0.625rem 0;
               top: 0;
 
-              @at-root [data-theme-version="dark"]#{&} {
+              @at-root [data-theme-version='dark']#{&} {
                 box-shadow: 0rem 0rem 2.5rem 0rem rgba(82, 63, 105, 0.1);
               }
-              @at-root [direction="rtl"]#{&} {
+              @at-root [direction='rtl']#{&} {
                 left: auto;
                 right: 6.25rem;
               }
@@ -311,13 +311,13 @@
     }
   }
 
-  [data-sidebar-style="mini"][data-header-position="fixed"][data-container="boxed"][data-layout="vertical"] {
+  [data-sidebar-style='mini'][data-header-position='fixed'][data-container='boxed'][data-layout='vertical'] {
     .header {
       width: 74.9375rem;
     }
   }
 
-  [data-sidebar-style="mini"][data-layout="horizontal"] {
+  [data-sidebar-style='mini'][data-layout='horizontal'] {
     .deznav {
       .metismenu {
         & > li {
@@ -330,7 +330,7 @@
               padding: 0;
               margin: 0;
             }
-            @at-root [direction="rtl"]#{&} {
+            @at-root [direction='rtl']#{&} {
               padding: 1.125rem;
               svg {
                 margin-left: 0;
@@ -350,8 +350,8 @@
   }
 }
 
-@include respond("tab-land") {
-  [data-sidebar-style="mini"] {
+@include respond('tab-land') {
+  [data-sidebar-style='mini'] {
     .deznav {
       li {
         &.mm-active {

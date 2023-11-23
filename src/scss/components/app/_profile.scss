@@ -1,7 +1,7 @@
 .photo-content {
   position: relative;
   .cover-photo {
-    background: url("@images/profile/cover.jpg");
+    background: url('@images/profile/cover.jpg');
     background-size: cover;
     background-position: center;
     min-height: 15.625rem;
@@ -15,26 +15,26 @@
   margin-top: -4.5rem;
   margin-right: 0.625rem;
 
-  @include respond("tab-land") {
+  @include respond('tab-land') {
   }
-  @include respond("phone") {
+  @include respond('phone') {
     width: 5rem;
     margin-left: auto;
     margin-right: auto;
     margin-bottom: 1.25rem;
   }
 }
-[direction="rtl"] {
+[direction='rtl'] {
   .profile .profile-photo {
     left: auto;
     right: 0;
     margin-right: 0;
     margin-left: 0.9375rem;
 
-    @include respond("tab-land") {
+    @include respond('tab-land') {
       right: 0.9375rem;
     }
-    @include respond("phone") {
+    @include respond('phone') {
       width: 5rem;
       right: calc(50% - 2.5rem);
       top: -6.25rem;
@@ -44,7 +44,7 @@
 .profile-info {
   padding: 0.9375rem 1.25rem;
   // margin-bottom: 1.875rem;
-  @include respond("phone") {
+  @include respond('phone') {
     padding: 0 0 1.25rem;
     text-align: center;
   }
@@ -77,7 +77,7 @@
         &:after {
           background: $black;
           bottom: 0;
-          content: "";
+          content: '';
           left: 0;
           opacity: 0.5;
           position: absolute;
@@ -122,7 +122,7 @@
         border-bottom: 0.0125rem solid var(--primary);
         color: var(--primary);
       }
-      @include respond("phone") {
+      @include respond('phone') {
         margin-right: 0rem;
       }
     }
@@ -130,13 +130,13 @@
 }
 .profile-info {
   display: flex;
-  @include respond("phone") {
+  @include respond('phone') {
     display: block;
   }
   .profile-details {
     display: flex;
     width: 100%;
-    @include respond("phone") {
+    @include respond('phone') {
       display: block;
       .dropdown {
         position: absolute;

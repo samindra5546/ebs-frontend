@@ -60,8 +60,6 @@ export const BookingForm = ({
     }
   }, [inquiryInfoFromListPage]);
 
-  // const [discountType, setDiscountType] = useState(1); // 1 = Amount, 2 = Percentage
-
   const [nonInputPaymentValues, setNonInputPaymentValues] = useState({
     perPersonCostPrice: null,
     defaultMarkup: null,
@@ -117,7 +115,10 @@ export const BookingForm = ({
     tourCode,
     inquiryLocation,
     otherPolicy,
-    discountType
+    discountType,
+    adultInformation,
+    childInformation,
+    infantInformation
   ] = useWatch({
     control,
     name: [
@@ -128,28 +129,12 @@ export const BookingForm = ({
       'tourCode',
       'inquiryLocation',
       'otherPolicy',
-      'discountType'
+      'discountType',
+      'adultInformation',
+      'childInformation',
+      'infantInformation'
     ]
   });
-  // const [
-  //   packageCostPrice,
-  //   currentMarkup,
-  //   totalPackageSalesPrice,
-  //   discount,
-  //   tourCode,
-  //   inquiryLocation,
-  //   otherPolicy,
-  //   discountType
-  // ] = watch([
-  //   'packageCostPrice',
-  //   'currentMarkup',
-  //   'totalPackageSalesPrice',
-  //   'discount',
-  //   'tourCode',
-  //   'inquiryLocation',
-  //   'otherPolicy',
-  //   'discountType'
-  // ]);
 
   useEffect(() => {
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
@@ -257,11 +242,6 @@ export const BookingForm = ({
     append: appendChildAge,
     remove: removeChildAge
   } = getChildAgesArray(control);
-  // useEffect(() => {
-  //   if(nonInputVariables?.noOfChilds) {
-  //     for(let i = 0; i < )
-  //   }
-  // }, [nonInputVariables?.noOfChilds])
   const {
     fields: infants,
     append: appendInfant,
@@ -272,7 +252,6 @@ export const BookingForm = ({
     useState(false);
   const [travelerInfoPanelOpenStatus, setTravelerInfoPanelOpenStatus] =
     useState(false);
-  const formWatch = useWatch({ control });
 
   // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
@@ -396,9 +375,6 @@ export const BookingForm = ({
     const childPolicyListProcessed = data?.childPolicies?.map(
       (policy) => policy.value
     );
-    // const childAgesProcessed = data?.childInformation?.map(
-    //   (child) => child.age
-    // );
 
     const payload = {
       name: data?.bookingName,
@@ -734,17 +710,6 @@ export const BookingForm = ({
     setPackageBookingForm(bookingFormState, setValue);
   };
 
-  // // Child-age add/remove
-  // const handleChildAddRemove = () => {
-  //   // we get this length before the input is added to the array
-  //   // so this is not real-time
-  //   const childArrayLength = formWatch?.childInformation?.length;
-  //   setValue(
-  //     `childInformation.[${childArrayLength}].age`,
-  //     fetchedFormData?.childAges?.[childArrayLength]?.childAge
-  //   );
-  // };
-
   useEffect(() => {
     function hideTravelerAddPanel() {
       setTravelerAddPanelOpenStatus(false);
@@ -759,27 +724,22 @@ export const BookingForm = ({
 
   const handleTravelerAdd = () => {
     const currentTipIndex =
-      formWatch?.childInformation?.length +
-      formWatch?.infantInformation?.length +
-      formWatch?.adultInformation?.length;
-
+      childInformation?.length +
+      infantInformation?.length +
+      adultInformation?.length;
     if (currentTipIndex < nonInputVariables?.noOfTravelers) {
-      if (formWatch?.childInformation?.length < nonInputVariables?.noOfChilds) {
+      if (childInformation?.length < nonInputVariables?.noOfChilds) {
         appendChild(
           bookingFormState?.travellerInformation?.[currentTipIndex] || {},
           { shouldFocus: false }
         );
         // handleChildAddRemove();
-      } else if (
-        formWatch?.infantInformation?.length < nonInputVariables?.noOfInfants
-      ) {
+      } else if (infantInformation?.length < nonInputVariables?.noOfInfants) {
         appendInfant(
           bookingFormState?.travellerInformation?.[currentTipIndex] || {},
           { shouldFocus: false }
         );
-      } else if (
-        formWatch?.adultInformation?.length < nonInputVariables?.noOfAdults
-      ) {
+      } else if (adultInformation?.length < nonInputVariables?.noOfAdults) {
         appendAdult(
           bookingFormState?.travellerInformation?.[currentTipIndex] || {},
           { shouldFocus: false }
@@ -1018,7 +978,7 @@ export const BookingForm = ({
                   name="journeyDate"
                   label="Journey Date"
                   placeholder="Enter journey date"
-                  onChange={(e) => trigger('bookingDate')}
+                  onChange={() => trigger('bookingDate')}
                   min={dateFormatter(new Date())}
                   isRequired
                   register={register}
@@ -1255,14 +1215,11 @@ export const BookingForm = ({
           </div>
         </div>
 
-        {adults.map((traveler, index, mainArr) => (
+        {adults.map((traveler, index) => (
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
             <div className="card-body">
               <div className="d-flex justify-content-end align-items-center pb-4">
-                {/* <p className="mb-0" style={{ fontSize: '1rem' }}>
-                  <strong>#Adult - {mainArr.indexOf(traveler) + 1}</strong>
-                </p> */}
                 <button
                   type="button"
                   className="btn btn-danger shadow btn-xs sharp"
@@ -1334,16 +1291,12 @@ export const BookingForm = ({
             </div>
           </Fragment>
         ))}
-        {formWatch?.adultInformation?.length > 0 &&
-          formWatch?.childInformation?.length > 0 && <hr />}
-        {children.map((traveler, index, mainArr) => (
+        {adultInformation?.length > 0 && childInformation?.length > 0 && <hr />}
+        {children.map((traveler, index) => (
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
             <div className="card-body">
               <div className="d-flex justify-content-end align-items-center pb-4">
-                {/* <p className="mb-0" style={{ fontSize: '1rem' }}>
-                  <strong>#Child - {mainArr.indexOf(traveler) + 1}</strong>
-                </p> */}
                 <button
                   type="button"
                   className="btn btn-danger shadow btn-xs sharp"
@@ -1415,16 +1368,14 @@ export const BookingForm = ({
             </div>
           </Fragment>
         ))}
-        {formWatch?.childInformation?.length > 0 &&
-          formWatch?.infantInformation?.length > 0 && <hr />}
-        {infants.map((traveler, index, mainArr) => (
+        {childInformation?.length > 0 && infantInformation?.length > 0 && (
+          <hr />
+        )}
+        {infants.map((traveler, index) => (
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
             <div className="card-body">
               <div className="d-flex justify-content-end align-items-center pb-4">
-                {/* <p className="mb-0" style={{ fontSize: '1rem' }}>
-                  <strong>#Child - {mainArr.indexOf(traveler) + 1}</strong>
-                </p> */}
                 <button
                   type="button"
                   className="btn btn-danger shadow btn-xs sharp"
@@ -1507,19 +1458,6 @@ export const BookingForm = ({
                 className="btn btn-primary">
                 Add More
               </button>
-              {/* <button
-                onClick={() => {
-                  if (
-                    formWatch?.adultInformation?.length <
-                    nonInputVariables?.noOfAdults
-                  ) {
-                    appendAdult({}, { shouldFocus: false });
-                  }
-                }}
-                type="button"
-                className="btn btn-primary">
-                Add Adult
-              </button> */}
             </div>
           </div>
         </div>
@@ -1837,8 +1775,8 @@ export const BookingForm = ({
                             ? 'Updating...'
                             : 'Update'
                           : tourPostLoading
-                          ? 'Saving...'
-                          : 'Save'}
+                            ? 'Saving...'
+                            : 'Save'}
                       </button>
 
                       {updateMode ? (
@@ -1872,7 +1810,7 @@ export const BookingForm = ({
           </div>
         </div>
       </div>
-      <DevTool control={control} placement="bottom-left" />
+      {/* <DevTool control={control} placement="bottom-left" /> */}
     </form>
   );
 };

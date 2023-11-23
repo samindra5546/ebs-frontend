@@ -63,7 +63,6 @@ const PackageCategoryListComponent = () => {
             id={tableInstance?.row?.original?.id}
             refetch={refetch}
           />
-          
         </div>
       </>
     );

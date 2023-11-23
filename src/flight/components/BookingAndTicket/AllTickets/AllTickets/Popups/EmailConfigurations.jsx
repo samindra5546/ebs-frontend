@@ -1,6 +1,6 @@
-import { Controller } from "react-hook-form";
-import CreatableSelect from "react-select/creatable";
-import AppMarkDownEditor from "../../../../Common/FormComponents/AppMarkDownEditor";
+import { Controller } from 'react-hook-form';
+import CreatableSelect from 'react-select/creatable';
+import AppMarkDownEditor from '../../../../Common/FormComponents/AppMarkDownEditor';
 
 const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
   return (
@@ -18,8 +18,7 @@ const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
                 <div className="form-group mb-3 row">
                   <label
                     className="col-lg-3 col-form-label"
-                    htmlFor="val-receiverId"
-                  >
+                    htmlFor="val-receiverId">
                     To
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -29,7 +28,7 @@ const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
                       inputId="val-countryId"
                       classNamePrefix="select"
                       placeholder="Select emails to send mail"
-                      noOptionsMessage={() => "Type to create new"}
+                      noOptionsMessage={() => 'Type to create new'}
                       {...field}
                     />
 
@@ -52,8 +51,7 @@ const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
                 <div className="form-group mb-3 row">
                   <label
                     className="col-lg-3 col-form-label"
-                    htmlFor="val-receiverId"
-                  >
+                    htmlFor="val-receiverId">
                     CC
                   </label>
                   <div className="col-lg-6">
@@ -134,8 +132,7 @@ const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
                 <div className="form-group mb-3 row">
                   <label
                     className="col-lg-3 col-form-label"
-                    htmlFor="val-attachment"
-                  >
+                    htmlFor="val-attachment">
                     Attachment
                   </label>
                   <div className="col-lg-6">
@@ -158,17 +155,15 @@ const EmailConfigurations = ({ control = {}, reset = () => {}, isLoading }) => {
               <button
                 className="btn btn-primary"
                 type="submit"
-                disabled={isLoading}
-              >
-                {!isLoading ? "Send E-mail" : "Sending E-mail"}
+                disabled={isLoading}>
+                {!isLoading ? 'Send E-mail' : 'Sending E-mail'}
               </button>
               <button
                 type="button"
                 onClick={() => {
                   reset();
                 }}
-                className="btn btn-danger"
-              >
+                className="btn btn-danger">
                 Reset
               </button>
             </div>

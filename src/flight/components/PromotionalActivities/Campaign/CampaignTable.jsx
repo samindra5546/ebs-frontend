@@ -1,7 +1,7 @@
-import React from "react";
-import { Table } from "react-bootstrap";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import React from 'react';
+import { Table } from 'react-bootstrap';
+import ReactPagination from '../../SharedLayouts/ReactPagination';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 
 const CampaignTable = ({
   allCampaign,
@@ -11,7 +11,7 @@ const CampaignTable = ({
   size,
   setSize,
   airlineUpdateHandler,
-  refetch,
+  refetch
 }) => {
   //   const [airlineId, setAirlineId] = useState("");
 
@@ -55,7 +55,7 @@ const CampaignTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col">Image</th>
@@ -63,7 +63,7 @@ const CampaignTable = ({
             <th scope="col">Action URL</th>
             <th scope="col">Order</th>
             <th scope="col">Status</th>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -84,8 +84,7 @@ const CampaignTable = ({
                   <div className="d-flex gap-1 justify-content-center">
                     <button
                       onClick={() => airlineUpdateHandler(campaign)}
-                      className="btn btn-primary shadow btn-xs sharp me-1"
-                    >
+                      className="btn btn-primary shadow btn-xs sharp me-1">
                       <i className="fas fa-pencil-alt"></i>
                     </button>
                     {/* {Boolean(
@@ -118,8 +117,7 @@ const CampaignTable = ({
             name="page"
             id="page"
             className="form-select"
-            onChange={(e) => setSize(e.target.value)}
-          >
+            onChange={(e) => setSize(e.target.value)}>
             <option value={10}>10</option>
             <option value={20}>20</option>
             <option value={50}>50</option>

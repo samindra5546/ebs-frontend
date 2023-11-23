@@ -1,18 +1,18 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
-import * as yup from "yup";
-import flightAPI from "../../helpers/flightAPI";
-import mutationToaster from "../../helpers/mutationToaster";
-import useUrlPagination from "../../hooks/useUrlPagination";
-import TableSearchBar from "../Common/TableComponents/TableSearchBar";
-import PageTitle from "../SharedLayouts/PageTitle";
-import ServiceTable from "./ServiceTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import * as yup from 'yup';
+import flightAPI from '../../helpers/flightAPI';
+import mutationToaster from '../../helpers/mutationToaster';
+import useUrlPagination from '../../hooks/useUrlPagination';
+import TableSearchBar from '../Common/TableComponents/TableSearchBar';
+import PageTitle from '../SharedLayouts/PageTitle';
+import ServiceTable from './ServiceTable';
 
 const Services = () => {
-  const [serviceId, setServiceId] = useState("");
+  const [serviceId, setServiceId] = useState('');
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -24,17 +24,17 @@ const Services = () => {
   const {
     data: allServices,
     isLoading: allServicesLoading,
-    refetch,
+    refetch
   } = useQuery(
     [
-      `/api/Service/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Service/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
 
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //getting modules
@@ -48,8 +48,8 @@ const Services = () => {
       },
       onError: (error) => {
         toast.error(error.response.data.message);
-      },
-    },
+      }
+    }
   );
 
   //service create validation schema
@@ -60,38 +60,38 @@ const Services = () => {
       name: yup
         .string()
         .trim()
-        .required("Service name is required")
-        .max(200, "Service name should be less than 200 characters"),
+        .required('Service name is required')
+        .max(200, 'Service name should be less than 200 characters'),
       moduleId: yup
         .mixed()
-        .oneOf(moduleData ?? [], "Choose a module")
-        .required(),
+        .oneOf(moduleData ?? [], 'Choose a module')
+        .required()
     })
     .required();
 
   // service create mutation
   const { mutate: serviceAddMutate, isLoading: serviceLoading } = useMutation(
-    (payload) => mutationToaster(flightAPI.post("/api/Service/Add", payload)),
+    (payload) => mutationToaster(flightAPI.post('/api/Service/Add', payload)),
     {
       onSuccess: () => {
         reset();
         refetch();
-      },
-    },
+      }
+    }
   );
   // service update mutation
   const { mutate: serviceUpdateMutate, isLoading: serviceUpdateLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(flightAPI.put("/api/Service/Update", payload)),
+        mutationToaster(flightAPI.put('/api/Service/Update', payload)),
       {
         onSuccess: () => {
           refetch();
           reset();
-          setServiceId("");
+          setServiceId('');
           setSingleService(null);
-        },
-      },
+        }
+      }
     );
 
   // Module submit form
@@ -102,22 +102,22 @@ const Services = () => {
     setFocus,
     reset,
     clearErrors,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(service_schema),
+    mode: 'all',
+    resolver: yupResolver(service_schema)
   });
 
   const onSubmit = (data) => {
     if (singleService?.id) {
       serviceUpdateMutate({
         ...singleService,
-        ...data,
+        ...data
       });
     } else {
       serviceAddMutate({
         moduleId: parseInt(data.moduleId),
-        name: data.name,
+        name: data.name
       });
     }
   };
@@ -126,20 +126,20 @@ const Services = () => {
     setServiceId(data?.id);
     setSingleService(data);
     clearErrors();
-    setValue("name", data.name);
-    setValue("moduleId", `${data.moduleId}`);
-    setFocus("name");
+    setValue('name', data.name);
+    setValue('moduleId', `${data.moduleId}`);
+    setFocus('name');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
 
   const singleUpdate = (data) => {
     clearErrors();
-    setValue("name", data.name);
-    setValue("moduleId", `${data.moduleId}`);
-    setFocus("name");
+    setValue('name', data.name);
+    setValue('moduleId', `${data.moduleId}`);
+    setFocus('name');
   };
 
   return (
@@ -156,7 +156,7 @@ const Services = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {serviceId ? "Update" : "Add"} Service
+                {serviceId ? 'Update' : 'Add'} Service
               </h4>
             </div>
             <div className="card-body">
@@ -165,15 +165,13 @@ const Services = () => {
                   className="form-valide"
                   action="#"
                   method="post"
-                  onSubmit={handleSubmit(onSubmit)}
-                >
+                  onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-servicename"
-                        >
+                          htmlFor="val-servicename">
                           Service Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -184,7 +182,7 @@ const Services = () => {
                             id="val-servicename"
                             name="val-servicename"
                             placeholder="Enter service name"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -196,8 +194,7 @@ const Services = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-moduleId"
-                        >
+                          htmlFor="val-moduleId">
                           Module Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -207,9 +204,8 @@ const Services = () => {
                             id="val-moduleId"
                             name="val-moduleId"
                             defaultValue={singleService?.moduleId}
-                            {...register("moduleId")}
-                          >
-                            <option value={""} hidden>
+                            {...register('moduleId')}>
+                            <option value={''} hidden>
                               Please select module
                             </option>
                             {allModules?.data?.map(({ name, id }) => (
@@ -231,17 +227,15 @@ const Services = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={serviceLoading}
-                            >
-                              {serviceLoading ? `Saving...` : "Save"}
+                              disabled={serviceLoading}>
+                              {serviceLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={serviceUpdateLoading}
-                            >
-                              {serviceUpdateLoading ? "Updating..." : "Update"}
+                              disabled={serviceUpdateLoading}>
+                              {serviceUpdateLoading ? 'Updating...' : 'Update'}
                             </button>
                           )}
                           {serviceId && (
@@ -250,8 +244,7 @@ const Services = () => {
                               className="btn btn-info"
                               onClick={() => {
                                 singleUpdate(singleService);
-                              }}
-                            >
+                              }}>
                               Reset
                             </button>
                           )}
@@ -259,11 +252,10 @@ const Services = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setServiceId("");
+                              setServiceId('');
                             }}
-                            className="btn btn-danger"
-                          >
-                            {serviceId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {serviceId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
@@ -276,7 +268,7 @@ const Services = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Services List</h4>
               <TableSearchBar />
             </div>

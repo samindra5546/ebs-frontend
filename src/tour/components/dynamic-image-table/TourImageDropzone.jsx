@@ -16,7 +16,7 @@ const TourImageDropzone = ({
   setValue,
   index,
   parentIndex,
-  acceptType,
+  acceptType
 }) => {
   return (
     <Controller
@@ -27,11 +27,13 @@ const TourImageDropzone = ({
           <Dropzone
             onDrop={(files) => {
               onChange(files[0]);
-              setValue(`pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`, files[0].name);
+              setValue(
+                `pointsOfInterests.${parentIndex}.pointsOfInterestContents.${index}.path`,
+                files[0].name
+              );
             }}
             noClick
-            accept={acceptType}
-          >
+            accept={acceptType}>
             {({ getRootProps, getInputProps, open }) => (
               <div
                 {...getRootProps({
@@ -39,42 +41,51 @@ const TourImageDropzone = ({
                   style: {
                     aspectRatio: aspectRatioInfo,
                     width: widthInfo,
-                    maxHeight: 200,
-                  },
-                })}
-              >
+                    maxHeight: 200
+                  }
+                })}>
                 <input {...getInputProps()} />
                 {!value ? (
                   <div className="dropzone__selector">
-                    <p className="text-primary ">Drag and drop your image here...</p>
+                    <p className="text-primary ">
+                      Drag and drop your image here...
+                    </p>
                     <p
                       className="text-primary "
                       style={{
                         fontSize: '12px',
-                        fontStyle: 'italic',
-                      }}
-                    >
+                        fontStyle: 'italic'
+                      }}>
                       {lenghtInfo}
                     </p>
 
-                    <button type="button" onClick={open} className="btn btn-primary mt-2 choose-image-dzone-btn">
+                    <button
+                      type="button"
+                      onClick={open}
+                      className="btn btn-primary mt-2 choose-image-dzone-btn">
                       Choose image
                     </button>
                   </div>
                 ) : (
                   <div className="dropzone__preview ">
                     <img
-                      src={typeof value === 'string' ? value : URL.createObjectURL(value)}
+                      src={
+                        typeof value === 'string'
+                          ? value
+                          : URL.createObjectURL(value)
+                      }
                       alt=""
                       style={{
                         aspectRatio: aspectRatioInfo,
                         width: '100%',
                         height: '100%',
-                        objectFit: 'contain',
+                        objectFit: 'contain'
                       }}
                     />
 
-                    <button className="dropzone__preview__remove" onClick={() => onChange(null)}>
+                    <button
+                      className="dropzone__preview__remove"
+                      onClick={() => onChange(null)}>
                       <i className="material-icons">close</i>
                     </button>
                   </div>

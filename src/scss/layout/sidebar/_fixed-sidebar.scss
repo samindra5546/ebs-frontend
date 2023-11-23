@@ -8,7 +8,7 @@
   background: #fff;
   box-shadow: 0rem 0rem 1.875rem 0rem rgba(82, 63, 105, 0.15);
   @include transitionSlow;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $dark-card;
   }
   .chatbox-close {
@@ -78,28 +78,28 @@
     &.primary {
       background: var(--rgba-primary-1);
       color: var(--primary);
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         background: var(--rgba-primary-1);
       }
     }
     &.warning {
       background: $warning-light;
       color: $warning;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         background: $warning-opacity;
       }
     }
     &.success {
       background: $success-light;
       color: $success;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         background: $success-opacity;
       }
     }
     &.info {
       background: $info-light;
       color: $info;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         background: $info-opacity;
       }
     }
@@ -145,7 +145,7 @@
       overflow: hidden;
       display: block;
       max-width: 10.625rem;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         color: $white;
       }
     }
@@ -165,7 +165,7 @@
       padding: 0.75rem 1rem;
       border-bottom: 0.0625rem solid #eee;
       cursor: pointer;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         border-color: $d-border;
       }
       & > div {
@@ -174,7 +174,7 @@
       }
       &:hover {
         background: var(--rgba-primary-1);
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background-color: $d-bg;
         }
       }
@@ -188,7 +188,7 @@
       top: 0;
       z-index: 1;
 
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         color: $white;
         background: $d-bg;
       }
@@ -213,7 +213,7 @@
   .chat-list-header {
     justify-content: space-between;
     background: #fff;
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background: $dark-card;
     }
     a {
@@ -224,7 +224,7 @@
       border-radius: 0.375rem;
       line-height: 1.675rem;
       display: block;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         background: var(--rgba-primary-1);
         svg g [fill] {
           fill: $white;
@@ -258,7 +258,7 @@
       opacity: 0.5;
     }
     &:after {
-      content: "";
+      content: '';
       position: absolute;
       left: -0.625rem;
       border-right: 0.625rem solid var(--primary);
@@ -276,7 +276,7 @@
     position: relative;
     text-align: right;
 
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background: $d-bg;
       color: $white;
     }
@@ -289,14 +289,14 @@
       opacity: 0.6;
     }
     &:after {
-      content: "";
+      content: '';
       position: absolute;
       right: -0.625rem;
       border-left: 0.625rem solid $body-bg;
       border-bottom: 0.625rem solid transparent;
       border-top: 0rem solid;
       top: 0;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         border-left: 0.625rem solid $d-bg;
       }
     }

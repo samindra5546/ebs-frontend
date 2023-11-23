@@ -1,23 +1,25 @@
-import React, { useMemo } from 'react'
+import React, { useMemo } from 'react';
 
-const LocationTagSorts = (
-	{
-		index,
-		register,
-		getValues,
-		watch,
-		tagIdentifierResponse,
-		usedSortOrders,
-		sortOrderItems,
-		errors,
-		handleTagSortDelete,
-		appendSortTag
-	}
-) => {
-	const selectedTagIdentifier = watch(`locationTagSorts.${index}.tagIdentifierId`)
-	const used = useMemo(() => {
-		return usedSortOrders?.find((item) => item.tagIdentifierId === parseInt(selectedTagIdentifier))
-	}, [selectedTagIdentifier, usedSortOrders]);
+const LocationTagSorts = ({
+  index,
+  register,
+  getValues,
+  watch,
+  tagIdentifierResponse,
+  usedSortOrders,
+  sortOrderItems,
+  errors,
+  handleTagSortDelete,
+  appendSortTag
+}) => {
+  const selectedTagIdentifier = watch(
+    `locationTagSorts.${index}.tagIdentifierId`
+  );
+  const used = useMemo(() => {
+    return usedSortOrders?.find(
+      (item) => item.tagIdentifierId === parseInt(selectedTagIdentifier)
+    );
+  }, [selectedTagIdentifier, usedSortOrders]);
 
   return (
     <div className="row  mb-4 mb-lg-3 mt-lg-1">
@@ -54,7 +56,7 @@ const LocationTagSorts = (
             Sort Order
           </label>
           {usedSortOrders && (
-            <div className="col-lg-7" >
+            <div className="col-lg-7">
               <select
                 className="form-select"
                 defaultValue=""

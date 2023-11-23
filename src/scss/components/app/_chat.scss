@@ -53,7 +53,7 @@
         margin-right: 2rem;
         text-align: right;
 
-        @at-root [direction="rtl"] & {
+        @at-root [direction='rtl'] & {
           text-align: left;
           margin-left: 2rem;
           margin-right: auto;
@@ -69,7 +69,7 @@
             border: 0.0625rem solid $border;
 
             &::after {
-              content: "";
+              content: '';
               width: 1.25rem;
               height: 1.25rem;
               border-bottom: 0.0625rem solid $border;
@@ -81,7 +81,7 @@
               -webkit-transform: rotate(-45deg) translateX(15px);
               transform: rotate(-45deg) translateX(15px);
 
-              @at-root [direction="rtl"] & {
+              @at-root [direction='rtl'] & {
                 left: 0;
                 right: auto;
                 -webkit-transform: rotate(135deg) translateY(15px);
@@ -98,7 +98,7 @@
             bottom: 0;
             left: -5rem;
 
-            @at-root [direction="rtl"] & {
+            @at-root [direction='rtl'] & {
               right: -5rem;
               left: auto;
             }
@@ -116,7 +116,7 @@
       .media-body {
         margin-left: 2rem;
 
-        @at-root [direction="rtl"] & {
+        @at-root [direction='rtl'] & {
           text-align: right;
           margin-right: 2rem;
           margin-left: auto;
@@ -127,7 +127,7 @@
           margin-bottom: 0;
           span {
             &::after {
-              content: "";
+              content: '';
               width: 1.25rem;
               height: 1.25rem;
               border-bottom: 0.0625rem solid $border;
@@ -139,7 +139,7 @@
               -webkit-transform: rotate(45deg) translateX(-15px);
               transform: rotate(45deg) translateX(-15px);
 
-              @at-root [direction="rtl"] & {
+              @at-root [direction='rtl'] & {
                 left: auto;
                 right: 0;
                 -webkit-transform: rotate(-135deg) translateY(15px);
@@ -156,7 +156,7 @@
             bottom: 0;
             right: -5rem;
 
-            @at-root [direction="rtl"] & {
+            @at-root [direction='rtl'] & {
               left: -5rem;
               right: auto;
             }

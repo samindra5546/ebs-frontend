@@ -108,8 +108,8 @@ export const TourDialpadStyleSelect = ({
           {propertyName
             ? errors?.[fieldName]?.[indexNumber]?.[propertyName]?.message
             : indexNumber
-            ? errors?.[fieldName]?.[indexNumber]?.message
-            : errors?.[fieldName]?.message}
+              ? errors?.[fieldName]?.[indexNumber]?.message
+              : errors?.[fieldName]?.message}
         </p>
       )}
     </div>

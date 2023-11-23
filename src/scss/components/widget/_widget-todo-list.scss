@@ -20,7 +20,7 @@
       vertical-align: middle;
       transition: all 0.2s linear;
 
-      @at-root [direction="rtl"] #{&} {
+      @at-root [direction='rtl'] #{&} {
         margin-left: auto;
         margin-right: 2.1875rem;
       }
@@ -34,7 +34,7 @@
     position: relative;
     margin: 0 !important;
 
-    @at-root [direction="rtl"] #{&} {
+    @at-root [direction='rtl'] #{&} {
       padding-left: 0;
       padding-right: 1.5rem;
     }
@@ -65,14 +65,14 @@
       position: absolute;
       right: 0;
 
-      @at-root [direction="rtl"] #{&} {
+      @at-root [direction='rtl'] #{&} {
         right: auto;
         left: 0;
       }
     }
   }
   input {
-    &[type="checkbox"] {
+    &[type='checkbox'] {
       cursor: pointer;
       opacity: 0;
       position: absolute;
@@ -96,8 +96,8 @@
         }
 
         + i::after {
-          content: "\f00c";
-          font-family: "fontAwesome";
+          content: '\f00c';
+          font-family: 'fontAwesome';
           display: block;
           left: 0.125rem;
           position: absolute;
@@ -111,7 +111,7 @@
         }
       }
     }
-    &[type="text"] {
+    &[type='text'] {
       background-color: $white;
       height: 3.125rem;
       margin-top: 1.8125rem;

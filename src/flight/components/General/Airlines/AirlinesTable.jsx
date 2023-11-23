@@ -1,32 +1,32 @@
-import { useState } from "react";
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import useFlightDelete from "../../../hooks/useFlightDelete";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import CustomTable from "../../Common/TableComponents/CustomTable";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import Loader from "../../SharedLayouts/Loader";
+import { useState } from 'react';
+import Swal from 'sweetalert2';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
 
 const AirlinesTable = ({
   allAirlines,
   allAirlinesLoading,
   airlineUpdateHandler,
-  refetch,
+  refetch
 }) => {
   const { page, size } = useUrlPagination();
-  const [airlineId, setAirlineId] = useState("");
+  const [airlineId, setAirlineId] = useState('');
 
   // Delete mutation
   const { mutate: airlineDeleteMutation, isLoading: airlineDeleteLoading } =
     useFlightDelete({
-      endpoint: "/api/Airline/Delete",
+      endpoint: '/api/Airline/Delete',
       onSuccess: () => {
-        Swal.fire("Deleted!", "Entry has been deleted.", "success");
+        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
 
-        setAirlineId("");
+        setAirlineId('');
         // notifySuccess(response.data.message);
         refetch();
-      },
+      }
     });
 
   const airlineDeleteHandler = (id) => {
@@ -43,24 +43,24 @@ const AirlinesTable = ({
 
   const columns = [
     {
-      field: "id",
-      headerName: "SL",
-      headerClasses: "w-5 text-center",
-      bodyClasses: "text-center fw-bold",
-      renderCell: ({ index }) => (page - 1) * size + (index + 1),
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: "name",
-      headerName: "Airline Name",
+      field: 'name',
+      headerName: 'Airline Name'
     },
     {
-      field: "code",
-      headerName: "Airline Code",
+      field: 'code',
+      headerName: 'Airline Code'
     },
     {
-      field: "isPaymentFirst",
-      headerName: "Payment First",
-      bodyClasses: "text-center",
+      field: 'isPaymentFirst',
+      headerName: 'Payment First',
+      bodyClasses: 'text-center',
       renderCell: ({ value }) =>
         value ? (
           <div className="d-flex align-items-center">
@@ -70,17 +70,16 @@ const AirlinesTable = ({
           <div className="d-flex align-items-center">
             <i className="fa fa-circle text-danger me-1"></i> No
           </div>
-        ),
+        )
     },
     {
-      field: "action",
-      headerClasses: "w-10 text-center",
+      field: 'action',
+      headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <button
             onClick={() => airlineUpdateHandler(row)}
-            className="btn btn-primary shadow btn-xs sharp me-1"
-          >
+            className="btn btn-primary shadow btn-xs sharp me-1">
             <i className="fas fa-pencil-alt"></i>
           </button>
           {airlineDeleteLoading && airlineId === row?.id ? (
@@ -91,14 +90,13 @@ const AirlinesTable = ({
               onClick={() => {
                 airlineDeleteHandler(row?.id);
                 setAirlineId(row?.id);
-              }}
-            >
+              }}>
               <i className="fa fa-trash"></i>
             </button>
           )}
         </div>
-      ),
-    },
+      )
+    }
   ];
 
   return (

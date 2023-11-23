@@ -68,7 +68,7 @@
 .badge-outline-secondary {
   border: 0.0625rem solid $secondary;
   color: $secondary;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     color: $body-color;
   }
 }
@@ -91,14 +91,14 @@
 .badge-outline-light {
   border: 0.0625rem solid $border;
   color: $dark;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     color: $body-color;
   }
 }
 .badge-outline-dark {
   border: 0.0625rem solid $dark;
   color: $dark;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     color: $body-color;
   }
 }
@@ -163,7 +163,7 @@
 .light.badge-success {
   background-color: $success-light;
   color: $success;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background-color: $success-opacity;
     border-color: transparent;
   }
@@ -171,14 +171,14 @@
 .light.badge-info {
   background-color: $info-light;
   color: $info;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background-color: $info-opacity;
   }
 }
 .light.badge-primary {
   background-color: var(--rgba-primary-1);
   color: var(--primary);
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background-color: var(--rgba-primary-1);
     border-color: transparent;
   }
@@ -186,7 +186,7 @@
 .light.badge-secondary {
   background-color: $secondary-light;
   color: $secondary;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background-color: $secondary-opacity;
     color: $white;
     border-color: transparent;
@@ -195,7 +195,7 @@
 .light.badge-warning {
   background-color: $warning-light;
   color: $warning;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background-color: $warning-opacity;
     border-color: transparent;
   }
@@ -203,7 +203,7 @@
 .light.badge-danger {
   background-color: $danger-light;
   color: $danger;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background-color: $danger-opacity;
     border-color: transparent;
   }
@@ -211,7 +211,7 @@
 .light.badge-dark {
   background-color: $dark-light;
   color: $dark;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background-color: $dark-opacity;
     color: $body-color;
     border-color: transparent;

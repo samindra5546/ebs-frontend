@@ -19,7 +19,7 @@
   font-size: 0.825rem;
   padding-left: 0.5rem;
   color: #000;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     color: $white;
   }
 }
