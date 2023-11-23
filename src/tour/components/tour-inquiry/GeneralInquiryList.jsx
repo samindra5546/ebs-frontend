@@ -1,23 +1,20 @@
-import React, { Fragment, useState } from 'react';
-import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import { useNavigate } from 'react-router-dom';
+import { useTourPatch } from '$tour-api/tourQueryClient';
+import { dateFormatter } from '$utilities/dateFormatter';
 import { createColumnHelper } from '@tanstack/react-table';
+import React, { Fragment, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import { declineConfirmation } from '../../tour-utils/swal';
 import {
   DeclineAction,
-  DeleteAction,
-  EditAction,
   ResponseAction
 } from '../common/CustomTourTableActions';
-import { dateFormatter } from '$utilities/dateFormatter';
-import { declineConfirmation } from '../../tour-utils/swal';
-import { useTourPatch } from '$tour-api/tourQueryClient';
-import Swal from 'sweetalert2';
+import { CustomTourTableClient } from '../common/CustomTourTableClient';
 
 const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
   const navigate = useNavigate();
   const columnHelper = createColumnHelper();
   const [generalInquiryId, setGeneralInquiryId] = useState(null);
-  
 
   const customerTypes = {
     Reminder: 'New',
@@ -39,7 +36,7 @@ const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
     }
   });
   const generalInquiryDeclineHandler = (tourInquiryId) => {
-    console.log({tourInquiryId})
+    console.log({ tourInquiryId });
     if (tourInquiryId) {
       declineConfirmation().then((result) => {
         if (result.isConfirmed) {
@@ -51,38 +48,25 @@ const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
   };
 
   //action function
-  const generalInquiryActionFn = (tableInstance) => {
+  const generalInquiryActionFn = (row) => {
     return (
       <>
         <div className="d-flex gap-1 justify-content-center">
-          <EditAction
-            onCLick={() => {
-              navigate('/package-tag', {
-                state: tableInstance?.row?.original
-              });
-            }}
-          />
           <ResponseAction
-            onCLick={() => {
-              console.log({tableInstance})
+            onCLick={() =>
               navigate('/inquiry-response', {
                 state: {
-                  selectedData: tableInstance?.row?.original.tourInquiryId,
-                  selectedinquiryNumber:
-                    tableInstance?.row?.original.inquiryNumber,
+                  selectedData: row?.original.tourInquiryId,
+                  selectedinquiryNumber: row?.original.inquiryNumber,
                   path: 'generalInquiry'
                 }
-              });
-            }}
+              })
+            }
           />
-
           <DeclineAction
-            onClick={() => {
-               console.log({ tableInstance });
-              generalInquiryDeclineHandler(
-                tableInstance?.row?.original.tourInquiryId
-              );
-            }}
+            onCLick={() =>
+              generalInquiryDeclineHandler(row?.original.tourInquiryId)
+            }
           />
         </div>
       </>
@@ -195,7 +179,7 @@ const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
 
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
-      cell: generalInquiryActionFn
+      cell: ({ row }) => generalInquiryActionFn(row)
     })
   ];
   return (

@@ -40,9 +40,7 @@ export const ResponseAction = ({ onCLick }) => {
 };
 export const DeclineAction = ({ onCLick }) => {
   return (
-    <div
-      className="d-flex gap-1 justify-content-center"
-      onClick={onCLick}>
+    <div className="d-flex gap-1 justify-content-center" onClick={onCLick}>
       <OverlayTrigger
         placement="top"
         overlay={
