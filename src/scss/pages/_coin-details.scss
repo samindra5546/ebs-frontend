@@ -25,7 +25,7 @@
         padding: 0.5rem 0.7rem;
         margin: 0 0.75rem;
 
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           color: $white;
         }
 
@@ -68,7 +68,7 @@
           }
         }
 
-        @include respond("phone") {
+        @include respond('phone') {
           padding: 0.2rem 0.4rem;
           margin: 0 0.65rem;
         }
@@ -87,7 +87,7 @@
     }
   }
 
-  @include respond("laptop") {
+  @include respond('laptop') {
     padding: 0.625rem 0.0625rem;
   }
 }
@@ -99,7 +99,7 @@
 // 		}
 // 	}
 // }
-@include respond("tab-land") {
+@include respond('tab-land') {
   .nav {
     .nav-item {
       padding: 0.9375rem 0.625rem;
@@ -107,7 +107,7 @@
   }
 }
 
-@include respond("tab-port") {
+@include respond('tab-port') {
   .nav {
     .nav-item {
       .nav-link {
@@ -129,7 +129,7 @@
   }
 }
 
-@include respond("phone") {
+@include respond('phone') {
   .coin-warpper {
     .nav {
       .nav-item {
@@ -189,7 +189,7 @@
     }
   }
 
-  @include respond("laptop") {
+  @include respond('laptop') {
     .price-content {
       margin-bottom: 0.625rem;
     }
@@ -206,13 +206,13 @@
         padding-top: 1.875rem;
         width: 17.5rem;
 
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           color: $white;
         }
       }
     }
 
-    @include respond("phone-land") {
+    @include respond('phone-land') {
       svg {
         width: 4.375rem;
       }
@@ -246,12 +246,12 @@
         color: black;
         border: 0;
 
-        @include respond("phone-land") {
+        @include respond('phone-land') {
           font-size: 0.8125rem;
           font-weight: 400;
         }
 
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background: var(--primary);
         }
       }

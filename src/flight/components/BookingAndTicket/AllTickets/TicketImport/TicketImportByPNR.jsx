@@ -1,65 +1,65 @@
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
-import Swal from "sweetalert2";
-import { convertHyphenatedToTitleCase } from "../../../../../utilities/helperUtils";
-import flightAPI from "../../../../helpers/flightAPI";
-import { handleOnErrorValidationMessage } from "../../../../helpers/validationMessageHandler";
-import useFlightCreate from "../../../../hooks/useFlightCreate";
-import CustomLoading from "../../../SharedLayouts/CustomLoading";
-import PageTitle from "../../../SharedLayouts/PageTitle";
-import BookingTicketForm from "./BookingTicketForm";
-import TicketPNRSearchForm from "./TicketPNRSearchForm";
+import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import { convertHyphenatedToTitleCase } from '../../../../../utilities/helperUtils';
+import flightAPI from '../../../../helpers/flightAPI';
+import { handleOnErrorValidationMessage } from '../../../../helpers/validationMessageHandler';
+import useFlightCreate from '../../../../hooks/useFlightCreate';
+import CustomLoading from '../../../SharedLayouts/CustomLoading';
+import PageTitle from '../../../SharedLayouts/PageTitle';
+import BookingTicketForm from './BookingTicketForm';
+import TicketPNRSearchForm from './TicketPNRSearchForm';
 
 const TicketImportByPNR = () => {
   const [searchBody, setSearchBody] = useState({});
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { bookingId = "" } = useParams();
+  const { bookingId = '' } = useParams();
 
-  const pathSegments = pathname.split("/");
+  const pathSegments = pathname.split('/');
   const lastPath = pathSegments[pathSegments?.length - 1];
-  const isReissue = lastPath === "mark-as-reissued";
+  const isReissue = lastPath === 'mark-as-reissued';
 
   const {
     data: { data: { data: ticketInfo = {} } = {} } = {},
     mutate: ticketInfoMutation,
     isLoading: ticketInfoLoading,
-    isError,
+    isError
   } = useMutation(
     (payload) => {
       const searchQuery = Object.entries(payload)
         .map(([key, value]) => `${key}=${value}`)
-        .join("&");
+        .join('&');
       return flightAPI(
-        `/api/AllTicket/GetTicketInfoFromSupplierGateway?BookingId=${bookingId}&${searchQuery}`,
+        `/api/AllTicket/GetTicketInfoFromSupplierGateway?BookingId=${bookingId}&${searchQuery}`
       );
     },
     {
-      onError: handleOnErrorValidationMessage,
-    },
+      onError: handleOnErrorValidationMessage
+    }
   );
 
   const { mutate: ticketIssueMutation, isLoading: ticketIssueMutationLoading } =
     useFlightCreate({
       endpoint: `/api/AllTicket/${
         isReissue
-          ? "TicketStatusUpdateForReIssue"
-          : "TicketStatusUpdateForIssue"
+          ? 'TicketStatusUpdateForReIssue'
+          : 'TicketStatusUpdateForIssue'
       }`,
       onSuccess: () => {
         navigate(-1);
-      },
+      }
     });
 
   const handleMarkReissued = async (data) => {
     const { isConfirmed } = await Swal.fire({
-      title: "Are you sure?",
-      text: "Current booking details will be replaced permanently!",
+      title: 'Are you sure?',
+      text: 'Current booking details will be replaced permanently!',
       showCancelButton: true,
-      confirmButtonColor: "#9568FF",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Confirm",
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Confirm'
     });
 
     if (isConfirmed) {
@@ -78,8 +78,8 @@ const TicketImportByPNR = () => {
         activeMenu="All Tickets"
         motherMenu="Action Center"
         subMenus={[
-          "Invoice Registry",
-          `${convertHyphenatedToTitleCase(lastPath)}`,
+          'Invoice Registry',
+          `${convertHyphenatedToTitleCase(lastPath)}`
         ]}
         isBack={true}
       />

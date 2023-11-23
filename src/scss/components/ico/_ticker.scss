@@ -5,7 +5,7 @@
   border-radius: 0.1875rem;
   box-shadow: 0 0 2.1875rem 0 rgba(154, 161, 171, 0.15);
 
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $dark-card;
   }
 }

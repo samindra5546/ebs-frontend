@@ -1,13 +1,13 @@
 //nav header styles
-[direction="rtl"] {
-  &:not([data-container="boxed"]) {
+[direction='rtl'] {
+  &:not([data-container='boxed']) {
     .nav-header {
       left: auto;
       right: 0;
     }
   }
 
-  &[data-container="wide-boxed"] {
+  &[data-container='wide-boxed'] {
     .nav-header {
       left: auto;
       right: auto;
@@ -25,18 +25,18 @@
       padding-left: 0;
       padding-right: 1.75rem;
 
-      @at-root [data-sidebar-style="compact"]#{&} {
+      @at-root [data-sidebar-style='compact']#{&} {
         padding-right: 0;
       }
-      @at-root [data-sidebar-style="compact"]#{&}[data-layout="horizontal"] {
+      @at-root [data-sidebar-style='compact']#{&}[data-layout='horizontal'] {
         padding-right: 1.875rem;
       }
-      @at-root [data-sidebar-style="mini"]#{&} {
+      @at-root [data-sidebar-style='mini']#{&} {
         padding-right: 0;
       }
-      @at-root [data-sidebar-style="modern"]#{&} {
+      @at-root [data-sidebar-style='modern']#{&} {
         padding-right: 0;
-        @at-root [data-layout="horizontal"]#{&} {
+        @at-root [data-layout='horizontal']#{&} {
           padding-right: 1.875rem;
         }
       }
@@ -61,7 +61,7 @@
     }
   }
 
-  &[data-sidebar-style="overlay"] {
+  &[data-sidebar-style='overlay'] {
     .nav-header {
       .hamburger {
         &.is-active {
@@ -79,12 +79,12 @@
     }
   }
 }
-[direction="rtl"][data-sidebar-style="compact"][data-layout="horizontal"] {
+[direction='rtl'][data-sidebar-style='compact'][data-layout='horizontal'] {
   .nav-header .brand-logo {
     padding-right: 2.5rem;
   }
 }
-[direction="rtl"][data-sidebar-style="modern"][data-layout="horizontal"] {
+[direction='rtl'][data-sidebar-style='modern'][data-layout='horizontal'] {
   .nav-header {
     width: 16rem;
   }

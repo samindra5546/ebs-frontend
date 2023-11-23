@@ -1,8 +1,8 @@
-import React from "react";
-import { useParams } from "react-router-dom";
-import PageTitle from "../../../../flight/components/SharedLayouts/PageTitle";
-import InsuranceBookingInquiryList from "../../../components/Reservation/Bookings/BookingInvoices/InsuranceBookingInquiryList";
-import InsuranceBookingInvoiceList from "../../../components/Reservation/Bookings/BookingInvoices/InsuranceBookingInvoiceList";
+import React from 'react';
+import { useParams } from 'react-router-dom';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import InsuranceBookingInquiryList from '../../../components/Reservation/Bookings/BookingInvoices/InsuranceBookingInquiryList';
+import InsuranceBookingInvoiceList from '../../../components/Reservation/Bookings/BookingInvoices/InsuranceBookingInvoiceList';
 
 const InsuranceBookingInvoices = () => {
   const { bookingId } = useParams();
@@ -12,7 +12,7 @@ const InsuranceBookingInvoices = () => {
     <div>
       <PageTitle
         isBack
-        subMenus={["Invoices & Inquiries"]}
+        subMenus={['Invoices & Inquiries']}
         activeMenu="Booking List"
         motherMenu="Inquiry & Bookings"
       />

@@ -1,13 +1,13 @@
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
-import useFlightDelete from "../../../hooks/useFlightDelete";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import Loader from "../../SharedLayouts/Loader";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import Swal from 'sweetalert2';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 
 const CompanyTable = ({
   data,
@@ -16,20 +16,20 @@ const CompanyTable = ({
   allCompaniesLoading,
   refetch,
   reset,
-  updateHandler,
+  updateHandler
 }) => {
-  const [companyId, setCompanyId] = useState("");
+  const [companyId, setCompanyId] = useState('');
 
   // compnay Delete mutation
   const { mutate: companyDeleteMutate, isLoading: companyDeleteLoading } =
     useFlightDelete({
-      endpoint: "/api/Company/Delete",
+      endpoint: '/api/Company/Delete',
       onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
       },
-      onError: handleOnErrorValidationMessage,
+      onError: handleOnErrorValidationMessage
     });
 
   // delete handler
@@ -49,7 +49,7 @@ const CompanyTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col" className="w-25">
@@ -78,7 +78,7 @@ const CompanyTable = ({
             {/* <th scope="col" className="">
                 Status
               </th> */}
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -99,7 +99,7 @@ const CompanyTable = ({
                   phone,
                   logoUrl,
                   addressFirstLine,
-                  addressSecondLine,
+                  addressSecondLine
                 } = item;
                 return (
                   <tr key={i}>
@@ -112,11 +112,11 @@ const CompanyTable = ({
                     <td>{email}</td>
                     <td>
                       <img
-                        src={logoUrl ?? "https://via.placeholder.com/150x40"}
+                        src={logoUrl ?? 'https://via.placeholder.com/150x40'}
                         alt=""
                         className="rounded d-block"
-                        width={"100px"}
-                        height={"40px"}
+                        width={'100px'}
+                        height={'40px'}
                       />
                     </td>
                     <td>{addressFirstLine}</td>
@@ -127,8 +127,7 @@ const CompanyTable = ({
                           onClick={() => {
                             updateHandler(id);
                           }}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {companyDeleteLoading && companyId === id ? (
@@ -138,8 +137,7 @@ const CompanyTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               deleteHandler(id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}

@@ -1,5 +1,5 @@
-import JoditEditor from "jodit-react";
-import React, { useRef } from "react";
+import JoditEditor from 'jodit-react';
+import React, { useRef } from 'react';
 
 const RichTextEditor = ({ setEditorData, editorData }) => {
   const editor = useRef(null);
@@ -13,8 +13,8 @@ const RichTextEditor = ({ setEditorData, editorData }) => {
       config={{
         minHeight: 350,
         uploader: {
-          insertImageAsBase64URI: true,
-        },
+          insertImageAsBase64URI: true
+        }
       }}
       value={editorData}
       onBlur={(newContent) => handleEditorChange(newContent)}

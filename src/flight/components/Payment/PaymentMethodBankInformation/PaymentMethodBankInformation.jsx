@@ -1,15 +1,15 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import useFlightUpdate from "../../../hooks/useFlightUpdate";
-import useFlightCreate from "../../../hooks/useFlightCreate";
-import PaymentMethodBankInformationTable from "./PaymentMethodBankInformationTable";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import PaymentMethodBankInformationTable from './PaymentMethodBankInformationTable';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 
 const PaymentMethodBankInformation = () => {
   const inputFormRef = useRef(null);
@@ -22,46 +22,46 @@ const PaymentMethodBankInformation = () => {
   const {
     refetch,
     isLoading: paymentMethodBankInfoAllLoading,
-    data: { data: paymentMethodBankInfoAll = {} } = {},
+    data: { data: paymentMethodBankInfoAll = {} } = {}
   } = useQuery(
     [
-      `/api/PaymentMethodBankInformation/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/PaymentMethodBankInformation/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //getting payment Method Type data
   const { data: { data: paymentMethodTypeData = [] } = {} } = useQuery([
-    "/api/PaymentMethod/DropdownForPaymentMethods",
+    '/api/PaymentMethod/DropdownForPaymentMethods'
   ]);
 
   // Add Mutation
   const {
     mutate: paymentMethodBankInfoMutate,
-    isLoading: paymentMethodBankInfoCreateLoading,
+    isLoading: paymentMethodBankInfoCreateLoading
   } = useFlightCreate({
-    endpoint: "/api/PaymentMethodBankInformation/Add",
+    endpoint: '/api/PaymentMethodBankInformation/Add',
     onSuccess: () => {
       refetch();
       reset();
-    },
+    }
   });
 
   // Update Mutation
   const {
     mutate: updatePaymentMethodBankInfoMutation,
-    isLoading: updatePaymentMethodBankInfoLoading,
+    isLoading: updatePaymentMethodBankInfoLoading
   } = useFlightUpdate({
-    endpoint: "/api/PaymentMethodBankInformation/Update",
+    endpoint: '/api/PaymentMethodBankInformation/Update',
     onSuccess: () => {
       setBankInfoId(null);
       refetch();
       reset();
-    },
+    }
   });
 
   // get single bank info
@@ -76,27 +76,27 @@ const PaymentMethodBankInformation = () => {
       },
       onError: () => {
         handleOnErrorValidationMessage;
-      },
-    },
+      }
+    }
   );
 
   // payment method Bank info validation schema
   //paymentMethodType
   let paymentMethodType = paymentMethodTypeData?.map(
-    (item = {}) => `${item?.id}`,
+    (item = {}) => `${item?.id}`
   );
   const paymentMethodBankInfoSchema = yup
     .object()
     .shape({
-      name: yup.string().trim().required("Name is required"),
+      name: yup.string().trim().required('Name is required'),
       paymentMethodId: yup
         .mixed()
-        .oneOf(paymentMethodType ?? [], "Choose a payment method")
+        .oneOf(paymentMethodType ?? [], 'Choose a payment method')
         .required(),
       priority: yup
         .number()
-        .typeError("Priority should be number")
-        .required("Priority is required"),
+        .typeError('Priority should be number')
+        .required('Priority is required')
     })
     .required();
 
@@ -107,10 +107,10 @@ const PaymentMethodBankInformation = () => {
     setValue,
     setFocus,
     reset,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(paymentMethodBankInfoSchema),
+    mode: 'all',
+    resolver: yupResolver(paymentMethodBankInfoSchema)
   });
 
   const formSubmitHandler = (data) => {
@@ -122,15 +122,15 @@ const PaymentMethodBankInformation = () => {
   };
 
   const hotDealsUpdateHandler = (data) => {
-    setValue("name", data?.name);
-    setValue("paymentMethodId", `${data?.paymentMethodId}`);
-    setValue("priority", data?.priority);
-    setValue("isActive", data?.isActive);
+    setValue('name', data?.name);
+    setValue('paymentMethodId', `${data?.paymentMethodId}`);
+    setValue('priority', data?.priority);
+    setValue('isActive', data?.isActive);
 
-    setFocus("name");
+    setFocus('name');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop - 100,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop - 100
     });
   };
 
@@ -147,7 +147,7 @@ const PaymentMethodBankInformation = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {bankInfoId ? "Update" : "Create"} Payment Bank info
+                {bankInfoId ? 'Update' : 'Create'} Payment Bank info
               </h4>
             </div>
             <div className="card-body">
@@ -155,16 +155,14 @@ const PaymentMethodBankInformation = () => {
                 {/* input form section */}
                 <form
                   className="form-valide"
-                  onSubmit={handleSubmit(formSubmitHandler)}
-                >
+                  onSubmit={handleSubmit(formSubmitHandler)}>
                   <div className="row">
                     <div className="col-xl-6">
                       {/* name input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-name"
-                        >
+                          htmlFor="val-name">
                           Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -175,7 +173,7 @@ const PaymentMethodBankInformation = () => {
                             id="val-name"
                             name="val-name"
                             placeholder="Enter name"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -189,8 +187,7 @@ const PaymentMethodBankInformation = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-payment-method-id"
-                        >
+                          htmlFor="val-payment-method-id">
                           Payment method
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -199,17 +196,16 @@ const PaymentMethodBankInformation = () => {
                             className="form-select"
                             id="val-payment-method-id"
                             name="val-payment-method-id"
-                            {...register("paymentMethodId")}
-                          >
-                            <option value={""} hidden>
+                            {...register('paymentMethodId')}>
+                            <option value={''} hidden>
                               Select one
                             </option>
                             {paymentMethodTypeData?.map(
-                              ({ name = "", id = "" }) => (
+                              ({ name = '', id = '' }) => (
                                 <option value={id} key={id}>
                                   {name}
                                 </option>
-                              ),
+                              )
                             )}
                           </select>
                           {errors && (
@@ -223,8 +219,7 @@ const PaymentMethodBankInformation = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-priority"
-                        >
+                          htmlFor="val-priority">
                           Priority
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -235,7 +230,7 @@ const PaymentMethodBankInformation = () => {
                             id="val-priority"
                             name="val-priority"
                             placeholder="Enter priority"
-                            {...register("priority")}
+                            {...register('priority')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -249,8 +244,7 @@ const PaymentMethodBankInformation = () => {
                       <div className="form-group mb-3 row align-items-center">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive"
-                        >
+                          htmlFor="val-isActive">
                           Status
                         </label>
                         <div className="col-lg-6">
@@ -260,12 +254,11 @@ const PaymentMethodBankInformation = () => {
                               className="form-check-input"
                               role="switch"
                               type="checkbox"
-                              {...register("isActive")}
+                              {...register('isActive')}
                             />
                             <label
                               htmlFor="isActive"
-                              className="form-check-label"
-                            >
+                              className="form-check-label">
                               Active
                             </label>
                           </div>
@@ -283,21 +276,19 @@ const PaymentMethodBankInformation = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={paymentMethodBankInfoCreateLoading}
-                            >
+                              disabled={paymentMethodBankInfoCreateLoading}>
                               {paymentMethodBankInfoCreateLoading
                                 ? `Saving...`
-                                : "Save"}
+                                : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={updatePaymentMethodBankInfoLoading}
-                            >
+                              disabled={updatePaymentMethodBankInfoLoading}>
                               {updatePaymentMethodBankInfoLoading
-                                ? "Updating..."
-                                : "Update"}
+                                ? 'Updating...'
+                                : 'Update'}
                             </button>
                           )}
                           {bankInfoId && (
@@ -306,8 +297,7 @@ const PaymentMethodBankInformation = () => {
                               className="btn btn-info"
                               onClick={() => {
                                 bankInfoRefetch();
-                              }}
-                            >
+                              }}>
                               Reset
                             </button>
                           )}
@@ -317,9 +307,8 @@ const PaymentMethodBankInformation = () => {
                               reset();
                               setBankInfoId(null);
                             }}
-                            className="btn btn-danger"
-                          >
-                            {bankInfoId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {bankInfoId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>

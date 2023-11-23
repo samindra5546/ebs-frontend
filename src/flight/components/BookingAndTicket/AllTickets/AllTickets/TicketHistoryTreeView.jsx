@@ -1,9 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
-import Tree from "rc-tree";
-import React, { useState } from "react";
-import { Dropdown } from "react-bootstrap";
-import TicketHistoryDetailsPopup from "./Popups/TicketHistoryDetailsPopup";
-import CustomLoading from "../../../SharedLayouts/CustomLoading";
+import { useQuery } from '@tanstack/react-query';
+import Tree from 'rc-tree';
+import React, { useState } from 'react';
+import { Dropdown } from 'react-bootstrap';
+import TicketHistoryDetailsPopup from './Popups/TicketHistoryDetailsPopup';
+import CustomLoading from '../../../SharedLayouts/CustomLoading';
 
 // convert Data to tree node for rc tree
 const convertToTreeNode = (data = [], parentKey = 0) => {
@@ -12,7 +12,7 @@ const convertToTreeNode = (data = [], parentKey = 0) => {
     const node = {
       key,
       title: item.bookingInfo,
-      isLeaf: item.bookingHistoryChild.length > 0 ? false : true,
+      isLeaf: item.bookingHistoryChild.length > 0 ? false : true
     };
 
     if (item.bookingHistoryChild.length > 0) {
@@ -33,10 +33,10 @@ const TicketHistoryTreeView = ({ bookingId }) => {
   const [expandTree, setExpandTree] = useState(true);
 
   // ticket history details popup all state and handler
-  const [ticketBookingId, setTicketBookingId] = useState("");
+  const [ticketBookingId, setTicketBookingId] = useState('');
   const [show, setShow] = useState(false);
   const handleClose = () => {
-    setTicketBookingId("");
+    setTicketBookingId('');
     setShow(false);
   };
   const handleShow = () => setShow(true);
@@ -45,12 +45,12 @@ const TicketHistoryTreeView = ({ bookingId }) => {
   const { data: { data: ticketHistoryData = [] } = {}, isLoading } = useQuery(
     [`/api/Booking/BookingTreeViewHistory/${bookingId}`],
     {
-      enabled: !!bookingId,
-    },
+      enabled: !!bookingId
+    }
   );
   // tree data function invoke
   const treeDataNodes = convertToTreeNode(
-    ticketHistoryData?.bookingHistoryChild,
+    ticketHistoryData?.bookingHistoryChild
   );
   // rc-tree context menu handler
   const handleContextMenu = ({ event, node }) => {
@@ -66,19 +66,19 @@ const TicketHistoryTreeView = ({ bookingId }) => {
       isLeaf: false,
       expanded: true,
       children: treeDataNodes,
-      icon: <i className="fa-solid fa-folder-tree"></i>,
-    },
+      icon: <i className="fa-solid fa-folder-tree"></i>
+    }
   ];
   // context action here
   const contextActions = [
     {
-      title: "Details",
+      title: 'Details',
       action: (node) => {
-        node["action"] = "details";
-        const splitTicketId = node.key.split("-");
+        node['action'] = 'details';
+        const splitTicketId = node.key.split('-');
         setTicketBookingId(splitTicketId[splitTicketId.length - 1]);
-      },
-    },
+      }
+    }
   ];
 
   return (
@@ -103,21 +103,19 @@ const TicketHistoryTreeView = ({ bookingId }) => {
               show={!!menuNode?.key}
               onToggle={() => setMenuNode({})}
               placement="bottom-end"
-              className="tree-view__menu"
-            >
+              className="tree-view__menu">
               <Dropdown.Menu
                 as="ul"
                 style={{
                   top: pageY,
-                  left: pageX,
+                  left: pageX
                   //
-                }}
-              >
+                }}>
                 {contextActions?.map(
                   ({
-                    title = "",
+                    title = '',
                     action = () => null,
-                    hideCheck = () => null,
+                    hideCheck = () => null
                   }) => {
                     return (
                       <Dropdown.Item
@@ -127,12 +125,11 @@ const TicketHistoryTreeView = ({ bookingId }) => {
                           action(menuNode);
                           handleShow();
                         }}
-                        className={`${hideCheck(menuNode) ? "d-none" : ""}`}
-                      >
+                        className={`${hideCheck(menuNode) ? 'd-none' : ''}`}>
                         {title}
                       </Dropdown.Item>
                     );
-                  },
+                  }
                 )}
               </Dropdown.Menu>
             </Dropdown>

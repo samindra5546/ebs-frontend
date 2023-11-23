@@ -1,59 +1,59 @@
-import React from "react";
-import { useFieldArray } from "react-hook-form";
-import { convertToTitleCase } from "../../../../../../utilities/helperUtils";
-import DatePickerController from "../../../../Common/FormComponents/DatePickerController";
-import FormInputLabel from "../../../../Common/FormComponents/FormInputLabel";
-import PhoneNumberInputController from "../../../../Common/FormComponents/PhoneNumberInputController";
-import TextInputController from "../../../../Common/FormComponents/TextInputController";
+import React from 'react';
+import { useFieldArray } from 'react-hook-form';
+import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
+import DatePickerController from '../../../../Common/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../Common/FormComponents/FormInputLabel';
+import PhoneNumberInputController from '../../../../Common/FormComponents/PhoneNumberInputController';
+import TextInputController from '../../../../Common/FormComponents/TextInputController';
 
 const PassengerDetailsForm = ({ control = {} }) => {
   const { fields: passengerDetails = [] } = useFieldArray({
     control,
-    name: "passengerDetails",
-    exact: true,
+    name: 'passengerDetails',
+    exact: true
   });
 
   const formInputs = [
     {
-      name: "passengerName",
+      name: 'passengerName',
       props: {
-        readOnly: true,
-      },
+        readOnly: true
+      }
     },
     {
-      name: "passengerType",
+      name: 'passengerType',
       props: {
-        readOnly: true,
-      },
+        readOnly: true
+      }
     },
     {
-      name: "email",
+      name: 'email'
     },
     {
-      name: "phoneNumber",
-      controller: PhoneNumberInputController,
+      name: 'phoneNumber',
+      controller: PhoneNumberInputController
     },
     {
-      name: "eTicketNumber",
+      name: 'eTicketNumber'
     },
     {
-      name: "ticketIssueDate",
-      controller: DatePickerController,
+      name: 'ticketIssueDate',
+      controller: DatePickerController
     },
     {
-      name: "importBasePurchasePrice",
-      label: "Base Fare",
+      name: 'importBasePurchasePrice',
+      label: 'Base Fare',
       props: {
-        type: "number",
-      },
+        type: 'number'
+      }
     },
     {
-      name: "importTaxPurchasePrice",
-      label: "Tax Fare",
+      name: 'importTaxPurchasePrice',
+      label: 'Tax Fare',
       props: {
-        type: "number",
-      },
-    },
+        type: 'number'
+      }
+    }
   ];
 
   return (
@@ -72,7 +72,7 @@ const PassengerDetailsForm = ({ control = {} }) => {
               name,
               label,
               controller: InputController = TextInputController,
-              props = {},
+              props = {}
             }) => (
               <div className="col-xl-6 form-group mb-2 row " key={name}>
                 <div className="col-lg-4">
@@ -91,7 +91,7 @@ const PassengerDetailsForm = ({ control = {} }) => {
                   />
                 </div>
               </div>
-            ),
+            )
           )}
         </div>
       ))}

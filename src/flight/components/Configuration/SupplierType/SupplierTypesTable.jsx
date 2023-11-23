@@ -1,15 +1,15 @@
-import React, { Fragment, useState } from "react";
-import { Table } from "react-bootstrap";
+import React, { Fragment, useState } from 'react';
+import { Table } from 'react-bootstrap';
 
-import { useMutation } from "@tanstack/react-query";
-import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import Loader from "../../SharedLayouts/Loader";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { useMutation } from '@tanstack/react-query';
+import Swal from 'sweetalert2';
+import flightAPI from '../../../helpers/flightAPI';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 
 const SupplierTypeTable = ({
   data,
@@ -19,22 +19,22 @@ const SupplierTypeTable = ({
   size,
   refetch,
   reset,
-  setSupplierTypeId: setSupplierTypeIdFromParent,
+  setSupplierTypeId: setSupplierTypeIdFromParent
 }) => {
-  const [supplierTypeId, setSupplierTypeId] = useState("");
+  const [supplierTypeId, setSupplierTypeId] = useState('');
 
   // service Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
     () => flightAPI.delete(`/api/SupplierType/Delete/${supplierTypeId}`),
     {
       onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
-        setSupplierTypeIdFromParent("");
+        setSupplierTypeIdFromParent('');
       },
-      onError: handleOnErrorValidationMessage,
-    },
+      onError: handleOnErrorValidationMessage
+    }
   );
 
   const deleteHandler = (id) => {
@@ -54,7 +54,7 @@ const SupplierTypeTable = ({
         <Table responsive className="primary-table-bordered table-bordered">
           <thead className="thead-primary">
             <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
+              <th scope="col" className="text-center" style={{ width: '3%' }}>
                 SL
               </th>
               <th scope="col" className="w-25">
@@ -63,7 +63,7 @@ const SupplierTypeTable = ({
               <th scope="col" className="w-25">
                 Description
               </th>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
+              <th scope="col" className="text-center" style={{ width: '5%' }}>
                 Action
               </th>
             </tr>
@@ -76,7 +76,7 @@ const SupplierTypeTable = ({
                 <TableEmptyMessage />
               ) : (
                 data?.data?.map((item, idx) => {
-                  const { name = "", description = "", id = "" } = item;
+                  const { name = '', description = '', id = '' } = item;
                   return (
                     <tr key={idx}>
                       <th className="text-center">
@@ -89,8 +89,7 @@ const SupplierTypeTable = ({
                         <div className="d-flex gap-1 justify-content-center">
                           <button
                             onClick={() => updateHandler(item)}
-                            className="btn btn-primary shadow btn-xs sharp me-1"
-                          >
+                            className="btn btn-primary shadow btn-xs sharp me-1">
                             <i className="fas fa-pencil-alt"></i>
                           </button>
                           {deleteLoading && supplierTypeId === id ? (
@@ -100,8 +99,7 @@ const SupplierTypeTable = ({
                               className="btn btn-danger shadow btn-xs sharp"
                               onClick={() => {
                                 deleteHandler(id);
-                              }}
-                            >
+                              }}>
                               <i className="fa fa-trash"></i>
                             </button>
                           )}

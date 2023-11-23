@@ -1,34 +1,34 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import React from "react";
-import { Table } from "react-bootstrap";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import React from 'react';
+import { Table } from 'react-bootstrap';
+import flightAPI from '../../../helpers/flightAPI';
+import mutationToaster from '../../../helpers/mutationToaster';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 
 const RoleWiseMenuTable = ({
   refetch,
   menuDispatch,
   menus,
   roleId,
-  serviceId,
+  serviceId
 }) => {
   const queryClient = useQueryClient();
   const remainMenuList = menus?.filter(
-    (menu) => menu.isAdd || menu.isUpdate || menu.isView || menu.isDelete,
+    (menu) => menu.isAdd || menu.isUpdate || menu.isView || menu.isDelete
   );
 
   // menu permission create mutation
   const { mutate: menuAddMutate, isLoading: menuAddLoading } = useMutation(
     (payload) =>
-      mutationToaster(flightAPI.put("/api/RoleWiseMenu/Save", payload)),
+      mutationToaster(flightAPI.put('/api/RoleWiseMenu/Save', payload)),
     {
       onSuccess: () => {
         queryClient.refetchQueries([
-          `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
+          `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`
         ]);
         refetch();
-      },
-    },
+      }
+    }
   );
 
   return (
@@ -36,7 +36,7 @@ const RoleWiseMenuTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               SL
             </th>
             <th scope="col" className="w-50">
@@ -67,12 +67,12 @@ const RoleWiseMenuTable = ({
             menus?.map(
               (
                 { menuName, isAdd, isUpdate, isView, isDelete, menuId },
-                idx,
+                idx
               ) => (
                 <tr key={idx}>
                   <th className="text-center">{idx + 1}</th>
                   <td>{menuName}</td>
-                  <td className="text-center" style={{ width: "10%" }}>
+                  <td className="text-center" style={{ width: '10%' }}>
                     <input
                       id="isView"
                       className="form-check-input"
@@ -80,8 +80,8 @@ const RoleWiseMenuTable = ({
                       checked={isView}
                       onChange={(e) =>
                         menuDispatch({
-                          type: "VIEW",
-                          payload: { status: e.target.checked, menuId },
+                          type: 'VIEW',
+                          payload: { status: e.target.checked, menuId }
                         })
                       }
                     />
@@ -130,7 +130,7 @@ const RoleWiseMenuTable = ({
                     />
                   </td> */}
                 </tr>
-              ),
+              )
             )
           )}
         </tbody>
@@ -142,12 +142,11 @@ const RoleWiseMenuTable = ({
           menuAddMutate({
             roleId: parseInt(roleId),
             serviceId: parseInt(serviceId),
-            permissionList: remainMenuList ?? [],
+            permissionList: remainMenuList ?? []
           })
         }
-        disabled={menuAddLoading}
-      >
-        {menuAddLoading ? "Saving..." : "Save"}
+        disabled={menuAddLoading}>
+        {menuAddLoading ? 'Saving...' : 'Save'}
       </button>
     </>
   );

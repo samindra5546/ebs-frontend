@@ -6,7 +6,7 @@
     background-color: var(--primary);
     border-color: var(--primary);
   }
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     border-color: $d-border;
   }
 }
@@ -17,7 +17,7 @@
   background-color: $secondary;
   border-color: $secondary;
 }
-[class*="bg-"] {
+[class*='bg-'] {
   .list-group-item {
     border-color: rgba($white, 0.05);
   }

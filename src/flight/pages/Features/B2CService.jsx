@@ -1,28 +1,28 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { toast } from "react-toastify";
-import * as yup from "yup";
-import ImageDropzone from "../../components/Common/ImageDropzone";
-import TableSearchBar from "../../components/Common/TableComponents/TableSearchBar";
-import B2CServiceTable from "../../components/Features/B2CService/B2CServiceTable";
-import PageTitle from "../../components/SharedLayouts/PageTitle";
-import { useConfigurationContext } from "../../context/ConfigurationProvider";
-import { imageDimensionChecker } from "../../helpers/utilities";
-import useFlightCreate from "../../hooks/useFlightCreate";
-import useFlightUpdate from "../../hooks/useFlightUpdate";
-import useUrlPagination from "../../hooks/useUrlPagination";
-import RichTextEditor from "../../components/Common/RichTextEditor";
-import JoditEditor from "jodit-react";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import * as yup from 'yup';
+import ImageDropzone from '../../components/Common/ImageDropzone';
+import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
+import B2CServiceTable from '../../components/Features/B2CService/B2CServiceTable';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
+import { useConfigurationContext } from '../../context/ConfigurationProvider';
+import { imageDimensionChecker } from '../../helpers/utilities';
+import useFlightCreate from '../../hooks/useFlightCreate';
+import useFlightUpdate from '../../hooks/useFlightUpdate';
+import useUrlPagination from '../../hooks/useUrlPagination';
+import RichTextEditor from '../../components/Common/RichTextEditor';
+import JoditEditor from 'jodit-react';
 
 const B2CService = () => {
-  const [b2cServiceId, setB2cServiceId] = useState("");
+  const [b2cServiceId, setB2cServiceId] = useState('');
   const inputFormRef = useRef(null);
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
 
-  const [editorData, setEditorData] = useState("");
+  const [editorData, setEditorData] = useState('');
   const editor = useRef(null);
 
   const { ImageConfiguration = {} } = useConfigurationContext();
@@ -40,17 +40,17 @@ const B2CService = () => {
   const {
     isLoading: allB2CServiceLoading,
     refetch,
-    data: allB2CService = {},
+    data: allB2CService = {}
   } = useQuery(
     [
-      `/api/B2CService/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/B2CService/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
 
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //getting dropdown data
@@ -62,8 +62,8 @@ const B2CService = () => {
       onError: (error) => {
         console.log(error);
         toast.error(error.response.data.message);
-      },
-    },
+      }
+    }
   );
 
   //getting dropdown data
@@ -75,8 +75,8 @@ const B2CService = () => {
       onError: (error) => {
         console.log(error);
         toast.error(error.response.data.message);
-      },
-    },
+      }
+    }
   );
   //getting Single Data
   const { refetch: singleDataRefetch } = useQuery(
@@ -91,8 +91,8 @@ const B2CService = () => {
       onError: (error) => {
         console.log(error);
         toast.error(error.response.data.message);
-      },
-    },
+      }
+    }
   );
 
   //create schema
@@ -104,84 +104,84 @@ const B2CService = () => {
       name: yup
         .string()
         .trim()
-        .required("B2C service name is required")
-        .max(200, "B2C service name should be less than 200 characters"),
+        .required('B2C service name is required')
+        .max(200, 'B2C service name should be less than 200 characters'),
       serviceCode: yup
         .mixed()
-        .oneOf(b2cServiceCodeData ?? [], "Choose a service")
+        .oneOf(b2cServiceCodeData ?? [], 'Choose a service')
         .required(),
       platformType: yup
         .mixed()
-        .oneOf(platformTypeData ?? [], "Choose a platform type")
+        .oneOf(platformTypeData ?? [], 'Choose a platform type')
         .required(),
       iconImage: yup.lazy((value) => {
-        if (typeof value === "object") {
+        if (typeof value === 'object') {
           return yup
             .mixed()
-            .test("fileSize", "Maximum file size 3MB", (value) => {
+            .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
             .test(
-              "fileDimension",
+              'fileDimension',
               `Image should be width ${B2CServiceIconUrlImageUrlWidth}px and height ${B2CServiceIconUrlImageUrlHeight}px`,
               async (value) =>
                 await imageDimensionChecker(
                   B2CServiceIconUrlImageUrlWidth,
                   B2CServiceIconUrlImageUrlHeight,
-                  value,
-                ),
+                  value
+                )
             )
-            .required("Icon is required");
+            .required('Icon is required');
         } else {
           return yup.string().required();
         }
       }),
       backgroundImage: yup.lazy((value) => {
-        if (typeof value === "object") {
+        if (typeof value === 'object') {
           return yup
             .mixed()
-            .test("fileSize", "Maximum file size 3MB", (value) => {
+            .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
             .test(
-              "fileDimension",
+              'fileDimension',
               `Image should be width ${B2CServiceBackgroundUrlImageUrlWidth}px and height ${B2CServiceBackgroundUrlImageUrlHeight}px`,
               async (value) =>
                 await imageDimensionChecker(
                   B2CServiceBackgroundUrlImageUrlWidth,
                   B2CServiceBackgroundUrlImageUrlHeight,
-                  value,
-                ),
+                  value
+                )
             )
-            .required("Background image is required");
+            .required('Background image is required');
         } else {
           return yup.string().required();
         }
-      }),
+      })
     })
     .required();
 
   // ADD mutation
   const { mutate: b2cServiceAddMutate, isLoading: b2cServiceAddMutateLoading } =
     useFlightCreate({
-      endpoint: "/api/B2CService/Add",
+      endpoint: '/api/B2CService/Add',
       isMultiPart: true,
       onSuccess: () => {
         refetch();
         reset();
-      },
+      }
     });
 
   // PUT mutation
   const { mutate: b2cServiceUpdateMutate, isLoading: b2cServiceUpdateLoading } =
     useFlightUpdate({
-      endpoint: "/api/B2CService/Update",
+      endpoint: '/api/B2CService/Update',
       isMultiPart: true,
       onSuccess: () => {
         refetch();
         reset();
-        setB2cServiceId("");
-      },
+        setB2cServiceId('');
+      }
     });
 
   // submit form
@@ -193,21 +193,21 @@ const B2CService = () => {
     reset,
     clearErrors,
     control,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(b2c_service_schema),
+    mode: 'all',
+    resolver: yupResolver(b2c_service_schema)
   });
 
   // on submit
   const onSubmit = (data) => {
     setValue(
-      "iconImage",
-      typeof data.iconImage === "object" ? data.iconImage : null,
+      'iconImage',
+      typeof data.iconImage === 'object' ? data.iconImage : null
     );
     setValue(
-      "backgroundImage",
-      typeof data.backgroundImage === "object" ? data.backgroundImage : null,
+      'backgroundImage',
+      typeof data.backgroundImage === 'object' ? data.backgroundImage : null
     );
 
     const mutateFunction = b2cServiceId
@@ -220,18 +220,18 @@ const B2CService = () => {
   const b2cServiceHandler = (data) => {
     setB2cServiceId(data?.id);
     clearErrors();
-    setValue("id", data.id);
-    setValue("name", data.name);
-    setValue("serviceCode", `${data.serviceCode}`);
-    setValue("platformType", `${data.platformType}`);
-    setValue("isFeatured", data.isFeatured);
-    setValue("backgroundImage", `${data.backgroundUrl}`);
-    setValue("iconImage", `${data.iconUrl}`);
-    setValue("description", data.description);
-    setFocus("name");
+    setValue('id', data.id);
+    setValue('name', data.name);
+    setValue('serviceCode', `${data.serviceCode}`);
+    setValue('platformType', `${data.platformType}`);
+    setValue('isFeatured', data.isFeatured);
+    setValue('backgroundImage', `${data.backgroundUrl}`);
+    setValue('iconImage', `${data.iconUrl}`);
+    setValue('description', data.description);
+    setFocus('name');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
 
@@ -249,7 +249,7 @@ const B2CService = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {b2cServiceId ? "Update" : "Add"} B2C-Service
+                {b2cServiceId ? 'Update' : 'Add'} B2C-Service
               </h4>
             </div>
             <div className="card-body">
@@ -261,8 +261,7 @@ const B2CService = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-b2c-service-name"
-                        >
+                          htmlFor="val-b2c-service-name">
                           Name
                           <span className="text-danger ps-1">*</span>
                         </label>
@@ -274,7 +273,7 @@ const B2CService = () => {
                             name="val-b2c-service-name"
                             placeholder="Enter B2C service name"
                             autoComplete="on"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -287,8 +286,7 @@ const B2CService = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-from-serviceCode"
-                        >
+                          htmlFor="val-from-serviceCode">
                           Service
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -298,8 +296,7 @@ const B2CService = () => {
                             id="val-from-serviceCode"
                             name="val-from-serviceCode"
                             // disabled={!!singleCurrencyCon?.id}
-                            {...register("serviceCode")}
-                          >
+                            {...register('serviceCode')}>
                             <option hidden>Please select service</option>
                             {b2cServiceCode?.map(({ name, id }) => (
                               <option value={id} key={id}>
@@ -318,8 +315,7 @@ const B2CService = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-from-platformType"
-                        >
+                          htmlFor="val-from-platformType">
                           Platform Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -328,8 +324,7 @@ const B2CService = () => {
                             className="form-select"
                             id="val-from-platformType"
                             name="val-from-platformType"
-                            {...register("platformType")}
-                          >
+                            {...register('platformType')}>
                             <option hidden>Select Platform Type</option>
                             {platformTypes?.map(({ name, id }) => (
                               <option value={id} key={id}>
@@ -348,8 +343,7 @@ const B2CService = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="isFeatured"
-                        >
+                          htmlFor="isFeatured">
                           Featured Status
                         </label>
                         <div className="col-lg-6">
@@ -360,12 +354,11 @@ const B2CService = () => {
                               type="checkbox"
                               role="switch"
                               id="isFeatured"
-                              {...register("isFeatured")}
+                              {...register('isFeatured')}
                             />
                             <label
                               className="form-check-label"
-                              htmlFor="isFeatured"
-                            >
+                              htmlFor="isFeatured">
                               Yes
                             </label>
                           </div>
@@ -387,7 +380,7 @@ const B2CService = () => {
                               B2CServiceIconUrlImageUrlWidth /
                               B2CServiceIconUrlImageUrlHeight
                             }
-                            registerName={"iconImage"}
+                            registerName={'iconImage'}
                           />
                         </div>
                       </div>
@@ -405,7 +398,7 @@ const B2CService = () => {
                               B2CServiceBackgroundUrlImageUrlWidth /
                               B2CServiceBackgroundUrlImageUrlHeight
                             }
-                            registerName={"backgroundImage"}
+                            registerName={'backgroundImage'}
                           />
                         </div>
                       </div>
@@ -415,8 +408,7 @@ const B2CService = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-2 col-form-label"
-                          htmlFor="val-description"
-                        >
+                          htmlFor="val-description">
                           Description
                         </label>
                         <div className="col-lg-9">
@@ -426,15 +418,15 @@ const B2CService = () => {
                             defaultValue=""
                             render={({
                               field: { onChange, value },
-                              formState: { errors },
+                              formState: { errors }
                             }) => (
                               <JoditEditor
                                 ref={editor}
                                 config={{
                                   minHeight: 350,
                                   uploader: {
-                                    insertImageAsBase64URI: true,
-                                  },
+                                    insertImageAsBase64URI: true
+                                  }
                                 }}
                                 value={value}
                                 onBlur={(newContent) => onChange(newContent)}
@@ -456,17 +448,16 @@ const B2CService = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={b2cServiceAddMutateLoading}
-                            >
+                              disabled={b2cServiceAddMutateLoading}>
                               {b2cServiceAddMutateLoading
                                 ? `Saving...`
-                                : "Save"}
+                                : 'Save'}
                             </button>
                           ) : (
                             <button type="submit" className="btn btn-primary">
                               {b2cServiceUpdateLoading
-                                ? "Updating..."
-                                : "Update"}
+                                ? 'Updating...'
+                                : 'Update'}
                             </button>
                           )}
                           {b2cServiceId && (
@@ -475,8 +466,7 @@ const B2CService = () => {
                               onClick={() => {
                                 singleDataRefetch();
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -484,11 +474,10 @@ const B2CService = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setB2cServiceId("");
+                              setB2cServiceId('');
                             }}
-                            className="btn btn-danger"
-                          >
-                            {b2cServiceId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {b2cServiceId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>

@@ -1,11 +1,11 @@
-import React from "react";
-import { Controller } from "react-hook-form";
-import RbdCreatableSelect from "./RbdCreatableSelect";
+import React from 'react';
+import { Controller } from 'react-hook-form';
+import RbdCreatableSelect from './RbdCreatableSelect';
 
 const MultiRbdController = ({
   control = {},
-  listFieldName = "",
-  isActive = true,
+  listFieldName = '',
+  isActive = true
 }) => {
   return (
     <Controller

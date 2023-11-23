@@ -1,20 +1,20 @@
-import { useRef, useState } from "react";
-import { Modal } from "react-bootstrap";
-import { useReactToPrint } from "react-to-print";
-import { exportPdfAndSaveAsync } from "../../../../../../utilities/exportPdfUtils";
-import DynamicInvoiceByType from "../../../../Common/ReportTemplates/DynamicInvoiceByType";
+import { useRef, useState } from 'react';
+import { Modal } from 'react-bootstrap';
+import { useReactToPrint } from 'react-to-print';
+import { exportPdfAndSaveAsync } from '../../../../../../utilities/exportPdfUtils';
+import DynamicInvoiceByType from '../../../../Common/ReportTemplates/DynamicInvoiceByType';
 
 const DownloadInvoice = ({
   open = false,
   handleClose = console.log,
   bookingInvoiceId = null,
-  invoiceTypeId = null,
+  invoiceTypeId = null
 }) => {
   const [isDownloading, setIsDownloading] = useState(false);
 
   const printRef = useRef();
   const handlePrint = useReactToPrint({
-    content: () => printRef?.current,
+    content: () => printRef?.current
   });
 
   const handleDownloadPdf = async () => {
@@ -31,18 +31,15 @@ const DownloadInvoice = ({
       onHide={handleClose}
       aria-labelledby="download-invoice-preview-modal"
       centered
-      size="xl"
-    >
+      size="xl">
       <Modal.Header closeButton>
         <Modal.Title
           id="download-invoice-preview-modal"
-          className="d-flex gap-3"
-        >
+          className="d-flex gap-3">
           <button
             className="btn btn-primary"
             disabled={isDownloading}
-            onClick={handleDownloadPdf}
-          >
+            onClick={handleDownloadPdf}>
             Download
           </button>
           <button className="btn btn-primary" onClick={handlePrint}>

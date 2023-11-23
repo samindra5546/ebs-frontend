@@ -5,7 +5,8 @@ export const AppDateInput = ({
   name,
   register,
   errors,
-  min = null,
+  min = null
+  // Example: min="2000-01-02" (Year-Month-Day)
 }) => {
   return (
     <div className="form-group mb-3 row">

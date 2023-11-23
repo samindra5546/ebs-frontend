@@ -1,7 +1,7 @@
-import { Table } from "react-bootstrap";
-import CustomerInfo from "../Components/CustomerInfo";
-import HeaderInfo from "../Components/HeaderInfo";
-import InvoiceTitleHeader from "../Components/InvoiceTitleHeader";
+import { Table } from 'react-bootstrap';
+import CustomerInfo from '../Components/CustomerInfo';
+import HeaderInfo from '../Components/HeaderInfo';
+import InvoiceTitleHeader from '../Components/InvoiceTitleHeader';
 
 const CustomInvoice = ({ invoiceData = {} }) => {
   return (
@@ -55,7 +55,7 @@ const CustomInvoice = ({ invoiceData = {} }) => {
                   <td>{invoiceData?.remarks}</td>
                   <td className="text-end td-pad-rig">
                     <p className="mb-0">
-                      {invoiceData?.otherCharge?.toLocaleString("en-IN") ?? 0}
+                      {invoiceData?.otherCharge?.toLocaleString('en-IN') ?? 0}
                     </p>
                   </td>
                 </tr>
@@ -67,7 +67,7 @@ const CustomInvoice = ({ invoiceData = {} }) => {
                         <b>Grand Total</b>
                       </p>
                       <p className="m-0">
-                        {invoiceData?.ammount?.toLocaleString("en-IN") ?? 0}
+                        {invoiceData?.ammount?.toLocaleString('en-IN') ?? 0}
                       </p>
                     </div>
                   </td>

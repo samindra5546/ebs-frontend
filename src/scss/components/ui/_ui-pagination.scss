@@ -47,7 +47,7 @@
       margin-left: 7px;
       // line-height: 2.375rem;
       border: 0.0625rem solid $border;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         border-color: $d-border;
         color: $d-ctl;
         background: rgba(255, 255, 255, 0);
@@ -73,7 +73,7 @@
       background-color: var(--primary);
       border-color: var(--primary);
       color: $white;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         color: $white;
       }
     }
@@ -89,7 +89,7 @@
     }
 
     &:first-child .page-link {
-      @at-root [direction="rtl"] #{&} {
+      @at-root [direction='rtl'] #{&} {
         margin-right: 0;
       }
     }
@@ -98,7 +98,7 @@
     li:not(.page-indicator):not(.active) .page-link {
       background: $white;
       border-color: transparent;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         background: $dark-card;
       }
     }
@@ -106,7 +106,7 @@
       li:not(.page-indicator):not(.active):hover .page-link {
         background: var(--primary);
         border-color: var(--primary);
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background: var(--primary);
           border-color: var(--primary);
         }
@@ -116,7 +116,7 @@
       li:not(.page-indicator):not(.active):hover .page-link {
         background: $danger;
         border-color: $danger;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background: $danger;
           border-color: $danger;
         }
@@ -126,7 +126,7 @@
       li:not(.page-indicator):not(.active):hover .page-link {
         background: $info;
         border-color: $info;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background: $info;
           border-color: $info;
         }
@@ -136,7 +136,7 @@
       li:not(.page-indicator):not(.active):hover .page-link {
         background: $warning;
         border-color: $warning;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background: $warning;
           border-color: $warning;
         }
@@ -149,7 +149,7 @@
         background: var(--rgba-primary-1);
         border-color: var(--rgba-primary-1);
         color: $body-color;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background: var(--rgba-primary-1);
           border-color: transparent;
           color: var(--primary);
@@ -160,7 +160,7 @@
         .page-link {
           background: var(--primary);
           border-color: var(--primary);
-          @at-root [data-theme-version="dark"] & {
+          @at-root [data-theme-version='dark'] & {
             color: $white;
           }
         }
@@ -173,7 +173,7 @@
         background: $danger-light;
         border-color: $danger-light;
         color: $danger;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background: $danger-opacity;
           border-color: transparent;
           color: $danger;
@@ -185,7 +185,7 @@
           background: $danger;
           border-color: $danger;
           box-shadow: 0 0.625rem 1.25rem 0rem rgba($danger, 0.2);
-          @at-root [data-theme-version="dark"] & {
+          @at-root [data-theme-version='dark'] & {
             color: $white;
           }
         }
@@ -198,7 +198,7 @@
         background: $info-light;
         border-color: $info-light;
         color: $info;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background: $info-opacity;
           border-color: transparent;
           color: $info;
@@ -220,7 +220,7 @@
         background: $warning-light;
         border-color: $warning-light;
         color: $warning;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background: $warning-opacity;
           border-color: transparent;
           color: $warning;
@@ -377,5 +377,9 @@
     font-size: 4px;
     height: 60px;
     left: 0;
+  }
+  .disabled-link {
+    color: #808e9b;
+    cursor: default;
   }
 }

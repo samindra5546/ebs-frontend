@@ -1,7 +1,7 @@
-import React from "react";
-import BusinessOverview from "../../components/Overview/BusinessOverview";
-import SalesConversion from "../../components/Overview/SalesConversion";
-import VerticalInsights from "../../components/Overview/VerticalInsights";
+import React from 'react';
+import BusinessOverview from '../../components/Overview/BusinessOverview';
+import SalesConversion from '../../components/Overview/SalesConversion';
+import VerticalInsights from '../../components/Overview/VerticalInsights';
 
 const Overview = () => {
   return (

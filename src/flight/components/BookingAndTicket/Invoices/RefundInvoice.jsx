@@ -1,13 +1,13 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React from "react";
-import { Controller, useForm } from "react-hook-form";
-import { useParams } from "react-router-dom";
-import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
-import CustomLoading from "../../SharedLayouts/CustomLoading";
-import { notifyError } from "../../SharedLayouts/Toaster";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
+import * as yup from 'yup';
+import flightAPI from '../../../helpers/flightAPI';
+import mutationToaster from '../../../helpers/mutationToaster';
+import CustomLoading from '../../SharedLayouts/CustomLoading';
+import { notifyError } from '../../SharedLayouts/Toaster';
 
 const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   const { bookingId } = useParams();
@@ -16,33 +16,33 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     data: {
       data: {
         totalCustomerReceivable = 0,
-        bookingCode = "",
+        bookingCode = '',
         refundPenalty = 0,
-        refundServiceCharge = 0,
-      } = {},
+        refundServiceCharge = 0
+      } = {}
     } = {},
-    isLoading: isLoadingRefundInvoice,
+    isLoading: isLoadingRefundInvoice
   } = useQuery([`/api/AllTicket/GetInvoiceInfoForCancel/${bookingId}`], {
     enabled: !!bookingId,
     onSuccess: ({ data }) => {
-      setValue("airlineCharge", data?.refundPenalty);
-      setValue("serviceCharge", data?.refundServiceCharge);
+      setValue('airlineCharge', data?.refundPenalty);
+      setValue('serviceCharge', data?.refundServiceCharge);
     },
     onError: (err) => {
       notifyError(err?.response?.data?.message);
-    },
+    }
   });
 
   const refundInvoiceSchema = yup
     .object({
       airlineCharge: yup
         .number()
-        .transform((p, o) => (o === "" ? 0 : p))
+        .transform((p, o) => (o === '' ? 0 : p))
         .min(0)
         .max(999999999999999)
         .test(
-          "maximumPenalty",
-          "Totol refund amount cannot be negetive",
+          'maximumPenalty',
+          'Totol refund amount cannot be negetive',
           (value, context) => {
             if (
               value +
@@ -53,19 +53,19 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
               return false;
             }
             return true;
-          },
+          }
         ),
       serviceCharge: yup
         .number()
-        .transform((p, o) => (o === "" ? 0 : p))
+        .transform((p, o) => (o === '' ? 0 : p))
         .min(0)
         .max(999999999999999),
       otherCharge: yup
         .number()
-        .transform((p, o) => (o === "" ? 0 : p))
+        .transform((p, o) => (o === '' ? 0 : p))
         .min(0)
         .max(999999999999999),
-      remarks: yup.string(),
+      remarks: yup.string()
     })
     .required();
 
@@ -73,35 +73,35 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
     control,
     handleSubmit,
     watch,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(refundInvoiceSchema),
+    mode: 'all',
+    resolver: yupResolver(refundInvoiceSchema)
   });
 
   const grandTotal =
     totalCustomerReceivable -
-    parseInt(watch("airlineCharge") || 0) -
-    parseInt(watch("serviceCharge") || 0) -
-    parseInt(watch("otherCharge") || 0);
+    parseInt(watch('airlineCharge') || 0) -
+    parseInt(watch('serviceCharge') || 0) -
+    parseInt(watch('otherCharge') || 0);
 
   // refundinvoice create mutation
   const { mutate: refundInvoiceAddMutate, isLoading: refundLoading } =
     useMutation(
       (payload) =>
         mutationToaster(
-          flightAPI.post("/api/AllTicket/AddCancelledInvoice", payload),
+          flightAPI.post('/api/AllTicket/AddCancelledInvoice', payload)
         ),
       {
         onSuccess: () => {
           refetchAllInvoices();
           setModalShow(false);
-        },
-      },
+        }
+      }
     );
 
   const handleFormSubmit = (data) => {
-    data["bookingId"] = parseInt(bookingId);
+    data['bookingId'] = parseInt(bookingId);
 
     refundInvoiceAddMutate(data);
   };
@@ -111,15 +111,14 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
   ) : (
     <form
       className="table-responsive my-5"
-      onSubmit={handleSubmit(handleFormSubmit)}
-    >
+      onSubmit={handleSubmit(handleFormSubmit)}>
       <table className="table table-information table-borderless">
         <tbody className="title">
           <tr className="text-center">
-            <td style={{ width: "10%" }}>Item</td>
+            <td style={{ width: '10%' }}>Item</td>
             <td>Description</td>
             <td></td>
-            <td style={{ width: "10%" }}>Item Cost (BDT)</td>
+            <td style={{ width: '10%' }}>Item Cost (BDT)</td>
           </tr>
         </tbody>
         <tbody>
@@ -130,7 +129,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
             </td>
             <td></td>
             <td className="text-center">
-              {totalCustomerReceivable?.toLocaleString("en-IN") ?? 0}
+              {totalCustomerReceivable?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
           <tr>
@@ -146,7 +145,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                   return (
                     <input
                       className={`form-control text-center table-input ${
-                        error ? "border-danger" : ""
+                        error ? 'border-danger' : ''
                       }`}
                       type="number"
                       min={0}
@@ -170,7 +169,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                   return (
                     <input
                       className={`form-control text-center table-input ${
-                        error ? "border-danger" : ""
+                        error ? 'border-danger' : ''
                       }`}
                       type="number"
                       min={0}
@@ -187,7 +186,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
               <Controller
                 control={control}
                 name="remarks"
-                defaultValue={""}
+                defaultValue={''}
                 render={({ field }) => {
                   return (
                     <input
@@ -210,7 +209,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                   return (
                     <input
                       className={`form-control text-center table-input ${
-                        error ? "border-danger" : ""
+                        error ? 'border-danger' : ''
                       }`}
                       type="number"
                       min={0}
@@ -226,7 +225,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
             <td></td>
             <td className="text-center">Grand Total</td>
             <td className="text-center">
-              {grandTotal?.toLocaleString("en-IN") ?? 0}
+              {grandTotal?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
         </tbody>
@@ -241,7 +240,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
             ))}
         </div>
         <button className="btn btn-primary" type="submit">
-          {refundLoading ? "Saving..." : "Save"}
+          {refundLoading ? 'Saving...' : 'Save'}
         </button>
       </div>
     </form>

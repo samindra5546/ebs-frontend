@@ -1,7 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { useEffect } from "react";
-import { Controller, useFormState } from "react-hook-form";
-import Select from "react-select";
+import { useQuery } from '@tanstack/react-query';
+import React, { useEffect } from 'react';
+import { Controller, useFormState } from 'react-hook-form';
+import Select from 'react-select';
 
 const PaymentTableRows = ({
   index,
@@ -10,10 +10,10 @@ const PaymentTableRows = ({
   remove,
   watch,
   setValue,
-  paymentMethodTypeData = [],
+  paymentMethodTypeData = []
 }) => {
   const { errors } = useFormState({
-    control,
+    control
   });
   const couponErrors =
     errors?.couponPaymentMethods?.[index]?.couponBankBinInfos ?? {};
@@ -22,19 +22,20 @@ const PaymentTableRows = ({
   const { data: { data: paymentMethodTypeDetails = {} } = {} } = useQuery(
     [
       `/api/PaymentMethod/Get/${watch(
-        `couponPaymentMethods.${index}.paymentMethodId`,
-      )}`,
+        `couponPaymentMethods.${index}.paymentMethodId`
+      )}`
     ],
     {
-      enabled: !!watch(`couponPaymentMethods.${index}.paymentMethodId`),
-    },
+      enabled: !!watch(`couponPaymentMethods.${index}.paymentMethodId`)
+    }
   );
 
   useEffect(() => {
+    console.log(index);
     if (paymentMethodTypeDetails?.id) {
       setValue(
         `couponPaymentMethods.${index}.isCardType`,
-        paymentMethodTypeDetails?.isBank,
+        paymentMethodTypeDetails?.isBank
       );
       if (!paymentMethodTypeDetails?.isBank) {
         setValue(`couponPaymentMethods.${index}.couponBankBinInfos`, []);
@@ -44,8 +45,8 @@ const PaymentTableRows = ({
 
   //.........getting  payment Method card information data.........//
   const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery(
-    ["/api/CommonDropdown/DropdownForBankBinInfo"],
-    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isBank },
+    ['/api/CommonDropdown/DropdownForBankBinInfo'],
+    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isBank }
   );
 
   return (
@@ -60,15 +61,14 @@ const PaymentTableRows = ({
               <>
                 <select
                   className={`form-select ${
-                    error?.message ? "border-danger" : ""
+                    error?.message ? 'border-danger' : ''
                   }`}
                   id="val-payment-method-id"
-                  {...field}
-                >
-                  <option value={""} hidden>
+                  {...field}>
+                  <option value={''} hidden>
                     Select one
                   </option>
-                  {paymentMethodTypeData?.map(({ name = "", id = "" }) => (
+                  {paymentMethodTypeData?.map(({ name = '', id = '' }) => (
                     <option value={id} key={id}>
                       {name}
                     </option>
@@ -107,8 +107,7 @@ const PaymentTableRows = ({
           <button
             className="btn btn-danger"
             disabled={disableDelete}
-            onClick={() => remove(index)}
-          >
+            onClick={() => remove(index)}>
             <i className="fa fa-trash"></i>
           </button>
         </td>

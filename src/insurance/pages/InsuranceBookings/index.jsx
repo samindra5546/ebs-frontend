@@ -1,12 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import CustomTable from "../../../flight/components/Common/TableComponents/CustomTable";
-import TablePagination from "../../../flight/components/Common/TableComponents/TablePagination";
-import TableSearchBar from "../../../flight/components/Common/TableComponents/TableSearchBar";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import useUrlPagination from "../../../flight/hooks/useUrlPagination";
-import BookingListFilters from "../../components/Reservation/Bookings/BookingListFilters";
+import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import useUrlPagination from '../../../flight/hooks/useUrlPagination';
+import BookingListFilters from '../../components/Reservation/Bookings/BookingListFilters';
 
 const InsuranceBookings = () => {
   const { page, size } = useUrlPagination();
@@ -17,51 +17,51 @@ const InsuranceBookings = () => {
   const {
     data: { data: allBookings = {} } = {},
     isLoading: allBookingsLoading,
-    refetch: refetchAllBookings,
+    refetch: refetchAllBookings
   } = useQuery([
-    `/api/InsuranceInquiry/GetInsuranceBookingInquiryResponseList?PageNumber=${page}&PageSize=${size}`,
+    `/api/InsuranceInquiry/GetInsuranceBookingInquiryResponseList?PageNumber=${page}&PageSize=${size}`
   ]);
 
   const tableColumns = [
     {
-      field: "id",
-      headerName: "SL No",
-      headerClasses: "w-5 text-center",
-      bodyClasses: "text-center fw-bold",
-      renderCell: ({ index }) => (page - 1) * size + (index + 1),
+      field: 'id',
+      headerName: 'SL No',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: "requestId",
+      field: 'requestId'
     },
     {
-      field: "countryName",
+      field: 'countryName'
     },
     {
-      field: "journeyDate",
+      field: 'journeyDate'
     },
     {
-      field: "returnDate",
+      field: 'returnDate'
     },
     {
-      field: "numberOfTravllers",
+      field: 'numberOfTravllers'
     },
     {
-      field: "supplierName",
+      field: 'supplierName'
     },
     {
-      field: "nameOfCustomer",
+      field: 'nameOfCustomer'
     },
     {
-      field: "contactInfo",
+      field: 'contactInfo'
     },
     {
-      field: "totalInvoiceAmount",
+      field: 'totalInvoiceAmount'
     },
     {
-      field: "action",
-      headerName: "Action",
-      headerClasses: "text-center sticky-col-right",
-      bodyClasses: "text-center sticky-col-right",
+      field: 'action',
+      headerName: 'Action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
@@ -70,32 +70,28 @@ const InsuranceBookings = () => {
               title="Invoices"
               onClick={() =>
                 navigate(`/insurance-bookings/invoices/${row?.id}`)
-              }
-            >
+              }>
               <i className="fas fa-file-alt"></i>
             </button>
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
-              title="Edit"
-            >
+              title="Edit">
               <i className="fas fa-edit"></i>
             </button>
             <button
               className="btn btn-danger shadow btn-xs sharp me-1"
-              title="Delete"
-            >
+              title="Delete">
               <i className="fas fa-trash"></i>
             </button>
             <button
               className="btn btn-secondary shadow btn-xs sharp"
-              title="Cancel"
-            >
+              title="Cancel">
               <i className="fas fa-times"></i>
             </button>
           </div>
         );
-      },
-    },
+      }
+    }
   ];
   //#endregion
 
@@ -113,19 +109,18 @@ const InsuranceBookings = () => {
                   <TableSearchBar placeholder="Enter Request ID" />
                   <button
                     className={`action-btn-rounded ${
-                      show ? "bg-danger" : "bg-primary"
+                      show ? 'bg-danger' : 'bg-primary'
                     }`}
-                    onClick={() => setShow((prev) => !prev)}
-                  >
+                    onClick={() => setShow((prev) => !prev)}>
                     <i
                       className={`fa ${
-                        show ? "fa-times" : "fa-filter"
+                        show ? 'fa-times' : 'fa-filter'
                       } text-white fs-5 d-block`}
                     />
                   </button>
                 </div>
               </div>
-              <div className={`collapsible ${show ? "open" : ""}`}>
+              <div className={`collapsible ${show ? 'open' : ''}`}>
                 <hr />
                 <BookingListFilters />
               </div>

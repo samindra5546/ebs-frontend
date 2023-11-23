@@ -1,6 +1,6 @@
-@import "./../../abstracts/variable";
+@import './../../abstracts/variable';
 
-[data-theme-version="dark"] {
+[data-theme-version='dark'] {
   background: $d-bg;
   color: $d-ctl;
 
@@ -32,7 +32,7 @@
 
   //Generating border classess
   @each $value in $borders {
-    @if $value == "" {
+    @if $value == '' {
       .border {
         border: 0.0625rem solid $d-border !important;
       }

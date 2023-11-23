@@ -1,17 +1,17 @@
-import React from "react";
-import { Table } from "react-bootstrap";
-import { useFieldArray } from "react-hook-form";
-import PaymentTableRows from "./PaymentTableRows";
+import React from 'react';
+import { Table } from 'react-bootstrap';
+import { useFieldArray } from 'react-hook-form';
+import PaymentTableRows from './PaymentTableRows';
 
 const PaymentTable = ({
   control,
   watch,
   setValue,
-  paymentMethodTypeData = [],
+  paymentMethodTypeData = []
 }) => {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: "couponPaymentMethods",
+    name: 'couponPaymentMethods'
   });
 
   return (
@@ -25,8 +25,7 @@ const PaymentTable = ({
               <button
                 type="button"
                 className="btn btn-success"
-                onClick={() => append({})}
-              >
+                onClick={() => append({})}>
                 + Add
               </button>
             </div>

@@ -1,6 +1,6 @@
-import Tree from "rc-tree";
-import React, { useState } from "react";
-import { Dropdown } from "react-bootstrap";
+import Tree from 'rc-tree';
+import React, { useState } from 'react';
+import { Dropdown } from 'react-bootstrap';
 
 const ReactTreeView = ({ treeData = [], contextActions = [] }) => {
   const [pageX, setPageX] = useState(0);
@@ -15,13 +15,13 @@ const ReactTreeView = ({ treeData = [], contextActions = [] }) => {
 
   const rootNode = [
     {
-      key: "0",
-      title: "Root",
+      key: '0',
+      title: 'Root',
       isLeaf: false,
       expanded: true,
       children: treeData,
-      icon: <i className="fa-solid fa-folder-tree"></i>,
-    },
+      icon: <i className="fa-solid fa-folder-tree"></i>
+    }
   ];
 
   return (
@@ -29,7 +29,7 @@ const ReactTreeView = ({ treeData = [], contextActions = [] }) => {
       <Tree
         showLine={true}
         selectable={true}
-        defaultExpandedKeys={["0"]}
+        defaultExpandedKeys={['0']}
         expandAction="click"
         treeData={rootNode}
         onRightClick={handleContextMenu}
@@ -41,29 +41,26 @@ const ReactTreeView = ({ treeData = [], contextActions = [] }) => {
           show={!!menuNode?.key}
           onToggle={() => setMenuNode({})}
           placement="bottom-end"
-          className="tree-view__menu"
-        >
+          className="tree-view__menu">
           <Dropdown.Menu
             as="ul"
             style={{
               top: pageY,
-              left: pageX,
+              left: pageX
               //
-            }}
-          >
+            }}>
             {contextActions?.map(
-              ({ title = "", action = () => null, hideCheck = () => null }) => {
+              ({ title = '', action = () => null, hideCheck = () => null }) => {
                 return (
                   <Dropdown.Item
                     as="li"
                     key={title}
                     onClick={() => action(menuNode)}
-                    className={`${hideCheck(menuNode) ? "d-none" : ""}`}
-                  >
+                    className={`${hideCheck(menuNode) ? 'd-none' : ''}`}>
                     {title}
                   </Dropdown.Item>
                 );
-              },
+              }
             )}
           </Dropdown.Menu>
         </Dropdown>

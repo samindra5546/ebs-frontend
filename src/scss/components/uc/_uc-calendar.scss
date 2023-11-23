@@ -20,7 +20,7 @@
   font-size: 1rem;
   font-weight: 500;
   color: #b5b5c3;
-  @include respond("phone") {
+  @include respond('phone') {
     font-size: 14px;
     font-weight: 400;
     padding: 3px 0px;
@@ -123,12 +123,12 @@ table {
 .fc .fc-view-harness {
   height: 800px !important;
   overflow-y: auto;
-  @include respond("phone") {
+  @include respond('phone') {
     height: 450px !important;
   }
 }
 .fc .fc-toolbar.fc-header-toolbar {
-  @include respond("phone") {
+  @include respond('phone') {
     display: block;
     .fc-toolbar-chunk {
       display: flex;
@@ -151,7 +151,7 @@ table {
 }
 
 .fc.app-fullcalendar {
-  @include respond("phone") {
+  @include respond('phone') {
     .fc-timegrid-slot-label {
       width: 40px !important;
       font-size: 10px;

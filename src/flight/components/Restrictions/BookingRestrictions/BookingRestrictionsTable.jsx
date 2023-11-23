@@ -1,23 +1,23 @@
-import React, { Fragment } from "react";
-import { Table } from "react-bootstrap";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import { prettyDateTime } from "../../../../utilities/dateFormatter";
+import React, { Fragment } from 'react';
+import { Table } from 'react-bootstrap';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
 
 const BookingRestrictionsTable = ({
   data,
   dataLoading,
   page,
   size,
-  updateHandler,
+  updateHandler
 }) => {
   return (
     <Fragment>
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col" className="w-25">
@@ -32,7 +32,7 @@ const BookingRestrictionsTable = ({
             <th scope="col" className="w-25">
               Status
             </th>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -55,12 +55,12 @@ const BookingRestrictionsTable = ({
                   <td>
                     {restriction?.isActive ? (
                       <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-success me-1"></i>{" "}
+                        <i className="fa fa-circle text-success me-1"></i>{' '}
                         Active
                       </div>
                     ) : (
                       <div className="d-flex align-items-center">
-                        <i className="fa fa-circle text-danger me-1"></i>{" "}
+                        <i className="fa fa-circle text-danger me-1"></i>{' '}
                         Inactive
                       </div>
                     )}
@@ -69,8 +69,7 @@ const BookingRestrictionsTable = ({
                     <div className="d-flex gap-1 justify-content-center">
                       <button
                         onClick={() => updateHandler(restriction?.id)}
-                        className="btn btn-primary shadow btn-xs sharp me-1"
-                      >
+                        className="btn btn-primary shadow btn-xs sharp me-1">
                         <i className="fas fa-pencil-alt"></i>
                       </button>
                     </div>

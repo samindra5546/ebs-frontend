@@ -1,10 +1,10 @@
-import moment from "moment";
-import React, { Fragment } from "react";
-import { Controller } from "react-hook-form";
-import { DatePicker } from "rsuite";
+import moment from 'moment';
+import React, { Fragment } from 'react';
+import { Controller } from 'react-hook-form';
+import { DatePicker } from 'rsuite';
 
 const DatePickerController = ({
-  name = "",
+  name = '',
   control = {},
   min,
   max,
@@ -49,12 +49,12 @@ const DatePickerController = ({
               disabled={readOnly}
               placeholder="DD MMM, YYYY - HH:MM"
               classPrefix="date-picker"
-              format={dateOnly ? "dd MMM, yyyy" : "dd MMM, yyyy - HH:mm"}
+              format={dateOnly ? 'dd MMM, yyyy' : 'dd MMM, yyyy - HH:mm'}
               shouldDisableDate={handleDateDisable}
               value={isValidDate ? dateValue.toDate() : null}
               onChange={(value) =>
                 onChange(
-                  value ? moment(value).format("YYYY-MM-DDTHH:mm:ss") : null,
+                  value ? moment(value).format('YYYY-MM-DDTHH:mm:ss') : null
                 )
               }
               {...otherProps}

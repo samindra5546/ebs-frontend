@@ -1,11 +1,11 @@
 @media (min-width: 47.9375rem) {
-  [data-sidebar-style="icon-hover"][data-layout="horizontal"] {
+  [data-sidebar-style='icon-hover'][data-layout='horizontal'] {
     .header .header-content {
       padding-left: 1.875rem;
     }
   }
 
-  [data-sidebar-style="icon-hover"][data-layout="vertical"] {
+  [data-sidebar-style='icon-hover'][data-layout='vertical'] {
     .deznav {
       .metismenu {
         li.mm-active {
@@ -38,7 +38,7 @@
       width: 7rem;
       .brand-logo {
         padding-left: 1.875rem;
-        @at-root [direction="rtl"]#{&} {
+        @at-root [direction='rtl']#{&} {
           padding-left: 1.875rem;
           padding-right: 1.875rem;
         }
@@ -59,7 +59,7 @@
     .header {
       padding-left: 7rem;
 
-      @at-root [direction="rtl"]#{&} {
+      @at-root [direction='rtl']#{&} {
         padding-right: 7rem;
         padding-left: 0.9375rem;
       }
@@ -67,7 +67,7 @@
       .header-content {
         padding-left: 2rem;
 
-        @at-root [direction="rtl"]#{&} {
+        @at-root [direction='rtl']#{&} {
           padding-right: 1.375rem;
           padding-left: 0;
         }
@@ -84,7 +84,7 @@
         left: -10rem;
       }
 
-      @at-root [direction="rtl"]#{&} {
+      @at-root [direction='rtl']#{&} {
         left: auto;
         right: -14.463rem;
       }
@@ -121,7 +121,7 @@
               height: auto;
               width: auto;
               line-height: 1;
-              @at-root [direction="rtl"]#{&} {
+              @at-root [direction='rtl']#{&} {
                 padding-left: 0;
                 padding-right: 0;
               }
@@ -141,17 +141,17 @@
           border-left: 0;
           padding-left: 0;
           padding-right: 0;
-          @at-root [direction="rtl"]#{&} {
+          @at-root [direction='rtl']#{&} {
             padding-right: 0;
             padding-left: 0;
           }
-          @at-root [data-theme-version="dark"]#{&} {
+          @at-root [data-theme-version='dark']#{&} {
             border-color: $d-border;
           }
           &:after {
             left: auto;
             right: 1.75rem;
-            @at-root [direction="rtl"]#{&} {
+            @at-root [direction='rtl']#{&} {
               left: 1.75rem;
               right: auto;
             }
@@ -159,14 +159,14 @@
           a {
             position: relative;
             padding-left: 1.3rem;
-            @at-root [direction="rtl"]#{&} {
+            @at-root [direction='rtl']#{&} {
               padding-right: 1.25rem;
             }
             &::before {
               left: 1.25rem;
               right: auto;
 
-              @at-root [direction="rtl"]#{&} {
+              @at-root [direction='rtl']#{&} {
                 right: auto;
                 left: -0.3125rem;
               }
@@ -179,7 +179,7 @@
             right: 5rem;
             opacity: 0;
 
-            @at-root [direction="rtl"]#{&} {
+            @at-root [direction='rtl']#{&} {
               right: auto;
               left: 5rem;
             }
@@ -210,7 +210,7 @@
             display: none;
           }
         }
-        @include respond("laptop") {
+        @include respond('laptop') {
           width: 17rem;
         }
       }
@@ -220,7 +220,7 @@
       .header {
         padding-left: 3.38rem;
 
-        @at-root [direction="rtl"]#{&} {
+        @at-root [direction='rtl']#{&} {
           padding-right: 4.38rem;
           padding-left: 0.9375rem;
         }
@@ -235,7 +235,7 @@
           opacity: 1;
         }
 
-        @at-root [direction="rtl"]#{&} {
+        @at-root [direction='rtl']#{&} {
           left: auto;
           right: 0;
         }
@@ -245,7 +245,7 @@
     .content-body {
       margin-left: 7rem;
 
-      @at-root [direction="rtl"]#{&} {
+      @at-root [direction='rtl']#{&} {
         margin-left: 0;
         margin-right: 7rem;
       }
@@ -253,7 +253,7 @@
     .footer {
       padding-left: 7rem;
 
-      @at-root [direction="rtl"]#{&} {
+      @at-root [direction='rtl']#{&} {
         margin-left: 0;
         margin-right: 7rem;
       }
