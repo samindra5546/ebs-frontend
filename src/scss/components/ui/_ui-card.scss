@@ -16,7 +16,7 @@
 
   &-body {
     padding: 1.875rem;
-    @include respond("phone") {
+    @include respond('phone') {
       padding: 1rem;
     }
   }
@@ -51,10 +51,10 @@
     justify-content: space-between;
     align-items: center;
     // min-height: 4.0625rem;
-    @include respond("phone") {
+    @include respond('phone') {
       padding: 1.25rem 1rem 1.25rem;
     }
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       border-color: $d-border;
     }
 
@@ -72,10 +72,10 @@
     border-color: $border;
     background: transparent;
     padding: 1.25rem 1.875rem 1.25rem;
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       border-color: $d-border;
     }
-    @include respond("phone") {
+    @include respond('phone') {
       padding: 1.25rem 1rem 1.25rem;
     }
   }
@@ -105,7 +105,7 @@
     color: $white;
     margin-right: 0.5rem;
 
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background: $d-bg;
     }
 
@@ -116,7 +116,7 @@
     &:focus {
       background: var(--primary-dark);
 
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         background: $d-bg;
       }
     }
@@ -142,7 +142,7 @@
     background: var(--primary-dark);
     color: var(--primary);
 
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background: $d-bg;
     }
 
@@ -150,7 +150,7 @@
     &:focus {
       background: var(--primary-dark);
 
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         background: $d-bg;
       }
     }

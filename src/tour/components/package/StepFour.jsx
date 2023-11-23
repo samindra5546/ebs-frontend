@@ -618,8 +618,8 @@ const StepFour = ({
                       {discount
                         ? calcValue.discountPrice.toFixed(2)
                         : currentMarkUp
-                        ? calcValue?.salePrice.toFixed(2)
-                        : calcValue.netPrice.toFixed(2)}{' '}
+                          ? calcValue?.salePrice.toFixed(2)
+                          : calcValue.netPrice.toFixed(2)}{' '}
                       BDT
                     </h4>
                   </div>

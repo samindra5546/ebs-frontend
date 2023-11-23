@@ -11,7 +11,12 @@ import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
 import TourRoutes from './tour/Routes';
 
 // project routes
+import AccountingRoutes from './accounting/AccountingRoutes';
 import FlightRoutes from './flight/FlightRoutes';
+import InsuranceRoutes from './insurance/InsuranceRoutes';
+import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
+import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
+import TourAdminOutlet from './outlets/TourAdminOutlet';
 
 //#region Lazy imports
 const ChangeDefaultPassword = lazy(() =>
@@ -80,6 +85,21 @@ const MainApp = () => {
               path: '',
               element: <FlightAdminOutlet />,
               children: FlightRoutes
+            },
+            {
+              path: '',
+              element: <InsuranceAdminOutlet />,
+              children: InsuranceRoutes
+            },
+            {
+              path: "",
+              element: <AccountingAdminOutlet />,
+              children: AccountingRoutes,
+            },
+            {
+              path: '',
+              element: <TourAdminOutlet />,
+              children: TourRoutes
             }
           ]
         },
@@ -88,8 +108,7 @@ const MainApp = () => {
         {
           path: '*',
           element: <Error404 />
-        },
-        TourRoutes
+        }
       ],
       errorElement: <ErrorComponent />
     }

@@ -1,6 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { useEffect } from "react";
-import { Controller } from "react-hook-form";
+import { useQuery } from '@tanstack/react-query';
+import React, { useEffect } from 'react';
+import { Controller, useFormState } from 'react-hook-form';
+import Select from 'react-select';
 
 const PaymentTableRows = ({
   index,
@@ -9,18 +10,24 @@ const PaymentTableRows = ({
   remove,
   watch,
   setValue,
-  paymentMethodTypeData = [],
+  paymentMethodTypeData = []
 }) => {
+  const { errors } = useFormState({
+    control
+  });
+  const couponErrors =
+    errors?.couponPaymentMethods?.[index]?.couponBankBinInfos ?? {};
+
   //.........getting  payment Method Type details data.........//
   const { data: { data: paymentMethodTypeDetails = {} } = {} } = useQuery(
     [
       `/api/PaymentMethod/Get/${watch(
-        `couponPaymentMethods.${index}.paymentMethodId`,
-      )}`,
+        `couponPaymentMethods.${index}.paymentMethodId`
+      )}`
     ],
     {
-      enabled: !!watch(`couponPaymentMethods.${index}.paymentMethodId`),
-    },
+      enabled: !!watch(`couponPaymentMethods.${index}.paymentMethodId`)
+    }
   );
 
   useEffect(() => {
@@ -28,158 +35,91 @@ const PaymentTableRows = ({
     if (paymentMethodTypeDetails?.id) {
       setValue(
         `couponPaymentMethods.${index}.isCardType`,
-        paymentMethodTypeDetails?.isBank,
+        paymentMethodTypeDetails?.isBank
       );
       if (!paymentMethodTypeDetails?.isBank) {
-        setValue(
-          `couponPaymentMethods.${index}.paymentMethodCardInformationId`,
-          "",
-        );
-        setValue(
-          `couponPaymentMethods.${index}.paymentMethodBankInformationId`,
-          "",
-        );
+        setValue(`couponPaymentMethods.${index}.couponBankBinInfos`, []);
       }
     }
   }, [paymentMethodTypeDetails]);
 
   //.........getting  payment Method card information data.........//
   const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery(
-    [
-      "/api/PaymentMethodBankInformation/DropdownForPaymentMethodBankInformation",
-    ],
-    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isBank },
-  );
-
-  //.........getting  card information data.........//
-  const { data: { data: paymentMethodCardInfo = [] } = {} } = useQuery(
-    [
-      `/api/PaymentMethodCardInformation/DropdownForPaymentCardInfo/${watch(
-        `couponPaymentMethods.${index}.paymentMethodBankInformationId`,
-      )}`,
-    ],
-    {
-      cacheTime: 0,
-      enabled: !!watch(
-        `couponPaymentMethods.${index}.paymentMethodBankInformationId`,
-      ),
-      onSettled: ({ data = [] } = {}) => {
-        if (
-          !data?.find(
-            (e) =>
-              e?.id?.toString() ===
-              watch(
-                `couponPaymentMethods.${index}.paymentMethodCardInformationId`,
-              )?.toString(),
-          )
-        ) {
-          setValue(
-            `couponPaymentMethods.${index}.paymentMethodCardInformationId`,
-            "",
-          );
-        }
-      },
-    },
+    ['/api/CommonDropdown/DropdownForBankBinInfo'],
+    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isBank }
   );
 
   return (
-    <tr key={index}>
-      {/* Payment Method */}
-      <td>
-        <Controller
-          control={control}
-          name={`couponPaymentMethods.${index}.paymentMethodId`}
-          render={({ field, fieldState: { error } }) => (
-            <>
-              <select
-                className={`form-select ${
-                  error?.message ? "border-danger" : ""
-                }`}
-                id="val-payment-method-id"
-                {...field}
-              >
-                <option value={""} hidden>
-                  Select one
-                </option>
-                {paymentMethodTypeData?.map(({ name = "", id = "" }) => (
-                  <option value={id} key={id}>
-                    {name}
+    <>
+      <tr key={index}>
+        {/* Payment Method */}
+        <td>
+          <Controller
+            control={control}
+            name={`couponPaymentMethods.${index}.paymentMethodId`}
+            render={({ field, fieldState: { error } }) => (
+              <>
+                <select
+                  className={`form-select ${
+                    error?.message ? 'border-danger' : ''
+                  }`}
+                  id="val-payment-method-id"
+                  {...field}>
+                  <option value={''} hidden>
+                    Select one
                   </option>
-                ))}
-              </select>
-            </>
-          )}
-        />
-      </td>
-      {/* Paymenrt Bank info */}
-      <td>
-        <Controller
-          control={control}
-          name={`couponPaymentMethods.${index}.paymentMethodBankInformationId`}
-          render={({ field: { value, onChange }, fieldState: { error } }) => (
-            <>
-              <select
-                className={`form-select ${
-                  error?.message ? "border-danger" : ""
-                }`}
-                id="val-payment-method-card-id"
-                disabled={!paymentMethodTypeDetails?.isBank}
-                value={value ?? ""}
-                onChange={onChange}
-              >
-                <option value={""} hidden>
-                  Select one
-                </option>
-                {paymentMethodBankInfo?.map(({ name = "", id = "" }) => (
-                  <option value={id} key={id}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
-        />
-      </td>
-      {/* Payment card info  */}
-      <td>
-        <Controller
-          control={control}
-          name={`couponPaymentMethods.${index}.paymentMethodCardInformationId`}
-          render={({ field: { value, onChange }, fieldState: { error } }) => (
-            <>
-              <select
-                className={`form-select ${
-                  error?.message ? "border-danger" : ""
-                }`}
-                id="val-payment-method-card-id"
-                disabled={!paymentMethodTypeDetails?.isBank}
-                value={value ?? ""}
-                onChange={onChange}
-              >
-                <option value={""} hidden>
-                  Select one
-                </option>
-                {paymentMethodCardInfo?.map(({ name = "", id = "" }) => (
-                  <option value={id} key={id}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
-        />
-      </td>
+                  {paymentMethodTypeData?.map(({ name = '', id = '' }) => (
+                    <option value={id} key={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
+          />
+        </td>
+        {/* Paymenrt Bank info */}
+        <td>
+          <Controller
+            control={control}
+            defaultValue={[]}
+            name={`couponPaymentMethods.${index}.couponBankBinInfos`}
+            render={({ field, fieldState: { error } }) => (
+              <>
+                <Select
+                  isMulti
+                  menuShouldScrollIntoView
+                  inputId={field?.name}
+                  options={paymentMethodBankInfo}
+                  getOptionLabel={(option) => option?.name}
+                  getOptionValue={(option) => option?.id}
+                  classNamePrefix="select"
+                  placeholder="Select one or more"
+                  {...field}
+                  isDisabled={!paymentMethodTypeDetails?.isBank}
+                />
+              </>
+            )}
+          />
+        </td>
 
-      <td className="text-center">
-        <button
-          className="btn btn-danger"
-          disabled={disableDelete}
-          onClick={() => remove(index)}
-        >
-          <i className="fa fa-trash"></i>
-        </button>
-      </td>
-    </tr>
+        <td className="text-center">
+          <button
+            className="btn btn-danger"
+            disabled={disableDelete}
+            onClick={() => remove(index)}>
+            <i className="fa fa-trash"></i>
+          </button>
+        </td>
+      </tr>
+
+      {couponErrors.message && (
+        <td colSpan={2} className="text-center text-danger">
+          <span className="fw-normal text-danger">&nbsp;*</span>
+          {couponErrors?.message ?? couponErrors?.message}
+        </td>
+      )}
+    </>
   );
 };
 

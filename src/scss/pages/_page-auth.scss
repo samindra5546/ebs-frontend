@@ -23,7 +23,7 @@
     z-index: 1;
     position: relative;
     &:after {
-      content: "";
+      content: '';
       clip-path: polygon(0% 100%, 100% 0%, 0% 0%);
       width: 8.75rem;
       height: 100%;
@@ -43,12 +43,12 @@
       background-position: center;
     }
   }
-  @include respond("laptop") {
+  @include respond('laptop') {
     .login-aside {
       max-width: 22.5rem;
     }
   }
-  @include respond("tab-port") {
+  @include respond('tab-port') {
     .login-aside {
       max-width: 100%;
       padding-top: 0;
@@ -57,7 +57,7 @@
       }
     }
   }
-  @include respond("phone") {
+  @include respond('phone') {
     .login-aside {
       .aside-image {
         min-height: 18.75rem;
@@ -70,7 +70,7 @@
   background: $white;
   box-shadow: 0 0 2.1875rem 0 rgba(154, 161, 171, 0.15);
   border-radius: 0.3125rem;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     background: $dark-card;
     box-shadow: none;
   }
@@ -107,7 +107,7 @@
       border-radius: 0.3125rem;
       box-shadow: 0rem 0rem 0.9375rem rgba(0, 0, 0, 0.08);
     }
-    @include respond("phone") {
+    @include respond('phone') {
       .auth-form {
         padding: 1.875rem 0rem;
       }
@@ -131,7 +131,7 @@
   border-top-left-radius: 0.3125rem;
   border-bottom-left-radius: 0.3125rem;
   &::after {
-    content: "";
+    content: '';
     position: absolute;
     left: 0;
     right: 0;
@@ -184,7 +184,7 @@
 
 .auth-form {
   padding: 3.125rem 3.125rem;
-  @include respond("phone") {
+  @include respond('phone') {
     padding: 1.875rem;
   }
   .btn {

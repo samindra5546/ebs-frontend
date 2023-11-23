@@ -1,9 +1,9 @@
-import moment from "moment";
-import { forwardRef, useMemo } from "react";
-import Barcode from "react-barcode";
-import ETicketLogo from "../../../../../images/report/e-ticket.png";
-import FirstTripLogo from "../../../../../images/ticket/FirstTrip_Ticket_Logo.png";
-import { getPassengerType } from "../../../../helpers/utilities";
+import moment from 'moment';
+import { forwardRef, useMemo } from 'react';
+import Barcode from 'react-barcode';
+import ETicketLogo from '../../../../../images/report/e-ticket.png';
+import FirstTripLogo from '../../../../../images/ticket/FirstTrip_Ticket_Logo.png';
+import { getPassengerType } from '../../../../helpers/utilities';
 
 const TicketCopy = ({ ticketData = {} }, ref) => {
   return useMemo(
@@ -34,7 +34,7 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                   <td className="d-flex justify-content-end">
                     <div className="ticket-barcode">
                       <Barcode
-                        value={ticketData?.airlinePNR ?? "N/A"}
+                        value={ticketData?.airlinePNR ?? 'N/A'}
                         height={70}
                       />
                     </div>
@@ -91,14 +91,14 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                     </td>
                     <td className="text-center">{passenger?.phone}</td>
                     <td className="text-center">
-                      {passenger?.eTicketNumber ?? "N/A"}
+                      {passenger?.eTicketNumber ?? 'N/A'}
                     </td>
                     <td className="text-center">
                       {passenger?.ticketIssueDate
                         ? moment(passenger?.ticketIssueDate).format(
-                            "DD-MM-YY, ddd",
+                            'DD-MM-YY, ddd'
                           )
-                        : "N/A"}
+                        : 'N/A'}
                     </td>
                   </tr>
                 );
@@ -119,8 +119,7 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                   <tr className="table-auxilary-header">
                     <td
                       colSpan={2}
-                      className="border-right-dashed top-semicircle-border airplane-link-logo"
-                    >
+                      className="border-right-dashed top-semicircle-border airplane-link-logo">
                       <h5 className="mb-0">{flight?.originCity}</h5>
                       <p className="mb-0">{flight?.originAirportName}</p>
                     </td>
@@ -154,21 +153,26 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                 <tbody>
                   <tr>
                     <td>
-                      {moment(flight?.depatureDate).format("DD MMM YYYY")}
+                      {moment(flight?.depatureDate).format('DD MMM YYYY')}
                     </td>
                     <td className="border-right-dashed">
-                      {moment(flight?.depatureDate).format("HH:mm")}
+                      {moment(flight?.depatureDate).format('HH:mm')}
                     </td>
                     <td>
                       &nbsp;&nbsp;&nbsp;
-                      <span className="text-accent">Departs:</span>{" "}
+                      <span className="text-accent">Departs:</span>{' '}
                       {flight?.originCity} ({flight?.originAirportCode})
+                      <br />
+                      &nbsp;&nbsp;&nbsp;
+                      <span className="text-accent">Terminal:&nbsp;</span>{' '}
+                      {flight?.originTerminal ?? 'N/A'}
+                      <br />
                     </td>
                     <td>{flight?.travelTime}</td>
                     <td className="fw-bold fs-12">
                       {flight?.airlineCode} - {flight?.flightNumber} <br />
                       {flight?.cabinClass}
-                      {!!flight?.bookingClass && " - " + flight?.bookingClass}
+                      {!!flight?.bookingClass && ' - ' + flight?.bookingClass}
                       <br />
                     </td>
                     <td rowSpan={2}>
@@ -196,15 +200,19 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                   </tr>
 
                   <tr>
-                    <td>{moment(flight?.arivalDate).format("DD MMM YYYY")}</td>
+                    <td>{moment(flight?.arivalDate).format('DD MMM YYYY')}</td>
                     <td className="border-right-dashed bottom-semicircle-border">
-                      {moment(flight?.arivalDate).format("HH:mm")}
+                      {moment(flight?.arivalDate).format('HH:mm')}
                     </td>
                     <td>
                       &nbsp;&nbsp;&nbsp;
                       <span className="text-accent">Arrival: </span>
                       {flight?.destinationCity} (
                       {flight?.destinationAirportCode})
+                      <br />
+                      &nbsp;&nbsp;&nbsp;
+                      <span className="text-accent">Terminal:&nbsp;</span>{' '}
+                      {flight?.destinationTerminal ?? 'N/A'}
                     </td>
                     <td></td>
                     <td className="fw-bold fs-12">{flight?.airlineModel}</td>
@@ -260,7 +268,7 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
         </div>
       </div>
     ),
-    [ticketData],
+    [ticketData]
   );
 };
 

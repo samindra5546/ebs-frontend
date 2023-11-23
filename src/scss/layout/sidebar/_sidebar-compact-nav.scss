@@ -3,11 +3,11 @@
 ////////////////
 
 @media (min-width: 47.9375rem) {
-  [data-sidebar-style="compact"] {
+  [data-sidebar-style='compact'] {
     .nav-header {
       width: 11.25rem;
     }
-    .deznav .metismenu .has-arrow[aria-expanded="true"]:after,
+    .deznav .metismenu .has-arrow[aria-expanded='true']:after,
     .deznav .metismenu .mm-active > .has-arrow:after {
       margin-right: 0;
     }
@@ -124,8 +124,8 @@
       margin-left: 10.5rem;
     }
 
-    &[data-theme-version="dark"] {
-      &[data-layout="horizontal"] {
+    &[data-theme-version='dark'] {
+      &[data-layout='horizontal'] {
         .deznav {
           .metismenu {
             li {
@@ -136,7 +136,7 @@
           }
         }
       }
-      &[data-layout="vertical"] {
+      &[data-layout='vertical'] {
         .deznav {
           .metismenu {
             li {
@@ -155,7 +155,7 @@
         }
       }
     }
-    &[data-layout="vertical"] {
+    &[data-layout='vertical'] {
       .deznav {
         .metismenu {
           li {
@@ -171,7 +171,7 @@
     }
   }
 }
-[data-layout="horizontal"][data-sidebar-style="compact"] {
+[data-layout='horizontal'][data-sidebar-style='compact'] {
   .footer {
     padding-left: 0;
   }
@@ -192,7 +192,7 @@
     }
   }
 }
-[data-layout="vertical"][data-sidebar-style="compact"] {
+[data-layout='vertical'][data-sidebar-style='compact'] {
   .deznav {
     width: 11.25rem;
     padding-top: 1rem;
@@ -204,7 +204,7 @@
         background: rgba(0, 0, 0, 0.02);
         padding: 0.625rem 0;
 
-        @at-root [data-theme-version="dark"]#{&} {
+        @at-root [data-theme-version='dark']#{&} {
           background: (255, 255, 255, 0.05);
         }
 
@@ -233,7 +233,7 @@
           height: 0.4375rem;
           border-width: 0.125rem 0rem 0rem 0.125rem;
 
-          @at-root [direction="rtl"]#{&} {
+          @at-root [direction='rtl']#{&} {
             left: auto;
             margin-left: 0;
             margin-right: 0.3125rem;

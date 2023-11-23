@@ -1,14 +1,14 @@
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import Loader from "../../SharedLayouts/Loader";
+import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import Swal from 'sweetalert2';
+import flightAPI from '../../../helpers/flightAPI';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
 
 const HotDealsTable = ({
   data,
@@ -16,20 +16,20 @@ const HotDealsTable = ({
   page,
   size,
   refetch,
-  setHotDealsId: setHotDealsIdfromParent,
+  setHotDealsId: setHotDealsIdfromParent
 }) => {
-  const [hotDealsId, setHotDealsId] = useState("");
+  const [hotDealsId, setHotDealsId] = useState('');
 
   // Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
     () => flightAPI.delete(`/api/Coupon/Delete/${hotDealsId}`),
     {
       onSuccess: () => {
-        Swal.fire("Deleted!", "Entry has been deleted.", "success");
+        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
-    },
+      onError: handleOnErrorValidationMessage
+    }
   );
 
   const deleteHandler = (id) => {
@@ -48,7 +48,7 @@ const HotDealsTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               SL
             </th>
             <th scope="col" className="">
@@ -72,7 +72,7 @@ const HotDealsTable = ({
             <th scope="col" className="">
               Is Trending
             </th>
-            <th scope="col" className="text-center" style={{ width: "7%" }}>
+            <th scope="col" className="text-center" style={{ width: '7%' }}>
               Action
             </th>
           </tr>
@@ -89,11 +89,11 @@ const HotDealsTable = ({
                   id,
                   name,
                   description,
-                  platformType,
-                  serviceName,
+                  platformTypeName,
+                  serviceCodeName,
                   webUrl,
                   imageUrl,
-                  isTrending,
+                  isTrending
                 } = item;
 
                 return (
@@ -103,8 +103,8 @@ const HotDealsTable = ({
                     </th>
                     <td>{name}</td>
                     <td>{description}</td>
-                    <td>{serviceName}</td>
-                    <td>{platformType}</td>
+                    <td>{serviceCodeName}</td>
+                    <td>{platformTypeName}</td>
                     <td>{webUrl}</td>
                     <td>
                       <img src={imageUrl} alt="" height={40} />
@@ -124,8 +124,7 @@ const HotDealsTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => setHotDealsIdfromParent(id)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {deleteLoading && hotDealsId === id ? (
@@ -135,8 +134,7 @@ const HotDealsTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               deleteHandler(id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}
@@ -159,4 +157,3 @@ const HotDealsTable = ({
 };
 
 export default HotDealsTable;
-

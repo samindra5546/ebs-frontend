@@ -1,9 +1,9 @@
 .chat-sidebar {
   height: calc(100vh - 11.25rem);
-  @include respond("tab-land") {
+  @include respond('tab-land') {
     height: calc(100vh - 9.25rem);
   }
-  @include respond("phone-land") {
+  @include respond('phone-land') {
     box-shadow: 0 0 30px 5px rgba(0, 0, 0, 0.05);
   }
 }
@@ -31,7 +31,7 @@
     border: 0;
     h4 {
       margin-bottom: 0.25rem;
-      @include respond("phone") {
+      @include respond('phone') {
         margin-bottom: 0;
       }
     }
@@ -41,13 +41,13 @@
     img {
       height: 4rem;
       width: 4rem;
-      @include respond("phone") {
+      @include respond('phone') {
         height: 3rem;
         width: 3rem;
       }
     }
   }
-  @include respond("phone") {
+  @include respond('phone') {
     img {
       height: 3rem;
       width: 3rem;
@@ -88,7 +88,7 @@
         margin-top: 0;
         margin-bottom: 0.5rem;
       }
-      @include respond("laptop") {
+      @include respond('laptop') {
         width: 4rem;
       }
     }
@@ -104,7 +104,7 @@
         display: block;
         overflow: hidden;
       }
-      @include respond("laptop") {
+      @include respond('laptop') {
         width: calc(100% - 8rem);
       }
     }
@@ -116,7 +116,7 @@
         width: 3.75rem;
         border-radius: $radius;
         margin-right: 1rem;
-        @include respond("laptop") {
+        @include respond('laptop') {
           height: 3rem;
           width: 3rem;
         }
@@ -138,7 +138,7 @@
     &:last-child {
       border-bottom: 0;
     }
-    @include respond("laptop") {
+    @include respond('laptop') {
       padding: 0.75rem 0;
     }
     &:after {
@@ -156,7 +156,7 @@
     &:hover,
     &.active {
       &:after {
-        content: "";
+        content: '';
       }
       .mid-info {
         h4 {
@@ -179,7 +179,7 @@
       padding: 0.625rem 1.25rem;
       color: #000;
     }
-    @include respond("phone") {
+    @include respond('phone') {
       width: 100%;
     }
   }
@@ -187,7 +187,7 @@
     width: 62%;
     text-align: right;
     max-width: 83%;
-    @include respond("tab-port") {
+    @include respond('tab-port') {
       width: 84%;
     }
     span {
@@ -218,10 +218,10 @@
       }
     }
   }
-  @include respond("tab-land") {
+  @include respond('tab-land') {
     height: calc(100vh - 19.8rem);
   }
-  @include respond("phone") {
+  @include respond('phone') {
     height: calc(100vh - 17.8rem);
   }
 }
@@ -239,7 +239,7 @@
     &:focus {
       background: transparent;
     }
-    @include respond("phone") {
+    @include respond('phone') {
       height: 2.5rem !important;
       line-height: 1.5;
     }
@@ -265,7 +265,7 @@
     // width:3.125rem;
     text-align: center;
     // padding: 0;
-    @include respond("phone") {
+    @include respond('phone') {
       // height:2.5rem;
       // width:2.5rem;
     }
@@ -349,10 +349,10 @@
 .share-widget {
   height: calc(100vh - 11.25rem);
   overflow: hidden;
-  @include respond("laptop") {
+  @include respond('laptop') {
     box-shadow: 0 0 30px 5px rgba(0, 0, 0, 0.05);
   }
-  @include respond("tab-land") {
+  @include respond('tab-land') {
     height: calc(100vh - 9.25rem);
   }
 }
@@ -400,7 +400,7 @@
       border-radius: $radius;
       @include transitionMedium;
     }
-    @include respond("laptop") {
+    @include respond('laptop') {
       padding: 0 0.15rem;
     }
     &:hover {
@@ -411,13 +411,13 @@
   }
 }
 .chat-left-area {
-  @include respond("tab-land") {
+  @include respond('tab-land') {
     width: 22rem;
   }
-  @include respond("tab-port") {
+  @include respond('tab-port') {
     width: 21rem;
   }
-  @include respond("phone-land") {
+  @include respond('phone-land') {
     width: 22rem;
     position: absolute;
     left: -21rem;
@@ -432,7 +432,7 @@
   .chat-rightarea-btn {
     display: none;
   }
-  @include respond("laptop") {
+  @include respond('laptop') {
     width: 23rem;
     position: absolute;
     right: -16.5rem;
@@ -461,7 +461,7 @@
       }
     }
   }
-  @include respond("phone-land") {
+  @include respond('phone-land') {
     right: -22rem;
     &.active {
       right: -1.5rem;
@@ -469,11 +469,11 @@
   }
 }
 .chat-mid-area {
-  @include respond("laptop") {
+  @include respond('laptop') {
     width: auto;
     flex: 1;
   }
-  @include respond("phone-land") {
+  @include respond('phone-land') {
     .chat-hamburger {
       display: flex;
       align-items: center;

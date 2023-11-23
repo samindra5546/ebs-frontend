@@ -1,13 +1,13 @@
-import React, { Fragment, useState } from "react";
-import { Table } from "react-bootstrap";
+import React, { Fragment, useState } from 'react';
+import { Table } from 'react-bootstrap';
 
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import Loader from "../../SharedLayouts/Loader";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import useFlightDelete from "../../../hooks/useFlightDelete";
+import Swal from 'sweetalert2';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 
 const SMSTemplateTable = ({
   data,
@@ -15,17 +15,17 @@ const SMSTemplateTable = ({
   updateHandler,
   page,
   size,
-  refetch,
+  refetch
 }) => {
-  const [smsTemplateId, setSMSTemplateId] = useState("");
+  const [smsTemplateId, setSMSTemplateId] = useState('');
 
   // Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
-    endpoint: "/api/SMSTemplate/Delete",
+    endpoint: '/api/SMSTemplate/Delete',
     onSuccess: () => {
-      Swal.fire("Deleted!", "Entry has been deleted.", "success");
+      Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
       refetch();
-    },
+    }
   });
 
   const deleteHandler = (id) => {
@@ -44,14 +44,14 @@ const SMSTemplateTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col">Notification Area</th>
             <th scope="col">Receiver</th>
             <th scope="col">Message</th>
 
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -65,10 +65,10 @@ const SMSTemplateTable = ({
             ) : (
               data?.data?.map((item, idx) => {
                 const {
-                  id = "",
-                  notificationAreaName = "",
-                  message = "",
-                  notificationReceiverName = "",
+                  id = '',
+                  notificationAreaName = '',
+                  message = '',
+                  notificationReceiverName = ''
                 } = item;
                 return (
                   <tr key={idx}>
@@ -83,8 +83,7 @@ const SMSTemplateTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => updateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {deleteLoading && smsTemplateId === id ? (
@@ -94,8 +93,7 @@ const SMSTemplateTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               deleteHandler(id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}

@@ -1,19 +1,19 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import { getCurrentDateTime } from "../../../utilities/dateFormatter";
-import flightAPI from "../../helpers/flightAPI";
-import mutationToaster from "../../helpers/mutationToaster";
-import useUrlPagination from "../../hooks/useUrlPagination";
-import DatePickerController from "../Common/DatePickerController";
-import TableSearchBar from "../Common/TableComponents/TableSearchBar";
-import PageTitle from "../SharedLayouts/PageTitle";
-import SpecialCouponTable from "./SpecialCouponTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import flightAPI from '../../helpers/flightAPI';
+import mutationToaster from '../../helpers/mutationToaster';
+import useUrlPagination from '../../hooks/useUrlPagination';
+import DatePickerController from '../Common/FormComponents/DatePickerController';
+import TableSearchBar from '../Common/TableComponents/TableSearchBar';
+import PageTitle from '../SharedLayouts/PageTitle';
+import SpecialCouponTable from './SpecialCouponTable';
 
 const SpecialCoupon = () => {
-  const [specialCouponId, setSpecialCouponId] = useState("");
+  const [specialCouponId, setSpecialCouponId] = useState('');
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -24,21 +24,21 @@ const SpecialCoupon = () => {
   const {
     data: allCoupons,
     isLoading: allCouponsLoading,
-    refetch,
+    refetch
   } = useQuery(
     [
-      `/api/SpecialCoupon/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/SpecialCoupon/GetAll?Code=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //.........getting Type data.........//
   const { data: { data: type = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForCalculationTypes",
+    '/api/CommonDropdown/DropdownForCalculationTypes'
   ]);
 
   let typeData = type?.map((item = {}) => `${item?.id}`);
@@ -49,88 +49,91 @@ const SpecialCoupon = () => {
       code: yup
         .string()
         .trim()
-        .required("Code is required")
-        .min(6, "Coupon code can not be less than 6 characters")
-        .max(200, "Coupon code can not be more than 200 characters"),
+        .required('Code is required')
+        .min(6, 'Coupon code can not be less than 6 characters')
+        .max(200, 'Coupon code can not be more than 200 characters'),
       discountType: yup
         .mixed()
-        .oneOf(typeData ?? [], "Discount Type is required")
+        .oneOf(typeData ?? [], 'Discount Type is required')
         .required(),
       discountValue: yup
         .string()
-        .test("isValue", "Value type is not selected", (value, context) => {
+        .test('isValue', 'Value type is not selected', (value, context) => {
           return !!context.parent.discountType;
         })
         .test(
-          "greaterThanZero",
-          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+          'greaterThanZero',
+          'Min 1 digit, Max input value 99, after Decimal point 2 digits.',
           (value, context) => {
             // Check the condition based on type
-            if (context.parent.discountType === "P") {
+            if (context.parent.discountType === 'P') {
               return (
                 parseInt(value) > 0 &&
-                parseInt(value) <= 100 &&
+                parseInt(value) < 100 &&
                 value.match(/^\d+(?:\.\d{1,2})?$/)
               );
             }
             return true;
-          },
+          }
         )
         .test(
-          "2DigitAndMax16Num",
-          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+          '2DigitAndMax16Num',
+          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
           (value, context) => {
             // Check the condition based on type
-            if (context.parent.discountType === "F") {
+            if (context.parent.discountType === 'F') {
               return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
-          },
+          }
         ),
-      validFrom: yup.string().trim().required("Valid From is required"),
+      validFrom: yup.string().trim().required('Valid From is required'),
       validTo: yup
         .string()
         .trim()
-        .required("Valid To is required")
+        .required('Valid To is required')
         .test(
-          "isLarger",
-          "Valid To must be larger than Valid From",
+          'isLarger',
+          'Valid To must be larger than Valid From',
           (value, testContext) => {
             if (testContext.parent.validFrom >= value) {
               return false;
             } else {
               return true;
             }
-          },
+          }
         )
-        .required("Valid To is required"),
-      maximumUseLimit: yup.number().typeError("Maximum use limit is required"),
+        .required('Valid To is required'),
+      maximumUseLimit: yup
+        .string()
+        .required('Maximum use limit is required')
+        .matches(/^(?!0)[1-9][0-9]{0,8}$/, 'Must be min 1 digit, max 9 digits')
     })
     .required();
 
   // coupon create mutation
   const { mutate: couponAddMutate, isLoading: couponLoading } = useMutation(
     (payload) =>
-      mutationToaster(flightAPI.post("/api/SpecialCoupon/Add", payload)),
+      mutationToaster(flightAPI.post('/api/SpecialCoupon/Add', payload)),
     {
       onSuccess: () => {
         reset();
         refetch();
-      },
-    },
+      }
+    }
   );
   // coupon update mutation
   const { mutate: couponUpdateMutate, isLoading: couponUpdateLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(flightAPI.put("/api/SpecialCoupon/Update", payload)),
+        mutationToaster(flightAPI.put('/api/SpecialCoupon/Update', payload)),
       {
         onSuccess: () => {
           refetch();
           reset();
-          setSpecialCouponId("");
-        },
-      },
+          setSpecialCouponId('');
+        }
+      }
     );
 
   // coupon submit form
@@ -143,17 +146,17 @@ const SpecialCoupon = () => {
     reset,
     watch,
     clearErrors,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(couponCreateSchema),
+    mode: 'all',
+    resolver: yupResolver(couponCreateSchema)
   });
 
   const onSubmit = (data) => {
     if (specialCouponId) {
       couponUpdateMutate({
         ...data,
-        id: specialCouponId,
+        id: specialCouponId
       });
     } else {
       couponAddMutate(data);
@@ -168,20 +171,20 @@ const SpecialCoupon = () => {
 
   const setFormValues = (data) => {
     clearErrors();
-    setValue("code", data?.code);
-    setValue("discountType", `${data?.discountType}`);
-    setValue("discountValue", data?.discountValue);
-    setValue("validFrom", data?.validFrom);
-    setValue("validTo", data?.validTo);
-    setValue("activationStart", data.activationStart);
-    setValue("activationEnd", data.activationEnd);
-    setValue("maximumUseLimit", data?.maximumUseLimit);
-    setValue("isAllowWithCoupon", data?.isAllowWithCoupon);
-    setFocus("code");
+    setValue('code', data?.code);
+    setValue('discountType', `${data?.discountType}`);
+    setValue('discountValue', data?.discountValue);
+    setValue('validFrom', data?.validFrom);
+    setValue('validTo', data?.validTo);
+    setValue('activationStart', data.activationStart);
+    setValue('activationEnd', data.activationEnd);
+    setValue('maximumUseLimit', data?.maximumUseLimit);
+    setValue('isAllowWithCoupon', data?.isAllowWithCoupon);
+    setFocus('code');
 
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
 
@@ -195,7 +198,7 @@ const SpecialCoupon = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {specialCouponId ? "Update" : "Add"} Special Coupon
+                {specialCouponId ? 'Update' : 'Add'} Special Coupon
               </h4>
             </div>
             <div className="card-body">
@@ -206,8 +209,7 @@ const SpecialCoupon = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-code"
-                        >
+                          htmlFor="val-code">
                           Code
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -219,7 +221,7 @@ const SpecialCoupon = () => {
                             id="val-code"
                             name="val-code"
                             placeholder="Enter coupon code"
-                            {...register("code")}
+                            {...register('code')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -231,8 +233,7 @@ const SpecialCoupon = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-discountType"
-                        >
+                          htmlFor="val-discountType">
                           Discount Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -241,10 +242,9 @@ const SpecialCoupon = () => {
                             className="form-select"
                             id="val-discountType"
                             name="val-discountType"
-                            defaultValue={""}
-                            {...register("discountType")}
-                          >
-                            <option value={""} hidden>
+                            defaultValue={''}
+                            {...register('discountType')}>
+                            <option value={''} hidden>
                               Select Discount Type
                             </option>
 
@@ -264,8 +264,7 @@ const SpecialCoupon = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-markUpType"
-                        >
+                          htmlFor="val-markUpType">
                           Discount Amount
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -277,7 +276,7 @@ const SpecialCoupon = () => {
                             id="val-discountAmount"
                             name="val-discountAmount"
                             placeholder="Enter discount value"
-                            {...register("discountValue")}
+                            {...register('discountValue')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -289,8 +288,7 @@ const SpecialCoupon = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-max-limit"
-                        >
+                          htmlFor="val-max-limit">
                           Maximum Use Limit
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -302,7 +300,7 @@ const SpecialCoupon = () => {
                             id="val-max-limit"
                             name="val-max-limit"
                             placeholder="Enter maximum use limit"
-                            {...register("maximumUseLimit")}
+                            {...register('maximumUseLimit')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -315,8 +313,7 @@ const SpecialCoupon = () => {
                       <div className="form-group mb-3 row align-items-center">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive"
-                        >
+                          htmlFor="val-isActive">
                           Coupon Allow
                         </label>
                         <div className="col-lg-6">
@@ -327,12 +324,11 @@ const SpecialCoupon = () => {
                               role="switch"
                               type="checkbox"
                               defaultChecked={true}
-                              {...register("isAllowWithCoupon")}
+                              {...register('isAllowWithCoupon')}
                             />
                             <label
                               htmlFor="isAllowWithCoupon"
-                              className="form-check-label"
-                            >
+                              className="form-check-label">
                               Yes
                             </label>
                           </div>
@@ -343,15 +339,14 @@ const SpecialCoupon = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-validFrom"
-                        >
+                          htmlFor="val-validFrom">
                           Valid From
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <DatePickerController
                             id="val-validFrom"
-                            name={"validFrom"}
+                            name={'validFrom'}
                             control={control}
                             min={
                               !singleSpecialCoupon?.id
@@ -365,17 +360,16 @@ const SpecialCoupon = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-validTo"
-                        >
+                          htmlFor="val-validTo">
                           Valid To
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <DatePickerController
                             id="val-validTo"
-                            name={"validTo"}
+                            name={'validTo'}
                             control={control}
-                            min={watch("validFrom")}
+                            min={watch('validFrom') || getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -383,17 +377,16 @@ const SpecialCoupon = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-activationStart"
-                        >
+                          htmlFor="val-activationStart">
                           Activation Start
                         </label>
                         <div className="col-lg-6">
                           <DatePickerController
                             id="val-activationStart"
-                            name={"activationStart"}
+                            name={'activationStart'}
                             control={control}
-                            min={watch("validFrom")}
-                            max={watch("validTo")}
+                            min={getCurrentDateTime()}
+                            max={watch('validFrom')}
                           />
                         </div>
                       </div>
@@ -401,17 +394,18 @@ const SpecialCoupon = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-activationEnd"
-                        >
+                          htmlFor="val-activationEnd">
                           Activation End
                         </label>
                         <div className="col-lg-6">
                           <DatePickerController
                             id="val-activationEnd"
-                            name={"activationEnd"}
+                            name={'activationEnd'}
                             control={control}
-                            min={watch("activationStart")}
-                            max={watch("validTo")}
+                            min={
+                              watch('activationStart') || getCurrentDateTime()
+                            }
+                            max={watch('validTo')}
                           />
                         </div>
                       </div>
@@ -423,17 +417,15 @@ const SpecialCoupon = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={couponLoading}
-                            >
-                              {couponLoading ? `Saving...` : "Save"}
+                              disabled={couponLoading}>
+                              {couponLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={couponUpdateLoading}
-                            >
-                              {couponUpdateLoading ? "Updating..." : "Update"}
+                              disabled={couponUpdateLoading}>
+                              {couponUpdateLoading ? 'Updating...' : 'Update'}
                             </button>
                           )}
                           {specialCouponId && (
@@ -442,8 +434,7 @@ const SpecialCoupon = () => {
                               onClick={() => {
                                 setFormValues(singleSpecialCoupon);
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -451,12 +442,11 @@ const SpecialCoupon = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setSpecialCouponId("");
+                              setSpecialCouponId('');
                               setSingleCoupon(null);
                             }}
-                            className="btn btn-danger"
-                          >
-                            {specialCouponId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {specialCouponId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
@@ -469,7 +459,7 @@ const SpecialCoupon = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Special Coupons List</h4>
               <TableSearchBar />
             </div>

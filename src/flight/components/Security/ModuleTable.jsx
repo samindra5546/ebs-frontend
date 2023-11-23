@@ -1,14 +1,14 @@
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import flightAPI from "../../helpers/flightAPI";
-import { deleteConfirmation } from "../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../helpers/validationMessageHandler";
-import TablePagination from "../Common/TableComponents/TablePagination";
-import Loader from "../SharedLayouts/Loader";
-import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
+import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import Swal from 'sweetalert2';
+import flightAPI from '../../helpers/flightAPI';
+import { deleteConfirmation } from '../../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
+import TablePagination from '../Common/TableComponents/TablePagination';
+import Loader from '../SharedLayouts/Loader';
+import TableEmptyMessage from '../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../SharedLayouts/TableLoaderSkeleton';
 
 const ModuleTable = ({
   allModules,
@@ -18,21 +18,21 @@ const ModuleTable = ({
   allModulesLoading,
   refetch,
   reset,
-  setModuleId: setModuleIdFromParent,
+  setModuleId: setModuleIdFromParent
 }) => {
-  const [moduleId, setModuleId] = useState("");
+  const [moduleId, setModuleId] = useState('');
 
   // Module Delete mutation
   const { mutate: moduleDeleteMutate, isLoading: moduleDeleteLoading } =
     useMutation(() => flightAPI.delete(`/api/Module/Delete/${moduleId}`), {
       enabled: !!moduleId,
       onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
-        setModuleIdFromParent("");
+        setModuleIdFromParent('');
       },
-      onError: handleOnErrorValidationMessage,
+      onError: handleOnErrorValidationMessage
     });
   const moduleDeleteHandler = (id) => {
     if (id) {
@@ -50,13 +50,13 @@ const ModuleTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col" className="w-50">
               Module Name
             </th>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -81,12 +81,11 @@ const ModuleTable = ({
                       <div className="d-flex gap-1 justify-content-center h4">
                         <button
                           onClick={() => moduleUpdateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {Boolean(
-                          moduleDeleteLoading && moduleId === module_id,
+                          moduleDeleteLoading && moduleId === module_id
                         ) ? (
                           <Loader moduleDeleteLoading />
                         ) : (
@@ -94,8 +93,7 @@ const ModuleTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               moduleDeleteHandler(module_id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}

@@ -1,8 +1,8 @@
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import React from "react";
-import { RxDragHandleHorizontal } from "react-icons/rx";
-import Loader from "../../SharedLayouts/Loader";
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import React from 'react';
+import { RxDragHandleHorizontal } from 'react-icons/rx';
+import Loader from '../../SharedLayouts/Loader';
 
 const BannerDraggableItem = ({
   i,
@@ -10,7 +10,7 @@ const BannerDraggableItem = ({
   bannerId,
   bannerUpdateHandler,
   bannerDeleteHandler,
-  bannerDeleteLoading,
+  bannerDeleteLoading
 }) => {
   const {
     attributes,
@@ -19,19 +19,19 @@ const BannerDraggableItem = ({
     transform,
     transition,
     isDragging,
-    isOver,
+    isOver
   } = useSortable({
     id: bannerItem.id,
     transition: {
       duration: 150, // milliseconds
-      easing: "cubic-bezier(0.25, 1, 0.5, 1)",
-    },
+      easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
+    }
   });
   const style = {
     transform: CSS.Transform.toString(transform),
     opacity: isDragging ? 0.5 : 1,
     transition,
-    color: isOver ? "blue" : undefined,
+    color: isOver ? 'blue' : undefined
   };
 
   return (
@@ -42,19 +42,18 @@ const BannerDraggableItem = ({
       <td
         className="text-center sticky-col-left"
         {...attributes}
-        {...listeners}
-      >
+        {...listeners}>
         {++i}
       </td>
 
       <td {...attributes} {...listeners}>
         <div className="">
           <img
-            src={bannerItem?.imageUrl ?? "https://via.placeholder.com/150x40"}
+            src={bannerItem?.imageUrl ?? 'https://via.placeholder.com/150x40'}
             alt=""
             className="rounded d-block"
-            width={"100px"}
-            height={"40px"}
+            width={'100px'}
+            height={'40px'}
           />
         </div>
       </td>
@@ -66,8 +65,7 @@ const BannerDraggableItem = ({
           href={bannerItem?.action}
           target="_blank"
           rel="noreferrer"
-          className="ellipsis-container"
-        >
+          className="ellipsis-container">
           {bannerItem?.action}
         </a>
       </td>
@@ -87,8 +85,7 @@ const BannerDraggableItem = ({
         <div className="d-flex gap-1 justify-content-center ">
           <button
             onClick={() => bannerUpdateHandler(bannerItem)}
-            className="btn btn-primary shadow btn-xs sharp me-1"
-          >
+            className="btn btn-primary shadow btn-xs sharp me-1">
             <i className="fas fa-pencil-alt"></i>
           </button>
 
@@ -99,8 +96,7 @@ const BannerDraggableItem = ({
               className="btn btn-danger shadow btn-xs sharp"
               onClick={() => {
                 bannerDeleteHandler(bannerItem?.id);
-              }}
-            >
+              }}>
               <i className="fa fa-trash"></i>
             </button>
           )}

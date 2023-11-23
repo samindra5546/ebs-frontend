@@ -1,0 +1,362 @@
+import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import * as yup from 'yup';
+import { scrollToForm } from '../../../../../utilities/helperUtils';
+import ReactSelectInputController from '../../../../components/Common/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../../components/Common/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../../components/Common/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../components/Common/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../../components/Common/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../../../components/Common/FormComponents/TextAreaInputController';
+import CustomTable from '../../../../components/Common/TableComponents/CustomTable';
+import TablePagination from '../../../../components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../../../components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../../../components/SharedLayouts/PageTitle';
+import { deleteConfirmation } from '../../../../helpers/swalConfirmations';
+import useFlightCreate from '../../../../hooks/useFlightCreate';
+import useFlightDelete from '../../../../hooks/useFlightDelete';
+import useFlightUpdate from '../../../../hooks/useFlightUpdate';
+import useUrlPagination from '../../../../hooks/useUrlPagination';
+import useValidatedForm from '../../../../hooks/useValidatedForm';
+
+const CommonSupplier = () => {
+  const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+
+  //#region Common Supplier Form
+  const { data: { data: allSupplierTypes = [] } = {} } = useQuery([
+    `/api/SupplierType/DropdownForSupplierTypes`
+  ]);
+
+  const { data: { data: allCountries = [] } = {} } = useQuery([
+    `api/Country/DropdownForCountries`
+  ]);
+
+  const suppliersTypeData = allSupplierTypes?.map((item = {}) => item?.id);
+
+  const supplier_schema = yup.object({
+    name: yup
+      .string()
+      .required('Supplier name is required')
+      .max(50, 'Supplier name can not be more than 50 characters'),
+    supplierCode: yup
+      .string()
+      .required('Supplier code is required')
+      .max(50, 'Supplier code can not be more than 50 characters'),
+    supplierTypeId: yup
+      .number('Common Supplier is required')
+      .required('Common Supplier is required')
+      .transform((p, o) => (o === '' ? null : p))
+      .oneOf(suppliersTypeData ?? [], 'Choose a Supplier type'),
+    countryId: yup.string().trim().required('Country is required'),
+    contactPerson: yup
+      .string()
+      .max(200, 'Contact person name can not be more than 200 characters'),
+    phone: yup
+      .string()
+      .max(200, 'Phone number can not be more than 200 characters'),
+    email: yup
+      .string()
+      .trim()
+      .email('Must enter valid email')
+      .max(200, 'Email can not be more than 200 characters'),
+    address: yup
+      .string()
+      .max(500, 'Addresss can not be more than 500 characters'),
+    serviceReceived: yup
+      .string()
+      .max(500, 'Service Received can not be more than 500 characters'),
+    remarks: yup
+      .string()
+      .max(500, 'Addresss can not be more than 500 characters'),
+    isActive: yup.boolean().required('Status is required')
+  });
+
+  const { control, setValue, setFocus, handleSubmit, reset } =
+    useValidatedForm(supplier_schema);
+
+  const formInputs = [
+    {
+      name: 'name',
+      required: true
+    },
+    {
+      name: 'supplierCode',
+      required: true
+    },
+    {
+      label: 'Supplier Type',
+      name: 'supplierTypeId',
+      controller: SelectInputController,
+      required: true,
+      inputProps: {
+        options: allSupplierTypes
+      }
+    },
+    {
+      label: 'Country',
+      name: 'countryId',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: allCountries
+      },
+      required: true
+    },
+    {
+      name: 'contactPerson'
+    },
+    {
+      name: 'phone'
+    },
+    {
+      name: 'email',
+      inputProps: {
+        type: 'email'
+      }
+    },
+    {
+      name: 'address'
+    },
+    {
+      name: 'serviceReceived'
+    },
+    {
+      label: 'Status',
+      name: 'isActive',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active'
+      }
+    },
+    {
+      name: 'remarks',
+      controller: TextAreaInputController
+    }
+  ];
+
+  const setFormValues = (data) => {
+    formInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+
+    setFocus(formInputs[0].name);
+    scrollToForm();
+  };
+  //#endregion
+
+  //#region Common Supplier Queries
+  const {
+    data: { data: allCommonSupplier = {} } = {},
+    isLoading: allCommonSupplierLoading,
+    refetch: allCommonSupplierRefetch
+  } = useQuery(
+    [
+      `/api/CommonSupplier/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      }
+    }
+  );
+
+  const { data: { data: supplierForUpdate = {} } = {} } = useQuery(
+    [`/api/CommonSupplier/Get/${supplierIdForUpdate}`],
+    {
+      enabled: !!supplierIdForUpdate,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      }
+    }
+  );
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'name'
+    },
+    {
+      field: 'supplierCode'
+    },
+    {
+      field: 'supplierTypeName',
+      headerName: 'Supplier Type'
+    },
+    {
+      field: 'contactPerson'
+    },
+    {
+      field: 'phone'
+    },
+    {
+      field: 'email'
+    },
+    {
+      field: 'address'
+    },
+    {
+      field: 'countryName',
+      headerName: 'Country'
+    },
+    {
+      field: 'remarks'
+    },
+    {
+      field: 'status',
+      renderCell: ({ row }) => {
+        return (
+          <td>
+            <div className={`d-flex align-items-center`}>
+              <i
+                className={`fa fa-circle text-${
+                  row.isActive ? 'success' : 'danger'
+                } me-1`}></i>
+              {row.isActive ? 'Active' : 'Inactive'}
+            </div>
+          </td>
+        );
+      }
+    },
+    {
+      field: 'action',
+      headerName: 'Action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              className="btn btn-warning shadow btn-xs sharp me-1"
+              title="Edit"
+              onClick={() => setSupplierIdForUpdate(row?.id)}>
+              <i className="fas fa-edit"></i>
+            </button>
+            <button
+              onClick={() => handleSupplierDelete(row?.id)}
+              className="btn btn-danger shadow btn-xs sharp"
+              title="Delete">
+              <i className="fas fa-trash"></i>
+            </button>
+          </div>
+        );
+      }
+    }
+  ];
+  //#endregion
+
+  //#region Common Supplier Mutations
+  const { mutate: supplierCreateMutation, isLoading: supplierCreateLoading } =
+    useFlightCreate({
+      endpoint: '/api/CommonSupplier/Add',
+      onSuccess: () => {
+        allCommonSupplierRefetch();
+        reset();
+      }
+    });
+
+  const { mutate: supplierUpdateMutation, isLoading: supplierUpdateLoading } =
+    useFlightUpdate({
+      endpoint: '/api/CommonSupplier/Update',
+      onSuccess: () => {
+        reset();
+        setSupplierIdForUpdate(null);
+        allCommonSupplierRefetch();
+      }
+    });
+
+  const { mutate: supplierDeleteMutation } = useFlightDelete({
+    endpoint: '/api/CommonSupplier/Delete',
+    onSuccess: () => {
+      allCommonSupplierRefetch();
+    }
+  });
+
+  const handleFormSubmit = (data) => {
+    if (supplierIdForUpdate) {
+      data['id'] = supplierIdForUpdate;
+      supplierUpdateMutation(data);
+    } else {
+      supplierCreateMutation(data);
+    }
+  };
+
+  const handleFormReset = () => {
+    setSupplierIdForUpdate(null);
+    reset();
+  };
+
+  const handleSupplierDelete = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+
+    supplierDeleteMutation(id);
+  };
+  //#endregion
+
+  return (
+    <div>
+      <PageTitle activeMenu="Common Supplier" motherMenu="Configuration" />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header">
+              <h4 className="card-title">Add Common Supplier</h4>
+            </div>
+            <div className="card-body">
+              <div className="form-validation">
+                <form onSubmit={handleSubmit(handleFormSubmit)}>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+                  <SimpleFormActions
+                    onFormReset={handleFormReset}
+                    onUpdateReset={() => setFormValues(supplierForUpdate)}
+                    isUpdating={!!supplierForUpdate?.id}
+                    isLoading={supplierCreateLoading || supplierUpdateLoading}
+                  />
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
+              <h4 className="card-title">Common Supplier List</h4>
+              <TableSearchBar placeholderText="Supplier Name" />
+            </div>
+
+            <div className="card-body">
+              <div className="table-container">
+                <CustomTable
+                  columns={tableColumns}
+                  data={allCommonSupplier?.data}
+                  tableLoading={allCommonSupplierLoading}
+                />
+              </div>
+
+              <TablePagination
+                totalPages={allCommonSupplier?.totalPages}
+                totalRecords={allCommonSupplier?.totalRecords}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CommonSupplier;

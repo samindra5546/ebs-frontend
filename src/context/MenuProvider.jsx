@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { createContext, useContext, useState } from "react";
+import { useQuery } from '@tanstack/react-query';
+import React, { createContext, useContext, useState } from 'react';
 import {
   getLocalActiveMenu,
   getLocalActiveSubMenu,
@@ -8,8 +8,8 @@ import {
   setLocalActiveMenu,
   setLocalActiveSubMenu,
   setLocalModuleId,
-  setLocalServiceId,
-} from "../utilities/localStorage";
+  setLocalServiceId
+} from '../utilities/localStorage';
 
 const MenuContext = createContext();
 
@@ -30,13 +30,13 @@ const MenuProvider = ({ children }) => {
   };
 
   const handleActiveMenuChange = (status) => {
-    let activeStatus = activeMenu === status ? "" : status;
+    let activeStatus = activeMenu === status ? '' : status;
     setActiveMenu(activeStatus);
     setLocalActiveMenu(activeStatus);
   };
 
   const handleActiveSubmenuChange = (status) => {
-    let activeStatus = activeSubmenu === status ? "" : status;
+    let activeStatus = activeSubmenu === status ? '' : status;
     setActiveSubmenu(activeStatus);
     setLocalActiveSubMenu(activeStatus);
   };
@@ -55,8 +55,8 @@ const MenuProvider = ({ children }) => {
           handleModuleIdChange(module?.data[0]?.id);
         }
       },
-      refetchOnMount: true,
-    },
+      refetchOnMount: true
+    }
   );
 
   // get services data by module id
@@ -72,8 +72,8 @@ const MenuProvider = ({ children }) => {
         } else if (service?.data?.length) {
           handleServiceIdChange(service?.data[0]?.id);
         }
-      },
-    },
+      }
+    }
   );
 
   const { data: { data: menuData = [] } = {} } = useQuery(
@@ -86,10 +86,10 @@ const MenuProvider = ({ children }) => {
         const exist = menu?.data?.find((item) => item?.id === activeMenu);
         if (!exist) {
           handleActiveMenuChange(menu?.data[0]?.id);
-          handleActiveSubmenuChange("");
+          handleActiveSubmenuChange('');
         }
-      },
-    },
+      }
+    }
   );
 
   const menuContextValues = {
@@ -106,7 +106,7 @@ const MenuProvider = ({ children }) => {
     handleModuleIdChange,
     handleServiceIdChange,
     handleActiveMenuChange,
-    handleActiveSubmenuChange,
+    handleActiveSubmenuChange
   };
 
   return (

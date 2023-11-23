@@ -1,12 +1,12 @@
-import { motion } from "framer-motion";
-import React, { Suspense, useContext } from "react";
-import { Helmet } from "react-helmet-async";
-import { Navigate, Outlet, useLocation } from "react-router-dom";
-import Footer from "../common/components/NavigationPanels/Footer";
-import NavigationPanels from "../common/components/NavigationPanels";
-import { ThemeContext } from "../context/ThemeContext";
-import { useUserContext } from "../context/UserProvider";
-import CustomLoading from "../flight/components/SharedLayouts/CustomLoading";
+import { motion } from 'framer-motion';
+import React, { Suspense, useContext } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import NavigationPanels from '../common/components/NavigationPanels';
+import Footer from '../common/components/NavigationPanels/Footer';
+import { ThemeContext } from '../context/ThemeContext';
+import { useUserContext } from '../context/UserProvider';
+import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
 
 const AuthorizedOutlet = () => {
   const { menuToggle } = useContext(ThemeContext);
@@ -14,18 +14,17 @@ const AuthorizedOutlet = () => {
   const { pathname } = useLocation();
 
   if (userFound && !isPasswordUpdatedByUser) {
-    return <Navigate to={"/change-default-password"} replace={true} />;
+    return <Navigate to={'/change-default-password'} replace={true} />;
   }
 
   if (!userFound) {
-    return <Navigate to={"/login"} replace={true} />;
+    return <Navigate to={'/login'} state={{ authSuccessRedirect: pathname }} />;
   }
 
   return (
     <div
       id="main-wrapper"
-      className={`show ${menuToggle ? "menu-toggle" : ""} `}
-    >
+      className={`show ${menuToggle ? 'menu-toggle' : ''} `}>
       <Helmet>
         <title>FirstTrip - Admin</title>
       </Helmet>
@@ -39,21 +38,20 @@ const AuthorizedOutlet = () => {
               animate="in"
               variants={{
                 initial: {
-                  opacity: 0,
+                  opacity: 0
                 },
                 in: {
-                  opacity: 1,
+                  opacity: 1
                 },
                 out: {
-                  opacity: 0,
-                },
+                  opacity: 0
+                }
               }}
               transition={{
-                type: "tween",
-                ease: "easeInOut",
-                duration: 0.8,
-              }}
-            >
+                type: 'tween',
+                ease: 'easeInOut',
+                duration: 0.8
+              }}>
               <Suspense fallback={<CustomLoading />}>
                 <Outlet />
               </Suspense>

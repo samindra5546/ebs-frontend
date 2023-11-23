@@ -1,13 +1,13 @@
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
 
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import Loader from "../../SharedLayouts/Loader";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import useFlightDelete from "../../../hooks/useFlightDelete";
+import Swal from 'sweetalert2';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 
 const CountryTable = ({
   data,
@@ -15,17 +15,17 @@ const CountryTable = ({
   updateHandler,
   page,
   size,
-  refetch,
+  refetch
 }) => {
-  const [countryId, setCountryId] = useState("");
+  const [countryId, setCountryId] = useState('');
 
   // service Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
-    endpoint: "/api/Country/Delete",
+    endpoint: '/api/Country/Delete',
     onSuccess: () => {
-      Swal.fire("Deleted!", "Entry has been deleted.", "success");
+      Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
       refetch();
-    },
+    }
   });
 
   const deleteHandler = (id) => {
@@ -44,11 +44,13 @@ const CountryTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col">Name</th>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col">Code</th>
+            <th scope="col">Nationality</th>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -62,19 +64,25 @@ const CountryTable = ({
               <TableEmptyMessage />
             ) : (
               data?.data?.map((item, idx) => {
-                const { id = "", name = "" } = item;
+                const {
+                  id = '',
+                  name = '',
+                  shortCode = '',
+                  nationality = ''
+                } = item;
                 return (
                   <tr key={idx}>
                     <th className="text-center">
                       {(page - 1) * size + (idx + 1)}
                     </th>
                     <td>{name}</td>
+                    <td>{shortCode}</td>
+                    <td>{nationality}</td>
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => updateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {deleteLoading && countryId === id ? (
@@ -84,8 +92,7 @@ const CountryTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               deleteHandler(id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}

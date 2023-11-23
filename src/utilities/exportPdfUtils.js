@@ -1,4 +1,3 @@
-import FileSaver from 'file-saver';
 import html2pdf from 'html2pdf.js';
 
 const PDF_OPTIONS = {
