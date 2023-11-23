@@ -78,7 +78,7 @@ export const TourDialpadStyleSelect = ({
                 role="button"
                 className="g-col-6 text-center rounded-1"
                 onClick={() => {
-                  setValue(name, item?.value);
+                  setValue(name, item?.value, { shouldValidate: true });
                   onOptionSelect(item);
                 }}
                 style={{
@@ -104,7 +104,7 @@ export const TourDialpadStyleSelect = ({
         </div>
       </div>
       {errors && (
-        <p className="text-danger m-0">
+        <p className="text-danger m-0 fs-6">
           {propertyName
             ? errors?.[fieldName]?.[indexNumber]?.[propertyName]?.message
             : indexNumber
