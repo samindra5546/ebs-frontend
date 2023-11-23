@@ -11,7 +11,7 @@ import {
 } from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 
-const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
+const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
   const navigate = useNavigate();
   const columnHelper = createColumnHelper();
   const [generalInquiryId, setGeneralInquiryId] = useState(null);
@@ -36,7 +36,6 @@ const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
     }
   });
   const generalInquiryDeclineHandler = (tourInquiryId) => {
-    console.log({ tourInquiryId });
     if (tourInquiryId) {
       declineConfirmation().then((result) => {
         if (result.isConfirmed) {
@@ -64,36 +63,21 @@ const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
             }
           />
           <DeclineAction
-            onCLick={() =>
-              generalInquiryDeclineHandler(row?.original.tourInquiryId)
-            }
+            onCLick={() => {
+              generalInquiryDeclineHandler(row?.original.tourInquiryId);
+            }}
           />
         </div>
       </>
     );
   };
-
-  const durationColumn = (row) => {
-    return (
-      <span>
-        <p>{row.email}</p>
-      </span>
-    );
-  };
-
   const GeneralInquiryColumns = [
     columnHelper.accessor('inquiryNumber', {
       header: () => <span>Inquiry ID</span>
     }),
-    columnHelper.accessor('email', {
+    columnHelper.accessor('tagIdentifier', {
       header: () => <span>Tag Identifier</span>,
-      // cell: (row) => (
-      //   <td>
-      //     <span>{row.name}</span> <br />
-      //     <span style={{ color: '#999999' }}>{row.email}</span>
-      //   </td>
-      // )
-      // accessorFn: durationColumn
+
       cell: ({ row }) => {
         return (
           <div className="d-flex flex-column">
@@ -135,7 +119,6 @@ const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
         </>
       )
     }),
-    //
     columnHelper.accessor('nextReminderDate', {
       header: () => <span>Next Reminder Date</span>,
       cell: (p) => (
@@ -149,7 +132,6 @@ const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
     columnHelper.accessor('requirement', {
       header: () => <span>Requirement</span>
     }),
-    //
     columnHelper.accessor('customerTypes', {
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
@@ -176,6 +158,13 @@ const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
     //     </>
     //   )
     // }),
+    // cell: (row) => (
+    //   <td>
+    //     <span>{row.name}</span> <br />
+    //     <span style={{ color: '#999999' }}>{row.email}</span>
+    //   </td>
+    // )
+    // accessorFn: durationColumn
 
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,

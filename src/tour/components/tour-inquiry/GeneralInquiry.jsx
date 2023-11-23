@@ -1,5 +1,4 @@
 import React, { Fragment } from 'react';
-import { GeneralInquiryTable } from './GeneralInquiryTable';
 import { useTourQuery } from '$tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
@@ -15,8 +14,8 @@ export const GeneralInquiry = () => {
     refetch: generalInquiryRefetch
   } = useTourQuery(
     [`general-inquiry`, page, size],
-    `/tourInquiries?page=${page}&size=${size}`,
-    // `/tourInquiries?page=${1}&size=${1000}`,
+    // `/tourInquiries?page=${page}&size=${size}`,
+    `/tourInquiries?page=${1}&size=${1000}`,
     {
       onSuccess: (data) => {
         rollbackPageByRecords(data?.content);
@@ -34,29 +33,16 @@ export const GeneralInquiry = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">General Inquiries List</h4>
-            </div>
-            <div className="card-body">
-              <GeneralInquiryTable
-                allGeneralInquiries={generalInquiries}
-                allGeneralInquiriesLoading={generalInquiriesLoading}
-                page={page}
-                size={size}
-                setPage={setPage}
-                setSize={setSize}
-                refetch={generalInquiryRefetch}
-              />
-            </div>
+          
             <div className="card-body">
               <GeneralInquiryList
                 allGeneralInquiries={generalInquiries}
+                refetch={generalInquiryRefetch}
                 allGeneralInquiriesLoading={generalInquiriesLoading}
                 // page={page}
                 // size={size}
                 // setPage={setPage}
                 // setSize={setSize}
-                refetch={generalInquiryRefetch}
               />
             </div>
           </div>

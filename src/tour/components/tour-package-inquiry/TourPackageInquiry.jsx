@@ -5,6 +5,7 @@ import useTourUrlPagination from '$tour-hooks/useTourUrlPagination';
 import { useTourQuery } from '$tour-api/tourQueryClient';
 import TourPageTitle from '$tour-components/common/TourPageTitle';
 import { TourPackageInquiryTable } from './TourPackageInquiryTable';
+import TourPackageInquiryListComponent from './TourPackageInquiryListComponent';
 
 export const TourPackageInquiry = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -22,10 +23,10 @@ export const TourPackageInquiry = () => {
     refetch: refetch
   } = useTourQuery(
     ['tour_inquiry_list' + isHajjUmrahPackage, page, size],
-    `/tourInquiries/getAllInquiriesByInquiryFor?page=${page}&size=${size}&isUmrah=${isHajjUmrahPackage}`,
+    `/tourInquiries/getAllInquiriesByInquiryFor?page=${page}&size=${3}&isUmrah=${isHajjUmrahPackage}`,
     {
       onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
+        // rollbackPageByRecords(data?.totalRecords);
       }
     }
   );
@@ -56,14 +57,14 @@ export const TourPackageInquiry = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            {/* <div className="card-header d-flex justify-content-between gap-2">
               <h1 className="fw-bold" style={{ color: '#362465' }}>
                 {isHajjUmrahPackage === 'false'
                   ? `Tour Package Inquiry`
                   : `Hajj Package Inquiry`}
               </h1>
               <TableSearchBar />
-            </div>
+            </div> */}
             <div className="card-body">
               <div className="mb-2">
                 <input
@@ -94,15 +95,28 @@ export const TourPackageInquiry = () => {
                   <span style={{ fontSize: '18px' }}>Hajj Package</span>
                 </label>
               </div>
-              <TourPackageInquiryTable
-                allPackageInquiries={packageInquiries}
-                allPackageInquiriesLoading={allPackageInquiriesLoading}
-                refetch={refetch}
-                page={page}
-                size={size}
-                setPage={setPage}
-                setSize={setSize}
-              />
+              {/* <div>
+                <TourPackageInquiryTable
+                  allPackageInquiries={packageInquiries}
+                  allPackageInquiriesLoading={allPackageInquiriesLoading}
+                  refetch={refetch}
+                  page={page}
+                  size={size}
+                  setPage={setPage}
+                  setSize={setSize}
+                />
+              </div> */}
+              <div>
+                <TourPackageInquiryListComponent
+                  allPackageInquiries={packageInquiries}
+                  allPackageInquiriesLoading={allPackageInquiriesLoading}
+                  refetch={refetch}
+                  // page={page}
+                  // size={size}
+                  // setPage={setPage}
+                  // setSize={setSize}
+                />
+              </div>
             </div>
           </div>
         </div>
