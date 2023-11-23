@@ -1,20 +1,29 @@
-import { useTourPatch } from '$tour-api/tourQueryClient';
+import { useTourPatch, useTourQuery } from '$tour/tour-api/tourQueryClient';
+import declineConfirmation from '$tour/tour-utils/swal/decline-confirmation';
 import { dateFormatter } from '$utilities/dateFormatter';
 import { createColumnHelper } from '@tanstack/react-table';
-import React, { Fragment, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { Fragment, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { declineConfirmation } from '../../tour-utils/swal';
 import {
   DeclineAction,
   ResponseAction
 } from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
+import TourPageTitle from '../common/TourPageTitle';
 
-const TourPackageInquiryListComponent = ({ allPackageInquiries, refetch }) => {
+const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
+  const { state } = useLocation();
+
   const columnHelper = createColumnHelper();
   const [generalInquiryId, setGeneralInquiryId] = useState(null);
+  const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
+  const [queryState, setQueryState] = useState(0);
+
+  const handleRadioChange = () => {
+    setHajjUmrahPackage((state) => !state);
+  };
 
   const customerTypes = {
     Reminder: 'New',
@@ -24,27 +33,41 @@ const TourPackageInquiryListComponent = ({ allPackageInquiries, refetch }) => {
     Booked: 'Booked'
   };
 
-  //decline mutate
-  //   const {
-  //     mutate: generalInquiryDeclineMutate,
-  //     isLoading: generalInquiryDeclineLoading
-  //   } = useTourPatch(`tourInquiries/decline/${generalInquiryId}`, {
-  //     onSuccess: () => {
-  //       Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success');
-  //       refetch();
-  //       setGeneralInquiryId(null);
-  //     }
-  //   });
-  //   const generalInquiryDeclineHandler = (tourInquiryId) => {
-  //     if (tourInquiryId) {
-  //       declineConfirmation().then((result) => {
-  //         if (result.isConfirmed) {
-  //           setGeneralInquiryId(tourInquiryId);
-  //           generalInquiryDeclineMutate();
-  //         }
-  //       });
-  //     }
-  //   };
+  useEffect(() => {
+    setQueryState((state) => state + 1);
+  }, [hajjUmrahPackage]);
+
+  const {
+    data: packageInquiries,
+    isLoading: allPackageInquiriesLoading,
+    refetch: refetchData
+  } = useTourQuery(
+    ['packageQueryManual', queryState],
+    `/tourInquiries/getAllInquiriesByInquiryFor?page=${1}&size=${20}&isUmrah=${hajjUmrahPackage}`
+  );
+
+  console.log('RENDERED');
+  // decline mutate
+  const {
+    mutate: generalInquiryDeclineMutate,
+    isLoading: generalInquiryDeclineLoading
+  } = useTourPatch(`tourInquiries/decline/${generalInquiryId}`, {
+    onSuccess: () => {
+      Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success');
+      refetchData();
+      setGeneralInquiryId(null);
+    }
+  });
+  const generalInquiryDeclineHandler = (tourInquiryId) => {
+    if (tourInquiryId) {
+      declineConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setGeneralInquiryId(tourInquiryId);
+          generalInquiryDeclineMutate();
+        }
+      });
+    }
+  };
 
   //action function
   const tourPackageInquiryActionFn = (row) => {
@@ -176,13 +199,63 @@ const TourPackageInquiryListComponent = ({ allPackageInquiries, refetch }) => {
     })
   ];
   return (
-    <div>
-      <CustomTourTableClient
-        columns={PackageInquiryColumns}
-        data={allPackageInquiries?.content}
-        title="Tour Package Inquiry List"
+    <Fragment>
+      <TourPageTitle
+        activeMenu={
+          !hajjUmrahPackage ? `Tour Package Inquiry` : `Hajj Package Inquiry`
+        }
+        motherMenu="Dashboard"
+        pageContent={
+          !hajjUmrahPackage ? `Tour Package Inquiry` : `Hajj Package Inquiry`
+        }
       />
-    </div>
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-body">
+              <div className="mb-2">
+                <input
+                  id="tour"
+                  className="mt-2"
+                  type="radio"
+                  name="isHajjOrUmrah"
+                  value={false}
+                  onChange={handleRadioChange}
+                  defaultChecked={!state}
+                  // checked={!hajjUmrahPackage}
+                  style={{ height: '20px', width: '20px' }}
+                />
+                <label htmlFor="tour" className="ms-2 me-3">
+                  <span style={{ fontSize: '18px' }}>Tour Package</span>
+                </label>
+
+                <input
+                  id="hajj"
+                  className="mt-2"
+                  type="radio"
+                  name="isHajjOrUmrah"
+                  value={true}
+                  onChange={handleRadioChange}
+                  defaultChecked={!!state}
+                  // checked={hajjUmrahPackage}
+                  style={{ height: '20px', width: '20px' }}
+                />
+                <label htmlFor="hajj" className="ms-2">
+                  <span style={{ fontSize: '18px' }}>Hajj Package</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <CustomTourTableClient
+          columns={PackageInquiryColumns}
+          data={packageInquiries?.content}
+          title="Tour Package Inquiry List"
+        />
+      </div>
+    </Fragment>
   );
 };
 
