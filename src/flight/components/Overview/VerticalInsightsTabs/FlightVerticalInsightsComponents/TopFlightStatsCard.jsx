@@ -1,10 +1,10 @@
-import React from "react";
-import OverviewStatsCardCompact from "../../Shared/OverviewStatsCardCompact";
+import React from 'react';
+import OverviewStatsCardCompact from '../../Shared/OverviewStatsCardCompact';
 
 const TOP_STATS = [
   {
-    title: "Total Search",
-    titlePropertyKey: "totalSearch",
+    title: 'Total Search',
+    titlePropertyKey: 'totalSearch'
   },
   {
     title: (
@@ -14,11 +14,11 @@ const TOP_STATS = [
         <i className="material-icons">arrow_forward</i>
       </span>
     ),
-    titlePropertyKey: "bookingConversionRate",
+    titlePropertyKey: 'bookingConversionRate'
   },
   {
-    title: "Total Bookings",
-    titlePropertyKey: "totalBooking",
+    title: 'Total Bookings',
+    titlePropertyKey: 'totalBooking'
   },
   {
     title: (
@@ -28,23 +28,23 @@ const TOP_STATS = [
         <i className="material-icons">arrow_forward</i>
       </span>
     ),
-    titlePropertyKey: "ticketConversionRate",
+    titlePropertyKey: 'ticketConversionRate'
   },
   {
-    title: "Total Tickets",
-    titlePropertyKey: "totalTicket",
-  },
+    title: 'Total Tickets',
+    titlePropertyKey: 'totalTicket'
+  }
 ];
 
 const TopFlightStatsCard = ({ isLoading, insightData }) => {
   return (
     <div className="top-stats-card-container">
-      {TOP_STATS.map(({ title = "", titlePropertyKey = "" }, index) => (
+      {TOP_STATS.map(({ title = '', titlePropertyKey = '' }, index) => (
         <div key={index} className="top-stats-card-items">
           <OverviewStatsCardCompact
             isLoading={isLoading}
             title={title}
-            totalValue={insightData[titlePropertyKey] || ""}
+            totalValue={insightData[titlePropertyKey] || ''}
           />
         </div>
       ))}

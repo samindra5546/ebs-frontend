@@ -1,46 +1,46 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import React, { useMemo } from "react";
-import { Modal } from "react-bootstrap";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
-import { notifySuccess } from "../../SharedLayouts/Toaster";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import React, { useMemo } from 'react';
+import { Modal } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import flightAPI from '../../../helpers/flightAPI';
+import mutationToaster from '../../../helpers/mutationToaster';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import { notifySuccess } from '../../SharedLayouts/Toaster';
 
 //Menu create schema
 const menu_schema = yup
   .object({
-    name: yup.string().trim().required("Menu name is required"),
-    menuOrder: yup.string().trim().required("Menu Order is required"),
-    action: yup.string().trim().required("Menu Action Path is required"),
+    name: yup.string().trim().required('Menu name is required'),
+    menuOrder: yup.string().trim().required('Menu Order is required'),
+    action: yup.string().trim().required('Menu Action Path is required')
   })
   .required();
 
 const menuFields = [
   {
-    title: "Menu Name",
-    name: "name",
+    title: 'Menu Name',
+    name: 'name'
   },
   {
-    title: "Menu Action Path",
-    name: "action",
+    title: 'Menu Action Path',
+    name: 'action'
   },
   {
-    title: "Menu Order",
-    name: "menuOrder",
-    type: "number",
-  },
+    title: 'Menu Order',
+    name: 'menuOrder',
+    type: 'number'
+  }
 ];
 
 const MenuActionModal = ({
   menuAction = {},
   handleClose = () => null,
-  serviceId = null,
+  serviceId = null
 }) => {
   const queryClient = useQueryClient();
-  const nodeHistory = menuAction?.key?.split("-");
+  const nodeHistory = menuAction?.key?.split('-');
   const nodeId = nodeHistory[nodeHistory.length - 1];
 
   // Menu submit form
@@ -48,49 +48,49 @@ const MenuActionModal = ({
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
+    mode: 'all',
     resolver: yupResolver(menu_schema),
     defaultValues: {
-      isLeaf: true,
-    },
+      isLeaf: true
+    }
   });
 
   // get menu query
   const { data: editMenuNode } = useQuery([`/api/Menu/Get/${nodeId}`], {
     cacheTime: 0,
-    enabled: menuAction?.action === "edit",
+    enabled: menuAction?.action === 'edit',
     onSuccess: (data) => {
       reset(data?.data);
-    },
+    }
   });
 
   // add menu mutation
   const { mutate: addMenuMutation, isLoading: addMenuLoading } = useMutation(
-    (payload) => mutationToaster(flightAPI.post("/api/Menu/Add", payload)),
+    (payload) => mutationToaster(flightAPI.post('/api/Menu/Add', payload)),
     {
       onSuccess: () => {
         queryClient.refetchQueries([
-          `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
+          `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`
         ]);
         handleClose();
-      },
-    },
+      }
+    }
   );
 
   // update menu mutation
   const { mutate: updateMenuMutation, isLoading: updateMenuLoading } =
     useMutation(
-      (payload) => mutationToaster(flightAPI.put("/api/Menu/Update", payload)),
+      (payload) => mutationToaster(flightAPI.put('/api/Menu/Update', payload)),
       {
         onSuccess: () => {
           queryClient.refetchQueries([
-            `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
+            `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`
           ]);
           handleClose();
-        },
-      },
+        }
+      }
     );
 
   // menu delete mutation
@@ -99,28 +99,28 @@ const MenuActionModal = ({
       onSuccess: ({ data }) => {
         notifySuccess(data?.message);
         queryClient.refetchQueries([
-          `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`,
+          `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`
         ]);
         handleClose();
       },
-      onError: handleOnErrorValidationMessage,
+      onError: handleOnErrorValidationMessage
     });
 
   const handleFormSubmit = (data) => {
-    data["serviceId"] = serviceId;
+    data['serviceId'] = serviceId;
 
     switch (menuAction?.action) {
-      case "add":
+      case 'add':
         if (nodeId) {
-          data["parentId"] = nodeId === "0" ? null : nodeId;
+          data['parentId'] = nodeId === '0' ? null : nodeId;
         }
         addMenuMutation(data);
         break;
 
-      case "edit":
+      case 'edit':
         updateMenuMutation({
           ...editMenuNode,
-          ...data,
+          ...data
         });
         break;
 
@@ -137,14 +137,13 @@ const MenuActionModal = ({
             <div className="form-group mb-3 row" key={index}>
               <label
                 className="col-lg-5 col-form-label"
-                htmlFor={`val-${menu?.name}`}
-              >
+                htmlFor={`val-${menu?.name}`}>
                 {menu?.title}
                 <span className="text-danger">&nbsp;*</span>
               </label>
               <div className="col-lg-7">
                 <input
-                  type={menu?.type || "text"}
+                  type={menu?.type || 'text'}
                   className="form-control"
                   id={`val-${menu?.name}`}
                   placeholder={`Enter ${menu?.title}`}
@@ -172,7 +171,7 @@ const MenuActionModal = ({
                   className="form-check-input"
                   role="switch"
                   type="checkbox"
-                  {...register("isLeaf")}
+                  {...register('isLeaf')}
                 />
                 <label htmlFor="isLeaf" className="form-check-label">
                   Is Leaf
@@ -187,27 +186,25 @@ const MenuActionModal = ({
 
   const renderModalBody = useMemo(() => {
     switch (menuAction?.action) {
-      case "add":
+      case 'add':
         return (
           <form
             className="form-valide"
-            onSubmit={handleSubmit(handleFormSubmit)}
-          >
+            onSubmit={handleSubmit(handleFormSubmit)}>
             <div className="row">
               <div className="col-xl-12">
                 {renderForm}
                 <div className="form-group mb-3 row gap-2">
                   <div className="col-lg-7 ms-auto d-flex gap-1">
                     <button type="submit" className="btn btn-primary">
-                      {addMenuLoading ? "Adding Menu..." : "Add Menu"}
+                      {addMenuLoading ? 'Adding Menu...' : 'Add Menu'}
                     </button>
                     <button
                       type="button"
                       onClick={() => {
                         reset();
                       }}
-                      className="btn btn-danger"
-                    >
+                      className="btn btn-danger">
                       Reset
                     </button>
                   </div>
@@ -217,27 +214,25 @@ const MenuActionModal = ({
           </form>
         );
 
-      case "edit":
+      case 'edit':
         return (
           <form
             className="form-valide"
-            onSubmit={handleSubmit(handleFormSubmit)}
-          >
+            onSubmit={handleSubmit(handleFormSubmit)}>
             <div className="row">
               <div className="col-xl-12">
                 {renderForm}
                 <div className="form-group mb-3 row gap-2">
                   <div className="col-lg-8 ms-auto d-flex gap-1">
                     <button type="submit" className="btn btn-primary">
-                      {updateMenuLoading ? "Editing Menu..." : "Edit Menu"}
+                      {updateMenuLoading ? 'Editing Menu...' : 'Edit Menu'}
                     </button>
                     <button
                       type="button"
                       onClick={() => {
                         reset(editMenuNode?.data);
                       }}
-                      className="btn btn-danger"
-                    >
+                      className="btn btn-danger">
                       Reset
                     </button>
                   </div>
@@ -247,11 +242,11 @@ const MenuActionModal = ({
           </form>
         );
 
-      case "delete":
+      case 'delete':
         return (
           <div>
             <p className="mb-0">
-              Are you sure you want to delete{" "}
+              Are you sure you want to delete{' '}
               <strong>{menuAction?.title} ?</strong>
             </p>
             <p className="text-danger fw-bold fs-5">
@@ -259,7 +254,7 @@ const MenuActionModal = ({
             </p>
             <div className="d-flex gap-2 justify-content-end">
               <button className="btn btn-primary" onClick={deleteMenuMutation}>
-                {deleteMenuLoading ? "Deleting Menu..." : "Delete Menu"}
+                {deleteMenuLoading ? 'Deleting Menu...' : 'Delete Menu'}
               </button>
               <button onClick={handleClose} className="btn btn-danger">
                 Cancel
@@ -269,7 +264,7 @@ const MenuActionModal = ({
         );
 
       default:
-        return "";
+        return '';
     }
   });
 
@@ -278,13 +273,11 @@ const MenuActionModal = ({
       show={!!menuAction?.key}
       aria-labelledby="contained-modal-title-vcenter"
       centered
-      onHide={handleClose}
-    >
+      onHide={handleClose}>
       <Modal.Header closeButton>
         <Modal.Title
           id="contained-modal-title-vcenter"
-          className="text-capitalize"
-        >
+          className="text-capitalize">
           {menuAction?.action} Menu
         </Modal.Title>
       </Modal.Header>

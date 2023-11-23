@@ -1,0 +1,549 @@
+import { yupResolver } from "@hookform/resolvers/yup";
+import React, { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { API } from "../../../api/endpoints";
+import useGET from "../../../hooks/use-get.hook";
+import usePost from "../../../hooks/use-post.hook";
+
+import { MdRemoveCircle } from "react-icons/md";
+
+import { format } from "date-fns";
+import { Button, Table } from "react-bootstrap";
+import { BiSearch } from "react-icons/bi";
+import { useUserContext } from "../../../../context/UserProvider";
+import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
+import { FORM_TEXTS } from "../../../utils/formText";
+import CommonInputFields, {
+  AutoComplete,
+  CustomBooleanRadio,
+  CustomCheckbox,
+} from "../../common/CommonInputFields";
+import SearchModal from "../../common/SearchModal";
+import BranchWiseGlValidationSchema from "../validation/branchWise-Gl-validation-schema";
+
+export const CreateorUpdateGlMapping = ({ refetch }) => {
+  //STATES
+  const [tableData, setTableData] = useState([]);
+  const [addSameData, setAddSameData] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const { userData } = useUserContext();
+  const [glCodeId, setGLCodeId] = useState("");
+  //debouncing the search
+  // const [debouncedSearchValue] = useDebounce(glcodeValue, 500)
+  // const queryParams = { glCode: glcodeValue }
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    setFocus,
+    reset,
+    clearErrors,
+    getValues,
+    control,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(BranchWiseGlValidationSchema),
+    defaultValues: {
+      accStatus: true,
+      allowAutoTransaction: true,
+      allowManualTransaction: true,
+    },
+  });
+
+  // custom drop-down-label maker
+  const fnCustomLabel = (label) => {
+    const fLabel = `${label.name} - ${label.code}`;
+    return fLabel;
+  };
+
+  // form-text
+  const { CLEAR, ADD, SAVE } = FORM_TEXTS;
+
+  // Get Valid Transaction Date
+  const validDate = API.GetValidTransactionDate;
+  const {
+    data: dateData,
+    isSuccess: dataIsSuccess,
+    isLoading: dateIsLoading,
+    isError: dateIsError,
+    error: dateError,
+
+    refetch: dateGetRefetch,
+  } = useGET(validDate);
+
+  const lastOpenedData = dateData?.data?.lastOpenDate;
+  // let formattedDate = formatDate(lastOpenedData);
+
+  //success response
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    reset();
+    refetch();
+    // closebtn()
+    setTableData([]);
+  };
+
+  //post GlCodeMapping
+  const AddGlCodeMapping = API.AddGlCodeMapping;
+  const { mutate, isLoading } = usePost(AddGlCodeMapping, onSuccess);
+
+  const onSubmit = (data) => {
+    const cTableData = JSON.parse(localStorage.getItem("tableData")) ?? [];
+
+    if (
+      cTableData &&
+      cTableData.some(
+        (submittedData) =>
+          submittedData.virtualAccountNo === data.virtualAccountNo &&
+          submittedData.branchValue?.id === data.branchValue?.id,
+      )
+    ) {
+      setAddSameData(true);
+    } else {
+      if (data.glCode.length !== 0 && data.branchValue) {
+        const newTableData = [...cTableData, data];
+        localStorage.setItem("tableData", JSON.stringify(newTableData));
+        const fTableData = JSON.parse(localStorage.getItem("tableData"));
+        setTableData(fTableData);
+        setAddSameData(false);
+      }
+    }
+  };
+
+  //checking if empty field is trying to push into the table
+  const isFieldEmpty = watch("virtualAccountNo") && watch("branchValue");
+
+  const submitToServer = () => {
+    const preparedData = tableData.map(
+      ({
+        accLevel,
+        accStatus,
+        allowAutoTransaction,
+        allowManualTransaction,
+        branchValue,
+        virtualAccountId,
+        virtualAccountNo,
+      }) => ({
+        accLevel,
+        accStatus,
+        allowAutoTransaction,
+        allowManualTransaction,
+        branchCode: branchValue.code,
+        branchId: branchValue.id,
+        virtualAccountId,
+        virtualAccountNo,
+      }),
+    );
+
+    mutate(preparedData);
+    // clear storage data
+    localStorage.removeItem("tableData");
+    setTableData([]);
+  };
+
+  const handleAutoCompleteChange = (selectedOption, selectedValue) => {
+    const selectedGLName = selectedOption ? selectedOption["accName"] : "";
+    const selectedVirtualAccoundId = selectedOption ? selectedOption["id"] : "";
+    const selectedVirtualAccountNo = selectedOption
+      ? selectedOption["accountNo"]
+      : "";
+    const selectedAccLevel = selectedOption ? selectedOption["accLevel"] : "";
+    const selectedAccCurrCode = selectedOption
+      ? selectedOption["accCurrCode"]
+      : "";
+
+    // Set the value of the input field
+    setValue("glName", selectedGLName);
+    setValue("virtualAccountId", selectedVirtualAccoundId);
+    setValue("virtualAccountNo", selectedVirtualAccountNo);
+    setValue("accLevel", selectedAccLevel);
+    setValue("accCurrCode", selectedAccCurrCode);
+
+    const selectedGLCodeID = selectedOption?.id ?? "";
+    setGLCodeId(selectedGLCodeID);
+  };
+
+  // Close Modal ...
+  const handleCloseModal = () => {
+    setShowModal(false);
+  };
+
+  const getItemFromParentGlTable = (item) => {
+    setValue("glCode", item?.accountNo);
+    setValue("virtualAccountNo", item?.accountNo);
+    setValue("virtualAccountId", item?.id);
+    setValue("glName", item?.accName);
+    setValue("accCurrCode", item?.currencyCode);
+    setValue("accLevel", item?.accLevel);
+    setValue("accStatus", item?.accStatus);
+    setValue("allowManualTransaction", item?.allowManualTransaction);
+    setValue("allowAutoTransaction", item?.allowAutoTransaction);
+
+    const selectedGLCodeID = item?.id ?? "";
+    setGLCodeId(selectedGLCodeID);
+  };
+
+  // Function to check if a date is weekend
+  const isWeekend = (date, weekend) => {
+    const abbreviatedDayName = format(date, "EEE");
+    return !weekend.includes(abbreviatedDayName);
+  };
+
+  const {
+    data: transectiondate,
+    isLoading: IsLoading,
+    isError: IsError,
+  } = useGET(API.FinancialDateTransection);
+
+  const getSelectedValue = (obj) => {
+    setValue("branchValue", obj);
+    setAddSameData(false);
+  };
+
+  // side-effects
+  useEffect(() => {
+    const cTableData = JSON.parse(localStorage.getItem("tableData")) ?? [];
+
+    setTableData(cTableData);
+  }, []);
+
+  return (
+    <div className="card">
+      <h4 className="card-title p-4">Add Branch Wise Gl Mapping</h4>
+      <div className="card-body">
+        <div className="form-validation">
+          <form
+            className="form-valide"
+            action="#"
+            method="post"
+            onSubmit={handleSubmit(onSubmit)}
+          >
+            <div className="row">
+              <div className="col-xl-6">
+                <div className="form-group mb-3 row">
+                  <label className="col-lg-4 col-form-label" htmlFor="glCode">
+                    GL Code
+                    <span className="text-danger">&nbsp;*</span>
+                  </label>
+                  <div className="col-lg-8">
+                    <div className="position-relative">
+                      <AutoComplete
+                        name="glCode"
+                        type="autocomplete"
+                        label="GL Code"
+                        placeholder="Enter GL Code"
+                        control={control}
+                        asyncOptionsUrl={
+                          API.GetByGLCodeForGLMapping + "?isActive=true&glCode="
+                        }
+                        dataLabel="accountNo"
+                        dataValue="accountNo"
+                        required={true}
+                        getSelectedValue={handleAutoCompleteChange}
+                      />
+                      <Button
+                        className="position-absolute top-0 p-2"
+                        variant="outline-primary"
+                        style={{ right: 0 }}
+                      >
+                        <BiSearch
+                          size={25}
+                          onClick={() => {
+                            setShowModal(true);
+                          }}
+                        />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                <div className="form-group mb-3 row">
+                  <label className="col-lg-4 col-form-label" htmlFor="glName">
+                    GL Name
+                  </label>
+                  <div className="col-lg-8">
+                    <input
+                      disabled
+                      type="text"
+                      className="form-control"
+                      id="glName"
+                      name="glName"
+                      placeholder="GL Name "
+                      {...register("glName")}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group mb-3 row">
+                  <div className="d-flex align-items-baseline gap-2">
+                    <label
+                      className="col-lg-4 col-form-label"
+                      htmlFor="allowAutoTransaction"
+                    >
+                      Auto Transaction
+                    </label>
+
+                    <CustomBooleanRadio
+                      control={control}
+                      name={"allowAutoTransaction"}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group mb-3 row">
+                  <div className="d-flex align-items-baseline  gap-2">
+                    <label
+                      className="col-lg-4 col-form-label"
+                      htmlFor="allowManualTransaction"
+                    >
+                      Manual Transaction
+                    </label>
+                    <CustomBooleanRadio
+                      control={control}
+                      name={"allowManualTransaction"}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="col-xl-6">
+                <div className="form-group row">
+                  <CommonInputFields
+                    label={"Branch"}
+                    errors={errors}
+                    type={"dropdown"}
+                    name={"branchName"}
+                    control={control}
+                    required={true}
+                    asyncOptionsUrl={`${API.GetBranchesByGLId}?glId=${glCodeId}`}
+                    getSelectedValue={getSelectedValue}
+                    dataLabel="code"
+                    dataValue="code"
+                    fnCustomLabel={fnCustomLabel}
+                    placeholder={"Enter Branch"}
+                  />
+                  {/* <label
+                    className="col-lg-4 col-form-label"
+                    htmlFor="val-rateAtBuy"
+                  >
+                    Branch
+                    <span className="text-danger">&nbsp;*</span>
+                  </label> */}
+
+                  {/* <div className="col-lg-8">
+                    <Controller
+                      control={control}
+                      name="branchName"
+                      render={({ field }) => {
+                        return (
+                          <div>
+                            <Typeahead
+                              id={Math.random()}
+                              labelKey={'label'}
+                              options={
+                                branchNameData?.map((option) => ({
+                                  label: option['name'] ?? '',
+                                  value: option ?? '',
+                                })) ?? []
+                              }
+                              isLoading={branchIsLoading}
+                              onChange={(val) => {
+                                setValue('branchValue', val[0]?.value)
+                              }}
+                            />
+                          </div>
+                        );
+                      }}
+                    />
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {errors.branchName?.message}
+                      </p>
+                    )}
+                  </div> */}
+                </div>
+
+                <div className="form-group mb-3 row">
+                  <label className="col-lg-4 col-form-label" htmlFor="accLevel">
+                    GL Level
+                  </label>
+                  <div className="col-lg-8">
+                    <input
+                      disabled
+                      type="text"
+                      className="form-control"
+                      id="accLevel"
+                      name="accLevel"
+                      placeholder=""
+                      {...register("accLevel")}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group mb-3 row">
+                  <label
+                    className="col-lg-4 col-form-label"
+                    htmlFor="accCurrCode"
+                  >
+                    CUR
+                  </label>
+                  <div className="col-lg-8">
+                    <input
+                      disabled
+                      type="text"
+                      className="form-control"
+                      id="accCurrCode"
+                      name="accCurrCode"
+                      placeholder="Currency Code"
+                      {...register("accCurrCode")}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group mb-3 row">
+                  <label
+                    className="col-lg-4 col-form-label"
+                    htmlFor="accStatus"
+                  >
+                    Status
+                    <span className="text-danger">&nbsp;*</span>
+                  </label>
+                  <div className="col-lg-8 d-flex align-items-center gap-2">
+                    <CustomCheckbox name={"accStatus"} control={control} />
+                    <label
+                      className="col-lg-4 col-form-label"
+                      htmlFor="accStatus"
+                    >
+                      Active
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
+                {}
+                <button
+                  type="submit"
+                  className="btn btn-primary mt-2"
+                  disabled={isFieldEmpty === undefined}
+                >
+                  {ADD}
+                </button>
+                <button
+                  type="reset"
+                  className="btn btn-danger mt-2"
+                  onClick={() => {
+                    setAddSameData(false);
+                    reset({
+                      accStatus: true,
+                      allowAutoTransaction: true,
+                      allowManualTransaction: true,
+                    });
+                    localStorage.removeItem("tableData");
+                    setTableData([]);
+                  }}
+                >
+                  {CLEAR}
+                </button>
+              </div>
+
+              {addSameData && (
+                <p
+                  style={{
+                    color: "red",
+                    display: "flex",
+                    justifyContent: "center",
+                    marginTop: "2rem",
+                  }}
+                >
+                  Data is already in the table
+                </p>
+              )}
+            </div>
+          </form>
+          <div className="card-body">
+            <div className="row">
+              <Table
+                responsive
+                className="primary-table-bordered table-bordered"
+              >
+                <thead className="thead-primary">
+                  <tr>
+                    <th>Gl Code</th>
+                    <th>Gl Name</th>
+                    <th>Currency</th>
+                    <th>Branch Code</th>
+                    <th>Branch Name</th>
+                    <th>Remove</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {tableData?.map((item, index) => (
+                    <tr key={Math.random()}>
+                      <td> {item?.virtualAccountNo}</td>
+                      <td> {item?.glName}</td>
+                      <td> {item?.accCurrCode}</td>
+                      <td> {item?.branchValue?.code}</td>
+                      <td> {item?.branchValue?.name}</td>
+                      <td>
+                        <div
+                          onClick={() => {
+                            tableData.length !== 1 &&
+                              setTableData((prevFormData) =>
+                                prevFormData.filter((_, i) => i !== index),
+                              );
+
+                            tableData.length !== 1 &&
+                              localStorage.setItem(
+                                "tableData",
+                                JSON.stringify(
+                                  tableData.filter((_, i) => i !== index),
+                                ),
+                              );
+                          }}
+                          style={{
+                            justifyContent: "center",
+                            alignItems: "center",
+                            display: "flex",
+                            color: tableData.length === 1 ? "gray" : "red",
+                            cursor:
+                              tableData.length === 1 ? "default" : "pointer",
+                          }}
+                        >
+                          <MdRemoveCircle
+                            style={{
+                              width: "30px",
+                              height: "30px",
+                              color: tableData.length === 1 ? "gray" : "red",
+                            }}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+              {tableData.length > 0 && (
+                <div style={{ display: "flex", justifyContent: "center" }}>
+                  <Button style={{ width: "20%" }} onClick={submitToServer}>
+                    {SAVE}
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        <SearchModal
+          show={showModal}
+          onClose={handleCloseModal}
+          size={"lg"}
+          criteria={"c"}
+          getItemFromParentGlTable={getItemFromParentGlTable}
+          status={true}
+        />
+      </div>
+    </div>
+  );
+};

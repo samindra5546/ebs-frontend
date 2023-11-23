@@ -1,34 +1,34 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation } from "@tanstack/react-query";
-import React from "react";
-import { Controller, useForm } from "react-hook-form";
-import * as yup from "yup";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation } from '@tanstack/react-query';
+import React from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import flightAPI from '../../../helpers/flightAPI';
+import mutationToaster from '../../../helpers/mutationToaster';
 
 const customInvoiceSchema = yup
   .object({
     otherCharge: yup
       .number()
-      .transform((p, o) => (o === "" ? 0 : p))
+      .transform((p, o) => (o === '' ? 0 : p))
       .min(0)
       .max(999999999999999),
-    remarks: yup.string(),
+    remarks: yup.string()
   })
   .required();
 
 const CustomInvoice = ({
   bookingId,
   setModalShow,
-  refetchAllInvoices = console.log,
+  refetchAllInvoices = console.log
 }) => {
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(customInvoiceSchema),
+    mode: 'all',
+    resolver: yupResolver(customInvoiceSchema)
   });
 
   // refundinvoice create mutation
@@ -36,18 +36,18 @@ const CustomInvoice = ({
     useMutation(
       (payload) =>
         mutationToaster(
-          flightAPI.post("/api/AllTicket/AddCustomInvoice", payload),
+          flightAPI.post('/api/AllTicket/AddCustomInvoice', payload)
         ),
       {
         onSuccess: () => {
           refetchAllInvoices();
           setModalShow(false);
-        },
-      },
+        }
+      }
     );
 
   const handleFormSubmit = (data) => {
-    data["bookingId"] = parseInt(bookingId);
+    data['bookingId'] = parseInt(bookingId);
 
     customInvoiceAddMutate(data);
   };
@@ -55,17 +55,16 @@ const CustomInvoice = ({
   return (
     <form
       className="table-responsive my-5"
-      onSubmit={handleSubmit(handleFormSubmit)}
-    >
+      onSubmit={handleSubmit(handleFormSubmit)}>
       <table className="table table-information table-borderless">
         <tbody className="title">
           <tr className="text-center">
-            <td style={{ width: "10%" }}>Item</td>
+            <td style={{ width: '10%' }}>Item</td>
             <td></td>
             <td>Description</td>
             <td></td>
             <td></td>
-            <td style={{ width: "10%" }}>Item Cost (BDT)</td>
+            <td style={{ width: '10%' }}>Item Cost (BDT)</td>
           </tr>
         </tbody>
         <tbody>
@@ -76,7 +75,7 @@ const CustomInvoice = ({
               <Controller
                 control={control}
                 name="remarks"
-                defaultValue={""}
+                defaultValue={''}
                 render={({ field }) => {
                   return (
                     <input
@@ -100,7 +99,7 @@ const CustomInvoice = ({
                   return (
                     <input
                       className={`form-control text-center table-input ${
-                        error ? "border-danger" : ""
+                        error ? 'border-danger' : ''
                       }`}
                       type="number"
                       min={0}
@@ -123,7 +122,7 @@ const CustomInvoice = ({
             ))}
         </div>
         <button className="btn btn-primary" type="submit">
-          {refundLoading ? "Saving..." : "Save"}
+          {refundLoading ? 'Saving...' : 'Save'}
         </button>
       </div>
     </form>

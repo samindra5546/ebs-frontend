@@ -1,7 +1,7 @@
-@import "../../../vendor/bootstrap-v4-rtl/scss/functions";
-@import "../../../vendor/bootstrap-v4-rtl/scss/variables";
-@import "../../../vendor/bootstrap-v4-rtl/scss/mixins";
-@import "../../../vendor/bootstrap-v4-rtl/scss/rtl";
+@import '../../../vendor/bootstrap-v4-rtl/scss/functions';
+@import '../../../vendor/bootstrap-v4-rtl/scss/variables';
+@import '../../../vendor/bootstrap-v4-rtl/scss/mixins';
+@import '../../../vendor/bootstrap-v4-rtl/scss/rtl';
 
 .rtl {
   // stylelint-disable declaration-no-important
@@ -70,8 +70,8 @@
 }
 
 //global styles
-[direction="rtl"] {
-  &[data-theme-version="dark"] {
+[direction='rtl'] {
+  &[data-theme-version='dark'] {
     .border,
     .border-left,
     .border-right {
@@ -104,7 +104,7 @@
   .dropdown-menu-right {
     left: 0;
     right: auto;
-    @include respond("phone") {
+    @include respond('phone') {
       left: 0.9375rem;
     }
   }

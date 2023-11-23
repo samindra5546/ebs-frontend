@@ -1,5 +1,5 @@
-import React from "react";
-import { Pagination } from "react-bootstrap";
+import React from 'react';
+import { Pagination } from 'react-bootstrap';
 
 const CustomPagination = ({ page, setPage, previous, next, pagination }) => {
   return (
@@ -14,8 +14,7 @@ const CustomPagination = ({ page, setPage, previous, next, pagination }) => {
         <Pagination.Item
           active={index + 1 === page}
           key={index + 1}
-          onClick={() => setPage(index + 1)}
-        >
+          onClick={() => setPage(index + 1)}>
           {index + 1}
         </Pagination.Item>
       ))}

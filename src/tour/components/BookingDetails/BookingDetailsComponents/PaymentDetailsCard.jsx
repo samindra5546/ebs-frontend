@@ -62,37 +62,37 @@ const PaymentDetailsCard = ({ props = {} }) => {
                   <tr>
                     <td></td>
                     <td className="text-end">
-                      {totalPrice?.toLocaleString('en-IN')}
+                      {Math.round(totalPrice)?.toLocaleString('en-IN')}
                     </td>
                   </tr>
                   <tr>
                     <td>Sub Total</td>
                     <td className="text-end">
-                      {totalPrice?.toLocaleString('en-IN')}
+                      {Math.round(totalPrice)?.toLocaleString('en-IN')}
                     </td>
                   </tr>
                   <tr>
                     <td>Discount</td>
                     <td className="text-end">
-                      {discount?.toLocaleString('en-IN')}
+                      {Math.round(discount)?.toLocaleString('en-IN')}
                     </td>
                   </tr>
                   <tr>
                     <td className="fw-bold">Grand Total</td>
                     <td className="text-end">
-                      {grandTotal?.toLocaleString('en-IN')}
+                      {Math.round(grandTotal)?.toLocaleString('en-IN')}
                     </td>
                   </tr>
                   <tr>
                     <td>Total Paid</td>
                     <td className="text-end">
-                      {totalPaid?.toLocaleString('en-IN')}
+                      {Math.round(totalPaid)?.toLocaleString('en-IN')}
                     </td>
                   </tr>
                   <tr>
                     <td className="fw-bold">Total Due</td>
                     <td className="text-end">
-                      {totalDue?.toLocaleString('en-IN')}
+                      {Math.round(totalDue)?.toLocaleString('en-IN')}
                     </td>
                   </tr>
                 </tbody>

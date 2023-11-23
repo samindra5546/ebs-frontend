@@ -1,7 +1,7 @@
-import { Fragment } from "react";
-import { MdNavigateBefore, MdNavigateNext } from "react-icons/md";
-import ReactPaginate from "react-paginate";
-import useUrlPagination from "../../../hooks/useUrlPagination";
+import { Fragment } from 'react';
+import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
+import ReactPaginate from 'react-paginate';
+import useUrlPagination from '../../../hooks/useUrlPagination';
 
 const TablePagination = ({ totalPages = null, totalRecords = null }) => {
   const { page, size, setPage, setSize } = useUrlPagination();
@@ -20,8 +20,7 @@ const TablePagination = ({ totalPages = null, totalRecords = null }) => {
               name="page"
               id="page"
               className="form-select"
-              onChange={(e) => setSize(e.target.value)}
-            >
+              onChange={(e) => setSize(e.target.value)}>
               <option value={10}>10</option>
               <option value={20}>20</option>
               <option value={50}>50</option>
@@ -44,17 +43,17 @@ const TablePagination = ({ totalPages = null, totalRecords = null }) => {
           <div className="react__pagination">
             {!!totalPages && (
               <ReactPaginate
-                activeClassName={"item active-pagination"}
-                breakClassName={"item break-me "}
+                activeClassName={'item active-pagination'}
+                breakClassName={'item break-me '}
                 breakLabel="..."
-                containerClassName={"pagination"}
-                disabledClassName={"disabled-page"}
+                containerClassName={'pagination'}
+                disabledClassName={'disabled-page'}
                 marginPagesDisplayed={2}
-                nextClassName={"item next"}
+                nextClassName={'item next'}
                 nextLabel={<MdNavigateNext size={25} />}
-                previousClassName={"item previous"}
+                previousClassName={'item previous'}
                 previousLabel={<MdNavigateBefore size={25} />}
-                pageClassName={"item pagination-page "}
+                pageClassName={'item pagination-page '}
                 pageCount={totalPages ?? 0}
                 onPageChange={({ selected }) => setPage(selected + 1)}
                 forcePage={page - 1}

@@ -1,20 +1,20 @@
-import moment from "moment";
-import React, { useState } from "react";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
+import moment from 'moment';
+import React, { useState } from 'react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 
 const DashboardInformationSearch = ({
   fromDate,
   toDate,
   setFromDate,
-  setToDate,
+  setToDate
 }) => {
   const [dateRange, setDateRange] = useState([new Date(), new Date()]);
   const [startDate, endDate] = dateRange;
 
   const dateRangeDataHandler = () => {
-    setFromDate(moment(startDate).format("YYYY-MM-DD"));
-    setToDate(moment(endDate).format("YYYY-MM-DD"));
+    setFromDate(moment(startDate).format('YYYY-MM-DD'));
+    setToDate(moment(endDate).format('YYYY-MM-DD'));
   };
 
   return (
@@ -24,13 +24,13 @@ const DashboardInformationSearch = ({
           <h4 className="text-uppercase">
             Information for: &nbsp;
             <span className="text-primary text-capitalize">
-              {moment(fromDate).format("LL")}
+              {moment(fromDate).format('LL')}
             </span>
             {!Boolean(fromDate === toDate) && (
               <>
                 <span className="text-capitalize"> To </span>
                 <span className="text-primary text-capitalize">
-                  {moment(toDate).format("LL")}
+                  {moment(toDate).format('LL')}
                 </span>
               </>
             )}
@@ -42,28 +42,25 @@ const DashboardInformationSearch = ({
           <button
             className="btn btn-primary"
             onClick={() => {
-              setFromDate(moment().format("YYYY-MM-DD"));
-              setToDate(moment().format("YYYY-MM-DD"));
-            }}
-          >
+              setFromDate(moment().format('YYYY-MM-DD'));
+              setToDate(moment().format('YYYY-MM-DD'));
+            }}>
             Today
           </button>
           <button
             className="btn btn-warning"
             onClick={() => {
-              setFromDate(moment().format("YYYY-MM-DD"));
-              setToDate(moment().add(7, "days").format("YYYY-MM-DD"));
-            }}
-          >
+              setFromDate(moment().format('YYYY-MM-DD'));
+              setToDate(moment().add(7, 'days').format('YYYY-MM-DD'));
+            }}>
             7 Days
           </button>
           <button
             className="btn btn-success"
             onClick={() => {
-              setFromDate(moment().format("YYYY-MM-DD"));
-              setToDate(moment().add(30, "days").format("YYYY-MM-DD"));
-            }}
-          >
+              setFromDate(moment().format('YYYY-MM-DD'));
+              setToDate(moment().add(30, 'days').format('YYYY-MM-DD'));
+            }}>
             30 Days
           </button>
         </div>
@@ -75,8 +72,8 @@ const DashboardInformationSearch = ({
             onChange={(update) => {
               setDateRange(update);
               if (update[0] === null && update[1] === null) {
-                setFromDate(moment().format("YYYY-MM-DD"));
-                setToDate(moment().format("YYYY-MM-DD"));
+                setFromDate(moment().format('YYYY-MM-DD'));
+                setToDate(moment().format('YYYY-MM-DD'));
               }
             }}
             isClearable={true}
@@ -87,8 +84,7 @@ const DashboardInformationSearch = ({
             type="button"
             disabled={!startDate || !endDate}
             className="btn btn-primary"
-            onClick={() => dateRangeDataHandler()}
-          >
+            onClick={() => dateRangeDataHandler()}>
             Search
           </button>
         </div>

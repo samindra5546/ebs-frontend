@@ -1,10 +1,10 @@
-import React, { useState } from "react";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import CustomTable from "../../Common/TableComponents/CustomTable";
-import Loader from "../../SharedLayouts/Loader";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import Swal from "sweetalert2";
-import useFlightDelete from "../../../hooks/useFlightDelete";
+import React, { useState } from 'react';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import Loader from '../../SharedLayouts/Loader';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import Swal from 'sweetalert2';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 
 const HolidayPackagesTable = ({
   data,
@@ -12,53 +12,54 @@ const HolidayPackagesTable = ({
   dataLoading,
   refetch,
   page,
-  size,
+  size
 }) => {
-  const [holidayPackageDeleteId, setHolidayPackageDeleteId] = useState("");
+  const [holidayPackageDeleteId, setHolidayPackageDeleteId] = useState('');
+
   const columns = [
     {
-      field: "id",
-      headerName: "SL",
-      headerClasses: "w-5 text-center sticky-col-left",
-      bodyClasses: "text-center fw-bold sticky-col-left",
-      renderCell: ({ index }) => (page - 1) * size + (index + 1),
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center sticky-col-left',
+      bodyClasses: 'text-center fw-bold sticky-col-left',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: "name",
-      headerName: "Name",
-      headerClasses: " sticky-col-left",
-      bodyClasses: " sticky-col-left",
+      field: 'name',
+      headerName: 'Name',
+      headerClasses: ' sticky-col-left',
+      bodyClasses: ' sticky-col-left'
     },
     {
-      field: "serviceName",
-      headerName: "Service Name",
+      field: 'serviceName',
+      headerName: 'Service Name'
     },
     {
-      field: "platformType",
-      headerName: "Platform Type",
+      field: 'platformType',
+      headerName: 'Platform Type'
     },
 
     {
-      headerName: "Image",
-      field: "image",
+      headerName: 'Image',
+      field: 'imageUrl',
       renderCell: ({ value }) =>
         value ? (
           <div className="">
             <img
-              src={value ?? "https://via.placeholder.com/150x40"}
+              src={value ?? 'https://via.placeholder.com/150x40'}
               alt=""
               className="rounded d-block"
-              width={"100px"}
-              height={"40px"}
+              width={'100px'}
+              height={'40px'}
             />
           </div>
         ) : (
           <span>Not Available</span>
-        ),
+        )
     },
     {
-      headerName: "Web Url",
-      field: "webUrl",
+      headerName: 'Web Url',
+      field: 'webUrl',
       renderCell: ({ value }) =>
         value ? (
           <a href={value} target="_blank" rel="noopener noreferrer">
@@ -66,21 +67,20 @@ const HolidayPackagesTable = ({
           </a>
         ) : (
           <span>Not Available</span>
-        ),
+        )
     },
     {
-      field: "description",
-      headerName: "Description",
+      field: 'description',
+      headerName: 'Description'
     },
     {
-      field: "action",
-      headerClasses: "w-10 text-center",
+      field: 'action',
+      headerClasses: 'w-10 text-center',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <button
             onClick={() => setId(row?.id)}
-            className="btn btn-primary shadow btn-xs sharp me-1"
-          >
+            className="btn btn-primary shadow btn-xs sharp me-1">
             <i className="fas fa-pencil-alt"></i>
           </button>
 
@@ -92,28 +92,27 @@ const HolidayPackagesTable = ({
               onClick={() => {
                 setHolidayPackageDeleteId(row?.id);
                 holidayPackageDeleteHandler(row?.id);
-              }}
-            >
+              }}>
               <i className="fa fa-trash"></i>
             </button>
           )}
         </div>
-      ),
-    },
+      )
+    }
   ];
 
   // Delete mutation
   const {
     mutate: holidayPackageDeleteMutate,
-    isLoading: holidayPackageDeleteLoading,
+    isLoading: holidayPackageDeleteLoading
   } = useFlightDelete({
-    endpoint: "/api/HolidayPackage/Delete",
+    endpoint: '/api/HolidayPackage/Delete',
     onSuccess: (response) => {
-      Swal.fire("Deleted!", `${response.data.message}`, "success");
+      Swal.fire('Deleted!', `${response.data.message}`, 'success');
       refetch();
       reset();
-      setHolidayPackageDeleteId("");
-    },
+      setHolidayPackageDeleteId('');
+    }
   });
 
   const holidayPackageDeleteHandler = (id) => {

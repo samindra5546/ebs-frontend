@@ -1,5 +1,5 @@
-import React from "react";
-import { FadeLoader } from "react-spinners";
+import React from 'react';
+import { FadeLoader } from 'react-spinners';
 
 const CustomLoader = () => {
   return (

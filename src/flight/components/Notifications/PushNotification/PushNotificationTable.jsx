@@ -1,26 +1,25 @@
-import React from "react";
-import { Table } from "react-bootstrap";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import { prettyDateTime } from "../../../../utilities/dateFormatter";
+import React from 'react';
+import { Table } from 'react-bootstrap';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
 
 const NotificationsTable = ({
   allPushNotifications,
   page,
   size,
   pushNotificationUpdateHandler,
-  allPushNotificationsLoading,
+  allPushNotificationsLoading
 }) => {
   return (
     <>
       <Table
         responsive
-        className="primary-table-bordered table-bordered table-hover"
-      >
+        className="primary-table-bordered table-bordered table-hover">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col">Booking ID</th>
@@ -43,11 +42,10 @@ const NotificationsTable = ({
                   <tr
                     className="table-hover"
                     key={i}
-                    style={{ cursor: !readTime ? "pointer" : "" }}
+                    style={{ cursor: !readTime ? 'pointer' : '' }}
                     onClick={() =>
                       !readTime && pushNotificationUpdateHandler(id)
-                    }
-                  >
+                    }>
                     <th className="text-center">
                       {(page - 1) * size + (i + 1)}
                     </th>

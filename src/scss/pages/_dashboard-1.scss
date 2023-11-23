@@ -15,7 +15,7 @@
     svg {
       margin-bottom: 1.875rem;
       margin-top: 1.25rem;
-      @include respond("laptop") {
+      @include respond('laptop') {
         width: 48px;
         height: 48px;
         margin-bottom: 1rem;
@@ -26,7 +26,7 @@
         height: 38px;
         margin-top: 0.625rem;
       }
-      @include respond("tab-land") {
+      @include respond('tab-land') {
         width: 40px;
         height: 40px;
         margin-bottom: 0.625rem;
@@ -43,13 +43,13 @@
       @include custommq($max: 106.25rem) {
         font-size: 20px;
       }
-      @include respond("laptop") {
+      @include respond('laptop') {
         font-size: 1.125rem;
       }
       @include custommq($max: 81.25rem) {
         font-size: 1rem;
       }
-      @include respond("tab-land") {
+      @include respond('tab-land') {
         font-size: 1.125rem;
       }
     }
@@ -79,12 +79,12 @@
   .data:first-child {
     padding-left: 0;
   }
-  @include respond("phone") {
+  @include respond('phone') {
     flex-wrap: wrap;
     display: none;
   }
 
-  @include respond("phone-land") {
+  @include respond('phone-land') {
     .data {
       padding-left: 0;
     }

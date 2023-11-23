@@ -1,17 +1,17 @@
-import React, { useState, useContext } from "react";
-import { Nav, Tab } from "react-bootstrap";
-import PerfectScrollbar from "react-perfect-scrollbar";
-import { Link } from "react-router-dom";
-import Select from "react-select";
-import { ThemeContext } from "../../context/ThemeContext";
-import demo1 from "../../images/demo/pic1.jpg";
-import demo2 from "../../images/demo/pic2.jpg";
-import demo3 from "../../images/demo/pic3.jpg";
-import demo4 from "../../images/demo/pic4.jpg";
-import demo5 from "../../images/demo/pic5.jpg";
-import demo6 from "../../images/demo/pic6.jpg";
-import demo7 from "../../images/demo/pic7.jpg";
-import demo8 from "../../images/demo/pic8.jpg";
+import React, { useState, useContext } from 'react';
+import { Nav, Tab } from 'react-bootstrap';
+import PerfectScrollbar from 'react-perfect-scrollbar';
+import { Link } from 'react-router-dom';
+import Select from 'react-select';
+import { ThemeContext } from '../../context/ThemeContext';
+import demo1 from '../../images/demo/pic1.jpg';
+import demo2 from '../../images/demo/pic2.jpg';
+import demo3 from '../../images/demo/pic3.jpg';
+import demo4 from '../../images/demo/pic4.jpg';
+import demo5 from '../../images/demo/pic5.jpg';
+import demo6 from '../../images/demo/pic6.jpg';
+import demo7 from '../../images/demo/pic7.jpg';
+import demo8 from '../../images/demo/pic8.jpg';
 
 const Setting = () => {
   const [settingToggle, setSettingToggle] = useState(false);
@@ -43,20 +43,18 @@ const Setting = () => {
     background,
     changeContainerPosition,
     containerPosition_,
-    setDemoTheme,
+    setDemoTheme
   } = useContext(ThemeContext);
   return (
     <>
-      <div className={`sidebar-right ${settingToggle ? "show" : ""}`}>
+      <div className={`sidebar-right ${settingToggle ? 'show' : ''}`}>
         <div
           className="bg-overlay"
-          onClick={() => setSettingToggle(!settingToggle)}
-        ></div>
+          onClick={() => setSettingToggle(!settingToggle)}></div>
         <Link
           to="#"
           className="sidebar-right-trigger wave-effect wave-effect-x"
-          onClick={() => setSettingToggle(!settingToggle)}
-        >
+          onClick={() => setSettingToggle(!settingToggle)}>
           <span>
             <i className="fa fa-cog fa-spin" />
           </span>
@@ -64,8 +62,7 @@ const Setting = () => {
         <Link
           to="#"
           className="sidebar-close-trigger"
-          onClick={() => setSettingToggle(!settingToggle)}
-        >
+          onClick={() => setSettingToggle(!settingToggle)}>
           <span>
             <i className="la-times las"></i>
           </span>
@@ -81,10 +78,9 @@ const Setting = () => {
                     className="nav-link c-pointer"
                     data-toggle="tab"
                     eventKey="Theme"
-                    role="tab"
-                  >
-                    {" "}
-                    Theme{" "}
+                    role="tab">
+                    {' '}
+                    Theme{' '}
                   </Nav.Link>
                 </Nav.Item>
                 <Nav.Item as="li" className="nav-item">
@@ -93,10 +89,9 @@ const Setting = () => {
                     className="nav-link c-pointer"
                     data-toggle="tab"
                     eventKey="Header"
-                    role="tab"
-                  >
-                    {" "}
-                    Header{" "}
+                    role="tab">
+                    {' '}
+                    Header{' '}
                   </Nav.Link>
                 </Nav.Item>
                 <Nav.Item as="li" className="nav-item">
@@ -105,8 +100,7 @@ const Setting = () => {
                     className="nav-link c-pointer"
                     data-toggle="tab"
                     eventKey="Content"
-                    role="tab"
-                  >
+                    role="tab">
                     Content
                   </Nav.Link>
                 </Nav.Item>
@@ -117,15 +111,15 @@ const Setting = () => {
                 <div className="admin-settings">
                   <div className="row">
                     <div className="col-sm-12">
-                      <p>Background</p>{" "}
+                      <p>Background</p>{' '}
                       <Select
                         defaultValue={background}
                         onChange={(e) => changeBackground(e)}
                         options={backgroundOption}
                         style={{
-                          lineHeight: "44px",
-                          color: "#777777",
-                          paddingLeft: " 15px",
+                          lineHeight: '44px',
+                          color: '#777777',
+                          paddingLeft: ' 15px'
                         }}
                       />
                     </div>
@@ -229,54 +223,54 @@ const Setting = () => {
                 <div className="admin-settings">
                   <div className="row">
                     <div className="col-sm-6">
-                      <p>Layout</p>{" "}
+                      <p>Layout</p>{' '}
                       <Select
                         defaultValue={sidebarLayout}
                         onChange={(e) => changeSideBarLayout(e)}
                         options={layoutOption}
                         style={{
-                          lineHeight: "40px",
-                          color: "#7e7e7e",
-                          paddingLeft: " 15px",
+                          lineHeight: '40px',
+                          color: '#7e7e7e',
+                          paddingLeft: ' 15px'
                         }}
                       />
                     </div>
                     <div className="col-sm-6">
-                      <p>Header position</p>{" "}
+                      <p>Header position</p>{' '}
                       <Select
                         defaultValue={headerposition}
                         onChange={(e) => changeHeaderPostion(e)}
                         options={headerPositions}
                         style={{
-                          lineHeight: "40px",
-                          color: "#7e7e7e",
-                          paddingLeft: " 15px",
+                          lineHeight: '40px',
+                          color: '#7e7e7e',
+                          paddingLeft: ' 15px'
                         }}
                       />
                     </div>
                     <div className="col-sm-6">
-                      <p>Sidebar</p>{" "}
+                      <p>Sidebar</p>{' '}
                       <Select
                         defaultValue={sideBarStyle}
                         onChange={(e) => changeSideBarStyle(e)}
                         options={sideBarOption}
                         style={{
-                          lineHeight: "40px",
-                          color: "#7e7e7e",
-                          paddingLeft: " 15px",
+                          lineHeight: '40px',
+                          color: '#7e7e7e',
+                          paddingLeft: ' 15px'
                         }}
                       />
                     </div>
                     <div className="col-sm-6">
-                      <p>Sidebar position</p>{" "}
+                      <p>Sidebar position</p>{' '}
                       <Select
                         defaultValue={sidebarposition}
                         onChange={(e) => changeSideBarPostion(e)}
                         options={sidebarpositions}
                         style={{
-                          lineHeight: "40px",
-                          color: "#7e7e7e",
-                          paddingLeft: " 15px",
+                          lineHeight: '40px',
+                          color: '#7e7e7e',
+                          paddingLeft: ' 15px'
                         }}
                       />
                     </div>
@@ -287,30 +281,30 @@ const Setting = () => {
                 <div className="admin-settings">
                   <div className="row">
                     <div className="col-sm-6">
-                      <p>Container</p>{" "}
+                      <p>Container</p>{' '}
                       <Select
                         defaultValue={containerPosition_}
                         onChange={(e) => changeContainerPosition(e)}
                         options={containerPosition}
                         style={{
-                          lineHeight: "40px",
-                          color: "#7e7e7e",
-                          paddingLeft: " 15px",
+                          lineHeight: '40px',
+                          color: '#7e7e7e',
+                          paddingLeft: ' 15px'
                         }}
                       />
                     </div>
                     <div className="col-sm-6">
-                      <p>Body Font</p>{" "}
+                      <p>Body Font</p>{' '}
                       <Select
                         defaultValue={fontFamily[1]}
                         onChange={(e) =>
-                          body.setAttribute("data-typography", e.value)
+                          body.setAttribute('data-typography', e.value)
                         }
                         options={fontFamily}
                         style={{
-                          lineHeight: "40px",
-                          color: "#7e7e7e",
-                          paddingLeft: " 15px",
+                          lineHeight: '40px',
+                          color: '#7e7e7e',
+                          paddingLeft: ' 15px'
                         }}
                       />
                     </div>
@@ -322,32 +316,28 @@ const Setting = () => {
           <div className="note-text">
             <span className="text-danger">*Note :</span> This theme switcher is
             not part of product. It is only for demo. you will get all guideline
-            in documentation. please check{" "}
+            in documentation. please check{' '}
             <a
               href="https://fooddesk.dexignlab.com/react/doc"
               target="_blank"
-              className="text-primary"
-            >
+              className="text-primary">
               documentation.
             </a>
           </div>
         </div>
       </div>
 
-      <div className={`dz-demo-panel ${demoToggle ? "show" : ""}`}>
+      <div className={`dz-demo-panel ${demoToggle ? 'show' : ''}`}>
         <div
           className="bg-overlay"
-          onClick={() => setDemoToggle(!demoToggle)}
-        ></div>
+          onClick={() => setDemoToggle(!demoToggle)}></div>
         <div
           className="bg-close"
-          onClick={() => setDemoToggle(!demoToggle)}
-        ></div>
+          onClick={() => setDemoToggle(!demoToggle)}></div>
         <Link
           to="#"
           className="dz-demo-trigger"
-          onClick={() => setDemoToggle(!demoToggle)}
-        >
+          onClick={() => setDemoToggle(!demoToggle)}>
           <span>
             <i className="las la-tint"></i>
           </span>
@@ -356,10 +346,9 @@ const Setting = () => {
           <div className="dz-demo-header">
             <h4>Select A Demo</h4>
             <Link
-              to={"#"}
+              to={'#'}
               className="dz-demo-close"
-              onClick={() => setDemoToggle(!demoToggle)}
-            >
+              onClick={() => setDemoToggle(!demoToggle)}>
               <span>
                 <i className="las la-times"></i>
               </span>
@@ -374,14 +363,13 @@ const Setting = () => {
                   </div>
                   <div className="overlay-layer">
                     <Link
-                      to={"/dashboard"}
+                      to={'/dashboard'}
                       onClick={() => {
-                        setDemoTheme(1, "ltr");
+                        setDemoTheme(1, 'ltr');
                         setDemoToggle(!demoToggle);
                       }}
                       data-theme="1"
-                      className="btn dz_theme_demo btn-secondary btn-sm mr-2"
-                    >
+                      className="btn dz_theme_demo btn-secondary btn-sm mr-2">
                       Demo 1
                     </Link>
                   </div>
@@ -395,14 +383,13 @@ const Setting = () => {
                   </div>
                   <div className="overlay-layer">
                     <Link
-                      to={"/dashboard"}
+                      to={'/dashboard'}
                       onClick={() => {
-                        setDemoTheme(2, "ltr");
+                        setDemoTheme(2, 'ltr');
                         setDemoToggle(!demoToggle);
                       }}
                       data-theme="2"
-                      className="btn dz_theme_demo btn-secondary btn-sm mr-2"
-                    >
+                      className="btn dz_theme_demo btn-secondary btn-sm mr-2">
                       Demo 2
                     </Link>
                   </div>
@@ -416,14 +403,13 @@ const Setting = () => {
                   </div>
                   <div className="overlay-layer">
                     <Link
-                      to={"/dashboard"}
+                      to={'/dashboard'}
                       onClick={() => {
-                        setDemoTheme(3, "ltr");
+                        setDemoTheme(3, 'ltr');
                         setDemoToggle(!demoToggle);
                       }}
                       data-theme="3"
-                      className="btn dz_theme_demo btn-secondary btn-sm mr-2"
-                    >
+                      className="btn dz_theme_demo btn-secondary btn-sm mr-2">
                       Demo 3
                     </Link>
                   </div>
@@ -437,14 +423,13 @@ const Setting = () => {
                   </div>
                   <div className="overlay-layer">
                     <Link
-                      to={"/dashboard"}
+                      to={'/dashboard'}
                       onClick={() => {
-                        setDemoTheme(4, "ltr");
+                        setDemoTheme(4, 'ltr');
                         setDemoToggle(!demoToggle);
                       }}
                       data-theme="4"
-                      className="btn dz_theme_demo btn-secondary btn-sm mr-2"
-                    >
+                      className="btn dz_theme_demo btn-secondary btn-sm mr-2">
                       Demo 4
                     </Link>
                   </div>
@@ -458,14 +443,13 @@ const Setting = () => {
                   </div>
                   <div className="overlay-layer">
                     <Link
-                      to={"/dashboard"}
+                      to={'/dashboard'}
                       onClick={() => {
-                        setDemoTheme(5, "ltr");
+                        setDemoTheme(5, 'ltr');
                         setDemoToggle(!demoToggle);
                       }}
                       data-theme="5"
-                      className="btn dz_theme_demo btn-secondary btn-sm mr-2"
-                    >
+                      className="btn dz_theme_demo btn-secondary btn-sm mr-2">
                       Demo 5
                     </Link>
                   </div>
@@ -479,14 +463,13 @@ const Setting = () => {
                   </div>
                   <div className="overlay-layer">
                     <Link
-                      to={"/dashboard"}
+                      to={'/dashboard'}
                       onClick={() => {
-                        setDemoTheme(6, "ltr");
+                        setDemoTheme(6, 'ltr');
                         setDemoToggle(!demoToggle);
                       }}
                       data-theme="6"
-                      className="btn dz_theme_demo btn-secondary btn-sm mr-2"
-                    >
+                      className="btn dz_theme_demo btn-secondary btn-sm mr-2">
                       Demo 6
                     </Link>
                   </div>
@@ -500,14 +483,13 @@ const Setting = () => {
                   </div>
                   <div className="overlay-layer">
                     <Link
-                      to={"/dashboard"}
+                      to={'/dashboard'}
                       onClick={() => {
-                        setDemoTheme(7, "ltr");
+                        setDemoTheme(7, 'ltr');
                         setDemoToggle(!demoToggle);
                       }}
                       data-theme="7"
-                      className="btn dz_theme_demo btn-secondary btn-sm mr-2"
-                    >
+                      className="btn dz_theme_demo btn-secondary btn-sm mr-2">
                       Demo 7
                     </Link>
                   </div>
@@ -521,14 +503,13 @@ const Setting = () => {
                   </div>
                   <div className="overlay-layer">
                     <Link
-                      to={"/dashboard"}
+                      to={'/dashboard'}
                       onClick={() => {
-                        setDemoTheme(8, "ltr");
+                        setDemoTheme(8, 'ltr');
                         setDemoToggle(!demoToggle);
                       }}
                       data-theme="8"
-                      className="btn dz_theme_demo btn-secondary btn-sm mr-2"
-                    >
+                      className="btn dz_theme_demo btn-secondary btn-sm mr-2">
                       Demo 8
                     </Link>
                   </div>
@@ -544,9 +525,8 @@ const Setting = () => {
             <a
               href="https://getskills.dexignzone.com/react/doc"
               target="_blank"
-              className="text-primary"
-            >
-              {" "}
+              className="text-primary">
+              {' '}
               documentation.
             </a>
           </div>

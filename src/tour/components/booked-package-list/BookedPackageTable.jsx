@@ -8,6 +8,7 @@ import Loader from '$flight/components/SharedLayouts/Loader';
 import TablePagination from '$flight/components/Common/TableComponents/TablePagination';
 import { prettyDateTime } from '$utilities/dateFormatter';
 import cancelConfirmation from '$tour/tour-utils/swal/cancel-confirmation';
+import moment from 'moment';
 
 const BookedPackageTable = ({
   allBookedPackage,
@@ -99,8 +100,19 @@ const BookedPackageTable = ({
                       {(page - 1) * size + (idx + 1)}
                     </td>
                     <td>{item.inquiryNumber}</td>
-                    <td>{item.name}</td>
-                    <td>{prettyDateTime(item.bookingDate)} </td>
+                    <td className="text-center">
+                      <p style={{ marginBottom: 0, lineHeight: '22px' }}>
+                        {item.name}
+                      </p>
+                      <p style={{ color: '#838080', marginBottom: 0 }}>
+                        {item.email}
+                      </p>
+                    </td>
+                    <td>
+                      {item.bookingDate
+                        ? moment(item.bookingDate).format('DD-MMM-YYYY')
+                        : null}
+                    </td>
                     <td>{item.bookingNumber}</td>
                     <td>{item.mobileNumber}</td>
                     <td>{item.packageCode}</td>
@@ -108,8 +120,18 @@ const BookedPackageTable = ({
                       {item.packageName}
                     </td>
                     <td>{item.location}</td>
-                    <td>{prettyDateTime(item.journeyDate)}</td>
-                    <td>{item.noOfDays}</td>
+                    <td>
+                      {item.journeyDate
+                        ? moment(item.journeyDate).format('DD-MMM-YYYY')
+                        : null}
+                    </td>
+                    <td>
+                      {item.packageMode == 'ACTIVITY_BASED' &&
+                        item.activityDuration + ' hr'}
+
+                      {item.packageMode == 'NIGHT_STAY' &&
+                        item.noOfNights + ' nights, ' + item.noOfDays + ' days'}
+                    </td>
                     <td>{item.packageSalesPrice}</td>
                     <td>{item.totalPaid}</td>
                     <td>{item.totalDue}</td>

@@ -1,14 +1,15 @@
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import Loader from "../../SharedLayouts/Loader";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
+import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import Swal from 'sweetalert2';
+import flightAPI from '../../../helpers/flightAPI';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 
 const SupplierTable = ({
   allSupplier,
@@ -18,28 +19,29 @@ const SupplierTable = ({
   allSupplierLoading,
   refetch,
   reset,
-  setSupplierId: setSupplierIdFromParent,
+  setSupplierId: setSupplierIdFromParent
 }) => {
-  const [supplierId, setSupplierId] = useState("");
+  const [supplierId, setSupplierId] = useState('');
 
-  // Supplier Delete mutation
+  // Delete mutation
   const { mutate: supplierDeleteMutate, isLoading: supplierDeleteLoading } =
-    useMutation(() => flightAPI.delete(`/api/Supplier/Delete/${supplierId}`), {
-      enabled: !!supplierId,
+    useFlightDelete({
+      endpoint: '/api/Supplier/Delete',
       onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
-        setSupplierIdFromParent("");
+        setSupplierIdFromParent('');
       },
-      onError: handleOnErrorValidationMessage,
+      onError: handleOnErrorValidationMessage
     });
+
   const supplierDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setSupplierId(id);
-          supplierDeleteMutate();
+          supplierDeleteMutate(id);
         }
       });
     }
@@ -50,7 +52,7 @@ const SupplierTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col">Supplier Name</th>
@@ -62,9 +64,8 @@ const SupplierTable = ({
             <th scope="col" className="text-center">
               Color
             </th>
-            <th scope="col">Auto Ticket</th>
             <th scope="col">Status</th>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -87,8 +88,7 @@ const SupplierTable = ({
                   supplierShortCode,
                   id: supplier_id,
                   supplierColorCode,
-                  isActive,
-                  isAutoTicket,
+                  isActive
                 } = item;
                 return (
                   <tr key={idx}>
@@ -107,29 +107,19 @@ const SupplierTable = ({
                         type="color"
                         className=""
                         disabled
-                        defaultValue={supplierColorCode ?? ""}
+                        defaultValue={supplierColorCode ?? ''}
                       />
                     </td>
-                    <td>
-                      {isAutoTicket ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i> Yes
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i> No
-                        </div>
-                      )}
-                    </td>
+
                     <td>
                       {isActive ? (
                         <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i>{" "}
+                          <i className="fa fa-circle text-success me-1"></i>{' '}
                           Active
                         </div>
                       ) : (
                         <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i>{" "}
+                          <i className="fa fa-circle text-danger me-1"></i>{' '}
                           Inactive
                         </div>
                       )}
@@ -138,12 +128,11 @@ const SupplierTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => supplierUpdateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {Boolean(
-                          supplierDeleteLoading && supplierId === supplier_id,
+                          supplierDeleteLoading && supplierId === supplier_id
                         ) ? (
                           <Loader supplierDeleteLoading />
                         ) : (
@@ -151,8 +140,7 @@ const SupplierTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               supplierDeleteHandler(supplier_id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}

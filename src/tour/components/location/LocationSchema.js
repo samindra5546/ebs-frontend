@@ -24,6 +24,7 @@ const locationSetupScheme = yup
       })
     ),
     countryId: yup.string().required('Country is required'),
+    cityId: yup.string().required('City is required'),
     locationContents: yup.array().of(
       yup.object().shape({
         file: yup

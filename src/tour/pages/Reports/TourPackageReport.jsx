@@ -122,13 +122,15 @@ const TourPackageReport = () => {
   );
 
   // Details Report Excel download
-  const { mutate: detailReportExcelMutate } = useTourPostFile(
-    `/tourReports/detailsReport/exportExcel`
-  );
+  const {
+    mutate: detailReportExcelMutate,
+    isLoading: detailReportExcelLoading
+  } = useTourPostFile(`/tourReports/detailsReport/exportExcel`);
   // Summary Report Excel Download
-  const { mutate: summaryReportExcelMutate } = useTourPostFile(
-    `/tourReports/summaryReport/exportExcel`
-  );
+  const {
+    mutate: summaryReportExcelMutate,
+    isLoading: summaryReportExcelLoading
+  } = useTourPostFile(`/tourReports/summaryReport/exportExcel`);
   //
 
   const createRequestBody = (data) => {
@@ -185,6 +187,8 @@ const TourPackageReport = () => {
     ]; // Add your field names
     fieldsToReset.forEach((field) => setValue(field, ''));
   };
+
+  console.log({ detailReportExcelLoading });
 
   return (
     <div>
@@ -346,6 +350,7 @@ const TourPackageReport = () => {
                 <div className="form-group mx-3 row">
                   <div className="col-xl-4">
                     <FormLabel title="From" />
+                    <span className="text-danger fs-4 fw-bold ps-1">*</span>
                   </div>
                   <div className="col-xl-6">
                     <CustomInput
@@ -353,6 +358,7 @@ const TourPackageReport = () => {
                       name="fromDate"
                       type="date"
                       hideLabel
+                      isRequired
                       // isRequired = {true}
                     />
                   </div>
@@ -362,6 +368,7 @@ const TourPackageReport = () => {
                 <div className="form-group mx-3 row">
                   <div className="col-lg-4">
                     <FormLabel title="To" />
+                    <span className="text-danger fs-4 fw-bold ps-1">*</span>
                   </div>
                   <div className="col-xl-6">
                     {' '}
@@ -384,12 +391,12 @@ const TourPackageReport = () => {
                 onClick={() => {
                   exportToExcel();
                 }}>
-                {' '}
-                Download{' '}
+                {detailReportExcelLoading || summaryReportExcelLoading
+                  ? 'Downloading...'
+                  : 'Download'}
               </button>
               <button className="btn btn-primary" type="submit">
-                {' '}
-                Search{' '}
+                Search
               </button>
               <button
                 className="btn btn-info"

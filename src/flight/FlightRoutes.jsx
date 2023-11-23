@@ -1,9 +1,10 @@
-import { lazy } from "@loadable/component";
-import B2CService from "./pages/Features/B2CService";
-import TicketIssueReport from "./components/Reports/TicketIssueReport/TicketIssueReport";
-import AirlinesWiseSalesReports from "./pages/Reports/AirlinesWiseSalesReports";
-import RoutesWiseSalesReports from "./pages/Reports/RoutesWiseSalesReports";
-import SuppliersWiseSalesReports from "./pages/Reports/SupplierWiseSalesReports.jsx";
+import { lazy } from '@loadable/component';
+import DynamicDiscount from './components/Markup/DynamicDiscount/DynamicDiscount';
+import TicketIssueReport from './pages/Reports/TicketIssueReport.jsx';
+import B2CService from './pages/Features/B2CService';
+const RBDWiseSalesReport = lazy(
+  () => import('./pages/Reports/RBDWiseSalesReport.jsx')
+);
 
 /**
 Always convert imports to lazy imports
@@ -12,504 +13,528 @@ Always convert imports to lazy imports
 
 // ---- Admin Panel
 // -- Admin
-const Organization = lazy(() =>
-  import("./pages/AdminPanel/Admin/Organization"),
+const Organization = lazy(
+  () => import('./pages/AdminPanel/Admin/Organization')
 );
 
-const PaymentMethodBankInformation = lazy(() =>
-  import(
-    "./components/Payment/PaymentMethodBankInformation/PaymentMethodBankInformation"
-  ),
+// -- General
+const CommonSupplier = lazy(
+  () => import('./pages/AdminPanel/General/CommonSupplier')
 );
-const HotDeals = lazy(() => import("./pages/Features/HotDeals"));
-const SpecialOffer = lazy(() => import("./pages/Features/SpecialOffer"));
-const HolidayPackages = lazy(() => import("./pages/Features/HolidayPackages"));
-const FailedAutoTickets = lazy(() =>
-  import("./components/ActionCenter/FailedAutoTickets/FailedAutoTickets"),
+const AirlineWiseSalesReport = lazy(
+  () => import('./pages/Reports/AirlineWiseSalesReport.jsx')
 );
-const RefundRequests = lazy(() =>
-  import("./components/ActionCenter/RefundRequests/RefundRequests"),
+const RouteWiseSalesReport = lazy(
+  () => import('./pages/Reports/RouteWiseSalesReport.jsx')
 );
-const ReissueRequests = lazy(() =>
-  import("./components/ActionCenter/ReissueRequests/ReissueRequests"),
+const SupplierWiseSalesReport = lazy(
+  () => import('./pages/Reports/SupplierWiseSalesReport.jsx')
 );
-const AllTicketsTable = lazy(() =>
-  import("./components/BookingAndTicket/AllTickets/AllTickets/AllTicketsTable"),
+const PaymentMethodBankInformation = lazy(
+  () =>
+    import(
+      './components/Payment/PaymentMethodBankInformation/PaymentMethodBankInformation'
+    )
 );
-const InvoiceRegistry = lazy(() =>
-  import("./components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistry"),
+const HotDeals = lazy(() => import('./pages/Features/HotDeals'));
+const SpecialOffer = lazy(() => import('./pages/Features/SpecialOffer'));
+const HolidayPackages = lazy(() => import('./pages/Features/HolidayPackages'));
+const FailedAutoTickets = lazy(
+  () => import('./components/ActionCenter/FailedAutoTickets/FailedAutoTickets')
 );
-const SplitTicket = lazy(() =>
-  import("./components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket"),
+const RefundRequests = lazy(
+  () => import('./components/ActionCenter/RefundRequests/RefundRequests')
 );
-const CancelledBookings = lazy(() =>
-  import("./components/BookingAndTicket/CancelledBookings/CancelledBookings"),
+const ReissueRequests = lazy(
+  () => import('./components/ActionCenter/ReissueRequests/ReissueRequests')
 );
-const ChargeManagement = lazy(() =>
-  import("./components/ChargeManagement/ChargeManagement"),
+const AllTicketsTable = lazy(
+  () =>
+    import(
+      './components/BookingAndTicket/AllTickets/AllTickets/AllTicketsTable'
+    )
 );
-const EmailTemplate = lazy(() =>
-  import("./components/Configuration/EmailTemplate/EmailTemplate"),
+const InvoiceRegistry = lazy(
+  () =>
+    import(
+      './components/BookingAndTicket/AllTickets/AllTickets/InvoiceRegistry'
+    )
 );
-const HeroBanner = lazy(() =>
-  import("./components/Configuration/HeroBanner/HeroBanner"),
+const SplitTicket = lazy(
+  () =>
+    import('./components/BookingAndTicket/AllTickets/SplitTicket/SplitTicket')
 );
-const SMSTemplate = lazy(() =>
-  import("./components/Configuration/SMSTemplate/SMSTemplate"),
+const CancelledBookings = lazy(
+  () =>
+    import('./components/BookingAndTicket/CancelledBookings/CancelledBookings')
 );
-const EscalatedTickets = lazy(() =>
-  import("./components/PotentialLeads/EscalatedTicket/EscalatedTickets"),
+const ChargeManagement = lazy(
+  () => import('./components/ChargeManagement/ChargeManagement')
 );
-const FailedPayments = lazy(() =>
-  import("./components/PotentialLeads/FailedPayments/FailedPayments"),
+const EmailTemplate = lazy(
+  () => import('./components/Configuration/EmailTemplate/EmailTemplate')
 );
-const ManuallyIssuedTickets = lazy(() =>
-  import(
-    "./components/PotentialLeads/ManuallyIssuedTicket/ManuallyIssuedTickets"
-  ),
+const HeroBanner = lazy(
+  () => import('./components/Configuration/HeroBanner/HeroBanner')
 );
-const DynamicSupplierCommision = lazy(() =>
-  import(
-    "./components/Suppliers/DynamicSupplierCommision/DynamicSupplierCommision"
-  ),
+const SMSTemplate = lazy(
+  () => import('./components/Configuration/SMSTemplate/SMSTemplate')
 );
-const Overview = lazy(() => import("./pages/Overview/Overview"));
-const FlownTicketReport = lazy(() => import("./pages/Reports/FlownTicketReport"));
-const RefundReport = lazy(() => import("./pages/Reports/RefundReport"));
+const EscalatedTickets = lazy(
+  () => import('./components/PotentialLeads/EscalatedTicket/EscalatedTickets')
+);
+const FailedPayments = lazy(
+  () => import('./components/PotentialLeads/FailedPayments/FailedPayments')
+);
+const ManuallyIssuedTickets = lazy(
+  () =>
+    import(
+      './components/PotentialLeads/ManuallyIssuedTicket/ManuallyIssuedTickets'
+    )
+);
+const DynamicSupplierCommision = lazy(
+  () =>
+    import(
+      './components/Suppliers/DynamicSupplierCommision/DynamicSupplierCommision'
+    )
+);
+const Overview = lazy(() => import('./pages/Overview/Overview'));
+const FlownTicketReport = lazy(
+  () => import('./pages/Reports/FlownTicketReport')
+);
+const RefundReport = lazy(() => import('./pages/Reports/RefundReport'));
 
-const PendingManualRefund = lazy(() =>
-  import("./components/ActionCenter/PendingManualRefund/PendingManualRefund"),
+const PendingManualRefund = lazy(
+  () =>
+    import('./components/ActionCenter/PendingManualRefund/PendingManualRefund')
 );
-const ReissueReport = lazy(() => import("./pages/Reports/ReissueReport"));
-const TicketModeration = lazy(() =>
-  import("./components/ActionCenter/TicketModeration/TicketModeration"),
+const ReissueReport = lazy(() => import('./pages/Reports/ReissueReport'));
+const TicketModeration = lazy(
+  () => import('./components/ActionCenter/TicketModeration/TicketModeration')
 );
-const PendingManualTicket = lazy(() =>
-  import("./components/ActionCenter/PendingManualTicket/PendingManualTicket"),
+const PendingManualTicket = lazy(
+  () =>
+    import('./components/ActionCenter/PendingManualTicket/PendingManualTicket')
 );
-const RefundReportCustomer = lazy(() =>
-  import("./pages/Reports/RefundReportCustomer"),
+const VoidTickets = lazy(
+  () => import('./components/BookingAndTicket/VoidTickets/VoidTickets')
 );
-const PurchaseReport = lazy(() => import("./pages/Reports/PurchaseReport"));
-const BookingRatioReport = lazy(() =>
-  import("./pages/Reports/BookingRatioReport"),
+const RefundedTickets = lazy(
+  () => import('./components/BookingAndTicket/RefundedTickets/RefundedTickets')
 );
-const SupplierWiseReport = lazy(() =>
-  import("./pages/Reports/SupplierWiseReport"),
+const CancelledTickets = lazy(
+  () =>
+    import('./components/BookingAndTicket/CancelledTickets/CancelledTickets')
 );
-const SalesFlight = lazy(() => import("./pages/Reports/SalesFlight"));
-const VoidTickets = lazy(() =>
-  import("./components/BookingAndTicket/VoidTickets/VoidTickets"),
+const InvalidTickets = lazy(
+  () => import('./components/BookingAndTicket/InvalidTickets/InvalidTickets')
 );
-const RefundedTickets = lazy(() =>
-  import("./components/BookingAndTicket/RefundedTickets/RefundedTickets"),
+const ReIssuedTickets = lazy(
+  () => import('./components/BookingAndTicket/ReIssuedTickets/ReIssuedTickets')
 );
-const CancelledTickets = lazy(() =>
-  import("./components/BookingAndTicket/CancelledTickets/CancelledTickets"),
+const AutoIssuedTickets = lazy(
+  () =>
+    import('./components/BookingAndTicket/AutoIssuedTickets/AutoIssuedTickets')
 );
-const InvalidTickets = lazy(() =>
-  import("./components/BookingAndTicket/InvalidTickets/InvalidTickets"),
+const DynamicMarkup = lazy(
+  () => import('./components/Markup/DynamicMarkup/DynamicMarkup')
 );
-const ReIssuedTickets = lazy(() =>
-  import("./components/BookingAndTicket/ReIssuedTickets/ReIssuedTickets"),
+const PaymentMethodCardInformation = lazy(
+  () =>
+    import(
+      './components/Payment/PaymentMethodCardInformation/PaymentMethodCardInformation'
+    )
 );
-const AutoIssuedTickets = lazy(() =>
-  import("./components/BookingAndTicket/AutoIssuedTickets/AutoIssuedTickets"),
+const Banner = lazy(
+  () => import('./components/PromotionalActivities/Banner/Banner')
 );
-const DynamicMarkup = lazy(() =>
-  import("./components/Markup/DynamicMarkup/DynamicMarkup"),
+const SpecialCoupon = lazy(
+  () => import('./components/SpecialCoupon/SpecialCoupon')
 );
-const PaymentMethodCardInformation = lazy(() =>
-  import(
-    "./components/Payment/PaymentMethodCardInformation/PaymentMethodCardInformation"
-  ),
+const Menus = lazy(() => import('./components/Configuration/Menu/Menus'));
+const Coupon = lazy(
+  () => import('./components/PromotionalActivities/Coupon/Coupon')
 );
-const Banner = lazy(() =>
-  import("./components/PromotionalActivities/Banner/Banner"),
+const CurrencyConversion = lazy(
+  () => import('./components/CurrencyConversion/CurrencyConversion')
 );
-const SpecialCoupon = lazy(() =>
-  import("./components/SpecialCoupon/SpecialCoupon"),
+const BookingRestrictions = lazy(
+  () =>
+    import('./components/Restrictions/BookingRestrictions/BookingRestrictions')
 );
-const Menus = lazy(() => import("./components/Configuration/Menu/Menus"));
-const Coupon = lazy(() =>
-  import("./components/PromotionalActivities/Coupon/Coupon"),
+const DefaultMarkup = lazy(
+  () => import('./components/Markup/DefaultMarkup/DefaultMarkup')
 );
-const CurrencyConversion = lazy(() =>
-  import("./components/CurrencyConversion/CurrencyConversion"),
+const PaymentMethod = lazy(
+  () => import('./components/Payment/PaymentMethod/PaymentMethod')
 );
-const BookingRestrictions = lazy(() =>
-  import("./components/Restrictions/BookingRestrictions/BookingRestrictions"),
+const TopAirlines = lazy(
+  () => import('./components/PromotionalActivities/TopAirlines/TopAirlines')
 );
-const DefaultMarkup = lazy(() =>
-  import("./components/Markup/DefaultMarkup/DefaultMarkup"),
+const RoleWiseMenu = lazy(
+  () => import('./components/Security/RoleWiseMenu/RoleWiseMenu')
 );
-const PaymentMethod = lazy(() =>
-  import("./components/Payment/PaymentMethod/PaymentMethod"),
+const Notifications = lazy(
+  () => import('./components/Notifications/PushNotification/PushNotification')
 );
-const TopAirlines = lazy(() =>
-  import("./components/PromotionalActivities/TopAirlines/TopAirlines"),
+const NotificationSetup = lazy(
+  () => import('./components/Notifications/NotificationSetup/NotificationSetup')
 );
-const RoleWiseMenu = lazy(() =>
-  import("./components/Security/RoleWiseMenu/RoleWiseMenu"),
-);
-const Notifications = lazy(() =>
-  import("./components/Notifications/PushNotification/PushNotification"),
-);
-const NotificationSetup = lazy(() =>
-  import("./components/Notifications/NotificationSetup/NotificationSetup"),
-);
-const Supplier = lazy(() => import("./components/Suppliers/Supplier/Supplier"));
-const SupplierCommission = lazy(() =>
-  import("./components/Suppliers/SupplierCommission/DefaultSupplierCommission"),
+const Supplier = lazy(() => import('./components/Suppliers/Supplier/Supplier'));
+const SupplierCommission = lazy(
+  () =>
+    import(
+      './components/Suppliers/SupplierCommission/DefaultSupplierCommission'
+    )
 );
 
 // general module
-const Airlines = lazy(() => import("./components/General/Airlines/Airlines"));
+const Airlines = lazy(() => import('./components/General/Airlines/Airlines'));
 
 // Promotional Activities module
-const Campaign = lazy(() =>
-  import("./components/PromotionalActivities/Campaign/Campaign"),
+const Campaign = lazy(
+  () => import('./components/PromotionalActivities/Campaign/Campaign')
 );
 
 // security module
-const Roles = lazy(() => import("./components/Security/Roles"));
-const Users = lazy(() => import("./components/Security/Users/Users"));
-const Modules = lazy(() => import("./components/Security/Modules"));
-const Services = lazy(() => import("./components/Security/Services"));
+const Roles = lazy(() => import('./components/Security/Roles'));
+const Users = lazy(() => import('./components/Security/Users/Users'));
+const Modules = lazy(() => import('./components/Security/Modules'));
+const Services = lazy(() => import('./components/Security/Services'));
 
 // configuration module
-const Company = lazy(() =>
-  import("./components/Configuration/Company/Company"),
+const Company = lazy(
+  () => import('./components/Configuration/Company/Company')
 );
-const Branch = lazy(() => import("./components/Configuration/Branch/Branch"));
-const Currency = lazy(() =>
-  import("./components/Configuration/Currency/Currency"),
+const Branch = lazy(() => import('./components/Configuration/Branch/Branch'));
+const Currency = lazy(
+  () => import('./components/Configuration/Currency/Currency')
 );
-const Country = lazy(() =>
-  import("./components/Configuration/Country/Country"),
-);
-
-const SupplierType = lazy(() =>
-  import("./components/Configuration/SupplierType/SupplierTypes"),
+const Country = lazy(
+  () => import('./components/Configuration/Country/Country')
 );
 
-const CheapestFlight = lazy(() =>
-  import("./components/PromotionalActivities/CheapestFlight/CheapestFlight"),
+const SupplierType = lazy(
+  () => import('./components/Configuration/SupplierType/SupplierTypes')
+);
+
+const CheapestFlight = lazy(
+  () =>
+    import('./components/PromotionalActivities/CheapestFlight/CheapestFlight')
 );
 
 // reports
 
-const VoidReport = lazy(() => import("./components/Reports/Void/VoidReport"));
-const AirTicketingReport = lazy(() =>
-  import("./components/Reports/AirTicketing/AirTicketingReport"),
+const VoidReport = lazy(() => import('./pages/Reports/VoidReport.jsx'));
+const AirTicketingReport = lazy(
+  () => import('./pages/Reports/AirTicketingReport.jsx')
 );
-const RouteWiseReport = lazy(() =>
-  import("./components/Reports/RouteWise/RouteWiseReport"),
+const TicketImportByPNR = lazy(
+  () =>
+    import(
+      './components/BookingAndTicket/AllTickets/TicketImport/TicketImportByPNR'
+    )
 );
 //#endregion
 
 const FlightRoutes = [
   {
-    path: "overview",
-    element: <Overview />,
+    path: 'overview',
+    element: <Overview />
   },
   {
-    path: "roles",
-    element: <Roles />,
+    path: 'roles',
+    element: <Roles />
   },
   {
-    path: "module",
-    element: <Modules />,
+    path: 'module',
+    element: <Modules />
   },
   {
-    path: "service",
-    element: <Services />,
+    path: 'service',
+    element: <Services />
   },
   {
-    path: "users",
-    element: <Users />,
+    path: 'users',
+    element: <Users />
   },
   {
-    path: "role-wise-menu",
-    element: <RoleWiseMenu />,
+    path: 'role-wise-menu',
+    element: <RoleWiseMenu />
   },
   {
-    path: "organization",
-    element: <Organization />,
+    path: 'organization',
+    element: <Organization />
   },
   {
-    path: "company",
-    element: <Company />,
+    path: 'company',
+    element: <Company />
   },
   {
-    path: "branch",
-    element: <Branch />,
+    path: 'branch',
+    element: <Branch />
   },
   {
-    path: "airlines",
-    element: <Airlines />,
+    path: 'airlines',
+    element: <Airlines />
   },
   {
-    path: "supplier",
-    element: <Supplier />,
+    path: 'supplier',
+    element: <Supplier />
   },
   {
-    path: "supplier-type",
-    element: <SupplierType />,
+    path: 'supplier-type',
+    element: <SupplierType />
   },
   {
-    path: "default-supplier-commission",
-    element: <SupplierCommission />,
+    path: 'default-supplier-commission',
+    element: <SupplierCommission />
   },
   {
-    path: "dynamic-supplier-commission",
-    element: <DynamicSupplierCommision />,
+    path: 'dynamic-supplier-commission',
+    element: <DynamicSupplierCommision />
   },
   {
-    path: "default-markup",
-    element: <DefaultMarkup />,
+    path: 'default-markup',
+    element: <DefaultMarkup />
   },
   {
-    path: "dynamic-markup",
-    element: <DynamicMarkup />,
+    path: 'dynamic-markup',
+    element: <DynamicMarkup />
   },
   {
-    path: "payment-method",
-    element: <PaymentMethod />,
+    path: 'payment-method',
+    element: <PaymentMethod />
   },
   {
-    path: "payment-method-bank-information",
-    element: <PaymentMethodBankInformation />,
+    path: 'payment-method-bank-information',
+    element: <PaymentMethodBankInformation />
   },
   {
-    path: "payment-method-card-information",
-    element: <PaymentMethodCardInformation />,
+    path: 'payment-method-card-information',
+    element: <PaymentMethodCardInformation />
   },
   {
-    path: "campaign",
-    element: <Campaign />,
+    path: 'campaign',
+    element: <Campaign />
   },
   {
-    path: "coupon",
-    element: <Coupon />,
+    path: 'coupon',
+    element: <Coupon />
   },
   {
-    path: "top-airlines",
-    element: <TopAirlines />,
+    path: 'top-airlines',
+    element: <TopAirlines />
   },
   {
-    path: "currency",
-    element: <Currency />,
+    path: 'currency',
+    element: <Currency />
   },
   {
-    path: "country",
-    element: <Country />,
+    path: 'country',
+    element: <Country />
   },
   {
-    path: "currency-conversion",
-    element: <CurrencyConversion />,
+    path: 'currency-conversion',
+    element: <CurrencyConversion />
   },
   {
-    path: "menu",
-    element: <Menus />,
+    path: 'menu',
+    element: <Menus />
   },
   {
-    path: "banner",
-    element: <Banner />,
+    path: 'banner',
+    element: <Banner />
   },
   {
-    path: "special-coupon",
-    element: <SpecialCoupon />,
+    path: 'special-coupon',
+    element: <SpecialCoupon />
   },
   {
-    path: "booking-restrictions",
-    element: <BookingRestrictions />,
+    path: 'booking-restrictions',
+    element: <BookingRestrictions />
   },
   {
-    path: "push-notification",
-    element: <Notifications />,
+    path: 'push-notification',
+    element: <Notifications />
   },
   {
-    path: "notification-setup",
-    element: <NotificationSetup />,
+    path: 'notification-setup',
+    element: <NotificationSetup />
   },
   {
-    path: "charge-management",
-    element: <ChargeManagement />,
+    path: 'charge-management',
+    element: <ChargeManagement />
   },
   {
-    path: "email-template",
-    element: <EmailTemplate />,
+    path: 'email-template',
+    element: <EmailTemplate />
   },
   {
-    path: "sms-template",
-    element: <SMSTemplate />,
+    path: 'sms-template',
+    element: <SMSTemplate />
   },
 
   {
-    path: "all-tickets",
-    element: <AllTicketsTable />,
+    path: 'all-tickets',
+    element: <AllTicketsTable />
   },
   {
-    path: ":parentMenu/invoice-registry/:bookingId",
-    element: <InvoiceRegistry />,
+    path: ':parentMenu/invoice-registry/:bookingId',
+    element: <InvoiceRegistry />
   },
   {
-    path: ":parentMenu/invoice-registry/:bookingId/split-ticket",
-    element: <SplitTicket />,
+    path: ':parentMenu/invoice-registry/:bookingId/split-ticket',
+    element: <SplitTicket />
   },
   {
-    path: "auto-issued-tickets",
-    element: <AutoIssuedTickets />,
+    path: ':parentMenu/invoice-registry/:bookingId/mark-as-issued',
+    element: <TicketImportByPNR />
   },
   {
-    path: "auto-issued-tickets",
-    element: <AutoIssuedTickets />,
+    path: ':parentMenu/invoice-registry/:bookingId/mark-as-reissued',
+    element: <TicketImportByPNR />
   },
   {
-    path: "cancelled-tickets",
-    element: <CancelledTickets />,
+    path: 'auto-issued-tickets',
+    element: <AutoIssuedTickets />
   },
   {
-    path: "reissued-tickets",
-    element: <ReIssuedTickets />,
+    path: 'auto-issued-tickets',
+    element: <AutoIssuedTickets />
   },
   {
-    path: "invalid-tickets",
-    element: <InvalidTickets />,
+    path: 'cancelled-tickets',
+    element: <CancelledTickets />
   },
   {
-    path: "refunded-tickets",
-    element: <RefundedTickets />,
+    path: 'reissued-tickets',
+    element: <ReIssuedTickets />
   },
   {
-    path: "void-tickets",
-    element: <VoidTickets />,
+    path: 'invalid-tickets',
+    element: <InvalidTickets />
   },
   {
-    path: "cancelled-bookings",
-    element: <CancelledBookings />,
+    path: 'refunded-tickets',
+    element: <RefundedTickets />
   },
   {
-    path: "failed-auto-tickets",
-    element: <FailedAutoTickets />,
+    path: 'void-tickets',
+    element: <VoidTickets />
   },
   {
-    path: "refund-requests",
-    element: <RefundRequests />,
+    path: 'cancelled-bookings',
+    element: <CancelledBookings />
   },
   {
-    path: "reissue-requests",
-    element: <ReissueRequests />,
+    path: 'failed-auto-tickets',
+    element: <FailedAutoTickets />
   },
   {
-    path: "failed-payments",
-    element: <FailedPayments />,
+    path: 'refund-requests',
+    element: <RefundRequests />
   },
   {
-    path: "escalated-tickets",
-    element: <EscalatedTickets />,
+    path: 'reissue-requests',
+    element: <ReissueRequests />
   },
   {
-    path: "manually-issued-tickets",
-    element: <ManuallyIssuedTickets />,
+    path: 'failed-payments',
+    element: <FailedPayments />
   },
   {
-    path: "cheapest-flight",
-    element: <CheapestFlight />,
+    path: 'escalated-tickets',
+    element: <EscalatedTickets />
   },
   {
-    path: "void-report",
-    element: <VoidReport />,
+    path: 'manually-issued-tickets',
+    element: <ManuallyIssuedTickets />
   },
   {
-    path: "sales-flight",
-    element: <SalesFlight />,
+    path: 'cheapest-flight',
+    element: <CheapestFlight />
   },
   {
-    path: "flown-ticket-report",
-    element: <FlownTicketReport />,
+    path: 'void-report',
+    element: <VoidReport />
   },
   {
-    path: "reissue-report",
-    element: <ReissueReport />,
+    path: 'flown-ticket-report',
+    element: <FlownTicketReport />
   },
   {
-    path: "refund-report",
-    element: <RefundReport />,
+    path: 'reissue-report',
+    element: <ReissueReport />
   },
   {
-    path: "air-ticketing",
-    element: <AirTicketingReport />,
+    path: 'refund-report',
+    element: <RefundReport />
   },
   {
-    path: "ticket-issue-report",
-    element: <TicketIssueReport />,
+    path: 'air-ticketing',
+    element: <AirTicketingReport />
   },
   {
-    path: "route-wise-report",
-    element: <RouteWiseReport />,
+    path: 'ticket-issue-report',
+    element: <TicketIssueReport />
   },
   {
-    path: "supplier-wise-report",
-    element: <SupplierWiseReport />,
+    path: 'ticket-moderation',
+    element: <TicketModeration />
   },
   {
-    path: "booking-ratio-report",
-    element: <BookingRatioReport />,
+    path: 'pending-manual-ticket',
+    element: <PendingManualTicket />
   },
   {
-    path: "purchase-report",
-    element: <PurchaseReport />,
+    path: 'pending-manual-refund',
+    element: <PendingManualRefund />
   },
   {
-    path: "refund-report-customer",
-    element: <RefundReportCustomer />,
+    path: 'hero-banner',
+    element: <HeroBanner />
   },
   {
-    path: "ticket-moderation",
-    element: <TicketModeration />,
+    path: 'b2c-service',
+    element: <B2CService />
   },
   {
-    path: "pending-manual-ticket",
-    element: <PendingManualTicket />,
+    path: 'hot-deals',
+    element: <HotDeals />
   },
   {
-    path: "pending-manual-refund",
-    element: <PendingManualRefund />,
+    path: 'special-offers',
+    element: <SpecialOffer />
   },
   {
-    path: "hero-banner",
-    element: <HeroBanner />,
+    path: 'holiday-packages',
+    element: <HolidayPackages />
   },
   {
-    path: "b2c-service",
-    element: <B2CService />,
+    path: 'airline-wise-sales',
+    element: <AirlineWiseSalesReport />
   },
   {
-    path: "hot-deals",
-    element: <HotDeals />,
+    path: 'route-wise-sales',
+    element: <RouteWiseSalesReport />
   },
   {
-    path: "special-offers",
-    element: <SpecialOffer />,
+    path: 'supplier-wise-sales',
+    element: <SupplierWiseSalesReport />
   },
   {
-    path: "holiday-packages",
-    element: <HolidayPackages />,
+    path: 'rbd-wise-sales',
+    element: <RBDWiseSalesReport />
   },
   {
-    path: "airlines-wise-sales",
-    element: <AirlinesWiseSalesReports />,
+    path: 'dynamic-discount',
+    element: <DynamicDiscount />
   },
   {
-    path: "routes-wise-sales",
-    element: <RoutesWiseSalesReports />,
-  },
-  {
-    path: "suppliers-wise-sales",
-    element: <SuppliersWiseSalesReports />,
-  },
+    path: 'common-supplier',
+    element: <CommonSupplier />
+  }
 ];
 
 export default FlightRoutes;

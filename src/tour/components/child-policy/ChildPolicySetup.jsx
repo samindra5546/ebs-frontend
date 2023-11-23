@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import {
   useTourPost,
@@ -17,6 +17,7 @@ import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 
 export const ChildPolicySetup = () => {
   const { state } = useLocation();
+  const navigate = useNavigate();
   const inputFormRef = useRef(null);
   const [childPolicyId, setChildPolicyId] = useState('');
   const [singleChildPolicy, setSingleChildPolicy] = useState({});
@@ -62,7 +63,7 @@ export const ChildPolicySetup = () => {
               .typeError('Must be a number')
               .required('Fee percentage is required')
               .min(1, 'Fee percentage cannot be less than 1')
-              .max(100, 'Fee percentage cannot exceed 100')
+              .max(99, 'Fee percentage cannot exceed 99')
         }),
       isActive: yup.boolean()
     })
@@ -135,14 +136,14 @@ export const ChildPolicySetup = () => {
 
   const handlePolicyTypeChange = (e, handler) => {
     const selectedType = e.target.value;
-    if (selectedType === "NO_FEE") {
+    if (selectedType === 'NO_FEE') {
       setIsFeeApplicable(false);
-      setValue("feePercentage", 0);
+      setValue('feePercentage', 0);
     } else {
       setIsFeeApplicable(true);
     }
     handler(selectedType);
-  }
+  };
 
   const setFormValues = (data) => {
     clearErrors();
@@ -214,9 +215,7 @@ export const ChildPolicySetup = () => {
                       </div>
                       <div className="form-group mb-3 row">
                         <div className="col-lg-4">
-                          <FormLabel
-                            title="Child Policy Description"
-                          />
+                          <FormLabel title="Child Policy Description" />
                         </div>
 
                         <div className="col-lg-8">
@@ -266,7 +265,9 @@ export const ChildPolicySetup = () => {
                             placeholder="Enter Fee Percentage"
                             type="number"
                             conditions={{
-                              disabled: (!isFeeApplicable || watch("policyTypeField") === "NO_FEE")
+                              disabled:
+                                !isFeeApplicable ||
+                                watch('policyTypeField') === 'NO_FEE'
                             }}
                           />
                         </div>
@@ -334,11 +335,13 @@ export const ChildPolicySetup = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    reset();
-                    setChildPolicyId('');
-                    setCpEditorData('');
-                    setSingleChildPolicy({});
-                    setIsStatusActive(true);
+                    childPolicyId
+                      ? navigate('/child-policy/list')
+                      : (reset(),
+                        setChildPolicyId(''),
+                        setCpEditorData(''),
+                        setSingleChildPolicy({}),
+                        setIsStatusActive(true));
                   }}
                   className="btn btn-danger">
                   {childPolicyId ? 'Cancel' : 'Reset'}

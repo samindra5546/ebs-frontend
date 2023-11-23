@@ -14,7 +14,7 @@
         border-color: var(--rgba-primary-1);
         color: var(--primary);
         box-shadow: none;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background: var(--rgba-primary-1);
           border-color: var(--rgba-primary-1);
           color: $body-color;
@@ -35,7 +35,7 @@
         box-shadow: none;
         border-bottom-left-radius: $radius;
         border-bottom-right-radius: $radius;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background: var(--rgba-primary-1);
           border-color: var(--rgba-primary-1);
           color: $body-color;
@@ -80,7 +80,7 @@
         box-shadow: none;
         border-bottom-left-radius: $radius;
         border-bottom-right-radius: $radius;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background: $danger-opacity;
           border-color: $danger-opacity;
           color: $body-color;
@@ -131,7 +131,7 @@
     font-weight: 400;
     border-radius: $radius;
     @include transitionMedium;
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       color: $white !important;
       border-color: $d-border;
     }
@@ -152,7 +152,7 @@
     &:not(.collapsed) {
       //color: inherit;
       &::after {
-        content: "\e622";
+        content: '\e622';
         background-image: none;
         transform: rotate(0) translateY(-50%);
       }
@@ -160,13 +160,13 @@
       //icon style
       &.style_two {
         &::after {
-          content: "\e648";
+          content: '\e648';
         }
       }
     }
     &::after {
-      content: "\e61a";
-      font-family: "themify";
+      content: '\e61a';
+      font-family: 'themify';
       position: absolute;
       right: 1.5625rem;
       top: 50%;
@@ -175,7 +175,7 @@
 
       width: auto;
       height: auto;
-      @at-root [direction="rtl"] & {
+      @at-root [direction='rtl'] & {
         right: auto;
         left: 1.5625rem;
       }
@@ -184,7 +184,7 @@
       //icon style
       &.style_two {
         &::after {
-          content: "\e64b";
+          content: '\e64b';
         }
       }
     }
@@ -204,7 +204,7 @@
       border-top: none;
       border-bottom-left-radius: $radius;
       border-bottom-right-radius: $radius;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         border-color: $d-border;
       }
     }
@@ -231,7 +231,7 @@
       &:last-child {
         .accordion-button {
           border-bottom: 0.0625rem solid $border;
-          @at-root [data-theme-version="dark"] & {
+          @at-root [data-theme-version='dark'] & {
             border-color: $d-border;
           }
         }
@@ -269,7 +269,7 @@
     .accordion-button {
       &-text {
         padding-left: 2.5rem;
-        @at-root [direction="rtl"] & {
+        @at-root [direction='rtl'] & {
           padding-left: 0;
           padding-right: 2.5rem;
         }
@@ -279,13 +279,13 @@
         position: absolute;
         right: auto;
         left: 1.5625rem;
-        font-family: "themify";
-        @at-root [direction="rtl"] & {
+        font-family: 'themify';
+        @at-root [direction='rtl'] & {
           left: auto;
           right: 1.5625rem;
         }
         &::before {
-          content: "\e645";
+          content: '\e645';
         }
       }
     }
@@ -296,7 +296,7 @@
     .accordion-header {
       .accordion-button {
         background-color: $light;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background-color: $d-bg;
         }
       }
@@ -306,7 +306,7 @@
           background-color: var(--primary);
           color: $white;
           border-color: var(--primary);
-          @at-root [data-theme-version="dark"] & {
+          @at-root [data-theme-version='dark'] & {
             background-color: var(--primary);
           }
         }
@@ -317,7 +317,7 @@
           background-color: $info;
           color: $white;
           border-color: $info;
-          @at-root [data-theme-version="dark"] & {
+          @at-root [data-theme-version='dark'] & {
             background-color: $info;
           }
         }
@@ -328,7 +328,7 @@
           background-color: $success;
           color: $white;
           border-color: $success;
-          @at-root [data-theme-version="dark"] & {
+          @at-root [data-theme-version='dark'] & {
             background-color: $success;
           }
         }
@@ -394,7 +394,7 @@
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
 
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         background-color: $d-bg;
       }
       &.collapsed {
@@ -407,7 +407,7 @@
       background-color: var(--rgba-primary-1);
       border-bottom-left-radius: $radius;
       border-bottom-right-radius: $radius;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         background-color: $d-bg;
       }
     }
@@ -497,7 +497,7 @@
       }
     }
   }
-  @include respond("phone") {
+  @include respond('phone') {
     margin-top: 1rem;
   }
 }
@@ -505,7 +505,7 @@
   .card-body {
     padding: 1.875rem !important;
     border-radius: 0 0 $radius $radius;
-    @include respond("phone") {
+    @include respond('phone') {
       padding: 1rem;
     }
     &.code-area {
@@ -535,4 +535,14 @@
 }
 .text-justify {
   text-align: justify;
+}
+
+.collapsible {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s ease;
+
+  &.open {
+    max-height: 1000px !important;
+  }
 }

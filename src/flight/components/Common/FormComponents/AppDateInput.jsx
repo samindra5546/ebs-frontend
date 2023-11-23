@@ -26,5 +26,5 @@ export const AppDateInput = ({
         {errors && <p className="text-danger m-0">{errors?.[name]?.message}</p>}
       </div>
     </div>
-  )
-}
+  );
+};

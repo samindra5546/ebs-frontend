@@ -17,12 +17,12 @@
   .data:first-child {
     padding-left: 0;
   }
-  @include respond("phone") {
+  @include respond('phone') {
     flex-wrap: wrap;
     display: none;
   }
 
-  @include respond("phone-land") {
+  @include respond('phone-land') {
     .data {
       padding-left: 0;
     }
@@ -37,9 +37,9 @@
 }
 .form-control {
   .dropdown-toggle::after {
-    font-family: "Font Awesome 6 Free";
+    font-family: 'Font Awesome 6 Free';
     font-weight: 900;
-    content: "\f078";
+    content: '\f078';
     border: 0;
   }
   &.custom-image-select-1 {

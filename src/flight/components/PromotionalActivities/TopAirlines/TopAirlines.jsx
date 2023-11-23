@@ -1,15 +1,15 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import { useConfigurationContext } from "../../../../context/ConfigurationProvider";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
-import { imageDimensionChecker } from "../../../helpers/utilities";
-import ImageDropzone from "../../Common/ImageDropzone";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import TopAirlinesTable from "./TopAirlinesTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import { useConfigurationContext } from '../../../context/ConfigurationProvider';
+import flightAPI from '../../../helpers/flightAPI';
+import mutationToaster from '../../../helpers/mutationToaster';
+import { imageDimensionChecker } from '../../../helpers/utilities';
+import ImageDropzone from '../../Common/ImageDropzone';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import TopAirlinesTable from './TopAirlinesTable';
 
 const TopAirlines = () => {
   const inputFormRef = useRef(null);
@@ -23,39 +23,39 @@ const TopAirlines = () => {
   const {
     data: topAirlinesData = {},
     isLoading: topAirlinesLoading,
-    refetch,
-  } = useQuery(["/api/TopAirline/GetAll"]);
+    refetch
+  } = useQuery(['/api/TopAirline/GetAll']);
 
   //getting airlines
   const { data: airlinesData = {} } = useQuery([
-    "/api/Airline/DropdownForAirlines",
+    '/api/Airline/DropdownForAirlines'
   ]);
 
   //POST Add top airlines
   const { isLoading: addTopAirlinesLoading, mutate: addTopAirlines } =
     useMutation(
       (payload) =>
-        mutationToaster(flightAPI.post("/api/TopAirline/Add", payload)),
+        mutationToaster(flightAPI.post('/api/TopAirline/Add', payload)),
       {
         onSuccess: () => {
           reset();
           refetch();
-        },
-      },
+        }
+      }
     );
 
   //update top airlines
   const { isLoading: updateTopAirlinesLoading, mutate: updateTopAirlines } =
     useMutation(
       (payload) =>
-        mutationToaster(flightAPI.put("/api/TopAirline/Update", payload)),
+        mutationToaster(flightAPI.put('/api/TopAirline/Update', payload)),
       {
         onSuccess: () => {
           setTopAirlineUpdate({});
           refetch();
           reset();
-        },
-      },
+        }
+      }
     );
 
   // airline array data for validation
@@ -66,24 +66,24 @@ const TopAirlines = () => {
     .object({
       airlineId: yup
         .mixed()
-        .oneOf(airlineDataId ?? [], "Airline is required")
-        .required("Airline is required"),
+        .oneOf(airlineDataId ?? [], 'Airline is required')
+        .required('Airline is required'),
       image: yup
         .mixed()
-        .test("fileSize", "Maximum file size 3MB", (value) => {
+        .test('fileSize', 'Maximum file size 3MB', (value) => {
           return value?.size <= 3000000;
         })
         .test(
-          "fileDimension",
+          'fileDimension',
           `Image should be width ${TopAirlineImageUrlWidth}px and height ${TopAirlineImageUrlHeight}px`,
           async (value) =>
             await imageDimensionChecker(
               TopAirlineImageUrlWidth,
               TopAirlineImageUrlHeight,
-              value,
-            ),
+              value
+            )
         )
-        .required("Image is required"),
+        .required('Image is required')
     })
     .required();
 
@@ -93,30 +93,30 @@ const TopAirlines = () => {
     .shape({
       airlineId: yup
         .mixed()
-        .oneOf(airlineDataId ?? [], "Airline is required")
-        .required("Airline is required"),
+        .oneOf(airlineDataId ?? [], 'Airline is required')
+        .required('Airline is required'),
       image: yup.lazy((value) => {
-        if (typeof value === "object") {
+        if (typeof value === 'object') {
           return yup
             .mixed()
-            .test("fileSize", "Maximum file size 3MB", (value) => {
+            .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
             .test(
-              "fileDimension",
+              'fileDimension',
               `Image should be width ${TopAirlineImageUrlWidth}px and height ${TopAirlineImageUrlHeight}px`,
               async (value) =>
                 await imageDimensionChecker(
                   TopAirlineImageUrlWidth,
                   TopAirlineImageUrlHeight,
-                  value,
-                ),
+                  value
+                )
             )
-            .required("Image is required");
+            .required('Image is required');
         } else {
           return yup.string().notRequired();
         }
-      }),
+      })
     })
     .required();
 
@@ -130,32 +130,32 @@ const TopAirlines = () => {
     // watch,
     control,
     reset,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
+    mode: 'all',
     resolver: yupResolver(
-      topAirlineUpdate?.id ? topAirlines_update_schema : topAirlines_schema,
+      topAirlineUpdate?.id ? topAirlines_update_schema : topAirlines_schema
     ),
     defaultValues: {
-      image: undefined,
-    },
+      image: undefined
+    }
   });
 
   const handleFormSubmit = (data) => {
     const formData = new FormData();
-    formData.append("airlineId", data.airlineId);
-    formData.append("isActive", data.isActive);
-    if (typeof data.image === "object") {
-      formData.append("image", data.image);
+    formData.append('airlineId', data.airlineId);
+    formData.append('isActive', data.isActive);
+    if (typeof data.image === 'object') {
+      formData.append('image', data.image);
     } else {
-      formData.append("image", null);
+      formData.append('image', null);
     }
 
     if (!topAirlineUpdate?.id) {
       // top airlines add mutatio
       addTopAirlines(formData);
     } else {
-      formData.append("id", topAirlineUpdate?.id);
+      formData.append('id', topAirlineUpdate?.id);
 
       // top airlines update mutation
       updateTopAirlines(formData);
@@ -163,14 +163,14 @@ const TopAirlines = () => {
   };
 
   const setFormValues = (airline) => {
-    setValue("airlineId", `${airline?.airlineId}`);
-    setValue("isActive", airline?.isActive);
-    setValue("image", airline?.imageUrl);
+    setValue('airlineId', `${airline?.airlineId}`);
+    setValue('isActive', airline?.isActive);
+    setValue('image', airline?.imageUrl);
 
-    setFocus("airlineId");
+    setFocus('airlineId');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop - 100,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop - 100
     });
   };
 
@@ -189,23 +189,21 @@ const TopAirlines = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {topAirlineUpdate?.id ? "Update" : "Create"} Top Airlines
+                {topAirlineUpdate?.id ? 'Update' : 'Create'} Top Airlines
               </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
                 <form
                   className="form-valide"
-                  onSubmit={handleSubmit(handleFormSubmit)}
-                >
+                  onSubmit={handleSubmit(handleFormSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
                       {/* name */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-airlineId"
-                        >
+                          htmlFor="val-airlineId">
                           Airline Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -214,9 +212,8 @@ const TopAirlines = () => {
                             className="form-select"
                             id="val-airlineId"
                             name="val-airlineId"
-                            {...register("airlineId")}
-                          >
-                            <option value={""} hidden>
+                            {...register('airlineId')}>
+                            <option value={''} hidden>
                               Please Select Airline
                             </option>
                             {airlinesData?.data?.map(({ name, id }) => (
@@ -237,8 +234,7 @@ const TopAirlines = () => {
                       <div className="form-group mb-3 row align-items-center">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive"
-                        >
+                          htmlFor="val-isActive">
                           Status
                         </label>
                         <div className="col-lg-6">
@@ -249,12 +245,11 @@ const TopAirlines = () => {
                               role="switch"
                               type="checkbox"
                               defaultChecked={true}
-                              {...register("isActive")}
+                              {...register('isActive')}
                             />
                             <label
                               htmlFor="isActive"
-                              className="form-check-label"
-                            >
+                              className="form-check-label">
                               Active
                             </label>
                           </div>
@@ -272,19 +267,17 @@ const TopAirlines = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={addTopAirlinesLoading}
-                            >
-                              {addTopAirlinesLoading ? `Saving...` : "Save"}
+                              disabled={addTopAirlinesLoading}>
+                              {addTopAirlinesLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={updateTopAirlinesLoading}
-                            >
+                              disabled={updateTopAirlinesLoading}>
                               {updateTopAirlinesLoading
-                                ? "Updating..."
-                                : "Update"}
+                                ? 'Updating...'
+                                : 'Update'}
                             </button>
                           )}
 
@@ -294,8 +287,7 @@ const TopAirlines = () => {
                               reset();
                               setTopAirlineUpdate({});
                             }}
-                            className="btn btn-danger"
-                          >
+                            className="btn btn-danger">
                             Cancel
                           </button>
                           {topAirlineUpdate?.id && (
@@ -304,8 +296,7 @@ const TopAirlines = () => {
                               className="btn btn-info"
                               onClick={() => {
                                 setFormValues(topAirlineUpdate);
-                              }}
-                            >
+                              }}>
                               Reset
                             </button>
                           )}
@@ -322,18 +313,17 @@ const TopAirlines = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={`(Width: ${TopAirlineImageUrlWidth}px X Height: ${TopAirlineImageUrlHeight}px)`}
+                            lengthInfo={`(Width: ${TopAirlineImageUrlWidth}px X Height: ${TopAirlineImageUrlHeight}px)`}
                             aspectRatioInfo={
                               TopAirlineImageUrlWidth / TopAirlineImageUrlHeight
                             }
-                            registerName={"image"}
+                            registerName={'image'}
                           />
                           {topAirlineUpdate?.imageUrl && (
                             <a
                               href={topAirlineUpdate?.imageUrl}
                               target="_blank"
-                              rel="noopener noreferrer"
-                            >
+                              rel="noopener noreferrer">
                               Click to view
                             </a>
                           )}
@@ -348,7 +338,7 @@ const TopAirlines = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Top Airlines List</h4>
             </div>
             <div className="card-body">

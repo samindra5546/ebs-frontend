@@ -1,7 +1,7 @@
 import { useTourQuery } from '$tour-api/tourQueryClient';
 import FormLabel from '$tour-components/common/FormLabel';
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
@@ -11,6 +11,7 @@ import {
   CustomInput,
   CustomSelect
 } from '$tour-components/hook-form-components/index';
+import Loader from '$flight/components/SharedLayouts/Loader';
 
 const StepOne = ({
   nextStep,
@@ -39,22 +40,8 @@ const StepOne = ({
     defaultValues: stepOneData
   });
 
-  const countryId = watch('countryId');
   const isHajjUmrahPackage = watch('isHajjUmrahPackage');
   const packageMode = watch('packageMode');
-
-  const { data: dataCountryList } = useTourQuery(
-    ['country_list'],
-    `/tourCountries`
-  );
-
-  const { data: dataCityList } = useTourQuery(
-    ['city_list', countryId],
-    `/tourCities/${countryId}`,
-    {
-      enabled: !!countryId
-    }
-  );
 
   const { data: dataTourDirectionList } = useTourQuery(
     ['tour_direction_list'],
@@ -107,15 +94,34 @@ const StepOne = ({
   const handleIsHajjUmrahToggle = (e, handler) => {
     setValue('packageCategory', []);
     setValue('packageTag', []);
-    setValue('packageMode', undefined);
+    setValue(
+      'packageMode',
+      (isHajjUmrahPackage
+        ? dataPackageModeList?.filter(
+            (item) => item?.hajjUmrah == isHajjUmrahPackage
+          ) ?? []
+        : dataPackageModeList)[0]?.value
+    );
+    setValue('noOfNights', undefined);
+    setValue('noOfDays', undefined);
+    setValue('activityDuration', 0);
 
     handler(e);
   };
 
-  useEffect(() => {
-    if (!stepOneData?.cityId) return;
-    setValue('cityId', stepOneData.cityId);
-  }, [dataCityList]);
+  const handleLocationChange = (event, handler) => {
+    if (!event) return;
+
+    const locationId = event?.target?.value;
+    const locationObj = dataLocationList.find((l) => l.id == locationId);
+
+    if (locationObj) {
+      setValue('countryId', locationObj?.countryId);
+      setValue('cityId', locationObj?.cityId);
+    }
+
+    handler(event);
+  };
 
   return (
     <div>
@@ -189,8 +195,9 @@ const StepOne = ({
                   control={control}
                   defaultValue={stepOneData?.locationId}
                   name="locationId"
-                  label="Location/Tour for"
+                  label="Location/Tour For"
                   options={dataLocationList}
+                  handleChange={handleLocationChange}
                   isRequired
                 />
               </div>
@@ -221,7 +228,16 @@ const StepOne = ({
                   defaultValue={stepOneData?.countryId}
                   name="countryId"
                   label="Country"
-                  options={dataCountryList}
+                  placeholder="---Select Location---"
+                  options={
+                    dataLocationList?.length
+                      ? dataLocationList.map((item) => ({
+                          label: item?.countryName,
+                          value: item?.countryId
+                        }))
+                      : []
+                  }
+                  conditions={{ disabled: true }}
                 />
               </div>
 
@@ -231,14 +247,18 @@ const StepOne = ({
                   defaultValue={stepOneData?.cityId}
                   name="cityId"
                   label="City"
+                  placeholder="---Select Location---"
                   options={
-                    dataCityList?.length
-                      ? dataCityList.map((i) => ({
-                          label: i.cityName,
-                          value: i.id
+                    dataLocationList?.length
+                      ? dataLocationList.map((item) => ({
+                          label: item?.cityName,
+                          value: item?.cityId
                         }))
                       : []
                   }
+                  conditions={{
+                    disabled: true
+                  }}
                 />
               </div>
             </div>
@@ -587,28 +607,24 @@ const StepOne = ({
         <div className="card">
           <div className="card-body position-relative">
             {loadingContent?.stepOne?.images ? (
-              <div
-                className="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center fs-3 text-white fw-bold rounded"
-                style={{
-                  backgroundColor: 'rgba(0,0,0,0.3)',
-                  zIndex: 1
-                }}>
-                Loading...
+              <Loader />
+            ) : (
+              <div>
+                <PackageImageTable
+                  control={control}
+                  setValue={setValue}
+                  watch={watch}
+                  name="image"
+                  errors={errors}
+                  isEditMode={false}
+                />
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.image?.root?.message}
+                  </p>
+                )}
               </div>
-            ) : null}
-            <div>
-              <PackageImageTable
-                control={control}
-                setValue={setValue}
-                watch={watch}
-                name="image"
-                errors={errors}
-                isEditMode={false}
-              />
-              {errors && (
-                <p className="text-danger m-0">{errors.image?.root?.message}</p>
-              )}
-            </div>
+            )}
           </div>
         </div>
 

@@ -1,53 +1,53 @@
-import { useReducer } from "react";
+import { useReducer } from 'react';
 
 const useMenuLogicHandler = () => {
   const initialMenu = [];
 
   const menuReducer = (state, action) => {
     switch (action.type) {
-      case "GetAllMenu":
+      case 'GetAllMenu':
         return action.payload;
 
-      case "ADD":
+      case 'ADD':
         return state.map((menu) => {
           if (menu.menuId === action.payload.menuId) {
             return {
               ...menu,
-              isAdd: action.payload.status,
+              isAdd: action.payload.status
             };
           } else {
             return menu;
           }
         });
 
-      case "UPDATE":
+      case 'UPDATE':
         return state.map((menu) => {
           if (menu.menuId === action.payload.menuId) {
             return {
               ...menu,
-              isUpdate: action.payload.status,
+              isUpdate: action.payload.status
             };
           } else {
             return menu;
           }
         });
-      case "VIEW":
+      case 'VIEW':
         return state.map((menu) => {
           if (menu.menuId === action.payload.menuId) {
             return {
               ...menu,
-              isView: action.payload.status,
+              isView: action.payload.status
             };
           } else {
             return menu;
           }
         });
-      case "DELETE":
+      case 'DELETE':
         return state.map((menu) => {
           if (menu.menuId === action.payload.menuId) {
             return {
               ...menu,
-              isDelete: action.payload.status,
+              isDelete: action.payload.status
             };
           } else {
             return menu;
@@ -63,7 +63,7 @@ const useMenuLogicHandler = () => {
 
   return {
     menus,
-    menuDispatch: dispatch,
+    menuDispatch: dispatch
   };
 };
 

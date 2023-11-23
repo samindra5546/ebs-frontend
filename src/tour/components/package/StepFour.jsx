@@ -22,6 +22,7 @@ const StepFour = ({
   setFormData,
   handleFormSubmission,
   packageId,
+  runtimeBackup,
   setRuntimeBackup,
   childPolicyData
 }) => {
@@ -60,7 +61,10 @@ const StepFour = ({
           label: yup.string().optional()
         })
       ),
-      refundPolicyId: yup.number().nullable(),
+      refundPolicyId: yup
+        .number()
+        .transform((val, orig) => (orig == '' ? 0 : val))
+        .notRequired(),
       netPrice: yup
         .number()
         .typeError('Package cost price will be number')
@@ -125,7 +129,9 @@ const StepFour = ({
   } = useForm({
     mode: 'all',
     resolver: yupResolver(stepFourSchema),
-    defaultValues: stepFourDefaultData
+    defaultValues: runtimeBackup.stepFour
+      ? runtimeBackup.stepFour
+      : stepFourDefaultData
   });
 
   const onSubmit = async (data) => {
@@ -198,8 +204,6 @@ const StepFour = ({
         isNoString ? stepOne.brochurePath?.name.trim() : stepOne.brochurePath
       );
     }
-
-    console.log({ stepTwo });
 
     reqFormData.append('adultMin', stepTwo.adultMin);
     reqFormData.append('adultMax', stepTwo.adultMax);
@@ -343,7 +347,8 @@ const StepFour = ({
   };
 
   const handlePrevious = () => {
-    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: getValues() }));
+    const data = getValues();
+    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: data }));
     prevStep();
   };
 
@@ -613,8 +618,8 @@ const StepFour = ({
                       {discount
                         ? calcValue.discountPrice.toFixed(2)
                         : currentMarkUp
-                        ? calcValue?.salePrice.toFixed(2)
-                        : calcValue.netPrice.toFixed(2)}{' '}
+                          ? calcValue?.salePrice.toFixed(2)
+                          : calcValue.netPrice.toFixed(2)}{' '}
                       BDT
                     </h4>
                   </div>

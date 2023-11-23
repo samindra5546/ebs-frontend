@@ -31,10 +31,6 @@ const StepThree = ({
     []
   );
 
-  const checkboxHandler = () => {
-    setIsItineraryShown(!isItineraryShown);
-  };
-
   const itinerarySchema = yup.object().shape({
     itineraries: yup.array().of(
       yup.object().shape({
@@ -120,12 +116,18 @@ const StepThree = ({
     watch,
     formState: { errors },
     control,
+    reset,
     getValues
   } = useForm({
     mode: 'all',
     resolver: isItineraryShown ? yupResolver(itinerarySchema) : undefined,
     defaultValues: runtimeBackup.stepThree ? runtimeBackup.stepThree : formData
   });
+
+  const checkboxHandler = () => {
+    setIsItineraryShown(!isItineraryShown);
+    reset();
+  };
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -137,13 +139,18 @@ const StepThree = ({
       ...prev,
       stepThree: { ...data, isItineraryShown }
     }));
-    setRuntimeBackup((prevState) => ({ ...prevState, stepFour: null }));
+    setRuntimeBackup((prevState) => ({ ...prevState, stepThree: null }));
 
     nextStep();
   };
 
   const handlePrevious = () => {
-    setRuntimeBackup((prevState) => ({ ...prevState, stepThree: getValues() }));
+    if (isItineraryShown) {
+      setRuntimeBackup((prevState) => ({
+        ...prevState,
+        stepThree: getValues()
+      }));
+    }
     prevStep();
   };
 

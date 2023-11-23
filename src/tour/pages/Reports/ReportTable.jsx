@@ -4,7 +4,7 @@ import { createColumnHelper } from '@tanstack/react-table';
 
 const ReportTable = ({ data, reportValue }) => {
   const columnHelper = createColumnHelper();
- 
+
   const detailReportListColumns = [
     columnHelper.accessor('bookingNumber', {
       header: () => <span>Booking ID</span>
@@ -43,30 +43,16 @@ const ReportTable = ({ data, reportValue }) => {
     columnHelper.accessor('returnDate', {
       header: () => <span>Return Date</span>
     }),
-    columnHelper.group({
-      header: 'People',
-      columns: [
-        columnHelper.accessor('noOfAdults', {
-          header: () => <span> Adults</span>
-        }),
-        columnHelper.accessor('noOfChilds', {
-          header: () => <span> Childs</span>
-        }),
-        columnHelper.accessor('noOfInfants', {
-          header: () => <span> Infants</span>
-        })
-      ]
+    columnHelper.accessor('noOfAdults', {
+      header: () => <span> Adults</span>
+    }),
+    columnHelper.accessor('noOfChilds', {
+      header: () => <span> Childs</span>
+    }),
+    columnHelper.accessor('noOfInfants', {
+      header: () => <span> Infants</span>
     }),
 
-    // columnHelper.accessor('noOfAdults', {
-    //   header: () => <span>Adult</span>
-    // }),
-    // columnHelper.accessor('noOfChilds', {
-    //   header: () => <span>Child</span>
-    // }),
-    // columnHelper.accessor('noOfInfants', {
-    //   header: () => <span>Infant</span>
-    // }),
     columnHelper.accessor('packagePricePerPerson', {
       header: () => <span>Listed Price Per Pax</span>
     }),
@@ -142,7 +128,6 @@ const ReportTable = ({ data, reportValue }) => {
 
   return (
     <div>
-
       <CustomTourTableClient
         columns={
           reportValue == '1'

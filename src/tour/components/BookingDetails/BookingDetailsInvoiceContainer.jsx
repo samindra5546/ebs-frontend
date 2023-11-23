@@ -60,36 +60,36 @@ const BookingInvoiceModal = ({
   return (
     <div>
       <Modal show={show} onHide={handleClose} centered size="xl">
-        <Modal.Header closeButton className="border-0"></Modal.Header>
-        <Modal.Body>
+        <Modal.Header closeButton>
+          <div className="pageButtonSection py-0 my-0">
+            <button
+              className={`buttonStyle ${
+                selectedComponent === 'invoicePreview'
+                  ? ' active'
+                  : 'pageButton'
+              }`}
+              onClick={() => handleButtonClick('invoicePreview')}>
+              <i className="material-icons">confirmation_number</i>
+              <span className="ms-1">Invoice Preview</span>
+            </button>
+            <button
+              className={`buttonStyle ${
+                selectedComponent === 'emailConfig' ? ' active' : 'pageButton'
+              }`}
+              onClick={() => {
+                handleButtonClick('emailConfig');
+              }}>
+              <i className="material-icons">mail</i>
+              <span className="ms-1">Email Configuration</span>
+            </button>
+          </div>
+        </Modal.Header>
+        <Modal.Body
+          style={{ maxHeight: 'calc(100vh - 100px)', overflowY: 'auto' }}>
           {/* Modal body Section  */}
           <div>
-            <div className="pageButtonSection py-0 my-0">
-              <button
-                className={`buttonStyle ${
-                  selectedComponent === 'invoicePreview'
-                    ? ' active'
-                    : 'pageButton'
-                }`}
-                onClick={() => handleButtonClick('invoicePreview')}>
-                <i className="material-icons">confirmation_number</i>
-                <span className="ms-1">Invoice Preview</span>
-              </button>
-              <button
-                className={`buttonStyle ${
-                  selectedComponent === 'emailConfig' ? ' active' : 'pageButton'
-                }`}
-                onClick={() => {
-                  handleButtonClick('emailConfig');
-                }}>
-                <i className="material-icons">mail</i>
-                <span className="ms-1">Email Configuration</span>
-              </button>
-            </div>
-            <hr className="horizonLine" />
-
             {/* Button Section  */}
-            <div className="d-flex justify-content-end px-4 my-4">
+            <div className="d-flex justify-content-end">
               {selectedComponent === 'invoicePreview' && (
                 <div className="d-flex gap-3">
                   <button

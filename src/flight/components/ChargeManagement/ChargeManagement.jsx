@@ -1,17 +1,17 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { Fragment } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import flightAPI from "../../helpers/flightAPI";
-import mutationToaster from "../../helpers/mutationToaster";
-import PageTitle from "../SharedLayouts/PageTitle";
-import { notifyError } from "../SharedLayouts/Toaster";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { Fragment } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import flightAPI from '../../helpers/flightAPI';
+import mutationToaster from '../../helpers/mutationToaster';
+import PageTitle from '../SharedLayouts/PageTitle';
+import { notifyError } from '../SharedLayouts/Toaster';
 
 const ChargeManagement = () => {
   //.........getting Type data.........//
   const { data: { data: feesType = [] } = {} } = useQuery([
-    "/api/CommonDropdown/DropdownForCalculationTypes",
+    '/api/CommonDropdown/DropdownForCalculationTypes'
   ]);
 
   let feesTypeData = feesType?.map((item = {}) => `${item?.id}`);
@@ -21,19 +21,19 @@ const ChargeManagement = () => {
     .object({
       platformFeesType: yup
         .mixed()
-        .oneOf(feesTypeData ?? [], "Fee Type is required")
+        .oneOf(feesTypeData ?? [], 'Fee Type is required')
         .required(),
       platformFees: yup
         .string()
-        .test("isValue", "Value type is not selected", (value, context) => {
+        .test('isValue', 'Value type is not selected', (value, context) => {
           return !!context.parent.platformFeesType;
         })
         .test(
-          "greaterThanZero",
-          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+          'greaterThanZero',
+          'Min 1 digit, Max input value 99, after Decimal point 2 digits.',
           (value, context) => {
             // Check the condition based on type
-            if (context.parent.platformFeesType === "P") {
+            if (context.parent.platformFeesType === 'P') {
               return (
                 parseFloat(value) > 0 &&
                 parseFloat(value) <= 100 &&
@@ -41,109 +41,91 @@ const ChargeManagement = () => {
               );
             }
             return true;
-          },
+          }
         )
         .test(
-          "2DigitAndMax16Num",
-          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+          '2DigitAndMax16Num',
+          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
           (value, context) => {
             // Check the condition based on type
-            if (context.parent.platformFeesType === "F") {
+            if (context.parent.platformFeesType === 'F') {
               return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
-          },
+          }
         ),
 
-      cancelledFeesType: yup
-        .mixed()
-        .oneOf(feesTypeData ?? [], "Fee Type is required")
-        .required(),
-
-      cancelledFees: yup
+      reissuePenalty: yup
         .string()
-        .test("isValue", "Value type is not selected", (value, context) => {
-          return !!context.parent.cancelledFeesType;
-        })
         .test(
-          "greaterThanZero",
-          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
-          (value, context) => {
-            // Check the condition based on type
-            if (context.parent.cancelledFeesType === "P") {
-              return (
-                parseFloat(value) > 0 &&
-                parseFloat(value) <= 100 &&
-                value.match(/^\d+(?:\.\d{1,2})?$/)
-              );
-            }
-            return true;
-          },
-        )
-        .test(
-          "2DigitAndMax16Num",
-          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
-          (value, context) => {
-            // Check the condition based on type
-            if (context.parent.cancelledFeesType === "F") {
+          '2DigitAndMax16Num',
+          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
+          (value) => {
+            if (value) {
               return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
-          },
-        ),
+          }
+        )
+        .required('Re Issue Penalty is Required'),
 
-      reissueFeesType: yup
-        .mixed()
-        .oneOf(feesTypeData ?? [], "Fee Type is required")
-        .required(),
-
-      reissueFees: yup
+      reissueServiceCharge: yup
         .string()
-        .test("isValue", "Value type is not selected", (value, context) => {
-          return !!context.parent.reissueFeesType;
-        })
         .test(
-          "greaterThanZero",
-          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
-          (value, context) => {
-            // Check the condition based on type
-            if (context.parent.reissueFeesType === "P") {
-              return (
-                parseFloat(value) > 0 &&
-                parseFloat(value) <= 100 &&
-                value.match(/^\d+(?:\.\d{1,2})?$/)
-              );
-            }
-            return true;
-          },
-        )
-        .test(
-          "2DigitAndMax16Num",
-          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
-          (value, context) => {
-            // Check the condition based on type
-            if (context.parent.reissueFeesType === "F") {
+          '2DigitAndMax16Num',
+          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
+          (value) => {
+            if (value) {
               return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
-          },
-        ),
+          }
+        )
+        .required('Re Issue Service Charge is Required'),
+
+      refundPenalty: yup
+        .string()
+        .test(
+          '2DigitAndMax16Num',
+          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
+          (value) => {
+            if (value) {
+              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+            }
+            return true;
+          }
+        )
+        .required('Refund Penalty is Required'),
+
+      refundServiceCharge: yup
+        .string()
+        .test(
+          '2DigitAndMax16Num',
+          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
+          (value) => {
+            if (value) {
+              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
+            }
+            return true;
+          }
+        )
+        .required('Refund Service Charge is Required'),
 
       aitFeesType: yup
         .mixed()
-        .oneOf(feesTypeData ?? [], "Fee Type is required")
+        .oneOf(feesTypeData ?? [], 'Fee Type is required')
         .required(),
       aitFees: yup
         .string()
-        .test("isValue", "Value type is not selected", (value, context) => {
+        .test('isValue', 'Value type is not selected', (value, context) => {
           return !!context.parent.aitFeesType;
         })
         .test(
-          "greaterThanZero",
-          "Min 1 digit, Max input value 100, after Decimal point 2 digits.",
+          'greaterThanZero',
+          'Min 1 digit, Max input value 99, after Decimal point 2 digits.',
           (value, context) => {
             // Check the condition based on type
-            if (context.parent.aitFeesType === "P") {
+            if (context.parent.aitFeesType === 'P') {
               return (
                 parseFloat(value) > 0 &&
                 parseFloat(value) <= 100 &&
@@ -151,25 +133,25 @@ const ChargeManagement = () => {
               );
             }
             return true;
-          },
+          }
         )
         .test(
-          "2DigitAndMax16Num",
-          "Min 1 digit, Max 16 digits, after Decimal point 2 digits.",
+          '2DigitAndMax16Num',
+          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
           (value, context) => {
             // Check the condition based on type
-            if (context.parent.aitFeesType === "F") {
+            if (context.parent.aitFeesType === 'F') {
               return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
             }
             return true;
-          },
-        ),
+          }
+        )
     })
     .required();
 
   const {
     data: { data: chargeManagementData = {} } = {},
-    refetch: dataRefetch,
+    refetch: dataRefetch
   } = useQuery([`/api/ChargeManagement/GetCurrentItem`], {
     cacheTime: 0,
     onSuccess: (res) => {
@@ -177,35 +159,35 @@ const ChargeManagement = () => {
     },
     onError: (error) => {
       notifyError(error.response.data.message);
-    },
+    }
   });
 
   // charge management create and update mutation
   const {
     mutate: chargeManagamentAddUpdateMutatae,
-    isLoading: chargeManagementAddUpdateLoading,
+    isLoading: chargeManagementAddUpdateLoading
   } = useMutation(
     (payload) =>
       mutationToaster(
-        flightAPI.post("/api/ChargeManagement/AddUpdate", payload),
+        flightAPI.post('/api/ChargeManagement/AddUpdate', payload)
       ),
     {
       onSuccess: () => {
         dataRefetch();
-      },
-    },
+      }
+    }
   );
 
   const setFormValues = (data) => {
     reset();
-    setValue("platformFeesType", `${data.platformFeesType}`);
-    setValue("platformFees", data.platformFees);
-    setValue("cancelledFeesType", `${data.cancelledFeesType}`);
-    setValue("cancelledFees", data.cancelledFees);
-    setValue("reissueFeesType", `${data.reissueFeesType}`);
-    setValue("reissueFees", data.reissueFees);
-    setValue("aitFeesType", `${data.aitFeesType}`);
-    setValue("aitFees", data.aitFees);
+    setValue('platformFeesType', `${data.platformFeesType}`);
+    setValue('platformFees', data.platformFees);
+    setValue('reissuePenalty', `${data.reissuePenalty}`);
+    setValue('reissueServiceCharge', `${data.reissueServiceCharge}`);
+    setValue('refundPenalty', `${data.refundPenalty}`);
+    setValue('refundServiceCharge', `${data.refundServiceCharge}`);
+    setValue('aitFeesType', `${data.aitFeesType}`);
+    setValue('aitFees', data.aitFees);
   };
 
   // submit form
@@ -219,10 +201,10 @@ const ChargeManagement = () => {
     handleSubmit,
     reset,
     setValue,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(charge_management_schema),
+    mode: 'all',
+    resolver: yupResolver(charge_management_schema)
   });
 
   return (
@@ -243,8 +225,7 @@ const ChargeManagement = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-platformFeesType"
-                        >
+                          htmlFor="val-platformFeesType">
                           Platform Fee Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -253,9 +234,8 @@ const ChargeManagement = () => {
                             className="form-select"
                             id="val-platformFeesType"
                             name="val-platformFeesType"
-                            defaultValue={""}
-                            {...register("platformFeesType")}
-                          >
+                            defaultValue={''}
+                            {...register('platformFeesType')}>
                             {feesType?.map(({ id, name }) => (
                               <option key={id} value={id}>
                                 {name}
@@ -272,8 +252,7 @@ const ChargeManagement = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-platformFees"
-                        >
+                          htmlFor="val-platformFees">
                           Platform Fee
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -285,7 +264,7 @@ const ChargeManagement = () => {
                             id="val-platformFees"
                             name="val-platformFees"
                             placeholder="Enter Platform Fee value"
-                            {...register("platformFees")}
+                            {...register('platformFees')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -297,38 +276,8 @@ const ChargeManagement = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-cancelledFeesType"
-                        >
-                          Cancellation Fee Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-cancelledFeesType"
-                            name="val-cancelledFeesType"
-                            defaultValue={""}
-                            {...register("cancelledFeesType")}
-                          >
-                            {feesType?.map(({ id, name }) => (
-                              <option key={id} value={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.cancelledFeesType?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-cancelledFees"
-                        >
-                          Cancellation Fee
+                          htmlFor="val-reissuePenalty">
+                          Re-issue Penalty Fee
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -336,14 +285,38 @@ const ChargeManagement = () => {
                             type="number"
                             step="0.01"
                             className="form-control"
-                            id="val-cancelledFees"
-                            name="val-cancelledFees"
-                            placeholder="Enter Cancelled Fee value"
-                            {...register("cancelledFees")}
+                            id="val-reissuePenalty"
+                            name="val-reissuePenalty"
+                            placeholder="Enter Reissue Penalty"
+                            {...register('reissuePenalty')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.cancelledFees?.message}
+                              {errors.reissuePenalty?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-reissueServiceCharge">
+                          Re-issue Service Charge
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="number"
+                            step="0.01"
+                            className="form-control"
+                            id="val-reissueServiceCharge"
+                            name="val-reissueServiceCharge"
+                            placeholder="Enter Reissue Service Charge"
+                            {...register('reissueServiceCharge')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.reissueServiceCharge?.message}
                             </p>
                           )}
                         </div>
@@ -353,38 +326,8 @@ const ChargeManagement = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-reissueFeesType"
-                        >
-                          Re-issue Fee Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-reissueFeesType"
-                            name="val-reissueFeesType"
-                            defaultValue={""}
-                            {...register("reissueFeesType")}
-                          >
-                            {feesType?.map(({ id, name }) => (
-                              <option key={id} value={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.reissueFeesType?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-reissueFees"
-                        >
-                          Re-issue Fee
+                          htmlFor="val-refundPenalty">
+                          Refund Penalty Fee
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -392,14 +335,14 @@ const ChargeManagement = () => {
                             type="number"
                             step="0.01"
                             className="form-control"
-                            id="val-reissueFees"
-                            name="val-reissueFees"
-                            placeholder="Enter Re-issue Fee value"
-                            {...register("reissueFees")}
+                            id="val-refundPenalty"
+                            name="val-refundPenalty"
+                            placeholder="Enter Refund Penalty"
+                            {...register('refundPenalty')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.reissueFees?.message}
+                              {errors.refundPenalty?.message}
                             </p>
                           )}
                         </div>
@@ -407,8 +350,31 @@ const ChargeManagement = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-aitFeesType"
-                        >
+                          htmlFor="val-refundServiceCharge">
+                          Refund Service Charge
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="number"
+                            step="0.01"
+                            className="form-control"
+                            id="val-refundServiceCharge"
+                            name="val-refundServiceCharge"
+                            placeholder="Enter Refund Service Charge"
+                            {...register('refundServiceCharge')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.refundServiceCharge?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-aitFeesType">
                           AIT Fee Type
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -417,9 +383,8 @@ const ChargeManagement = () => {
                             className="form-select"
                             id="val-aitFeesType"
                             name="val-aitFeesType"
-                            defaultValue={""}
-                            {...register("aitFeesType")}
-                          >
+                            defaultValue={''}
+                            {...register('aitFeesType')}>
                             {feesType?.map(({ id, name }) => (
                               <option key={id} value={id}>
                                 {name}
@@ -436,8 +401,7 @@ const ChargeManagement = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-aitFees"
-                        >
+                          htmlFor="val-aitFees">
                           AIT Fee
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -449,7 +413,7 @@ const ChargeManagement = () => {
                             id="val-aitFees"
                             name="val-aitFees"
                             placeholder="Enter AIT Fee value"
-                            {...register("aitFees")}
+                            {...register('aitFees')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -465,21 +429,19 @@ const ChargeManagement = () => {
                           <button
                             type="submit"
                             className="btn btn-primary"
-                            disabled={chargeManagementAddUpdateLoading}
-                          >
+                            disabled={chargeManagementAddUpdateLoading}>
                             {chargeManagementAddUpdateLoading
                               ? `Updating...`
                               : chargeManagementData?.id === undefined
-                              ? "Add"
-                              : "Update"}
+                                ? 'Add'
+                                : 'Update'}
                           </button>
                           <button
                             type="button"
                             onClick={() => {
                               setFormValues(chargeManagementData);
                             }}
-                            className="btn btn-danger"
-                          >
+                            className="btn btn-danger">
                             Reset
                           </button>
                         </div>
