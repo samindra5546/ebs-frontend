@@ -105,10 +105,10 @@ const HotDealsTable = ({
                     <td>{description}</td>
                     <td>{serviceCodeName}</td>
                     <td>{platformTypeName}</td>
-                    <td>{webUrl}</td>
                     <td>
                       <img src={imageUrl} alt="" height={40} />
                     </td>
+                    <td>{webUrl}</td>
                     <td>
                       {isTrending ? (
                         <div className="d-flex align-items-center">
