@@ -5,40 +5,38 @@
         "jsx": "react",
         "paths": {
             "$flight/*": [
-                "./src/flight/*"
+                "src/flight/*"
             ],
             "$utilities/*": [
-                "./src/utilities/*"
+                "src/utilities/*"
             ],
             "$tour/*": [
-                "./src/tour/*"
+                "src/tour/*"
             ],
             "$tour-components/*": [
-                "./src/tour/components/*"
+                "src/tour/components/*"
             ],
             "$tour-hooks/*": [
-                "./src/tour/hooks/*"
+                "src/tour/hooks/*"
             ],
             "$tour-pages/*": [
-                "./src/tour/pages/*"
+                "src/tour/pages/*"
             ],
             "$tour-api/*": [
-                "./src/tour/tour-api/*"
+                "src/tour/tour-api/*"
             ],
             "$tour-utils/*": [
-                "./src/tour/tour-utils/*"
+                "src/tour/tour-utils/*"
             ],
         }
     },
     "include": [
-        "src/**/*.d.ts",
         "src/**/*.js",
         "src/**/*.jsx",
-        "src/**/*.svelte"
     ],
     "exclude": [
         "node_modules",
         "**/node_modules",
-        "dist"
+        "build"
     ]
 }
