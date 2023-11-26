@@ -3,7 +3,7 @@ import React, { Fragment, useEffect, useState } from 'react';
 import { DevTool } from '@hookform/devtools';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Select from 'react-select';
 import {
   useTourPost,
@@ -36,29 +36,15 @@ import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
+import { PACKAGE_BOOKING_CREATE } from '$tour/constants/constants';
 
 export const BookingForm = ({
   inquiryId,
   bookingId,
-  setInquiryType,
   setSelectedPackage,
   fetchedFormData
 }) => {
-  // This state is used to store the whole booking form data
-  // This data will be used to populate the form when doing update refill, after resetting the form in the update mode
-  const [bookingFormState, setBookingFormState] = useState({});
-
-  const [searchParams, setSearchParams] = useSearchParams();
-  const inquiryIdSearchParamValue = searchParams.get('inquiryId');
-  const bookingIdSearchParamValue = searchParams.get('bookingId');
-
-  const location = useLocation();
-  const inquiryInfoFromListPage = location?.state;
-  useEffect(() => {
-    if (inquiryInfoFromListPage) {
-      setInquiryType(inquiryInfoFromListPage?.inquiryType);
-    }
-  }, [inquiryInfoFromListPage]);
+  const navigate = useNavigate();
 
   const [nonInputPaymentValues, setNonInputPaymentValues] = useState({
     perPersonCostPrice: null,
@@ -72,7 +58,6 @@ export const BookingForm = ({
   const {
     control,
     handleSubmit,
-    reset: resetForm,
     getValues,
     setValue,
     clearErrors,
@@ -256,8 +241,8 @@ export const BookingForm = ({
   // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
     if (fetchedFormData?.id || fetchedFormData?.tourInquiryId) {
-      commonReset();
-      setBookingFormState(fetchedFormData);
+      // commonReset();
+      // setBookingFormState(fetchedFormData);
       setPackageBookingForm(fetchedFormData, setValue);
       setNonInputPaymentValues({
         perPersonCostPrice: fetchedFormData?.perPersonCost,
@@ -275,25 +260,21 @@ export const BookingForm = ({
         noOfInfants: fetchedFormData?.noOfInfants || 0
       }));
       setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
-      if (fetchedFormData?.childAges.length > 0) {
-        const ageArray = fetchedFormData?.childAges?.map((age) => ({
-          age: age?.childAge
-        }));
-        appendChildAge(ageArray);
+
+      const ageArray = [];
+      for (let i = 0; i < fetchedFormData?.noOfChilds; i++) {
+        ageArray?.push({ age: fetchedFormData?.childAges?.[i]?.childAge });
       }
+      appendChildAge(ageArray);
+
+      // if (fetchedFormData?.childAges.length > 0) {
+      //   const ageArray = fetchedFormData?.childAges?.map((age) => ({
+      //     age: age?.childAge
+      //   }));
+      //   appendChildAge(ageArray);
+      // }
     }
   }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId]);
-
-  /**
-   * When the form has data
-   * clicking 'Package Booking' navbar menu doesn't clear the form fields
-   * The following code clears them
-   */
-  useEffect(() => {
-    if (!inquiryIdSearchParamValue && !bookingIdSearchParamValue) {
-      fullReset();
-    }
-  }, [inquiryIdSearchParamValue, bookingIdSearchParamValue]);
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
@@ -376,7 +357,7 @@ export const BookingForm = ({
       (policy) => policy.value
     );
 
-    const payload = {
+    let payload = {
       name: data?.bookingName,
       mobileNumber: data?.mobileNumber,
       bookingDate: dateFormatter(data?.bookingDate),
@@ -422,30 +403,48 @@ export const BookingForm = ({
     };
 
     if (nonInputVariables?.isPackageActivityBased) {
-      Object.assign(payload, {
+      payload = {
+        ...payload,
         activityDuration: data?.activityDuration,
         noOfNights: null,
         noOfDays: null
-      });
+      };
+      // Object.assign(payload, {
+      //   activityDuration: data?.activityDuration,
+      //   noOfNights: null,
+      //   noOfDays: null
+      // });
     } else {
-      Object.assign(payload, {
+      payload = {
+        ...payload,
         activityDuration: null,
         noOfNights: data?.noOfNights,
         noOfDays: data?.noOfDays
-      });
+      };
+      // Object.assign(payload, {
+      //   activityDuration: null,
+      //   noOfNights: data?.noOfNights,
+      //   noOfDays: data?.noOfDays
+      // });
     }
     if (manualValidationCheck()) {
-      if (bookingIdSearchParamValue) {
-        Object.assign(payload, {
+      if (bookingId) {
+        payload = {
+          ...payload,
           tourInquiryId: inquiryId,
           bookingId: bookingId
-        });
+        };
+        // Object.assign(payload, {
+        //   tourInquiryId: inquiryId,
+        //   bookingId: bookingId
+        // });
         tourPutMutate(payload);
-      } else if (inquiryIdSearchParamValue) {
-        Object.assign(payload, {
-          tourInquiryId: inquiryId,
-          bookingId: null
-        });
+      } else if (inquiryId) {
+        payload = { ...payload, tourInquiryId: inquiryId, bookingId: null };
+        // Object.assign(payload, {
+        //   tourInquiryId: inquiryId,
+        //   bookingId: null
+        // });
         tourPostMutate(payload);
       } else {
         tourPostMutate(payload);
@@ -465,9 +464,7 @@ export const BookingForm = ({
     `/tourBookings`,
     {
       onSuccess: () => {
-        commonReset();
-        setSearchParams((params) => params.delete('inquiryId'));
-        setSearchParams((params) => params.delete('bookingId'));
+        navigate(PACKAGE_BOOKING_CREATE);
       }
     }
   );
@@ -477,10 +474,7 @@ export const BookingForm = ({
     `/tourBookings`,
     {
       onSuccess: () => {
-        setUpdateMode(false);
-        commonReset();
-        setSearchParams((params) => params.delete('bookingId'));
-        setSearchParams((params) => params.delete('inquiryId'));
+        navigate(PACKAGE_BOOKING_CREATE);
       }
     }
   );
@@ -670,44 +664,8 @@ export const BookingForm = ({
     nonInputVariables?.noOfInfants
   ]);
 
-  /**
-   * Reset Handlers
-   */
-  const [updateMode, setUpdateMode] = useState(false);
-  useEffect(() => {
-    if (bookingIdSearchParamValue) {
-      setUpdateMode(true);
-    }
-  }, [bookingIdSearchParamValue]);
-
-  const allStatesReset = () => {
-    setBookingFormState({});
-    setCustomLocation({});
-    setCustomPackage({});
-    setValue('discountType', 1);
-    setInquiryType(null);
-    setNonInputPaymentValues({});
-    setNonInputVariables(nonInputVariablesInitial);
-    setPackageFetchId(null);
-    setShowZeroTravelerError(false);
-    setTravelerAddPanelOpenStatus(false);
-    setTravelerInfoPanelOpenStatus(false);
-    setUpdateMode(false);
-  };
-
-  const commonReset = () => {
-    resetForm();
-    allStatesReset();
-  };
-
-  const fullReset = () => {
-    commonReset();
-    setSearchParams((params) => params.delete('inquiryId'));
-    setSearchParams((params) => params.delete('bookingId'));
-  };
-
   const refillHandlerForUpdateMode = () => {
-    setPackageBookingForm(bookingFormState, setValue);
+    setPackageBookingForm(fetchedFormData, setValue);
   };
 
   useEffect(() => {
@@ -730,18 +688,18 @@ export const BookingForm = ({
     if (currentTipIndex < nonInputVariables?.noOfTravelers) {
       if (childInformation?.length < nonInputVariables?.noOfChilds) {
         appendChild(
-          bookingFormState?.travellerInformation?.[currentTipIndex] || {},
+          fetchedFormData?.travellerInformation?.[currentTipIndex] || {},
           { shouldFocus: false }
         );
         // handleChildAddRemove();
       } else if (infantInformation?.length < nonInputVariables?.noOfInfants) {
         appendInfant(
-          bookingFormState?.travellerInformation?.[currentTipIndex] || {},
+          fetchedFormData?.travellerInformation?.[currentTipIndex] || {},
           { shouldFocus: false }
         );
       } else if (adultInformation?.length < nonInputVariables?.noOfAdults) {
         appendAdult(
-          bookingFormState?.travellerInformation?.[currentTipIndex] || {},
+          fetchedFormData?.travellerInformation?.[currentTipIndex] || {},
           { shouldFocus: false }
         );
       }
@@ -831,7 +789,7 @@ export const BookingForm = ({
           <div className="form-validation">
             <div className="row">
               <div className="col-xl-6">
-                {bookingFormState?.packageCode ? (
+                {fetchedFormData?.packageCode ? (
                   <AppTourReadonlyInput
                     data={tourCode}
                     label="Tour Code"
@@ -887,7 +845,7 @@ export const BookingForm = ({
                   />
                 )}
 
-                {bookingFormState?.locationId ? (
+                {fetchedFormData?.locationId ? (
                   <AppTourReadonlyInput
                     data={inquiryLocation}
                     label="Tour Location"
@@ -1781,16 +1739,16 @@ export const BookingForm = ({
                         style={{ backgroundColor: '#362465' }}
                         onClick={() => setShowZeroTravelerError(true)}
                         disabled={tourPostLoading || tourPutLoading}>
-                        {updateMode
+                        {bookingId
                           ? tourPutLoading
                             ? 'Updating...'
                             : 'Update'
                           : tourPostLoading
-                            ? 'Saving...'
-                            : 'Save'}
+                          ? 'Saving...'
+                          : 'Save'}
                       </button>
 
-                      {updateMode ? (
+                      {bookingId ? (
                         <>
                           <button
                             type="button"
@@ -1800,7 +1758,7 @@ export const BookingForm = ({
                           </button>
                           <button
                             type="button"
-                            onClick={fullReset}
+                            onClick={() => navigate(PACKAGE_BOOKING_CREATE)}
                             className="btn btn-danger">
                             Cancel
                           </button>
@@ -1808,7 +1766,7 @@ export const BookingForm = ({
                       ) : (
                         <button
                           type="button"
-                          onClick={fullReset}
+                          onClick={() => navigate(PACKAGE_BOOKING_CREATE)}
                           className="btn btn-danger">
                           Reset
                         </button>
