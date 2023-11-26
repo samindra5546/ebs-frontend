@@ -1,8 +1,6 @@
 {
     "compilerOptions": {
         "baseUrl": ".",
-        "target": "ES6",
-        "jsx": "react",
         "paths": {
             "$flight/*": [
                 "src/flight/*"
@@ -34,9 +32,4 @@
         "src/**/*.js",
         "src/**/*.jsx",
     ],
-    "exclude": [
-        "node_modules",
-        "**/node_modules",
-        "build"
-    ]
 }
