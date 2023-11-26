@@ -1,17 +1,41 @@
+import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import DatePickerController from '../../../../flight/components/Common/FormComponents/DatePickerController';
+import ReactSelectInputController from '../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormBuilder from '../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
-import TextAreaInputController from '../../../../flight/components/Common/FormComponents/TextAreaInputController';
 
 const BookingInfo = ({ control }) => {
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Country/DropdownForCountries'
+  ]);
+
+  const { data: { data: supplierOptions = [] } = {} } = useQuery([
+    '/api/CommonSupplier/DropdownForSuppliers'
+  ]);
+
   const formInputs = [
     {
-      name: 'requestId'
+      name: 'requestCode',
+      label: 'Request Id',
+      inputProps: {
+        readOnly: true
+      }
     },
     {
-      name: 'destinationCountry',
-      controller: SelectInputController
+      name: 'requestDate',
+      controller: DatePickerController,
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
+      name: 'destinationCountryId',
+      label: 'Destination Country',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
+      }
     },
     {
       name: 'journeyDate',
@@ -22,14 +46,19 @@ const BookingInfo = ({ control }) => {
       controller: DatePickerController
     },
     {
-      name: 'numberOfTravellers'
+      name: 'numberOfTravelers',
+      inputProps: {
+        type: 'number',
+        max: 50
+      }
     },
     {
-      name: 'supplierName'
-    },
-    {
-      name: 'supplierDescription',
-      controller: TextAreaInputController
+      name: 'commonSupplierId',
+      label: 'Supplier',
+      controller: SelectInputController,
+      inputProps: {
+        options: supplierOptions
+      }
     }
   ];
 

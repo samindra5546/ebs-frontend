@@ -1,9 +1,12 @@
 import React from 'react';
+import { useWatch } from 'react-hook-form';
 import FormInputLabel from '../../../../flight/components/Common/FormComponents/FormInputLabel';
 import TextInputController from '../../../../flight/components/Common/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const PaymentDetails = ({ control }) => {
+  const bookingInfo = useWatch({ control });
+
   const formInputs = [
     {
       name: 'totalSupplierCost'
@@ -12,12 +15,35 @@ const PaymentDetails = ({ control }) => {
       name: 'totalSellingPrice'
     },
     {
-      name: 'discountInAmount'
-    },
-    {
-      name: 'netInvoicedAmount'
+      name: 'totalDiscount'
     }
   ];
+
+  const calculatedAmount = [
+    {
+      name: 'netInvoiceAmount',
+      value: bookingInfo?.totalSellingPrice - bookingInfo?.totalDiscount
+    },
+    {
+      name: 'totalPaidAmount',
+      value: bookingInfo?.totalPaidAmount
+    },
+    {
+      name: 'totalDueAmount',
+      value:
+        bookingInfo?.totalSellingPrice -
+        bookingInfo?.totalDiscount -
+        bookingInfo?.totalPaidAmount
+    },
+    {
+      name: 'grossMargin',
+      value:
+        bookingInfo?.totalSellingPrice -
+        bookingInfo?.totalSupplierCost -
+        bookingInfo?.totalDiscount
+    }
+  ];
+
   return (
     <div>
       <h4>Payment Details</h4>
@@ -51,45 +77,26 @@ const PaymentDetails = ({ control }) => {
       </div>
 
       <div>
-        <div className="form-group my-2 row justify-content-end">
-          <div className="col-lg-3">
-            <FormInputLabel label="Total Paid Amount" />
-          </div>
-          <div className="col-lg-3">
-            <input
-              type="text"
-              readOnly
-              className="form-control-plaintext"
-              value={'0.0'}
-            />
-          </div>
-        </div>
-        <div className="form-group my-2 row justify-content-end">
-          <div className="col-lg-3">
-            <FormInputLabel label="Total Due Amount" />
-          </div>
-          <div className="col-lg-3">
-            <input
-              type="text"
-              readOnly
-              className="form-control-plaintext"
-              value={'0.0'}
-            />
-          </div>
-        </div>
-        <div className="form-group my-2 row justify-content-end">
-          <div className="col-lg-3">
-            <FormInputLabel label="Gross Amount" />
-          </div>
-          <div className="col-lg-3">
-            <input
-              type="text"
-              readOnly
-              className="form-control-plaintext"
-              value={'0.0'}
-            />
-          </div>
-        </div>
+        {calculatedAmount.map(({ name, value }) => {
+          return (
+            <div key={name} className="form-group my-2 row justify-content-end">
+              <div className="col-lg-3">
+                <FormInputLabel
+                  label={convertToTitleCase(name)}
+                  inputName={name}
+                />
+              </div>
+              <div className="col-lg-3">
+                <input
+                  className="form-control"
+                  id={`input-${name}`}
+                  value={value}
+                  readOnly
+                />
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

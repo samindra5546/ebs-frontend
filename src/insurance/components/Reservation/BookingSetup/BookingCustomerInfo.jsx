@@ -1,4 +1,5 @@
 import React from 'react';
+import PhoneNumberInputController from '../../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import SimpleFormBuilder from '../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 
 const BookingCustomerInfo = ({ control }) => {
@@ -7,10 +8,16 @@ const BookingCustomerInfo = ({ control }) => {
       name: 'customerName'
     },
     {
-      name: 'phoneNumber'
+      name: 'phone',
+      label: 'Customer Phone',
+      controller: PhoneNumberInputController,
+      inputProps: {
+        countryCodeKey: 'phoneCountryCode'
+      }
     },
     {
-      name: 'customerEmailAddress',
+      name: 'email',
+      label: 'Customer Email',
       inputProps: {
         type: 'email'
       }
