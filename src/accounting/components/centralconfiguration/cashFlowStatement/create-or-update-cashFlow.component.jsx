@@ -22,13 +22,8 @@ export const CreateorUpdateCashFlow = ({
   const {
     register,
     handleSubmit,
-    watch,
     setValue,
-    getValues,
-    setFocus,
     reset,
-    clearErrors,
-    control,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(CashFlowValidationSchema),
@@ -44,15 +39,15 @@ export const CreateorUpdateCashFlow = ({
   });
 
   // Get Valid Transaction Date
-  const validDate = API.GetValidTransactionDate;
-  const {
-    data: dateData,
-    isSuccess: dataIsSuccess,
-    isLoading: dateIsLoading,
-    isError: dateIsError,
-    error: dateError,
-    refetch: dateGetRefetch,
-  } = useGET(validDate);
+  // const validDate = API.GetValidTransactionDate;
+  // const {
+  //   data: dateData,
+  //   isSuccess: dataIsSuccess,
+  //   isLoading: dateIsLoading,
+  //   isError: dateIsError,
+  //   error: dateError,
+  //   refetch: dateGetRefetch,
+  // } = useGET(validDate);
 
   //success response
   const onSuccess = (message) => {
@@ -87,11 +82,11 @@ export const CreateorUpdateCashFlow = ({
     return !weekend.includes(abbreviatedDayName);
   };
 
-  const {
-    data: transectiondate,
-    isLoading: IsLoading,
-    isError: IsError,
-  } = useGET(API.FinancialDateTransection);
+  // const {
+  //   data: transectiondate,
+  //   isLoading: IsLoading,
+  //   isError: IsError,
+  // } = useGET(API.FinancialDateTransection);
   const [addbtn, setAddBtn] = useState(false);
   const handleAddBtn = () => {
     setAddBtn(true);
@@ -134,6 +129,7 @@ export const CreateorUpdateCashFlow = ({
                     htmlFor="description"
                   >
                     Description
+                    <span className="text-danger">&nbsp;*</span>
                   </label>
                   <div className="col-lg-6">
                     <input
@@ -158,10 +154,11 @@ export const CreateorUpdateCashFlow = ({
                     htmlFor="cfsParOrder"
                   >
                     Order
+                    <span className="text-danger">&nbsp;*</span>
                   </label>
                   <div className="col-lg-6">
                     <input
-                      type="text"
+                      type="number"
                       className="form-control"
                       placeholder="Order "
                       {...register("cfsParOrder")}
@@ -179,7 +176,7 @@ export const CreateorUpdateCashFlow = ({
                     htmlFor="accStatus"
                   >
                     Status
-                    <span className="text-danger">&nbsp;*</span>
+                    
                   </label>
                   <div className="col-lg-6 d-flex align-items-center gap-2">
                     <input
