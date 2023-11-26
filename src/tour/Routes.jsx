@@ -9,7 +9,9 @@ const TourPackageReport = lazy(
   () => import('./pages/Reports/TourPackageReport')
 );
 const PackageList = lazy(() => import('./pages/PackageList'));
-const BookedPackage = lazy(() => import('../tour/pages/BookedPackage'));
+const BookedPackageListComponent = lazy(
+  () => import('../tour/pages/BookedPackage')
+);
 const TourDashboard = lazy(() => import('../tour/pages/TourDashboard'));
 const TourPackageInquirySetup = lazy(
   () => import('../tour/pages/TourPackageInquirySetup')
@@ -59,7 +61,7 @@ const TourRoutes = [
   },
   {
     path: 'booked-package',
-    element: <BookedPackage />
+    element: <BookedPackageListComponent />
   },
   {
     path: 'booking-package-invoice',

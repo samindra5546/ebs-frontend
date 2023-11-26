@@ -1,6 +1,6 @@
-import { BookedPackageList } from '../components/booked-package-list/BookedPackageList';
+import BookedPackageListComponent from '$tour/components/booked-package-list/BookedPackageListComponent';
 
 const BookedPackage = () => {
-  return <BookedPackageList />;
+  return <BookedPackageListComponent />;
 };
 export default BookedPackage;
