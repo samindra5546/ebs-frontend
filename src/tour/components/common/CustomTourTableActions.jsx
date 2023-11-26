@@ -21,6 +21,23 @@ export const EditAction = ({ onCLick }) => {
     </div>
   );
 };
+export const ResponseAction = ({ onCLick }) => {
+  return (
+    <div className="d-flex gap-1 justify-content-center " onClick={onCLick}>
+      <OverlayTrigger
+        placement="top"
+        overlay={
+          <Tooltip placement="top" className="in" id="tooltip-top">
+            Response
+          </Tooltip>
+        }>
+        <button className="btn btn-primary shadow btn-xs sharp me-1">
+          <i className="fa-solid fa-reply"></i>{' '}
+        </button>
+      </OverlayTrigger>
+    </div>
+  );
+};
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
   const { mutate: deleteMutate, isLoading: deleteLoading } = useTourDelete(
