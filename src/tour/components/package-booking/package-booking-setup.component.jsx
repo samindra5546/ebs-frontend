@@ -68,6 +68,8 @@ export const PackageBookingSetup = () => {
     `/tourInquiries/${inquiryId}`,
     {
       onSuccess: (data) => {
+        setTourInquirySearchTerm(data?.inquiryNumber);
+
         if (data?.inquiryNumber && data?.tourInquiryId) {
           setValue('inquiryId', data?.tourInquiryId);
         }
@@ -93,6 +95,9 @@ export const PackageBookingSetup = () => {
     `/tourBookings/${bookingId}`,
     {
       onSuccess: (data) => {
+        setTourInquirySearchTerm(data?.inquiryNumber);
+        setTourBookingSearchTerm(data?.bookingNumber);
+
         if (data?.bookingNumber && data?.id) {
           setValue('bookingId', data?.id);
         }
@@ -130,37 +135,47 @@ export const PackageBookingSetup = () => {
           label: tourInquiry?.displayName || tourInquiry?.name,
           value: tourInquiry?.id
         }));
-        if (inquiryData?.inquiryNumber && inquiryData?.tourInquiryId) {
-          // Inquiry id may not always exist in the dropdown data
-          const inquiryExists =
-            data?.findIndex(
-              (inquiry) => inquiry?.id === inquiryData?.tourInquiryId
-            ) !== -1
-              ? true
-              : false;
-          if (!inquiryExists) {
-            dropdownData.push({
-              label: inquiryData?.inquiryNumber,
-              value: inquiryData?.tourInquiryId
-            });
-          }
+
+        // any inquiry associated with booking is not available in the dropdownData list
+        // so we have to append it to the dropdown list in this case
+        if (bookingData?.inquiryNumber && bookingData?.tourInquiryId) {
+          dropdownData.push({
+            label: bookingData?.inquiryNumber,
+            value: bookingData?.tourInquiryId
+          });
         }
 
-        if (bookingData?.inquiryNumber && bookingData?.tourInquiryId) {
-          // Inquiry id may not always exist in the dropdown data
-          const inquiryExists =
-            data?.findIndex(
-              (inquiry) => inquiry?.id === bookingData?.tourInquiryId
-            ) !== -1
-              ? true
-              : false;
-          if (!inquiryExists) {
-            dropdownData.push({
-              label: bookingData?.inquiryNumber,
-              value: bookingData?.tourInquiryId
-            });
-          }
-        }
+        // if (inquiryData?.inquiryNumber && inquiryData?.tourInquiryId) {
+        //   // Inquiry id may not always exist in the dropdown data
+        //   const inquiryExists =
+        //     data?.findIndex(
+        //       (inquiry) => inquiry?.id === inquiryData?.tourInquiryId
+        //     ) !== -1
+        //       ? true
+        //       : false;
+        //   if (!inquiryExists) {
+        //     dropdownData.push({
+        //       label: inquiryData?.inquiryNumber,
+        //       value: inquiryData?.tourInquiryId
+        //     });
+        //   }
+        // }
+
+        // if (bookingData?.inquiryNumber && bookingData?.tourInquiryId) {
+        //   // Inquiry id may not always exist in the dropdown data
+        //   const inquiryExists =
+        //     data?.findIndex(
+        //       (inquiry) => inquiry?.id === bookingData?.tourInquiryId
+        //     ) !== -1
+        //       ? true
+        //       : false;
+        //   if (!inquiryExists) {
+        //     dropdownData.push({
+        //       label: bookingData?.inquiryNumber,
+        //       value: bookingData?.tourInquiryId
+        //     });
+        //   }
+        // }
 
         return dropdownData;
       }
@@ -181,19 +196,19 @@ export const PackageBookingSetup = () => {
           value: tourBooking?.id
         }));
 
-        if (bookingData?.bookingNumber && bookingData?.id) {
-          // bookingId may not always exist inside the dropdown data
-          const bookingExists =
-            data?.findIndex((booking) => booking?.id === bookingData?.id) !== -1
-              ? true
-              : false;
-          if (!bookingExists) {
-            dropdownData.push({
-              label: bookingData?.bookingNumber,
-              value: bookingData?.id
-            });
-          }
-        }
+        // if (bookingData?.bookingNumber && bookingData?.id) {
+        //   // bookingId may not always exist inside the dropdown data
+        //   const bookingExists =
+        //     data?.findIndex((booking) => booking?.id === bookingData?.id) !== -1
+        //       ? true
+        //       : false;
+        //   if (!bookingExists) {
+        //     dropdownData.push({
+        //       label: bookingData?.bookingNumber,
+        //       value: bookingData?.id
+        //     });
+        //   }
+        // }
 
         return dropdownData;
       }
@@ -254,7 +269,9 @@ export const PackageBookingSetup = () => {
                     }
                   }}
                   onInputChange={(val) => {
-                    setTourInquirySearchTerm(val);
+                    if (val?.length > 0) {
+                      setTourInquirySearchTerm(val);
+                    }
                   }}
                   control={control}
                 />
@@ -276,7 +293,9 @@ export const PackageBookingSetup = () => {
                     }
                   }}
                   onInputChange={(val) => {
-                    setTourBookingSearchTerm(val);
+                    if (val?.length > 0) {
+                      setTourBookingSearchTerm(val);
+                    }
                   }}
                   control={control}
                 />
