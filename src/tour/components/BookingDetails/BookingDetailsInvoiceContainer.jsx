@@ -27,7 +27,7 @@ const BookingInvoiceModal = ({
   );
 
   const [isDownloading, setIsDownloading] = useState(false);
-  const [selectedComponent, setSelectedComponent] = useState('invoicePreview');
+  const [selectedComponent, setSelectedComponent] = useState('emailConfig');
   const [invoice, setInvoice] = useState({});
 
   const handlePrint = useReactToPrint({
@@ -48,10 +48,8 @@ const BookingInvoiceModal = ({
     setInvoice(file);
   };
   useEffect(() => {
-    if (invoiceRef?.current) {
-      convertToFile(invoiceRef);
-    }
-  }, [invoiceRef.current]);
+    convertToFile(invoiceRef);
+  }, [invoiceRef.current, bookingData]);
 
   const handleButtonClick = (component) => {
     setSelectedComponent(component);
@@ -64,16 +62,6 @@ const BookingInvoiceModal = ({
           <div className="pageButtonSection py-0 my-0">
             <button
               className={`buttonStyle ${
-                selectedComponent === 'invoicePreview'
-                  ? ' active'
-                  : 'pageButton'
-              }`}
-              onClick={() => handleButtonClick('invoicePreview')}>
-              <i className="material-icons">confirmation_number</i>
-              <span className="ms-1">Invoice Preview</span>
-            </button>
-            <button
-              className={`buttonStyle ${
                 selectedComponent === 'emailConfig' ? ' active' : 'pageButton'
               }`}
               onClick={() => {
@@ -81,6 +69,17 @@ const BookingInvoiceModal = ({
               }}>
               <i className="material-icons">mail</i>
               <span className="ms-1">Email Configuration</span>
+            </button>
+
+            <button
+              className={`buttonStyle ${
+                selectedComponent === 'invoicePreview'
+                  ? ' active'
+                  : 'pageButton'
+              }`}
+              onClick={() => handleButtonClick('invoicePreview')}>
+              <i className="material-icons">confirmation_number</i>
+              <span className="ms-1">Invoice Preview</span>
             </button>
           </div>
         </Modal.Header>
@@ -107,7 +106,17 @@ const BookingInvoiceModal = ({
 
             <div>
               {selectedComponent === 'emailConfig' && (
-                <MailConfiguration mailData={mailData} invoice={invoice} />
+                <>
+                  <MailConfiguration mailData={mailData} invoice={invoice} />
+                  {!!bookingData && (
+                    <div style={{ display: 'none' }}>
+                      <BookingDetailsInvoiceCopy
+                        ref={invoiceRef}
+                        data={bookingData}
+                      />
+                    </div>
+                  )}
+                </>
               )}
               {selectedComponent === 'invoicePreview' && !!bookingData && (
                 <BookingDetailsInvoiceCopy
