@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useWatch } from 'react-hook-form';
-import DatePickerController from '../../../../flight/components/Common/FormComponents/DatePickerController';
-import FormInputLabel from '../../../../flight/components/Common/FormComponents/FormInputLabel';
-import ReactSelectInputController from '../../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import TextInputController from '../../../../flight/components/Common/FormComponents/TextInputController';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
+import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
+import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const TravellersInformation = ({ control }) => {
   const numberOfTravelers = useWatch({

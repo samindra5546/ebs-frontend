@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import DatePickerController from '../../../../flight/components/Common/FormComponents/DatePickerController';
-import ReactSelectInputController from '../../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../../flight/components/Common/FormComponents/SelectInputController';
-import SimpleFormBuilder from '../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
+import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
+import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../../../flight/components/Common/FormComponents/SelectInputController';
+import SimpleFormBuilder from '../../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 
 const BookingInfo = ({ control }) => {
   const { data: { data: countryOptions = [] } = {} } = useQuery([

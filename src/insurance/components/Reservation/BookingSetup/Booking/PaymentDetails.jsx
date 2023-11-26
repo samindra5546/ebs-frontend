@@ -1,8 +1,8 @@
 import React from 'react';
 import { useWatch } from 'react-hook-form';
-import FormInputLabel from '../../../../flight/components/Common/FormComponents/FormInputLabel';
-import TextInputController from '../../../../flight/components/Common/FormComponents/TextInputController';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
+import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
+import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const PaymentDetails = ({ control }) => {
   const bookingInfo = useWatch({ control });
