@@ -1,12 +1,12 @@
-import React from 'react'
-import InquirySetup from '../components/inquiry-response/InquirySetup'
+import React from 'react';
+import InquirySetup from '../components/inquiry-response/InquirySetup';
 
 const InquiryResponse = () => {
   return (
     <div>
-        <InquirySetup/>
+      <InquirySetup />
     </div>
-  )
-}
+  );
+};
 
 export default InquiryResponse;

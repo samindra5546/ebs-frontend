@@ -44,10 +44,10 @@ table.dataTable thead th {
   text-transform: capitalize;
   font-weight: 600;
   padding: 1.25rem 0.9375rem;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     color: $white;
   }
-  @include respond("laptop") {
+  @include respond('laptop') {
     font-size: 1rem;
   }
 }
@@ -57,10 +57,10 @@ table.dataTable tbody td {
   font-size: 1rem;
   font-weight: 400;
   border-bottom: 0;
-  @include respond("phone") {
+  @include respond('phone') {
     padding: 0.5rem 0.3125rem;
   }
-  @include respond("laptop") {
+  @include respond('laptop') {
     font-size: 0.875rem;
     padding: 0.5rem 0.9375rem;
   }
@@ -73,7 +73,7 @@ table.dataTable tr.selected {
 table.dataTable tfoot th {
   color: $dark;
   font-weight: 600;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     color: $white;
   }
 }
@@ -107,7 +107,7 @@ td.text-ov {
     &.disabled {
       color: var(--primary) !important;
     }
-    @include respond("phone") {
+    @include respond('phone') {
       height: 2.125rem;
       width: fit-content;
       line-height: 2.125rem;
@@ -128,12 +128,12 @@ td.text-ov {
       border: 0 !important;
       color: var(--primary) !important;
       background: var(--rgba-primary-1) !important;
-      @include respond("tab-land") {
+      @include respond('tab-land') {
         height: 40px;
         width: 40px;
         line-height: 3rem;
       }
-      @include respond("phone") {
+      @include respond('phone') {
         height: 2.125rem;
         width: 2.125rem;
         line-height: 2.325rem;
@@ -151,14 +151,14 @@ td.text-ov {
 }
 
 .dataTables_wrapper {
-  input[type="search"],
-  input[type="text"],
+  input[type='search'],
+  input[type='text'],
   select {
     border: 0.0625rem solid #e2e2e2;
     padding: 0.3rem 0.5rem;
     color: rgba(113, 93, 93, 1);
     border-radius: 0.3125rem;
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background: $d-bg;
       border-color: $d-border;
       color: $white;
@@ -220,7 +220,7 @@ table.dataTable.no-footer {
 }
 .paging_simple_numbers.dataTables_paginate {
   padding: 0.3125rem 0.3125rem;
-  @include respond("phone") {
+  @include respond('phone') {
     padding: 0.8125rem 0.3125rem;
   }
 }
@@ -233,7 +233,7 @@ table.dataTable.row-border tbody td,
 table.dataTable.display tbody th,
 table.dataTable.display tbody td {
   border-color: $border-color;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     border-color: $d-border;
   }
 }
@@ -370,7 +370,7 @@ table.tickettable thead th {
         padding: 1.05rem 0.9375rem;
         color: var(--secondary);
         font-weight: 400;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           color: $white;
         }
         a {
@@ -398,8 +398,8 @@ table.tickettable thead th {
 table.dataTable thead .sorting:after,
 table.dataTable thead .sorting_desc:after,
 table.dataTable thead .sorting_asc:after {
-  content: "";
-  font-family: "Font Awesome 6 Free";
+  content: '';
+  font-family: 'Font Awesome 6 Free';
   font-weight: 900;
   background-image: none;
   margin-left: 10px;
@@ -408,16 +408,16 @@ table.dataTable thead .sorting_asc:after {
 }
 table.dataTable thead .sorting:after {
   //both
-  content: "\f0dc";
+  content: '\f0dc';
 }
 table.dataTable thead .sorting_asc:after {
   //top
-  content: "\f0de";
+  content: '\f0de';
   opacity: 1;
 }
 table.dataTable thead .sorting_desc:after {
   //bottom
-  content: "\f0dd";
+  content: '\f0dd';
   opacity: 1;
 }
 .order-tbl {

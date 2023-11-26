@@ -14,7 +14,7 @@
 .asColorPicker-trigger span {
   border-radius: 0 0.5rem 0.5rem 0;
 }
-[direction="rtl"] .asColorPicker-trigger {
+[direction='rtl'] .asColorPicker-trigger {
   left: 0;
   right: auto;
 }
@@ -120,7 +120,7 @@
   &__input {
     background-color: transparent !important;
 
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background-color: transparent !important;
       border: 0.0625rem solid $d-border;
     }
@@ -197,32 +197,6 @@
           border-radius: 1rem;
         }
       }
-    }
-  }
-}
-
-.rs-date-picker-date {
-  border: 1px solid $primary;
-  border-radius: 0.625rem;
-
-  .rs-picker-toggle {
-    justify-content: start;
-    border-radius: 0.625rem;
-    background-color: $white;
-    padding: 0.52rem 0.75rem;
-  }
-
-  .rs-picker-toggle-active {
-    background-color: $input-focus-bg;
-    box-shadow: 0 0 0 0.35rem rgba(149, 104, 255, 0.25) !important;
-    outline: 0;
-  }
-}
-
-.rs-calendar-time-view {
-  .rs-calendar-time-dropdown-column {
-    ul {
-      padding-bottom: 25px !important;
     }
   }
 }

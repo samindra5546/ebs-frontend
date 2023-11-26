@@ -1,29 +1,29 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment, useEffect } from "react";
-import { Table } from "react-bootstrap";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import useNotificationSetup from "./useNotificationSetup";
-import useFlightCreate from "../../../hooks/useFlightCreate";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useEffect } from 'react';
+import { Table } from 'react-bootstrap';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import useNotificationSetup from './useNotificationSetup';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 
 const NotificationSetup = () => {
   const { notificationDispatch, notifications } = useNotificationSetup();
 
   // getting notifications data
-  const {
-    refetch,
-    data: { data: allnotifications = [] } = {},
-  } = useQuery([`/api/NotificationSetup/GetAll`], {
-    onSuccess: () => {},
-    onError: handleOnErrorValidationMessage,
-  });
+  const { refetch, data: { data: allnotifications = [] } = {} } = useQuery(
+    [`/api/NotificationSetup/GetAll`],
+    {
+      onSuccess: () => {},
+      onError: handleOnErrorValidationMessage
+    }
+  );
 
   useEffect(() => {
     if (allnotifications.length) {
       notificationDispatch({
-        type: "GetAllNotificationArea",
-        payload: allnotifications,
+        type: 'GetAllNotificationArea',
+        payload: allnotifications
       });
     }
   }, [allnotifications]);
@@ -31,14 +31,14 @@ const NotificationSetup = () => {
   // notifications area save mutation
   const { mutate: notificationAddMutate, isLoading: notificationAddLoading } =
     useFlightCreate({
-      endpoint: "/api/NotificationSetup/Add",
+      endpoint: '/api/NotificationSetup/Add',
       onSuccess: () => {
         refetch();
-      },
+      }
     });
 
   const remainNotificationsList = notifications?.filter(
-    (notification) => notification.isEmailSend || notification.isSmsSend,
+    (notification) => notification.isEmailSend || notification.isSmsSend
   );
   return (
     <Fragment>
@@ -56,15 +56,13 @@ const NotificationSetup = () => {
             <div className="card-body">
               <Table
                 responsive
-                className="primary-table-bordered table-bordered"
-              >
+                className="primary-table-bordered table-bordered">
                 <thead className="thead-primary">
                   <tr>
                     <th
                       scope="col"
                       className="text-center"
-                      style={{ width: "5%" }}
-                    >
+                      style={{ width: '5%' }}>
                       SL
                     </th>
                     <th scope="col" className="w-50">
@@ -89,9 +87,9 @@ const NotificationSetup = () => {
                           notificationAreaName,
                           isEmailSend,
                           isSmsSend,
-                          notificationAreaId,
+                          notificationAreaId
                         },
-                        idx,
+                        idx
                       ) => (
                         <tr key={idx}>
                           <th className="text-center">{idx + 1}</th>
@@ -104,11 +102,11 @@ const NotificationSetup = () => {
                               checked={isEmailSend}
                               onChange={(e) =>
                                 notificationDispatch({
-                                  type: "EMAIL",
+                                  type: 'EMAIL',
                                   payload: {
                                     status: e.target.checked,
-                                    notificationAreaId,
-                                  },
+                                    notificationAreaId
+                                  }
                                 })
                               }
                             />
@@ -121,17 +119,17 @@ const NotificationSetup = () => {
                               checked={isSmsSend}
                               onChange={(e) =>
                                 notificationDispatch({
-                                  type: "SMS",
+                                  type: 'SMS',
                                   payload: {
                                     status: e.target.checked,
-                                    notificationAreaId,
-                                  },
+                                    notificationAreaId
+                                  }
                                 })
                               }
                             />
                           </td>
                         </tr>
-                      ),
+                      )
                     )
                   )}
                 </tbody>
@@ -142,11 +140,10 @@ const NotificationSetup = () => {
                 className="btn btn-primary w-100 mt-3"
                 onClick={() =>
                   notificationAddMutate({
-                    notificationSetupList: remainNotificationsList ?? [],
+                    notificationSetupList: remainNotificationsList ?? []
                   })
-                }
-              >
-                {notificationAddLoading ? "Saving..." : "Save"}
+                }>
+                {notificationAddLoading ? 'Saving...' : 'Save'}
               </button>
             </div>
           </div>

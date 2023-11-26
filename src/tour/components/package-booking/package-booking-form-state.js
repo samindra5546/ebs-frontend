@@ -44,7 +44,8 @@ export const packageBookingFormDefaultValues = {
       age: null
     }
   ],
-  childInformation: []
+  childInformation: [],
+  infantInformation: []
 };
 
 export function getPackageBookingFormSchema() {
@@ -56,7 +57,7 @@ export function getPackageBookingFormSchema() {
       nidCardNumber: yup.string().notRequired(),
       age: yup
         .number()
-        .min(1, 'Minimum age is 1')
+        // .min(1, 'Minimum age is 1')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .notRequired(),
       gender: yup.number().notOneOf([0]).typeError('').notRequired()
@@ -71,13 +72,30 @@ export function getPackageBookingFormSchema() {
       nidCardNumber: yup.string().notRequired(),
       age: yup
         .number()
-        .min(1, 'Minimum age is 1')
-        .max(12, 'Maximum age is 12')
+        // .min(3, 'Minimum age is 3')
+        // .max(12, 'Maximum age is 12')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .notRequired(),
       gender: yup.number().notOneOf([0]).typeError('').notRequired()
     })
   );
+
+  const infantSchema = yup.array().of(
+    yup.object().shape({
+      name: yup.string().notRequired(),
+      mobileNumber: yup.string().notRequired(),
+      emailAddress: yup.string().email().notRequired(),
+      nidCardNumber: yup.string().notRequired(),
+      age: yup
+        .number()
+        // .min(1, 'Minimum age is 1')
+        // .max(2, 'Maximum age is 2')
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .notRequired(),
+      gender: yup.number().notOneOf([0]).typeError('').notRequired()
+    })
+  );
+
   return yup.object().shape(
     {
       // booking customer info
@@ -185,6 +203,12 @@ export function getPackageBookingFormSchema() {
       // travelers information
       adultInformation: adultSchema,
       childInformation: childSchema,
+      childAges: yup.array().of(
+        yup.object().shape({
+          age: yup.number().required('Child age is required')
+        })
+      ),
+      infantInformation: infantSchema,
 
       // payment details
       packageCostPrice: yup
@@ -238,6 +262,20 @@ export function getAdultsArray(formControl) {
 export function getChildrenArray(formControl) {
   return useFieldArray({
     name: 'childInformation',
+    control: formControl
+  });
+}
+
+export function getChildAgesArray(formControl) {
+  return useFieldArray({
+    name: 'childAges',
+    control: formControl
+  });
+}
+
+export function getInfantArray(formControl) {
+  return useFieldArray({
+    name: 'infantInformation',
     control: formControl
   });
 }

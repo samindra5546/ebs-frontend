@@ -1,10 +1,10 @@
-import { useState } from "react";
-import { Modal } from "react-bootstrap";
-import { useForm } from "react-hook-form";
-import { useParams } from "react-router-dom";
-import CustomInvoice from "../../../Invoices/CustomInvoice";
-import ReIssueInvoice from "../../../Invoices/ReIssueInvoice";
-import RefundInvoice from "../../../Invoices/RefundInvoice";
+import { useState } from 'react';
+import { Modal } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
+import CustomInvoice from '../../../Invoices/CustomInvoice';
+import ReIssueInvoice from '../../../Invoices/ReIssueInvoice';
+import RefundInvoice from '../../../Invoices/RefundInvoice';
 
 const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
   const [invoiceType, setInvoiceType] = useState(null);
@@ -25,23 +25,21 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
       }}
       size="xl"
       aria-labelledby="contained-modal-title-vcenter"
-      centered
-    >
+      centered>
       <Modal.Header closeButton>
         <Modal.Title id="contained-modal-title-vcenter">
           Generate New Invoice
         </Modal.Title>
       </Modal.Header>
 
-      <Modal.Body style={{ minHeight: "450px" }}>
+      <Modal.Body style={{ minHeight: '450px' }}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="row">
             <div className="col-lg-8">
               <div className="form-group row">
                 <label
                   className="col-lg-3 col-form-label"
-                  htmlFor="val-invoiceType"
-                >
+                  htmlFor="val-invoiceType">
                   Invoice Type:
                 </label>
                 <div className="col-lg-4">
@@ -49,9 +47,8 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
                     className="form-select"
                     id="val-invoiceType"
                     name="val-invoiceType"
-                    defaultValue={""}
-                    {...register("invoiceType")}
-                  >
+                    defaultValue={''}
+                    {...register('invoiceType')}>
                     <option value="" hidden>
                       --- Select One ---
                     </option>

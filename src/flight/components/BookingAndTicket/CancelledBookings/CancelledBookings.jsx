@@ -1,53 +1,53 @@
-import { useQuery } from "@tanstack/react-query";
-import React, { Fragment } from "react";
-import { AiFillEye } from "react-icons/ai";
-import { Link } from "react-router-dom";
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment } from 'react';
+import { AiFillEye } from 'react-icons/ai';
+import { Link } from 'react-router-dom';
 import {
   dateFormatter,
-  timeFormatter,
-} from "../../../../utilities/dateFormatter";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import CustomTable from "../../Common/TableComponents/CustomTable";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import ReactPagination from "../../SharedLayouts/ReactPagination";
-import { notifyError } from "../../SharedLayouts/Toaster";
+  timeFormatter
+} from '../../../../utilities/dateFormatter';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import ReactPagination from '../../SharedLayouts/ReactPagination';
+import { notifyError } from '../../SharedLayouts/Toaster';
 
 const columns = [
   {
-    field: "userId",
+    field: 'userId',
     headerName: (
       <span>
         User <br /> ID
       </span>
-    ),
+    )
   },
   {
-    field: "bookingCode",
+    field: 'bookingCode',
     headerName: (
       <span>
         Booking <br /> ID
       </span>
-    ),
+    )
   },
   {
-    field: "supplierPNR",
+    field: 'supplierPNR',
     headerName: (
       <span>
         Supplier <br /> PNR
       </span>
-    ),
+    )
   },
   {
-    field: "airlinePNR",
+    field: 'airlinePNR',
     headerName: (
       <span>
         Airline <br /> PNR
       </span>
-    ),
+    )
   },
   {
-    field: "bookingDate",
+    field: 'bookingDate',
     headerName: (
       <span>
         Booking <br /> Date &
@@ -61,103 +61,103 @@ const columns = [
           {value && timeFormatter(value)}
         </p>
       );
-    },
+    }
   },
   {
-    field: "airline",
-    headerName: "Airline",
+    field: 'airline',
+    headerName: 'Airline'
   },
   {
-    field: "route",
-    headerName: "Route",
+    field: 'route',
+    headerName: 'Route',
     renderCell: ({ value }) => {
-      return value?.split(",")?.map((r, i) => {
+      return value?.split(',')?.map((r, i) => {
         return (
           <p key={i} className="m-0">
             {r}
           </p>
         );
       });
-    },
+    }
   },
   {
-    field: "flightDate",
+    field: 'flightDate',
     headerName: (
       <span>
         Flight <br /> Date
       </span>
     ),
     renderCell: ({ value }) => {
-      return value?.split(",")?.map((r, i) => {
+      return value?.split(',')?.map((r, i) => {
         return (
           <p key={i} className="m-0">
             {r}
           </p>
         );
       });
-    },
+    }
   },
   {
-    field: "tripType",
+    field: 'tripType',
     headerName: (
       <span>
         Trip <br /> Type
       </span>
-    ),
+    )
   },
   {
-    field: "pax",
-    headerName: "Pax",
+    field: 'pax',
+    headerName: 'Pax',
     renderCell: ({ value }) => {
-      return value?.split(",")?.map((r, i) => {
+      return value?.split(',')?.map((r, i) => {
         return (
           <p key={i} className="m-0">
             {r}
           </p>
         );
       });
-    },
+    }
   },
   {
-    field: "primaryTravelerName",
+    field: 'primaryTravelerName',
     headerName: (
       <span>
         Primary <br /> Traveler <br /> Name
       </span>
-    ),
+    )
   },
   {
-    field: "primaryTravelerPhone",
+    field: 'primaryTravelerPhone',
     headerName: (
       <span>
         Primary <br /> Traveler <br /> Phone
       </span>
-    ),
+    )
   },
   {
-    field: "status",
-    headerName: "Status",
+    field: 'status',
+    headerName: 'Status'
   },
   {
-    field: "cancelledBy",
+    field: 'cancelledBy',
     headerName: (
       <span>
         Cancelled <br /> By
       </span>
-    ),
+    )
   },
   {
-    field: "action",
-    headerName: "Action",
-    bodyClasses: "text-center",
+    field: 'action',
+    headerName: 'Action',
+    bodyClasses: 'text-center',
     renderCell: () => {
       return (
-        <Link to={"/invoice-registry"} title="View Details">
+        <Link to={'/invoice-registry'} title="View Details">
           <AiFillEye className="text-primary fs-3" />
         </Link>
       );
-    },
-  },
+    }
+  }
 ];
 
 const CancelledBookings = () => {
@@ -166,19 +166,19 @@ const CancelledBookings = () => {
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
     [
-      `/api/CancelledBooking/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/CancelledBooking/GetAll?BookingId=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onError: (error) => {
         notifyError(error?.response?.data?.message);
-      },
-    },
+      }
+    }
   );
   return (
     <Fragment>
       <PageTitle
-        activeMenu={"Cancelled Bookings"}
-        motherMenu={"Action Center"}
+        activeMenu={'Cancelled Bookings'}
+        motherMenu={'Action Center'}
       />
       <div className="col-lg-12">
         <div className="card">
@@ -201,8 +201,7 @@ const CancelledBookings = () => {
                     name="page"
                     id="page"
                     className="form-select"
-                    onChange={(e) => setSize(e.target.value)}
-                  >
+                    onChange={(e) => setSize(e.target.value)}>
                     <option value={10}>10</option>
                     <option value={20}>20</option>
                     <option value={50}>50</option>

@@ -1,37 +1,37 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import React, { Fragment, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import flightAPI from "../../helpers/flightAPI";
-import mutationToaster from "../../helpers/mutationToaster";
-import useUrlPagination from "../../hooks/useUrlPagination";
-import TableSearchBar from "../Common/TableComponents/TableSearchBar";
-import PageTitle from "../SharedLayouts/PageTitle";
-import ModuleTable from "./ModuleTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import flightAPI from '../../helpers/flightAPI';
+import mutationToaster from '../../helpers/mutationToaster';
+import useUrlPagination from '../../hooks/useUrlPagination';
+import TableSearchBar from '../Common/TableComponents/TableSearchBar';
+import PageTitle from '../SharedLayouts/PageTitle';
+import ModuleTable from './ModuleTable';
 
 const Modules = () => {
-  const [moduleId, setModuleId] = useState("");
+  const [moduleId, setModuleId] = useState('');
   const inputFormRef = useRef(null);
 
   //getting modules data
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [singleModule, setSingleModule] = useState("");
+  const [singleModule, setSingleModule] = useState('');
 
   const {
     data: allModules,
     isLoading: allModulesLoading,
-    refetch,
+    refetch
   } = useQuery(
     [
-      `/api/Module/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+      `/api/Module/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   //Module create schema
@@ -40,35 +40,35 @@ const Modules = () => {
       name: yup
         .string()
         .trim()
-        .required("Module name is required")
-        .max(200, "Module name should be less than 200 characters"),
+        .required('Module name is required')
+        .max(200, 'Module name should be less than 200 characters')
     })
     .required();
 
   // Module create mutation
   const { mutate: moduleAddMutate, isLoading: moduleLoading } = useMutation(
-    (payload) => mutationToaster(flightAPI.post("/api/Module/Add", payload)),
+    (payload) => mutationToaster(flightAPI.post('/api/Module/Add', payload)),
     {
       onSuccess: () => {
         reset();
         refetch();
-      },
-    },
+      }
+    }
   );
 
   // Module update mutation
   const { mutate: moduleUpdateMutate, isLoading: moduleUpdateLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(flightAPI.put("/api/Module/Update", payload)),
+        mutationToaster(flightAPI.put('/api/Module/Update', payload)),
       {
         onSuccess: () => {
           refetch();
           reset();
-          setModuleId("");
+          setModuleId('');
           setSingleModule(null);
-        },
-      },
+        }
+      }
     );
 
   // Module submit form
@@ -79,17 +79,17 @@ const Modules = () => {
     setFocus,
     reset,
     clearErrors,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
-    resolver: yupResolver(module_schema),
+    mode: 'all',
+    resolver: yupResolver(module_schema)
   });
 
   const onSubmit = (data) => {
     if (moduleId) {
       moduleUpdateMutate({
         ...singleModule,
-        ...data,
+        ...data
       });
     } else {
       moduleAddMutate(data);
@@ -100,18 +100,18 @@ const Modules = () => {
     clearErrors();
     setSingleModule(data);
     setModuleId(data?.id);
-    setValue("name", data?.name);
-    setFocus("name");
+    setValue('name', data?.name);
+    setFocus('name');
     window.scrollTo({
-      behavior: "smooth",
-      top: inputFormRef.current?.offsetTop,
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
     });
   };
 
   const singleUpdate = (data) => {
     clearErrors();
-    setValue("name", data?.name);
-    setFocus("name");
+    setValue('name', data?.name);
+    setFocus('name');
   };
 
   return (
@@ -128,7 +128,7 @@ const Modules = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {moduleId ? "Update" : "Add"} Module
+                {moduleId ? 'Update' : 'Add'} Module
               </h4>
             </div>
             <div className="card-body">
@@ -137,15 +137,13 @@ const Modules = () => {
                   className="form-valide"
                   action="#"
                   method="post"
-                  onSubmit={handleSubmit(onSubmit)}
-                >
+                  onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-modulename"
-                        >
+                          htmlFor="val-modulename">
                           Module Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -156,7 +154,7 @@ const Modules = () => {
                             id="val-modulename"
                             name="val-modulename"
                             placeholder="Enter module name"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -171,17 +169,15 @@ const Modules = () => {
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={moduleLoading}
-                            >
-                              {moduleLoading ? `Saving...` : "Save"}
+                              disabled={moduleLoading}>
+                              {moduleLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={moduleUpdateLoading}
-                            >
-                              {moduleUpdateLoading ? "Updating..." : "Update"}
+                              disabled={moduleUpdateLoading}>
+                              {moduleUpdateLoading ? 'Updating...' : 'Update'}
                             </button>
                           )}
                           {moduleId && (
@@ -190,8 +186,7 @@ const Modules = () => {
                               onClick={() => {
                                 singleUpdate(singleModule);
                               }}
-                              className="btn btn-info"
-                            >
+                              className="btn btn-info">
                               Reset
                             </button>
                           )}
@@ -199,12 +194,11 @@ const Modules = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setModuleId("");
+                              setModuleId('');
                               setSingleModule(null);
                             }}
-                            className="btn btn-danger"
-                          >
-                            {moduleId ? "Cancel" : "Reset"}
+                            className="btn btn-danger">
+                            {moduleId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
@@ -217,7 +211,7 @@ const Modules = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Modules List</h4>
               <TableSearchBar />
             </div>

@@ -1,37 +1,37 @@
-import { DndContext, closestCenter } from "@dnd-kit/core";
+import { DndContext, closestCenter } from '@dnd-kit/core';
 import {
   SortableContext,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
-import mutationToaster from "../../../helpers/mutationToaster";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import TopAirlinesDraggableItem from "./TopAirlinesDraggableItem";
+  verticalListSortingStrategy
+} from '@dnd-kit/sortable';
+import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import Swal from 'sweetalert2';
+import flightAPI from '../../../helpers/flightAPI';
+import mutationToaster from '../../../helpers/mutationToaster';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import TopAirlinesDraggableItem from './TopAirlinesDraggableItem';
 
 const TopAirlinesTable = ({
   topAirlinesData,
   topAirlinesLoading,
   topAirlineUpdateHandler,
-  refetch,
+  refetch
 }) => {
-  const [topAirlineId, setTopAirlineId] = useState("");
+  const [topAirlineId, setTopAirlineId] = useState('');
 
   // Delete mutation
   const { mutate: airlineDeleteMutation } = useMutation(
     () => flightAPI.delete(`/api/TopAirline/Delete/${topAirlineId}`),
     {
       onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
       },
-      onError: handleOnErrorValidationMessage,
-    },
+      onError: handleOnErrorValidationMessage
+    }
   );
 
   const topAirlineDeleteHandler = (id) => {
@@ -47,12 +47,12 @@ const TopAirlinesTable = ({
 
   const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
     (payload) =>
-      mutationToaster(flightAPI.post("/api/TopAirline/Reorder", payload)),
+      mutationToaster(flightAPI.post('/api/TopAirline/Reorder', payload)),
     {
       onSuccess: () => {
         refetch();
-      },
-    },
+      }
+    }
   );
 
   // on draggable handler
@@ -78,7 +78,7 @@ const TopAirlinesTable = ({
 
         item.priority = priority;
         return item;
-      }),
+      })
     };
 
     reorderMutation(payload);
@@ -89,18 +89,18 @@ const TopAirlinesTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               Move
             </th>
-            <th scope="col" className="text-center" style={{ width: "4%" }}>
+            <th scope="col" className="text-center" style={{ width: '4%' }}>
               SL
             </th>
-            <th scope="col" style={{ width: "10%" }}>
+            <th scope="col" style={{ width: '10%' }}>
               Image
             </th>
             <th scope="col">Airlines Name</th>
             <th scope="col">Status</th>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -112,12 +112,10 @@ const TopAirlinesTable = ({
           <tbody>
             <DndContext
               collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
+              onDragEnd={handleDragEnd}>
               <SortableContext
                 items={topAirlinesData}
-                strategy={verticalListSortingStrategy}
-              >
+                strategy={verticalListSortingStrategy}>
                 {topAirlinesData?.map((topAirline = {}, i) => (
                   <TopAirlinesDraggableItem
                     i={i}

@@ -9,6 +9,7 @@ const CustomSelect = ({
   defaultValue,
   options,
   control,
+  placeholder = '',
   isRequired = false,
   conditions = {},
   isMultiSelect = false,
@@ -60,7 +61,7 @@ const CustomSelect = ({
                   className={`form-select ${
                     error?.message && 'border-danger'
                   }`}>
-                  <option value="">--Select--</option>
+                  <option value="">{placeholder || `--Select--`}</option>
                   {options?.length > 0 &&
                     options.map((item, index) => {
                       const value = 'value' in item ? item.value : item?.id;
@@ -68,8 +69,8 @@ const CustomSelect = ({
                         'label' in item
                           ? item.label
                           : 'displayName' in item
-                          ? item.displayName
-                          : item?.name;
+                            ? item.displayName
+                            : item?.name;
                       return (
                         <option key={`${index}-${value}`} value={value}>
                           {label}

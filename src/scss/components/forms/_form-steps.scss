@@ -1,5 +1,5 @@
-@import "../../abstracts/variable";
-@import "../../abstracts/mixin";
+@import '../../abstracts/variable';
+@import '../../abstracts/mixin';
 
 // form-wizard
 .form-wizard {
@@ -34,7 +34,7 @@
         z-index: 1;
       }
       &:after {
-        content: "" !important;
+        content: '' !important;
         position: absolute;
         top: 50%;
         left: 50%;
@@ -97,7 +97,7 @@
       background-color: #eef5f9;
       text-align: center;
       margin: auto;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         background-color: $d-bg;
       }
       @include respond(phone) {
@@ -127,13 +127,13 @@
         }
       }
 
-      input[type="radio"] {
+      input[type='radio'] {
         display: none;
       }
     }
   }
 
-  @include respond("phone-land") {
+  @include respond('phone-land') {
     .nav-wizard {
       flex-direction: unset !important;
     }
@@ -141,7 +141,7 @@
       height: 100% !important;
     }
   }
-  @include respond("phone") {
+  @include respond('phone') {
     .nav-wizard {
       li {
         .nav-link {

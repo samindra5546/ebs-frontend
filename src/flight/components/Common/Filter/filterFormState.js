@@ -1,13 +1,13 @@
-import * as yup from "yup";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from 'yup';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 function getFilterFormSchema(terms) {
   // add a new schema to this library
   // for any new filter term that you
   // want to use
   const schemaLibrary = {
-    bookingCode: yup.string().notRequired(),
+    bookingCode: yup.string().notRequired()
   };
 
   const selectedSchemas = {};
@@ -20,36 +20,36 @@ function getFilterFormSchema(terms) {
     {
       fromDate: yup
         .date()
-        .when("toDate", {
+        .when('toDate', {
           is: (val) => val,
           then: (schema) =>
             schema
               .max(
-                yup.ref("toDate"),
-                "From date must not be greater than the to date",
+                yup.ref('toDate'),
+                'From date must not be greater than the to date'
               )
-              .required("From date is a required field"),
-          otherwise: (schema) => schema.notRequired(),
+              .required('From date is a required field'),
+          otherwise: (schema) => schema.notRequired()
         })
-        .typeError(""),
+        .typeError(''),
       toDate: yup
         .date()
-        .when("fromDate", {
+        .when('fromDate', {
           is: (val) => val,
           then: (schema) =>
             schema
               .min(
-                yup.ref("fromDate"),
-                "To date must not be less than the from date",
+                yup.ref('fromDate'),
+                'To date must not be less than the from date'
               )
-              .required("To date is a required field"),
-          otherwise: (schema) => schema.notRequired(),
+              .required('To date is a required field'),
+          otherwise: (schema) => schema.notRequired()
         })
-        .typeError(""),
+        .typeError(''),
 
-      ...selectedSchemas,
+      ...selectedSchemas
     },
-    ["fromDate", "toDate"],
+    ['fromDate', 'toDate']
   );
 }
 
@@ -61,19 +61,19 @@ export function getFilterForm(terms) {
   });
 
   return useForm({
-    mode: "all",
+    mode: 'all',
     resolver: yupResolver(getFilterFormSchema(terms)),
     defaultValues: {
       fromDate: null,
       toDate: null,
-      ...termDefaults,
-    },
+      ...termDefaults
+    }
   });
 }
 
 export function setFilterForm(data, setValue, terms) {
-  setValue("fromDate", data?.fromDate);
-  setValue("toDate", data?.toDate);
+  setValue('fromDate', data?.fromDate);
+  setValue('toDate', data?.toDate);
   terms?.forEach((termName) => {
     setValue(termName, data?.[termName]);
   });

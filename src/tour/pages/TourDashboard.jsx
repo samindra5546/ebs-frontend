@@ -1,4 +1,4 @@
-import { DashboardTour } from "../components/tour-dashboard/DashboardTour";
+import { DashboardTour } from '../components/tour-dashboard/DashboardTour';
 
 const TourDashboard = () => {
   return <DashboardTour />;

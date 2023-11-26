@@ -1,23 +1,25 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useState } from 'react';
 //import Metismenu from "metismenujs";
 /// Scroll
-import Collapse from "react-bootstrap/Collapse";
-import PerfectScrollbar from "react-perfect-scrollbar";
+import Collapse from 'react-bootstrap/Collapse';
+import PerfectScrollbar from 'react-perfect-scrollbar';
 
 /// Link
-import { useScrollPosition } from "@n8tb1t/use-scroll-position";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { useMenuContext } from "../../../context/MenuProvider";
-import { ThemeContext } from "../../../context/ThemeContext";
+import { useScrollPosition } from '@n8tb1t/use-scroll-position';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useMenuContext } from '../../../context/MenuProvider';
+import { ThemeContext } from '../../../context/ThemeContext';
 
 const SideBar = () => {
   const {
-    iconHover = "",
+    iconHover = '',
     sidebarposition,
     headerposition,
-    sidebarLayout,
+    sidebarLayout
   } = useContext(ThemeContext);
   const { pathname } = useLocation();
+  const pathNameList = pathname?.split('/');
+  const menuPath = pathNameList[1] ?? '';
 
   //For scroll
   const [hideOnScroll, setHideOnScroll] = useState(true);
@@ -26,20 +28,15 @@ const SideBar = () => {
       const isShow = currPos.y > prevPos.y;
       if (isShow !== hideOnScroll) setHideOnScroll(isShow);
     },
-    [hideOnScroll],
+    [hideOnScroll]
   );
-
-  /// Path
-  let path = window.location.pathname;
-  path = path.split("/");
-  path = path[path.length - 1];
 
   const {
     menuData,
     activeMenu,
     activeSubmenu,
     handleActiveMenuChange,
-    handleActiveSubmenuChange,
+    handleActiveSubmenuChange
   } = useMenuContext();
 
   // useEffect(() => {
@@ -51,29 +48,28 @@ const SideBar = () => {
   return (
     <div
       className={`deznav  border-right ${iconHover} ${
-        sidebarposition.value === "fixed" &&
-        sidebarLayout.value === "horizontal" &&
-        headerposition.value === "static"
+        sidebarposition.value === 'fixed' &&
+        sidebarLayout.value === 'horizontal' &&
+        headerposition.value === 'static'
           ? hideOnScroll > 120
-            ? "fixed"
-            : ""
-          : ""
+            ? 'fixed'
+            : ''
+          : ''
       }`}
       style={{
-        borderRadius: "0",
-      }}
-    >
+        borderRadius: '0'
+      }}>
       <PerfectScrollbar className="deznav-scroll">
         <ul className="metismenu" id="menu">
-          <li className={"mm-show " + (pathname === "/" ? "mm-active" : "")}>
-            <NavLink to={"/"}>
+          <li className={'mm-show ' + (pathname === '/' ? 'mm-active' : '')}>
+            <NavLink to={'/'}>
               <i className="material-icons">grid_view</i>
               <span className="nav-text">Dashboard</span>
             </NavLink>
           </li>
           {menuData?.map((data, index) => {
-            let menuClass = index === 1 ? "mm-active" : "mm-collapse";
-            if (menuClass === "menu-title") {
+            let menuClass = index === 1 ? 'mm-active' : 'mm-collapse';
+            if (menuClass === 'menu-title') {
               return (
                 <li className={menuClass} key={index}>
                   {data?.name}
@@ -82,17 +78,15 @@ const SideBar = () => {
             } else {
               return (
                 <li
-                  className={` ${activeMenu === data?.id ? "mm-active" : ""}`}
-                  key={index}
-                >
+                  className={` ${activeMenu === data?.id ? 'mm-active' : ''}`}
+                  key={index}>
                   {data?.children && data?.children.length > 0 ? (
                     <Link
-                      to={"#"}
+                      to={'#'}
                       className="has-arrow"
                       onClick={() => {
                         handleActiveMenuChange(data?.id);
-                      }}
-                    >
+                      }}>
                       <i className="material-icons">{data?.icon}</i>
                       <span className="nav-text">{data?.name}</span>
                     </Link>
@@ -106,29 +100,26 @@ const SideBar = () => {
                     <Collapse in={activeMenu === data?.id ? true : false}>
                       <ul
                         className={`${
-                          menuClass === "mm-collapse" ? "mm-show" : ""
-                        }`}
-                      >
+                          menuClass === 'mm-collapse' ? 'mm-show' : ''
+                        }`}>
                         {data?.children &&
                           data?.children.map((data, index) => {
                             return (
                               <li
                                 key={index}
                                 className={`${
-                                  activeSubmenu === data?.id ? "mm-active" : ""
-                                }`}
-                              >
+                                  activeSubmenu === data?.id ? 'mm-active' : ''
+                                }`}>
                                 {data?.children && data?.children.length > 0 ? (
                                   <>
                                     <NavLink
                                       to={data?.action}
                                       className={
-                                        !data?.isLeaf ? "has-arrow" : ""
+                                        !data?.isLeaf ? 'has-arrow' : ''
                                       }
                                       onClick={() => {
                                         handleActiveSubmenuChange(data?.id);
-                                      }}
-                                    >
+                                      }}>
                                       {data?.name}
                                     </NavLink>
                                     <Collapse
@@ -136,27 +127,24 @@ const SideBar = () => {
                                         activeSubmenu === data?.id
                                           ? true
                                           : false
-                                      }
-                                    >
+                                      }>
                                       <ul
                                         className={`${
-                                          menuClass === "mm-collapse"
-                                            ? "mm-show"
-                                            : ""
-                                        }`}
-                                      >
+                                          menuClass === 'mm-collapse'
+                                            ? 'mm-show'
+                                            : ''
+                                        }`}>
                                         {data?.children &&
                                           data?.children.map((data, index) => {
                                             return (
                                               <li key={index}>
                                                 <Link
                                                   className={`${
-                                                    path === data?.action
-                                                      ? "mm-active"
-                                                      : ""
+                                                    menuPath === data?.action
+                                                      ? 'mm-active'
+                                                      : ''
                                                   }`}
-                                                  to={data?.action}
-                                                >
+                                                  to={data?.action}>
                                                   {data?.name}
                                                 </Link>
                                               </li>
@@ -169,11 +157,10 @@ const SideBar = () => {
                                   <Link
                                     to={data?.action}
                                     className={`${
-                                      pathname === `/${data?.action}`
-                                        ? "active-link"
-                                        : ""
-                                    }`}
-                                  >
+                                      menuPath === data?.action
+                                        ? 'active-link'
+                                        : ''
+                                    }`}>
                                     {data?.name}
                                   </Link>
                                 )}

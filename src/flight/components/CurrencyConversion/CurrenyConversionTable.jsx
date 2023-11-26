@@ -1,12 +1,12 @@
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../helpers/swalConfirmations";
-import TablePagination from "../Common/TableComponents/TablePagination";
-import Loader from "../SharedLayouts/Loader";
-import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
-import useFlightDelete from "../../hooks/useFlightDelete";
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import Swal from 'sweetalert2';
+import { deleteConfirmation } from '../../helpers/swalConfirmations';
+import TablePagination from '../Common/TableComponents/TablePagination';
+import Loader from '../SharedLayouts/Loader';
+import TableEmptyMessage from '../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../SharedLayouts/TableLoaderSkeleton';
+import useFlightDelete from '../../hooks/useFlightDelete';
 
 const CurrenyConversionTable = ({
   allCurrencyConversionData,
@@ -15,24 +15,24 @@ const CurrenyConversionTable = ({
   size,
   currencyConvUpdateHandler,
   refetch,
-  reset,
+  reset
 }) => {
-  const [currencyConId, setCurrencyConId] = useState("");
+  const [currencyConId, setCurrencyConId] = useState('');
 
   // currency coversrion Delete mutation
   const {
     mutate: currencyConvDeleteMutate,
-    isLoading: currencyConvDeleteLoading,
+    isLoading: currencyConvDeleteLoading
   } = useFlightDelete({
-    endpoint: "/api/CurrencyConversion/Delete",
+    endpoint: '/api/CurrencyConversion/Delete',
     enabled: !!currencyConId,
     onSuccess: (response) => {
-      Swal.fire("Deleted!", `${response.data.message}`, "success");
+      Swal.fire('Deleted!', `${response.data.message}`, 'success');
       refetch();
       reset();
       // setCurrencyConIdFromParent("");
-      setCurrencyConId("");
-    },
+      setCurrencyConId('');
+    }
   });
 
   const currencyConvDeleteHandler = (id) => {
@@ -52,7 +52,7 @@ const CurrenyConversionTable = ({
         <Table responsive className="primary-table-bordered table-bordered">
           <thead className="thead-primary">
             <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
+              <th scope="col" className="text-center" style={{ width: '3%' }}>
                 SL
               </th>
               <th scope="col" className="w-25">
@@ -64,7 +64,7 @@ const CurrenyConversionTable = ({
               <th scope="col" className="w-25">
                 Rate
               </th>
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
+              <th scope="col" className="text-center" style={{ width: '5%' }}>
                 Action
               </th>
             </tr>
@@ -85,13 +85,12 @@ const CurrenyConversionTable = ({
                       </th>
                       <td>{fromCurrencyName}</td>
                       <td>{toCurrencyName}</td>
-                      <td>{rate.toLocaleString("en-IN")}</td>
+                      <td>{rate.toLocaleString('en-IN')}</td>
                       <td>
                         <div className="d-flex gap-1 justify-content-center">
                           <button
                             onClick={() => currencyConvUpdateHandler(item)}
-                            className="btn btn-primary shadow btn-xs sharp me-1"
-                          >
+                            className="btn btn-primary shadow btn-xs sharp me-1">
                             <i className="fas fa-pencil-alt"></i>
                           </button>
                           {currencyConvDeleteLoading && currencyConId === id ? (
@@ -101,8 +100,7 @@ const CurrenyConversionTable = ({
                               className="btn btn-danger shadow btn-xs sharp"
                               onClick={() => {
                                 currencyConvDeleteHandler(id);
-                              }}
-                            >
+                              }}>
                               <i className="fa fa-trash"></i>
                             </button>
                           )}
