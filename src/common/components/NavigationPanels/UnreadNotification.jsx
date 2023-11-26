@@ -1,33 +1,33 @@
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { Dropdown } from "react-bootstrap";
-import { HiOutlineTicket } from "react-icons/hi";
-import { LuFileWarning } from "react-icons/lu";
-import { TbBrandBooking, TbTicketOff } from "react-icons/tb";
-import PerfectScrollbar from "react-perfect-scrollbar";
-import { Link } from "react-router-dom";
-import Loader from "../../../flight/components/SharedLayouts/Loader";
-import flightAPI from "../../../flight/helpers/flightAPI";
-import mutationToaster from "../../../flight/helpers/mutationToaster";
-import { prettyDateTime } from "../../../utilities/dateFormatter";
+import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { Dropdown } from 'react-bootstrap';
+import { HiOutlineTicket } from 'react-icons/hi';
+import { LuFileWarning } from 'react-icons/lu';
+import { TbBrandBooking, TbTicketOff } from 'react-icons/tb';
+import PerfectScrollbar from 'react-perfect-scrollbar';
+import { Link } from 'react-router-dom';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import flightAPI from '../../../flight/helpers/flightAPI';
+import mutationToaster from '../../../flight/helpers/mutationToaster';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
 
 const statusIcons = {
   1: <TbBrandBooking className="bg-white fs-1 rounded-circle p-1" />,
   2: <LuFileWarning className="bg-white fs-1 rounded-circle p-1" />,
   3: <HiOutlineTicket className="bg-white fs-1 rounded-circle p-1" />,
-  4: <TbTicketOff className="bg-white fs-1 rounded-circle p-1" />,
+  4: <TbTicketOff className="bg-white fs-1 rounded-circle p-1" />
 };
 
 const statusColors = {
-  1: "success",
-  2: "danger",
-  3: "success",
-  4: "danger",
+  1: 'success',
+  2: 'danger',
+  3: 'success',
+  4: 'danger'
 };
 
 const UnreadNotification = ({
   notifications = [],
-  refetchNotification = false,
+  refetchNotification = false
 }) => {
   const [updateId, setUpdateId] = useState(null);
 
@@ -35,16 +35,16 @@ const UnreadNotification = ({
     useMutation(
       () =>
         mutationToaster(
-          flightAPI.put("/api/PushNotification/Update", {
-            id: updateId,
-          }),
+          flightAPI.put('/api/PushNotification/Update', {
+            id: updateId
+          })
         ),
       {
         onSuccess: () => {
           setUpdateId(null);
           refetchNotification();
-        },
-      },
+        }
+      }
     );
 
   const handleNotificationClick = (id) => {
@@ -58,8 +58,7 @@ const UnreadNotification = ({
     <div className="notification_container">
       <Dropdown.Menu
         align="right"
-        className="mt-2 dropdown-menu dropdown-menu-end"
-      >
+        className="mt-2 dropdown-menu dropdown-menu-end">
         <PerfectScrollbar className="widget-media dz-scroll p-3 unread-notif-panel">
           {notifications?.length ? (
             <ul className="timeline">
@@ -67,14 +66,12 @@ const UnreadNotification = ({
                 <li
                   key={index}
                   className="notification-item"
-                  onClick={() => handleNotificationClick(notification?.id)}
-                >
+                  onClick={() => handleNotificationClick(notification?.id)}>
                   <div className="timeline-panel">
                     <div
                       className={`media me-2 text-${
                         statusColors[notification?.status]
-                      }`}
-                    >
+                      }`}>
                       {readLoading && updateId === notification?.id ? (
                         <Loader />
                       ) : (

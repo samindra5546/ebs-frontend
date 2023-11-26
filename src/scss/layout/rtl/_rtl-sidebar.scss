@@ -1,5 +1,5 @@
 //sidebar styles
-[direction="rtl"] {
+[direction='rtl'] {
   text-align: right;
 
   .deznav {
@@ -19,7 +19,7 @@
       li {
         & > a {
           i {
-            @at-root [data-sidebar-style="full"]#{&} {
+            @at-root [data-sidebar-style='full']#{&} {
               padding: 0 0 0 0;
               margin-right: 0;
               margin-left: 0.625rem;
@@ -28,12 +28,12 @@
           svg {
             margin-left: 0.3125rem;
             margin-right: 0;
-            @at-root [data-sidebar-style="compact"]#{&} {
+            @at-root [data-sidebar-style='compact']#{&} {
               left: auto;
               margin-left: auto;
               margin-right: auto;
             }
-            @at-root [data-sidebar-style="icon-hover"]#{&} {
+            @at-root [data-sidebar-style='icon-hover']#{&} {
               margin-left: 0;
             }
           }
@@ -56,10 +56,10 @@
           left: 1.5625rem;
           right: auto;
 
-          @at-root [data-layout="horizontal"]#{&} {
+          @at-root [data-layout='horizontal']#{&} {
             left: 1.125rem;
           }
-          @at-root [data-sidebar-style="modern"]#{&} {
+          @at-root [data-sidebar-style='modern']#{&} {
             -webkit-transform: rotate(-45deg) translateY(-50%);
             transform: rotate(-45deg) translateY(-50%);
           }
@@ -68,24 +68,24 @@
     }
   }
 
-  &[data-sidebar-style="full"][data-layout="vertical"] {
+  &[data-sidebar-style='full'][data-layout='vertical'] {
     .deznav .metismenu > li .has-arrow:after {
       left: 1.5rem;
       right: auto;
     }
   }
-  &[data-sidebar-style="mini"] {
+  &[data-sidebar-style='mini'] {
     .deznav .metismenu > li > a > i {
       padding: 0;
     }
-    &[data-layout="vertical"] {
+    &[data-layout='vertical'] {
       .deznav .metismenu > li > ul a.has-arrow:after {
         left: 1.5625rem;
         right: auto;
       }
     }
   }
-  &[data-sidebar-style="compact"] {
+  &[data-sidebar-style='compact'] {
     .deznav {
       .metismenu li {
         & > a i {
@@ -100,7 +100,7 @@
       }
     }
   }
-  &[data-sidebar-style="full"][data-layout="vertical"] {
+  &[data-sidebar-style='full'][data-layout='vertical'] {
     .menu-toggle {
       .deznav {
         .metismenu {

@@ -1,23 +1,23 @@
-import { useMutation } from "@tanstack/react-query";
-import flightAPI from "../helpers/flightAPI";
-import mutationToaster from "../helpers/mutationToaster";
+import { useMutation } from '@tanstack/react-query';
+import flightAPI from '../helpers/flightAPI';
+import mutationToaster from '../helpers/mutationToaster';
 
 const useFlightDelete = ({
-  endpoint = "",
+  endpoint = '',
   onSuccess = () => {},
   onError = () => {},
-  onSettled = () => {},
+  onSettled = () => {}
 }) => {
   const mutation = useMutation(
     (deleteId) =>
       mutationToaster(flightAPI.delete(`${endpoint}/${deleteId}`), {
-        pending: "Deleting entry...",
+        pending: 'Deleting entry...'
       }),
     {
       onSuccess,
       onError,
-      onSettled,
-    },
+      onSettled
+    }
   );
 
   return mutation;

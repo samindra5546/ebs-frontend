@@ -1,18 +1,6 @@
 import React from 'react';
 
 const PaymentDetailsCard = ({ props = {} }) => {
-  const {
-    packageName,
-    packageId,
-    totalPrice,
-    grandTotal,
-    discount,
-    totalPaid,
-    totalDue,
-    itemOverview,
-    travellerCount
-  } = props?.data;
-
   return (
     <div className="mx-4 mt-3 ticket-card-container break-avoid">
       <table className=" custom-ticket-table table table-sm table-borderless">
@@ -34,7 +22,7 @@ const PaymentDetailsCard = ({ props = {} }) => {
             <td
               className="border-right-dashed bottom-semicircle-border"
               style={{ verticalAlign: 'top' }}>
-              {packageName}
+              {props?.data?.packageName}
             </td>
             <td
               className="text-start descriptionData"
@@ -46,12 +34,12 @@ const PaymentDetailsCard = ({ props = {} }) => {
               <div className="w-100 h-100">
                 <div className="fw-bold">
                   <p className="fw-bold" style={{ lineHeight: 0 }}>
-                    Package ID: {packageId}
+                    Package ID: {props?.data?.packageId}
                   </p>
                 </div>
                 <div className="pt-2">
-                  <p>{itemOverview}</p>
-                  <p style={{ lineHeight: 0 }}>{travellerCount}</p>
+                  <p>{props?.data?.itemOverview}</p>
+                  <p style={{ lineHeight: 0 }}>{props?.data?.travellerCount}</p>
                 </div>
               </div>
             </td>
@@ -62,37 +50,49 @@ const PaymentDetailsCard = ({ props = {} }) => {
                   <tr>
                     <td></td>
                     <td className="text-end">
-                      {totalPrice?.toLocaleString('en-IN')}
+                      {Math.round(props?.data?.totalPrice)?.toLocaleString(
+                        'en-IN'
+                      )}
                     </td>
                   </tr>
                   <tr>
                     <td>Sub Total</td>
                     <td className="text-end">
-                      {totalPrice?.toLocaleString('en-IN')}
+                      {Math.round(props?.data?.totalPrice)?.toLocaleString(
+                        'en-IN'
+                      )}
                     </td>
                   </tr>
                   <tr>
                     <td>Discount</td>
                     <td className="text-end">
-                      {discount?.toLocaleString('en-IN')}
+                      {Math.round(props?.data?.discount)?.toLocaleString(
+                        'en-IN'
+                      )}
                     </td>
                   </tr>
                   <tr>
                     <td className="fw-bold">Grand Total</td>
                     <td className="text-end">
-                      {grandTotal?.toLocaleString('en-IN')}
+                      {Math.round(props?.data?.grandTotal)?.toLocaleString(
+                        'en-IN'
+                      )}
                     </td>
                   </tr>
                   <tr>
                     <td>Total Paid</td>
                     <td className="text-end">
-                      {totalPaid?.toLocaleString('en-IN')}
+                      {Math.round(props?.data?.totalPaid)?.toLocaleString(
+                        'en-IN'
+                      )}
                     </td>
                   </tr>
                   <tr>
                     <td className="fw-bold">Total Due</td>
                     <td className="text-end">
-                      {totalDue?.toLocaleString('en-IN')}
+                      {Math.round(props?.data?.totalDue)?.toLocaleString(
+                        'en-IN'
+                      )}
                     </td>
                   </tr>
                 </tbody>

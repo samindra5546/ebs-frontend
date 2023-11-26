@@ -1,12 +1,12 @@
-import { lazy } from "@loadable/component";
-import { useQuery } from "@tanstack/react-query";
-import { Suspense, forwardRef } from "react";
-import CustomLoading from "../../SharedLayouts/CustomLoading";
+import { lazy } from '@loadable/component';
+import { useQuery } from '@tanstack/react-query';
+import { Suspense, forwardRef } from 'react';
+import CustomLoading from '../../SharedLayouts/CustomLoading';
 
-const CustomInvoice = lazy(() => import("./Invoices/CustomInvoice"));
-const RefundCreditNote = lazy(() => import("./Invoices/RefundCreditNote"));
-const ReissueInvoice = lazy(() => import("./Invoices/ReissueInvoice"));
-const TicketInvoice = lazy(() => import("./Invoices/TicketInvoice"));
+const CustomInvoice = lazy(() => import('./Invoices/CustomInvoice'));
+const RefundCreditNote = lazy(() => import('./Invoices/RefundCreditNote'));
+const ReissueInvoice = lazy(() => import('./Invoices/ReissueInvoice'));
+const TicketInvoice = lazy(() => import('./Invoices/TicketInvoice'));
 
 // Id	Name
 // 1	TicketIssue
@@ -17,19 +17,19 @@ const TicketInvoice = lazy(() => import("./Invoices/TicketInvoice"));
 const getApiEndpointByType = (type) => {
   switch (type) {
     case 1:
-      return "/api/AllTicket/GetTicketInvoiceInfoForReport";
+      return '/api/AllTicket/GetTicketInvoiceInfoForReport';
 
     case 2:
-      return "/api/AllTicket/GetReissueInvoiceInfoForReport";
+      return '/api/AllTicket/GetReissueInvoiceInfoForReport';
 
     case 3:
-      return "/api/AllTicket/GetCancelledInvoiceInfoForReport";
+      return '/api/AllTicket/GetCancelledInvoiceInfoForReport';
 
     case 4:
-      return "/api/AllTicket/GetCustomInvoiceInfoForReport";
+      return '/api/AllTicket/GetCustomInvoiceInfoForReport';
 
     default:
-      return "";
+      return '';
   }
 };
 
@@ -54,13 +54,13 @@ const getInvoiceByType = (type) => {
 
 const DynamicInvoiceByType = (
   { bookingInvoiceId = null, invoiceTypeId = null },
-  ref,
+  ref
 ) => {
   const {
     data: { data: invoiceData = {} } = {},
-    isLoading: invoiceDataLoading,
+    isLoading: invoiceDataLoading
   } = useQuery([`${getApiEndpointByType(invoiceTypeId)}/${bookingInvoiceId}`], {
-    enabled: !!bookingInvoiceId && !!getApiEndpointByType(invoiceTypeId),
+    enabled: !!bookingInvoiceId && !!getApiEndpointByType(invoiceTypeId)
   });
 
   const InvoiceComponent = getInvoiceByType(invoiceTypeId);

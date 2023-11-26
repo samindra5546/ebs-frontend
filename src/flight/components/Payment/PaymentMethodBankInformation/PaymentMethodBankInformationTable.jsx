@@ -1,13 +1,13 @@
-import React, { Fragment, useState } from "react";
-import { Table } from "react-bootstrap";
+import React, { Fragment, useState } from 'react';
+import { Table } from 'react-bootstrap';
 
-import Swal from "sweetalert2";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import TablePagination from "../../Common/TableComponents/TablePagination";
-import Loader from "../../SharedLayouts/Loader";
-import TableEmptyMessage from "../../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../../SharedLayouts/TableLoaderSkeleton";
-import useFlightDelete from "../../../hooks/useFlightDelete";
+import Swal from 'sweetalert2';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 
 const PaymentMethodBankInformationTable = ({
   data,
@@ -15,18 +15,18 @@ const PaymentMethodBankInformationTable = ({
   page,
   size,
   refetch,
-  setBankInfoId,
+  setBankInfoId
 }) => {
-  const [paymentMethodBankInfoId, setPaymentMethodBankInfoId] = useState("");
+  const [paymentMethodBankInfoId, setPaymentMethodBankInfoId] = useState('');
 
   // PaymentMethodBankInformation Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
-    endpoint: "/api/PaymentMethodBankInformation/Delete",
+    endpoint: '/api/PaymentMethodBankInformation/Delete',
     onSuccess: () => {
-      Swal.fire("Deleted!", "Entry has been deleted.", "success");
+      Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
       refetch();
-      setPaymentMethodBankInfoId("");
-    },
+      setPaymentMethodBankInfoId('');
+    }
   });
 
   const deleteHandler = (id) => {
@@ -45,14 +45,14 @@ const PaymentMethodBankInformationTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col">Name</th>
             <th scope="col">Method Name</th>
             <th scope="col">Priority</th>
             <th scope="col">Status</th>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -66,11 +66,11 @@ const PaymentMethodBankInformationTable = ({
             ) : (
               data?.data?.map((item, idx) => {
                 const {
-                  id = "",
-                  name = "",
-                  paymentMethodName = "",
-                  priority = "",
-                  isActive = false,
+                  id = '',
+                  name = '',
+                  paymentMethodName = '',
+                  priority = '',
+                  isActive = false
                 } = item;
                 return (
                   <tr key={idx}>
@@ -83,12 +83,12 @@ const PaymentMethodBankInformationTable = ({
                     <td>
                       {isActive ? (
                         <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i>{" "}
+                          <i className="fa fa-circle text-success me-1"></i>{' '}
                           Active
                         </div>
                       ) : (
                         <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i>{" "}
+                          <i className="fa fa-circle text-danger me-1"></i>{' '}
                           Inactive
                         </div>
                       )}
@@ -98,8 +98,7 @@ const PaymentMethodBankInformationTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => setBankInfoId(id)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {deleteLoading && paymentMethodBankInfoId === id ? (
@@ -109,8 +108,7 @@ const PaymentMethodBankInformationTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               deleteHandler(id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}

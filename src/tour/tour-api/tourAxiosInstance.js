@@ -1,10 +1,18 @@
 import axios from 'axios';
 import { FLIGHT_ADMIN_BASE_URL } from '../../flight/helpers/flightAPI';
 import { TOUR_BASE_URL } from './tourApi';
-import { getAccessToken, getRefreshToken, setAccessToken } from '../../utilities/localStorage';
+import {
+  getAccessToken,
+  getRefreshToken,
+  setAccessToken
+} from '../../utilities/localStorage';
 
-export const globalAxiosInstance = axios.create({ baseURL: FLIGHT_ADMIN_BASE_URL });
-export const basicAxiosInstance = axios.create({ baseURL: FLIGHT_ADMIN_BASE_URL });
+export const globalAxiosInstance = axios.create({
+  baseURL: FLIGHT_ADMIN_BASE_URL
+});
+export const basicAxiosInstance = axios.create({
+  baseURL: FLIGHT_ADMIN_BASE_URL
+});
 export const tourBackEnd = axios.create({ baseURL: TOUR_BASE_URL });
 
 // request interceptor
@@ -17,7 +25,7 @@ tourBackEnd.interceptors.request.use(
   function (error) {
     // Do something with request error
     return Promise.reject(error);
-  },
+  }
 );
 
 // stack axios queries before refreshing
@@ -52,7 +60,7 @@ tourBackEnd.interceptors.response.use(
 
         basicAxiosInstance
           .post('/api/Login/refresh-token', {
-            refreshToken: getRefreshToken(),
+            refreshToken: getRefreshToken()
           })
           .then(({ data = {} }) => {
             setAccessToken(data?.data?.jwtToken);
@@ -77,7 +85,7 @@ tourBackEnd.interceptors.response.use(
       return retryOriginalRequest;
     }
     return Promise.reject(error);
-  },
+  }
 );
 
 export default tourBackEnd;

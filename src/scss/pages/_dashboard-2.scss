@@ -18,7 +18,7 @@
     margin-bottom: 0;
   }
   div {
-    @include respond("phone") {
+    @include respond('phone') {
       margin-bottom: 10px;
     }
   }
@@ -53,7 +53,7 @@
           font-size: 1rem;
           color: var(--secondary);
           padding: 0.7375rem 1.825rem;
-          @at-root [data-theme-version="dark"] & {
+          @at-root [data-theme-version='dark'] & {
             color: $white;
           }
         }

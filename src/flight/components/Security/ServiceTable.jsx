@@ -1,14 +1,14 @@
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import flightAPI from "../../helpers/flightAPI";
-import { deleteConfirmation } from "../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../helpers/validationMessageHandler";
-import TablePagination from "../Common/TableComponents/TablePagination";
-import Loader from "../SharedLayouts/Loader";
-import TableEmptyMessage from "../SharedLayouts/TableEmptyMessage";
-import TableLoaderSkeleton from "../SharedLayouts/TableLoaderSkeleton";
+import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import Swal from 'sweetalert2';
+import flightAPI from '../../helpers/flightAPI';
+import { deleteConfirmation } from '../../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
+import TablePagination from '../Common/TableComponents/TablePagination';
+import Loader from '../SharedLayouts/Loader';
+import TableEmptyMessage from '../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../SharedLayouts/TableLoaderSkeleton';
 
 const ServiceTable = ({
   allServices,
@@ -18,21 +18,21 @@ const ServiceTable = ({
   allServicesLoading,
   refetch,
   reset,
-  setServiceId: setServiceIdFromParent,
+  setServiceId: setServiceIdFromParent
 }) => {
-  const [serviceId, setServiceId] = useState("");
+  const [serviceId, setServiceId] = useState('');
 
   // service Delete mutation
   const { mutate: serviceDeleteMutate, isLoading: serviceDeleteLoading } =
     useMutation(() => flightAPI.delete(`/api/Service/Delete/${serviceId}`), {
       enabled: !!serviceId,
       onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
-        setServiceIdFromParent("");
+        setServiceIdFromParent('');
       },
-      onError: handleOnErrorValidationMessage,
+      onError: handleOnErrorValidationMessage
     });
   const serviceDeleteHandler = (id) => {
     if (id) {
@@ -50,7 +50,7 @@ const ServiceTable = ({
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center" style={{ width: "3%" }}>
+            <th scope="col" className="text-center" style={{ width: '3%' }}>
               SL
             </th>
             <th scope="col" className="w-25">
@@ -59,7 +59,7 @@ const ServiceTable = ({
             <th scope="col" className="w-25">
               Module Name
             </th>
-            <th scope="col" className="text-center" style={{ width: "5%" }}>
+            <th scope="col" className="text-center" style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -85,12 +85,11 @@ const ServiceTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => serviceUpdateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                        >
+                          className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         {Boolean(
-                          serviceDeleteLoading && serviceId === service_id,
+                          serviceDeleteLoading && serviceId === service_id
                         ) ? (
                           <Loader roleDeleteLoading />
                         ) : (
@@ -98,8 +97,7 @@ const ServiceTable = ({
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
                               serviceDeleteHandler(service_id);
-                            }}
-                          >
+                            }}>
                             <i className="fa fa-trash"></i>
                           </button>
                         )}

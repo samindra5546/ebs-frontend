@@ -1,26 +1,26 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useRef } from "react";
-import { useForm } from "react-hook-form";
-import * as yup from "yup";
-import useUrlPagination from "../../../hooks/useUrlPagination";
-import ImageDropzone from "../../Common/ImageDropzone";
-import TableSearchBar from "../../Common/TableComponents/TableSearchBar";
-import PageTitle from "../../SharedLayouts/PageTitle";
-import CampaignTable from "./CampaignTable";
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useRef } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import ImageDropzone from '../../Common/ImageDropzone';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import PageTitle from '../../SharedLayouts/PageTitle';
+import CampaignTable from './CampaignTable';
 
 //Airline create schema
 const campaign_schema = yup
   .object({
-    name: yup.string().trim().required("Name is required"),
-    isActive: yup.boolean().required("Status is required"),
-    order: yup.string().trim().required("Order is required"),
-    action: yup.string().trim().required("Action URL is required"),
+    name: yup.string().trim().required('Name is required'),
+    isActive: yup.boolean().required('Status is required'),
+    order: yup.string().trim().required('Order is required'),
+    action: yup.string().trim().required('Action URL is required'),
     image: yup
       .mixed()
-      .required("Image is required")
-      .test("fileSize", "The file is too large", (value) => {
+      .required('Image is required')
+      .test('fileSize', 'The file is too large', (value) => {
         return value?.size <= 1000000;
-      }),
+      })
   })
   .required();
 
@@ -40,13 +40,13 @@ const Campaign = () => {
     // watch,
     control,
     reset,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    mode: "all",
+    mode: 'all',
     resolver: yupResolver(campaign_schema),
     defaultValues: {
-      image: undefined,
-    },
+      image: undefined
+    }
   });
 
   const handleFormSubmit = (data) => {
@@ -74,16 +74,14 @@ const Campaign = () => {
               <div className="form-validation">
                 <form
                   className="form-valide"
-                  onSubmit={handleSubmit(handleFormSubmit)}
-                >
+                  onSubmit={handleSubmit(handleFormSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
                       {/* name */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-name"
-                        >
+                          htmlFor="val-name">
                           Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -94,7 +92,7 @@ const Campaign = () => {
                             id="val-name"
                             name="val-name"
                             placeholder="Enter name"
-                            {...register("name")}
+                            {...register('name')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -107,8 +105,7 @@ const Campaign = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-action"
-                        >
+                          htmlFor="val-action">
                           Action URL
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -119,7 +116,7 @@ const Campaign = () => {
                             id="val-action"
                             name="val-action"
                             placeholder="Enter Action URL"
-                            {...register("action")}
+                            {...register('action')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -132,8 +129,7 @@ const Campaign = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-order"
-                        >
+                          htmlFor="val-order">
                           Order
                           <span className="text-danger">&nbsp;*</span>
                         </label>
@@ -145,7 +141,7 @@ const Campaign = () => {
                             name="val-order"
                             defaultValue={1}
                             placeholder="Enter Order no"
-                            {...register("order")}
+                            {...register('order')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
@@ -158,8 +154,7 @@ const Campaign = () => {
                       <div className="form-group mb-3 row align-items-center">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive"
-                        >
+                          htmlFor="val-isActive">
                           Status
                         </label>
                         <div className="col-lg-6">
@@ -170,12 +165,11 @@ const Campaign = () => {
                               role="switch"
                               type="checkbox"
                               defaultChecked={true}
-                              {...register("isActive")}
+                              {...register('isActive')}
                             />
                             <label
                               htmlFor="isActive"
-                              className="form-check-label"
-                            >
+                              className="form-check-label">
                               Is Active
                             </label>
                           </div>
@@ -213,8 +207,7 @@ const Campaign = () => {
                             onClick={() => {
                               reset();
                             }}
-                            className="btn btn-danger"
-                          >
+                            className="btn btn-danger">
                             Reset
                           </button>
                         </div>
@@ -230,10 +223,10 @@ const Campaign = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lenghtInfo={"(Width: 250px X Height: 100px)"}
-                            aspectRatioInfo={"350/150"}
+                            lengthInfo={'(Width: 250px X Height: 100px)'}
+                            aspectRatioInfo={'350/150'}
                             // widthInfo={"350px"}
-                            registerName={"image"}
+                            registerName={'image'}
                           />
                         </div>
                       </div>

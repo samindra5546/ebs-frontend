@@ -105,10 +105,10 @@ const CreateOrEditPackage = () => {
 
   const { data: dataChildPolicy } = useTourQuery(
     ['child_policy'],
-    `/childPolicies?page=1&size=100`,
+    `/childPolicies/active-all`,
     {
       select: (res) =>
-        res?.content?.map((item) => ({
+        res?.map((item) => ({
           value: item?.id,
           label: item?.policyTitle
         }))
@@ -235,10 +235,6 @@ const CreateOrEditPackage = () => {
     }));
   };
   const updateChildPolicyData = () => {
-    console.log({
-      data: dataChildPolicy,
-      api: packageDetails?.childPolicyIds
-    });
     setFormData((prevState) => ({
       ...prevState,
       stepFour: {
@@ -262,7 +258,6 @@ const CreateOrEditPackage = () => {
   };
 
   const handleFormSubmission = (data) => {
-    console.log({ data });
     data?.data?.data && setPackageId(data?.data?.data);
     // TODO: redirect user to update package
     setStep(1);

@@ -1,19 +1,19 @@
-[data-sidebar-style="mini"],
-[data-layout="horizontal"] {
+[data-sidebar-style='mini'],
+[data-layout='horizontal'] {
   .nav-control {
     display: none;
   }
 }
 
-[data-sidebar-style="overlay"] {
-  @include respond("phone-land") {
+[data-sidebar-style='overlay'] {
+  @include respond('phone-land') {
     .nav-header .logo-abbr {
       display: none;
     }
   }
 }
 
-[data-header-position="fixed"] {
+[data-header-position='fixed'] {
   .nav-header {
     position: fixed;
   }
@@ -51,7 +51,7 @@
     display: none;
   }
 
-  @include respond("laptop") {
+  @include respond('laptop') {
     height: 5.5rem;
     width: 17rem;
   }
@@ -68,18 +68,18 @@
     padding-right: 3rem;
     font-weight: 700;
 
-    @include respond("laptop") {
+    @include respond('laptop') {
       padding-left: 1.25rem;
       padding-right: 1.25rem;
     }
 
-    [data-sidebar-style="compact"] &,
-    [data-sidebar-style="mini"] & {
+    [data-sidebar-style='compact'] &,
+    [data-sidebar-style='mini'] & {
       padding-left: 0;
       padding-right: 0;
       justify-content: center;
     }
-    @include respond("phone-land") {
+    @include respond('phone-land') {
       padding-left: 0;
       padding-right: 0;
       justify-content: center;
@@ -91,7 +91,7 @@
   }
   .logo-color {
     display: none;
-    @include respond("phone-land") {
+    @include respond('phone-land') {
       display: block;
       height: 45px;
       width: 45px;
@@ -104,11 +104,11 @@
     margin-top: 0.2rem;
     font-size: 2.375rem;
     color: $black;
-    @at-root [data-theme-version="dark"] & {
+    @at-root [data-theme-version='dark'] & {
       background-position: 0 120%;
     }
   }
-  @include respond("phone-land") {
+  @include respond('phone-land') {
     top: 0;
     background: transparent;
   }
@@ -118,7 +118,7 @@
   }
 }
 
-@include respond("tab-land") {
+@include respond('tab-land') {
   .nav-header {
     height: 5rem;
   }
@@ -143,10 +143,10 @@
   font-size: 1.4rem;
   padding: 0.125rem 0.5rem 0;
   border-radius: 0.125rem;
-  @include respond("laptop") {
+  @include respond('laptop') {
     right: -5.556rem;
   }
-  @include respond("phone-land") {
+  @include respond('phone-land') {
     right: -3rem;
   }
 }
@@ -236,7 +236,7 @@
 }
 
 @media (min-width: 47.9375rem) {
-  [data-sidebar-style="compact"] {
+  [data-sidebar-style='compact'] {
     .nav-control {
       display: none;
     }
@@ -246,7 +246,7 @@
   }
 }
 
-[data-sidebar-style="full"][data-layout="vertical"] {
+[data-sidebar-style='full'][data-layout='vertical'] {
   .menu-toggle {
     .brand-title {
       display: none;
@@ -259,13 +259,13 @@
   }
 }
 
-[data-sidebar-style="full"][data-layout="horizontal"] {
+[data-sidebar-style='full'][data-layout='horizontal'] {
   .logo-compact {
     display: none;
   }
 }
 
-[data-sidebar-style="mini"] {
+[data-sidebar-style='mini'] {
   .nav-header {
     height: 5rem;
     .logo-abbr {
@@ -277,7 +277,7 @@
   }
 }
 
-[data-sidebar-style="compact"][data-layout="vertical"] {
+[data-sidebar-style='compact'][data-layout='vertical'] {
   .nav-header {
     .brand-title {
       display: none;
@@ -287,14 +287,14 @@
     }
   }
 }
-[data-sidebar-style="compact"][data-layout="horizontal"] {
+[data-sidebar-style='compact'][data-layout='horizontal'] {
   .nav-header .brand-logo {
     padding-left: 1.875rem;
     padding-right: 1.875rem;
     justify-content: start;
   }
 }
-[data-sidebar-style="modern"][data-layout="vertical"] {
+[data-sidebar-style='modern'][data-layout='vertical'] {
   .nav-header {
     width: 10.625rem;
     .brand-title {

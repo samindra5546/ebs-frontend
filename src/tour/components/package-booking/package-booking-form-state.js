@@ -3,7 +3,7 @@ import * as yup from 'yup';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
-  bookingDate: Date,
+  bookingDate: null,
   mobileNumber: null,
   bookingEmail: null,
   bookingName: null,
@@ -20,7 +20,7 @@ export const packageBookingFormDefaultValues = {
   noOfNights: null,
   noOfDays: null,
   activityDuration: null,
-  journeyDate: Date,
+  journeyDate: null,
   isHajjUmrah: false,
   tourDescription: '',
   paymentInstruction: null,
@@ -32,10 +32,20 @@ export const packageBookingFormDefaultValues = {
   packagePriceAfterDefaultMarkup: null,
   currentMarkup: null,
   totalPackageSalesPrice: null,
+  discountType: 1,
   discount: null,
 
-  adultInformation: [],
-  childInformation: []
+  adultInformation: [
+    {
+      name: '',
+      mobileNumber: '',
+      emailAddress: '',
+      nidCardNumber: '',
+      age: null
+    }
+  ],
+  childInformation: [],
+  infantInformation: []
 };
 
 export function getPackageBookingFormSchema() {
@@ -47,7 +57,7 @@ export function getPackageBookingFormSchema() {
       nidCardNumber: yup.string().notRequired(),
       age: yup
         .number()
-        .min(1, 'Minimum age is 1')
+        // .min(1, 'Minimum age is 1')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .notRequired(),
       gender: yup.number().notOneOf([0]).typeError('').notRequired()
@@ -62,8 +72,24 @@ export function getPackageBookingFormSchema() {
       nidCardNumber: yup.string().notRequired(),
       age: yup
         .number()
-        .min(1, 'Minimum age is 1')
-        .max(12, 'Maximum age is 12')
+        // .min(3, 'Minimum age is 3')
+        // .max(12, 'Maximum age is 12')
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .notRequired(),
+      gender: yup.number().notOneOf([0]).typeError('').notRequired()
+    })
+  );
+
+  const infantSchema = yup.array().of(
+    yup.object().shape({
+      name: yup.string().notRequired(),
+      mobileNumber: yup.string().notRequired(),
+      emailAddress: yup.string().email().notRequired(),
+      nidCardNumber: yup.string().notRequired(),
+      age: yup
+        .number()
+        // .min(1, 'Minimum age is 1')
+        // .max(2, 'Maximum age is 2')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .notRequired(),
       gender: yup.number().notOneOf([0]).typeError('').notRequired()
@@ -76,6 +102,16 @@ export function getPackageBookingFormSchema() {
       invoiceAddress: yup.string().required('Invoice address is required'),
       bookingDate: yup
         .date()
+        .when(['journeyDate'], {
+          is: (journeyDate) => journeyDate,
+          then: (schema) =>
+            schema.max(
+              yup.ref('journeyDate'),
+              'Booking date can not exceed journey date'
+            ),
+          otherwise: (schema) => schema
+        })
+        .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid date')
         .required('Booking date is required'),
       mobileNumber: yup.string().required('Mobile number is required'),
@@ -106,7 +142,10 @@ export function getPackageBookingFormSchema() {
         .oneOf(['NIGHT_STAY', 'ACTIVITY_BASED'], 'Select an option')
         .notOneOf([0])
         .required('Package mode is required'),
-      packageFor: yup.number().required('Package for is required'),
+      packageFor: yup
+        .number()
+        .notOneOf([0])
+        .required('Package for is required'),
       noOfNights: yup
         .number()
         .min(0, 'Minimum number of nights is 0')
@@ -139,7 +178,8 @@ export function getPackageBookingFormSchema() {
         }),
       journeyDate: yup
         .date()
-        // .min(new Date().toLocaleDateString(), 'Select an upcoming date')
+        .transform((val, orig) => (orig == '' ? undefined : val))
+        .min(new Date().toLocaleDateString(), 'Select an upcoming date')
         .typeError('Invalid date')
         .required('Journey date is required'),
       isHajjUmrah: yup.boolean().notRequired(),
@@ -163,13 +203,19 @@ export function getPackageBookingFormSchema() {
       // travelers information
       adultInformation: adultSchema,
       childInformation: childSchema,
+      childAges: yup.array().of(
+        yup.object().shape({
+          age: yup.number().required('Child age is required')
+        })
+      ),
+      infantInformation: infantSchema,
 
       // payment details
       packageCostPrice: yup
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .required('Package cost is required'),
+        .required('Package cost price is required'),
       packagePriceAfterDefaultMarkup: yup
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
@@ -184,11 +230,17 @@ export function getPackageBookingFormSchema() {
         .number()
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
-        .required('Required'),
+        .notRequired(),
+      discountType: yup.number().notRequired(),
       discount: yup
         .number()
         .min(0, 'Minimum 0')
-        .max(100, 'Maximum 100')
+        .when(['discountType'], {
+          is: (discountType) => discountType === 1,
+          then: (schema) =>
+            schema.max(yup.ref('totalPackageSalesPrice'), 'Exceeded total'),
+          otherwise: (schema) => schema.max(100, 'Maximum 100')
+        })
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .notRequired()
@@ -214,14 +266,46 @@ export function getChildrenArray(formControl) {
   });
 }
 
-export function resetFormFields(fieldsToReset, resetField = () => {}) {
-  Array.isArray(fieldsToReset) &&
-    fieldsToReset.forEach((field) => {
-      resetField(field);
-    });
+export function getChildAgesArray(formControl) {
+  return useFieldArray({
+    name: 'childAges',
+    control: formControl
+  });
 }
 
-export function setTourPackageFormSection(data, setValue) {
+export function getInfantArray(formControl) {
+  return useFieldArray({
+    name: 'infantInformation',
+    control: formControl
+  });
+}
+
+// For now, this function does not clear the package code dropdown
+export function resetTourPackageFormFields(resetField = () => {}) {
+  const fieldsToReset = [
+    'tourLocation',
+    'inquiryLocation',
+
+    'travelMode',
+    'packageFor',
+    'noOfNights',
+    'activityDuration',
+
+    'tourName',
+    'tourDirection',
+    'packageMode',
+    'noOfDays',
+
+    'tourDescription',
+    'paymentInstruction',
+    'remarks'
+  ];
+  fieldsToReset.forEach((field) => {
+    resetField(field);
+  });
+}
+
+export function setTourPackageFormSection(data, setValue, trigger) {
   setValue('isHajjUmrah', data?.isHajjUmrahPackage ? true : false);
 
   // booking information
@@ -260,15 +344,24 @@ export function setTourPackageFormSection(data, setValue) {
   setValue('tourDescription', data?.tourDescription || '');
   setValue('paymentInstruction', data?.paymentInstruction || null);
   setValue('remarks', data?.remarks || null);
+
+  const fieldsToReValidate = [
+    'tourCode',
+    'tourLocation',
+    'travelMode',
+    'packageFor',
+    'noOfNights',
+    'activityDuration',
+    'tourName',
+    'tourDirection',
+    'packageMode',
+    'noOfDays',
+    'tourDescription'
+  ];
+  trigger && trigger(fieldsToReValidate);
 }
 
-export function setPackageBookingForm(
-  data,
-  setValue,
-  appendAdult,
-  appendChild
-) {
-  console.log('🚀 ~ file: package-booking-form-state.js:271 ~ data:', data);
+export function setPackageBookingForm(data, setValue) {
   // booking customer info
   setValue('bookingName', data?.name);
   setValue('bookingEmail', data?.email);
@@ -281,23 +374,21 @@ export function setPackageBookingForm(
 
   // traveler information
   // booking data, where the travellerInformation property is present
-  if (data?.travellerInformation) {
+  if (data?.travellerInformation?.length > 0) {
     const travelerList = data?.travellerInformation;
-    travelerList?.forEach((traveler) => {
-      const travelerProcessed = {
-        name: traveler?.name,
-        mobileNumber: traveler?.mobileNumber,
-        emailAddress: traveler?.email,
-        nidCardNumber: traveler?.identityInformation,
-        age: traveler?.age,
-        gender: traveler?.gender?.value
-      };
-      if (traveler?.age > 12) {
-        appendAdult(travelerProcessed);
-      } else {
-        appendChild(travelerProcessed);
-      }
-    });
+    const travelerProcessed = {
+      name: travelerList[0]?.name,
+      mobileNumber: travelerList[0]?.mobileNumber,
+      emailAddress: travelerList[0]?.email,
+      nidCardNumber: travelerList[0]?.identityInformation,
+      age: travelerList[0]?.age,
+      gender: travelerList[0]?.gender?.value
+    };
+    if (data?.noOfAdults > 0) {
+      setValue('adultInformation[0]', travelerProcessed);
+    } else if (data?.noOfChilds > 0) {
+      setValue('childInformation[0]', travelerProcessed);
+    }
   }
 
   // booking policy

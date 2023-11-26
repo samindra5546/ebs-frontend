@@ -156,7 +156,7 @@
 }
 .fc-state-highlight {
   background: $l-bg !important;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     color: $white !important;
   }
 }
@@ -169,14 +169,14 @@
 
 .fc-day-top {
   color: $dark !important;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     color: $white !important;
   }
 }
 
 .external-event {
   color: $white;
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     color: $white !important;
   }
 }
@@ -200,7 +200,7 @@
 
 #external-events {
   .external-event:before {
-    content: "";
+    content: '';
     display: block;
     width: 0.875rem;
     min-width: 0.875rem;
@@ -210,45 +210,45 @@
     position: relative;
     top: 0.125rem;
   }
-  [data-class="bg-primary"] {
-    @at-root [data-theme-version="dark"] & {
+  [data-class='bg-primary'] {
+    @at-root [data-theme-version='dark'] & {
       color: $white !important;
     }
     &::before {
       background: var(--primary);
     }
   }
-  [data-class="bg-success"] {
+  [data-class='bg-success'] {
     &::before {
       background: $success;
     }
   }
-  [data-class="bg-warning"] {
+  [data-class='bg-warning'] {
     &::before {
       background: $warning;
     }
   }
-  [data-class="bg-dark"] {
+  [data-class='bg-dark'] {
     &::before {
       background: $dark;
     }
   }
-  [data-class="bg-danger"] {
+  [data-class='bg-danger'] {
     &::before {
       background: $danger;
     }
   }
-  [data-class="bg-info"] {
+  [data-class='bg-info'] {
     &::before {
       background: $info;
     }
   }
-  [data-class="bg-pink"] {
+  [data-class='bg-pink'] {
     &::before {
       background: $pink;
     }
   }
-  [data-class="bg-secondary"] {
+  [data-class='bg-secondary'] {
     &::before {
       background: $secondary;
     }
@@ -260,7 +260,7 @@
 .fc .fc-row .fc-helper-skeleton td {
   border-color: $border;
 
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     border-color: $d-border;
   }
 }
@@ -275,7 +275,7 @@
 .fc-unthemed td,
 .fc-unthemed th,
 .fc-unthemed thead {
-  @at-root [data-theme-version="dark"] & {
+  @at-root [data-theme-version='dark'] & {
     border-color: $d-border;
   }
 }

@@ -63,13 +63,13 @@ function SinglePointOfInterest({
           </div>
           <div className="row px-2">
             <div className="row">
-              <div className="col-xl-6">
+              <div className="col-lg-8">
                 <div className="form-group mb-4 row">
-                  <label className="col-lg-6 col-form-label" htmlFor="poiName">
-                    Point Of Interest Name
+                  <label className="col-lg-5 col-form-label" htmlFor="poiName">
+                    Point of Interest Name
                     <span className="text-danger ps-1">*</span>
                   </label>
-                  <div className="col-lg-6">
+                  <div className="col-lg-5">
                     <Controller
                       control={control}
                       name={`pointsOfInterests.${index}.poiName`}
@@ -79,7 +79,7 @@ function SinglePointOfInterest({
                             {...field}
                             type="text"
                             className="form-control"
-                            placeholder="Points Of Interest Name Here"
+                            placeholder="Points of Interest Name Here"
                           />
 
                           {error && (
@@ -94,19 +94,19 @@ function SinglePointOfInterest({
             </div>
 
             <div className="row">
-              <div className="col-xl-6">
+              <div className="col-lg-8">
                 <div className="form-group mb-4 row">
                   <label
-                    className="col-lg-6 col-form-label"
+                    className="col-lg-5 col-form-label"
                     htmlFor="description">
-                    Point Of Interest Description
+                    Point of Interest Description
                   </label>
-                  <div className="col-lg-6">
+                  <div className="col-lg-7">
                     <textarea
                       rows={3}
                       type="text"
                       className="form-txtarea form-control"
-                      placeholder="Write Point Of Interests Description Here"
+                      placeholder="Write Point of Interests Description Here"
                       {...register(`pointsOfInterests.${index}.description`)}
                     />
                     {/* {errors && (
@@ -118,10 +118,10 @@ function SinglePointOfInterest({
             </div>
 
             <div className="row">
-              <div className="col-xl-6">
+              <div className="col-lg-8">
                 <div className="form-group mb-3 row">
                   <label
-                    className="col-lg-6 col-form-label"
+                    className="col-lg-5 col-form-label"
                     htmlFor="val-isActive">
                     Status
                   </label>

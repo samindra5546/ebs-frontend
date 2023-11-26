@@ -1,20 +1,20 @@
-import { DndContext, closestCenter } from "@dnd-kit/core";
-import { useMutation } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { Table } from "react-bootstrap";
-import Swal from "sweetalert2";
-import flightAPI from "../../../helpers/flightAPI";
-import Loader from "../../SharedLayouts/Loader";
+import { DndContext, closestCenter } from '@dnd-kit/core';
+import { useMutation } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import Swal from 'sweetalert2';
+import flightAPI from '../../../helpers/flightAPI';
+import Loader from '../../SharedLayouts/Loader';
 
 import {
   SortableContext,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import mutationToaster from "../../../helpers/mutationToaster";
-import { deleteConfirmation } from "../../../helpers/swalConfirmations";
-import { handleOnErrorValidationMessage } from "../../../helpers/validationMessageHandler";
-import CustomLoader from "../../SharedLayouts/CustomLoader";
-import BannerDraggableItem from "./BannerDraggableItem";
+  verticalListSortingStrategy
+} from '@dnd-kit/sortable';
+import mutationToaster from '../../../helpers/mutationToaster';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import CustomLoader from '../../SharedLayouts/CustomLoader';
+import BannerDraggableItem from './BannerDraggableItem';
 
 const BannersTable = ({
   bannerData,
@@ -22,20 +22,20 @@ const BannersTable = ({
   bannerUpdateHandler,
   refetch,
   reset,
-  setBannerId: setBannerIdFromParent,
+  setBannerId: setBannerIdFromParent
 }) => {
-  const [bannerId, setBannerId] = useState("");
+  const [bannerId, setBannerId] = useState('');
 
   // Delete mutation
   const { mutate: bannerDeleteMutation, isLoading: bannerDeleteLoading } =
     useMutation(() => flightAPI.delete(`/api/Banner/Delete/${bannerId}`), {
       onSuccess: (response) => {
-        Swal.fire("Deleted!", `${response.data.message}`, "success");
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
-        setBannerIdFromParent("");
+        setBannerIdFromParent('');
       },
-      onError: handleOnErrorValidationMessage,
+      onError: handleOnErrorValidationMessage
     });
 
   const bannerDeleteHandler = (id) => {
@@ -51,12 +51,12 @@ const BannersTable = ({
 
   const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
     (payload) =>
-      mutationToaster(flightAPI.post("/api/Banner/Reorder", payload)),
+      mutationToaster(flightAPI.post('/api/Banner/Reorder', payload)),
     {
       onSuccess: () => {
         refetch();
-      },
-    },
+      }
+    }
   );
 
   // on draggable handler
@@ -82,7 +82,7 @@ const BannersTable = ({
 
         item.priority = priority;
         return item;
-      }),
+      })
     };
 
     reorderMutation(payload);
@@ -98,29 +98,27 @@ const BannersTable = ({
         <Table responsive className="primary-table-bordered table-bordered">
           <thead className="thead-primary">
             <tr>
-              <th scope="col" className="text-center" style={{ width: "3%" }}>
+              <th scope="col" className="text-center" style={{ width: '3%' }}>
                 Move
               </th>
               <th
                 scope="col"
                 className="text-center sticky-col-left"
-                style={{ width: "4%" }}
-              >
+                style={{ width: '4%' }}>
                 SL
               </th>
-              <th scope="col" style={{ width: "10%" }}>
+              <th scope="col" style={{ width: '10%' }}>
                 Image
               </th>
               <th scope="col">Name</th>
               <th scope="col">Action</th>
-              <th scope="col" style={{ width: "10%" }}>
+              <th scope="col" style={{ width: '10%' }}>
                 Status
               </th>
               <th
                 scope="col"
                 className="text-center sticky-col-right"
-                style={{ width: "5%" }}
-              >
+                style={{ width: '5%' }}>
                 Action
               </th>
             </tr>
@@ -132,12 +130,10 @@ const BannersTable = ({
             ) : (
               <DndContext
                 collisionDetection={closestCenter}
-                onDragEnd={handleDragEnd}
-              >
+                onDragEnd={handleDragEnd}>
                 <SortableContext
                   items={bannerData}
-                  strategy={verticalListSortingStrategy}
-                >
+                  strategy={verticalListSortingStrategy}>
                   {bannerData?.map((bannerItem = {}, i) => (
                     <BannerDraggableItem
                       i={i}

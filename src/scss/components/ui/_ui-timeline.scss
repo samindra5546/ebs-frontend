@@ -6,15 +6,15 @@
       top: 1.25rem;
       bottom: 0;
       position: absolute;
-      content: " ";
+      content: ' ';
       width: 0.1875rem;
       left: 0.5625rem;
       margin-right: -0.0938rem;
       background: $light;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         background: $d-border;
       }
-      @at-root [direction="rtl"] #{&} {
+      @at-root [direction='rtl'] #{&} {
         left: auto;
         right: 0.5625rem;
         margin-right: auto;
@@ -25,11 +25,11 @@
       margin-bottom: 0.9375rem;
       position: relative;
       &:before {
-        content: " ";
+        content: ' ';
         display: table;
       }
       &:after {
-        content: " ";
+        content: ' ';
         display: table;
         clear: both;
       }
@@ -53,7 +53,7 @@
             font-size: 0.875rem;
           }
           &:after {
-            content: "";
+            content: '';
             width: 0.625rem;
             height: 0.625rem;
             background: inherit;
@@ -78,18 +78,18 @@
           border-style: solid;
           background: $white;
           padding: 0.25rem;
-          @at-root [data-theme-version="dark"] & {
+          @at-root [data-theme-version='dark'] & {
             background-color: $dark-card;
           }
           &:after {
-            content: "";
+            content: '';
             width: 0.625rem;
             height: 0.625rem;
             border-radius: 100%;
             display: block;
           }
 
-          @at-root [direction="rtl"] #{&} {
+          @at-root [direction='rtl'] #{&} {
             left: auto;
             right: 1.1875rem;
           }
@@ -105,7 +105,7 @@
   .timeline-badge {
     &.primary {
       border-color: var(--rgba-primary-1);
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         border-color: var(--rgba-primary-1);
       }
       &:after {
@@ -115,7 +115,7 @@
       & + .timeline-panel {
         background: var(--rgba-primary-1);
         border-color: var(--rgba-primary-1);
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           border-color: transparent;
           background-color: var(--rgba-primary-1);
         }
@@ -123,7 +123,7 @@
     }
     &.success {
       border-color: $success-light;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         border-color: $success-opacity;
       }
       &:after {
@@ -133,7 +133,7 @@
       & + .timeline-panel {
         background: $success-light;
         border-color: $success-light;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background-color: $success-opacity;
           border-color: transparent;
         }
@@ -141,7 +141,7 @@
     }
     &.warning {
       border-color: $warning-light;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         border-color: $warning-opacity;
       }
       &:after {
@@ -151,7 +151,7 @@
       & + .timeline-panel {
         background: $warning-light;
         border-color: $warning-light;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background-color: $warning-opacity;
           border-color: transparent;
         }
@@ -159,7 +159,7 @@
     }
     &.danger {
       border-color: $danger-light;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         border-color: $danger-opacity;
       }
       &:after {
@@ -169,7 +169,7 @@
       & + .timeline-panel {
         background: $danger-light;
         border-color: $danger-light;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background-color: $danger-opacity;
           border-color: transparent;
         }
@@ -178,7 +178,7 @@
 
     &.info {
       border-color: $info-light;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         border-color: $info-opacity;
       }
       &:after {
@@ -188,7 +188,7 @@
       & + .timeline-panel {
         background: $info-light;
         border-color: $info-light;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background-color: $info-opacity;
           border-color: transparent;
         }
@@ -196,7 +196,7 @@
     }
     &.dark {
       border-color: $dark-light;
-      @at-root [data-theme-version="dark"] & {
+      @at-root [data-theme-version='dark'] & {
         border-color: $dark-opacity;
       }
       &:after {
@@ -206,7 +206,7 @@
       & + .timeline-panel {
         background: $dark-light;
         border-color: $dark-light;
-        @at-root [data-theme-version="dark"] & {
+        @at-root [data-theme-version='dark'] & {
           background-color: $dark-opacity;
           border-color: transparent;
         }

@@ -1,17 +1,17 @@
-import React from "react";
-import { Card, ProgressBar, Table } from "react-bootstrap";
-import ReactPagination from "../../../SharedLayouts/ReactPagination";
+import React from 'react';
+import { Card, ProgressBar, Table } from 'react-bootstrap';
+import ReactPagination from '../../../SharedLayouts/ReactPagination';
 
 const TRANSACTION_SUMMARY_TABLE_FIELDS = [
-  "bKash",
-  "Others",
-  "SCB",
-  "Brac Bank",
-  "City Bank",
-  "EBL",
-  "MTB",
-  "UCB",
-  "Nagad",
+  'bKash',
+  'Others',
+  'SCB',
+  'Brac Bank',
+  'City Bank',
+  'EBL',
+  'MTB',
+  'UCB',
+  'Nagad'
 ];
 
 const TransactionSummaryOverviewTable = () => {

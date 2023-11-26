@@ -1,66 +1,42 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTourDelete, useTourQuery } from '../../tour-api/tourQueryClient';
+import { useTourDelete, useTourQuery } from '$tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { createColumnHelper } from '@tanstack/react-table';
 import Swal from 'sweetalert2';
 import TourPageTitle from '../common/TourPageTitle';
 import deleteConfirmation from '$tour/tour-utils/swal/delete-confirmation';
+import { DeleteAction, EditAction } from '../common/CustomTourTableActions';
 
 const PackageTagListComponent = () => {
   const navigate = useNavigate();
   const columnHelper = createColumnHelper();
 
   const { data, isLoading, refetch } = useTourQuery(
-    ['package_tag'],
+    ['package_tag_list'],
     `/packageTags?PageNumber=1&PageSize=1111`
   );
 
   const packageTagActionFn = (tableInstance) => {
     const navigate = useNavigate();
-    const { mutate: deleteMutate, isLoading: deleteLoading } = useTourDelete(
-      `/packageTags/deleteTag`,
-      {
-        onSuccess: () => {
-          Swal.fire('Deleted!', 'Package Tag Deleted Successfully', 'success');
-          refetch();
-        },
-        onError: (response) => {
-          Swal.fire('Error', response.response.data.message, 'error');
-        }
-      }
-    );
-
-    const deleteHandler = (id) => {
-      if (id) {
-        deleteConfirmation().then((result) => {
-          if (result.isConfirmed) {
-            deleteMutate(id);
-          }
-        });
-      }
-    };
 
     return (
       <>
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            onClick={() => {
+          <EditAction
+            onCLick={() => {
               navigate('/package-tag', {
                 state: tableInstance?.row?.original
               });
             }}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-pencil-alt"></i>
-          </button>
+          />
 
-          <button
-            className="btn btn-danger shadow btn-xs sharp"
-            onClick={() => {
-              deleteHandler(tableInstance?.row?.original?.id);
-            }}>
-            <i className="fa fa-trash"></i>
-          </button>
+          <DeleteAction
+            title="Package Tag"
+            apiEndpoint={`/packageTags/deleteTag`}
+            id={tableInstance?.row?.original?.id}
+            refetch={refetch}
+          />
         </div>
       </>
     );
@@ -101,6 +77,12 @@ const PackageTagListComponent = () => {
     }),
     columnHelper.accessor('colorCode', {
       header: () => <span>Color Code</span>,
+      cell: (props) => (
+        <input type="color" className="" disabled value={props.getValue()} />
+      )
+    }),
+    columnHelper.accessor('textColorCode', {
+      header: () => <span>Text Color Code</span>,
       cell: (props) => (
         <input type="color" className="" disabled value={props.getValue()} />
       )

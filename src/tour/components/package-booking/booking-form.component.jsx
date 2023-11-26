@@ -1,8 +1,9 @@
 import React, { Fragment, useEffect, useState } from 'react';
 
+import { DevTool } from '@hookform/devtools';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Select from 'react-select';
 import {
   useTourPost,
@@ -21,64 +22,50 @@ import { reactSelectStyles } from '../common/searchable-select.component';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import {
   getAdultsArray,
+  getChildAgesArray,
   getChildrenArray,
+  getInfantArray,
   getPackageBookingFormSchema,
   packageBookingFormDefaultValues,
-  resetFormFields,
-  setPackageBookingForm
+  resetTourPackageFormFields,
+  setPackageBookingForm,
+  setTourPackageFormSection
 } from './package-booking-form-state';
-import { childAges } from './staticData/staticData';
+import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
+import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
+import { PACKAGE_BOOKING_CREATE } from '$tour/constants/constants';
 
 export const BookingForm = ({
   inquiryId,
   bookingId,
-  setInquiryType,
   setSelectedPackage,
   fetchedFormData
 }) => {
-  // This state is used to store the whole booking form data
-  // This data will be used to populate the form when doing update refill, after resetting the form in the update mode
-  const [bookingFormState, setBookingFormState] = useState({});
+  const navigate = useNavigate();
 
-  const [searchParams, setSearchParams] = useSearchParams();
-  const inquiryIdSearchParamValue = searchParams.get('inquiryId');
-  const bookingIdSearchParamValue = searchParams.get('bookingId');
-
-  /**
-   * When the form has data
-   * clicking 'Package Booking' navbar menu doesn't clear the form fields
-   * The following code clears them
-   */
-  useEffect(() => {
-    if (!inquiryIdSearchParamValue && !bookingIdSearchParamValue) {
-      fullReset();
-    }
-  }, [inquiryIdSearchParamValue, bookingIdSearchParamValue]);
-
-  const location = useLocation();
-  const inquiryInfoFromListPage = location?.state;
-  useEffect(() => {
-    if (inquiryInfoFromListPage) {
-      setInquiryType(inquiryInfoFromListPage?.inquiryType);
-    }
-  }, [inquiryInfoFromListPage]);
+  const [nonInputPaymentValues, setNonInputPaymentValues] = useState({
+    perPersonCostPrice: null,
+    defaultMarkup: null,
+    packagePriceAfterDefaultMarkup: null,
+    totalPackageSalesPriceAfterDiscount: null,
+    totalPaid: 0,
+    totalDue: null
+  });
 
   const {
     control,
     handleSubmit,
-    reset: resetForm,
+    getValues,
     setValue,
-    watch,
     clearErrors,
     register,
     unregister,
     resetField,
-    trigger,
-    getValues,
-    formState: { errors }
+    formState: { errors },
+    trigger
   } = useForm({
     mode: 'all',
     resolver: yupResolver(getPackageBookingFormSchema()),
@@ -87,9 +74,10 @@ export const BookingForm = ({
 
   const nonInputVariablesInitial = {
     isPackageActivityBased: false,
-    noOfTravelers: 0,
-    noOfAdults: 0,
-    noOfChilds: 0
+    noOfTravelers: 1,
+    noOfAdults: 1,
+    noOfChilds: 0,
+    noOfInfants: 0
   };
   const [nonInputVariables, setNonInputVariables] = useState(
     nonInputVariablesInitial
@@ -104,15 +92,6 @@ export const BookingForm = ({
     }
   }, [nonInputVariables?.isPackageActivityBased]);
 
-  const [nonInputPaymentValues, setNonInputPaymentValues] = useState({
-    perPersonCostPrice: null,
-    defaultMarkup: null,
-    packagePriceAfterDefaultMarkup: null,
-    totalPackageSalesPriceAfterDiscount: null,
-    totalPaid: 0,
-    totalDue: null
-  });
-
   const [
     packageCostPrice,
     currentMarkup,
@@ -120,19 +99,28 @@ export const BookingForm = ({
     discount,
     tourCode,
     inquiryLocation,
-    otherPolicy
-  ] = watch([
-    'packageCostPrice',
-    'currentMarkup',
-    'totalPackageSalesPrice',
-    'discount',
-    'tourCode',
-    'inquiryLocation',
-    'otherPolicy'
-  ]);
+    otherPolicy,
+    discountType,
+    adultInformation,
+    childInformation,
+    infantInformation
+  ] = useWatch({
+    control,
+    name: [
+      'packageCostPrice',
+      'currentMarkup',
+      'totalPackageSalesPrice',
+      'discount',
+      'tourCode',
+      'inquiryLocation',
+      'otherPolicy',
+      'discountType',
+      'adultInformation',
+      'childInformation',
+      'infantInformation'
+    ]
+  });
 
-  // Setting active tour location to show
-  const [discountType, setDiscountType] = useState(1); // 1 = Amount, 2 = Percentage
   useEffect(() => {
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
     const defaultMarkupNumeric = parseFloat(
@@ -191,9 +179,9 @@ export const BookingForm = ({
 
     let discountedTotal = totalPackageSalesPriceNumeric;
     if (discountNumeric) {
-      if (discountType === 1) {
+      if (parseInt(discountType) === 1) {
         discountedTotal = totalPackageSalesPriceNumeric - discountNumeric;
-      } else if (discountType === 2) {
+      } else if (parseInt(discountType) === 2) {
         discountedTotal =
           totalPackageSalesPriceNumeric -
           totalPackageSalesPriceNumeric * (discountNumeric / 100);
@@ -234,23 +222,28 @@ export const BookingForm = ({
     append: appendChild,
     remove: removeChild
   } = getChildrenArray(control);
+  const {
+    fields: childAges,
+    append: appendChildAge,
+    remove: removeChildAge
+  } = getChildAgesArray(control);
+  const {
+    fields: infants,
+    append: appendInfant,
+    remove: removeInfant
+  } = getInfantArray(control);
 
   const [travelerAddPanelOpenStatus, setTravelerAddPanelOpenStatus] =
     useState(false);
   const [travelerInfoPanelOpenStatus, setTravelerInfoPanelOpenStatus] =
     useState(false);
-  const formWatch = useWatch({ control });
 
-  // This sets data to the form based on the inquiry/booking response
+  // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
     if (fetchedFormData?.id || fetchedFormData?.tourInquiryId) {
-      setBookingFormState(fetchedFormData);
-      setPackageBookingForm(
-        fetchedFormData,
-        setValue,
-        appendAdult,
-        appendChild
-      );
+      // commonReset();
+      // setBookingFormState(fetchedFormData);
+      setPackageBookingForm(fetchedFormData, setValue);
       setNonInputPaymentValues({
         perPersonCostPrice: fetchedFormData?.perPersonCost,
         defaultMarkup: fetchedFormData?.defaultMarkup,
@@ -261,12 +254,25 @@ export const BookingForm = ({
       setNonInputVariables((prev) => ({
         ...prev,
         isPackageActivityBased: fetchedFormData?.activity === 1 ? true : false,
-        noOfTravelers: fetchedFormData?.noOfTravellers,
-        noOfAdults: fetchedFormData?.noOfAdults || 0,
-        noOfChilds: fetchedFormData?.noOfChilds || 0
+        noOfTravelers: fetchedFormData?.noOfTravellers || 1,
+        noOfAdults: fetchedFormData?.noOfAdults || 1,
+        noOfChilds: fetchedFormData?.noOfChilds || 0,
+        noOfInfants: fetchedFormData?.noOfInfants || 0
       }));
-      setDiscountType(fetchedFormData?.isDiscountInPercentage ? 2 : 1);
-      trigger();
+      setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
+
+      const ageArray = [];
+      for (let i = 0; i < fetchedFormData?.noOfChilds; i++) {
+        ageArray?.push({ age: fetchedFormData?.childAges?.[i]?.childAge });
+      }
+      appendChildAge(ageArray);
+
+      // if (fetchedFormData?.childAges.length > 0) {
+      //   const ageArray = fetchedFormData?.childAges?.map((age) => ({
+      //     age: age?.childAge
+      //   }));
+      //   appendChildAge(ageArray);
+      // }
     }
   }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId]);
 
@@ -318,19 +324,40 @@ export const BookingForm = ({
       }
     });
 
+    const infantListProcessed = [];
+
+    data?.infantInformation?.forEach((infant) => {
+      if (
+        infant?.age ||
+        infant?.emailAddress ||
+        infant?.gender ||
+        infant?.nidCardNumber ||
+        infant?.mobileNumber ||
+        infant?.name
+      ) {
+        const payloadChild = {
+          age: infant?.age,
+          email: infant?.emailAddress,
+          gender: infant?.gender || null,
+          identityInformation: infant?.nidCardNumber,
+          mobileNumber: infant?.mobileNumber,
+          name: infant?.name
+        };
+        infantListProcessed?.push(payloadChild);
+      }
+    });
+
     const travelerListProcessed = [
       ...adultListProcessed,
-      ...childListProcessed
+      ...childListProcessed,
+      ...infantListProcessed
     ];
 
     const childPolicyListProcessed = data?.childPolicies?.map(
       (policy) => policy.value
     );
-    const childAgesProcessed = data?.childInformation?.map(
-      (child) => child.age
-    );
 
-    const payload = {
+    let payload = {
       name: data?.bookingName,
       mobileNumber: data?.mobileNumber,
       bookingDate: dateFormatter(data?.bookingDate),
@@ -358,6 +385,7 @@ export const BookingForm = ({
       travellerInformation: travelerListProcessed,
       noOfAdults: nonInputVariables?.noOfAdults,
       noOfChilds: nonInputVariables?.noOfChilds,
+      noOfInfants: nonInputVariables?.noOfInfants,
       paymentInstruction: data?.paymentInstruction,
       remarks: data?.remarks,
       packageTotalCostPrice: data?.packageCostPrice,
@@ -371,35 +399,52 @@ export const BookingForm = ({
       totalPaid: nonInputPaymentValues.totalPaid,
       totalDue: nonInputPaymentValues.totalDue,
       childPolicyIds: childPolicyListProcessed,
-      bookingChildAge: childAgesProcessed
+      bookingChildAge: data?.childAges?.map((childAge) => childAge?.age)
     };
 
     if (nonInputVariables?.isPackageActivityBased) {
-      Object.assign(payload, {
+      payload = {
+        ...payload,
         activityDuration: data?.activityDuration,
         noOfNights: null,
         noOfDays: null
-      });
+      };
+      // Object.assign(payload, {
+      //   activityDuration: data?.activityDuration,
+      //   noOfNights: null,
+      //   noOfDays: null
+      // });
     } else {
-      Object.assign(payload, {
+      payload = {
+        ...payload,
         activityDuration: null,
         noOfNights: data?.noOfNights,
         noOfDays: data?.noOfDays
-      });
+      };
+      // Object.assign(payload, {
+      //   activityDuration: null,
+      //   noOfNights: data?.noOfNights,
+      //   noOfDays: data?.noOfDays
+      // });
     }
-
     if (manualValidationCheck()) {
-      if (bookingIdSearchParamValue) {
-        Object.assign(payload, {
+      if (bookingId) {
+        payload = {
+          ...payload,
           tourInquiryId: inquiryId,
           bookingId: bookingId
-        });
+        };
+        // Object.assign(payload, {
+        //   tourInquiryId: inquiryId,
+        //   bookingId: bookingId
+        // });
         tourPutMutate(payload);
-      } else if (inquiryIdSearchParamValue) {
-        Object.assign(payload, {
-          tourInquiryId: inquiryId,
-          bookingId: null
-        });
+      } else if (inquiryId) {
+        payload = { ...payload, tourInquiryId: inquiryId, bookingId: null };
+        // Object.assign(payload, {
+        //   tourInquiryId: inquiryId,
+        //   bookingId: null
+        // });
         tourPostMutate(payload);
       } else {
         tourPostMutate(payload);
@@ -419,9 +464,7 @@ export const BookingForm = ({
     `/tourBookings`,
     {
       onSuccess: () => {
-        commonReset();
-        setSearchParams((params) => params.delete('inquiryId'));
-        setSearchParams((params) => params.delete('bookingId'));
+        navigate(PACKAGE_BOOKING_CREATE);
       }
     }
   );
@@ -431,10 +474,7 @@ export const BookingForm = ({
     `/tourBookings`,
     {
       onSuccess: () => {
-        setUpdateMode(false);
-        commonReset();
-        setSearchParams((params) => params.delete('bookingId'));
-        setSearchParams((params) => params.delete('inquiryId'));
+        navigate(PACKAGE_BOOKING_CREATE);
       }
     }
   );
@@ -443,7 +483,7 @@ export const BookingForm = ({
   // Or it will be blank for new form
   const [packageFetchId, setPackageFetchId] = useState(null);
   useTourQuery(
-    [`single-package-for-package-booking-form ${packageFetchId}`],
+    [`single-package-for-package-booking-form-${packageFetchId}`],
     `/tourPackages/package-code/${packageFetchId}`,
     {
       enabled: packageFetchId !== null,
@@ -455,12 +495,11 @@ export const BookingForm = ({
         if (modifiedData.id) {
           delete modifiedData.id;
         }
-        setPackageBookingForm(modifiedData, setValue, appendAdult, appendChild);
+        setTourPackageFormSection(modifiedData, setValue, trigger);
         setNonInputVariables((prev) => ({
           ...prev,
           isPackageActivityBased: data?.activity === 1 ? true : false
         }));
-        trigger();
       }
     }
   );
@@ -486,17 +525,8 @@ export const BookingForm = ({
             packageName: fetchedFormData?.packageCode
           });
         }
-        // if (
-        //   !bookingIdBasedBookingData?.tourPackageId &&
-        //   bookingIdBasedBookingData?.packageCode
-        // ) {
-        //   dropdownData?.push({
-        //     label: bookingIdBasedBookingData?.packageCode,
-        //     value: bookingIdBasedBookingData?.packageCode
-        //   });
-        // }
 
-        if (customPackage) {
+        if (customPackage?.value) {
           dropdownData?.push(customPackage);
         }
 
@@ -523,15 +553,6 @@ export const BookingForm = ({
             value: fetchedFormData?.inquiryLocation
           });
         }
-        // if (
-        //   !bookingIdBasedBookingData?.locationId &&
-        //   bookingIdBasedBookingData?.inquiryLocation
-        // ) {
-        //   dropdownData?.push({
-        //     label: bookingIdBasedBookingData?.inquiryLocation,
-        //     value: bookingIdBasedBookingData?.inquiryLocation
-        //   });
-        // }
         if (customLocation) {
           dropdownData?.push(customLocation);
         }
@@ -633,68 +654,62 @@ export const BookingForm = ({
     setNonInputVariables((prev) => ({
       ...prev,
       noOfTravelers:
-        nonInputVariables?.noOfChilds + nonInputVariables?.noOfAdults
+        nonInputVariables?.noOfChilds +
+        nonInputVariables?.noOfAdults +
+        nonInputVariables?.noOfInfants
     }));
-  }, [nonInputVariables?.noOfChilds, nonInputVariables?.noOfAdults]);
-
-  /**
-   * Reset Handlers
-   */
-  const [updateMode, setUpdateMode] = useState(false);
-  useEffect(() => {
-    if (bookingIdSearchParamValue) {
-      setUpdateMode(true);
-    }
-  }, [bookingIdSearchParamValue]);
-
-  const allStatesReset = () => {
-    setBookingFormState({});
-    setCustomLocation({});
-    setCustomPackage({});
-    setDiscountType(1);
-    setInquiryType(null);
-    setNonInputPaymentValues({});
-    setNonInputVariables(nonInputVariablesInitial);
-    setPackageFetchId(null);
-    setShowZeroTravelerError(false);
-    setTravelerAddPanelOpenStatus(false);
-    setTravelerInfoPanelOpenStatus(false);
-    setUpdateMode(false);
-  };
-
-  const commonReset = () => {
-    resetForm();
-    allStatesReset();
-  };
-
-  const fullReset = () => {
-    commonReset();
-    setSearchParams((params) => params.delete('inquiryId'));
-    setSearchParams((params) => params.delete('bookingId'));
-  };
+  }, [
+    nonInputVariables?.noOfChilds,
+    nonInputVariables?.noOfAdults,
+    nonInputVariables?.noOfInfants
+  ]);
 
   const refillHandlerForUpdateMode = () => {
-    setPackageBookingForm(bookingFormState, setValue, appendAdult, appendChild);
-  };
-
-  // Child-age add/remove
-  const handleChildAddRemove = () => {
-    // we get this length before the input is added to the array
-    // so this is not real-time
-    const childArrayLength = formWatch?.childInformation?.length;
-    setValue(
-      `childInformation.[${childArrayLength}].age`,
-      fetchedFormData?.childAges?.[childArrayLength]?.childAge
-    );
+    setPackageBookingForm(fetchedFormData, setValue);
   };
 
   useEffect(() => {
-    if (inquiryId || bookingId) {
-      trigger();
+    function hideTravelerAddPanel() {
+      setTravelerAddPanelOpenStatus(false);
     }
-  }, [inquiryId, bookingId]);
+
+    document.addEventListener('click', hideTravelerAddPanel);
+
+    return () => {
+      document.removeEventListener('click', hideTravelerAddPanel);
+    };
+  }, []);
+
+  const handleTravelerAdd = () => {
+    const currentTipIndex =
+      childInformation?.length +
+      infantInformation?.length +
+      adultInformation?.length;
+    if (currentTipIndex < nonInputVariables?.noOfTravelers) {
+      if (childInformation?.length < nonInputVariables?.noOfChilds) {
+        appendChild(
+          fetchedFormData?.travellerInformation?.[currentTipIndex] || {},
+          { shouldFocus: false }
+        );
+        // handleChildAddRemove();
+      } else if (infantInformation?.length < nonInputVariables?.noOfInfants) {
+        appendInfant(
+          fetchedFormData?.travellerInformation?.[currentTipIndex] || {},
+          { shouldFocus: false }
+        );
+      } else if (adultInformation?.length < nonInputVariables?.noOfAdults) {
+        appendAdult(
+          fetchedFormData?.travellerInformation?.[currentTipIndex] || {},
+          { shouldFocus: false }
+        );
+      }
+    }
+  };
+
+  // const formWatch = useWatch({ control });
+
   return (
-    <form onSubmit={onSubmit}>
+    <form onSubmit={onSubmit} noValidate>
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">Booking Customer Info</h4>
@@ -774,7 +789,7 @@ export const BookingForm = ({
           <div className="form-validation">
             <div className="row">
               <div className="col-xl-6">
-                {bookingFormState?.packageCode ? (
+                {fetchedFormData?.packageCode ? (
                   <AppTourReadonlyInput
                     data={tourCode}
                     label="Tour Code"
@@ -787,40 +802,33 @@ export const BookingForm = ({
                       setSelectedPackage && setSelectedPackage(e);
                       if (!e) {
                         // when clear (x) button clicked
-                        const fieldsToReset = [
-                          'tourPackageId',
-                          'tourCode',
-
-                          'tourLocation',
-                          'inquiryLocation',
-
-                          'travelMode',
-                          'packageFor',
-                          'noOfNights',
-                          'activityDuration',
-
-                          'tourName',
-                          'tourDirection',
-                          'packageMode',
-                          'noOfDays',
-
-                          'tourDescription',
-                          'paymentInstruction',
-                          'remarks'
-                        ];
-
-                        resetFormFields(fieldsToReset, resetField);
+                        resetTourPackageFormFields(resetField);
+                        setValue('tourPackageId', null); // manually clear it
                       } else {
-                        // this adds custom package to the package dropdown
                         if (e?.__isNew__) {
+                          // on custom select/create
+                          Object.assign(e, {
+                            packageId: null,
+                            packageName: e?.value,
+                            label: `${e?.value}, ${e?.value}`
+                          });
+
+                          // set the custom package in the dropdown
+                          setValue('tourPackageId', e?.packageId);
+                          setValue('tourCode', e?.value);
+
+                          // clear the rest of the tour package related fields
+                          resetTourPackageFormFields(resetField);
+
+                          // this adds custom package to the package dropdown
                           setCustomPackage(e);
-                        }
-                        setValue('tourPackageId', e?.packageId);
-                        if (e?.packageId) {
-                          // this if check is for not calling api for custom packages (with no id)
+                        } else {
+                          // on regular select (non-custom)
+                          setValue('tourPackageId', e?.packageId);
                           setPackageFetchId(e?.packageId);
 
                           // setting selected package in the parent (setup) component
+                          // for payment component use
                           setSelectedPackage({
                             id: e?.packageId,
                             code: e?.value,
@@ -837,7 +845,7 @@ export const BookingForm = ({
                   />
                 )}
 
-                {bookingFormState?.locationId ? (
+                {fetchedFormData?.locationId ? (
                   <AppTourReadonlyInput
                     data={inquiryLocation}
                     label="Tour Location"
@@ -930,6 +938,7 @@ export const BookingForm = ({
                   name="journeyDate"
                   label="Journey Date"
                   placeholder="Enter journey date"
+                  onChange={() => trigger('bookingDate')}
                   min={dateFormatter(new Date())}
                   isRequired
                   register={register}
@@ -999,18 +1008,23 @@ export const BookingForm = ({
                     Number of Travelers
                     <span className="text-danger">&nbsp;*</span>
                   </label>
-                  <div className="col-lg-9">
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="col-lg-9">
                     <div
                       className="form-control d-flex align-items-center user-select-none justify-content-between text-muted fs-6"
-                      onClick={() =>
-                        setTravelerAddPanelOpenStatus((prev) => !prev)
-                      }>
+                      onClick={() => {
+                        setTravelerAddPanelOpenStatus((prev) => !prev);
+                      }}>
                       <span>
                         {`${nonInputVariables?.noOfAdults} Adult${
                           nonInputVariables?.noOfAdults > 1 ? 's' : ''
                         }`}
                         {` ${nonInputVariables?.noOfChilds} Child${
-                          nonInputVariables?.noOfChilds > 1 ? 'ren' : ''
+                          nonInputVariables?.noOfChilds > 1 ? 'ren ' : ' '
+                        }`}
+                        {`${nonInputVariables?.noOfInfants} Infant${
+                          nonInputVariables?.noOfInfants > 1 ? 's' : ''
                         }`}
                       </span>
                       <i className="fa-solid fa-chevron-down"></i>
@@ -1020,6 +1034,15 @@ export const BookingForm = ({
                         {nonInputVariables?.noOfAdults === 0 &&
                           showZeroTravelerError &&
                           'Minimum one adult is required'}
+                      </p>
+                    )}
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {
+                          errors?.['childAges']?.find(
+                            (v) => v?.['age']?.message
+                          )?.['age']?.message
+                        }
                       </p>
                     )}
                     {travelerAddPanelOpenStatus && (
@@ -1039,6 +1062,7 @@ export const BookingForm = ({
                               }}
                             />
                           </div>
+
                           <div className="col-xl-12">
                             <div className="d-flex justify-content-between mt-2">
                               <label>Child (Age below 12 years)</label>
@@ -1046,6 +1070,80 @@ export const BookingForm = ({
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
                                 itemToModify="noOfChilds"
+                                onButtonClick={(buttonType) => {
+                                  !showZeroTravelerError &&
+                                    setTimeout(() => {
+                                      setShowZeroTravelerError(true);
+                                    }, 500);
+
+                                  if (buttonType === 'add') {
+                                    appendChildAge(
+                                      { age: null },
+                                      {
+                                        shouldFocus: false
+                                      }
+                                    );
+                                  } else {
+                                    removeChildAge(childAges?.length - 1);
+                                  }
+                                }}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="col-xl-12">
+                            {nonInputVariables?.noOfChilds > 0 && (
+                              <p
+                                className="font-weight-light"
+                                style={{ fontSize: '14px' }}>
+                                Select age of child
+                              </p>
+                            )}
+                            <div className="row gy-3 mb-3">
+                              {childAges.map((child, index) => {
+                                return (
+                                  <div
+                                    key={index}
+                                    className="col-6 col-sm-6 col-md-4">
+                                    <div
+                                      className="mx-auto"
+                                      style={{ width: 'fit-content' }}>
+                                      <TourDialpadStyleSelect
+                                        items={childAgesList?.map(
+                                          (childAge) => ({
+                                            label: childAge?.age,
+                                            value: childAge?.age
+                                          })
+                                        )}
+                                        placeholderFn={() => {
+                                          return `Child ${
+                                            index + 1 > 0 && index + 1 < 10
+                                              ? `0${index + 1}`
+                                              : index + 1
+                                          }`;
+                                        }}
+                                        fieldName="childAges"
+                                        indexNumber={index}
+                                        propertyName="age"
+                                        setValue={setValue}
+                                        getValues={getValues}
+                                        register={register}
+                                        errors={errors}
+                                      />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <div className="col-xl-12">
+                            <div className="d-flex justify-content-between mt-2">
+                              <label>Infant</label>
+                              <TourSmallCounter
+                                setNonInputVariables={setNonInputVariables}
+                                nonInputVariables={nonInputVariables}
+                                itemToModify="noOfInfants"
                                 onButtonClick={() => {
                                   !showZeroTravelerError &&
                                     setTimeout(() => {
@@ -1053,65 +1151,6 @@ export const BookingForm = ({
                                     }, 500);
                                 }}
                               />
-                            </div>
-                            {children?.length > 0 && (
-                              <p
-                                className="font-weight-light"
-                                style={{ fontSize: '14px' }}>
-                                Select age of child
-                              </p>
-                            )}
-                            <div className="d-flex gap-2">
-                              {children.map((child, index) => {
-                                const ageValue = getValues(
-                                  `childInformation.${index}.age`
-                                );
-
-                                return (
-                                  <div key={child.id}>
-                                    <select
-                                      className="form-select"
-                                      onChange={(e) =>
-                                        setValue(
-                                          `childInformation.${index}.age`,
-                                          e.target.value
-                                        )
-                                      }>
-                                      <option value={0} hidden>
-                                        {`Child ${
-                                          index + 1 > 0 && index + 1 < 10
-                                            ? `0${index + 1}`
-                                            : index + 1
-                                        }`}
-                                      </option>
-
-                                      {childAges?.map(
-                                        ({ id, age, ageText }) => {
-                                          return (
-                                            <option
-                                              value={age}
-                                              key={id}
-                                              selected={
-                                                age === parseInt(ageValue)
-                                              }>
-                                              {ageText}
-                                            </option>
-                                          );
-                                        }
-                                      )}
-                                    </select>
-                                    {errors && (
-                                      <p className="text-danger m-0">
-                                        {
-                                          errors?.[
-                                            `childInformation.${index}.age`
-                                          ]?.message
-                                        }
-                                      </p>
-                                    )}
-                                  </div>
-                                );
-                              })}
                             </div>
                           </div>
                         </div>
@@ -1145,14 +1184,11 @@ export const BookingForm = ({
           </div>
         </div>
 
-        {adults.map((traveler, index, mainArr) => (
+        {adults.map((traveler, index) => (
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
             <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center pb-4">
-                <p className="mb-0" style={{ fontSize: '1rem' }}>
-                  <strong>#Adult - {mainArr.indexOf(traveler) + 1}</strong>
-                </p>
+              <div className="d-flex justify-content-end align-items-center pb-4">
                 <button
                   type="button"
                   className="btn btn-danger shadow btn-xs sharp"
@@ -1224,16 +1260,12 @@ export const BookingForm = ({
             </div>
           </Fragment>
         ))}
-        {formWatch?.adultInformation?.length > 0 &&
-          formWatch?.childInformation?.length > 0 && <hr />}
-        {children.map((traveler, index, mainArr) => (
+        {adultInformation?.length > 0 && childInformation?.length > 0 && <hr />}
+        {children.map((traveler, index) => (
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
             <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center pb-4">
-                <p className="mb-0" style={{ fontSize: '1rem' }}>
-                  <strong>#Child - {mainArr.indexOf(traveler) + 1}</strong>
-                </p>
+              <div className="d-flex justify-content-end align-items-center pb-4">
                 <button
                   type="button"
                   className="btn btn-danger shadow btn-xs sharp"
@@ -1305,35 +1337,95 @@ export const BookingForm = ({
             </div>
           </Fragment>
         ))}
+        {childInformation?.length > 0 && infantInformation?.length > 0 && (
+          <hr />
+        )}
+        {infants.map((traveler, index) => (
+          <Fragment key={traveler.id}>
+            {index !== 0 && <hr />}
+            <div className="card-body">
+              <div className="d-flex justify-content-end align-items-center pb-4">
+                <button
+                  type="button"
+                  className="btn btn-danger shadow btn-xs sharp"
+                  onClick={() => removeInfant(index)}>
+                  <i className="fa fa-trash"></i>
+                </button>
+              </div>
+
+              <div className="form-validation">
+                <div className="row">
+                  <div className="col-xl-6">
+                    <AppArrayInput
+                      fieldName="infantInformation"
+                      indexNumber={index}
+                      propertyName="name"
+                      label="Name"
+                      placeholder="Traveler name here"
+                      register={register}
+                      errors={errors}
+                    />
+                    <AppArrayInput
+                      fieldName="infantInformation"
+                      indexNumber={index}
+                      propertyName="mobileNumber"
+                      label="Mobile Number"
+                      placeholder="Traveler mobile number here"
+                      register={register}
+                      errors={errors}
+                    />
+                    <AppArrayInput
+                      fieldName="infantInformation"
+                      indexNumber={index}
+                      propertyName="emailAddress"
+                      label="Email Address"
+                      placeholder="Traveler email address here"
+                      register={register}
+                      errors={errors}
+                    />
+                  </div>
+                  <div className="col-xl-6">
+                    <AppArrayInput
+                      fieldName="infantInformation"
+                      indexNumber={index}
+                      propertyName="age"
+                      label="Age"
+                      placeholder="Traveler age here"
+                      register={register}
+                      errors={errors}
+                    />
+                    <AppArrayInput
+                      fieldName="infantInformation"
+                      indexNumber={index}
+                      propertyName="nidCardNumber"
+                      label="NID Card Number"
+                      placeholder="Traveler NID card number here"
+                      register={register}
+                      errors={errors}
+                    />
+                    <AppSelectControlled
+                      name={`infantInformation.${index}.gender`}
+                      items={genders}
+                      label="Gender"
+                      placeholder="Select gender"
+                      control={control}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Fragment>
+        ))}
+
         <div className="row">
           <div className="col-lg-6 offset-lg-5 card-body ">
             <div className="col-lg-10 d-flex gap-3 justify-content-end">
               <button
-                onClick={() => {
-                  if (
-                    formWatch?.childInformation?.length <
-                    nonInputVariables?.noOfChilds
-                  ) {
-                    appendChild({}, { shouldFocus: false });
-                    handleChildAddRemove();
-                  }
-                }}
+                style={{ backgroundColor: '#362465' }}
+                onClick={handleTravelerAdd}
                 type="button"
                 className="btn btn-primary">
-                Add Child
-              </button>
-              <button
-                onClick={() => {
-                  if (
-                    formWatch?.adultInformation?.length <
-                    nonInputVariables?.noOfAdults
-                  ) {
-                    appendAdult({}, { shouldFocus: false });
-                  }
-                }}
-                type="button"
-                className="btn btn-primary">
-                Add Adult
+                Add More
               </button>
             </div>
           </div>
@@ -1422,12 +1514,13 @@ export const BookingForm = ({
         <div className="card-body">
           <div className="form-validation">
             <div className="row">
-              <div className="col-md-12 col-lg-6 offset-lg-6 d-flex flex-column align-items-end">
+              <div className="col-md-12 col-lg-10 offset-lg-1 col-xl-9 offset-xl-2 d-flex flex-column align-items-end">
                 <div className="col-12">
                   <TourSmallTextDisplay
                     name="perPersonCostPrice"
                     label="Per Person Cost Price :"
-                    value={nonInputPaymentValues.perPersonCostPrice}
+                    value={nonInputPaymentValues.perPersonCostPrice?.toFixed(2)}
+                    currency="BDT"
                     isRequired
                     register={register}
                     errors={errors}
@@ -1445,7 +1538,7 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     name="defaultMarkup"
                     label="Default Markup% :"
-                    value={nonInputPaymentValues.defaultMarkup}
+                    value={nonInputPaymentValues.defaultMarkup?.toFixed(2)}
                     appendix="%"
                     register={register}
                     errors={errors}
@@ -1454,7 +1547,9 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     name="packagePriceAfterDefaultMarkup"
                     label="Package Price (Default Markup) :"
-                    value={nonInputPaymentValues.packagePriceAfterDefaultMarkup}
+                    value={nonInputPaymentValues.packagePriceAfterDefaultMarkup?.toFixed(
+                      2
+                    )}
                     currency="BDT"
                     register={register}
                     errors={errors}
@@ -1463,80 +1558,114 @@ export const BookingForm = ({
                   <TourSmallInput
                     name="currentMarkup"
                     label="Current Markup :"
+                    appendix="%"
                     register={register}
                     errors={errors}
                   />
 
                   <TourSmallInput
+                    isDisabled
                     name="totalPackageSalesPrice"
                     label="Total Package Sales Price :"
+                    currency="BDT"
                     register={register}
                     errors={errors}
                   />
 
                   <div className="form-group row mb-2">
-                    <div className="col-9 col-form-label d-flex gap-2 align-items-center justify-content-end">
-                      <label htmlFor="discount" className="mb-0 d-flex gap-3">
+                    <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
+                      <label
+                        htmlFor="discount"
+                        className="mb-0 d-flex align-items-center gap-3">
                         Discount :
-                        <div className="d-flex gap-2">
-                          <input
-                            type="radio"
-                            id="amount"
-                            name="discountFormat"
-                            value={1}
-                            checked={discountType === 1}
-                            onChange={() => {
-                              setDiscountType(1);
-                            }}
-                          />
-                          <label
-                            className={`mb-0 ${
-                              discountType === 1 ? 'fw-bold' : ''
-                            }`}
-                            style={
-                              discountType === 1
-                                ? { color: '#000' }
-                                : { color: '#555' }
-                            }
-                            role="button"
-                            htmlFor="amount">
-                            Amount
-                          </label>
+                        <Controller
+                          control={control}
+                          name="discountType"
+                          render={({ field }) => {
+                            return (
+                              <div className="d-flex flex-column flex-md-row gap-2">
+                                <div className="d-flex gap-2 align-items-center">
+                                  <input
+                                    type="radio"
+                                    id="amount"
+                                    checked={parseInt(discountType) === 1}
+                                    {...field}
+                                    onChange={(e) => {
+                                      field.onChange(e);
+                                      trigger('discount');
+                                    }}
+                                    value={1}
+                                  />
+                                  <label
+                                    className={`mb-0 ${
+                                      parseInt(discountType) === 1
+                                        ? 'fw-bold'
+                                        : ''
+                                    }`}
+                                    style={
+                                      parseInt(discountType) === 1
+                                        ? { color: '#000' }
+                                        : { color: '#555' }
+                                    }
+                                    role="button"
+                                    htmlFor="amount">
+                                    Amount
+                                  </label>
+                                </div>
 
-                          <input
-                            type="radio"
-                            id="percentage"
-                            name="discountFormat"
-                            value={2}
-                            checked={discountType === 2}
-                            onChange={() => {
-                              setDiscountType(2);
-                            }}
-                          />
-                          <label
-                            className={`mb-0 ${
-                              discountType === 2 ? 'fw-bold' : ''
-                            }`}
-                            style={
-                              discountType === 2
-                                ? { color: '#000' }
-                                : { color: '#555' }
-                            }
-                            role="button"
-                            htmlFor="percentage">
-                            Percentage
-                          </label>
-                        </div>
+                                <div className="d-flex gap-2 align-items-center">
+                                  <input
+                                    type="radio"
+                                    id="percentage"
+                                    checked={parseInt(discountType) === 2}
+                                    {...field}
+                                    onChange={(e) => {
+                                      field.onChange(e);
+                                      trigger('discount');
+                                    }}
+                                    value={2}
+                                  />
+                                  <label
+                                    className={`mb-0 ${
+                                      parseInt(discountType) === 2
+                                        ? 'fw-bold'
+                                        : ''
+                                    }`}
+                                    style={
+                                      parseInt(discountType) === 2
+                                        ? { color: '#000' }
+                                        : { color: '#555' }
+                                    }
+                                    role="button"
+                                    htmlFor="percentage">
+                                    Percentage
+                                  </label>
+                                </div>
+                              </div>
+                            );
+                          }}
+                        />
                       </label>
                     </div>
-                    <div className="col-3" style={{ fontSize: '1rem' }}>
-                      <input
-                        type="text"
-                        className="form-control"
-                        id="discount"
-                        {...register('discount')}
-                        style={{ textAlign: 'right' }}
-                      />
+                    <div className="col-4" style={{ fontSize: '1rem' }}>
+                      <div className="d-flex align-items-center">
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="discount"
+                          {...register('discount')}
+                          style={{ textAlign: 'right' }}
+                        />
+                        {parseInt(discountType) === 1 ? (
+                          <strong className="text-end" style={{ width: '5ch' }}>
+                            BDT
+                          </strong>
+                        ) : (
+                          <strong className="text-end" style={{ width: '5ch' }}>
+                            %
+                          </strong>
+                        )}
+                      </div>
                       {errors && (
                         <p className="text-danger m-0">
                           {errors?.['discount']?.message}
@@ -1548,9 +1677,9 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     label="Total Package Sales Price after discount :"
                     name="totalPackageSalesPriceAfterDiscount"
-                    value={
-                      nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
-                    }
+                    value={nonInputPaymentValues.totalPackageSalesPriceAfterDiscount?.toFixed(
+                      2
+                    )}
                     currency="BDT"
                     register={register}
                     errors={errors}
@@ -1563,7 +1692,7 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     name="totalPaid"
                     label="Total Paid :"
-                    value={nonInputPaymentValues.totalPaid}
+                    value={nonInputPaymentValues.totalPaid?.toFixed(2)}
                     currency="BDT"
                     register={register}
                     errors={errors}
@@ -1572,7 +1701,7 @@ export const BookingForm = ({
                   <TourSmallTextDisplay
                     name="totalDue"
                     label="Total Due :"
-                    value={nonInputPaymentValues.totalDue}
+                    value={nonInputPaymentValues.totalDue?.toFixed(2)}
                     currency="BDT"
                     register={register}
                     errors={errors}
@@ -1584,22 +1713,24 @@ export const BookingForm = ({
                     <div className="d-flex justify-content-end gap-1">
                       {/* Buttons for testing --> */}
                       {/* <button
-                          type="button"
-                          className="btn btn-success"
-                          onClick={() => {
-                            console.log(formWatch);
-                            console.log(errors);
-                          }}>
-                          Test Status
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-warning me-5"
-                          onClick={() => {
-                            resetForm();
-                          }}>
-                          Test Reset
-                        </button> */}
+                        type="button"
+                        className="btn btn-success"
+                        onClick={() => {
+                          // console.log('Form');
+                          // console.log(formWatch);
+                          console.log('Form Errors');
+                          console.log(errors);
+                        }}>
+                        Test Status
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-warning me-5"
+                        onClick={() => {
+                          resetForm();
+                        }}>
+                        Test Reset
+                      </button> */}
                       {/* <-- Buttons for testing */}
 
                       <button
@@ -1608,7 +1739,7 @@ export const BookingForm = ({
                         style={{ backgroundColor: '#362465' }}
                         onClick={() => setShowZeroTravelerError(true)}
                         disabled={tourPostLoading || tourPutLoading}>
-                        {updateMode
+                        {bookingId
                           ? tourPutLoading
                             ? 'Updating...'
                             : 'Update'
@@ -1617,7 +1748,7 @@ export const BookingForm = ({
                           : 'Save'}
                       </button>
 
-                      {updateMode ? (
+                      {bookingId ? (
                         <>
                           <button
                             type="button"
@@ -1627,7 +1758,7 @@ export const BookingForm = ({
                           </button>
                           <button
                             type="button"
-                            onClick={fullReset}
+                            onClick={() => navigate(PACKAGE_BOOKING_CREATE)}
                             className="btn btn-danger">
                             Cancel
                           </button>
@@ -1635,7 +1766,7 @@ export const BookingForm = ({
                       ) : (
                         <button
                           type="button"
-                          onClick={fullReset}
+                          onClick={() => navigate(PACKAGE_BOOKING_CREATE)}
                           className="btn btn-danger">
                           Reset
                         </button>
@@ -1648,6 +1779,7 @@ export const BookingForm = ({
           </div>
         </div>
       </div>
+      {/* <DevTool control={control} placement="bottom-left" /> */}
     </form>
   );
 };
