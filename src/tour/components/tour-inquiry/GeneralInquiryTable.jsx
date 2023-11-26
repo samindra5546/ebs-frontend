@@ -8,11 +8,7 @@ import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { declineConfirmation } from '../../tour-utils/swal';
 import { dateFormatter } from '$utilities/dateFormatter';
-import {
-  PACKAGE_BOOKING_CREATE,
-  PACKAGE_BOOKING_INQUIRY,
-  PACKAGE_BOOKING_MAIN
-} from '$tour/constants/constants';
+import { PACKAGE_BOOKING_CREATE_FROM_INQUIRY } from '$tour/constants/constants';
 
 export const GeneralInquiryTable = ({
   allGeneralInquiries,
@@ -47,15 +43,12 @@ export const GeneralInquiryTable = ({
   };
 
   const bookingButtonHandler = (id) => {
-    navigate(
-      `/${PACKAGE_BOOKING_MAIN}/${PACKAGE_BOOKING_INQUIRY}/${PACKAGE_BOOKING_CREATE}`,
-      {
-        state: {
-          // inquiryType: 1,
-          inquiryId: id
-        }
+    navigate(PACKAGE_BOOKING_CREATE_FROM_INQUIRY, {
+      state: {
+        // inquiryType: 1,
+        inquiryId: id
       }
-    );
+    });
   };
   const responseButtonHandler = (rowData) => {
     navigate('/inquiry-response', {

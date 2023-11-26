@@ -9,10 +9,7 @@ import TablePagination from '$flight/components/Common/TableComponents/TablePagi
 import { prettyDateTime } from '$utilities/dateFormatter';
 import cancelConfirmation from '$tour/tour-utils/swal/cancel-confirmation';
 import moment from 'moment';
-import {
-  PACKAGE_BOOKING_MAIN,
-  PACKAGE_BOOKING_UPDATE
-} from '$tour/constants/constants';
+import { PACKAGE_BOOKING_UPDATE } from '$tour/constants/constants';
 
 const BookedPackageTable = ({
   allBookedPackage,
@@ -142,7 +139,7 @@ const BookedPackageTable = ({
                     <td className="sticky-col-right">
                       <div className="d-flex gap-1 justify-content-center">
                         <Link
-                          to={`/${PACKAGE_BOOKING_MAIN}/${PACKAGE_BOOKING_UPDATE}`}
+                          to={PACKAGE_BOOKING_UPDATE}
                           state={{ bookingId: item?.id }}>
                           <button className="btn btn-primary shadow btn-xs sharp me-1">
                             <i className="fas fa-pencil-alt"></i>

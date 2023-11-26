@@ -8,11 +8,7 @@ import Loader from '$flight/components/SharedLayouts/Loader';
 import { useTourPatch } from '$tour-api/tourQueryClient';
 import declineConfirmation from '$tour-utils/swal/decline-confirmation';
 import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
-import {
-  PACKAGE_BOOKING_CREATE,
-  PACKAGE_BOOKING_INQUIRY,
-  PACKAGE_BOOKING_MAIN
-} from '$tour/constants/constants';
+import { PACKAGE_BOOKING_CREATE_FROM_INQUIRY } from '$tour/constants/constants';
 
 export const TourPackageInquiryTable = ({
   allPackageInquiries,
@@ -195,7 +191,7 @@ export const TourPackageInquiryTable = ({
                           <>
                             <Link
                               className="btn btn-success shadow sharp m-1 d-inline-flex align-items-center"
-                              to={`/${PACKAGE_BOOKING_MAIN}/${PACKAGE_BOOKING_INQUIRY}/${PACKAGE_BOOKING_CREATE}`}
+                              to={PACKAGE_BOOKING_CREATE_FROM_INQUIRY}
                               state={{
                                 // inquiryType: 2,
                                 inquiryId: item?.tourInquiryId

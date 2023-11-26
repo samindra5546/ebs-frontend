@@ -12,8 +12,7 @@ import * as yup from 'yup';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   PACKAGE_BOOKING_CREATE,
-  PACKAGE_BOOKING_INQUIRY,
-  PACKAGE_BOOKING_MAIN,
+  PACKAGE_BOOKING_CREATE_FROM_INQUIRY,
   PACKAGE_BOOKING_UPDATE
 } from '$tour/constants/constants';
 
@@ -80,7 +79,7 @@ export const PackageBookingSetup = () => {
         });
       },
       onError: () => {
-        navigate(`/${PACKAGE_BOOKING_MAIN}/${PACKAGE_BOOKING_CREATE}`);
+        navigate(PACKAGE_BOOKING_CREATE);
       },
       enabled: !!inquiryId
     }
@@ -112,7 +111,7 @@ export const PackageBookingSetup = () => {
         });
       },
       onError: () => {
-        navigate(`/${PACKAGE_BOOKING_MAIN}/${PACKAGE_BOOKING_CREATE}`);
+        navigate(PACKAGE_BOOKING_CREATE);
       },
       enabled: !!bookingId
     }
@@ -245,18 +244,13 @@ export const PackageBookingSetup = () => {
                   items={inquiryDropdown}
                   onChange={(val) => {
                     if (val?.value) {
-                      navigate(
-                        `/${PACKAGE_BOOKING_MAIN}/${PACKAGE_BOOKING_INQUIRY}/${PACKAGE_BOOKING_CREATE}`,
-                        {
-                          state: {
-                            inquiryId: val?.value
-                          }
+                      navigate(PACKAGE_BOOKING_CREATE_FROM_INQUIRY, {
+                        state: {
+                          inquiryId: val?.value
                         }
-                      );
+                      });
                     } else {
-                      navigate(
-                        `/${PACKAGE_BOOKING_MAIN}/${PACKAGE_BOOKING_CREATE}`
-                      );
+                      navigate(PACKAGE_BOOKING_CREATE);
                     }
                   }}
                   onInputChange={(val) => {
@@ -272,18 +266,13 @@ export const PackageBookingSetup = () => {
                   items={bookingDropdown}
                   onChange={(val) => {
                     if (val?.value) {
-                      navigate(
-                        `/${PACKAGE_BOOKING_MAIN}/${PACKAGE_BOOKING_UPDATE}`,
-                        {
-                          state: {
-                            bookingId: val?.value
-                          }
+                      navigate(PACKAGE_BOOKING_UPDATE, {
+                        state: {
+                          bookingId: val?.value
                         }
-                      );
+                      });
                     } else {
-                      navigate(
-                        `/${PACKAGE_BOOKING_MAIN}/${PACKAGE_BOOKING_CREATE}`
-                      );
+                      navigate(PACKAGE_BOOKING_CREATE);
                     }
                   }}
                   onInputChange={(val) => {

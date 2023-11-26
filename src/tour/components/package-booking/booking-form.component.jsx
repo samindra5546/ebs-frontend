@@ -36,10 +36,7 @@ import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
-import {
-  PACKAGE_BOOKING_CREATE,
-  PACKAGE_BOOKING_MAIN
-} from '$tour/constants/constants';
+import { PACKAGE_BOOKING_CREATE } from '$tour/constants/constants';
 
 export const BookingForm = ({
   inquiryId,
@@ -360,7 +357,7 @@ export const BookingForm = ({
       (policy) => policy.value
     );
 
-    const payload = {
+    let payload = {
       name: data?.bookingName,
       mobileNumber: data?.mobileNumber,
       bookingDate: dateFormatter(data?.bookingDate),
@@ -406,30 +403,48 @@ export const BookingForm = ({
     };
 
     if (nonInputVariables?.isPackageActivityBased) {
-      Object.assign(payload, {
+      payload = {
+        ...payload,
         activityDuration: data?.activityDuration,
         noOfNights: null,
         noOfDays: null
-      });
+      };
+      // Object.assign(payload, {
+      //   activityDuration: data?.activityDuration,
+      //   noOfNights: null,
+      //   noOfDays: null
+      // });
     } else {
-      Object.assign(payload, {
+      payload = {
+        ...payload,
         activityDuration: null,
         noOfNights: data?.noOfNights,
         noOfDays: data?.noOfDays
-      });
+      };
+      // Object.assign(payload, {
+      //   activityDuration: null,
+      //   noOfNights: data?.noOfNights,
+      //   noOfDays: data?.noOfDays
+      // });
     }
     if (manualValidationCheck()) {
       if (bookingId) {
-        Object.assign(payload, {
+        payload = {
+          ...payload,
           tourInquiryId: inquiryId,
           bookingId: bookingId
-        });
+        };
+        // Object.assign(payload, {
+        //   tourInquiryId: inquiryId,
+        //   bookingId: bookingId
+        // });
         tourPutMutate(payload);
       } else if (inquiryId) {
-        Object.assign(payload, {
-          tourInquiryId: inquiryId,
-          bookingId: null
-        });
+        payload = { ...payload, tourInquiryId: inquiryId, bookingId: null };
+        // Object.assign(payload, {
+        //   tourInquiryId: inquiryId,
+        //   bookingId: null
+        // });
         tourPostMutate(payload);
       } else {
         tourPostMutate(payload);
@@ -449,7 +464,7 @@ export const BookingForm = ({
     `/tourBookings`,
     {
       onSuccess: () => {
-        navigate(`/${PACKAGE_BOOKING_MAIN}/${PACKAGE_BOOKING_CREATE}`);
+        navigate(PACKAGE_BOOKING_CREATE);
       }
     }
   );
@@ -459,7 +474,7 @@ export const BookingForm = ({
     `/tourBookings`,
     {
       onSuccess: () => {
-        navigate(`/${PACKAGE_BOOKING_MAIN}/${PACKAGE_BOOKING_CREATE}`);
+        navigate(PACKAGE_BOOKING_CREATE);
       }
     }
   );
@@ -1743,11 +1758,7 @@ export const BookingForm = ({
                           </button>
                           <button
                             type="button"
-                            onClick={() =>
-                              navigate(
-                                `/${PACKAGE_BOOKING_MAIN}/${PACKAGE_BOOKING_CREATE}`
-                              )
-                            }
+                            onClick={() => navigate(PACKAGE_BOOKING_CREATE)}
                             className="btn btn-danger">
                             Cancel
                           </button>
@@ -1755,11 +1766,7 @@ export const BookingForm = ({
                       ) : (
                         <button
                           type="button"
-                          onClick={() =>
-                            navigate(
-                              `/${PACKAGE_BOOKING_MAIN}/${PACKAGE_BOOKING_CREATE}`
-                            )
-                          }
+                          onClick={() => navigate(PACKAGE_BOOKING_CREATE)}
                           className="btn btn-danger">
                           Reset
                         </button>
