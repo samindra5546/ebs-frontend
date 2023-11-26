@@ -263,12 +263,19 @@ export const BookingForm = ({
         noOfInfants: fetchedFormData?.noOfInfants || 0
       }));
       setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
-      if (fetchedFormData?.childAges.length > 0) {
-        const ageArray = fetchedFormData?.childAges?.map((age) => ({
-          age: age?.childAge
-        }));
-        appendChildAge(ageArray);
+
+      const ageArray = [];
+      for (let i = 0; i < fetchedFormData?.noOfChilds; i++) {
+        ageArray?.push({ age: fetchedFormData?.childAges?.[i]?.childAge });
       }
+      appendChildAge(ageArray);
+
+      // if (fetchedFormData?.childAges.length > 0) {
+      //   const ageArray = fetchedFormData?.childAges?.map((age) => ({
+      //     age: age?.childAge
+      //   }));
+      //   appendChildAge(ageArray);
+      // }
     }
   }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId]);
 
