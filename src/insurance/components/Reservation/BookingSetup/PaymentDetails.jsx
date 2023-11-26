@@ -1,7 +1,7 @@
 import React from 'react';
 import FormInputLabel from '../../../../flight/components/Common/FormComponents/FormInputLabel';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import TextInputController from '../../../../flight/components/Common/FormComponents/TextInputController';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const PaymentDetails = ({ control }) => {
   const formInputs = [
@@ -21,83 +21,73 @@ const PaymentDetails = ({ control }) => {
   return (
     <div>
       <h4>Payment Details</h4>
-      <div className="d-flex justify-content-end ">
-        <div>
-          {formInputs.map(
-            ({
-              name = '',
-              label = '',
-              required = false,
-              controller: InputController = TextInputController,
-              inputProps = {}
-            }) => (
-              <div
-                className="col-xl-12
-                 form-group mb-3 row"
-                key={name}>
-                <div className="col-lg-6">
-                  <FormInputLabel
-                    label={label || convertToTitleCase(name)}
-                    inputName={name}
-                    required={required}
-                  />
-                </div>
-                <div className="col-lg-6">
-                  <InputController
-                    control={control}
-                    name={name}
-                    {...inputProps}
-                  />
-                </div>
+      <div className="border-bottom">
+        {formInputs.map(
+          ({
+            name = '',
+            label = '',
+            required = false,
+            controller: InputController = TextInputController,
+            inputProps = {}
+          }) => (
+            <div className="form-group mb-3 row justify-content-end" key={name}>
+              <div className="col-lg-3">
+                <FormInputLabel
+                  label={label || convertToTitleCase(name)}
+                  inputName={name}
+                  required={required}
+                />
               </div>
-            )
-          )}
+              <div className="col-lg-3">
+                <InputController
+                  control={control}
+                  name={name}
+                  {...inputProps}
+                />
+              </div>
+            </div>
+          )
+        )}
+      </div>
 
-          <hr />
-
-          <div className="mb-2 row">
-            <label
-              htmlFor="totalPaidAmount"
-              className="col-sm-6 col-form-label">
-              Total Paid Amount
-            </label>
-            <div className="col-sm-6">
-              <input
-                type="text"
-                readOnly
-                className="form-control-plaintext mt-1"
-                id="totalPaidAmount"
-                value={'0.0'}
-              />
-            </div>
+      <div>
+        <div className="form-group my-2 row justify-content-end">
+          <div className="col-lg-3">
+            <FormInputLabel label="Total Paid Amount" />
           </div>
-          <div className="mb-2 row">
-            <label htmlFor="totalDueAmount" className="col-sm-6 col-form-label">
-              Total Due Amount
-            </label>
-            <div className="col-sm-6">
-              <input
-                type="text"
-                readOnly
-                className="form-control-plaintext mt-1"
-                id="totalDueAmount"
-                value={'2,23,32,333'}
-              />
-            </div>
+          <div className="col-lg-3">
+            <input
+              type="text"
+              readOnly
+              className="form-control-plaintext"
+              value={'0.0'}
+            />
           </div>
-          <div className="mb-2 row">
-            <label htmlFor="grossAmount" className="col-sm-6 col-form-label">
-              Gross Amount
-            </label>
-            <div className="col-sm-6">
-              <input
-                type="text"
-                readOnly
-                className="form-control-plaintext mt-1"
-                id="grossAmount"
-                value={'3,44,645'}
-              />
-            </div>
+        </div>
+        <div className="form-group my-2 row justify-content-end">
+          <div className="col-lg-3">
+            <FormInputLabel label="Total Due Amount" />
+          </div>
+          <div className="col-lg-3">
+            <input
+              type="text"
+              readOnly
+              className="form-control-plaintext"
+              value={'0.0'}
+            />
+          </div>
+        </div>
+        <div className="form-group my-2 row justify-content-end">
+          <div className="col-lg-3">
+            <FormInputLabel label="Gross Amount" />
+          </div>
+          <div className="col-lg-3">
+            <input
+              type="text"
+              readOnly
+              className="form-control-plaintext"
+              value={'0.0'}
+            />
           </div>
         </div>
       </div>

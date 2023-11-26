@@ -12,7 +12,8 @@ const InsuranceBookingSetup = () => {
   const requestId = searchParams.get('requestId');
   const { control } = useForm({
     defaultValues: {
-      requestId
+      requestId,
+      travellersInfo: [{}]
     }
   });
   const onFormSubmit = (data) => console.log(data);
