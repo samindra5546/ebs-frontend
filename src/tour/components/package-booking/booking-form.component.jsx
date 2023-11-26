@@ -264,10 +264,10 @@ export const BookingForm = ({
       }));
       setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
       if (fetchedFormData?.childAges.length > 0) {
-        setValue(
-          'childAges',
-          fetchedFormData?.childAges?.map((age) => age?.childAge)
-        );
+        const ageArray = fetchedFormData?.childAges?.map((age) => ({
+          age: age?.childAge
+        }));
+        appendChildAge(ageArray);
       }
     }
   }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId]);
@@ -395,7 +395,7 @@ export const BookingForm = ({
       totalPaid: nonInputPaymentValues.totalPaid,
       totalDue: nonInputPaymentValues.totalDue,
       childPolicyIds: childPolicyListProcessed,
-      bookingChildAge: data?.childAges
+      bookingChildAge: data?.childAges?.map((childAge) => childAge?.age)
     };
 
     if (nonInputVariables?.isPackageActivityBased) {
@@ -683,6 +683,8 @@ export const BookingForm = ({
       }
     }
   };
+
+  // const formWatch = useWatch({ control });
 
   return (
     <form onSubmit={onSubmit} noValidate>
@@ -1010,6 +1012,15 @@ export const BookingForm = ({
                         {nonInputVariables?.noOfAdults === 0 &&
                           showZeroTravelerError &&
                           'Minimum one adult is required'}
+                      </p>
+                    )}
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {
+                          errors?.['childAges']?.find(
+                            (v) => v?.['age']?.message
+                          )?.['age']?.message
+                        }
                       </p>
                     )}
                     {travelerAddPanelOpenStatus && (
@@ -1683,9 +1694,9 @@ export const BookingForm = ({
                         type="button"
                         className="btn btn-success"
                         onClick={() => {
-                          console.log("Form")
-                          console.log(formWatch);
-                          console.log("Form Errors")
+                          // console.log('Form');
+                          // console.log(formWatch);
+                          console.log('Form Errors');
                           console.log(errors);
                         }}>
                         Test Status
