@@ -80,13 +80,13 @@ const TravellersInformation = ({ control }) => {
                     <div className="col-lg-4">
                       <FormInputLabel
                         label={label || convertToTitleCase(name)}
-                        inputName={`travellersInfo[${index}].${name}`}
+                        inputName={`bookingPassengers[${index}].${name}`}
                       />
                     </div>
                     <div className="col-lg-6">
                       <InputController
                         control={control}
-                        name={`travellersInfo[${index}].${name}`}
+                        name={`bookingPassengers[${index}].${name}`}
                         {...inputProps}
                       />
                     </div>

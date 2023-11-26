@@ -91,6 +91,7 @@ const PaymentDetails = ({ control }) => {
                   className="form-control"
                   id={`input-${name}`}
                   value={value}
+                  onChange={() => {}}
                   readOnly
                 />
               </div>

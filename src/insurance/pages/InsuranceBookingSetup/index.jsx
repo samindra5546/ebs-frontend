@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router-dom';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import BookingCustomerInfo from '../../components/Reservation/BookingSetup/BookingCustomerInfo';
 import BookingInfo from '../../components/Reservation/BookingSetup/BookingInfo';
 import PaymentDetails from '../../components/Reservation/BookingSetup/PaymentDetails';
@@ -12,30 +13,52 @@ import TravellersInformation from '../../components/Reservation/BookingSetup/Tra
 const InsuranceBookingSetup = () => {
   const [searchParams] = useSearchParams();
   const requestId = searchParams.get('requestId');
-  const { control, setValue } = useForm({
-    defaultValues: {
-      requestId,
-      travellersInfo: [{}]
-    }
+  const { control, setValue, reset } = useForm({
+    mode: 'all'
   });
 
-  const onFormSubmit = (data) => console.log(data);
+  const setFormValues = ({ bookingPassengers = [], ...data }) => {
+    reset();
 
-  const setFormValues = (data) => {
     Object.entries(data).forEach(([key, value]) => {
       setValue(key, value);
     });
+
+    bookingPassengers?.map((pax, idx) => {
+      Object.entries(pax).forEach(([key, value]) => {
+        setValue(`bookingPassengers[${idx}].${key}`, value);
+      });
+    });
   };
 
-  const { data: { data: bookingInfo } = {}, isLoading: bookingInfoLoading } =
-    useQuery(
-      [
-        `/api/InsuranceBooking/GetInsuranceBookingInfo?InsuranceBookingId=${requestId}`
-      ],
-      {
-        onSuccess: ({ data }) => setFormValues(data)
-      }
-    );
+  const {
+    data: { data: bookingInfo } = {},
+    isLoading: bookingInfoLoading,
+    refetch: bookingInfoRefetch
+  } = useQuery(
+    [
+      `/api/InsuranceBooking/GetInsuranceBookingInfo?InsuranceBookingId=${requestId}`
+    ],
+    {
+      onSuccess: ({ data }) => setFormValues(data),
+      cacheTime: 0
+    }
+  );
+
+  const { mutate: bookingInfoMutation, isLoading: bookingInfoMutationLoading } =
+    useFlightUpdate({
+      endpoint: '/api/InsuranceBooking/UpdateInsuranceBookingData',
+      onSuccess: () => bookingInfoRefetch()
+    });
+
+  const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
+    payload['insuranceBookingPassengers'] = bookingPassengers.map((pax) => ({
+      ...pax,
+      insuranceBookingId: bookingInfo?.id
+    }));
+
+    bookingInfoMutation(payload);
+  };
 
   return (
     <div>
@@ -80,8 +103,13 @@ const InsuranceBookingSetup = () => {
 
                     <div className={'form-group my-2 row '}>
                       <div className={'col-lg-10 ps-1 ms-auto'}>
-                        <button type="submit" className="btn btn-primary">
-                          Save
+                        <button
+                          type="submit"
+                          className="btn btn-primary"
+                          disabled={bookingInfoMutationLoading}>
+                          {bookingInfoMutationLoading
+                            ? 'Loading...'
+                            : 'Save Changes'}
                         </button>
                         <button
                           type="button"
