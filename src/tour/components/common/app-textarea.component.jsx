@@ -30,7 +30,7 @@ export const AppTextarea = ({
     <Controller
       control={control}
       name={name}
-      render={({ field, fieldState }) => (
+      render={({ field, fieldState: { error } }) => (
         <div className="form-group mb-3 row">
           <label
             style={{ height: 'fit-content' }}
@@ -50,9 +50,7 @@ export const AppTextarea = ({
               placeholder={placeholder}
               {...field}
             />
-            {fieldState.error && (
-              <p className="text-danger m-0">{fieldState.error.message}</p>
-            )}
+            {error && <p className="text-danger m-0">{error.message}</p>}
           </div>
         </div>
       )}

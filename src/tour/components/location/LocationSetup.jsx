@@ -345,10 +345,16 @@ export const LocationSetup = () => {
 
   useEffect(() => {
     if (state) {
-      cityRefetch();
       updateHandler(state);
     }
-  }, [state, tagIdentifierResponse, cityResponse]);
+  }, [state, tagIdentifierResponse, countryResponse]);
+
+  useEffect(() => {
+    if (state && watch('cityId')) {
+      setValue('cityId', state?.city?.id);
+      // setValue("countryId", state?.country?.id)
+    }
+  }, [state, cityResponse]);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -606,11 +612,12 @@ export const LocationSetup = () => {
                               <div className="col-lg-6">
                                 <select
                                   className="form-select"
-                                  defaultValue={''}
-                                  {...register('countryId')}
-                                  onChange={(e) => {
-                                    setCountryId(e.target.value);
-                                  }}>
+                                  {...register('countryId', {
+                                    onChange: (e) => {
+                                      setCountryId(e.target.value);
+                                      setValue('cityId', '');
+                                    }
+                                  })}>
                                   <option value={''}>--Select--</option>
                                   {countryResponse?.map((item) => (
                                     <option key={item.id} value={item.id}>
