@@ -212,7 +212,7 @@ const BranchSetup = () => {
       branchcode: yup
         .string()
         .trim()
-        .required("BranchCode is required ")
+        .required('BranchCode is required ')
         .matches(/^[0-9]+$/, 'Branch Code must contain only Number')
         .max(3, 'Branch code  can not be more than 3 characters'),
       organizationId: yup
@@ -738,14 +738,19 @@ const BranchSetup = () => {
                           Status
                         </label>
                         <div className="col-lg-6 mt-3">
-                          <input
-                            type="checkbox"
-                            id="val-isActive"
-                            name="val-isActive"
-                            placeholder="Enter isActive "
-                            {...register('isActive')}
-                            // checked
-                          />
+                          <div className="d-flex align-center gap-2">
+                            <input
+                              type="checkbox"
+                              id="val-isActive"
+                              name="val-isActive"
+                              placeholder="Enter isActive "
+                              {...register('isActive')}
+                              // checked
+                            />
+                            <label htmlFor="val-isActive" className="p-0 m-0">
+                              Active
+                            </label>
+                          </div>
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.isActive?.message}
