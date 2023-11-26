@@ -61,7 +61,6 @@ const MailConfiguration = ({ mailData, invoice }) => {
   );
 
   const handleEmailSend = async (data) => {
-    console.log('data----------', data);
     const formData = new FormData();
     const toMail = data?.toMailAddress?.map((m) => m.value).join();
     const ccTo = data?.ccMail?.map((m) => m.value).join();
@@ -84,7 +83,7 @@ const MailConfiguration = ({ mailData, invoice }) => {
       formData.append('attachmentList', data.file);
     }
 
-    // sendMailMutate(formData);
+    sendMailMutate(formData);
   };
 
   return (
