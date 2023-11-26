@@ -22,7 +22,7 @@ const HotDealsTable = ({
 
   // Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
-    () => flightAPI.delete(`/api/Coupon/Delete/${hotDealsId}`),
+    () => flightAPI.delete(`/api/HotDeal/Delete/${hotDealsId}`),
     {
       onSuccess: () => {
         Swal.fire('Deleted!', 'Entry has been deleted.', 'success');

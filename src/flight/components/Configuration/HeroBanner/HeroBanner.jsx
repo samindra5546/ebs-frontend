@@ -72,10 +72,6 @@ const HeroBanner = () => {
     .object({
       headerText: yup
         .string()
-        .matches(
-          /^[a-zA-Z\s]+$/,
-          'Header Title must contain only letters and spaces'
-        )
         .required('This field is required'),
       subText: yup.string().trim().required('This field is required'),
       platformTypes: yup
@@ -102,10 +98,6 @@ const HeroBanner = () => {
     .object({
       headerText: yup
         .string()
-        .matches(
-          /^[a-zA-Z\s]+$/,
-          'Header Title must contain only letters and spaces'
-        )
         .required('This field is required'),
       subText: yup.string().trim().required('This field is required'),
       image: yup.lazy((value) => {
