@@ -35,7 +35,6 @@ export const TourPackageInquiryTable = ({
     }
   });
   const tourPackageInquiryDeclineHandler = (tourInquiryId) => {
-    console.log(tourInquiryId);
     if (tourInquiryId) {
       declineConfirmation().then((result) => {
         if (result.isConfirmed) {

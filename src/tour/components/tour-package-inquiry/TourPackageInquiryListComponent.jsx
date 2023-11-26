@@ -6,18 +6,21 @@ import React, { Fragment, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import {
+  BookingAction,
   DeclineAction,
   ResponseAction
 } from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
+import Loader from '$flight/components/SharedLayouts/Loader';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
 
   const columnHelper = createColumnHelper();
-  const [generalInquiryId, setGeneralInquiryId] = useState(null);
+
+  const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null);
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
   const [queryState, setQueryState] = useState(0);
 
@@ -25,12 +28,10 @@ const TourPackageInquiryListComponent = () => {
     setHajjUmrahPackage((state) => !state);
   };
 
-  const customerTypes = {
-    Reminder: 'New',
-    Pending: 'Lead',
-    Declined: 'Closed',
-    Closed: 'Closed',
-    Booked: 'Booked'
+  const status = {
+    NEW: 'Pending',
+    LEAD_GENERATED: 'Reminder',
+    BOOKED: 'Booked'
   };
 
   useEffect(() => {
@@ -40,30 +41,33 @@ const TourPackageInquiryListComponent = () => {
   const {
     data: packageInquiries,
     isLoading: allPackageInquiriesLoading,
-    refetch: refetchData
+    refetch: tourPackageRefetch
   } = useTourQuery(
     ['packageQueryManual', queryState],
-    `/tourInquiries/getAllInquiriesByInquiryFor?page=${1}&size=${20}&isUmrah=${hajjUmrahPackage}`
+    `/tourInquiries/getAllInquiriesByInquiryFor?page=${1}&size=${1000}&isUmrah=${hajjUmrahPackage}`
   );
 
-  console.log('RENDERED');
   // decline mutate
   const {
-    mutate: generalInquiryDeclineMutate,
-    isLoading: generalInquiryDeclineLoading
-  } = useTourPatch(`tourInquiries/decline/${generalInquiryId}`, {
+    mutate: tourPackageInquiryDeclineMutate,
+    isLoading: tourPackageInquiryDeclineLoading
+  } = useTourPatch(`tourInquiries/decline/${tourPackageInquiryId}`, {
     onSuccess: () => {
-      Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success');
-      refetchData();
-      setGeneralInquiryId(null);
+      Swal.fire(
+        'Declined!',
+        `Tour Package Inquiry has been declined.`,
+        'success'
+      );
+      tourPackageRefetch();
+      setTourPackageInquiryId(null);
     }
   });
-  const generalInquiryDeclineHandler = (tourInquiryId) => {
+  const tourPackageInquiryDeclineHandler = (tourInquiryId) => {
     if (tourInquiryId) {
       declineConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setGeneralInquiryId(tourInquiryId);
-          generalInquiryDeclineMutate();
+          setTourPackageInquiryId(tourInquiryId);
+          tourPackageInquiryDeclineMutate();
         }
       });
     }
@@ -71,23 +75,37 @@ const TourPackageInquiryListComponent = () => {
 
   //action function
   const tourPackageInquiryActionFn = (row) => {
-    return (
+    return tourPackageInquiryDeclineLoading &&
+      tourPackageInquiryId === row?.original.tourInquiryId ? (
+      <Loader roleDeleteLoading />
+    ) : (
       <>
         <div className="d-flex gap-1 justify-content-center">
+          <BookingAction
+            onCLick={() =>
+              navigate('/package-booking', {
+                state: {
+                  selectedData: row?.original.tourInquiryId,
+                  selectedinquiryNumber: row?.original.inquiryNumber,
+                  path: 'tourPackageInquiry'
+                }
+              })
+            }
+          />
           <ResponseAction
             onCLick={() =>
               navigate('/inquiry-response', {
                 state: {
                   selectedData: row?.original.tourInquiryId,
                   selectedinquiryNumber: row?.original.inquiryNumber,
-                  path: 'generalInquiry'
+                  path: 'tourPackageInquiry'
                 }
               })
             }
           />
           <DeclineAction
             onCLick={() => {
-              generalInquiryDeclineHandler(row?.original.tourInquiryId);
+              tourPackageInquiryDeclineHandler(row?.original.tourInquiryId);
             }}
           />
         </div>
@@ -164,7 +182,7 @@ const TourPackageInquiryListComponent = () => {
         return (
           <div>
             <span className="class-for-name">
-              {customerTypes[row.original.inquiryStatus]}
+              {row.original.inquiryStatus === 'NEW' ? 'New' : 'Lead'}
             </span>
           </div>
         );
@@ -172,7 +190,16 @@ const TourPackageInquiryListComponent = () => {
     }),
     //
     columnHelper.accessor('inquiryStatus', {
-      header: () => <span>Status</span>
+      header: () => <span>Status</span>,
+      cell: ({ row }) => {
+        return (
+          <div>
+            <span className="class-for-name">
+              {status[row.original.inquiryStatus]}
+            </span>
+          </div>
+        );
+      }
     }),
 
     // columnHelper.accessor('tagDescription', {
