@@ -212,6 +212,7 @@ function ParentGL() {
               <CreateOrUpdateParentGL
                 closebtn={handleCloseForm}
                 editItem={editData}
+                setEditFn={setEditData}
                 refetch={refetch}
               />
             ) : (

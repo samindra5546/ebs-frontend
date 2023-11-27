@@ -14,7 +14,6 @@ import CommonInputFields from '../../common/CommonInputFields';
 import CurrencyRateValidationSchema from '../validation/currencyrate-validation-schema';
 
 export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
-  const [currency, setCurrency] = useState('d');
   // Get fetch dropdownyear
   const currencydropdownyear = API.currencydropdownyear;
   const { data, isLoading: IsLoading } = useGET(currencydropdownyear);
