@@ -1,27 +1,27 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useState } from "react";
-import "react-datepicker/dist/react-datepicker.css";
-import { useForm } from "react-hook-form";
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useState } from 'react';
+import 'react-datepicker/dist/react-datepicker.css';
+import { useForm } from 'react-hook-form';
 
-import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
-import { API } from "../../../api/endpoints";
-import useGET from "../../../hooks/use-get.hook";
-import usePost from "../../../hooks/use-post.hook";
-import CurrencyList from "../../../utils/CurrencyList.json";
-import { CRUD_ACTION_TYPE } from "../../../utils/crudActionTypes";
-import { FORM_TEXTS } from "../../../utils/formText";
-import CommonInputFields from "../../common/CommonInputFields";
-import CurrencyRateValidationSchema from "../validation/currencyrate-validation-schema";
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { API } from '../../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
+import usePost from '../../../hooks/use-post.hook';
+import CurrencyList from '../../../utils/CurrencyList.json';
+import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
+import { FORM_TEXTS } from '../../../utils/formText';
+import CommonInputFields from '../../common/CommonInputFields';
+import CurrencyRateValidationSchema from '../validation/currencyrate-validation-schema';
 
 export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
-  const [currency, setCurrency] = useState("");
+  const [currency, setCurrency] = useState('d');
   // Get fetch dropdownyear
   const currencydropdownyear = API.currencydropdownyear;
   const { data, isLoading: IsLoading } = useGET(currencydropdownyear);
 
   const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
     name: name,
-    code: code,
+    code: code
   }));
 
   const {
@@ -30,19 +30,19 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
     reset,
     setValue,
     control,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(CurrencyRateValidationSchema),
     values: {
-      currencyInformationId: data?.data[0].id,
-    },
+      currencyInformationId: data?.data[0]?.id,
+      currencyName: data?.data[0]?.name
+    }
   });
 
   const { SUBMIT, UPDATE, CLEAR } = FORM_TEXTS;
 
   const getSelectedValue = (obj) => {
-    console.log(obj);
-    setValue("currencyName", obj?.name);
+    setValue('currencyName', obj?.name);
   };
   //success response
   const onSuccess = (message) => {
@@ -56,9 +56,9 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
   const AddCurrencyRate = API.AddCurrencyRate;
   const { mutate, isLoading } = usePost(AddCurrencyRate, onSuccess);
 
-  const curencydefaultname = data?.data[0]?.name;
+  const currencyDefaultName = data?.data[0]?.name;
   const onSubmit = (data) => {
-    data.currencyCode = currency ? currency : curencydefaultname;
+    data.currencyCode = currency ? currency : currencyDefaultName;
     mutate(data);
   };
 
@@ -70,27 +70,25 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
             className="form-valide"
             action="#"
             method="post"
-            onSubmit={handleSubmit(onSubmit)}
-          >
+            onSubmit={handleSubmit(onSubmit)}>
             <div className="row px-5 d-flex align-items-center justify-content-center">
               <div className="col-xl-6">
                 <div className="form-group mb-3 row ">
                   <label
                     className="col-lg-4 col-form-label"
-                    htmlFor="val-currencyInformationId"
-                  >
+                    htmlFor="val-currencyInformationId">
                     Currency Code
                     <span className="text-danger">&nbsp;*</span>
                   </label>
                   <div className="col-lg-6">
                     <CommonInputFields
-                      name={"currencyInformationId"}
+                      name={'currencyInformationId'}
                       placeholder="Select Currency Code"
                       required={true}
                       dataLabel="code"
                       dataValue="id"
                       options={data?.data}
-                      type={"dropdown"}
+                      type={'dropdown'}
                       control={control}
                       errors={errors}
                       getSelectedValue={getSelectedValue}
@@ -100,15 +98,14 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                 <div className="form-group mb-3 row">
                   <label
                     className="col-lg-4 col-form-label"
-                    htmlFor="val-currencyInformationId"
-                  >
+                    htmlFor="val-currencyInformationId">
                     Currency Name
                   </label>
                   <div className="col-lg-6">
                     <CommonInputFields
-                      name={"currencyName"}
+                      name={'currencyName'}
                       placeholder="Select Currency Code"
-                      type={"text"}
+                      type={'text'}
                       control={control}
                       errors={errors}
                       readOnly
@@ -119,8 +116,7 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                 <div className="form-group mb-3 row">
                   <label
                     className="col-lg-4 col-form-label"
-                    htmlFor="val-rateAtBuy"
-                  >
+                    htmlFor="val-rateAtBuy">
                     Buy Rate
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -131,7 +127,7 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                       id="val-rateAtBuy"
                       name="val-rateAtBuy"
                       placeholder="Enter Buy Rate"
-                      {...register("rateAtBuy")}
+                      {...register('rateAtBuy')}
                       step="0.01"
                     />
                     {errors.rateAtBuy && (
@@ -145,8 +141,7 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                 <div className="form-group mb-3 row">
                   <label
                     className="col-lg-4 col-form-label"
-                    htmlFor="val-rateAtSale"
-                  >
+                    htmlFor="val-rateAtSale">
                     Sale Rate
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -157,7 +152,7 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                       id="val-rateAtSale"
                       name="val-rateAtSale"
                       placeholder="Enter Sale rate"
-                      {...register("rateAtSale")}
+                      {...register('rateAtSale')}
                       step="0.01"
                     />
                     {errors.rateAtSale && (
@@ -179,8 +174,7 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                   onClick={() => {
                     reset();
                     // setStartDate(today)
-                  }}
-                >
+                  }}>
                   {CLEAR}
                 </button>
               </div>
