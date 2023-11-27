@@ -83,9 +83,9 @@ const TourPackageInquiryListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
             onCLick={() =>
-              navigate('/package-booking', {
+              navigate('/package-booking/inquiry/create', {
                 state: {
-                  selectedData: row?.original.tourInquiryId,
+                  inquiryId: row?.original.tourInquiryId,
                   selectedinquiryNumber: row?.original.inquiryNumber,
                   path: 'tourPackageInquiry'
                 }
@@ -93,15 +93,15 @@ const TourPackageInquiryListComponent = () => {
             }
           />
           <ResponseAction
-            onCLick={() =>
+            onCLick={() => {
               navigate('/inquiry-response', {
                 state: {
                   selectedData: row?.original.tourInquiryId,
                   selectedinquiryNumber: row?.original.inquiryNumber,
                   path: 'tourPackageInquiry'
                 }
-              })
-            }
+              });
+            }}
           />
           <DeclineAction
             onCLick={() => {

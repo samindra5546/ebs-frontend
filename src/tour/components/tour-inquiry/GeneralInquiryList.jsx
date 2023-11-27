@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { declineConfirmation } from '../../tour-utils/swal';
 import {
+  BookingAction,
   DeclineAction,
   ResponseAction
 } from '../common/CustomTourTableActions';
@@ -51,6 +52,17 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
     return (
       <>
         <div className="d-flex gap-1 justify-content-center">
+          <BookingAction
+            onCLick={() =>
+              navigate('/package-booking/inquiry/create', {
+                state: {
+                  inquiryId: row?.original.tourInquiryId,
+                  selectedinquiryNumber: row?.original.inquiryNumber,
+                  path: 'generalInquiry'
+                }
+              })
+            }
+          />
           <ResponseAction
             onCLick={() =>
               navigate('/inquiry-response', {

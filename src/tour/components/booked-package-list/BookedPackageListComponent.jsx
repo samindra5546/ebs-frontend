@@ -75,23 +75,23 @@ const BookedPackageListComponent = () => {
 
   //action function
   const tourPackageInquiryActionFn = (row) => {
-    return bookedPackageDeclineLoading  ? (
+    return bookedPackageDeclineLoading ? (
       <Loader roleDeleteLoading />
     ) : (
       <>
         <div className="d-flex gap-1 justify-content-center">
-          {/* <BookingAction
+          <BookingAction
             onCLick={() =>
-              navigate('/package-booking', {
+              navigate('/package-booking/update', {
                 state: {
-                  selectedData: row?.original.tourInquiryId,
-                  selectedinquiryNumber: row?.original.inquiryNumber,
-                  path: 'tourPackageInquiry'
+                  // inquiryId: row?.original?.inquiryId,
+                  bookingId: row?.original?.id,
+                  path: 'booked-package'
                 }
               })
             }
           />
-          <ResponseAction
+          {/* <ResponseAction
             onCLick={() =>
               navigate('/inquiry-response', {
                 state: {
@@ -177,7 +177,6 @@ const BookedPackageListComponent = () => {
     columnHelper.accessor('customerTypes', {
       header: () => <span>Tour Duration</span>,
       cell: ({ row }) => {
-        console.log({ row });
 
         return (
           <div>
