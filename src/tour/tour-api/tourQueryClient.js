@@ -31,10 +31,7 @@ export const useTourQuery = (
     },
 
     {
-      ...options,
-      refetchOnMount: true,
-      refetchOnReconnect: false,
-      refetchOnWindowFocus: false
+      ...options
     }
   );
 };
