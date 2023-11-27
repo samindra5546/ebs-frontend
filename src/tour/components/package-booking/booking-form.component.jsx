@@ -72,8 +72,6 @@ export const BookingForm = ({
     defaultValues: packageBookingFormDefaultValues
   });
 
-  console.log({errors})
-
   const nonInputVariablesInitial = {
     isPackageActivityBased: false,
     noOfTravelers: 1,
@@ -1554,15 +1552,6 @@ export const BookingForm = ({
                     errors={errors}
                   />
 
-                  {/*<TourSmallTextDisplay*/}
-                  {/*  name="defaultMarkup"*/}
-                  {/*  label="Default Markup% :"*/}
-                  {/*  value={nonInputPaymentValues.defaultMarkup?.toFixed(2)}*/}
-                  {/*  appendix="%"*/}
-                  {/*  register={register}*/}
-                  {/*  errors={errors}*/}
-                  {/*/>*/}
-
                   <div className="form-group row mb-2">
                     <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
                       <label
@@ -1666,14 +1655,6 @@ export const BookingForm = ({
                     register={register}
                     errors={errors}
                   />
-
-                  {/*<TourSmallInput*/}
-                  {/*  name="currentMarkup"*/}
-                  {/*  label="Current Markup :"*/}
-                  {/*  appendix="%"*/}
-                  {/*  register={register}*/}
-                  {/*  errors={errors}*/}
-                  {/*/>*/}
 
                   <div className="form-group row mb-2">
                     <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">

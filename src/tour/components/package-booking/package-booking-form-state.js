@@ -225,10 +225,6 @@ export function getPackageBookingFormSchema() {
       currentMarkup: yup
         .number()
         .min(0.1, 'Minimum 0')
-          // .when(['currentMarkupType'], {
-          //     is: (currentMarkupType) => currentMarkupType === 2,
-          //     then: (schema) => schema.max(100, 'Maximum 100'),
-          // })
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .notRequired(),
