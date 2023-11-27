@@ -1,7 +1,10 @@
 import React, { Fragment, useState } from "react";
 import { RiCheckboxCircleFill, RiCloseCircleFill } from "react-icons/ri";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import { formatDatewithMonth } from "../../../utilities/dateFormatter";
+import {
+  formatDatewithMonth,
+  formatDatewithTime,
+} from "../../../utilities/dateFormatter";
 import { API } from "../../api/endpoints";
 import CommonCardHeader from "../../components/common/CommonCardHeader";
 import CommonFilterFields from "../../components/common/CommonFilterFields";
@@ -27,6 +30,16 @@ const headings = [
     render: (value) => {
       if (value) {
         return formatDatewithMonth(value);
+      }
+    },
+  },
+  {
+    label: "Modified Date",
+    className: "w-25",
+    key: "modifiedDate",
+    render: (value) => {
+      if (value) {
+        return formatDatewithTime(value);
       }
     },
   },

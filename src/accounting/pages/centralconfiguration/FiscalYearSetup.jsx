@@ -23,6 +23,7 @@ import CommonFilterFields from "../../components/common/CommonFilterFields";
 import CommonTooltip from "../../components/common/CommonTooltip";
 import useDelete from "../../hooks/use-delete";
 import useExcelDownload from "../../hooks/use-download-excel";
+import useIsSearching from "../../hooks/useIsSearching";
 import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
 import formatDate from "../../utils/formatDate";
 
@@ -90,8 +91,12 @@ const FiscalYearSetup = () => {
     },
   ];
 
+  // check is searching or not
+  const isSearching = useIsSearching(searchValues);
+
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.GetAllFiscalYear + `PageNumber=${page}&PageSize=${size}`,
+    API.GetAllFiscalYear +
+      `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     {
       ...searchValues,
       FromDate: formatDate(searchValues?.FromDate),
