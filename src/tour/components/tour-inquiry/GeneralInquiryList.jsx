@@ -1,5 +1,4 @@
-import { useTourPatch } from '$tour-api/tourQueryClient';
-import { dateFormatter } from '$utilities/dateFormatter';
+import { useTourPatch } from '../../tour-api/tourQueryClient';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -10,6 +9,7 @@ import {
   ResponseAction
 } from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
+import { dateFormatter } from '../../tour-utils/dateFormatter';
 
 const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
   const navigate = useNavigate();
@@ -185,3 +185,4 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
 };
 
 export default GeneralInquiryList;
+

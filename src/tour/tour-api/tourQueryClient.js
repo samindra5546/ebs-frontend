@@ -2,12 +2,24 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import tourBackEnd from './tourAxiosInstance';
 import mutationToaster from '../../tour/tour-api/tourMutationToaster';
 import FileSaver from 'file-saver';
+import objToQueryParam from '../tour-utils/object-to-query-param';
 
-export const useTourQuery = (queryKey, apiEndPoint, options = {}) => {
+export const useTourQuery = (
+  queryKey,
+  apiEndPoint,
+  options = {},
+  queryParam = {}
+) => {
+  const queries = objToQueryParam(queryParam);
+  const api = !queries
+    ? apiEndPoint
+    : apiEndPoint?.includes('?')
+    ? apiEndPoint + queries
+    : `${apiEndPoint}?${queries}`;
   return useQuery(
     [queryKey],
     async () => {
-      const { data } = await tourBackEnd.get(apiEndPoint);
+      const { data } = await tourBackEnd.get(api);
       return data;
     },
 
@@ -74,3 +86,4 @@ export const useTourPostFile = (apiEndPoint, options = {}, config) =>
       }
     }
   );
+

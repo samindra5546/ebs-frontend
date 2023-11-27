@@ -2,8 +2,8 @@ import {
   useTourPatch,
   useTourPut,
   useTourQuery
-} from '$tour/tour-api/tourQueryClient';
-import { dateFormatter } from '$utilities/dateFormatter';
+} from '../../tour-api/tourQueryClient';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -15,8 +15,8 @@ import {
 } from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
-import Loader from '$flight/components/SharedLayouts/Loader';
-import cancelConfirmation from '$tour/tour-utils/swal/cancel-confirmation';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import cancelConfirmation from '../../tour-utils/swal/cancel-confirmation';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();

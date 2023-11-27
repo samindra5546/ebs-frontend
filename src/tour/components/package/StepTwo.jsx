@@ -1,8 +1,5 @@
-import FormLabel from '$tour-components/common/FormLabel';
-import {
-  CustomEditor,
-  CustomInput
-} from '$tour-components/hook-form-components';
+import FormLabel from '../common/FormLabel';
+import { CustomEditor, CustomInput } from '../hook-form-components';
 import { yupResolver } from '@hookform/resolvers/yup';
 import React from 'react';
 import { Button } from 'react-bootstrap';
@@ -356,3 +353,4 @@ const StepTwo = ({
 };
 
 export default StepTwo;
+

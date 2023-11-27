@@ -1,4 +1,4 @@
-import BookedPackageListComponent from '$tour/components/booked-package-list/BookedPackageListComponent';
+import BookedPackageListComponent from '../components/booked-package-list/BookedPackageListComponent';
 
 const BookedPackage = () => {
   return <BookedPackageListComponent />;

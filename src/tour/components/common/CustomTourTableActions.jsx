@@ -2,7 +2,7 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { useTourDelete } from '../../tour-api/tourQueryClient';
 import Swal from 'sweetalert2';
-import deleteConfirmation from '$tour/tour-utils/swal/delete-confirmation';
+import { deleteConfirmation } from '../../tour-utils/swal';
 
 export const EditAction = ({ onCLick }) => {
   return (
@@ -172,3 +172,4 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
 const SimpleTableHeader = ({ title = 'Header' }) => {
   return <span> {title}</span>;
 };
+

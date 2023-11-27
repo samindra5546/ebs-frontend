@@ -5,16 +5,16 @@ import TourPageTitle from '../common/TourPageTitle';
 import { BookingPayment } from './booking-payment.component';
 import { SearchableSelect } from '../common/searchable-select.component';
 import { useDebounce } from '../../hooks/useDebounce';
-import { useTourQuery } from '$tour/tour-api/tourQueryClient';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
 import {
   PACKAGE_BOOKING_CREATE,
   PACKAGE_BOOKING_CREATE_FROM_INQUIRY,
   PACKAGE_BOOKING_UPDATE
-} from '$tour/constants/constants';
+} from '../../constants/constants';
 
 export const PackageBookingSetup = () => {
   const navigate = useNavigate();
@@ -355,3 +355,4 @@ export const PackageBookingSetup = () => {
     </div>
   );
 };
+

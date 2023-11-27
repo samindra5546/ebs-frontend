@@ -1,8 +1,8 @@
 import React, { Fragment } from 'react';
-import { useTourQuery } from '$tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import GeneralInquiryList from './GeneralInquiryList';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
 
 export const GeneralInquiry = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -51,3 +51,4 @@ export const GeneralInquiry = () => {
     </Fragment>
   );
 };
+

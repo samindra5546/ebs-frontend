@@ -3,12 +3,12 @@ import React, { useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import TablePagination from '$flight/components/Common/TableComponents/TablePagination';
-import Loader from '$flight/components/SharedLayouts/Loader';
-import { useTourPatch } from '$tour-api/tourQueryClient';
-import declineConfirmation from '$tour-utils/swal/decline-confirmation';
 import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
-import { PACKAGE_BOOKING_CREATE_FROM_INQUIRY } from '$tour/constants/constants';
+import { declineConfirmation } from '../../tour-utils/swal';
+import { useTourPatch } from '../../tour-api/tourQueryClient';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import { PACKAGE_BOOKING_CREATE_FROM_INQUIRY } from '../../constants/constants';
 
 export const TourPackageInquiryTable = ({
   allPackageInquiries,
@@ -233,3 +233,4 @@ export const TourPackageInquiryTable = ({
     </div>
   );
 };
+
