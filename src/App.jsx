@@ -17,6 +17,8 @@ import InsuranceRoutes from './insurance/InsuranceRoutes';
 import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
 import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
+import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
+import GroupFareRoutes from './groupFare/GroupFareRoutes';
 
 //#region Lazy imports
 const ChangeDefaultPassword = lazy(() =>
@@ -90,6 +92,11 @@ const MainApp = () => {
               path: '',
               element: <InsuranceAdminOutlet />,
               children: InsuranceRoutes
+            },
+            {
+              path: '',
+              element: <GroupFareAdminOutlet />,
+              children: GroupFareRoutes
             },
             {
               path: "",
