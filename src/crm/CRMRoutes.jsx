@@ -4,32 +4,32 @@ import { lazy } from '@loadable/component';
 const CRMUnassignedRequests = lazy(
   () =>
     import(
-      '../pages/CRMActionCenter/CRMUnassignedRequests/CRMUnassignedRequests'
+      './pages/CRMActionCenter/CRMUnassignedRequests/CRMUnassignedRequests'
     )
 );
 const CRMRequestsAssigned = lazy(
   () =>
-    import('../pages/CRMActionCenter/CRMRequestsAssigned/CRMRequestsAssigned')
+    import('./pages/CRMActionCenter/CRMRequestsAssigned/CRMRequestsAssigned')
 );
 
 // CRM all support
 const CRMAllSupportRequests = lazy(
   () =>
-    import('../pages/CRMAllSupport/CRMAllSupportRequests/CRMAllSupportRequests')
+    import('./pages/CRMAllSupport/CRMAllSupportRequests/CRMAllSupportRequests')
 );
 const CRMAllInProgressRequests = lazy(
   () =>
     import(
-      '../pages/CRMAllSupport/CRMAllInProgressRequests/CRMAllInProgressRequests'
+      './pages/CRMAllSupport/CRMAllInProgressRequests/CRMAllInProgressRequests'
     )
 );
 
 // CRM all support reports
 const CRMAllCustomers = lazy(
-  () => import('../pages/CRMSupportReports/CRMAllCustomers/CRMAllCustomers')
+  () => import('./pages/CRMSupportReports/CRMAllCustomers/CRMAllCustomers')
 );
 const CRMAllTravelers = lazy(
-  () => import('../pages/CRMSupportReports/CRMAllTravelers/CRMAllTravelers')
+  () => import('./pages/CRMSupportReports/CRMAllTravelers/CRMAllTravelers')
 );
 
 const CRMRoutes = [
@@ -58,4 +58,5 @@ const CRMRoutes = [
     element: <CRMAllTravelers />
   }
 ];
+
 export default CRMRoutes;

@@ -1,13 +1,13 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useState } from "react";
-import { Button, Col, Row } from "react-bootstrap";
-import { useForm } from "react-hook-form";
-import { useUserContext } from "../../../context/UserProvider";
-import { dateFormatter } from "../../../utilities/dateFormatter";
-import { CASH_FLOW_REPORT_PREVIEW_PATH } from "../../../utilities/pathName";
-import { FORM_TEXTS } from "../../utils/formText";
-import CashFlowReportValidationSchema from "../centralconfiguration/validation/cashFlowReportValidationSchema";
-import CommonInputFields from "../common/CommonInputFields";
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useState } from 'react';
+import { Button, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { useUserContext } from '../../../context/UserProvider';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { CASH_FLOW_REPORT_PREVIEW_PATH } from '../../../utilities/pathName';
+import { FORM_TEXTS } from '../../utils/formText';
+import CashFlowReportValidationSchema from '../centralconfiguration/validation/cashFlowReportValidationSchema';
+import CommonInputFields from '../common/CommonInputFields';
 
 // form texts
 const { PREVIEW, CLEAR } = FORM_TEXTS;
@@ -24,36 +24,36 @@ const CreateCashFlowReport = ({ fields }) => {
     reset,
     clearErrors,
     control,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(CashFlowReportValidationSchema),
     defaultValues: {
-      dateFilter: "vd",
+      dateFilter: 'vd',
       isIgnoreZero: true,
       isIgnorClosingYear: false,
-      branchId: userData?.branchId || "",
-      branchName: userData?.branchName || "",
+      branchId: userData?.branchId || '',
+      branchName: userData?.branchName || '',
       fromDate: new Date(),
       toDate: new Date(),
-      isTransactionOrValuedDate: true,
-    },
+      isTransactionOrValuedDate: true
+    }
   });
 
   const _handleSubmit = (data) => {
     const searchParams = new URLSearchParams({
       ...data,
       fromDate: dateFormatter(data?.fromDate),
-      toDate: dateFormatter(data?.toDate),
+      toDate: dateFormatter(data?.toDate)
     });
     console.log(searchParams);
     window.open(
       `/${CASH_FLOW_REPORT_PREVIEW_PATH}?${searchParams.toString()}`,
-      "_blank",
+      '_blank'
     );
   };
 
   const getSelectedValue = (obj) => {
-    setValue("branchName", obj?.name ?? "");
+    setValue('branchName', obj?.name ?? '');
 
     if (obj?.name) {
       setIsDisable(false);
@@ -74,17 +74,16 @@ const CreateCashFlowReport = ({ fields }) => {
         <form onSubmit={handleSubmit(_handleSubmit)}>
           <Row>
             {fields.map((item, index) => (
-              <Col key={index} sm={item?.name === "BranchSelection" ? 12 : 6}>
+              <Col key={index} sm={item?.name === 'BranchSelection' ? 12 : 6}>
                 <fieldset
                   key={item?.index}
                   className="border border-2  rounded"
-                  style={{ marginBottom: "2%", paddingLeft: "2%" }}
-                >
+                  style={{ marginBottom: '2%', paddingLeft: '2%' }}>
                   <legend className="float-none w-auto fs-4 fw-bold">
                     {item?.title}
                   </legend>
 
-                  {item?.name === "BranchSelection" ? (
+                  {item?.name === 'BranchSelection' ? (
                     // Render content for 'BranchSelection'
                     <div className="row">
                       {item?.options?.map((field, index) => (
@@ -102,7 +101,7 @@ const CreateCashFlowReport = ({ fields }) => {
                         </div>
                       ))}
                     </div>
-                  ) : item?.name === "Others" ? (
+                  ) : item?.name === 'Others' ? (
                     <div className="row">
                       {item?.options?.map((field, index) => (
                         <div key={index} className="col-md-6">
@@ -137,8 +136,7 @@ const CreateCashFlowReport = ({ fields }) => {
               type="submit"
               variant="primary"
               className="mt-2"
-              disabled={isDisable}
-            >
+              disabled={isDisable}>
               {PREVIEW}
             </Button>
 
@@ -153,8 +151,7 @@ const CreateCashFlowReport = ({ fields }) => {
                 } else {
                   setIsDisable(true);
                 }
-              }}
-            >
+              }}>
               {CLEAR}
             </button>
           </div>

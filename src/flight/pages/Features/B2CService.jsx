@@ -393,9 +393,7 @@ const B2CService = () => {
                             name="description"
                             control={control}
                             defaultValue=""
-                            render={({
-                              field: { onChange, value },
-                            }) => (
+                            render={({ field: { onChange, value } }) => (
                               <JoditEditor
                                 ref={editor}
                                 config={{
