@@ -7,7 +7,6 @@ import ImageDropzone from '../../components/Common/ImageDropzone';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
-import { imageDimensionChecker } from '../../helpers/utilities';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
 import useUrlPagination from '../../hooks/useUrlPagination';
@@ -92,16 +91,6 @@ const SpecialOffers = () => {
         .test('fileSize', 'Maximum file size 3MB', (value) => {
           return value?.size <= 3000000;
         })
-        .test(
-          'fileDimension',
-          `Image should be width ${SpecialOfferImageWidth}px and height ${SpecialOfferImageHeight}px`,
-          async (value) =>
-            await imageDimensionChecker(
-              SpecialOfferImageWidth,
-              SpecialOfferImageHeight,
-              value
-            )
-        )
         .required('Image is required')
     })
     .required();
@@ -132,16 +121,6 @@ const SpecialOffers = () => {
             .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
-            .test(
-              'fileDimension',
-              `Image should be width ${SpecialOfferImageWidth}px and height ${SpecialOfferImageHeight}px`,
-              async (value) =>
-                await imageDimensionChecker(
-                  SpecialOfferImageWidth,
-                  SpecialOfferImageHeight,
-                  value
-                )
-            )
             .required('Image is required');
         } else {
           return yup.string().notRequired();

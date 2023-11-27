@@ -8,7 +8,7 @@ import AuthorizedOutlet from './outlets/AuthorizedOutlet';
 import FlightAdminOutlet from './outlets/FlightAdminOutlet';
 import RequiredPassOutlet from './outlets/RequiredPassOutlet';
 import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
-import TourRoutes from './tour/Routes';
+import CRMOutlet from './outlets/CRMOutlet';
 
 // project routes
 import AccountingRoutes from './accounting/AccountingRoutes';
@@ -17,10 +17,12 @@ import InsuranceRoutes from './insurance/InsuranceRoutes';
 import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
 import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
+import TourRoutes from './tour/Routes';
+import CRMRoutes from './CRM/Routes/CRMRoutes';
 
 //#region Lazy imports
-const ChangeDefaultPassword = lazy(() =>
-  import('./common/pages/Auth/ChangeDefaultPassword')
+const ChangeDefaultPassword = lazy(
+  () => import('./common/pages/Auth/ChangeDefaultPassword')
 );
 
 // auth
@@ -29,8 +31,8 @@ const ChangePassword = lazy(() => import('./common/pages/Auth/ChangePassword'));
 
 //not found page
 const Error404 = lazy(() => import('./common/pages/Error/Error404'));
-const ErrorComponent = lazy(() =>
-  import('./common/pages/Error/ErrorComponent')
+const ErrorComponent = lazy(
+  () => import('./common/pages/Error/ErrorComponent')
 );
 
 // dashboard
@@ -92,14 +94,19 @@ const MainApp = () => {
               children: InsuranceRoutes
             },
             {
-              path: "",
+              path: '',
               element: <AccountingAdminOutlet />,
-              children: AccountingRoutes,
+              children: AccountingRoutes
             },
             {
               path: '',
               element: <TourAdminOutlet />,
               children: TourRoutes
+            },
+            {
+              path: '',
+              element: <CRMOutlet />,
+              children: CRMRoutes
             }
           ]
         },
