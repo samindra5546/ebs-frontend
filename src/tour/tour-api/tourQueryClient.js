@@ -1,7 +1,19 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, QueryClient } from '@tanstack/react-query';
 import tourBackEnd from './tourAxiosInstance';
 import mutationToaster from '../../tour/tour-api/tourMutationToaster';
 import FileSaver from 'file-saver';
+
+export const tourQueryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      queryFn: tourBackEnd
+    }
+  }
+});
 
 export const useTourQuery = (
   queryKey,
