@@ -11,15 +11,15 @@ const InsuranceSupplier = lazy(() => import('./pages/InsuranceSupplier'));
 
 // -- Reservation
 const InsuranceInquiryList = lazy(() => import('./pages/InsuranceInquiryList'));
-const InsuranceInquiryRequestResponse = lazy(() =>
-  import('./pages/InsuranceInquiryRequestResponse')
+const InsuranceInquiryRequestResponse = lazy(
+  () => import('./pages/InsuranceInquiryRequestResponse')
 );
-const InsuranceInquiryCreation = lazy(() =>
-  import('./pages/InsuranceInquiryCreation')
+const InsuranceInquiryCreation = lazy(
+  () => import('./pages/InsuranceInquiryCreation')
 );
 const InsuranceBookings = lazy(() => import('./pages/InsuranceBookings'));
-const InsuranceBookingInvoices = lazy(() =>
-  import('./pages/InsuranceBookings/InsuranceBookingInvoices')
+const InsuranceBookingInvoices = lazy(
+  () => import('./pages/InsuranceBookings/InsuranceBookingInvoices')
 );
 
 //#endregion

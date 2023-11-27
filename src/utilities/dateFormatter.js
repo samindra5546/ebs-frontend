@@ -36,19 +36,19 @@ export const getSubtractedDate = (days) => {
   return today.setDate(today.getDate() - days + 1); // +1 for today
 };
 
-export const fromDateTime = moment().format("YYYY-MM-DDT00:00:00");
-export const toDateTime = moment().format("YYYY-MM-DDT23:59:59");
+export const fromDateTime = moment().format('YYYY-MM-DDT00:00:00');
+export const toDateTime = moment().format('YYYY-MM-DDT23:59:59');
 
 export const formatDatewithMonth = (date) => {
-  if (!date) return "";
+  if (!date) return '';
 
   // Use the desired format string to format the date
-  return moment(date).format("DD MMM, YYYY");
+  return moment(date).format('DD MMM, YYYY');
 };
 
 export const formatDatewithTime = (date) => {
-  if (!date) return "";
+  if (!date) return '';
 
   // Use the desired format string to format the date
-  return moment(date).format("DD MMM, YYYY, T-HH:MM");
+  return moment(date).format('DD MMM, YYYY, T-HH:MM');
 };

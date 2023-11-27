@@ -1,19 +1,19 @@
-import { useEffect } from 'react'
+import { useEffect } from 'react';
 
 const useClickOutside = (ref, callback) => {
   const handleClick = (event) => {
     if (ref.current && !ref.current.contains(event.target)) {
-      callback()
+      callback();
     }
-  }
+  };
 
   useEffect(() => {
-    document.addEventListener('mousedown', handleClick)
+    document.addEventListener('mousedown', handleClick);
 
     return () => {
-      document.removeEventListener('mousedown', handleClick)
-    }
-  }, [ref, callback])
-}
+      document.removeEventListener('mousedown', handleClick);
+    };
+  }, [ref, callback]);
+};
 
-export default useClickOutside
+export default useClickOutside;
