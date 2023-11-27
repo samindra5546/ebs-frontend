@@ -7,7 +7,7 @@ import {
   EditAction,
   ResponseAction
 } from '../common/CustomTourTableActions';
-import { dateFormatter } from '$utilities/dateFormatter';
+import { dateFormatter } from '../../tour-utils/dateFormatter';
 
 const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
   const navigate = useNavigate();
@@ -180,3 +180,4 @@ const GeneralInquiryList = ({ allGeneralInquiries, generalInquiryRefetch }) => {
 };
 
 export default GeneralInquiryList;
+

@@ -2,15 +2,15 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '$tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import { CreateOrBackToList } from '../common/CustomTourTableActions';
 import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  useTourPost,
+  useTourPut,
+  useTourQuery
+} from '../../tour-api/tourQueryClient';
 
 export const PackageTag = () => {
   const { state } = useLocation();
@@ -452,3 +452,4 @@ export const PackageTag = () => {
     </Fragment>
   );
 };
+

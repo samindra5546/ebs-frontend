@@ -1,7 +1,7 @@
-import { dateFormatter } from '$utilities/dateFormatter';
 import { createColumnHelper } from '@tanstack/react-table';
 import React from 'react';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
+import { dateFormatter } from '../../tour-utils/dateFormatter';
 
 export const PaymentHistoryTable = ({ tableData, setShowModal = () => {} }) => {
   const columnHelper = createColumnHelper();
@@ -58,3 +58,4 @@ export const PaymentHistoryTable = ({ tableData, setShowModal = () => {} }) => {
     />
   );
 };
+

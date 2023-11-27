@@ -1,9 +1,9 @@
-import { useTourPost, useTourQuery } from '$tour/tour-api/tourQueryClient';
 import React, { Fragment, useEffect, useState } from 'react';
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
 // import { BookingPaymentInvoiceContainer } from './booking-payment-invoice-container.component';
 import { ClaimTable } from './claim-table.component';
 import { PaymentHistoryTable } from './payment-history-table.component';
+import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
 
 export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
@@ -93,3 +93,4 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
     </Fragment>
   );
 };
+

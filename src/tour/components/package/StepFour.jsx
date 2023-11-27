@@ -2,13 +2,13 @@ import {
   useTourPost,
   useTourPut,
   useTourQuery
-} from '$tour-api/tourQueryClient';
-import FormLabel from '$tour-components/common/FormLabel';
+} from '../../tour-api/tourQueryClient';
+import FormLabel from '../common/FormLabel';
 import {
   CustomEditor,
   CustomInput,
   CustomSelect
-} from '$tour-components/hook-form-components/index';
+} from '../hook-form-components/index';
 import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
@@ -789,8 +789,8 @@ const StepFour = ({
                       {discount
                         ? calcValue.discountPrice.toFixed(2)
                         : currentMarkUp
-                          ? calcValue?.salePrice.toFixed(2)
-                          : calcValue.netPrice.toFixed(2)}{' '}
+                        ? calcValue?.salePrice.toFixed(2)
+                        : calcValue.netPrice.toFixed(2)}{' '}
                       BDT
                     </h4>
                   </div>
@@ -823,3 +823,4 @@ const StepFour = ({
 };
 
 export default StepFour;
+

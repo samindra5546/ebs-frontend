@@ -36,7 +36,7 @@ import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
-import { PACKAGE_BOOKING_CREATE } from '$tour/constants/constants';
+import { PACKAGE_BOOKING_CREATE } from '../../constants/constants';
 
 export const BookingForm = ({
   inquiryId,
@@ -1997,3 +1997,4 @@ export const BookingForm = ({
     </form>
   );
 };
+
