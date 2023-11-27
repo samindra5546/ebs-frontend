@@ -1,5 +1,5 @@
-import { useTourQuery } from '$tour-api/tourQueryClient';
-import FormLabel from '$tour-components/common/FormLabel';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import FormLabel from '../common/FormLabel';
 import { yupResolver } from '@hookform/resolvers/yup';
 import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -10,8 +10,8 @@ import { packageStepOneSchema } from './packageSchema';
 import {
   CustomInput,
   CustomSelect
-} from '$tour-components/hook-form-components/index';
-import Loader from '$flight/components/SharedLayouts/Loader';
+} from '../../components/hook-form-components/index';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
 
 const StepOne = ({
   nextStep,
@@ -639,3 +639,4 @@ const StepOne = ({
 };
 
 export default StepOne;
+
