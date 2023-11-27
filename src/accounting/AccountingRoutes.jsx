@@ -92,7 +92,7 @@ const DayOpenClose = lazy(() =>
 
 const AccountingRoutes = [
   {
-    path: "fiscal-year-setup",
+    path: "fiscal-year",
     element: <FiscalYearSetup />,
   },
   {
