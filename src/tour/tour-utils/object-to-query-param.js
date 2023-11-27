@@ -8,3 +8,4 @@ const objToQueryParam = (queryParam = {}) => {
 };
 
 export default objToQueryParam;
+

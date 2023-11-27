@@ -1,4 +1,4 @@
-import { isValidFileType } from '$tour/tour-utils/validation';
+import { isValidFileType } from '../../tour-utils/validation';
 import * as yup from 'yup';
 //location create schema
 const MAX_IMAGE_SIZE = 2097152;
@@ -107,3 +107,4 @@ const locationSetupScheme = yup
   .required();
 
 export default locationSetupScheme;
+

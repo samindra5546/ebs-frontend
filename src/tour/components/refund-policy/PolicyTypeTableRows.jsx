@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
-import { useTourQuery } from '$tour-api/tourQueryClient';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
 
 export const PolicyTypeTableRows = ({
   index,
@@ -226,3 +226,4 @@ export const PolicyTypeTableRows = ({
     </tr>
   );
 };
+
