@@ -70,11 +70,13 @@ const StepFour = ({
         .typeError('Package cost price will be number')
         .required('Net price required!')
         .min(1, 'Net price must positive number!'),
+      isCurrentMarkupInPercentage:yup
+          .boolean()
+          .required("Current Markup type is required"),
       currentMarkUp: yup
         .number()
         .typeError('Current Markup must be a number')
-        .max(100, 'Current Markup must be less than or equal to 100')
-        .min(0, 'Current Markup must be greater than or equal to 0')
+        .min(0.01, 'Current Markup must be greater than 0')
         .nullable(),
       isDiscountInPercentage: yup
         .boolean()
@@ -92,9 +94,11 @@ const StepFour = ({
                 const result = calculate({
                   netVal: netPrice,
                   currentMarkUp,
+                  isCurrentMarkupInPercentage,
                   defaultMarkup: dataGeneralPolicy?.defaultMarkup
-                    ? dataGeneralPolicy.defaultMarkup / 100
+                    ? dataGeneralPolicy.defaultMarkup
                     : 0,
+                  isDefaultMarkupInPercentage: dataGeneralPolicy?.isDefaultMarkupInPercentage,
                   discount,
                   isDiscountInPercentage
                 });
@@ -261,6 +265,7 @@ const StepFour = ({
     if (stepFour.currentMarkUp) {
       reqFormData.append('currentMarkUp', parseInt(stepFour.currentMarkUp));
     }
+
     reqFormData.append(
       'isGeneralDiscountApplicable',
       stepFour.discount ? true : false
@@ -288,6 +293,7 @@ const StepFour = ({
       const file = new File([], 'empty.jpg', { type: 'images/jpg' });
       reqFormData.append('files', file, 'empty');
     }
+    reqFormData.append('isCurrentMarkUpInPercentage',stepFour?.isCurrentMarkupInPercentage);
 
     if (packageId) {
       updateForm(reqFormData);
@@ -298,13 +304,16 @@ const StepFour = ({
 
   const netVal = watch('netPrice');
   const currentMarkUp = watch('currentMarkUp');
+  const isCurrentMarkupInPercentage = watch('isCurrentMarkupInPercentage');
   const discount = watch('discount');
   const isDiscountInPercentage = watch('isDiscountInPercentage');
 
   const calculate = ({
     netVal,
     currentMarkUp,
+    isCurrentMarkupInPercentage,
     defaultMarkup,
+    isDefaultMarkupInPercentage,
     discount,
     isDiscountInPercentage
   }) => {
@@ -312,8 +321,20 @@ const StepFour = ({
     const current = parseFloat(currentMarkUp);
     const dis = parseFloat(discount);
 
-    const _net = net ? net + net * parseFloat(defaultMarkup) : 0;
-    const _current = current ? net + (net * current) / 100 : 0;
+    let _net;
+    if(isDefaultMarkupInPercentage){
+      _net = net ? net + (net * defaultMarkup) / 100 : 0;
+    }else{
+      _net = net ? net + parseFloat(defaultMarkup) : 0;
+    }
+    // const _net = net ? net + net * parseFloat(defaultMarkup) : 0;
+    let _current;
+    if(isCurrentMarkupInPercentage){
+      _current = current ? net + (net * current) / 100 : 0;
+    }else{
+      _current = current ? net + current : 0;
+    }
+    // const _current = current ? net + (net * current) / 100 : 0;
     let _discount = 0;
 
     if (dis && current) {
@@ -357,9 +378,11 @@ const StepFour = ({
       calculate({
         netVal,
         currentMarkUp,
+        isCurrentMarkupInPercentage,
         defaultMarkup: dataGeneralPolicy?.defaultMarkup
-          ? dataGeneralPolicy.defaultMarkup / 100
+          ? dataGeneralPolicy.defaultMarkup
           : 0,
+        isDefaultMarkupInPercentage: dataGeneralPolicy?.isDefaultMarkupInPercentage,
         discount,
         isDiscountInPercentage
       })
@@ -367,8 +390,10 @@ const StepFour = ({
   }, [
     netVal,
     currentMarkUp,
+    isCurrentMarkupInPercentage,
     discount,
     dataGeneralPolicy?.defaultMarkup,
+    dataGeneralPolicy?.isDefaultMarkupInPercentage,
     isDiscountInPercentage
   ]);
 
@@ -475,16 +500,91 @@ const StepFour = ({
                     </div>
                   </div>
 
+                  {/*<div className="row mt-3">*/}
+                  {/*  <div className="col-8">*/}
+                  {/*    <FormLabel title="Default Mark Up% :" xl />*/}
+                  {/*  </div>*/}
+                  {/*  <h4 className="col-4 text-end">*/}
+                  {/*    <span id="defaultMarkupPer">*/}
+                  {/*      {dataGeneralPolicy?.defaultMarkup}*/}
+                  {/*    </span>{' '}*/}
+                  {/*    %*/}
+                  {/*  </h4>*/}
+                  {/*</div>*/}
+
                   <div className="row mt-3">
                     <div className="col-8">
-                      <FormLabel title="Default Mark Up% :" xl />
+                      <div className="d-flex align-items-center gap-3">
+                        <FormLabel title="Default Mark Up :" xl />
+                        <Controller
+                            name="isDefaultMarkupInPercentage"
+                            control={control}
+                            defaultValue={
+                              stepFourDefaultData?.isDefaultMarkupInPercentage
+                            }
+                            render={({ field: { value, onChange } }) => (
+                                <div>
+                                  <div className="form-check form-check-inline cursor-pointer">
+                                    <input
+                                        disabled={true}
+                                        className="form-check-input me-0"
+                                        type="radio"
+                                        checked={dataGeneralPolicy?.isDefaultMarkupInPercentage === false}
+                                        onChange={() => {
+                                          onChange(false);
+                                          trigger();
+                                        }}
+                                        id="inlineRadio1"
+                                    />
+                                    <label
+                                        className="form-check-label"
+                                        htmlFor="inlineRadio1">
+                                      Amount
+                                    </label>
+                                  </div>
+                                  <div className="form-check form-check-inline cursor-pointer">
+                                    <input
+                                        disabled={true}
+                                        className="form-check-input me-0"
+                                        type="radio"
+                                        checked={dataGeneralPolicy?.isDefaultMarkupInPercentage === true}
+                                        onChange={() => {
+                                          onChange(true);
+                                          trigger();
+                                        }}
+                                        id="inlineRadio2"
+                                    />
+                                    <label
+                                        className="form-check-label"
+                                        htmlFor="inlineRadio2">
+                                      Percentage
+                                    </label>
+                                  </div>
+                                </div>
+                            )}
+                        />
+                      </div>
                     </div>
-                    <h4 className="col-4 text-end">
-                      <span id="defaultMarkupPer">
-                        {dataGeneralPolicy?.defaultMarkup}
-                      </span>{' '}
-                      %
-                    </h4>
+                    <div className="col-4">
+                      <input
+                          disabled={true}
+                          {...register('defaultMarkup')}
+                          type="number"
+                          min={0}
+                          max={100}
+                          className="text-end form-control"
+                          id="defaultMarkupPer"
+                          defaultValue={dataGeneralPolicy?.defaultMarkup}
+                          // placeholder="0"
+                          onBlur={() => handleNumberFieldBlur('defaultMarkup')}
+                          onFocus={() => handleNumberFieldFocus('defaultMarkup')}
+                      />
+                      {errors && (
+                          <p className="text-danger m-0">
+                            {errors.defaultMarkup?.message}
+                          </p>
+                      )}
+                    </div>
                   </div>
 
                   <div className="row mt-2">
@@ -497,27 +597,98 @@ const StepFour = ({
                     </h4>
                   </div>
 
+                  {/*<div className="row mt-3">*/}
+                  {/*  <div className="col-8">*/}
+                  {/*    <FormLabel title="Current Markup :" xl />*/}
+                  {/*  </div>*/}
+                  {/*  <div className="col-4">*/}
+                  {/*    <input*/}
+                  {/*      {...register('currentMarkUp')}*/}
+                  {/*      className="text-end form-control"*/}
+                  {/*      type="number"*/}
+                  {/*      max={100}*/}
+                  {/*      min={0}*/}
+                  {/*      id="currentMarkupPer"*/}
+                  {/*      defaultValue={stepFourDefaultData?.currentMarkUp ?? 0}*/}
+                  {/*      placeholder="0"*/}
+                  {/*      onBlur={() => handleNumberFieldBlur('currentMarkUp')}*/}
+                  {/*      onFocus={() => handleNumberFieldFocus('currentMarkUp')}*/}
+                  {/*    />*/}
+                  {/*    {errors && (*/}
+                  {/*      <p className="text-danger m-0">*/}
+                  {/*        {errors.currentMarkUp?.message}*/}
+                  {/*      </p>*/}
+                  {/*    )}*/}
+                  {/*  </div>*/}
+                  {/*</div>*/}
+
                   <div className="row mt-3">
                     <div className="col-8">
-                      <FormLabel title="Current Markup :" xl />
+                      <div className="d-flex align-items-center gap-3">
+                        <FormLabel title="Current Markup :" xl />
+                        <Controller
+                            name="isCurrentMarkupInPercentage"
+                            control={control}
+                            defaultValue={
+                              stepFourDefaultData?.isCurrentMarkupInPercentage
+                            }
+                            render={({ field: { value, onChange } }) => (
+                                <div>
+                                  <div className="form-check form-check-inline cursor-pointer">
+                                    <input
+                                        className="form-check-input me-0"
+                                        type="radio"
+                                        checked={value === false}
+                                        onChange={() => {
+                                          onChange(false);
+                                          trigger();
+                                        }}
+                                        id="inlineRadio1"
+                                    />
+                                    <label
+                                        className="form-check-label"
+                                        htmlFor="inlineRadio1">
+                                      Amount
+                                    </label>
+                                  </div>
+                                  <div className="form-check form-check-inline cursor-pointer">
+                                    <input
+                                        className="form-check-input me-0"
+                                        type="radio"
+                                        checked={value === true}
+                                        onChange={() => {
+                                          onChange(true);
+                                          trigger();
+                                        }}
+                                        id="inlineRadio2"
+                                    />
+                                    <label
+                                        className="form-check-label"
+                                        htmlFor="inlineRadio2">
+                                      Percentage
+                                    </label>
+                                  </div>
+                                </div>
+                            )}
+                        />
+                      </div>
                     </div>
                     <div className="col-4">
                       <input
-                        {...register('currentMarkUp')}
-                        className="text-end form-control"
-                        type="number"
-                        max={100}
-                        min={0}
-                        id="currentMarkupPer"
-                        defaultValue={stepFourDefaultData?.currentMarkUp ?? 0}
-                        placeholder="0"
-                        onBlur={() => handleNumberFieldBlur('currentMarkUp')}
-                        onFocus={() => handleNumberFieldFocus('currentMarkUp')}
+                          {...register('currentMarkUp')}
+                          type="number"
+                          min={0}
+                          className="text-end form-control"
+                          id="currentMarkupPer"
+                          defaultValue={stepFourDefaultData?.currentMarkUp ?? 0}
+                          placeholder="0"
+                          onBlur={() => handleNumberFieldBlur('currentMarkUp')}
+                          onFocus={() => handleNumberFieldFocus('currentMarkUp')}
                       />
                       {errors && (
-                        <p className="text-danger m-0">
-                          {errors.currentMarkUp?.message}
-                        </p>
+                          <p className="text-danger m-0">
+                            {errors.currentMarkUp?.message}
+                          </p>
                       )}
                     </div>
                   </div>

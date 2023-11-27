@@ -72,6 +72,8 @@ export const BookingForm = ({
     defaultValues: packageBookingFormDefaultValues
   });
 
+  console.log({errors})
+
   const nonInputVariablesInitial = {
     isPackageActivityBased: false,
     noOfTravelers: 1,
@@ -103,7 +105,9 @@ export const BookingForm = ({
     discountType,
     adultInformation,
     childInformation,
-    infantInformation
+    infantInformation,
+    defaultMarkupType,
+    currentMarkupType
   ] = useWatch({
     control,
     name: [
@@ -117,7 +121,9 @@ export const BookingForm = ({
       'discountType',
       'adultInformation',
       'childInformation',
-      'infantInformation'
+      'infantInformation',
+      'defaultMarkupType',
+      'currentMarkupType'
     ]
   });
 
@@ -151,13 +157,21 @@ export const BookingForm = ({
     );
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
     if (currentMarkupNumeric) {
-      calculatedTotalPackageSalesPrice =
-        packageCostPriceNumeric +
-        packageCostPriceNumeric * (currentMarkupNumeric / 100);
+      if (parseInt(currentMarkupType) === 1) {
+        calculatedTotalPackageSalesPrice = packageCostPriceNumeric + currentMarkupNumeric;
+      } else if (parseInt(currentMarkupType) === 2) {
+        calculatedTotalPackageSalesPrice =
+            packageCostPriceNumeric +
+            packageCostPriceNumeric * (currentMarkupNumeric / 100);
+      }
     } else {
-      calculatedTotalPackageSalesPrice =
-        packageCostPriceNumeric +
-        packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+      if (parseInt(defaultMarkupType) === 1) {
+        calculatedTotalPackageSalesPrice = packageCostPriceNumeric + defaultMarkupNumeric;
+      } else if (parseInt(defaultMarkupType) === 2) {
+        calculatedTotalPackageSalesPrice =
+            packageCostPriceNumeric +
+            packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+      }
     }
     if (calculatedTotalPackageSalesPrice) {
       setValue('totalPackageSalesPrice', calculatedTotalPackageSalesPrice, {
@@ -168,7 +182,7 @@ export const BookingForm = ({
         shouldValidate: true
       });
     }
-  }, [packageCostPrice, currentMarkup, nonInputPaymentValues.defaultMarkup]);
+  }, [packageCostPrice, currentMarkup, nonInputPaymentValues.defaultMarkup,defaultMarkupType,currentMarkupType]);
 
   useEffect(() => {
     // total package sales price after discount
@@ -260,6 +274,8 @@ export const BookingForm = ({
         noOfInfants: fetchedFormData?.noOfInfants || 0
       }));
       setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
+      setValue('defaultMarkupType', (fetchedFormData?.isPackageDefaultMarkupInPercentage === true || fetchedFormData?.isPackageDefaultMarkupInPercentage === null) ? 2 : 1);
+      setValue('currentMarkupType', (fetchedFormData?.isCurrentMarkUpBookingInPercentage === true || fetchedFormData?.isCurrentMarkUpBookingInPercentage === null) ? 2 : 1);
 
       const ageArray = [];
       for (let i = 0; i < fetchedFormData?.noOfChilds; i++) {
@@ -393,6 +409,9 @@ export const BookingForm = ({
       currentMarkup: data?.currentMarkup,
       packageSalesPrice: data?.totalPackageSalesPrice,
       isDiscountInPercentage: discountType !== 1,
+      isPackageDefaultMarkupInPercentage: fetchedFormData?.isPackageDefaultMarkupInPercentage,
+      IsPackageCurrentMarkUpInPercentage: fetchedFormData?.isPackageCurrentMarkUpInPercentage,
+      isCurrentMarkUpBookingInPercentage: parseInt(currentMarkupType) !== 1,
       discount: data?.discount,
       packageNetPrice:
         nonInputPaymentValues.totalPackageSalesPriceAfterDiscount,
@@ -1535,14 +1554,107 @@ export const BookingForm = ({
                     errors={errors}
                   />
 
-                  <TourSmallTextDisplay
-                    name="defaultMarkup"
-                    label="Default Markup% :"
-                    value={nonInputPaymentValues.defaultMarkup?.toFixed(2)}
-                    appendix="%"
-                    register={register}
-                    errors={errors}
-                  />
+                  {/*<TourSmallTextDisplay*/}
+                  {/*  name="defaultMarkup"*/}
+                  {/*  label="Default Markup% :"*/}
+                  {/*  value={nonInputPaymentValues.defaultMarkup?.toFixed(2)}*/}
+                  {/*  appendix="%"*/}
+                  {/*  register={register}*/}
+                  {/*  errors={errors}*/}
+                  {/*/>*/}
+
+                  <div className="form-group row mb-2">
+                    <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
+                      <label
+                          htmlFor="defaultMarkup"
+                          className="mb-0 d-flex align-items-center gap-3">
+                        Default Markup :
+                        <Controller
+                            control={control}
+                            name="defaultMarkupType"
+                            render={({ field }) => {
+                              return (
+                                  <div className="d-flex flex-column flex-md-row gap-2">
+                                    <div className="d-flex gap-2 align-items-center">
+                                      <input
+                                          type="radio"
+                                          id="amount"
+                                          checked={parseInt(defaultMarkupType) === 1}
+                                          {...field}
+                                          disabled={true}
+                                          value={1}
+                                      />
+                                      <label
+                                          className={`mb-0 ${
+                                              parseInt(defaultMarkupType) === 1
+                                                  ? 'fw-bold'
+                                                  : ''
+                                          }`}
+                                          style={
+                                            parseInt(defaultMarkupType) === 1
+                                                ? { color: '#000' }
+                                                : { color: '#555' }
+                                          }
+                                          role="button"
+                                          htmlFor="amount">
+                                        Amount
+                                      </label>
+                                    </div>
+
+                                    <div className="d-flex gap-2 align-items-center">
+                                      <input
+                                          type="radio"
+                                          id="percentage"
+                                          checked={parseInt(defaultMarkupType) === 2}
+                                          {...field}
+                                          disabled={true}
+                                          value={2}
+                                      />
+                                      <label
+                                          className={`mb-0 ${
+                                              parseInt(defaultMarkupType) === 2
+                                                  ? 'fw-bold'
+                                                  : ''
+                                          }`}
+                                          style={
+                                            parseInt(defaultMarkupType) === 2
+                                                ? { color: '#000' }
+                                                : { color: '#555' }
+                                          }
+                                          role="button"
+                                          htmlFor="percentage">
+                                        Percentage
+                                      </label>
+                                    </div>
+                                  </div>
+                              );
+                            }}
+                        />
+                      </label>
+                    </div>
+                    <div className="col-4" style={{ fontSize: '1rem' }}>
+                      <div className="d-flex align-items-center">
+                        <input
+                            type="text"
+                            className="form-control"
+                            value={nonInputPaymentValues.defaultMarkup?.toFixed(2)}
+                            id="defaultMarkup"
+                            {...register('defaultMarkup')}
+                            readOnly={true}
+                            style={{ textAlign: 'right' }}
+                        />
+                        {parseInt(defaultMarkupType) === 1 ? (
+                            <strong className="text-end" style={{ width: '5ch' }}>
+                              BDT
+                            </strong>
+                        ) : (
+                            <strong className="text-end" style={{ width: '5ch' }}>
+                              %
+                            </strong>
+                        )}
+                      </div>
+                    </div>
+                  </div>
 
                   <TourSmallTextDisplay
                     name="packagePriceAfterDefaultMarkup"
@@ -1555,13 +1667,115 @@ export const BookingForm = ({
                     errors={errors}
                   />
 
-                  <TourSmallInput
-                    name="currentMarkup"
-                    label="Current Markup :"
-                    appendix="%"
-                    register={register}
-                    errors={errors}
-                  />
+                  {/*<TourSmallInput*/}
+                  {/*  name="currentMarkup"*/}
+                  {/*  label="Current Markup :"*/}
+                  {/*  appendix="%"*/}
+                  {/*  register={register}*/}
+                  {/*  errors={errors}*/}
+                  {/*/>*/}
+
+                  <div className="form-group row mb-2">
+                    <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
+                      <label
+                          htmlFor="discount"
+                          className="mb-0 d-flex align-items-center gap-3">
+                        Current Markup :
+                        <Controller
+                            control={control}
+                            name="currentMarkupType"
+                            render={({ field }) => {
+                              return (
+                                  <div className="d-flex flex-column flex-md-row gap-2">
+                                    <div className="d-flex gap-2 align-items-center">
+                                      <input
+                                          type="radio"
+                                          id="amount"
+                                          checked={parseInt(currentMarkupType) === 1}
+                                          {...field}
+                                          onChange={(e) => {
+                                            field.onChange(e);
+                                            trigger('currentMarkup');
+                                          }}
+                                          value={1}
+                                      />
+                                      <label
+                                          className={`mb-0 ${
+                                              parseInt(currentMarkupType) === 1
+                                                  ? 'fw-bold'
+                                                  : ''
+                                          }`}
+                                          style={
+                                            parseInt(currentMarkupType) === 1
+                                                ? { color: '#000' }
+                                                : { color: '#555' }
+                                          }
+                                          role="button"
+                                          htmlFor="amount">
+                                        Amount
+                                      </label>
+                                    </div>
+
+                                    <div className="d-flex gap-2 align-items-center">
+                                      <input
+                                          type="radio"
+                                          id="percentage"
+                                          checked={parseInt(currentMarkupType) === 2}
+                                          {...field}
+                                          onChange={(e) => {
+                                            field.onChange(e);
+                                            trigger('currentMarkup');
+                                          }}
+                                          value={2}
+                                      />
+                                      <label
+                                          className={`mb-0 ${
+                                              parseInt(currentMarkupType) === 2
+                                                  ? 'fw-bold'
+                                                  : ''
+                                          }`}
+                                          style={
+                                            parseInt(currentMarkupType) === 2
+                                                ? { color: '#000' }
+                                                : { color: '#555' }
+                                          }
+                                          role="button"
+                                          htmlFor="percentage">
+                                        Percentage
+                                      </label>
+                                    </div>
+                                  </div>
+                              );
+                            }}
+                        />
+                      </label>
+                    </div>
+                    <div className="col-4" style={{ fontSize: '1rem' }}>
+                      <div className="d-flex align-items-center">
+                        <input
+                            type="text"
+                            className="form-control"
+                            id="currentMarkup"
+                            {...register('currentMarkup')}
+                            style={{ textAlign: 'right' }}
+                        />
+                        {parseInt(currentMarkupType) === 1 ? (
+                            <strong className="text-end" style={{ width: '5ch' }}>
+                              BDT
+                            </strong>
+                        ) : (
+                            <strong className="text-end" style={{ width: '5ch' }}>
+                              %
+                            </strong>
+                        )}
+                      </div>
+                      {errors && (
+                          <p className="text-danger m-0">
+                            {errors?.['currentMarkup']?.message}
+                          </p>
+                      )}
+                    </div>
+                  </div>
 
                   <TourSmallInput
                     isDisabled

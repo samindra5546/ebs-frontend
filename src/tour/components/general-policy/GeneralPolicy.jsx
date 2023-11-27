@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
+import {Controller, useForm, useWatch} from 'react-hook-form';
 import * as yup from 'yup';
 import { useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
@@ -11,12 +11,18 @@ const GeneralPolicy = () => {
 
   const gpSchema = yup
     .object({
+      markupType: yup.number().notRequired(),
       defaultMarkup: yup
         .number()
         .required('Default markup is required')
         .typeError('Must be a number')
         .min(0.01, 'Cannot be less than 0')
-        .max(100, 'Cannot be more than 100'),
+        .when(['markupType'], {
+          is: (markupType) => markupType === 2,
+          then: (schema) =>
+              schema.max(100, 'Maximum 100'),
+        })
+        .transform((val, orig) => (orig == '' ? undefined : val)),
       priceRange1: yup
         .number()
         .min(0, 'Cannot be less than 0')
@@ -61,6 +67,7 @@ const GeneralPolicy = () => {
 
   const initialValues = {
     defaultMarkup: 0,
+    markupType: 2,
     priceRange1: 0,
     priceRange2: 0,
     priceRange3: 0
@@ -73,12 +80,21 @@ const GeneralPolicy = () => {
     getValues,
     clearErrors,
     trigger,
+    control,
     formState: { errors }
   } = useForm({
     mode: 'all',
     resolver: yupResolver(gpSchema),
     defaultValues: initialValues
   });
+
+  const markupType = useWatch({
+    control,
+    name: [
+     'markupType'
+    ]
+  });
+
 
   const handleRevalidate = () => trigger();
 
@@ -94,6 +110,7 @@ const GeneralPolicy = () => {
   const setFormValues = (data) => {
     clearErrors();
     setValue('defaultMarkup', data?.defaultMarkup);
+    // setValue('isDefaultMarkupInPercentage', data?.markupType === 2);
     setValue('priceRange1', data?.priceRange1);
     setValue('priceRange2', data?.priceRange2);
     setValue('priceRange3', data?.priceRange3);
@@ -112,7 +129,7 @@ const GeneralPolicy = () => {
   });
 
   const onSubmit = (data) => {
-    gpUpdateMutate({ id: generalPolicyId, ...data });
+    gpUpdateMutate({ id: generalPolicyId, isDefaultMarkupInPercentage: parseInt(markupType) === 2, ...data });
   };
 
   return (
@@ -158,7 +175,80 @@ const GeneralPolicy = () => {
                     <tbody>
                       <tr>
                         <td>1</td>
-                        <td>Default Markup (%)</td>
+                        <td>
+                          <label
+                              htmlFor="defaultMarkup"
+                              className="m-0 p-0 d-flex align-items-center gap-3">
+                            Default Markup :
+                            <Controller
+                                control={control}
+                                name="markupType"
+                                render={({ field }) => {
+                                  return (
+                                      <div className="d-flex flex-column flex-md-row gap-2">
+                                        <div className="d-flex gap-2 align-items-center">
+                                          <input
+                                              type="radio"
+                                              id="amount"
+                                              checked={parseInt(markupType) === 1}
+                                              {...field}
+                                              onChange={(e) => {
+                                                field.onChange(e);
+                                                trigger('defaultMarkup');
+                                              }}
+                                              value={1}
+                                          />
+                                          <label
+                                              className={`mb-0 ${
+                                                  parseInt(markupType) === 1
+                                                      ? 'fw-bold'
+                                                      : ''
+                                              }`}
+                                              style={
+                                                parseInt(markupType) === 1
+                                                    ? { color: '#000' }
+                                                    : { color: '#555' }
+                                              }
+                                              role="button"
+                                              htmlFor="amount">
+                                            Amount
+                                          </label>
+                                        </div>
+
+                                        <div className="d-flex gap-2 align-items-center">
+                                          <input
+                                              type="radio"
+                                              id="percentage"
+                                              checked={parseInt(markupType) === 2}
+                                              {...field}
+                                              onChange={(e) => {
+                                                field.onChange(e);
+                                                trigger('defaultMarkup');
+                                              }}
+                                              value={2}
+                                          />
+                                          <label
+                                              className={`mb-0 ${
+                                                  parseInt(markupType) === 2
+                                                      ? 'fw-bold'
+                                                      : ''
+                                              }`}
+                                              style={
+                                                parseInt(markupType) === 2
+                                                    ? { color: '#000' }
+                                                    : { color: '#555' }
+                                              }
+                                              role="button"
+                                              htmlFor="percentage">
+                                            Percentage
+                                          </label>
+                                        </div>
+                                      </div>
+                                  );
+                                }}
+                            />
+                          </label>
+                        </td>
                         <td>
                           <div className="form-group row">
                             <div className="col-lg-6">
@@ -173,6 +263,17 @@ const GeneralPolicy = () => {
                                   {errors.defaultMarkup?.message}
                                 </p>
                               )}
+                            </div>
+                            <div className="col-1">
+                                {parseInt(markupType) === 1 ? (
+                                    <strong className="text-end" style={{ width: '5ch' }}>
+                                      BDT
+                                    </strong>
+                                ) : (
+                                    <strong className="text-end" style={{ width: '5ch' }}>
+                                      %
+                                    </strong>
+                                )}
                             </div>
                           </div>
                         </td>

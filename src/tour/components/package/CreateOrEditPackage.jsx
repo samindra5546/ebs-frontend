@@ -207,7 +207,8 @@ const CreateOrEditPackage = () => {
         netPrice: _data?.packageCostPricePerPerson,
         currentMarkUp: _data?.currentMarkUp ?? 0,
         discount: _data?.generalDiscount ?? 0,
-        isDiscountInPercentage: !!_data?.isDiscountInPercentage
+        isDiscountInPercentage: !!_data?.isDiscountInPercentage,
+        isCurrentMarkupInPercentage: _data?.isCurrentMarkUpInPercentage === null ? true : _data?.isCurrentMarkUpInPercentage
       }
     }));
   };
