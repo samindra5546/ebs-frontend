@@ -1,35 +1,35 @@
-{
-    "compilerOptions": {
-        "baseUrl": ".",
-        "paths": {
-            "$flight/*": [
-                "src/flight/*"
-            ],
-            "$utilities/*": [
-                "src/utilities/*"
-            ],
-            "$tour/*": [
-                "src/tour/*"
-            ],
-            "$tour-components/*": [
-                "src/tour/components/*"
-            ],
-            "$tour-hooks/*": [
-                "src/tour/hooks/*"
-            ],
-            "$tour-pages/*": [
-                "src/tour/pages/*"
-            ],
-            "$tour-api/*": [
-                "src/tour/tour-api/*"
-            ],
-            "$tour-utils/*": [
-                "src/tour/tour-utils/*"
-            ],
-        }
-    },
-    "include": [
-        "src/**/*.js",
-        "src/**/*.jsx",
-    ],
-}
+// {
+//     "compilerOptions": {
+//         "baseUrl": ".",
+//         "paths": {
+//             "$flight/*": [
+//                 "src/flight/*"
+//             ],
+//             "$utilities/*": [
+//                 "src/utilities/*"
+//             ],
+//             "$tour/*": [
+//                 "src/tour/*"
+//             ],
+//             "$tour-components/*": [
+//                 "src/tour/components/*"
+//             ],
+//             "$tour-hooks/*": [
+//                 "src/tour/hooks/*"
+//             ],
+//             "$tour-pages/*": [
+//                 "src/tour/pages/*"
+//             ],
+//             "$tour-api/*": [
+//                 "src/tour/tour-api/*"
+//             ],
+//             "$tour-utils/*": [
+//                 "src/tour/tour-utils/*"
+//             ],
+//         }
+//     },
+//     "include": [
+//         "src/**/*.js",
+//         "src/**/*.jsx",
+//     ],
+// }
