@@ -45,7 +45,7 @@ const BranchSetup = () => {
     { label: ' Branch Name', className: 'w-25', key: 'name' },
     { label: ' Currency', className: 'w-25', key: 'currency' },
     { label: ' Address', className: 'w-25', key: 'address' },
-    { label: ' Eamil', className: 'w-25', key: 'email' },
+    { label: ' Email', className: 'w-25', key: 'email' },
     {
       label: 'Status',
       className: ' text-center',
@@ -188,14 +188,12 @@ const BranchSetup = () => {
       email: yup
         .string()
         .trim()
-        .matches(/^[a-zA-Z0-9@.]+$/, 'Invalid email format')
-        .required('Email is required')
+        .matches(/^[a-zA-Z0-9@.]+$ || ""/, 'Invalid email format')
         .max(200, 'Email can not be more than 200 characters'),
       contactnumber: yup
         .string()
         .trim()
-        .required('Phone Number is required')
-        .matches(/^[0-9]+$/, 'Contact No must contain only numbers')
+        .matches(/^[0-9]+$ || ""/, 'Contact No must contain only numbers')
         .max(20, 'Contact number can not be more than 20 characters'),
       facebookUrl: yup
         .string()
@@ -446,7 +444,12 @@ const BranchSetup = () => {
                             id="val-skill"
                             name="val-skill"
                             {...register('organizationId')}
-                            onChange={(e) => setOrgId(e.target.value)}>
+                            onChange={(e) => {
+                              setOrgId(e.target.value);
+                              if (e?.target?.value) {
+                                clearErrors('organizationId');
+                              }
+                            }}>
                             <option value={''} hidden>
                               Please select organization
                             </option>
@@ -497,7 +500,6 @@ const BranchSetup = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-email">
                           Email
-                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -600,7 +602,6 @@ const BranchSetup = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-contactNo">
                           Contact No
-                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
