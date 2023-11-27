@@ -101,35 +101,17 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
   };
 
   const getItemFromParentGlTable = (obj, type) => {
-    if (type === 'setData') {
-      console.log('set data called...');
-      console.log('type: , ', type, ' obj: ', obj);
-      setEditFn(null);
-      setIsValueFromModal(true);
+    console.log('set data called...');
+    console.log('type: , ', type, ' obj: ', obj);
+    setEditFn(null);
 
-      // set values on search modal actions
-      setValue('accountNo', obj?.accountNo);
-      setValue('accTypeId', obj?.accTypeId);
-      setValue('accTypeName', obj?.accTypeName);
-      setValue('currencyCode', obj?.currencyCode);
-      setValue('currencyInformationId', obj?.currencyInformationId);
-      setValue('accParentId', obj?.id);
-      setValue('accName', obj?.accParentName);
-      setValue('accParentName', obj?.accName);
-      setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
+    // set values on search modal actions
+    obj &&
+      Object.entries(obj).map(([key, value]) => {
+        setValue(key, value);
+      });
 
-      return;
-    } else {
-      setIsValueFromModal(false);
-
-      // setValue('accTypeId', obj?.accTypeId);
-      // setValue('accTypeName', obj?.accTypeName);
-      // setValue('currencyCode', obj?.currencyCode);
-      // setValue('currencyInformationId', obj?.currencyInformationId);
-      // setValue('accParentId', obj?.id);
-      // setValue('accParentName', obj?.accName);
-      // setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
-    }
+    return;
   };
 
   const getSelectedValueAutoCom = (obj) => {
@@ -260,18 +242,13 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
                         ? {
                             asyncOptionsUrl:
                               API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                              `?isActive=true&typeId=${editItem?.accTypeId}&currencyInformationId=${editItem?.currencyInformationId}&glCode=`,
-                            getSelectedValue: getSelectedValueParentGlName
+                              `?isActive=true&typeId=${editItem?.accTypeId}&currencyInformationId=${editItem?.currencyInformationId}&glCode=`
                           }
                         : field?.name === 'accParent'
                           ? {
                               asyncOptionsUrl:
                                 API.ChartOfParentAccountGetByGLCodeAndTypeId +
                                 `?isActive=true&glCode=`,
-                              getSelectedValue:
-                                editItem && editItem !== undefined
-                                  ? getSelectedValueParentGlName
-                                  : getItemFromParentGlTable,
                               onKeyPress: allowOnlyIntegerNumber
                             }
                           : null)}
