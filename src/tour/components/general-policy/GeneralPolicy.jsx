@@ -264,16 +264,16 @@ const GeneralPolicy = () => {
                                 </p>
                               )}
                             </div>
-                            <div className="col-1">
-                                {parseInt(markupType) === 1 ? (
-                                    <strong className="text-end" style={{ width: '5ch' }}>
-                                      BDT
-                                    </strong>
-                                ) : (
-                                    <strong className="text-end" style={{ width: '5ch' }}>
-                                      %
-                                    </strong>
-                                )}
+                            <div className="col-lg-1 mt-2 p-0">
+                              {parseInt(markupType) === 1 ? (
+                                  <strong className="text-end" style={{ width: '5ch' }}>
+                                    BDT
+                                  </strong>
+                              ) : (
+                                  <strong className="text-end" style={{ width: '5ch' }}>
+                                    %
+                                  </strong>
+                              )}
                             </div>
                           </div>
                         </td>
