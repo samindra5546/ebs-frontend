@@ -19,9 +19,24 @@ const BookingPaymentRegistry = () => {
       cacheTime: 0
     }
   );
+
+  console.log(bookingInfo);
+
   return (
-    <div className="card">
-      <div className="card-body"></div>
+    <div>
+      <div className="card">
+        <div className="card-header">
+          <h4 className="card-title">Insurance Payment Claim</h4>
+        </div>
+        <div className="card-body"></div>
+      </div>
+
+      <div className="card">
+        <div className="card-header">
+          <h4 className="card-title">Insurance Payment History List</h4>
+        </div>
+        <div className="card-body"></div>
+      </div>
     </div>
   );
 };
