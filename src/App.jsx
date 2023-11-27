@@ -12,7 +12,7 @@ import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
 
 // project routes
 import AccountingRoutes from './accounting/AccountingRoutes';
-import CRMRoutes from './CRM/CRMRoutes';
+import CRMRoutes from './crm/CRMRoutes';
 import FlightRoutes from './flight/FlightRoutes';
 import InsuranceRoutes from './insurance/InsuranceRoutes';
 import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
