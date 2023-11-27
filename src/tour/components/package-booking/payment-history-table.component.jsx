@@ -3,7 +3,7 @@ import React from 'react';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { dateFormatter } from '../../tour-utils/dateFormatter';
 
-export const PaymentHistoryTable = ({ tableData, setShowModal }) => {
+export const PaymentHistoryTable = ({ tableData, setShowModal = () => {} }) => {
   const columnHelper = createColumnHelper();
 
   const paymentHistoryActionFn = (tableInstance) => {
@@ -12,7 +12,7 @@ export const PaymentHistoryTable = ({ tableData, setShowModal }) => {
         <button
           className="btn btn-info shadow btn-xs sharp me-1"
           onClick={() => {
-            setShowModal && setShowModal(true);
+            setShowModal(true);
           }}>
           <i className="fas fa-envelope"></i>
         </button>
