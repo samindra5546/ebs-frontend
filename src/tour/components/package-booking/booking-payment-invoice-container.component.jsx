@@ -1,13 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useReactToPrint } from 'react-to-print';
-import { useTourQuery } from '$tour/tour-api/tourQueryClient';
 import MailConfiguration from '../BookingDetails/MailConfiguration';
-import {
-  exportPdfAndSaveAsync,
-  exportPdfFile
-} from '$utilities/exportPdfUtils';
 import BookingDetailsInvoiceCopy from '../BookingDetails/BookingDetailsComponents/BookingDetailsInvoiceCopy';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
 
 export const BookingPaymentInvoiceContainer = ({
   bookingInfo,
@@ -126,3 +122,4 @@ export const BookingPaymentInvoiceContainer = ({
     </div>
   );
 };
+

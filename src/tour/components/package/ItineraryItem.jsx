@@ -1,9 +1,9 @@
-import FormLabel from '$tour-components/common/FormLabel';
+import FormLabel from '../common/FormLabel';
 import {
   CustomEditor,
   CustomInput,
   CustomSelect
-} from '$tour-components/hook-form-components/index';
+} from '../hook-form-components/index';
 import React, { useEffect } from 'react';
 import PackageImageTable from './PackageImageTable';
 
@@ -141,3 +141,4 @@ const ItineraryItem = ({
 };
 
 export default ItineraryItem;
+

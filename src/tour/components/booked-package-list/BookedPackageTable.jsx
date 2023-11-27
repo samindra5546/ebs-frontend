@@ -4,12 +4,11 @@ import React, { useState } from 'react';
 import { useTourPut } from '../../tour-api/tourQueryClient';
 import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
 import TableEmptyMessage from '../common/table/TableEmptyMessage';
-import Loader from '$flight/components/SharedLayouts/Loader';
-import TablePagination from '$flight/components/Common/TableComponents/TablePagination';
-import { prettyDateTime } from '$utilities/dateFormatter';
-import cancelConfirmation from '$tour/tour-utils/swal/cancel-confirmation';
 import moment from 'moment';
-import { PACKAGE_BOOKING_UPDATE } from '$tour/constants/constants';
+import { PACKAGE_BOOKING_UPDATE } from '../../constants/constants';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import cancelConfirmation from '../../tour-utils/swal/cancel-confirmation';
 
 const BookedPackageTable = ({
   allBookedPackage,
@@ -185,3 +184,4 @@ const BookedPackageTable = ({
   );
 };
 export default BookedPackageTable;
+

@@ -10,7 +10,7 @@ import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import formatDate from '../common/dateFormatter';
 import InquiryHistoryList from './InquiryHistoryList';
-import useTourUrlPagination from '$tour/hooks/useTourUrlPagination';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -212,8 +212,8 @@ const InquirySetup = () => {
                       urlPtah === 'generalInquiry'
                         ? navigate('/general-inquiry')
                         : urlPtah === 'tourPackageInquiry'
-                          ? navigate('/tour-package-inquiry')
-                          : navigate('/inquiry-response');
+                        ? navigate('/tour-package-inquiry')
+                        : navigate('/inquiry-response');
                     }}
                     style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
                     Back To List
@@ -550,3 +550,4 @@ const InquirySetup = () => {
 };
 
 export default InquirySetup;
+

@@ -2,7 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import tourBackEnd from './tourAxiosInstance';
 import mutationToaster from '../../tour/tour-api/tourMutationToaster';
 import FileSaver from 'file-saver';
-import objToQueryParam from '$tour/tour-utils/object-to-query-param';
+import objToQueryParam from '../tour-utils/object-to-query-param';
 
 export const useTourQuery = (
   queryKey,
