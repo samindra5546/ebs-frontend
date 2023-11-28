@@ -1,7 +1,7 @@
 import {
   exportPdfAndSaveAsync,
   exportPdfFile
-} from '$utilities/exportPdfUtils';
+} from '../../../utilities/exportPdfUtils';
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useReactToPrint } from 'react-to-print';
@@ -133,3 +133,4 @@ const BookingInvoiceModal = ({
 };
 
 export default BookingInvoiceModal;
+

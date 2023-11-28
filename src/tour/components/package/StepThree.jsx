@@ -1,5 +1,5 @@
-import { useTourQuery } from '$tour-api/tourQueryClient';
-import { MAX_IMAGE_SIZE, isValidFileType } from '$tour-utils/validation';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { MAX_IMAGE_SIZE, isValidFileType } from '../../tour-utils/validation';
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
@@ -242,3 +242,4 @@ const StepThree = ({
 };
 
 export default StepThree;
+

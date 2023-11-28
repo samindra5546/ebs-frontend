@@ -2,10 +2,10 @@ import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
-import { useTourDelete } from '$tour-api/tourQueryClient';
 import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
 import { deleteConfirmation } from '../../tour-utils/swal';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import { useTourDelete } from '../../tour-api/tourQueryClient';
 
 export const RefundPolicyTable = ({
   allRefundPolicies,
@@ -216,3 +216,4 @@ export const RefundPolicyTable = ({
     </Fragment>
   );
 };
+
