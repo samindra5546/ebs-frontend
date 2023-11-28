@@ -1,44 +1,76 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import React, { Fragment, useEffect, useState } from "react";
-import { Button, Col, Row } from "react-bootstrap";
-import "react-datepicker/dist/react-datepicker.css";
-import { useForm } from "react-hook-form";
-import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
-import { dateFormatter } from "../../../utilities/dateFormatter";
-import { API } from "../../api/endpoints";
-import useGET from "../../hooks/use-get.hook";
-import usePost from "../../hooks/use-post.hook";
-import formatDate from "../../utils/formatDate";
-import CommonInputFields from "../common/CommonInputFields";
-import DayOpenCloseSchema from "./validation/DayOpenSchema";
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { Fragment, useEffect, useState } from 'react';
+import { Button, Col, Row } from 'react-bootstrap';
+import 'react-datepicker/dist/react-datepicker.css';
+import { useForm } from 'react-hook-form';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { API } from '../../api/endpoints';
+import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
+import formatDate from '../../utils/formatDate';
+import CommonInputFields from '../common/CommonInputFields';
+import DayOpenCloseSchema from './validation/DayOpenSchema';
 
 const CreateDayOpenClose = ({ refetch }) => {
   const [id, setId] = useState();
 
-  const { data: getOpenData } = useGET(
-    API.GetDayOpenClose + (id ? `branchId=${id}` : ""),
+  const { data: getOpenData, refetch: refetchDayOpenClose } = useGET(
+    API.GetDayOpenClose + (id ? `branchId=${id}` : '')
   ); // Only add branchId if id is not null
+
+  //? remvoe this log
+  console.log(' data: ', getOpenData);
+  console.log('id: ', id);
+
+  const initDate = '0001-01-01T00:00:00';
+
+  const fnSetDefaultOpenDate = (openDate) => {
+    if (openDate) {
+      if (openDate.toString() !== initDate) {
+        return dateFormatter(openDate);
+      } else {
+        return dateFormatter(new Date());
+      }
+    } else {
+      return null;
+    }
+
+    // ? remove
+    // getOpenData ? getOpenData.data?.dateToBeOpen ? getOpenData?.data?.dateToBeOpen
+    //       : dateFormatter(new Date())
+    //     : "",
+  };
+
+  const fnSetDefaultCloseDate = (closeDate) => {
+    if (closeDate) {
+      if (closeDate.toString() !== initDate) {
+        return dateFormatter(closeDate);
+      } else {
+        return null;
+      }
+    } else {
+      return null;
+    }
+
+    //? remove
+    // getOpenData ? getOpenData.data?.dateToBeClosed ? getOpenData?.data?.dateToBeClosed
+    //       : dateFormatter(new Date())
+    //     : '',
+  };
 
   const {
     handleSubmit,
     reset,
     control,
     setValue,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(DayOpenCloseSchema),
     defaultValues: {
-      closeDate: getOpenData
-        ? getOpenData.data?.dateToBeClosed
-          ? getOpenData?.data?.dateToBeClosed
-          : dateFormatter(new Date())
-        : "",
-      openDate: getOpenData
-        ? getOpenData.data?.dateToBeOpen
-          ? getOpenData?.data?.dateToBeOpen
-          : dateFormatter(new Date())
-        : "",
-    },
+      closeDate: fnSetDefaultCloseDate(getOpenData?.data?.dateToBeClosed ?? ''),
+      openDate: fnSetDefaultOpenDate(getOpenData?.data?.dateToBeOpen ?? '')
+    }
   });
 
   const getSelectedValue = (obj) => {
@@ -46,12 +78,13 @@ const CreateDayOpenClose = ({ refetch }) => {
     setId(obj?.id);
   };
 
-  console.log(getOpenData);
-
   useEffect(() => {
     if (id) {
-      setValue("closeDate", getOpenData?.data?.dateToClose);
-      setValue("openDate", getOpenData?.data?.dateToBeOpen);
+      setValue('closeDate', getOpenData?.data?.dateToClose ?? '');
+      setValue('openDate', getOpenData?.data?.dateToBeOpen ?? '');
+    } else {
+      setValue('closeDate', '');
+      setValue('openDate', '');
     }
   }, [id, getOpenData]);
 
@@ -59,19 +92,20 @@ const CreateDayOpenClose = ({ refetch }) => {
     notifySuccess(message);
 
     refetch();
+    refetchDayOpenClose();
     refetchBranchSelect();
   };
 
   const apiEndpoint = API.PostDayOpenClose;
   const { mutate: submitDayOpenClose, refetch: refetchBranchSelect } = usePost(
     apiEndpoint,
-    onSuccess,
+    onSuccess
   );
 
   const _handleSubmit = (data) => {
     const payload = {
       dateToBeClosed: formatDate(data?.closeDate),
-      branchId: data?.branchId,
+      branchId: data?.branchId
     };
 
     submitDayOpenClose(payload);
@@ -92,10 +126,9 @@ const CreateDayOpenClose = ({ refetch }) => {
               <Col>
                 <fieldset
                   className="border  rounded"
-                  style={{ marginBottom: "2%", paddingLeft: "2%" }}
-                >
+                  style={{ marginBottom: '2%', paddingLeft: '2%' }}>
                   <legend className="float-none w-auto fs-4 fw-bold">
-                    {"Day Open / Closing"}
+                    {'Day Open / Closing'}
                   </legend>
                   <div className="  pt-3">
                     <div className="col-lg-6">
@@ -109,7 +142,7 @@ const CreateDayOpenClose = ({ refetch }) => {
                         fnCustomLabel={fnCustomLabel}
                         control={control}
                         asyncOptionsUrl={
-                          API.Branchdropdownyear + "?isActive=true "
+                          API.Branchdropdownyear + '?isActive=true '
                         }
                         dataLabel="name"
                         dataValue="id"
@@ -137,7 +170,7 @@ const CreateDayOpenClose = ({ refetch }) => {
                         errors={errors}
                         type="date"
                         placeholder="Open Date"
-                        name={"openDate"}
+                        name={'openDate'}
                         control={control}
                         disabled="true"
                         // {...field}
@@ -157,8 +190,8 @@ const CreateDayOpenClose = ({ refetch }) => {
                 className="btn btn-danger mt-2"
                 onClick={() => {
                   reset();
-                }}
-              >
+                  setId(null);
+                }}>
                 Clear
               </button>
             </div>
