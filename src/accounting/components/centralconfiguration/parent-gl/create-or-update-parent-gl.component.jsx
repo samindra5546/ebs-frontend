@@ -31,9 +31,6 @@ import SearchModal from '../../common/SearchModal';
 
 const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
   const [showModal, setShowModal] = useState(false);
-  const [isValueFromModal, setIsValueFromModal] = useState(false);
-
-  console.log('edit item: ', editItem);
 
   // All Function
   const {
@@ -42,7 +39,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     reset,
     watch,
     setValue,
-    getValues,
     formState: { errors },
     setError
   } = useForm({
@@ -85,8 +81,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
   );
 
   const _handleSubmit = (data) => {
-    console.log('submit data; ', data);
-    return;
     editItem?.id
       ? parentGlUpdatedData(data)
       : mutate({
@@ -100,44 +94,20 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     setShowModal(false);
   };
 
-  const getItemFromParentGlTable = (obj, type) => {
-    console.log('set data called...');
-    console.log('type: , ', type, ' obj: ', obj);
+  const getItemFromParentGlTable = (obj) => {
     setEditFn(null);
-
-    // set values on search modal actions
-    obj &&
-      Object.entries(obj).map(([key, value]) => {
-        setValue(key, value);
-      });
+    setValue('accountNo', '');
+    setValue('accTypeId', obj?.accTypeId);
+    setValue('accParentName', obj?.accTypeName);
+    setValue('accParentId', obj?.id);
+    setValue('accName', '');
+    setValue('accParent', obj?.accParent);
+    setValue('accStatus', obj?.accStatus);
+    setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
+    setValue('currencyCode', obj?.currencyCode);
+    setValue('currencyInformationId', obj?.currencyInformationId);
 
     return;
-  };
-
-  const getSelectedValueAutoCom = (obj) => {
-    console.log('auto com udpate: ', obj);
-    // obj &&
-    //   Object.entries(obj).map(([key, value]) => {
-    //     setValue(key, value);
-    //   });
-  };
-
-  const getSelectedValueParentGlName = (obj) => {
-    if (isValueFromModal) {
-      setEditFn(null);
-      return;
-    }
-
-    console.log('selected obj: ', obj);
-    // console.log({ editItem });
-    // setValue('accTypeId', obj?.accTypeId);
-    // setValue('accTypeName', obj?.accTypeName);
-    // setValue('currencyCode', obj?.currencyCode);
-    // setValue('currencyInformationId', obj?.currencyInformationId);
-    // setValue('accParentId', obj?.id);
-    // setValue('accName', obj?.accName);
-    // setValue('accParentName', obj?.accParentName);
-    // setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
   };
 
   const {
