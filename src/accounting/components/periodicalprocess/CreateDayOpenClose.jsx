@@ -19,10 +19,6 @@ const CreateDayOpenClose = ({ refetch }) => {
     API.GetDayOpenClose + (id ? `branchId=${id}` : '')
   ); // Only add branchId if id is not null
 
-  //? remvoe this log
-  console.log(' data: ', getOpenData);
-  console.log('id: ', id);
-
   const initDate = '0001-01-01T00:00:00';
 
   const fnSetDefaultOpenDate = (openDate) => {
@@ -35,11 +31,6 @@ const CreateDayOpenClose = ({ refetch }) => {
     } else {
       return null;
     }
-
-    // ? remove
-    // getOpenData ? getOpenData.data?.dateToBeOpen ? getOpenData?.data?.dateToBeOpen
-    //       : dateFormatter(new Date())
-    //     : "",
   };
 
   const fnSetDefaultCloseDate = (closeDate) => {
@@ -52,11 +43,6 @@ const CreateDayOpenClose = ({ refetch }) => {
     } else {
       return null;
     }
-
-    //? remove
-    // getOpenData ? getOpenData.data?.dateToBeClosed ? getOpenData?.data?.dateToBeClosed
-    //       : dateFormatter(new Date())
-    //     : '',
   };
 
   const {
@@ -74,8 +60,11 @@ const CreateDayOpenClose = ({ refetch }) => {
   });
 
   const getSelectedValue = (obj) => {
-    if (!obj) return;
-    setId(obj?.id);
+    if (obj) {
+      setId(obj?.id);
+    } else {
+      setId(null);
+    }
   };
 
   useEffect(() => {
