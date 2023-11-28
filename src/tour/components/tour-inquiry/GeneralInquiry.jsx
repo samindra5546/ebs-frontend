@@ -33,22 +33,18 @@ export const GeneralInquiry = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-          
-            <div className="card-body">
-              <GeneralInquiryList
-                allGeneralInquiries={generalInquiries}
-                refetch={generalInquiryRefetch}
-                allGeneralInquiriesLoading={generalInquiriesLoading}
-                // page={page}
-                // size={size}
-                // setPage={setPage}
-                // setSize={setSize}
-              />
-            </div>
+            <GeneralInquiryList
+              allGeneralInquiries={generalInquiries}
+              refetch={generalInquiryRefetch}
+              allGeneralInquiriesLoading={generalInquiriesLoading}
+              // page={page}
+              // size={size}
+              // setPage={setPage}
+              // setSize={setSize}
+            />
           </div>
         </div>
       </div>
     </Fragment>
   );
 };
-

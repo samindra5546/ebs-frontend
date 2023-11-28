@@ -31,7 +31,7 @@ export const ResponseAction = ({ onCLick }) => {
             Response
           </Tooltip>
         }>
-        <button className="btn btn-primary shadow btn-xs sharp me-1">
+        <button className="btn btn-info shadow btn-xs sharp me-1">
           <i className="fa-solid fa-reply"></i>{' '}
         </button>
       </OverlayTrigger>

@@ -17,7 +17,7 @@ const InquirySetup = () => {
   const navigate = useNavigate();
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null);
-  const [urlPtah, setUrlPath] = useState('');
+  const [urlPath, setUrlPath] = useState('');
   const [inquiryNumber, setInquiryNumber] = useState('');
   const [isClosed, setIsClosed] = useState(false);
   const inputFormRef = useRef(null);
@@ -204,18 +204,20 @@ const InquirySetup = () => {
               <div className="card">
                 <div className="card-header">
                   <h4 className="card-title">Package Inquiry Info</h4>
-                  <button
-                    className="btn"
-                    onClick={() => {
-                      urlPtah === 'generalInquiry'
-                        ? navigate('/general-inquiry')
-                        : urlPtah === 'tourPackageInquiry'
-                        ? navigate('/tour-package-inquiry')
-                        : navigate('/inquiry-response');
-                    }}
-                    style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
-                    Back To List
-                  </button>
+                  {urlPath && (
+                    <button
+                      className="btn"
+                      onClick={() => {
+                        urlPath === 'generalInquiry'
+                          ? navigate('/general-inquiry')
+                          : urlPath === 'tourPackageInquiry'
+                            ? navigate('/tour-package-inquiry')
+                            : navigate('/inquiry-response');
+                      }}
+                      style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
+                      Back To List
+                    </button>
+                  )}
                 </div>
 
                 <div className="card-body">
@@ -560,4 +562,3 @@ const InquirySetup = () => {
 };
 
 export default InquirySetup;
-

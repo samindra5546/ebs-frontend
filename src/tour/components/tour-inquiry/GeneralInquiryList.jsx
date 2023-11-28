@@ -167,41 +167,20 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
       header: () => <span>Status</span>
     }),
 
-    // columnHelper.accessor('tagDescription', {
-    //   header: () => <span>Description</span>,
-    //   cell: (p) => (
-    //     <>
-    //       <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-    //         {p.getValue()}
-    //       </div>
-    //     </>
-    //   )
-    // }),
-    // cell: (row) => (
-    //   <td>
-    //     <span>{row.name}</span> <br />
-    //     <span style={{ color: '#999999' }}>{row.email}</span>
-    //   </td>
-    // )
-    // accessorFn: durationColumn
-
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
       cell: ({ row }) => generalInquiryActionFn(row)
     })
   ];
   return (
-    <div>
-      <Fragment>
-        <CustomTourTableClient
-          columns={GeneralInquiryColumns}
-          data={allGeneralInquiries?.content}
-          title="General Inquiry List"
-        />
-      </Fragment>
-    </div>
+    <Fragment>
+      <CustomTourTableClient
+        columns={GeneralInquiryColumns}
+        data={allGeneralInquiries?.content}
+        title="General Inquiry List"
+      />
+    </Fragment>
   );
 };
 
 export default GeneralInquiryList;
-
