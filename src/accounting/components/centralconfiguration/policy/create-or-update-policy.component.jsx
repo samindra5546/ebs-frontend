@@ -60,7 +60,7 @@ export const CreateOrUpdatePolicy = ({
     // },
   });
 
-  const { data } = useGET(API.Branchdropdownyear + "?isActive=true");
+  const { data } = useGET(API.Branchdropdownyear + "?isActive=true&includeHeadOffice=true");
 
   console.log("Data", data);
 
