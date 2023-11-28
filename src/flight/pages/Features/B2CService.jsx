@@ -9,11 +9,9 @@ import TableSearchBar from '../../components/Common/TableComponents/TableSearchB
 import B2CServiceTable from '../../components/Features/B2CService/B2CServiceTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
-import { imageDimensionChecker } from '../../helpers/utilities';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
 import useUrlPagination from '../../hooks/useUrlPagination';
-import RichTextEditor from '../../components/Common/RichTextEditor';
 import JoditEditor from 'jodit-react';
 
 const B2CService = () => {
@@ -22,7 +20,6 @@ const B2CService = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
 
-  const [editorData, setEditorData] = useState('');
   const editor = useRef(null);
 
   const { ImageConfiguration = {} } = useConfigurationContext();
@@ -121,16 +118,6 @@ const B2CService = () => {
             .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
-            .test(
-              'fileDimension',
-              `Image should be width ${B2CServiceIconUrlImageUrlWidth}px and height ${B2CServiceIconUrlImageUrlHeight}px`,
-              async (value) =>
-                await imageDimensionChecker(
-                  B2CServiceIconUrlImageUrlWidth,
-                  B2CServiceIconUrlImageUrlHeight,
-                  value
-                )
-            )
             .required('Icon is required');
         } else {
           return yup.string().required();
@@ -143,16 +130,6 @@ const B2CService = () => {
             .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
-            .test(
-              'fileDimension',
-              `Image should be width ${B2CServiceBackgroundUrlImageUrlWidth}px and height ${B2CServiceBackgroundUrlImageUrlHeight}px`,
-              async (value) =>
-                await imageDimensionChecker(
-                  B2CServiceBackgroundUrlImageUrlWidth,
-                  B2CServiceBackgroundUrlImageUrlHeight,
-                  value
-                )
-            )
             .required('Background image is required');
         } else {
           return yup.string().required();
@@ -418,7 +395,6 @@ const B2CService = () => {
                             defaultValue=""
                             render={({
                               field: { onChange, value },
-                              formState: { errors }
                             }) => (
                               <JoditEditor
                                 ref={editor}

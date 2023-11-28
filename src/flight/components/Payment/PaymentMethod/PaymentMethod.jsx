@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
-import { imageDimensionChecker } from '../../../helpers/utilities';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import useUrlPagination from '../../../hooks/useUrlPagination';
@@ -68,16 +67,6 @@ const PaymentMethod = () => {
         .test('fileSize', 'Maximum file size 3MB', (value) => {
           return value?.size <= 3000000;
         })
-        .test(
-          'fileDimension',
-          `Image should be width ${PaymentMethodImageUrlWidth}px and height ${PaymentMethodImageUrlHeight}px`,
-          async (value) =>
-            await imageDimensionChecker(
-              PaymentMethodImageUrlWidth,
-              PaymentMethodImageUrlHeight,
-              value
-            )
-        )
         .required('Logo is required')
     })
     .required();
@@ -107,16 +96,6 @@ const PaymentMethod = () => {
             .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
-            .test(
-              'fileDimension',
-              `Image should be width ${PaymentMethodImageUrlWidth}px and height ${PaymentMethodImageUrlHeight}px`,
-              async (value) =>
-                await imageDimensionChecker(
-                  PaymentMethodImageUrlWidth,
-                  PaymentMethodImageUrlHeight,
-                  value
-                )
-            )
             .required('Image is required');
         } else {
           return yup.string().notRequired();

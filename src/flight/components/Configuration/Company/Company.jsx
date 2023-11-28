@@ -2,10 +2,8 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
-import { imageDimensionChecker } from '../../../helpers/utilities';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import useUrlPagination from '../../../hooks/useUrlPagination';
@@ -13,6 +11,7 @@ import ImageDropzone from '../../Common/ImageDropzone';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import CompanyTable from './CompanyTable';
+import { handleOnErrorValidationMessage } from '$flight/helpers/validationMessageHandler';
 
 const Company = () => {
   const [companyId, setCompanyId] = useState('');
@@ -48,16 +47,14 @@ const Company = () => {
 
     {
       cacheTime: 0,
-      onError: (error) => {
-        console.log(error);
-        toast.error(error.response.data.message);
+      onError: () => {
+       handleOnErrorValidationMessage
       }
     }
   );
 
   // getting Ticket histoy details data
   const {
-    data: { data: companyDetailsData = {} } = {},
     refetch: companyDetailsDataRefetch
   } = useQuery([`/api/Company/Get/${companyId}`], {
     enabled: !!companyId,
@@ -97,16 +94,6 @@ const Company = () => {
             .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
-            .test(
-              'fileDimension',
-              `Image should be width ${CompanyImageWidth}px and height ${CompanyImageWidthHeight}px`,
-              async (value) =>
-                await imageDimensionChecker(
-                  CompanyImageWidth,
-                  CompanyImageWidthHeight,
-                  value
-                )
-            )
             .required('logo is required');
         } else {
           return yup.string().required();

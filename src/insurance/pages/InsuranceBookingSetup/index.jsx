@@ -1,77 +1,28 @@
 import React from 'react';
-import { useForm } from 'react-hook-form';
-import { useSearchParams } from 'react-router-dom';
+import { Tab, Tabs } from 'react-bootstrap';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import BookingCustomerInfo from '../../components/Reservation/BookingSetup/BookingCustomerInfo';
-import BookingInfo from '../../components/Reservation/BookingSetup/BookingInfo';
-import PaymentDetails from '../../components/Reservation/BookingSetup/PaymentDetails';
-import TravellersInformation from '../../components/Reservation/BookingSetup/TravellersInformation';
+import BookingInfoUpdateForm from '../../components/Reservation/BookingSetup/BookingInfoUpdateForm';
+import BookingPaymentRegistry from '../../components/Reservation/BookingSetup/BookingPaymentRegistry';
 
 const InsuranceBookingSetup = () => {
-  const [searchParams] = useSearchParams();
-  const requestId = searchParams.get('requestId');
-  const { control } = useForm({
-    defaultValues: {
-      requestId
-    }
-  });
-  const onFormSubmit = (data) => console.log(data);
-
-  console.log(requestId);
-
   return (
     <div>
       <PageTitle
         activeMenu={'Travel Insurance Booking Setup'}
         motherMenu={'Inquiry & Bookings'}
       />
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">Travel Insurance Booking Setup</h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form
-                  className="form-valide"
-                  onSubmit={control?.handleSubmit(onFormSubmit)}>
-                  <BookingInfo control={control} onFormSubmit={onFormSubmit} />
-                  <hr />
-                  <BookingCustomerInfo
-                    control={control}
-                    onFormSubmit={onFormSubmit}
-                  />
-                  <hr />
-                  <PaymentDetails
-                    control={control}
-                    onFormSubmit={onFormSubmit}
-                  />
-                  <hr />
-                  <TravellersInformation
-                    control={control}
-                    onFormSubmit={onFormSubmit}
-                  />
 
-                  <div className={'form-group my-2 row '}>
-                    <div className={'col-lg-10 ps-1 ms-auto'}>
-                      <button type="submit" className="btn btn-primary">
-                        Save
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => control?._reset()}
-                        className="btn btn-danger ms-2">
-                        Reset
-                      </button>
-                    </div>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <Tabs
+        defaultActiveKey={0}
+        id="uncontrolled-tab-example"
+        className="custom-tab border-0 ps-2">
+        <Tab title={'Booking'} eventKey={0}>
+          <BookingInfoUpdateForm />
+        </Tab>
+        <Tab title={'Payment Registry & History'} eventKey={1}>
+          <BookingPaymentRegistry />
+        </Tab>
+      </Tabs>
     </div>
   );
 };

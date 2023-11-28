@@ -9,7 +9,9 @@ const TextInputController = ({
   type = 'text',
   placeholder = null,
   readOnly = false,
-  hideErrorMessage = false
+  hideErrorMessage = false,
+  min = null,
+  max = null
 }) => {
   const getPlaceholderTextFromName = (name) => {
     const lastName = (name || '').trim().split('.').pop().trim();
@@ -30,6 +32,9 @@ const TextInputController = ({
             placeholder={placeholder ?? getPlaceholderTextFromName(name)}
             {...field}
             readOnly={readOnly}
+            min={min}
+            max={type === 'number' ? max : null}
+            maxLength={type === 'text' ? max : null}
           />
 
           {!hideErrorMessage && !!error && (
