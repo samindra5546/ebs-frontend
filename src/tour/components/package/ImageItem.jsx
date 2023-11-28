@@ -1,5 +1,5 @@
-import FormLabel from '$tour-components/common/FormLabel';
-import CustomSelect from '$tour-components/hook-form-components/CustomSelect';
+import FormLabel from '../common/FormLabel';
+import CustomSelect from '../hook-form-components/CustomSelect';
 import React from 'react';
 import { Controller } from 'react-hook-form';
 import PackageTourImageDropzone from './PackageTourImageDropzone';
@@ -105,3 +105,4 @@ export const ImageItem = ({
     </div>
   );
 };
+

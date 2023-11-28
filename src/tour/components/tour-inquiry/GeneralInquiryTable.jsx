@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
-import { useTourPatch } from '$tour-api/tourQueryClient';
 import { useNavigate } from 'react-router-dom';
 import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { declineConfirmation } from '../../tour-utils/swal';
-import { dateFormatter } from '$utilities/dateFormatter';
+import { useTourPatch } from '../../tour-api/tourQueryClient';
+import { PACKAGE_BOOKING_CREATE_FROM_INQUIRY } from '../../constants/constants';
+import { dateFormatter } from '../../tour-utils/dateFormatter';
 
 export const GeneralInquiryTable = ({
   allGeneralInquiries,
@@ -42,9 +43,10 @@ export const GeneralInquiryTable = ({
   };
 
   const bookingButtonHandler = (id) => {
-    navigate(`/package-booking?inquiryId=${id}`, {
+    navigate(PACKAGE_BOOKING_CREATE_FROM_INQUIRY, {
       state: {
-        inquiryType: 1
+        // inquiryType: 1,
+        inquiryId: id
       }
     });
   };
@@ -208,3 +210,4 @@ export const GeneralInquiryTable = ({
     </div>
   );
 };
+
