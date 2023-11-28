@@ -1,13 +1,13 @@
 import { QueryClient } from '@tanstack/react-query';
 import { ON_PRODUCTION } from '../../constants/envVariables';
-import insuranceAPI from './insuranceAPI';
+import groupFareAPI from './groupFareAPI';
 
-const defaultQueryFn = async ({ queryKey }) => {
-  const { data } = await insuranceAPI(`${queryKey[0]}`);
+const defaultQueryFn = async ({ queryKey, signal }) => {
+  const { data } = await groupFareAPI(`${queryKey[0]}`, { signal });
   return data;
 };
 
-const insuranceQueryClient = new QueryClient({
+const groupFareQueryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
@@ -19,4 +19,4 @@ const insuranceQueryClient = new QueryClient({
   }
 });
 
-export default insuranceQueryClient;
+export default groupFareQueryClient;
