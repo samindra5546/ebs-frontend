@@ -13,10 +13,11 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
+import flightAPI from '../../../flight/helpers/flightAPI';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
+import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
@@ -48,13 +49,23 @@ const InsuranceInquiryRequestResponse = () => {
     inquiryResponseSchema
   );
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Country/DropdownForCountries'
-  ]);
+  const { data: { data: countryOptions = [] } = {} } = useQuery(
+    ['/api/Country/DropdownForCountries'],
+    async () => {
+      const { data } = await flightAPI('/api/Country/DropdownForCountries');
+      return data;
+    }
+  );
 
-  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
-    '/api/InsuranceInquiry/DropdownForInquiryResponseStatus'
-  ]);
+  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery(
+    ['/api/Inquiry/DropdownForInquiryResponseStatus'],
+    async () => {
+      const { data } = await flightAPI(
+        '/api/CommonSupplier/DropdownForSuppliers'
+      );
+      return data;
+    }
+  );
 
   const formInputs = [
     {
@@ -148,7 +159,7 @@ const InsuranceInquiryRequestResponse = () => {
     isLoading: inquiryRequestDetailsLoading
   } = useQuery(
     [
-      `/api/InsuranceInquiry/GetInsuranceBookingInfoForInquiryResponse?InsuranceBookingId=${inquiryId}`
+      `/api/Inquiry/GetInsuranceBookingInfoForInquiryResponse?InsuranceBookingId=${inquiryId}`
     ],
     {
       refetchOnReconnect: false,
@@ -165,7 +176,7 @@ const InsuranceInquiryRequestResponse = () => {
     isLoading: allInquiryRequestResponseHistoryLoading,
     refetch: refetchAllInquiryRequestResponseHistory
   } = useQuery([
-    `/api/InsuranceInquiry/GetInsuranceBookingInquiryResponseList?InsuranceBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
+    `/api/Inquiry/GetInsuranceBookingInquiryResponseList?InsuranceBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   const tableColumns = [
@@ -201,8 +212,8 @@ const InsuranceInquiryRequestResponse = () => {
   const {
     mutate: inquiryResponseMutation,
     isLoading: inquiryResponseMutationLoading
-  } = useFlightUpdate({
-    endpoint: '/api/InsuranceInquiry/InsuranceBookingAndResponseUpdate',
+  } = useInsuranceUpdate({
+    endpoint: '/api/Inquiry/InsuranceBookingAndResponseUpdate',
     onSuccess: () => {
       handleFormReset();
       refetchAllInquiryRequestResponseHistory();

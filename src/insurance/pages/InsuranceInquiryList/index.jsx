@@ -6,9 +6,9 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../../flight/hooks/useFlightCreate';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
+import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 
 const InsuranceInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
@@ -122,13 +122,13 @@ const InsuranceInquiryList = () => {
     isLoading: allInquiriesLoading,
     refetch: allInquiriesRefetch
   } = useQuery([
-    `/api/InsuranceInquiry/GetInsuranceInquiryList?PageNumber=${page}&PageSize=${size}&CustomerName=${searchParam}`
+    `/api/Inquiry/GetInsuranceInquiryList?PageNumber=${page}&PageSize=${size}&CustomerName=${searchParam}`
   ]);
   //#endregion
 
   //#region Inquiry List Mutations
-  const { mutate: inquiryDeclineMutation } = useFlightCreate({
-    endpoint: `/api/InsuranceInquiry/UpdateInsuranceInqueryStatusForDeclined?bookingInsuranceId=${inquiryIdForDecline}`,
+  const { mutate: inquiryDeclineMutation } = useInsuranceCreate({
+    endpoint: `/api/Inquiry/UpdateInsuranceInqueryStatusForDeclined?bookingInsuranceId=${inquiryIdForDecline}`,
     onSuccess: () => {
       allInquiriesRefetch();
       setInquiryIdForDecline(null);

@@ -19,9 +19,7 @@ const InsuranceBookings = () => {
     data: { data: allBookings = {} } = {},
     isLoading: allBookingsLoading
     // refetch: refetchAllBookings
-  } = useQuery([
-    `/api/InsuranceBooking/GetAll?PageNumber=${page}&PageSize=${size}`
-  ]);
+  } = useQuery([`/api/Booking/GetAll?PageNumber=${page}&PageSize=${size}`]);
 
   const tableColumns = [
     {
