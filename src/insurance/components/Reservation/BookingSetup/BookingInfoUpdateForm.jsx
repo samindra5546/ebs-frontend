@@ -60,6 +60,9 @@ const BookingInfoUpdateForm = () => {
   };
   return (
     <div className="card">
+      <div className="card-header">
+        <h4 className="card-title">Insurance Booking Info</h4>
+      </div>
       <div className="card-body">
         {bookingInfoLoading ? (
           <CustomLoading />
