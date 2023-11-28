@@ -46,7 +46,7 @@ const BookingInfoUpdateForm = () => {
     });
 
   const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
-    payload['insuranceBookingPassengers'] = bookingPassengers.map((pax) => ({
+    payload['bookingPassengers'] = bookingPassengers.map((pax) => ({
       ...pax,
       insuranceBookingId: bookingInfo?.id
     }));

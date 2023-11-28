@@ -57,15 +57,9 @@ const InsuranceInquiryRequestResponse = () => {
     }
   );
 
-  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery(
-    ['/api/Inquiry/DropdownForInquiryResponseStatus'],
-    async () => {
-      const { data } = await flightAPI(
-        '/api/CommonSupplier/DropdownForSuppliers'
-      );
-      return data;
-    }
-  );
+  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
+    '/api/Inquiry/DropdownForInquiryResponseStatus'
+  ]);
 
   const formInputs = [
     {
