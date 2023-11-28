@@ -88,7 +88,7 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
       header: () => <span>Inquiry ID</span>
     }),
     columnHelper.accessor('tagIdentifier', {
-      header: () => <span>Tag Identifier</span>,
+      header: () => <span>Personal Info</span>,
 
       cell: ({ row }) => {
         return (

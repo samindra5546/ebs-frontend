@@ -1,4 +1,5 @@
 import { useTourPatch, useTourQuery } from '../../tour-api/tourQueryClient';
+import moment from 'moment/moment';
 import declineConfirmation from '../../tour-utils/swal/decline-confirmation';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import { createColumnHelper } from '@tanstack/react-table';
@@ -32,6 +33,11 @@ const TourPackageInquiryListComponent = () => {
     NEW: 'Pending',
     LEAD_GENERATED: 'Reminder',
     BOOKED: 'Booked'
+  };
+
+  const formatDate = (date) => {
+    let formatStyle = 'DD-MMM-YYYY';
+    return date ? moment(date).format(formatStyle) : null;
   };
 
   useEffect(() => {
@@ -159,7 +165,7 @@ const TourPackageInquiryListComponent = () => {
       header: () => <span>Preferred Date</span>,
       cell: (p) => (
         <>
-          <div className="text-break">{dateFormatter(p.getValue())}</div>
+          <div className="text-break">{formatDate(p.getValue())}</div>
         </>
       )
     }),
@@ -168,7 +174,7 @@ const TourPackageInquiryListComponent = () => {
       cell: (p) => (
         <>
           <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {dateFormatter(p.getValue())}
+            {formatDate(p.getValue())}
           </div>
         </>
       )
@@ -201,24 +207,6 @@ const TourPackageInquiryListComponent = () => {
         );
       }
     }),
-
-    // columnHelper.accessor('tagDescription', {
-    //   header: () => <span>Description</span>,
-    //   cell: (p) => (
-    //     <>
-    //       <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-    //         {p.getValue()}
-    //       </div>
-    //     </>
-    //   )
-    // }),
-    // cell: (row) => (
-    //   <td>
-    //     <span>{row.name}</span> <br />
-    //     <span style={{ color: '#999999' }}>{row.email}</span>
-    //   </td>
-    // )
-    // accessorFn: durationColumn
 
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
