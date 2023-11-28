@@ -8,15 +8,17 @@ import AuthorizedOutlet from './outlets/AuthorizedOutlet';
 import FlightAdminOutlet from './outlets/FlightAdminOutlet';
 import RequiredPassOutlet from './outlets/RequiredPassOutlet';
 import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
-import TourRoutes from './tour/Routes';
+import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
+import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
+import TourAdminOutlet from './outlets/TourAdminOutlet';
+import VisaAdminOutlet from './outlets/VisaAdminOutlet';
 
 // project routes
 import AccountingRoutes from './accounting/AccountingRoutes';
 import FlightRoutes from './flight/FlightRoutes';
+import TourRoutes from './tour/Routes';
 import InsuranceRoutes from './insurance/InsuranceRoutes';
-import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
-import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
-import TourAdminOutlet from './outlets/TourAdminOutlet';
+import VisaRoutes from './visa/VisaRoutes';
 
 //#region Lazy imports
 const ChangeDefaultPassword = lazy(() =>
@@ -100,6 +102,11 @@ const MainApp = () => {
               path: '',
               element: <TourAdminOutlet />,
               children: TourRoutes
+            },
+            {
+              path: 'visa',
+              element: <VisaAdminOutlet />,
+              children: VisaRoutes
             }
           ]
         },
