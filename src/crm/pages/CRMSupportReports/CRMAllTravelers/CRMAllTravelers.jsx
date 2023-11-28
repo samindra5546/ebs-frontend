@@ -73,14 +73,15 @@ const CRMAllTravelers = () => {
       field: 'status',
       headerName: <>status</>,
       headerClasses: 'text-center',
+      bodyClasses: 'text-center',
       renderCell: ({ row }) => (
-        <div className="">
+        <div className="d-flex justify-content-center ">
           {row?.status === 'Active' ? (
-            <p className="bg-success text-white p-1 rounded-3 text-center ">
+            <p className="m-0 bg-success text-white px-2 rounded-3 text-center ">
               Active
             </p>
           ) : (
-            <p className="bg-danger text-white p-1 rounded-3 text-center ">
+            <p className="m-0 bg-danger text-white px-2 rounded-3 text-center ">
               Inactive
             </p>
           )}

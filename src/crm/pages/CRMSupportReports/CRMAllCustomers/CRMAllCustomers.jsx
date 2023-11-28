@@ -110,10 +110,10 @@ const CRMAllCustomers = () => {
 
   return (
     <>
-      <PageTitle activeMenu="All Travelers" motherMenu="Action Center" />
+      <PageTitle activeMenu="All Customers" motherMenu="Action Center" />
       <div className="card">
         <div className="card-header d-flex justify-content-between gap-2">
-          <h4 className="card-title">All Travelers List</h4>
+          <h4 className="card-title">All Customers List</h4>
           <TableSearchBar placeholderText="Search" />
         </div>
         <div className="card-body table-container">
