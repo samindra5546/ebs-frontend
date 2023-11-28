@@ -11,12 +11,15 @@ import Swal from 'sweetalert2';
 import {
   BookingAction,
   DeclineAction,
+  EditAction,
+  MailAction,
   ResponseAction
 } from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import cancelConfirmation from '../../tour-utils/swal/cancel-confirmation';
+import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -27,6 +30,9 @@ const BookedPackageListComponent = () => {
   const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null);
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
   const [queryState, setQueryState] = useState(0);
+  const [showModal, setShowModal] = useState(false);
+  const [bookingId, setBookingId] = useState('');
+  const [email, setEmail] = useState('');
 
   const handleRadioChange = () => {
     setHajjUmrahPackage((state) => !state);
@@ -73,6 +79,12 @@ const BookedPackageListComponent = () => {
     }
   };
 
+  const handleClick = (id, email) => {
+    setShowModal((state) => !state);
+    setBookingId(id);
+    setEmail(email);
+  };
+
   //action function
   const tourPackageInquiryActionFn = (row) => {
     return bookedPackageDeclineLoading ? (
@@ -80,7 +92,7 @@ const BookedPackageListComponent = () => {
     ) : (
       <>
         <div className="d-flex gap-1 justify-content-center">
-          <BookingAction
+          <EditAction
             onCLick={() =>
               navigate('/package-booking/update', {
                 state: {
@@ -91,17 +103,9 @@ const BookedPackageListComponent = () => {
               })
             }
           />
-          {/* <ResponseAction
-            onCLick={() =>
-              navigate('/inquiry-response', {
-                state: {
-                  selectedData: row?.original.tourInquiryId,
-                  selectedinquiryNumber: row?.original.inquiryNumber,
-                  path: 'tourPackageInquiry'
-                }
-              })
-            }
-          /> */}
+          <MailAction
+            onCLick={() => handleClick(row?.original?.id, row?.original?.email)}
+          />
           <DeclineAction
             onCLick={() => {
               bookedPackageDeclineHandler(row?.original.id);
@@ -177,7 +181,6 @@ const BookedPackageListComponent = () => {
     columnHelper.accessor('customerTypes', {
       header: () => <span>Tour Duration</span>,
       cell: ({ row }) => {
-
         return (
           <div>
             <span>
@@ -236,13 +239,9 @@ const BookedPackageListComponent = () => {
   return (
     <Fragment>
       <TourPageTitle
-        activeMenu={
-         `Booked Package Inquiry`
-        }
+        activeMenu={`Booked Package Inquiry`}
         motherMenu="Dashboard"
-        pageContent={
-       `Booked Package Inquiry`
-        }
+        pageContent={`Booked Package Inquiry`}
       />
       <div className="row">
         <div className="col-lg-12">
@@ -290,6 +289,15 @@ const BookedPackageListComponent = () => {
           title="Booked Package List"
         />
       </div>
+
+      {!!showModal && (
+        <BookingInvoiceModal
+          bookingId={bookingId}
+          email={email}
+          setShow={setShowModal}
+          show={showModal}
+        />
+      )}
     </Fragment>
   );
 };

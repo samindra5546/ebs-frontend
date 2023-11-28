@@ -18,9 +18,9 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
   const [generalInquiryId, setGeneralInquiryId] = useState(null);
 
   const customerTypes = {
-    Reminder: 'New',
-    Pending: 'Lead',
-    Declined: 'Closed',
+    Reminder: 'Lead',
+    Pending: 'New',
+    Declined: 'Declined',
     Closed: 'Closed',
     Booked: 'Booked'
   };
@@ -142,7 +142,14 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
       )
     }),
     columnHelper.accessor('requirement', {
-      header: () => <span>Requirement</span>
+      header: () => <span>Requirement</span>,
+      cell: (p) => (
+        <>
+          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
+            {p.getValue()}
+          </div>
+        </>
+      )
     }),
     columnHelper.accessor('customerTypes', {
       header: () => <span>Customer Type</span>,

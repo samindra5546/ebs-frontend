@@ -38,6 +38,25 @@ export const ResponseAction = ({ onCLick }) => {
     </div>
   );
 };
+export const MailAction = ({ onCLick }) => {
+  return (
+    <div className="d-flex gap-1 justify-content-center " onClick={onCLick}>
+      <OverlayTrigger
+        placement="top"
+        overlay={
+          <Tooltip placement="top" className="in" id="tooltip-top">
+            Mail
+          </Tooltip>
+        }>
+        <button
+          onClick={() => handleClick(item?.id, item?.email)}
+          className="btn btn-info shadow btn-xs sharp me-1">
+          <i className="fas fa-envelope"></i>
+        </button>
+      </OverlayTrigger>
+    </div>
+  );
+};
 export const BookingAction = ({ onCLick }) => {
   return (
     <div className="d-flex gap-1 justify-content-center " onClick={onCLick}>
