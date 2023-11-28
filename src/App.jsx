@@ -18,6 +18,8 @@ import InsuranceRoutes from './insurance/InsuranceRoutes';
 import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
 import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
+import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
+import GroupFareRoutes from './groupFare/GroupFareRoutes';
 import TourRoutes from './tour/Routes';
 
 //#region Lazy imports
@@ -95,6 +97,11 @@ const MainApp = () => {
             },
             {
               path: '',
+              element: <GroupFareAdminOutlet />,
+              children: GroupFareRoutes
+            },
+            {
+              path: "",
               element: <AccountingAdminOutlet />,
               children: AccountingRoutes
             },

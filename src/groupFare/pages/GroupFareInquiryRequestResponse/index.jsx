@@ -1,0 +1,274 @@
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { useParams } from 'react-router-dom';
+import * as yup from 'yup';
+import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
+import TextAreaInputController from '../../../flight/components/Common/FormComponents/TextAreaInputController';
+import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
+import useUrlPagination from '../../../flight/hooks/useUrlPagination';
+import useValidatedForm from '../../../flight/hooks/useValidatedForm';
+import { scrollToForm } from '../../../utilities/helperUtils';
+
+const GroupFareInquiryRequestResponse = () => {
+  const { page, size } = useUrlPagination();
+  const { inquiryId } = useParams();
+
+  //#region Inquiry Response Forms
+  const inquiryResponseSchema = yup
+    .object({
+      inquiryResponseAddDto: yup
+        .object({
+          groupFareCustomerStatus: yup
+            .number('Common Supplier is required')
+            .required('Common Supplier is required')
+            .transform((p, o) => (o === '' ? null : p)),
+          responseMessage: yup
+            .string()
+            .trim()
+            .required('Response message is required')
+            .max(200, 'Response message should be less than 200 characters'),
+          nextReminderDate: yup
+            .date()
+            .required('Next reminder date is required')
+        })
+        .required()
+    })
+    .required();
+
+  const { control, handleSubmit, setFocus, setValue, reset } = useValidatedForm(
+    inquiryResponseSchema
+  );
+
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Country/DropdownForCountries'
+  ]);
+
+  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
+    '/api/InsuranceInquiry/DropdownForInquiryResponseStatus'
+  ]);
+
+  const formInputs = [
+    {
+      name: 'customerName',
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
+      name: 'email',
+      label: 'Customer Email',
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
+      name: 'phone',
+      label: 'Customer Phone',
+      controller: PhoneNumberInputController,
+      inputProps: {
+        countryCodeKey: 'phoneCountryCode',
+        readOnly: true
+      }
+    },
+    {
+      name: 'dateofInquiry',
+      controller: DatePickerController
+    },
+    {
+      name: 'destinationCountryId',
+      label: 'Destination Country',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
+      }
+    },
+    {
+      name: 'journeyDate',
+      controller: DatePickerController
+    },
+    {
+      name: 'returnDate',
+      controller: DatePickerController
+    },
+    {
+      name: 'numberOfTravelers',
+      inputProps: {
+        // readOnly: true,
+        type: 'number'
+      }
+    },
+    // {
+    //   name: "responseDate",
+    //   controller: DatePickerController,
+    //   inputProps: {
+    //     readOnly: true,
+    //   },
+    // },
+    {
+      name: 'inquiryResponseAddDto.responseMessage',
+      label: 'Response Message',
+      controller: TextAreaInputController
+    },
+    {
+      name: 'inquiryResponseAddDto.nextReminderDate',
+      label: 'Next Reminder Date',
+      controller: DatePickerController
+    },
+    {
+      name: 'inquiryResponseAddDto.groupFareCustomerStatus',
+      label: 'Status',
+      controller: SelectInputController,
+      inputProps: {
+        options: inquiryResponseStatus
+      }
+    }
+  ];
+
+  const setFormValues = (data) => {
+    formInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+
+    setFocus(formInputs[0].name);
+  };
+  //#endregion
+
+  //#region Group Fare Inquiry Request Response Queries
+  const {
+    data: { data: inquiryRequestDetails = {} } = {},
+    isLoading: inquiryRequestDetailsLoading
+  } = useQuery(
+    [
+      `/api/InsuranceInquiry/GetInsuranceBookingInfoForInquiryResponse?InsuranceBookingId=${inquiryId}`
+    ],
+    {
+      refetchOnReconnect: false,
+      refetchOnWindowFocus: false,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+        scrollToForm();
+      }
+    }
+  );
+
+  const {
+    data: { data: allInquiryRequestResponseHistory = {} } = {},
+    isLoading: allInquiryRequestResponseHistoryLoading,
+    refetch: refetchAllInquiryRequestResponseHistory
+  } = useQuery([
+    `/api/InsuranceInquiry/GetInsuranceBookingInquiryResponseList?InsuranceBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
+  ]);
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => index + 1
+    },
+    {
+      field: 'responseDate'
+    },
+    {
+      field: 'responseMessage'
+    },
+    {
+      field: 'nextReminderDate'
+    },
+    {
+      field: 'status'
+    }
+  ];
+  //#endregion
+
+  //#region Inquiry Response Mutations
+
+  const handleFormReset = () => {
+    reset();
+    setFormValues(inquiryRequestDetails);
+  };
+
+  const {
+    mutate: inquiryResponseMutation,
+    isLoading: inquiryResponseMutationLoading
+  } = useFlightUpdate({
+    endpoint: '/api/InsuranceInquiry/InsuranceBookingAndResponseUpdate',
+    onSuccess: () => {
+      handleFormReset();
+      refetchAllInquiryRequestResponseHistory();
+    }
+  });
+
+  const handleFormSubmit = (data) => {
+    data['id'] = inquiryRequestDetails?.groupFareBookingId;
+    inquiryResponseMutation(data);
+  };
+
+  //#endregion
+
+  return (
+    <div>
+      <PageTitle
+        isBack
+        subMenus={['Inquiry Request Response']}
+        activeMenu="Inquiry List"
+        motherMenu="Inquiry & Bookings"
+      />
+
+      <div className="card">
+        <div className="card-header">
+          <h4 className="card-title">Package Inquiry Info</h4>
+        </div>
+        <div className="card-body">
+          {inquiryRequestDetailsLoading ? (
+            <CustomLoading fullscreen={false} />
+          ) : (
+            <form onSubmit={handleSubmit(handleFormSubmit)}>
+              <SimpleFormBuilder
+                isSingleColumn
+                control={control}
+                formInputs={formInputs}
+              />
+
+              <SimpleFormActions
+                isSingleColumn
+                onFormReset={handleFormReset}
+                isLoading={inquiryResponseMutationLoading}
+              />
+            </form>
+          )}
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-header">
+          <h4 className="card-title">Inquiry History List</h4>
+        </div>
+        <div className="card-body">
+          <CustomTable
+            columns={tableColumns}
+            data={allInquiryRequestResponseHistory?.data}
+            tableLoading={allInquiryRequestResponseHistoryLoading}
+          />
+
+          <TablePagination
+            totalPages={allInquiryRequestResponseHistory?.totalPages}
+            totalRecords={allInquiryRequestResponseHistory?.totalRecords}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default GroupFareInquiryRequestResponse;
