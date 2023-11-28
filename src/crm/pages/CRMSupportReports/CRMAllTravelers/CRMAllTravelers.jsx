@@ -1,109 +1,44 @@
 import React from 'react';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import CRMAllTravelersTable from '../../../components/CRMAllTravelers/CRMAllTravelersTable';
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
-import CustomTable from '../../../../flight/components/Common/TableComponents/CustomTable';
-import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
-import {
-  dateFormatter,
-  timeFormatter
-} from '../../../../utilities/dateFormatter';
 
 const dummyData = [
   {
     id: 1,
-    signUpDate: '2023-11-01',
-    lastActiveDate: '2023-11-01',
-    name: 'John Doe',
-    customerId: 'FT4321',
+    firstName: 'Tafsir',
+    lastName: 'Ahmed',
+    dateOfBirth: '01-01-1990',
+    gender: 'Male',
     email: 'test@gmail.com',
     phone: '0170000000',
-    status: 'Active'
+    nationality: 'Bangladesh',
+    passportNumber: 'B000000',
+    passportExpiry: '01-01-1990',
+    passportImage: 'google.com',
+    customer: 'No',
+    associatedCustomers: 'FT1234'
   },
   {
     id: 2,
-    signUpDate: '2023-11-02',
-    lastActiveDate: '2023-11-01',
-    name: 'Jane Smith',
-    customerId: 'FT1234',
+    firstName: 'Tafsir',
+    lastName: 'Ahmed',
+    dateOfBirth: '01-01-1990',
+    gender: 'Male',
     email: 'test@gmail.com',
     phone: '0170000000',
-    status: 'inActive'
+    nationality: 'Bangladesh',
+    passportNumber: 'B000000',
+    passportExpiry: '01-01-1990',
+    passportImage: 'google.com',
+    customer: 'No',
+    associatedCustomers: 'FT1234'
   }
 ];
 
 const CRMAllTravelers = () => {
-  const { page, size, searchParam } = useUrlPagination();
-
-  const columns = [
-    {
-      field: 'customerId',
-      headerName: <>Customer ID</>
-    },
-    {
-      field: 'signUpDate',
-      headerClasses: 'w-10',
-      headerName: <>Sign Up Date</>,
-      renderCell: ({ value }) => (
-        <>
-          {dateFormatter(value)} <span>:</span>
-          {timeFormatter(value)}
-        </>
-      )
-    },
-    {
-      field: 'name',
-      headerName: <>Name</>
-    },
-    ,
-    {
-      field: 'email',
-      headerName: <>Email</>
-    },
-    {
-      field: 'phone',
-      headerName: <>Phone Number</>
-    },
-    {
-      field: 'lastActiveDate',
-      headerName: <>last Active Date</>
-    },
-
-    {
-      field: 'status',
-      headerName: <>status</>,
-      headerClasses: 'text-center',
-      bodyClasses: 'text-center',
-      renderCell: ({ row }) => (
-        <div className="d-flex justify-content-center ">
-          {row?.status === 'Active' ? (
-            <p className="m-0 bg-success text-white px-2 rounded-3 text-center ">
-              Active
-            </p>
-          ) : (
-            <p className="m-0 bg-danger text-white px-2 rounded-3 text-center ">
-              Inactive
-            </p>
-          )}
-        </div>
-      )
-    },
-
-    {
-      field: 'action',
-      headerClasses: 'text-center sticky-col-right',
-      bodyClasses: 'text-center sticky-col-right',
-      renderCell: ({ row }) => (
-        <div className="d-flex gap-1 justify-content-center">
-          <button
-            className="btn btn-primary shadow btn-xs sharp me-1"
-            title="View Profile">
-            <i className="fas fa-eye"></i>
-          </button>
-        </div>
-      )
-    }
-  ];
+  const { page, size, setSize, setPage, searchParam } = useUrlPagination();
 
   return (
     <>
@@ -114,13 +49,14 @@ const CRMAllTravelers = () => {
           <TableSearchBar placeholderText="Search" />
         </div>
         <div className="card-body table-container">
-          <CustomTable
-            columns={columns}
+          <CRMAllTravelersTable
             data={dummyData}
-            tableLoading={false}
+            dataLoading={false}
+            page={page}
+            setPage={setPage}
+            size={size}
+            setSize={setSize}
           />
-
-          <TablePagination totalPages={1} totalRecords={10} />
         </div>
       </div>
     </>
