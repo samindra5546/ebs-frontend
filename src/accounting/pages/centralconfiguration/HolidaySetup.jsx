@@ -1,28 +1,28 @@
-import React, { Fragment, useState } from "react";
-import "react-datepicker/dist/react-datepicker.css";
+import React, { Fragment, useState } from 'react';
+import 'react-datepicker/dist/react-datepicker.css';
 
 // Inner Import
-import { API } from "../../api/endpoints";
+import { API } from '../../api/endpoints';
 import {
   CreateHoliday,
-  UpdateHoliday,
-} from "../../components/centralconfiguration";
-import CommonTable from "../../components/common/CommonTable";
-import useGET from "../../hooks/use-get.hook";
+  UpdateHoliday
+} from '../../components/centralconfiguration';
+import CommonTable from '../../components/common/CommonTable';
+import useGET from '../../hooks/use-get.hook';
 
 // Icons Import
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
-import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
-import { formatDatewithMonth } from "../../../utilities/dateFormatter";
-import CommonCardHeader from "../../components/common/CommonCardHeader";
-import CommonFilterFields from "../../components/common/CommonFilterFields";
-import CommonModal from "../../components/common/CommonModal";
-import useDelete from "../../hooks/use-delete";
-import useExcelDownload from "../../hooks/use-download-excel";
-import useIsSearching from "../../hooks/useIsSearching";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
-import formatDate from "../../utils/formatDate";
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonModal from '../../components/common/CommonModal';
+import useDelete from '../../hooks/use-delete';
+import useExcelDownload from '../../hooks/use-download-excel';
+import useIsSearching from '../../hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import formatDate from '../../utils/formatDate';
 
 const { CONFIG_TITLE_TXT, HOLIDAY_TXT } = BREADCRUMB_TEXT.config;
 
@@ -55,46 +55,46 @@ const HolidaySetup = () => {
     {
       ...searchValues,
       StartDate: formatDate(searchValues.StartDate),
-      EndDate: formatDate(searchValues.EndDate),
-    },
+      EndDate: formatDate(searchValues.EndDate)
+    }
   );
 
   // Delete Holiday Year Function
   const deleteHolidayEndpoint = API.DeleteHolidayYear;
   const { mutate: deleteHoliday, isLoading: deleteLoading } = useDelete(
     deleteHolidayEndpoint,
-    onSuccess,
+    onSuccess
   );
 
   const headings = [
-    { label: "Holiday Name", className: "w-20", key: "holidayName" },
+    { label: 'Holiday Name', className: 'w-20', key: 'holidayName' },
     {
-      label: "Financial-Year-Name",
-      className: "w-auto",
-      key: "financialYearName",
+      label: 'Financial-Year-Name',
+      className: 'w-auto',
+      key: 'financialYearName'
     },
     {
-      label: "Start Date",
-      className: "w-20",
-      key: "holidayStartDate",
+      label: 'Start Date',
+      className: 'w-20',
+      key: 'holidayStartDate',
       render: (value) => {
         if (value) {
           return formatDatewithMonth(value);
         }
-      },
+      }
     },
     {
-      label: "End Date",
-      className: "w-20",
-      key: "holidayEndDate",
+      label: 'End Date',
+      className: 'w-20',
+      key: 'holidayEndDate',
       render: (value) => {
         if (value) {
           return formatDatewithMonth(value);
         }
-      },
+      }
     },
-    { label: "NO. Of Days", className: "w-20", key: "noOfDays" },
-    { label: "Branch", className: "w-25", key: "branchName" },
+    { label: 'NO. Of Days', className: 'w-20', key: 'noOfDays' },
+    { label: 'Branch', className: 'w-25', key: 'branchName' }
   ];
   // download Excel file
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
@@ -103,7 +103,7 @@ const HolidaySetup = () => {
   // All Functionality
 
   const handleExport = () => {
-    const fileName = "HolidayData";
+    const fileName = 'HolidayData';
     downloadExcel(holidayexport, searchValues, fileName);
   };
   const handleAddBtn = () => {
@@ -139,32 +139,32 @@ const HolidaySetup = () => {
 
   const filterFields = [
     {
-      label: "Fiscal Year Name",
-      name: "FinancialYearId",
-      type: "dropdown",
+      label: 'Fiscal Year Name',
+      name: 'FinancialYearId',
+      type: 'dropdown',
       asyncOptionsUrl: API.fiscaldropdownyear,
-      dataLabel: "name",
-      dataValue: "id",
-      placeholder: "Enter Financial Year Name",
+      dataLabel: 'name',
+      dataValue: 'id',
+      placeholder: 'Enter Financial Year Name'
     },
     {
-      label: "Start Date",
-      name: "StartDate",
-      type: "date",
-      placeholder: "Enter start date",
+      label: 'Start Date',
+      name: 'StartDate',
+      type: 'date',
+      placeholder: 'Enter start date'
     },
     {
-      label: "End Date",
-      name: "EndDate",
-      type: "date",
-      placeholder: "Enter end date",
+      label: 'End Date',
+      name: 'EndDate',
+      type: 'date',
+      placeholder: 'Enter end date'
     },
     {
-      label: "Holiday Name",
-      name: "HolidayName",
-      type: "text",
-      placeholder: "Enter holiday name",
-    },
+      label: 'Holiday Name',
+      name: 'HolidayName',
+      type: 'text',
+      placeholder: 'Enter holiday name'
+    }
   ];
 
   return (
@@ -179,7 +179,7 @@ const HolidaySetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={"Holiday List"}
+              title={'Holiday List'}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
@@ -199,7 +199,7 @@ const HolidaySetup = () => {
                 getSearchFieldsValue={setSearchValues}
                 fields={filterFields}
                 refetch={refetch}
-                searchAPI={""}
+                searchAPI={''}
                 searchValues={searchValues}
               />
             )}
@@ -220,7 +220,7 @@ const HolidaySetup = () => {
           </div>
         </div>
       </div>
-      <CommonModal show={showModal} onClose={handleCloseModal} size={"lg"}>
+      <CommonModal show={showModal} onClose={handleCloseModal} size={'lg'}>
         <UpdateHoliday
           refetch={refetch}
           items={holidayEditItem}

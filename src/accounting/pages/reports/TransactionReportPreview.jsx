@@ -1,21 +1,21 @@
-import React, { useCallback, useRef, useState } from "react";
-import { Table } from "react-bootstrap";
-import { BsFiletypePdf } from "react-icons/bs";
-import { SiMicrosoftexcel } from "react-icons/si";
-import { useLocation } from "react-router-dom";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import { dateFormatter } from "../../../utilities/dateFormatter";
-import { exportPdfAndSaveAsync } from "../../../utilities/exportPdfUtils";
-import { API } from "../../api/endpoints";
-import CommonTable from "../../components/common/CommonTable";
-import CommonTooltip from "../../components/common/CommonTooltip";
-import useGET from "../../hooks/use-get.hook";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
-import { exportToExcel } from "../../utils/exportToExcel";
+import React, { useCallback, useRef, useState } from 'react';
+import { Table } from 'react-bootstrap';
+import { BsFiletypePdf } from 'react-icons/bs';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import { useLocation } from 'react-router-dom';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
+import { API } from '../../api/endpoints';
+import CommonTable from '../../components/common/CommonTable';
+import CommonTooltip from '../../components/common/CommonTooltip';
+import useGET from '../../hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { exportToExcel } from '../../utils/exportToExcel';
 
-const formatter = new Intl.NumberFormat("en-US", {
-  style: "decimal",
-  currency: "BDT",
+const formatter = new Intl.NumberFormat('en-US', {
+  style: 'decimal',
+  currency: 'BDT'
 });
 
 const { REPORT_TITLE_TXT, TRANSECTION_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
@@ -36,58 +36,58 @@ const TransactionReportPreview = () => {
     isLoading: ChartDataLoading,
     isError,
     error,
-    refetch,
+    refetch
   } = useGET(
     API.GetTransactionReport,
     queryParams,
-    Boolean(Object.values(queryParams).length),
+    Boolean(Object.values(queryParams).length)
   );
 
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
       return {
-        "Account No": obj?.accountNo,
-        "Account Name": obj?.chartofAccountAccName,
-        "Dr. Amount":
+        'Account No': obj?.accountNo,
+        'Account Name': obj?.chartofAccountAccName,
+        'Dr. Amount':
           obj?.drCrAmount > 0
             ? formatter.format(obj?.drCrAmount)
             : formatter.format(0),
-        "Cr. Amount":
+        'Cr. Amount':
           obj?.drCrAmount < 0
             ? formatter.format(Math.abs(obj?.drCrAmount))
             : formatter.format(0),
-        "Account Particular": obj?.accountParticular,
-        "Branch Name": obj?.branchName,
-        "Branch Code": obj?.branchCode,
-        "Transaction No.": obj?.transactionNo,
-        "Transaction Date": dateFormatter(obj?.transDate),
-        "Value Date": dateFormatter(obj?.clearingDate),
+        'Account Particular': obj?.accountParticular,
+        'Branch Name': obj?.branchName,
+        'Branch Code': obj?.branchCode,
+        'Transaction No.': obj?.transactionNo,
+        'Transaction Date': dateFormatter(obj?.transDate),
+        'Value Date': dateFormatter(obj?.clearingDate)
       };
     };
     exportToExcel(
       data?.data,
-      "Transaction Report",
+      'Transaction Report',
       setIsLoading,
       transformProperties,
-      true,
+      true
     );
   };
   const headingsVoucherDetails = [
-    { label: "Account No", className: "w-25", key: "accountNo" },
-    { label: "Account Name", className: "w-25", key: "chartofAccountAccName" },
+    { label: 'Account No', className: 'w-25', key: 'accountNo' },
+    { label: 'Account Name', className: 'w-25', key: 'chartofAccountAccName' },
     {
-      label: "Dr. Amount",
-      className: "w-25 text-end",
-      key: "drCrAmount",
-      render: (value) => (value > 0 ? value : 0),
+      label: 'Dr. Amount',
+      className: 'w-25 text-end',
+      key: 'drCrAmount',
+      render: (value) => (value > 0 ? value : 0)
     },
     {
-      label: "Cr. Amount",
-      className: "w-25 text-end",
-      key: "drCrAmount",
-      render: (value) => (value < 0 ? Math.abs(value) : 0),
+      label: 'Cr. Amount',
+      className: 'w-25 text-end',
+      key: 'drCrAmount',
+      render: (value) => (value < 0 ? Math.abs(value) : 0)
     },
-    { label: "Particulars", className: "w-25", key: "accountParticular" },
+    { label: 'Particulars', className: 'w-25', key: 'accountParticular' }
   ];
 
   const totalDrCrAmount = useCallback((data) => {
@@ -103,7 +103,7 @@ const TransactionReportPreview = () => {
 
     return {
       totalDrAmount,
-      totalCrAmount,
+      totalCrAmount
     };
   }, []);
   return (
@@ -116,24 +116,22 @@ const TransactionReportPreview = () => {
 
       <div className="p-5 bg-white rounded">
         <div className="d-flex justify-content-end gap-2 mb-2 me-3">
-          <CommonTooltip text={"PDF"}>
+          <CommonTooltip text={'PDF'}>
             <button
               onClick={() =>
-                exportPdfAndSaveAsync(reportRef, "Transaction Report")
+                exportPdfAndSaveAsync(reportRef, 'Transaction Report')
               }
               className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading}
-            >
+              disabled={isLoading}>
               <BsFiletypePdf className="fs-3" />
             </button>
           </CommonTooltip>
 
-          <CommonTooltip text={"Excel"}>
+          <CommonTooltip text={'Excel'}>
             <button
               onClick={handleExportExcel}
               className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading}
-            >
+              disabled={isLoading}>
               <SiMicrosoftexcel className="fs-3" />
             </button>
           </CommonTooltip>
@@ -143,14 +141,15 @@ const TransactionReportPreview = () => {
           {data?.data?.length > 0 ? (
             data?.data?.map((voucher, index) => {
               const { totalDrAmount, totalCrAmount } = totalDrCrAmount(
-                voucher?.transactionDetails,
+                voucher?.transactionDetails
               );
               if (index < 10)
                 return (
                   <div
                     key={index}
-                    className={queryParams?.pageWiseVoucher ? "afterClass" : ""}
-                  >
+                    className={
+                      queryParams?.pageWiseVoucher ? 'afterClass' : ''
+                    }>
                     <Table className={`table-hover table-responsive `}>
                       <thead className="thead-white "></thead>
                       <thead>
@@ -179,9 +178,9 @@ const TransactionReportPreview = () => {
                             Transaction No. : {voucher?.transactionNo}
                           </td>
                           <td className="p-2  text-end">
-                            TXN Date : {" " + dateFormatter(voucher?.transDate)}{" "}
+                            TXN Date : {' ' + dateFormatter(voucher?.transDate)}{' '}
                             &emsp; Value Date :
-                            {" " + dateFormatter(voucher?.clearingDate)}
+                            {' ' + dateFormatter(voucher?.clearingDate)}
                           </td>
                         </tr>
                       </thead>
@@ -191,8 +190,7 @@ const TransactionReportPreview = () => {
                       data={voucher?.transactionDetails}
                       page={0}
                       disablePagination={true}
-                      size={0}
-                    >
+                      size={0}>
                       <tr>
                         <td colSpan="2"></td>
                         <td className="text-end">Total Amount :</td>
@@ -205,26 +203,26 @@ const TransactionReportPreview = () => {
                       <thead>
                         <tr>
                           <td colSpan={3}>
-                            General Particulars :{" "}
-                            {voucher?.genParticular ?? "N/A"}
+                            General Particulars :{' '}
+                            {voucher?.genParticular ?? 'N/A'}
                           </td>
                         </tr>
                         <tr>
                           <td colSpan={3}>
-                            Additional Advice :{" "}
-                            {voucher?.genAdditionalInfo ?? "N/A"}
+                            Additional Advice :{' '}
+                            {voucher?.genAdditionalInfo ?? 'N/A'}
                           </td>
                         </tr>
                         <tr>
                           <td className="p-2">
-                            Posting Status :{" "}
-                            {voucher?.postingStatus ? "Posted" : "Unposted"}
+                            Posting Status :{' '}
+                            {voucher?.postingStatus ? 'Posted' : 'Unposted'}
                           </td>
                           <td className="p-2 text-center">
                             Entry User: {voucher?.entryBy}
                           </td>
                           <td className="p-2 text-end">
-                            Posting User: {voucher?.postingBy ?? "N/A"}
+                            Posting User: {voucher?.postingBy ?? 'N/A'}
                           </td>
                         </tr>
                         <tr>

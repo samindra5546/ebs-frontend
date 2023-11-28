@@ -1,18 +1,18 @@
-import * as XLSX from "xlsx";
+import * as XLSX from 'xlsx';
 
 const flattenNestedData = (data, transformProperties, disableSequence) => {
   const flattenedData = [];
 
-  const flatten = (node, parentAccNo = "") => {
+  const flatten = (node, parentAccNo = '') => {
     const nestedProperty = findNestedProperty(node);
     const { [nestedProperty]: nestedData, ...rest } = node;
     const accNo = parentAccNo
       ? `${parentAccNo}>${node.accountNo}`
       : node.accountNo;
-    const sequence = disableSequence ? {} : { "Account Sequence": accNo };
+    const sequence = disableSequence ? {} : { 'Account Sequence': accNo };
     const flattenedObject = {
       ...sequence,
-      ...transformProperties(rest),
+      ...transformProperties(rest)
     };
 
     flattenedData.push(flattenedObject);
@@ -26,9 +26,9 @@ const flattenNestedData = (data, transformProperties, disableSequence) => {
 
   const findNestedProperty = (obj) => {
     const nestedProperty = Object.keys(obj).find(
-      (key) => Array.isArray(obj[key]) && obj[key].length > 0,
+      (key) => Array.isArray(obj[key]) && obj[key].length > 0
     );
-    return nestedProperty || "";
+    return nestedProperty || '';
   };
 
   if (Array.isArray(data)) {
@@ -36,7 +36,7 @@ const flattenNestedData = (data, transformProperties, disableSequence) => {
       flatten(node);
     });
   } else {
-    console.error("data is not an array");
+    console.error('data is not an array');
   }
 
   return flattenedData;
@@ -47,18 +47,18 @@ export const exportToExcel = (
   filename,
   setIsLoadingCallback,
   transformProperties,
-  disableSequence = false,
+  disableSequence = false
 ) => {
   setIsLoadingCallback(true); // Set loading to true
 
   setTimeout(() => {
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.json_to_sheet(
-      flattenNestedData(data, transformProperties, disableSequence),
+      flattenNestedData(data, transformProperties, disableSequence)
     );
 
     // Add the worksheet to the workbook
-    XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
 
     // Save the workbook as an Excel file
     XLSX.writeFile(wb, `${filename}.xlsx`);

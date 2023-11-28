@@ -5,13 +5,14 @@ import './scss/main.scss';
 //outlets
 import AppOutlet from './outlets/AppOutlet';
 import AuthorizedOutlet from './outlets/AuthorizedOutlet';
+import CRMOutlet from './outlets/CRMOutlet';
 import FlightAdminOutlet from './outlets/FlightAdminOutlet';
 import RequiredPassOutlet from './outlets/RequiredPassOutlet';
 import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
-import CRMOutlet from './outlets/CRMOutlet';
 
 // project routes
 import AccountingRoutes from './accounting/AccountingRoutes';
+import CRMRoutes from './crm/CRMRoutes';
 import FlightRoutes from './flight/FlightRoutes';
 import InsuranceRoutes from './insurance/InsuranceRoutes';
 import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
@@ -20,7 +21,6 @@ import TourAdminOutlet from './outlets/TourAdminOutlet';
 import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
 import GroupFareRoutes from './groupFare/GroupFareRoutes';
 import TourRoutes from './tour/Routes';
-import CRMRoutes from './CRM/Routes/CRMRoutes';
 
 //#region Lazy imports
 const ChangeDefaultPassword = lazy(

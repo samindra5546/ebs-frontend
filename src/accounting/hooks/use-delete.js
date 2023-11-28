@@ -1,10 +1,9 @@
 // hook/usePut.js
-import { useMutation } from "@tanstack/react-query";
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { notifyError } from "../../flight/components/SharedLayouts/Toaster";
+import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
 import accountingAxiosInstance from '../utils/accountingAxiosInstance';
-
 
 const useDelete = (apiEndpoint, onSuccessCallback, onErrorCallback) => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -17,15 +16,15 @@ const useDelete = (apiEndpoint, onSuccessCallback, onErrorCallback) => {
         onSuccessCallback(response.data.message);
       },
       onError: (errors) => {
-        console.log("errors", errors);
+        console.log('errors', errors);
         notifyError(errors.response?.data?.message);
         onErrorCallback(errors.response.data.message);
-      },
-    },
+      }
+    }
   );
   return {
     mutate,
-    isLoading,
+    isLoading
   };
 };
 

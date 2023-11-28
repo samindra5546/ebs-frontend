@@ -1,10 +1,10 @@
-import React from "react";
-import { API } from "../../api/endpoints";
-import CreateTransactionReport from "../../components/reports/create-transactions-report";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import React from 'react';
+import { API } from '../../api/endpoints';
+import CreateTransactionReport from '../../components/reports/create-transactions-report';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 
-const {REPORT_TITLE_TXT, TRANSECTION_TXT} = BREADCRUMB_TEXT.report;
+const { REPORT_TITLE_TXT, TRANSECTION_TXT } = BREADCRUMB_TEXT.report;
 
 function TransactionReport() {
   return (
@@ -30,148 +30,148 @@ function TransactionReport() {
 const fields = [
   {
     id: 1,
-    type: "radioGroup",
-    name: "postingStatus",
-    title: "Posting Status",
-    dataLabel: "label",
-    dataValue: "value",
+    type: 'radioGroup',
+    name: 'postingStatus',
+    title: 'Posting Status',
+    dataLabel: 'label',
+    dataValue: 'value',
     options: [
       {
-        value: "pv",
-        label: "Posting Voucher",
+        value: 'pv',
+        label: 'Posting Voucher'
       },
       {
-        value: "uv",
-        label: "Unposted Voucher",
+        value: 'uv',
+        label: 'Unposted Voucher'
       },
       {
-        value: "both",
-        label: "Both",
-      },
-    ],
+        value: 'both',
+        label: 'Both'
+      }
+    ]
   },
   {
     id: 2,
-    dataLabel: "label",
-    dataValue: "value",
-    type: "checkboxGroup",
-    name: "pageWiseVoucher",
-    title: "Option",
+    dataLabel: 'label',
+    dataValue: 'value',
+    type: 'checkboxGroup',
+    name: 'pageWiseVoucher',
+    title: 'Option',
     options: [
       {
-        label: "Page-Wise Voucher",
-      },
-    ],
+        label: 'Page-Wise Voucher'
+      }
+    ]
   },
 
   {
     id: 3,
-    dataLabel: "label",
-    dataValue: "value",
-    type: "radioGroup",
-    name: "postingType",
-    title: "Posting Type",
+    dataLabel: 'label',
+    dataValue: 'value',
+    type: 'radioGroup',
+    name: 'postingType',
+    title: 'Posting Type',
     options: [
       {
-        value: "mp",
-        label: "Manual Posted",
+        value: 'mp',
+        label: 'Manual Posted'
       },
       {
-        value: "ap",
-        label: "Auto Posted",
+        value: 'ap',
+        label: 'Auto Posted'
       },
       {
-        value: "",
-        label: "Both",
-      },
-    ],
+        value: '',
+        label: 'Both'
+      }
+    ]
   },
 
   {
     id: 4,
-    label: "Entry User",
-    name: "entryUser",
-    title: "Entry User",
-    type: "dropdown",
-    placeholder: "Select User",
+    label: 'Entry User',
+    name: 'entryUser',
+    title: 'Entry User',
+    type: 'dropdown',
+    placeholder: 'Select User',
     asyncOptionsUrl: API.GetDropdownForUsers,
-    dataLabel: "name",
-    dataValue: "id",
+    dataLabel: 'name',
+    dataValue: 'id'
   },
 
   {
     id: 5,
-    name: "TXNBase",
-    title: "Txn Base",
+    name: 'TXNBase',
+    title: 'Txn Base',
     options: [
       {
-        label: "Subsidiary GL Code",
-        name: "accountNo",
-        placeholder: "Enter Subsidiary GL Code",
-        type: "autocomplete",
+        label: 'Subsidiary GL Code',
+        name: 'accountNo',
+        placeholder: 'Enter Subsidiary GL Code',
+        type: 'autocomplete',
         inputDisable: true,
-        dataLabel: "accountNo",
-        dataValue: "accountNo",
-        asyncOptionsUrl: API.GlCode + `?glCode=`,
+        dataLabel: 'accountNo',
+        dataValue: 'accountNo',
+        asyncOptionsUrl: API.GlCode + `?glCode=`
       },
       {
-        label: "Subsidiary GL Name",
-        name: "subsidiaryGLName",
-        type: "text",
-        placeholder: "Subsidiary GL Name",
-        disabled: true,
+        label: 'Subsidiary GL Name',
+        name: 'subsidiaryGLName',
+        type: 'text',
+        placeholder: 'Subsidiary GL Name',
+        disabled: true
       },
       {
-        label: "Transaction No.",
-        name: "transNo",
-        placeholder: "Select Transaction No.",
-        type: "autocomplete",
+        label: 'Transaction No.',
+        name: 'transNo',
+        placeholder: 'Select Transaction No.',
+        type: 'autocomplete',
         inputDisable: true,
-        dataLabel: "transNo",
-        dataValue: "transNo",
-        asyncOptionsUrl: API.GetTransactionNo + "?text=",
-      },
-    ],
+        dataLabel: 'transNo',
+        dataValue: 'transNo',
+        asyncOptionsUrl: API.GetTransactionNo + '?text='
+      }
+    ]
   },
   {
     id: 6,
-    name: "DateRange",
-    title: "Date Range",
+    name: 'DateRange',
+    title: 'Date Range',
     options: [
       {
-        label: "From Date",
-        name: "fromDate",
-        type: "date",
-        placeholder: "Select From Date",
-        required: true,
+        label: 'From Date',
+        name: 'fromDate',
+        type: 'date',
+        placeholder: 'Select From Date',
+        required: true
       },
       {
-        label: "To Date",
-        name: "toDate",
-        type: "date",
-        placeholder: "Select To Date",
-        required: true,
-      },
-    ],
+        label: 'To Date',
+        name: 'toDate',
+        type: 'date',
+        placeholder: 'Select To Date',
+        required: true
+      }
+    ]
   },
   {
     id: 10,
-    type: "radioGroup",
-    name: "dateFilter",
-    title: "Date Filter",
-    dataLabel: "label",
-    dataValue: "value",
+    type: 'radioGroup',
+    name: 'dateFilter',
+    title: 'Date Filter',
+    dataLabel: 'label',
+    dataValue: 'value',
     options: [
       {
-        value: "vd",
-        label: "Value Date",
+        value: 'vd',
+        label: 'Value Date'
       },
       {
-        value: "td",
-        label: "Transaction Date",
-      },
-    ],
-  },
+        value: 'td',
+        label: 'Transaction Date'
+      }
+    ]
+  }
 
   // {
   //   id: 6,

@@ -1,13 +1,13 @@
 import { QueryClient } from '@tanstack/react-query';
-import CRM_API from './CRM_API_CONFIG';
-import { ON_PRODUCTION } from '../../../constants/envVariables';
+import { ON_PRODUCTION } from '../../constants/envVariables';
+import crmAPI from './crmAPI';
 
 const defaultQueryFn = async ({ queryKey, signal }) => {
-  const { data } = await CRM_API(`${queryKey[0]}`, { signal });
+  const { data } = await crmAPI(`${queryKey[0]}`, { signal });
   return data;
 };
 
-const CRMQueryClient = new QueryClient({
+const crmQueryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
@@ -19,4 +19,4 @@ const CRMQueryClient = new QueryClient({
   }
 });
 
-export default CRMQueryClient;
+export default crmQueryClient;

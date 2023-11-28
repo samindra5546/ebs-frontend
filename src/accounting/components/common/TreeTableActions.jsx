@@ -1,8 +1,8 @@
-import CommonTooltip from './CommonTooltip'
+import CommonTooltip from './CommonTooltip';
 
 function TreeTableActions({ actionIcons, data, showAction = true, ...rest }) {
   if (!actionIcons) {
-    return
+    return;
   }
 
   return (
@@ -15,15 +15,14 @@ function TreeTableActions({ actionIcons, data, showAction = true, ...rest }) {
                 onClick={() => action.handler(data)}
                 className={` btn  shadow btn-xs sharp me-1 ${action.bgColor}`}
                 style={{ backgroundColor: action.bgColor }}
-                {...rest}
-              >
+                {...rest}>
                 {action?.icon}
               </button>
             </CommonTooltip>
           ))}
       </div>
     </>
-  )
+  );
 }
 
-export default TreeTableActions
+export default TreeTableActions;

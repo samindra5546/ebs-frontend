@@ -1,23 +1,23 @@
 //hook
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 //components
-import { Button, Col, Row } from "react-bootstrap";
-import CommonInputFields from "../common/CommonInputFields";
+import { Button, Col, Row } from 'react-bootstrap';
+import CommonInputFields from '../common/CommonInputFields';
 
 // APIs
-import { API } from "../../api/endpoints";
+import { API } from '../../api/endpoints';
 
 //notification toast
-import { BiSearch } from "react-icons/bi";
-import SearchModal from "../common/SearchModal";
+import { BiSearch } from 'react-icons/bi';
+import SearchModal from '../common/SearchModal';
 
 const CommonFilterFields = ({
   fields,
   getSearchFieldsValue,
   refetch,
-  searchValues,
+  searchValues
 }) => {
   const [showModal, setShowModal] = useState(false);
 
@@ -27,9 +27,9 @@ const CommonFilterFields = ({
     control,
     reset,
     setValue,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
-    defaultValues: searchValues ? searchValues : null,
+    defaultValues: searchValues ? searchValues : null
   });
 
   const _handleSubmit = (data) => {
@@ -42,7 +42,7 @@ const CommonFilterFields = ({
   };
 
   const getItemFromParentGlTable = (obj) => {
-    obj?.accountNo && setValue("accParent", obj?.accountNo);
+    obj?.accountNo && setValue('accParent', obj?.accountNo);
   };
 
   return (
@@ -61,18 +61,17 @@ const CommonFilterFields = ({
                       name={field?.name}
                       control={control}
                       {...field}
-                      {...(field?.name === "accParent" && {
+                      {...(field?.name === 'accParent' && {
                         asyncOptionsUrl:
                           API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                          `?isActive=true&glCode=`,
+                          `?isActive=true&glCode=`
                       })}
                     />
-                    {field?.name === "accParent" && (
+                    {field?.name === 'accParent' && (
                       <Button
                         className="position-absolute top-0 "
                         variant="outline-primary"
-                        style={{ padding: 6, left: "77%" }}
-                      >
+                        style={{ padding: 6, left: '77%' }}>
                         <BiSearch
                           size={25}
                           onClick={() => {
@@ -88,7 +87,7 @@ const CommonFilterFields = ({
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <Button type="submit" variant="primary" className="mt-2">
-              {"Search"}
+              {'Search'}
             </Button>
             <button
               type="button"
@@ -100,12 +99,11 @@ const CommonFilterFields = ({
                 for (const key in searchValues) {
                   // eslint-disable-next-line no-prototype-builtins
                   if (searchValues.hasOwnProperty(key)) {
-                    emptyObject[key] = "";
+                    emptyObject[key] = '';
                   }
                 }
                 reset(emptyObject);
-              }}
-            >
+              }}>
               Clear
             </button>
           </div>
@@ -113,8 +111,8 @@ const CommonFilterFields = ({
         <SearchModal
           show={showModal}
           onClose={handleCloseModal}
-          size={"lg"}
-          criteria={"p"}
+          size={'lg'}
+          criteria={'p'}
           getItemFromParentGlTable={getItemFromParentGlTable}
         />
       </div>

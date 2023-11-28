@@ -1,62 +1,62 @@
-import Tree, { TreeNode } from "rc-tree";
-import React, { Fragment, useState } from "react";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import CommonCardHeader from "../../components/common/CommonCardHeader";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
+import Tree, { TreeNode } from 'rc-tree';
+import React, { Fragment, useState } from 'react';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 const dataSource = [
   {
-    key: "1",
-    description: "Parent 1",
+    key: '1',
+    description: 'Parent 1',
     children: [
       {
-        key: "1-1",
-        description: "Child 1-1",
-        account: "Account 1-1",
-        createdOn: "2023-08-09",
-        currency: "USD",
-        status: "Active",
+        key: '1-1',
+        description: 'Child 1-1',
+        account: 'Account 1-1',
+        createdOn: '2023-08-09',
+        currency: 'USD',
+        status: 'Active',
         children: [
           {
-            key: "1-1-1",
-            description: "Child 1-1-1",
-            account: "Account 1-1-1",
-            currency: "USD",
-            status: "Active",
+            key: '1-1-1',
+            description: 'Child 1-1-1',
+            account: 'Account 1-1-1',
+            currency: 'USD',
+            status: 'Active'
           },
           {
-            key: "1-1-2",
-            description: "Child 1-1-1",
-            account: "Account 1-1-1",
-            currency: "USD",
-            status: "Active",
-          },
-        ],
+            key: '1-1-2',
+            description: 'Child 1-1-1',
+            account: 'Account 1-1-1',
+            currency: 'USD',
+            status: 'Active'
+          }
+        ]
       },
       {
-        key: "1-2",
-        description: "Child 1-2",
-        account: "Account 1-2",
-        createdOn: "2023-08-08",
-        currency: "EUR",
-        status: "Inactive",
-      },
-    ],
+        key: '1-2',
+        description: 'Child 1-2',
+        account: 'Account 1-2',
+        createdOn: '2023-08-08',
+        currency: 'EUR',
+        status: 'Inactive'
+      }
+    ]
   },
   {
-    key: "2",
-    description: "Parent 2",
+    key: '2',
+    description: 'Parent 2',
     children: [
       {
-        key: "2-1",
-        description: "Child 2-1",
-        account: "Account 2-1",
-        createdOn: "2023-08-07",
-        currency: "GBP",
-        status: "Active",
-      },
-    ],
-  },
+        key: '2-1',
+        description: 'Child 2-1',
+        account: 'Account 2-1',
+        createdOn: '2023-08-07',
+        currency: 'GBP',
+        status: 'Active'
+      }
+    ]
+  }
 ];
 
 const expandedKeys = dataSource.map((record) => record.key);
@@ -88,7 +88,7 @@ const ChartofAccount = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <CommonCardHeader title={"Chart of Account"} />
+            <CommonCardHeader title={'Chart of Account'} />
           </div>
         </div>
 
@@ -112,8 +112,7 @@ const ChartofAccount = () => {
                       <Tree
                         defaultExpandAll
                         expandedKeys={expandedKeys}
-                        showLine
-                      >
+                        showLine>
                         {renderTreeNodes(parentRecord.children)}
                       </Tree>
                     </td>
@@ -128,8 +127,7 @@ const ChartofAccount = () => {
                       <td>
                         <button
                           className="btn btn-primary"
-                          onClick={() => handleEditClick(childRecord)}
-                        >
+                          onClick={() => handleEditClick(childRecord)}>
                           Edit
                         </button>
                       </td>
