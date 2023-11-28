@@ -93,8 +93,8 @@ const DayOpenClose = lazy(
 const AccountingRoutes = [
   // configurations
   {
-    path: 'fiscal-year',
-    element: <FiscalYearSetup />
+    path: "fiscal-year",
+    element: <FiscalYearSetup />,
   },
   {
     path: 'weekend',
