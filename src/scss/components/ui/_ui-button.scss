@@ -80,6 +80,26 @@ button {
     border-color: var(--primary);
   }
 }
+.btn-secondary {
+  background-color: $secondary;
+  border-color: $secondary;
+  color: $white;
+
+  @at-root [data-theme-version='dark'] & {
+    background-color: $secondary-opacity;
+    border-color: transparent;
+    color: $white;
+  }
+  &:hover {
+    background-color: $secondary-light;
+    border-color: $secondary-light;
+    color: $secondary;
+
+    g [fill] {
+      fill: $secondary-light;
+    }
+  }
+}
 
 .btn-link {
   color: var(--primary);

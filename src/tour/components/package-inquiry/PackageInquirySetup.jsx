@@ -3,7 +3,7 @@ import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
 import {
@@ -12,6 +12,9 @@ import {
   useTourQuery
 } from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
+import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
+import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
+import { childAgesList } from '../package-booking/staticData/staticData';
 
 export const PackageInquirySetup = () => {
   const inputFormRef = useRef(null);
@@ -25,6 +28,17 @@ export const PackageInquirySetup = () => {
   const [inquiryType, setInquiryType] = useState('2');
   const [selectedDropdownPackage, setSelectedDropdownPackage] = useState([]);
   const [selectedJourneyDate, setSelectedJourneyDate] = useState('');
+  const [travelerAddPanelOpenStatus, setTravelerAddPanelOpenStatus] =
+    useState(false);
+  const nonInputVariablesInitial = {
+    noOfAdults: 1,
+    noOfChilds: 0,
+    noOfInfants: 0
+  };
+  const [nonInputVariables, setNonInputVariables] = useState(
+    nonInputVariablesInitial
+  );
+  const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
 
   const customReactSelectStyles = {
     control: (defaultStyles) => ({
@@ -55,7 +69,7 @@ export const PackageInquirySetup = () => {
       customerEmail: yup
         .string()
         .trim()
-        .nullable()
+        .required('Email is required')
         .email('Must be a valid email address')
         .max(100, 'Maximum email length can be 100 characters'),
       customerMobile: yup
@@ -126,6 +140,7 @@ export const PackageInquirySetup = () => {
     register,
     handleSubmit,
     setValue,
+    getValues,
     reset,
     clearErrors,
     control,
@@ -137,8 +152,20 @@ export const PackageInquirySetup = () => {
     defaultValues: initialFormValues
   });
 
+  const {
+    fields: childAges,
+    append: appendChildAge,
+    remove: removeChildAge
+  } = useFieldArray({
+    name: 'childAges',
+    control: control
+  });
+
   const { mutate: piCreateMutation } = useTourPost(`/packageInquiries`, {
     onSuccess: (response) => {
+      setNonInputVariables(nonInputVariablesInitial);
+      setShowZeroTravelerError(false);
+
       setFormValues(response.data);
       setIsCreate(false);
       setSavedInquiryId(response.data.id);
@@ -149,6 +176,9 @@ export const PackageInquirySetup = () => {
     `/packageInquiries/${savedInquiryId}`,
     {
       onSuccess: (response) => {
+        setNonInputVariables(nonInputVariablesInitial);
+        setShowZeroTravelerError(false);
+
         setFormValues(response.data);
         setIsCreate(false);
       }
@@ -168,6 +198,9 @@ export const PackageInquirySetup = () => {
     data.journeyDate = moment(data.journeyDate).format(
       'YYYY-MM-DDTHH:mm:ss.SSS'
     );
+    data.childAges = data.childAges.map((item) => item.age);
+    data = { ...data, ...nonInputVariables };
+
     if (isCreate) {
       piCreateMutation(data);
     } else {
@@ -197,6 +230,7 @@ export const PackageInquirySetup = () => {
 
   const setFormValues = (data) => {
     clearErrors();
+    reset();
     setValue('customerName', data.customerName);
     setValue('customerEmail', data.customerEmail);
     setValue('customerMobile', data.customerMobile);
@@ -210,6 +244,14 @@ export const PackageInquirySetup = () => {
     }
     setValue('locationId', data.locationName);
     setValue('packageId', data.packageName);
+    setNonInputVariables({
+      noOfAdults: data.noOfAdults,
+      noOfChilds: data.noOfChilds,
+      noOfInfants: data.noOfInfants
+    });
+    data.childAges.map((age) => {
+      appendChildAge({ age: age });
+    });
     inquiryNumberRef.current.value = data.inquiryNumber;
   };
 
@@ -291,6 +333,7 @@ export const PackageInquirySetup = () => {
                         className="col-lg-4 col-form-label"
                         htmlFor="customerEmail">
                         Email Address
+                        <span className="text-danger">&nbsp;*</span>
                       </label>
                       <div className="col-lg-8">
                         <input
@@ -307,6 +350,156 @@ export const PackageInquirySetup = () => {
                       </div>
                     </div>
 
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="customerMobile">
+                        Number of Travellers
+                        <span className="text-danger">&nbsp;*</span>
+                      </label>
+                      <div
+                        className="col-lg-8"
+                        onClick={(e) => e.stopPropagation()}>
+                        <div
+                          className="form-control d-flex align-items-center user-select-none justify-content-between text-dark fs-16"
+                          onClick={() =>
+                            setTravelerAddPanelOpenStatus((prev) => !prev)
+                          }>
+                          <span>
+                            {`${nonInputVariables?.noOfAdults} Adult${
+                              nonInputVariables?.noOfAdults > 1 ? 's' : ''
+                            }`}
+                            {` ${nonInputVariables?.noOfChilds} Child${
+                              nonInputVariables?.noOfChilds > 1 ? 'ren ' : ' '
+                            }`}
+                            {`${nonInputVariables?.noOfInfants} Infant${
+                              nonInputVariables?.noOfInfants > 1 ? 's' : ''
+                            }`}
+                          </span>
+                          <i className="fa-solid fa-chevron-down"></i>
+                        </div>
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {nonInputVariables?.noOfAdults === 0 &&
+                              showZeroTravelerError &&
+                              'Minimum one adult is required'}
+                          </p>
+                        )}
+                        {travelerAddPanelOpenStatus && (
+                          <div className="form-validation mt-4">
+                            <div className="row fs-5">
+                              <div className="col-xl-12 d-flex justify-content-between">
+                                <label>Adult (Above 12 years)</label>
+                                <TourSmallCounter
+                                  setNonInputVariables={setNonInputVariables}
+                                  nonInputVariables={nonInputVariables}
+                                  itemToModify="noOfAdults"
+                                  onButtonClick={() => {
+                                    !showZeroTravelerError &&
+                                      setTimeout(() => {
+                                        setShowZeroTravelerError(true);
+                                      }, 500);
+                                  }}
+                                />
+                              </div>
+
+                              <div className="col-xl-12">
+                                <div className="d-flex justify-content-between mt-2">
+                                  <label>Child (Between 2 and 12 years)</label>
+                                  <TourSmallCounter
+                                    setNonInputVariables={setNonInputVariables}
+                                    nonInputVariables={nonInputVariables}
+                                    itemToModify="noOfChilds"
+                                    onButtonClick={(buttonType) => {
+                                      !showZeroTravelerError &&
+                                        setTimeout(() => {
+                                          setShowZeroTravelerError(true);
+                                        }, 500);
+
+                                      if (buttonType === 'add') {
+                                        appendChildAge(
+                                          { age: null },
+                                          {
+                                            shouldFocus: false
+                                          }
+                                        );
+                                      } else {
+                                        removeChildAge(childAges?.length - 1);
+                                      }
+                                    }}
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="col-xl-12">
+                                {nonInputVariables?.noOfChilds > 0 && (
+                                  <p
+                                    className="font-weight-light"
+                                    style={{
+                                      fontSize: '14px',
+                                      fontWeight: 'bold'
+                                    }}>
+                                    Select Child Age
+                                  </p>
+                                )}
+                                <div className="row gy-3 mb-3">
+                                  {childAges.map((child, index) => {
+                                    return (
+                                      <div key={index} className="col-6">
+                                        <div
+                                          className="mx-auto"
+                                          style={{ width: 'fit-content' }}>
+                                          <TourDialpadStyleSelect
+                                            items={childAgesList?.map(
+                                              (childAge) => ({
+                                                label: childAge?.age,
+                                                value: childAge?.age
+                                              })
+                                            )}
+                                            placeholderFn={() => {
+                                              return `Child ${
+                                                index + 1 > 0 && index + 1 < 10
+                                                  ? `0${index + 1}`
+                                                  : index + 1
+                                              }`;
+                                            }}
+                                            fieldName="childAges"
+                                            indexNumber={index}
+                                            propertyName="age"
+                                            setValue={setValue}
+                                            getValues={getValues}
+                                            register={register}
+                                            errors={errors}
+                                          />
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+
+                              <div className="col-xl-12">
+                                <div className="d-flex justify-content-between mt-2">
+                                  <label>Infant (Below 2 Years)</label>
+                                  <TourSmallCounter
+                                    setNonInputVariables={setNonInputVariables}
+                                    nonInputVariables={nonInputVariables}
+                                    itemToModify="noOfInfants"
+                                    onButtonClick={() => {
+                                      !showZeroTravelerError &&
+                                        setTimeout(() => {
+                                          setShowZeroTravelerError(true);
+                                        }, 500);
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
                     <div className="form-group mb-3 row d-flex align-items-center">
                       <label
                         className="col-lg-4 col-form-label"
@@ -316,7 +509,6 @@ export const PackageInquirySetup = () => {
                       <div className="col-lg-8">
                         <p className="d-inline-block mb-0">
                           <input
-                            disabled={!isCreate}
                             type="radio"
                             checked={inquiryType === '2'}
                             className="form-check-input align-top"
@@ -329,8 +521,8 @@ export const PackageInquirySetup = () => {
                         </p>
                         <p className="d-inline-block mb-0 mx-3">
                           <input
-                            disabled={!isCreate}
                             type="radio"
+                            disabled={watch('isHajjUmrah') === true}
                             className="form-check-input align-top"
                             checked={inquiryType === '1'}
                             onClick={() => {
@@ -343,30 +535,31 @@ export const PackageInquirySetup = () => {
                       </div>
                     </div>
 
-                    {isTourSpecificInquiry && (
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isHajjUmrah">
-                          Hajj/Umrah
-                        </label>
-                        <div className="col-lg-8">
-                          <input
-                            disabled={!isCreate}
-                            defaultChecked={false}
-                            className="form-check-input align-bottom"
-                            role="switch"
-                            type="checkbox"
-                            {...register('isHajjUmrah', {
-                              onChange: (e) => {
-                                setSelectedDropdownPackage([]);
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="isHajjUmrah">
+                        Hajj/Umrah
+                      </label>
+                      <div className="col-lg-8">
+                        <input
+                          defaultChecked={false}
+                          className="form-check-input align-bottom"
+                          role="switch"
+                          type="checkbox"
+                          {...register('isHajjUmrah', {
+                            onChange: (e) => {
+                              if (watch('isHajjUmrah') === true) {
+                                updateInquiryType('2');
+                                setIsTourSpecificInquiry(true);
                               }
-                            })}
-                          />
-                          <span className="px-3">Yes</span>
-                        </div>
+                              // setSelectedDropdownPackage([])
+                            }
+                          })}
+                        />
+                        <span className="px-3">Yes</span>
                       </div>
-                    )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -495,7 +688,7 @@ export const PackageInquirySetup = () => {
                           />
                           <img
                             src="/src/images/svg/calenderLogo.svg"
-                            alt="Calender logo"
+                            alt="Calender Icon"
                             width={16}
                             height={16}
                             className="position-absolute"
@@ -599,10 +792,14 @@ export const PackageInquirySetup = () => {
                     reset();
                     setSelectedDropdownPackage([]);
                     setSelectedJourneyDate(null);
-                    setFormValues(initialFormValues);
+                    // setFormValues(initialFormValues);
                     updateInquiryType('2');
                     setIsTourSpecificInquiry(true);
                     setIsCreate(true);
+                    childAges.length = 0;
+                    setNonInputVariables(nonInputVariablesInitial);
+                    setShowZeroTravelerError(false);
+                    setTravelerAddPanelOpenStatus(false);
                   }}>
                   Reset
                 </button>
@@ -620,3 +817,4 @@ export const PackageInquirySetup = () => {
     </Fragment>
   );
 };
+

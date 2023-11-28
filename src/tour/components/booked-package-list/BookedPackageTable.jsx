@@ -4,11 +4,11 @@ import React, { useState } from 'react';
 import { useTourPut } from '../../tour-api/tourQueryClient';
 import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
 import TableEmptyMessage from '../common/table/TableEmptyMessage';
-import Loader from '$flight/components/SharedLayouts/Loader';
-import TablePagination from '$flight/components/Common/TableComponents/TablePagination';
-import { prettyDateTime } from '$utilities/dateFormatter';
-import cancelConfirmation from '$tour/tour-utils/swal/cancel-confirmation';
 import moment from 'moment';
+import { PACKAGE_BOOKING_UPDATE } from '../../constants/constants';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import cancelConfirmation from '../../tour-utils/swal/cancel-confirmation';
 
 const BookedPackageTable = ({
   allBookedPackage,
@@ -137,7 +137,9 @@ const BookedPackageTable = ({
                     <td>{item.totalDue}</td>
                     <td className="sticky-col-right">
                       <div className="d-flex gap-1 justify-content-center">
-                        <Link to={`/package-booking?bookingId=${item?.id}`}>
+                        <Link
+                          to={PACKAGE_BOOKING_UPDATE}
+                          state={{ bookingId: item?.id }}>
                           <button className="btn btn-primary shadow btn-xs sharp me-1">
                             <i className="fas fa-pencil-alt"></i>
                           </button>
@@ -182,3 +184,4 @@ const BookedPackageTable = ({
   );
 };
 export default BookedPackageTable;
+
