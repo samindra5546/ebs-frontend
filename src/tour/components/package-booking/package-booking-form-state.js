@@ -7,7 +7,6 @@ export const packageBookingFormDefaultValues = {
   mobileNumber: null,
   bookingEmail: null,
   bookingName: null,
-
   tourCode: null,
   tourPackageId: null,
   tourName: null,
@@ -33,6 +32,7 @@ export const packageBookingFormDefaultValues = {
   currentMarkup: null,
   totalPackageSalesPrice: null,
   discountType: 1,
+  currentMarkupType: 2,
   discount: null,
 
   adultInformation: [
@@ -203,14 +203,11 @@ export function getPackageBookingFormSchema() {
       // travelers information
       adultInformation: adultSchema,
       childInformation: childSchema,
-      childAges: yup
-        .array()
-        .of(
-          yup.object().shape({
-            age: yup.number().notRequired()
-          })
-        )
-        .notRequired(),
+      childAges: yup.array().of(
+        yup.object().shape({
+          age: yup.number().required('Child age is required')
+        })
+      ),
       infantInformation: infantSchema,
 
       // payment details
@@ -224,8 +221,10 @@ export function getPackageBookingFormSchema() {
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .notRequired(),
+      currentMarkupType: yup.number().notRequired(),
       currentMarkup: yup
         .number()
+        .min(0.1, 'Minimum 0')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid Data')
         .notRequired(),

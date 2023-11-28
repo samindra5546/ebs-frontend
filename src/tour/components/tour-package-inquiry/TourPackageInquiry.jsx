@@ -1,10 +1,10 @@
 import React, { Fragment, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import TableSearchBar from '$flight/components/Common/TableComponents/TableSearchBar';
-import useTourUrlPagination from '$tour-hooks/useTourUrlPagination';
-import { useTourQuery } from '$tour-api/tourQueryClient';
-import TourPageTitle from '$tour-components/common/TourPageTitle';
 import { TourPackageInquiryTable } from './TourPackageInquiryTable';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import TourPageTitle from '../common/TourPageTitle';
+import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 
 export const TourPackageInquiry = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -110,3 +110,4 @@ export const TourPackageInquiry = () => {
     </Fragment>
   );
 };
+

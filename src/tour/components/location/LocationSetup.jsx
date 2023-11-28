@@ -51,7 +51,7 @@ export const LocationSetup = () => {
 
   const { data: tagIdentifierResponse, refetch } = useTourQuery(
     ['tag_identifier'],
-    `/tourIdentifiers/active`,
+    `/tourIdentifiers/forLocation`,
     {
       onSuccess: (response) => {
         // response.forEach(item => {

@@ -3,11 +3,12 @@ import React, { useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import TablePagination from '$flight/components/Common/TableComponents/TablePagination';
-import Loader from '$flight/components/SharedLayouts/Loader';
-import { useTourPatch } from '$tour-api/tourQueryClient';
-import declineConfirmation from '$tour-utils/swal/decline-confirmation';
 import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
+import { declineConfirmation } from '../../tour-utils/swal';
+import { useTourPatch } from '../../tour-api/tourQueryClient';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import { PACKAGE_BOOKING_CREATE_FROM_INQUIRY } from '../../constants/constants';
 
 export const TourPackageInquiryTable = ({
   allPackageInquiries,
@@ -190,8 +191,11 @@ export const TourPackageInquiryTable = ({
                           <>
                             <Link
                               className="btn btn-success shadow sharp m-1 d-inline-flex align-items-center"
-                              to={`/package-booking?inquiryId=${item?.tourInquiryId}`}
-                              state={{ inquiryType: 2 }}>
+                              to={PACKAGE_BOOKING_CREATE_FROM_INQUIRY}
+                              state={{
+                                // inquiryType: 2,
+                                inquiryId: item?.tourInquiryId
+                              }}>
                               Tour Booking
                             </Link>
                             <button
@@ -230,3 +234,4 @@ export const TourPackageInquiryTable = ({
     </div>
   );
 };
+
