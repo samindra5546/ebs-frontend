@@ -135,6 +135,7 @@ export const ChildPolicySetup = () => {
   };
 
   const handlePolicyTypeChange = (e, handler) => {
+    clearErrors('feePercentage');
     const selectedType = e.target.value;
     if (selectedType === 'NO_FEE') {
       setIsFeeApplicable(false);
@@ -310,14 +311,16 @@ export const ChildPolicySetup = () => {
                 {!childPolicyId ? (
                   <button
                     type="submit"
-                    className="btn btn-primary me-3"
+                    className="btn me-3"
+                    style={{backgroundColor: '#362465', color: '#fff'}}
                     disabled={cpLoading}>
                     {cpLoading ? `Saving...` : 'Save Policy'}
                   </button>
                 ) : (
                   <button
                     type="submit"
-                    className="btn btn-primary me-3"
+                    className="btn me-3"
+                    style={{backgroundColor: '#362465', color: '#fff'}}
                     disabled={cpUpdateLoading}>
                     {cpUpdateLoading ? 'Updating...' : 'Update'}
                   </button>

@@ -1,8 +1,9 @@
 import React, { Fragment } from 'react';
 import { GeneralInquiryTable } from './GeneralInquiryTable';
-import { useTourQuery } from '$tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
+import GeneralInquiryList from './GeneralInquiryList';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
 
 export const GeneralInquiry = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
@@ -15,6 +16,7 @@ export const GeneralInquiry = () => {
   } = useTourQuery(
     [`general-inquiry`, page, size],
     `/tourInquiries?page=${page}&size=${size}`,
+    // `/tourInquiries?page=${1}&size=${1000}`,
     {
       onSuccess: (data) => {
         rollbackPageByRecords(data?.content);
@@ -46,9 +48,21 @@ export const GeneralInquiry = () => {
                 refetch={generalInquiryRefetch}
               />
             </div>
+            <div className="card-body">
+              <GeneralInquiryList
+                allGeneralInquiries={generalInquiries}
+                allGeneralInquiriesLoading={generalInquiriesLoading}
+                // page={page}
+                // size={size}
+                // setPage={setPage}
+                // setSize={setSize}
+                refetch={generalInquiryRefetch}
+              />
+            </div>
           </div>
         </div>
       </div>
     </Fragment>
   );
 };
+

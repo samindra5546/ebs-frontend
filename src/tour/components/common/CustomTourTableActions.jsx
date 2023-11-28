@@ -2,7 +2,7 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { useTourDelete } from '../../tour-api/tourQueryClient';
 import Swal from 'sweetalert2';
-import deleteConfirmation from '$tour/tour-utils/swal/delete-confirmation';
+import { deleteConfirmation } from '../../tour-utils/swal';
 
 export const EditAction = ({ onCLick }) => {
   return (
@@ -16,6 +16,23 @@ export const EditAction = ({ onCLick }) => {
         }>
         <button className="btn btn-primary shadow btn-xs sharp me-1">
           <i className="fas fa-pencil-alt"></i>
+        </button>
+      </OverlayTrigger>
+    </div>
+  );
+};
+export const ResponseAction = ({ onCLick }) => {
+  return (
+    <div className="d-flex gap-1 justify-content-center " onClick={onCLick}>
+      <OverlayTrigger
+        placement="top"
+        overlay={
+          <Tooltip placement="top" className="in" id="tooltip-top">
+            Response
+          </Tooltip>
+        }>
+        <button className="btn btn-primary shadow btn-xs sharp me-1">
+          <i className="fa-solid fa-reply"></i>{' '}
         </button>
       </OverlayTrigger>
     </div>
@@ -121,3 +138,4 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
 const SimpleTableHeader = ({ title = 'Header' }) => {
   return <span> {title}</span>;
 };
+

@@ -1,11 +1,11 @@
-import { Fragment, useState } from "react";
+import { Fragment, useState } from 'react';
 
-import { MdDelete } from "react-icons/md";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import { API } from "../../api/endpoints";
-import { CreateorUpdateGlMapping } from "../../components/centralconfiguration/glCodeMapping/create-or-update-glMapping.component";
-import useGET from "../../hooks/use-get.hook";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
+import { MdDelete } from 'react-icons/md';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { API } from '../../api/endpoints';
+import { CreateorUpdateGlMapping } from '../../components/centralconfiguration/glCodeMapping/create-or-update-glMapping.component';
+import useGET from '../../hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 const { CONFIG_TITLE_TXT, MAPPING_TXT } = BREADCRUMB_TEXT.config;
 
@@ -19,11 +19,11 @@ function GlCodeMapping() {
 
   //heding table
   const headings = [
-    { label: "GL Code", className: "w-25", key: "glCode" },
-    { label: "GL Name", className: "w-25", key: "glName" },
-    { label: "Currency", className: "w-25", key: "currencyCode" },
-    { label: "Branch Code", className: "w-25", key: "branchCode" },
-    { label: "Branch Name", className: "w-25", key: "branchName" },
+    { label: 'GL Code', className: 'w-25', key: 'glCode' },
+    { label: 'GL Name', className: 'w-25', key: 'glName' },
+    { label: 'Currency', className: 'w-25', key: 'currencyCode' },
+    { label: 'Branch Code', className: 'w-25', key: 'branchCode' },
+    { label: 'Branch Name', className: 'w-25', key: 'branchName' }
   ];
 
   // All Functionality
@@ -37,7 +37,7 @@ function GlCodeMapping() {
   };
   // Get fetch all Currency RATE
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.getallCurrencyRate + `PageNumber=${page}&PageSize=${size}`,
+    API.getallCurrencyRate + `PageNumber=${page}&PageSize=${size}`
   );
 
   // delete currency
@@ -51,9 +51,9 @@ function GlCodeMapping() {
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
-      bgColor: "btn-danger",
-      tooltip: "Delete",
-    },
+      bgColor: 'btn-danger',
+      tooltip: 'Delete'
+    }
   ];
 
   return (
