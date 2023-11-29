@@ -1,13 +1,21 @@
 import { lazy } from '@loadable/component';
 import { Fragment } from 'react';
-
+const VisaTypeSetup = lazy(() => import('./pages/VisaTypeSetup'));
+const VisaTypeList = lazy(() => import('./pages/VisaTypeList'));
 
 const VisaRoutes = [
   {
     path: '',
-    element: <Fragment/>
+    element: <Fragment />
   },
-  
+  {
+    path: 'visa-type-setup',
+    element: <VisaTypeSetup />
+  },
+  {
+    path: 'visa-type/list',
+    element: <VisaTypeList />
+  }
 ];
 
 export default VisaRoutes;
