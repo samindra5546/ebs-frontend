@@ -3,7 +3,7 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router-dom';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
-import useFlightUpdate from '../../../../flight/hooks/useFlightUpdate';
+import useInsuranceUpdate from '../../../hooks/useInsuranceUpdate';
 import BookingCustomerInfo from './Booking/BookingCustomerInfo';
 import BookingInfo from './Booking/BookingInfo';
 import PaymentDetails from './Booking/PaymentDetails';
@@ -34,24 +34,19 @@ const BookingInfoUpdateForm = () => {
     data: { data: bookingInfo } = {},
     isLoading: bookingInfoLoading,
     refetch: bookingInfoRefetch
-  } = useQuery(
-    [
-      `/api/InsuranceBooking/GetInsuranceBookingInfo?InsuranceBookingId=${requestId}`
-    ],
-    {
-      onSuccess: ({ data }) => setFormValues(data),
-      cacheTime: 0
-    }
-  );
+  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${requestId}`], {
+    onSuccess: ({ data }) => setFormValues(data),
+    cacheTime: 0
+  });
 
   const { mutate: bookingInfoMutation, isLoading: bookingInfoMutationLoading } =
-    useFlightUpdate({
-      endpoint: '/api/InsuranceBooking/UpdateInsuranceBookingData',
+    useInsuranceUpdate({
+      endpoint: '/api/Booking/UpdateBookingData',
       onSuccess: () => bookingInfoRefetch()
     });
 
   const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
-    payload['insuranceBookingPassengers'] = bookingPassengers.map((pax) => ({
+    payload['bookingPassengers'] = bookingPassengers.map((pax) => ({
       ...pax,
       insuranceBookingId: bookingInfo?.id
     }));

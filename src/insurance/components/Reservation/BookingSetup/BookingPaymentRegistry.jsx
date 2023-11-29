@@ -10,15 +10,9 @@ const BookingPaymentRegistry = () => {
     data: { data: bookingInfo } = {},
     isLoading: bookingInfoLoading,
     refetch: bookingInfoRefetch
-  } = useQuery(
-    [
-      `/api/InsuranceBooking/GetInsuranceBookingInfo?InsuranceBookingId=${requestId}`
-    ],
-    {
-      // onSuccess: ({ data }) => setFormValues(data),
-      cacheTime: 0
-    }
-  );
+  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${requestId}`], {
+    cacheTime: 0
+  });
 
   console.log(bookingInfo);
 

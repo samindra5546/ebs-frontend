@@ -46,10 +46,7 @@ const PaymentDetails = ({ control }) => {
     },
     {
       name: 'grossMargin',
-      value:
-        bookingInfo?.totalSellingPrice -
-        bookingInfo?.totalSupplierCost -
-        bookingInfo?.totalDiscount
+      value: totalSellingPrice - totalSupplierCost - totalDiscount
     }
   ];
 

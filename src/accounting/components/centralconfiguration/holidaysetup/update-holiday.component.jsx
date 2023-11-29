@@ -5,7 +5,7 @@ import usePut from '../../../hooks/use-put.hook';
 // External imports ...
 import { yupResolver } from '@hookform/resolvers/yup';
 import { differenceInDays } from 'date-fns';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Form } from 'react-bootstrap';
 import DatePicker from 'react-datepicker';
 import { Controller, useForm } from 'react-hook-form';

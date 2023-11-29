@@ -7,8 +7,6 @@ import ListView from './ListView';
 import PaymentDetailsCard from './PaymentDetailsCard';
 
 const BookingDetailsInvoiceCopy = ({ data }, ref) => {
-  const { tourDescription, policies } = data?.data;
-
   return (
     <div
       className="bg-white  container booking-invoice-container pt-4 mb-5"
@@ -22,8 +20,11 @@ const BookingDetailsInvoiceCopy = ({ data }, ref) => {
         <PaymentDetailsCard props={data} />
       </div>
 
-      <ListView htmlContent={tourDescription} title={'Tour Description'} />
-      <ListView htmlContent={policies} title={'Policies'} />
+      <ListView
+        htmlContent={data?.data?.tourDescription}
+        title={'Tour Description'}
+      />
+      <ListView htmlContent={data?.data?.policies} title={'Policies'} />
     </div>
   );
 };

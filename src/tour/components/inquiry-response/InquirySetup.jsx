@@ -6,18 +6,17 @@ import { Controller, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import formatDate from '../common/dateFormatter';
 import InquiryHistoryList from './InquiryHistoryList';
-import useTourUrlPagination from '$tour/hooks/useTourUrlPagination';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
   const navigate = useNavigate();
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null);
-  const [responseStatusbyId, setResponseStatusbyId] = useState(true);
   const [urlPtah, setUrlPath] = useState('');
   const [inquiryNumber, setInquiryNumber] = useState('');
   const [isClosed, setIsClosed] = useState(false);
@@ -120,7 +119,6 @@ const InquirySetup = () => {
           ? setValue('inquiryStatus', 2)
           : setValue('inquiryStatus', 5);
 
-        setResponseStatusbyId(data?.inquiryStatus == 5);
         setIsClosed(false);
       }
     }
@@ -212,8 +210,8 @@ const InquirySetup = () => {
                       urlPtah === 'generalInquiry'
                         ? navigate('/general-inquiry')
                         : urlPtah === 'tourPackageInquiry'
-                          ? navigate('/tour-package-inquiry')
-                          : navigate('/inquiry-response');
+                        ? navigate('/tour-package-inquiry')
+                        : navigate('/inquiry-response');
                     }}
                     style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
                     Back To List
@@ -414,7 +412,7 @@ const InquirySetup = () => {
                             </div>
                           )}
 
-                          {!responseStatusbyId && (
+                          {watch('inquiryStatus') != 5 && (
                             <div className="col-xl-12">
                               <div className="row">
                                 <div className="col-lg-12">
@@ -468,37 +466,49 @@ const InquirySetup = () => {
                                       htmlFor="inquiryStatus">
                                       Status
                                     </label>
-                                    <div
-                                      onChange={() =>
-                                        setResponseStatusbyId((state) => !state)
-                                      }
-                                      className="col-lg-8">
-                                      <p className="d-inline-block mb-0 ">
-                                        <input
-                                          type="radio"
-                                          checked={!responseStatusbyId}
-                                          value={2}
-                                          className=" align-middle"
-                                          {...register('inquiryStatus', {
-                                            valueAsNumber: true
-                                          })}
-                                        />
-                                        <span className="px-2">Reminder</span>
-                                      </p>
-                                      <p className="d-inline-block mb-0 mx-3">
-                                        <input
-                                          checked={responseStatusbyId}
-                                          type="radio"
-                                          value={5}
-                                          className="align-middle"
-                                          {...register('inquiryStatus', {
-                                            valueAsNumber: true
-                                          })}
-                                        />
-                                        <span className="px-2">
-                                          Close Inquiry
-                                        </span>
-                                      </p>
+                                    <div className="col-lg-8">
+                                      <Controller
+                                        name="inquiryStatus"
+                                        control={control}
+                                        render={({
+                                          field: { value, onChange }
+                                        }) => (
+                                          <div>
+                                            <div className="form-check form-check-inline cursor-pointer">
+                                              <input
+                                                className="form-check-input me-0"
+                                                type="radio"
+                                                checked={value === 2}
+                                                onChange={() => {
+                                                  onChange(2);
+                                                }}
+                                                id="inlineRadio1"
+                                              />
+                                              <label
+                                                className="form-check-label"
+                                                htmlFor="inlineRadio1">
+                                                Reminder
+                                              </label>
+                                            </div>
+                                            <div className="form-check form-check-inline cursor-pointer">
+                                              <input
+                                                className="form-check-input me-0"
+                                                type="radio"
+                                                checked={value === 5}
+                                                onChange={() => {
+                                                  onChange(5);
+                                                }}
+                                                id="inlineRadio2"
+                                              />
+                                              <label
+                                                className="form-check-label"
+                                                htmlFor="inlineRadio2">
+                                                Close Inquiry
+                                              </label>
+                                            </div>
+                                          </div>
+                                        )}
+                                      />
                                     </div>
                                   </div>
                                 </div>
@@ -550,3 +560,4 @@ const InquirySetup = () => {
 };
 
 export default InquirySetup;
+

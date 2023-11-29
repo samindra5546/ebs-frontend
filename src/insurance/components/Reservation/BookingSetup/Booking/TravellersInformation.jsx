@@ -5,6 +5,7 @@ import DatePickerController from '../../../../../flight/components/Common/FormCo
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
+import flightAPI from '../../../../../flight/helpers/flightAPI';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const TravellersInformation = ({ control }) => {
@@ -19,9 +20,13 @@ const TravellersInformation = ({ control }) => {
       ? parseInt(numberOfTravelers)
       : 1;
 
-  const { data: { data: nationalityOptions = [] } = {} } = useQuery([
-    '/api/Country/DropdownForNationalities'
-  ]);
+  const { data: { data: nationalityOptions = [] } = {} } = useQuery(
+    ['/api/Country/DropdownForNationalities'],
+    async () => {
+      const { data } = await flightAPI('/api/Country/DropdownForNationalities');
+      return data;
+    }
+  );
 
   const formInputs = [
     {
