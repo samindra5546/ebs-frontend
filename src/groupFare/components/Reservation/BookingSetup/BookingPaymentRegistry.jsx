@@ -9,14 +9,14 @@ import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
 
 const BookingPaymentRegistry = () => {
   const [searchParams] = useSearchParams();
-  const requestId = searchParams.get('requestId');
+  const bookingId = searchParams.get('bookingId');
   const { page, size } = useUrlPagination();
 
   const {
     data: { data: bookingInfo } = {},
     isLoading: bookingInfoLoading,
     refetch: bookingInfoRefetch
-  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${requestId}`], {
+  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${bookingId}`], {
     cacheTime: 0
   });
 

@@ -11,7 +11,7 @@ import TravellersInformation from './Booking/TravellersInformation';
 
 const BookingInfoUpdateForm = () => {
   const [searchParams] = useSearchParams();
-  const requestId = searchParams.get('requestId');
+  const bookingId = searchParams.get('bookingId');
   const { control, setValue, reset } = useForm({
     mode: 'all'
   });
@@ -34,7 +34,7 @@ const BookingInfoUpdateForm = () => {
     data: { data: bookingInfo } = {},
     isLoading: bookingInfoLoading,
     refetch: bookingInfoRefetch
-  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${requestId}`], {
+  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${bookingId}`], {
     onSuccess: ({ data }) => setFormValues(data),
     cacheTime: 0
   });

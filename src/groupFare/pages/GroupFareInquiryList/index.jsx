@@ -97,7 +97,7 @@ const GroupFareInquiryList = () => {
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Booking"
               onClick={() =>
-                navigate(`/group-fare-booking-setup?requestId=${row?.id}`)
+                navigate(`/group-fare-booking-setup?bookingId=${row?.id}`)
               }>
               <i className="fas fa-calendar-plus"></i>
             </button>
