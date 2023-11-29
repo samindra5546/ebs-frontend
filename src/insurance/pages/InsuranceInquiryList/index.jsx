@@ -8,10 +8,13 @@ import TableSearchBar from '../../../flight/components/Common/TableComponents/Ta
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
+import InquiryListFilters from '../../components/InquiryList/InquiryListFilters';
 import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 
 const InsuranceInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
+  const [queryFilters, setQueryFilters] = useState('');
+  const [show, setShow] = useState(false);
   const { page, size, searchParam } = useUrlPagination();
   const navigate = useNavigate();
 
@@ -22,6 +25,9 @@ const InsuranceInquiryList = () => {
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'requestId'
     },
     {
       field: 'customerName',
@@ -39,11 +45,8 @@ const InsuranceInquiryList = () => {
       )
     },
     {
-      field: 'dateofInquiry'
-    },
-    {
-      field: 'requestId',
-      headerName: 'Request Code'
+      field: 'dateofInquiry',
+      renderCell: ({ value }) => dateFormatter(value)
     },
     {
       field: 'phone',
@@ -122,8 +125,19 @@ const InsuranceInquiryList = () => {
     isLoading: allInquiriesLoading,
     refetch: allInquiriesRefetch
   } = useQuery([
-    `/api/Inquiry/GetInsuranceInquiryList?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}`
+    `/api/Inquiry/GetInsuranceInquiryList?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
   ]);
+
+  const toggleFilterMenu = () => {
+    setShow((prev) => {
+      if (!prev) {
+        return true;
+      }
+
+      setQueryFilters('');
+      return false;
+    });
+  };
   //#endregion
 
   //#region Inquiry List Mutations
@@ -160,9 +174,29 @@ const InsuranceInquiryList = () => {
       <PageTitle activeMenu="Inquiry List" motherMenu="Inquiry & Bookings" />
 
       <div className="card">
-        <div className="card-header d-flex justify-content-between gap-2">
-          <h4 className="card-title">Inquiry List</h4>
-          <TableSearchBar placeholderText="Enter Request ID" />
+        <div className="card-header d-block">
+          <div className="d-flex justify-content-between gap-2">
+            <h4 className="card-title">Inquiry List</h4>
+            <div className="d-flex gap-2 align-items-center">
+              <TableSearchBar placeholderText="Enter Request ID" />
+              <button
+                className={`action-btn-rounded ${
+                  show ? 'bg-danger' : 'bg-primary'
+                }`}
+                onClick={toggleFilterMenu}>
+                <i
+                  className={`fa ${
+                    show ? 'fa-times' : 'fa-filter'
+                  } text-white fs-5 d-block`}
+                />
+              </button>
+            </div>
+          </div>
+
+          <div className={`collapsible ${show ? 'open' : ''}`}>
+            <hr />
+            <InquiryListFilters setFilters={setQueryFilters} />
+          </div>
         </div>
 
         <div className="card-body table-container">
