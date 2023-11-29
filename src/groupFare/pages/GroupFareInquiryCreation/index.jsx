@@ -7,10 +7,10 @@ import ReactSelectInputController from '../../../flight/components/Common/FormCo
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import flightAPI from '../../../flight/helpers/flightAPI';
+import useGroupFareCreate from '../../hooks/useGroupFareCreate';
+import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
 const GroupFareInquiryCreation = () => {
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
@@ -75,7 +75,7 @@ const GroupFareInquiryCreation = () => {
   };
 
   const { mutate: inquiryCreateMutation, isLoading: inquiryCreateLoading } =
-    useFlightCreate({
+    useGroupFareCreate({
       endpoint: '/api/Inquiry/Add',
       onSuccess: ({ data }) => {
         setInquiryForUpdate(data?.data);
@@ -84,7 +84,7 @@ const GroupFareInquiryCreation = () => {
     });
 
   const { mutate: inquiryUpdateMutation, isLoading: inquiryUpdateLoading } =
-    useFlightUpdate({
+    useGroupFareUpdate({
       endpoint: '/api/Inquiry/UpdateGroupFareInquiryData',
       onSuccess: ({ data }) => {
         setInquiryForUpdate(data?.data);
@@ -138,8 +138,4 @@ const GroupFareInquiryCreation = () => {
 };
 
 export default GroupFareInquiryCreation;
-
-
-
-
 

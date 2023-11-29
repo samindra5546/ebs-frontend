@@ -10,13 +10,13 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import useFlightCreate from '../../../flight/hooks/useFlightCreate';
-import useFlightDelete from '../../../flight/hooks/useFlightDelete';
-import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import flightAPI from '../../../flight/helpers/flightAPI';
+import useGroupFareCreate from '../../hooks/useGroupFareCreate';
+import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import useGroupFareDelete from '../../hooks/useGroupFareDelete';
 
 const GroupFareSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
@@ -144,7 +144,7 @@ const GroupFareSupplier = () => {
 
   //#region Group Fare Supplier Mutations
   const { mutate: supplierCreateMutation, isLoading: supplierCreateLoading } =
-    useFlightCreate({
+    useGroupFareCreate({
       endpoint: '/api/Supplier/Add',
       onSuccess: () => {
         allGroupFareSupplierRefetch();
@@ -153,7 +153,7 @@ const GroupFareSupplier = () => {
     });
 
   const { mutate: supplierUpdateMutation, isLoading: supplierUpdateLoading } =
-    useFlightUpdate({
+    useGroupFareUpdate({
       endpoint: '/api/Supplier/Update',
       onSuccess: () => {
         reset();
@@ -162,7 +162,7 @@ const GroupFareSupplier = () => {
       }
     });
 
-  const { mutate: supplierDeleteMutation } = useFlightDelete({
+  const { mutate: supplierDeleteMutation } = useGroupFareDelete({
     endpoint: '/api/Supplier/Delete',
     onSuccess: () => {
       allGroupFareSupplierRefetch();
