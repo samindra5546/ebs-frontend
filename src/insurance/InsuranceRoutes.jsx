@@ -50,7 +50,7 @@ const InsuranceRoutes = [
     element: <InsuranceBookings />
   },
   {
-    path: 'insurance-booking-setup',
+    path: 'insurance-booking-setup/:bookingId',
     element: <InsuranceBookingSetup />
   }
 ];
