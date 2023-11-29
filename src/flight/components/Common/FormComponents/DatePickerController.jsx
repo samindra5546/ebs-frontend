@@ -35,7 +35,7 @@ const DatePickerController = ({
     <Controller
       name={name}
       control={control}
-      defaultValue={null}
+      defaultValue={''}
       render={({ field: { value, onChange }, fieldState: { error } }) => {
         const dateValue = moment(value);
         const isValidDate = !!value && dateValue?.isValid();
@@ -54,7 +54,7 @@ const DatePickerController = ({
               value={isValidDate ? dateValue.toDate() : null}
               onChange={(value) =>
                 onChange(
-                  value ? moment(value).format('YYYY-MM-DDTHH:mm:ss') : null
+                  value ? moment(value).format('YYYY-MM-DDTHH:mm:ss') : ''
                 )
               }
               {...otherProps}

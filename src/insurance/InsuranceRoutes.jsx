@@ -19,7 +19,7 @@ const InsuranceInquiryCreation = lazy(
 );
 const InsuranceBookings = lazy(() => import('./pages/InsuranceBookings'));
 const InsuranceBookingInvoices = lazy(
-  () => import('./pages/InsuranceBookings/InsuranceBookingInvoices')
+  () => import('./pages/InsuranceBookingInvoices')
 );
 
 //#endregion

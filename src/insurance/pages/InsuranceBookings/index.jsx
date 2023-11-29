@@ -10,8 +10,9 @@ import { prettyDateTime } from '../../../utilities/dateFormatter';
 import BookingListFilters from '../../components/Reservation/Bookings/BookingListFilters';
 
 const InsuranceBookings = () => {
-  const { page, size } = useUrlPagination();
+  const { page, size, searchParam } = useUrlPagination();
   const [show, setShow] = useState(false);
+  const [queryFilters, setQueryFilters] = useState('');
   const navigate = useNavigate();
 
   //#region Insurance Booking Queries
@@ -19,7 +20,9 @@ const InsuranceBookings = () => {
     data: { data: allBookings = {} } = {},
     isLoading: allBookingsLoading
     // refetch: refetchAllBookings
-  } = useQuery([`/api/Booking/GetAll?PageNumber=${page}&PageSize=${size}`]);
+  } = useQuery([
+    `/api/Booking/GetAll?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
+  ]);
 
   const tableColumns = [
     {
@@ -107,7 +110,7 @@ const InsuranceBookings = () => {
               <div className="d-flex justify-content-between">
                 <h4 className="card-title">Travel Insurance Booking List</h4>
                 <div className="d-flex gap-2 align-items-center">
-                  <TableSearchBar placeholder="Enter Request ID" />
+                  <TableSearchBar placeholderText="Enter Request ID" />
                   <button
                     className={`action-btn-rounded ${
                       show ? 'bg-danger' : 'bg-primary'
@@ -123,7 +126,7 @@ const InsuranceBookings = () => {
               </div>
               <div className={`collapsible ${show ? 'open' : ''}`}>
                 <hr />
-                <BookingListFilters />
+                <BookingListFilters setFilters={setQueryFilters} />
               </div>
             </div>
 
