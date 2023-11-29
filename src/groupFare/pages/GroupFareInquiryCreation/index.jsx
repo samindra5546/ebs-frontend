@@ -24,6 +24,20 @@ const GroupFareInquiryCreation = () => {
     }
   );
 
+  const { data: { data: supplierOptions = [] } = {} } = useQuery([
+    '/api/Supplier/DropdownForGroupFareSuppliers'
+  ]);
+
+  const { data: { data: cabinClasses = [] } = {} } = useQuery(
+    ['/api/CommonDropdown/DropdownForCabinClasses'],
+    async () => {
+      const { data } = await flightAPI(
+        '/api/CommonDropdown/DropdownForCabinClasses'
+      );
+      return data;
+    }
+  );
+
   const formInputs = [
     {
       name: 'customerName'
@@ -39,6 +53,22 @@ const GroupFareInquiryCreation = () => {
       name: 'email',
       inputProps: {
         type: 'email'
+      }
+    },
+    {
+      name: 'cabinClassId',
+      label: 'Cabin Class',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: cabinClasses
+      }
+    },
+    {
+      name: 'originCountryId',
+      label: 'Origin Country',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
       }
     },
     {
@@ -59,6 +89,21 @@ const GroupFareInquiryCreation = () => {
     },
     {
       name: 'numberOfTravelers',
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'commonSupplierId',
+      label: 'Common Supplier',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: supplierOptions
+      }
+    },
+    {
+      name: 'netInvoiceAmount',
+      label: 'Net Invoice Amount',
       inputProps: {
         type: 'number'
       }
@@ -138,4 +183,8 @@ const GroupFareInquiryCreation = () => {
 };
 
 export default GroupFareInquiryCreation;
+
+
+
+
 
