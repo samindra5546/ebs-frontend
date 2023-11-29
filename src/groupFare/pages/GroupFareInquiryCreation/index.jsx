@@ -10,14 +10,19 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useFlightCreate from '../../../flight/hooks/useFlightCreate';
 import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import { scrollToForm } from '../../../utilities/helperUtils';
+import flightAPI from '../../../flight/helpers/flightAPI';
 
 const GroupFareInquiryCreation = () => {
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
   const { control, handleSubmit, setValue, setFocus, reset } = useForm();
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Country/DropdownForCountries'
-  ]);
+  const { data: { data: countryOptions = [] } = {} } = useQuery(
+    ['/api/Country/DropdownForCountries'],
+    async () => {
+      const { data } = await flightAPI('/api/Country/DropdownForCountries');
+      return data;
+    }
+  );
 
   const formInputs = [
     {
@@ -71,7 +76,7 @@ const GroupFareInquiryCreation = () => {
 
   const { mutate: inquiryCreateMutation, isLoading: inquiryCreateLoading } =
     useFlightCreate({
-      endpoint: '/api/InsuranceInquiry/InsuranceInquiryRegistraionAdd',
+      endpoint: '/api/Inquiry/Add',
       onSuccess: ({ data }) => {
         setInquiryForUpdate(data?.data);
         setFormValues(data?.data);
@@ -80,7 +85,7 @@ const GroupFareInquiryCreation = () => {
 
   const { mutate: inquiryUpdateMutation, isLoading: inquiryUpdateLoading } =
     useFlightUpdate({
-      endpoint: '/api/InsuranceInquiry/InsuranceInquiryRegistraionUpdate',
+      endpoint: '/api/Inquiry/UpdateGroupFareInquiryData',
       onSuccess: ({ data }) => {
         setInquiryForUpdate(data?.data);
         setFormValues(data?.data);
@@ -133,3 +138,8 @@ const GroupFareInquiryCreation = () => {
 };
 
 export default GroupFareInquiryCreation;
+
+
+
+
+

@@ -122,13 +122,13 @@ const GroupFareInquiryList = () => {
     isLoading: allInquiriesLoading,
     refetch: allInquiriesRefetch
   } = useQuery([
-    `/api/InsuranceInquiry/GetInsuranceInquiryList?PageNumber=${page}&PageSize=${size}&CustomerName=${searchParam}`
+    `/api/Inquiry/GetGroupFareInquiryList?PageNumber=${page}&PageSize=${size}&CustomerName=${searchParam}`
   ]);
   //#endregion
 
   //#region Inquiry List Mutations
   const { mutate: inquiryDeclineMutation } = useFlightCreate({
-    endpoint: `/api/InsuranceInquiry/UpdateInsuranceInqueryStatusForDeclined?bookingInsuranceId=${inquiryIdForDecline}`,
+    endpoint: `/api/Inquiry/UpdateGroupFareInqueryStatusForDeclined?bookingGroupFareId=${inquiryIdForDecline}`,
     onSuccess: () => {
       allInquiriesRefetch();
       setInquiryIdForDecline(null);
@@ -183,3 +183,8 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
+
+
+
+
+

@@ -16,6 +16,7 @@ import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
+import flightAPI from '../../../flight/helpers/flightAPI';
 
 const GroupFareSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
@@ -39,9 +40,15 @@ const GroupFareSupplier = () => {
   const { control, handleSubmit, setValue, setFocus, reset } =
     useValidatedForm(supplierSchema);
 
-  const { data: { data: commonSuppliers = [] } = {} } = useQuery([
-    '/api/CommonSupplier/DropdownForSuppliers'
-  ]);
+  const { data: { data: commonSuppliers = [] } = {} } = useQuery(
+    ['/api/CommonSupplier/DropdownForSuppliers'],
+    async () => {
+      const { data } = await flightAPI(
+        '/api/CommonSupplier/DropdownForSuppliers'
+      );
+      return data;
+    }
+  );
 
   const formInputs = [
     {
@@ -75,7 +82,7 @@ const GroupFareSupplier = () => {
     refetch: allGroupFareSupplierRefetch
   } = useQuery(
     [
-      `/api/InsuranceSupplier/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+      `/api/Supplier/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -85,7 +92,7 @@ const GroupFareSupplier = () => {
   );
 
   const { data: { data: supplierForUpdate = {} } = {} } = useQuery(
-    [`/api/InsuranceSupplier/Get/${supplierIdForUpdate}`],
+    [`/api/Supplier/Get/${supplierIdForUpdate}`],
     {
       enabled: !!supplierIdForUpdate,
       onSuccess: ({ data }) => {
@@ -138,7 +145,7 @@ const GroupFareSupplier = () => {
   //#region Group Fare Supplier Mutations
   const { mutate: supplierCreateMutation, isLoading: supplierCreateLoading } =
     useFlightCreate({
-      endpoint: '/api/InsuranceSupplier/Add',
+      endpoint: '/api/Supplier/Add',
       onSuccess: () => {
         allGroupFareSupplierRefetch();
         reset();
@@ -147,7 +154,7 @@ const GroupFareSupplier = () => {
 
   const { mutate: supplierUpdateMutation, isLoading: supplierUpdateLoading } =
     useFlightUpdate({
-      endpoint: '/api/InsuranceSupplier/Update',
+      endpoint: '/api/Supplier/Update',
       onSuccess: () => {
         reset();
         setSupplierIdForUpdate(null);
@@ -156,7 +163,7 @@ const GroupFareSupplier = () => {
     });
 
   const { mutate: supplierDeleteMutation } = useFlightDelete({
-    endpoint: '/api/InsuranceSupplier/Delete',
+    endpoint: '/api/Supplier/Delete',
     onSuccess: () => {
       allGroupFareSupplierRefetch();
     }
@@ -236,3 +243,4 @@ const GroupFareSupplier = () => {
 };
 
 export default GroupFareSupplier;
+

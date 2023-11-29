@@ -17,6 +17,7 @@ import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
+import flightAPI from '../../../flight/helpers/flightAPI';
 
 const GroupFareInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
@@ -48,12 +49,16 @@ const GroupFareInquiryRequestResponse = () => {
     inquiryResponseSchema
   );
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Country/DropdownForCountries'
-  ]);
+  const { data: { data: countryOptions = [] } = {} } = useQuery(
+    ['/api/Country/DropdownForCountries'],
+    async () => {
+      const { data } = await flightAPI('/api/Country/DropdownForCountries');
+      return data;
+    }
+  );
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
-    '/api/InsuranceInquiry/DropdownForInquiryResponseStatus'
+    '/api/Inquiry/DropdownForInquiryResponseStatus'
   ]);
 
   const formInputs = [
@@ -148,7 +153,7 @@ const GroupFareInquiryRequestResponse = () => {
     isLoading: inquiryRequestDetailsLoading
   } = useQuery(
     [
-      `/api/InsuranceInquiry/GetInsuranceBookingInfoForInquiryResponse?InsuranceBookingId=${inquiryId}`
+      `/api/Inquiry/GetGroupFareBookingInfoForInquiryResponse?GroupFareBookingId=${inquiryId}`
     ],
     {
       refetchOnReconnect: false,
@@ -165,7 +170,7 @@ const GroupFareInquiryRequestResponse = () => {
     isLoading: allInquiryRequestResponseHistoryLoading,
     refetch: refetchAllInquiryRequestResponseHistory
   } = useQuery([
-    `/api/InsuranceInquiry/GetInsuranceBookingInquiryResponseList?InsuranceBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
+    `/api/Inquiry/GetGroupFareBookingInquiryResponseList?GroupFareBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   const tableColumns = [
@@ -202,7 +207,7 @@ const GroupFareInquiryRequestResponse = () => {
     mutate: inquiryResponseMutation,
     isLoading: inquiryResponseMutationLoading
   } = useFlightUpdate({
-    endpoint: '/api/InsuranceInquiry/InsuranceBookingAndResponseUpdate',
+    endpoint: '/api/Inquiry/UpdateGroupFareBookingAndResponseData',
     onSuccess: () => {
       handleFormReset();
       refetchAllInquiryRequestResponseHistory();
@@ -272,3 +277,13 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
+
+
+
+
+
+
+
+
+
+
