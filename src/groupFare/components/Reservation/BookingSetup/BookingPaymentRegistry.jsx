@@ -20,8 +20,6 @@ const BookingPaymentRegistry = () => {
     cacheTime: 0
   });
 
-  console.log(bookingInfo);
-
   return (
     <div>
       <div className="card">
