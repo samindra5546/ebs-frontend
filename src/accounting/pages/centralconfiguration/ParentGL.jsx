@@ -78,10 +78,21 @@ function ParentGL() {
 
   const columns = useMemo(
     () => [
-      { header: 'GL Name', accessorKey: 'accName' },
-
-      { header: 'GL Code', accessorKey: 'accountNo', filterFn: filterByColumn },
-
+      {
+        header: '',
+        accessorKey: 'accNameNav'
+      },
+      {
+        header: 'GL Name',
+        accessorKey: 'accName',
+        enableColumnFilter: true,
+        filterFn: filterByColumn
+      },
+      {
+        header: 'GL Code',
+        accessorKey: 'accountNo',
+        filterFn: filterByColumn
+      },
       {
         header: 'GL Type',
         accessorKey: 'accTypeName',

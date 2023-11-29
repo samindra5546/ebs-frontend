@@ -90,7 +90,7 @@ function CustomTreeTable({
                 cell: ({ row, getValue }) => (
                   <div
                     style={{
-                      paddingLeft: `${row.depth * 2}rem`
+                      paddingLeft: `${row.depth * 1}rem`
                     }}>
                     <>
                       {row.getCanExpand() ? (
