@@ -70,26 +70,19 @@ const InsuranceBookings = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button
+            {/* <button
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Invoices"
               onClick={() =>
                 navigate(`/insurance-bookings/invoices/${row?.id}`)
               }>
               <i className="fas fa-file-alt"></i>
-            </button>
+            </button> */}
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Edit"
-              onClick={() =>
-                navigate(`/insurance-booking-setup?requestId=${row?.id}`)
-              }>
+              onClick={() => navigate(`/insurance-booking-setup/${row?.id}`)}>
               <i className="fas fa-edit"></i>
-            </button>
-            <button
-              className="btn btn-danger shadow btn-xs sharp me-1"
-              title="Delete">
-              <i className="fas fa-trash"></i>
             </button>
             <button
               className="btn btn-secondary shadow btn-xs sharp"

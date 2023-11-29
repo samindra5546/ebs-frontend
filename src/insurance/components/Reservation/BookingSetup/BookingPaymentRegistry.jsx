@@ -1,16 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 const BookingPaymentRegistry = () => {
-  const [searchParams] = useSearchParams();
-  const requestId = searchParams.get('requestId');
+  const { bookingId } = useParams();
 
   const {
     data: { data: bookingInfo } = {},
     isLoading: bookingInfoLoading,
     refetch: bookingInfoRefetch
-  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${requestId}`], {
+  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${bookingId}`], {
     cacheTime: 0
   });
 

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useForm } from 'react-hook-form';
-import { useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
 import useInsuranceUpdate from '../../../hooks/useInsuranceUpdate';
 import BookingCustomerInfo from './Booking/BookingCustomerInfo';
@@ -10,8 +10,7 @@ import PaymentDetails from './Booking/PaymentDetails';
 import TravellersInformation from './Booking/TravellersInformation';
 
 const BookingInfoUpdateForm = () => {
-  const [searchParams] = useSearchParams();
-  const requestId = searchParams.get('requestId');
+  const { bookingId } = useParams();
   const { control, setValue, reset } = useForm({
     mode: 'all'
   });
@@ -34,7 +33,7 @@ const BookingInfoUpdateForm = () => {
     data: { data: bookingInfo } = {},
     isLoading: bookingInfoLoading,
     refetch: bookingInfoRefetch
-  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${requestId}`], {
+  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${bookingId}`], {
     onSuccess: ({ data }) => setFormValues(data),
     cacheTime: 0
   });
