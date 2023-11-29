@@ -381,7 +381,7 @@ const HeroBanner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`}
+                            lengthInfo={`(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`}
                             aspectRatioInfo={
                               HeroBannerImageUrlWidthForWeb /
                               HeroBannerImageUrlHeightForWeb
@@ -399,7 +399,7 @@ const HeroBanner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${HeroBannerAdsUrlWidth}px X Height: ${HeroBannerAdsUrlHeight}px)`}
+                            lengthInfo={`(Recommended size: Width: ${HeroBannerAdsUrlWidth}px X Height: ${HeroBannerAdsUrlHeight}px)`}
                             aspectRatioInfo={
                               HeroBannerAdsUrlWidth / HeroBannerAdsUrlHeight
                             }
@@ -444,3 +444,4 @@ const HeroBanner = () => {
 };
 
 export default HeroBanner;
+

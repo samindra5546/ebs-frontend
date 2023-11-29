@@ -273,7 +273,7 @@ const Company = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${CompanyImageWidth}px X Height: ${CompanyImageWidthHeight}px)`}
+                            lengthInfo={`(Recommended size: Width: ${CompanyImageWidth}px X Height: ${CompanyImageWidthHeight}px)`}
                             aspectRatioInfo={
                               CompanyImageWidth / CompanyImageWidthHeight
                             }
