@@ -382,7 +382,7 @@ const PaymentMethod = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`}
+                            lengthInfo={`(Recommended size: Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`}
                             aspectRatioInfo={
                               PaymentMethodImageUrlWidth /
                               PaymentMethodImageUrlHeight

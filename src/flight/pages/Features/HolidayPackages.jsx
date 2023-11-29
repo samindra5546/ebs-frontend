@@ -354,7 +354,7 @@ const HolidayPackages = () => {
                         <div className="col-lg-7" id="val-image">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={'(Width: 24px X Height: 24px)'}
+                            lengthInfo={`(Recommended size: Width: ${HolidayPackageImageWidth} px X Height: ${HolidayPackageImageHeight} px)`}
                             aspectRatioInfo={
                               HolidayPackageImageWidth /
                               HolidayPackageImageHeight
@@ -438,3 +438,4 @@ const HolidayPackages = () => {
 };
 
 export default HolidayPackages;
+

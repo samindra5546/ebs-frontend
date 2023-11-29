@@ -7,10 +7,10 @@ import ReactSelectInputController from '../../../flight/components/Common/FormCo
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import flightAPI from '../../../flight/helpers/flightAPI';
+import useGroupFareCreate from '../../hooks/useGroupFareCreate';
+import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
 const GroupFareInquiryCreation = () => {
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
@@ -20,6 +20,20 @@ const GroupFareInquiryCreation = () => {
     ['/api/Country/DropdownForCountries'],
     async () => {
       const { data } = await flightAPI('/api/Country/DropdownForCountries');
+      return data;
+    }
+  );
+
+  const { data: { data: supplierOptions = [] } = {} } = useQuery([
+    '/api/Supplier/DropdownForGroupFareSuppliers'
+  ]);
+
+  const { data: { data: cabinClasses = [] } = {} } = useQuery(
+    ['/api/CommonDropdown/DropdownForCabinClasses'],
+    async () => {
+      const { data } = await flightAPI(
+        '/api/CommonDropdown/DropdownForCabinClasses'
+      );
       return data;
     }
   );
@@ -39,6 +53,22 @@ const GroupFareInquiryCreation = () => {
       name: 'email',
       inputProps: {
         type: 'email'
+      }
+    },
+    {
+      name: 'cabinClassId',
+      label: 'Cabin Class',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: cabinClasses
+      }
+    },
+    {
+      name: 'originCountryId',
+      label: 'Origin Country',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
       }
     },
     {
@@ -62,6 +92,21 @@ const GroupFareInquiryCreation = () => {
       inputProps: {
         type: 'number'
       }
+    },
+    {
+      name: 'commonSupplierId',
+      label: 'Common Supplier',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: supplierOptions
+      }
+    },
+    {
+      name: 'netInvoiceAmount',
+      label: 'Net Invoice Amount',
+      inputProps: {
+        type: 'number'
+      }
     }
   ];
 
@@ -75,7 +120,7 @@ const GroupFareInquiryCreation = () => {
   };
 
   const { mutate: inquiryCreateMutation, isLoading: inquiryCreateLoading } =
-    useFlightCreate({
+    useGroupFareCreate({
       endpoint: '/api/Inquiry/Add',
       onSuccess: ({ data }) => {
         setInquiryForUpdate(data?.data);
@@ -84,7 +129,7 @@ const GroupFareInquiryCreation = () => {
     });
 
   const { mutate: inquiryUpdateMutation, isLoading: inquiryUpdateLoading } =
-    useFlightUpdate({
+    useGroupFareUpdate({
       endpoint: '/api/Inquiry/UpdateGroupFareInquiryData',
       onSuccess: ({ data }) => {
         setInquiryForUpdate(data?.data);

@@ -454,7 +454,7 @@ const SpecialOffers = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${SpecialOfferImageWidth}px X Height: ${SpecialOfferImageHeight}px)`}
+                            lengthInfo={`(Recommended size: Width: ${SpecialOfferImageWidth}px X Height: ${SpecialOfferImageHeight}px)`}
                             aspectRatioInfo={
                               SpecialOfferImageWidth / SpecialOfferImageHeight
                             }
@@ -495,3 +495,4 @@ const SpecialOffers = () => {
 };
 
 export default SpecialOffers;
+

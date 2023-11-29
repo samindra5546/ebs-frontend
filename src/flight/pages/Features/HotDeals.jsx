@@ -444,7 +444,7 @@ const HotDeals = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${HotDealImageWidth}px X Height: ${HotDealImageWidthHeight}px)`}
+                            lengthInfo={`(Recommended size: Width: ${HotDealImageWidth}px X Height: ${HotDealImageWidthHeight}px)`}
                             aspectRatioInfo={
                               HotDealImageWidth / HotDealImageWidthHeight
                             }
@@ -493,3 +493,4 @@ const HotDeals = () => {
 };
 
 export default HotDeals;
+

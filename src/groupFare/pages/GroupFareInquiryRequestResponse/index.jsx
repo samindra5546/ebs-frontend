@@ -13,11 +13,11 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
-import flightAPI from '../../../flight/helpers/flightAPI';
+import groupFareAPI from '../../helpers/groupFareAPI';
+import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
 const GroupFareInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
@@ -52,7 +52,7 @@ const GroupFareInquiryRequestResponse = () => {
   const { data: { data: countryOptions = [] } = {} } = useQuery(
     ['/api/Country/DropdownForCountries'],
     async () => {
-      const { data } = await flightAPI('/api/Country/DropdownForCountries');
+      const { data } = await groupFareAPI('/api/Country/DropdownForCountries');
       return data;
     }
   );
@@ -206,7 +206,7 @@ const GroupFareInquiryRequestResponse = () => {
   const {
     mutate: inquiryResponseMutation,
     isLoading: inquiryResponseMutationLoading
-  } = useFlightUpdate({
+  } = useGroupFareUpdate({
     endpoint: '/api/Inquiry/UpdateGroupFareBookingAndResponseData',
     onSuccess: () => {
       handleFormReset();
@@ -277,13 +277,4 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
-
-
-
-
-
-
-
-
-
 
