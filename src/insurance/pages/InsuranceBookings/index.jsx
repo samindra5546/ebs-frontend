@@ -24,6 +24,17 @@ const InsuranceBookings = () => {
     `/api/Booking/GetAll?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
   ]);
 
+  const toggleFilterMenu = () => {
+    setShow((prev) => {
+      if (!prev) {
+        return true;
+      }
+
+      setQueryFilters('');
+      return false;
+    });
+  };
+
   const tableColumns = [
     {
       field: 'id',
@@ -115,7 +126,7 @@ const InsuranceBookings = () => {
                     className={`action-btn-rounded ${
                       show ? 'bg-danger' : 'bg-primary'
                     }`}
-                    onClick={() => setShow((prev) => !prev)}>
+                    onClick={toggleFilterMenu}>
                     <i
                       className={`fa ${
                         show ? 'fa-times' : 'fa-filter'
