@@ -244,8 +244,3 @@ const GroupFareSupplier = () => {
 
 export default GroupFareSupplier;
 
-
-
-
-
-
