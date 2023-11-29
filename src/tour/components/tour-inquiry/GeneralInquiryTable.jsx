@@ -186,6 +186,7 @@ export const GeneralInquiryTable = ({
                               className="btn btn-danger shadow sharp m-1"
                               disabled={inquiryStatus === 'Declined'}
                               onClick={() => {
+                                console.log(first)
                                 generalInquiryDeclineHandler(tourInquiryId);
                               }}>
                               Decline

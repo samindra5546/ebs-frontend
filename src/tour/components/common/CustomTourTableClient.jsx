@@ -19,7 +19,7 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     state: {
-      globalFilter: filtering
+      globalFilter: filtering.trim()
     },
     onGlobalFilterChanged: setFiltering
   });
