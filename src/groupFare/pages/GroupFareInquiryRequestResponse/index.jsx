@@ -16,8 +16,8 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
-import groupFareAPI from '../../helpers/groupFareAPI';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import flightAPI from '../../../flight/helpers/flightAPI';
 
 const GroupFareInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
@@ -52,7 +52,7 @@ const GroupFareInquiryRequestResponse = () => {
   const { data: { data: countryOptions = [] } = {} } = useQuery(
     ['/api/Country/DropdownForCountries'],
     async () => {
-      const { data } = await groupFareAPI('/api/Country/DropdownForCountries');
+      const { data } = await flightAPI('/api/Country/DropdownForCountries');
       return data;
     }
   );

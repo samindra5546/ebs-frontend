@@ -39,10 +39,11 @@ const GroupFareInquiryList = () => {
       )
     },
     {
-      field: 'dateofInquiry'
+      field: 'dateofInquiry',
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'requestId',
+      field: 'requestCode',
       headerName: 'Request Code'
     },
     {
@@ -88,9 +89,7 @@ const GroupFareInquiryList = () => {
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Response"
               onClick={() =>
-                navigate(
-                  `/group-fare-inquiry-list/response/${row?.groupFareBookingId}`
-                )
+                navigate(`/group-fare-inquiry-list/response/${row?.id}`)
               }>
               <i className="fas fa-reply"></i>
             </button>
@@ -98,9 +97,7 @@ const GroupFareInquiryList = () => {
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Booking"
               onClick={() =>
-                navigate(
-                  `/group-fare-booking-setup?requestId=${row?.groupFareBookingId}`
-                )
+                navigate(`/group-fare-booking-setup?requestId=${row?.id}`)
               }>
               <i className="fas fa-calendar-plus"></i>
             </button>
@@ -183,8 +180,5 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
-
-
-
 
 
