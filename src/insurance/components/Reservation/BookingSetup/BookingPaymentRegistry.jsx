@@ -14,7 +14,7 @@ const BookingPaymentRegistry = () => {
     cacheTime: 0
   });
 
-  console.log(bookingInfo);
+  console.log(bookingInfo, bookingInfoLoading, bookingInfoRefetch);
 
   return (
     <div>
@@ -36,3 +36,4 @@ const BookingPaymentRegistry = () => {
 };
 
 export default BookingPaymentRegistry;
+

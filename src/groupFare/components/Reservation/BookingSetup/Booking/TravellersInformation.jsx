@@ -6,6 +6,7 @@ import FormInputLabel from '../../../../../flight/components/Common/FormComponen
 import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
+import flightAPI from '../../../../../flight/helpers/flightAPI';
 
 const TravellersInformation = ({ control }) => {
   const numberOfTravelers = useWatch({
@@ -19,9 +20,13 @@ const TravellersInformation = ({ control }) => {
       ? parseInt(numberOfTravelers)
       : 1;
 
-  const { data: { data: nationalityOptions = [] } = {} } = useQuery([
-    '/api/Country/DropdownForNationalities'
-  ]);
+  const { data: { data: nationalityOptions = [] } = {} } = useQuery(
+    ['/api/Country/DropdownForNationalities'],
+    async () => {
+      const { data } = await flightAPI('/api/Country/DropdownForNationalities');
+      return data;
+    }
+  );
 
   const formInputs = [
     {
@@ -101,3 +106,4 @@ const TravellersInformation = ({ control }) => {
 };
 
 export default TravellersInformation;
+

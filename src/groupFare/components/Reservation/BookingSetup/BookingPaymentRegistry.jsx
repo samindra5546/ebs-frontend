@@ -10,20 +10,30 @@ const BookingPaymentRegistry = () => {
     data: { data: bookingInfo } = {},
     isLoading: bookingInfoLoading,
     refetch: bookingInfoRefetch
-  } = useQuery(
-    [
-      `/api/InsuranceBooking/GetInsuranceBookingInfo?InsuranceBookingId=${requestId}`
-    ],
-    {
-      // onSuccess: ({ data }) => setFormValues(data),
-      cacheTime: 0
-    }
-  );
+  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${requestId}`], {
+    cacheTime: 0
+  });
+
+  console.log(bookingInfo, bookingInfoLoading, bookingInfoRefetch);
+
   return (
-    <div className="card">
-      <div className="card-body"></div>
+    <div>
+      <div className="card">
+        <div className="card-header">
+          <h4 className="card-title">Group Fare Payment Claim</h4>
+        </div>
+        <div className="card-body"></div>
+      </div>
+
+      <div className="card">
+        <div className="card-header">
+          <h4 className="card-title">Group Fare Payment History List</h4>
+        </div>
+        <div className="card-body"></div>
+      </div>
     </div>
   );
 };
 
 export default BookingPaymentRegistry;
+

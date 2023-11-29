@@ -34,19 +34,14 @@ const BookingInfoUpdateForm = () => {
     data: { data: bookingInfo } = {},
     isLoading: bookingInfoLoading,
     refetch: bookingInfoRefetch
-  } = useQuery(
-    [
-      `/api/InsuranceBooking/GetInsuranceBookingInfo?InsuranceBookingId=${requestId}`
-    ],
-    {
-      onSuccess: ({ data }) => setFormValues(data),
-      cacheTime: 0
-    }
-  );
+  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${requestId}`], {
+    onSuccess: ({ data }) => setFormValues(data),
+    cacheTime: 0
+  });
 
   const { mutate: bookingInfoMutation, isLoading: bookingInfoMutationLoading } =
     useFlightUpdate({
-      endpoint: '/api/InsuranceBooking/UpdateInsuranceBookingData',
+      endpoint: '/api/Booking/UpdateGroupFareBookingData',
       onSuccess: () => bookingInfoRefetch()
     });
 
@@ -107,3 +102,5 @@ const BookingInfoUpdateForm = () => {
 };
 
 export default BookingInfoUpdateForm;
+
+

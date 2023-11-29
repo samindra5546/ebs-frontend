@@ -4,14 +4,19 @@ import DatePickerController from '../../../../../flight/components/Common/FormCo
 import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormBuilder from '../../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
+import flightAPI from '../../../../../flight/helpers/flightAPI';
 
 const BookingInfo = ({ control }) => {
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Country/DropdownForCountries'
-  ]);
+  const { data: { data: countryOptions = [] } = {} } = useQuery(
+    ['/api/Country/DropdownForCountries'],
+    async () => {
+      const { data } = await flightAPI('/api/Country/DropdownForCountries');
+      return data;
+    }
+  );
 
   const { data: { data: supplierOptions = [] } = {} } = useQuery([
-    '/api/CommonSupplier/DropdownForSuppliers'
+    '/api/Supplier/DropdownForGroupFareSuppliers'
   ]);
 
   const formInputs = [
@@ -70,3 +75,6 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
+
+
+
