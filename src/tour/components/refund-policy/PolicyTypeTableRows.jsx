@@ -195,10 +195,14 @@ export const PolicyTypeTableRows = ({
       </td>
       <td className="text-center">
         <button
+          id={`add-tooltip-${index}`}
           type="button"
           className={`btn btn-lg btn-success shadow px-2 py-0 ${
             errors?.policyMethods?.[index] ? 'mb-4' : ''
           }`}
+          data-toggle="tooltip"
+          data-placement="top"
+          title="Add Policy Method"
           onClick={() =>
             append({
               policyTypeId: 0,
@@ -212,10 +216,14 @@ export const PolicyTypeTableRows = ({
       </td>
       <td className="text-center">
         <button
+          id={`delete-tooltip-${index}`}
           type="button"
           className={`btn btn-lg btn-danger shadow px-2 py-0 ms-2 ${
             errors?.policyMethods?.[index] ? 'mb-4' : ''
           }`}
+          data-toggle="tooltip"
+          data-placement="top"
+          title="Delete Policy Method"
           disabled={disableDelete}
           onClick={() => {
             if (index > 0) remove(index);
