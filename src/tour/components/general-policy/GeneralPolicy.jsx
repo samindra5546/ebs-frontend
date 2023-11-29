@@ -88,7 +88,7 @@ const GeneralPolicy = () => {
     defaultValues: initialValues
   });
 
-  const markupType = useWatch({
+  let markupType = useWatch({
     control,
     name: [
      'markupType'
@@ -104,7 +104,10 @@ const GeneralPolicy = () => {
     `/generalPolicies`,
     {
       // enabled: generalPolicyId == null
-    }
+      onSuccess: (data) => {
+        setValue('markupType',data?.isDefaultMarkupInPercentage === true ? 2 : 1)
+      }
+    },
   );
 
   const setFormValues = (data) => {
