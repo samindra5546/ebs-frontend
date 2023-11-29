@@ -7,7 +7,6 @@ import ReactSelectInputController from '../../../flight/components/Common/FormCo
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import flightAPI from '../../../flight/helpers/flightAPI';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
@@ -16,13 +15,9 @@ const InsuranceInquiryCreation = () => {
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
   const { control, handleSubmit, setValue, setFocus, reset } = useForm();
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery(
-    ['/api/Country/DropdownForCountries'],
-    async () => {
-      const { data } = await flightAPI('/api/Country/DropdownForCountries');
-      return data;
-    }
-  );
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
 
   const formInputs = [
     {
