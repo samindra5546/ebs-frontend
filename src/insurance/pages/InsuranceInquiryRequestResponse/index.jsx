@@ -13,7 +13,6 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import flightAPI from '../../../flight/helpers/flightAPI';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
@@ -49,13 +48,9 @@ const InsuranceInquiryRequestResponse = () => {
     inquiryResponseSchema
   );
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery(
-    ['/api/Country/DropdownForCountries'],
-    async () => {
-      const { data } = await flightAPI('/api/Country/DropdownForCountries');
-      return data;
-    }
-  );
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
     '/api/Inquiry/DropdownForInquiryResponseStatus'
