@@ -8,6 +8,7 @@ const InsuranceBookingSetup = () => {
   return (
     <div>
       <PageTitle
+        isBack
         activeMenu={'Travel Insurance Booking Setup'}
         motherMenu={'Inquiry & Bookings'}
       />

@@ -122,7 +122,7 @@ const InsuranceInquiryList = () => {
     isLoading: allInquiriesLoading,
     refetch: allInquiriesRefetch
   } = useQuery([
-    `/api/Inquiry/GetInsuranceInquiryList?PageNumber=${page}&PageSize=${size}&CustomerName=${searchParam}`
+    `/api/Inquiry/GetInsuranceInquiryList?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}`
   ]);
   //#endregion
 
@@ -162,7 +162,7 @@ const InsuranceInquiryList = () => {
       <div className="card">
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">Inquiry List</h4>
-          <TableSearchBar placeholderText="Customer Name" />
+          <TableSearchBar placeholderText="Enter Request ID" />
         </div>
 
         <div className="card-body table-container">
