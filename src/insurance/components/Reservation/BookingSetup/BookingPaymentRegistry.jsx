@@ -17,7 +17,7 @@ const BookingPaymentRegistry = () => {
     cacheTime: 0
   });
 
-  console.log(bookingInfo, bookingInfoLoading, bookingInfoRefetch);
+  console.log(bookingInfo);
 
   return (
     <div>
@@ -45,9 +45,6 @@ const BookingPaymentRegistry = () => {
             className="primary-table-bordered table-bordered mt-2">
             <thead className="thead-primary">
               <tr>
-                <th scope="col" className="text-center" style={{ width: '3%' }}>
-                  SL No
-                </th>
                 <th scope="col" className="w-25">
                   Total Service Amount
                 </th>
@@ -62,31 +59,16 @@ const BookingPaymentRegistry = () => {
                 </th>
               </tr>
             </thead>
-            {bookingInfoLoading ? (
-              <TableLoaderSkeleton rowCount={size} />
-            ) : (
-              <tbody>
-                {!bookingInfo?.length ? (
-                  <TableEmptyMessage />
-                ) : (
-                  bookingInfo?.map((item, idx) => {
-                    return (
-                      <tr key={idx}>
-                        <th className="text-center">
-                          {(page - 1) * size + (idx + 1)}
-                        </th>
-                        <td>{item?.serviceAmount}</td>
-                        <td>{item?.totalPaid}</td>
-                        <td>{item?.totalDue}</td>
-                        <td>
-                          <input type="text" className="form-control" />
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            )}
+            <tbody>
+              <tr>
+                <td>{bookingInfo?.netInvoiceAmount}</td>
+                <td>{bookingInfo?.totalPaidAmount}</td>
+                <td>{bookingInfo?.totalDueAmount}</td>
+                <td>
+                  <input type="text" className="form-control" />
+                </td>
+              </tr>
+            </tbody>
           </Table>
           <div className="d-flex justify-content-end">
             <div className="d-flex gap-3">
@@ -168,4 +150,9 @@ const BookingPaymentRegistry = () => {
 };
 
 export default BookingPaymentRegistry;
+
+
+
+
+
 
