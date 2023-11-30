@@ -94,7 +94,7 @@ function ChartOfAccounting() {
       {
         accessorKey: 'accStatus',
         header: 'Status',
-        enableColumnFilter: false,
+        enableColumnFilter: true,
         filterFn: filterByColumn,
         cell: (info) => {
           let value = info.getValue();

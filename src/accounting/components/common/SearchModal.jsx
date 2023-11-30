@@ -109,11 +109,11 @@ const SearchModal = ({
     refetch
   } = useGET(
     API.GetChartOfAccountForSearching +
-      `?accountCriteria=${criteria}
+    `?accountCriteria=${criteria}
       &pageNumber=${search ? 1 : page}
       &pageSize=${pagesize}
     ` +
-      `${params ? params : ''}`
+    `${params ? params : ''}`
   );
 
   const _handleSubmit = (formData) => {
@@ -126,8 +126,7 @@ const SearchModal = ({
     }
 
     const queryParams =
-      `&accountType=${formData?.accountType || ''}&categoryId=${
-        formData.categoryId || ''
+      `&accountType=${formData?.accountType || ''}&categoryId=${formData.categoryId || ''
       }
     &accountNo=${formData?.accountNo || ''}
     &accountName=${formData?.accountName?.trim() || ''}
@@ -168,7 +167,7 @@ const SearchModal = ({
                               label="Parent Account"
                               type="radio"
                               value="p"
-                              checked={field.value === 'p'}
+                              checked={criteria === 'p'}
                               onChange={() => field.onChange('p')}
                               disabled={criteria === 'c' ? true : false}
                             />
@@ -177,7 +176,7 @@ const SearchModal = ({
                               label="Subsidiary Account"
                               type="radio"
                               value="c"
-                              checked={field.value === 'c'}
+                              checked={criteria === 'c'}
                               onChange={() => field.onChange('c')}
                               disabled={criteria === 'p' ? true : false}
                             />

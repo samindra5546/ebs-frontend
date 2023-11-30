@@ -89,7 +89,7 @@ function SubsidiaryGL() {
       },
       {
         accessorKey: 'accStatus',
-        enableColumnFilter: false,
+        enableColumnFilter: true,
         filterFn: filterByColumn,
         header: 'Status',
         cell: (info) => {
