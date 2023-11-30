@@ -88,7 +88,7 @@ const GeneralPolicy = () => {
     defaultValues: initialValues
   });
 
-  let markupType = useWatch({
+  const markupType = useWatch({
     control,
     name: [
      'markupType'
