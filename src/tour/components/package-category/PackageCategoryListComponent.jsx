@@ -123,7 +123,7 @@ const PackageCategoryListComponent = () => {
       )
     }),
     columnHelper.accessor('id', {
-      header: () => <span>Action</span>,
+      header: () => <span>Actions</span>,
       cell: packageCategoryActionFn
     })
   ];

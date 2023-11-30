@@ -25,6 +25,7 @@ const GeneralPolicy = () => {
         .transform((val, orig) => (orig == '' ? undefined : val)),
       priceRange1: yup
         .number()
+        .typeError('Must be a number')
         .min(0, 'Cannot be less than 0')
         .max(1000000000, 'Cannot be greater than 1000000000')
         .test(
@@ -32,12 +33,12 @@ const GeneralPolicy = () => {
           'Price range 1 should be less than price range 2 and price range 3',
           function (value, testContext) {
             const a2 = testContext?.parent?.priceRange2;
-            console.log({ testContext, value });
             return value < a2;
           }
         ),
       priceRange2: yup
         .number()
+        .typeError('Must be a number')
         .min(0, 'Cannot be less than 0')
         .max(1000000000, 'Cannot be greater than 1000000000')
         .test(
@@ -51,6 +52,7 @@ const GeneralPolicy = () => {
         ),
       priceRange3: yup
         .number()
+        .typeError('Must be a number')
         .min(0, 'Cannot be less than 0')
         .max(1000000000, 'Cannot be greater than 1000000000')
         .test(
@@ -77,7 +79,6 @@ const GeneralPolicy = () => {
     register,
     handleSubmit,
     setValue,
-    getValues,
     clearErrors,
     trigger,
     control,
@@ -104,7 +105,10 @@ const GeneralPolicy = () => {
     `/generalPolicies`,
     {
       // enabled: generalPolicyId == null
-    }
+      onSuccess: (data) => {
+        setValue('markupType',data?.isDefaultMarkupInPercentage === true ? 2 : 1)
+      }
+    },
   );
 
   const setFormValues = (data) => {
