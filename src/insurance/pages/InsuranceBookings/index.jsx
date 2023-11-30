@@ -79,25 +79,7 @@ const InsuranceBookings = () => {
       field: 'supplierName'
     },
     {
-      field: 'totalSupplierCost'
-    },
-    {
-      field: 'totalSellingPrice'
-    },
-    {
-      field: 'totalDiscount'
-    },
-    {
       field: 'netInvoiceAmount'
-    },
-    {
-      field: 'totalPaidAmount'
-    },
-    {
-      field: 'totalDueAmount'
-    },
-    {
-      field: 'grossMargin'
     },
     {
       field: 'action',
@@ -114,9 +96,9 @@ const InsuranceBookings = () => {
               <i className="fas fa-edit"></i>
             </button>
             <button
-              className="btn btn-secondary shadow btn-xs sharp"
-              title="Cancel"
-              onClick={() => handleInquiryDecline(row?.id)}>
+              className="btn btn-danger shadow btn-xs sharp"
+              title="Decline"
+              onClick={() => handleInquiryDecline(row?.insuranceBookingId)}>
               <i className="fas fa-times"></i>
             </button>
           </div>
