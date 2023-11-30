@@ -31,6 +31,9 @@ const CRMAllCustomers = lazy(
 const CRMAllTravelers = lazy(
   () => import('./pages/CRMSupportReports/CRMAllTravelers/CRMAllTravelers')
 );
+const CRMCustomerProfile = lazy(
+  () => import('./pages/CRMSupportReports/CRMAllCustomers/CRMCustomerProfile')
+);
 
 const CRMRoutes = [
   {
@@ -56,6 +59,10 @@ const CRMRoutes = [
   {
     path: 'crm-all-travelers',
     element: <CRMAllTravelers />
+  },
+  {
+    path: 'crm-customer-profile/:customer_id',
+    element: <CRMCustomerProfile />
   }
 ];
 
