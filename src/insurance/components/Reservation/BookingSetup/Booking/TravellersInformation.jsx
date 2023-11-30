@@ -51,7 +51,7 @@ const TravellersInformation = ({ control }) => {
           className="btn btn-secondary"
           type="button"
           onClick={() => append({})}>
-          + Segment
+          + Traveller
         </button>
       </div>
 
@@ -64,6 +64,7 @@ const TravellersInformation = ({ control }) => {
                 <u>Traveller {index + 1}:</u>
               </h6>
             </div>
+
             <Controller
               control={control}
               name={'id'}
