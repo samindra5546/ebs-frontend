@@ -34,10 +34,13 @@ const CRMAllInProgressRequests = () => {
 
   return (
     <>
-      <PageTitle activeMenu="All Support Requests" motherMenu="All Support" />
+      <PageTitle
+        activeMenu="All In-Progress Requests"
+        motherMenu="All Support"
+      />
       <div className="card">
         <div className="card-header d-flex justify-content-between gap-2">
-          <h4 className="card-title">All Support Requests List</h4>
+          <h4 className="card-title">All In-Progress Requests List</h4>
           <TableSearchBar placeholderText="Search" />
         </div>
         <div className="card-body table-container">
