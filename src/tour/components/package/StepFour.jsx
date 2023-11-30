@@ -261,7 +261,8 @@ const StepFour = ({
     reqFormData.append('packageCostPricePerPerson', stepFour.netPrice);
     reqFormData.append('cancellationText', stepFour?.cancellationText ?? '');
     if (stepFour.currentMarkUp) {
-      reqFormData.append('currentMarkUp', parseInt(stepFour.currentMarkUp));
+      // Update by Shourov - Current markup can be a fraction number
+      reqFormData.append('currentMarkUp', parseFloat(stepFour.currentMarkUp));
     }
 
     reqFormData.append('isGeneralDiscountApplicable', !!stepFour.discount);
@@ -270,7 +271,8 @@ const StepFour = ({
       stepFour?.isDiscountInPercentage
     );
     if (stepFour.discount) {
-      reqFormData.append('generalDiscount', parseInt(stepFour.discount));
+      // Update by Shourov - Discount can be a fraction number
+      reqFormData.append('generalDiscount', parseFloat(stepFour.discount));
     }
     if (stepFour.refundPolicyId > 0) {
       reqFormData.append('refundPolicyId', stepFour.refundPolicyId);
@@ -404,7 +406,11 @@ const StepFour = ({
 
   return (
     <>
-      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+      <form
+        className="form-valide"
+        onSubmit={handleSubmit(onSubmit)}
+        // Update by Shourov. noValidate disables browser validation, so fraction inputs get accepted by the browser.
+        noValidate>
         <div className="card">
           <div className="card-body">
             <h4 className="mt-3 fw-bold fs-3">Policy Setup</h4>
@@ -691,8 +697,8 @@ const StepFour = ({
                       {discount
                         ? calcValue.discountPrice.toFixed(2)
                         : currentMarkUp
-                          ? calcValue?.salePrice.toFixed(2)
-                          : calcValue.netPrice.toFixed(2)}{' '}
+                        ? calcValue?.salePrice.toFixed(2)
+                        : calcValue.netPrice.toFixed(2)}{' '}
                       BDT
                     </h4>
                   </div>
