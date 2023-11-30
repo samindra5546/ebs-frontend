@@ -3,11 +3,11 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router-dom';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
-import useFlightUpdate from '../../../../flight/hooks/useFlightUpdate';
 import BookingCustomerInfo from './Booking/BookingCustomerInfo';
 import BookingInfo from './Booking/BookingInfo';
 import PaymentDetails from './Booking/PaymentDetails';
 import TravellersInformation from './Booking/TravellersInformation';
+import useGroupFareUpdate from '../../../hooks/useGroupFareUpdate';
 
 const BookingInfoUpdateForm = () => {
   const [searchParams] = useSearchParams();
@@ -40,7 +40,7 @@ const BookingInfoUpdateForm = () => {
   });
 
   const { mutate: bookingInfoMutation, isLoading: bookingInfoMutationLoading } =
-    useFlightUpdate({
+    useGroupFareUpdate({
       endpoint: '/api/Booking/UpdateGroupFareBookingData',
       onSuccess: () => bookingInfoRefetch()
     });
