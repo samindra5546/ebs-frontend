@@ -112,7 +112,7 @@ function ParentGL() {
       },
       {
         accessorKey: 'accStatus',
-        enableColumnFilter: false,
+        enableColumnFilter: true,
         filterFn: filterByColumn,
         header: 'Status',
         cell: (info) => {
@@ -120,7 +120,7 @@ function ParentGL() {
           if (value) {
             return '🟢 Active';
           } else {
-            return '🔴 InActive';
+            return '🔴 In Active';
           }
         }
       },

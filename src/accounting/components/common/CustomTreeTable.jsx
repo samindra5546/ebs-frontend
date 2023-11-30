@@ -9,8 +9,27 @@ import React, { memo, useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 
+// column filter component
 function Filter({ column, setExpandedAllRow }) {
   const columnFilterValue = column.getFilterValue();
+
+  // status dropdown style
+  const dropdownStyle = { height: '35px', color: 'black', borderRadius: '7px' };
+
+  if (column.id === 'accStatus') {
+    return (
+      <select
+        style={dropdownStyle}
+        onChange={(e) => {
+          setExpandedAllRow(true);
+          column.setFilterValue(e.target.value ?? '');
+        }}>
+        <option value={''}>-- Select --</option>
+        <option value={true}>Active</option>
+        <option value={false}>In Active</option>
+      </select>
+    );
+  }
 
   return (
     <input
@@ -27,6 +46,7 @@ function Filter({ column, setExpandedAllRow }) {
   );
 }
 
+// checkbox component
 function IndeterminateCheckbox({ indeterminate, className = '', ...rest }) {
   const ref = React.useRef(null);
 
@@ -46,6 +66,7 @@ function IndeterminateCheckbox({ indeterminate, className = '', ...rest }) {
   );
 }
 
+// tree table component
 function CustomTreeTable({
   columns,
   data,
@@ -221,7 +242,7 @@ function CustomTreeTable({
     // format td value
     let formattedCellValue = '';
 
-    if (cellValue) {
+    if (cellValue || cellValue === false) {
       formattedCellValue = cellValue.toString().toLowerCase();
     }
 
@@ -247,13 +268,20 @@ function CustomTreeTable({
     }
   };
 
-  // side-effects
-  // useEffect(() => {}, [globalFilter]);
+  // headers 1st item style
+  const fnFirstColStyle = (index) => {
+    if (index === 0) {
+      return {
+        width: '10px'
+      };
+    }
+  };
 
   // return table layout with data
   return (
     <div className="p-2">
-      {enableGlobalFilter && (
+      {/* global filtering... */}
+      {/* {enableGlobalFilter && (
         <div className="mb-3">
           <div className="input-group">
             <div className="form-outline">
@@ -270,15 +298,18 @@ function CustomTreeTable({
             </div>
           </div>
         </div>
-      )}
+      )} */}
 
       <Table responsive className="primary-table-bordered table-bordered">
         <thead className="thead-primary">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
+              {headerGroup.headers.map((header, headerIndex) => {
                 return (
-                  <th key={header.id} colSpan={header.colSpan}>
+                  <th
+                    key={header.id}
+                    colSpan={header.colSpan}
+                    style={fnFirstColStyle(headerIndex)}>
                     {header.isPlaceholder ? null : (
                       <div>
                         {flexRender(

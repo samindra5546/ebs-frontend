@@ -56,8 +56,14 @@ function ChartOfAccounting() {
   const columns = useMemo(
     () => [
       {
-        accessorKey: 'accName',
+        header: '',
+        accessorKey: 'accNameNav'
+      },
+      {
         header: 'GL Name',
+        accessorKey: 'accName',
+        enableColumnFilter: true,
+        filterFn: filterByColumn,
         cell: (info) => info.getValue() ?? 'N/A'
       },
       {
@@ -95,7 +101,7 @@ function ChartOfAccounting() {
           if (value) {
             return '🟢 Active';
           } else {
-            return '🔴 InActive';
+            return '🔴 In Active';
           }
         }
       }
