@@ -846,7 +846,9 @@ export const BookingForm = ({
                       setSelectedPackage && setSelectedPackage(e);
                       if (!e) {
                         // when clear (x) button clicked
-                        resetTourPackageFormFields(resetField);
+                        if (!inquiryId) {
+                          resetTourPackageFormFields(resetField);
+                        }
                         setValue('tourPackageId', null); // manually clear it
                       } else {
                         if (e?.__isNew__) {
@@ -854,7 +856,7 @@ export const BookingForm = ({
                           Object.assign(e, {
                             packageId: null,
                             packageName: e?.value,
-                            label: `${e?.value}, ${e?.value}`
+                            label: e?.value
                           });
 
                           // set the custom package in the dropdown
@@ -862,7 +864,9 @@ export const BookingForm = ({
                           setValue('tourCode', e?.value);
 
                           // clear the rest of the tour package related fields
-                          resetTourPackageFormFields(resetField);
+                          if (!inquiryId) {
+                            resetTourPackageFormFields(resetField);
+                          }
 
                           // this adds custom package to the package dropdown
                           setCustomPackage(e);
