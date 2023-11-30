@@ -80,10 +80,6 @@ const InsuranceInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'dateofInquiry',
-      controller: DatePickerController
-    },
-    {
       name: 'destinationCountryId',
       label: 'Destination Country',
       controller: ReactSelectInputController,
@@ -114,11 +110,6 @@ const InsuranceInquiryRequestResponse = () => {
     //   },
     // },
     {
-      name: 'inquiryResponseAddDto.responseMessage',
-      label: 'Response Message',
-      controller: TextAreaInputController
-    },
-    {
       name: 'inquiryResponseAddDto.nextReminderDate',
       label: 'Next Reminder Date',
       controller: DatePickerController
@@ -130,6 +121,11 @@ const InsuranceInquiryRequestResponse = () => {
       inputProps: {
         options: inquiryResponseStatus
       }
+    },
+    {
+      name: 'inquiryResponseAddDto.responseMessage',
+      label: 'Response Message',
+      controller: TextAreaInputController
     }
   ];
 
