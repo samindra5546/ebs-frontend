@@ -1,4 +1,3 @@
-import deleteConfirmation from '$tour/tour-utils/swal/delete-confirmation';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -50,10 +49,6 @@ const ChildPolicyListComponent = () => {
     columnHelper.accessor('policyTitle', {
       header: () => <span>Child Policy Title</span>
     }),
-    columnHelper.accessor('policyDescription', {
-      header: () => <span>Child Policy Description</span>,
-      cell: (props) => <CustomCell props={props} />
-    }),
     columnHelper.accessor('policyTypeValue', {
       header: () => <span>Child Policy Type</span>
     }),
@@ -73,7 +68,7 @@ const ChildPolicyListComponent = () => {
       cell: (props) => <ActiveInactive props={props} />
     }),
     columnHelper.accessor('id', {
-      header: () => <span>Action</span>,
+      header: () => <span>Actions</span>,
       cell: childPolicyActionFn
     })
   ];

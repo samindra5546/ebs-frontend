@@ -1,7 +1,6 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTourQuery } from '$tour-api/tourQueryClient';
 import {
   ActiveInactive,
   CreateOrBackToList,
@@ -10,6 +9,7 @@ import {
 } from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
 
 const RefundPolicyListComponent = () => {
   const columnHelper = createColumnHelper();
@@ -113,3 +113,4 @@ const RefundPolicyListComponent = () => {
 };
 
 export default RefundPolicyListComponent;
+

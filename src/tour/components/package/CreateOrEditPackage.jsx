@@ -36,7 +36,8 @@ const DEFAULT_FORM_DATA = {
   stepFour: {
     currentMarkUp: 0,
     discount: 0,
-    isDiscountInPercentage: true
+    isDiscountInPercentage: true,
+    isCurrentMarkupInPercentage: true
   }
 };
 const stepData = [
@@ -207,7 +208,8 @@ const CreateOrEditPackage = () => {
         netPrice: _data?.packageCostPricePerPerson,
         currentMarkUp: _data?.currentMarkUp ?? 0,
         discount: _data?.generalDiscount ?? 0,
-        isDiscountInPercentage: !!_data?.isDiscountInPercentage
+        isDiscountInPercentage: !!_data?.isDiscountInPercentage,
+        isCurrentMarkupInPercentage: !!_data?.isCurrentMarkUpInPercentage
       }
     }));
   };
@@ -390,7 +392,8 @@ const CreateOrEditPackage = () => {
           step={step}
           setStep={setStep}
           COLOR_CODE={COLOR_CODE}
-          isEditMode={!!packageId}
+          // BugFix #40232 Shourov
+          // isEditMode={!!packageId}
         />
       </div>
       <div className="jodit-react-container">
@@ -406,14 +409,17 @@ const StepCountComponent = ({
   stepData,
   step,
   setStep,
-  COLOR_CODE,
-  isEditMode
+  COLOR_CODE
+  // BugFix #40232 Shourov
+  // isEditMode
 }) => {
   return (
     <div className="d-flex mt-2 gap-3">
       {' '}
       {stepData.map((item, index) => {
-        const isActive = isEditMode || item.id <= step;
+        // BugFix #40232 Shourov
+        // const isActive = isEditMode || item.id <= step;
+        const isActive = item.id <= step;
         return (
           <div
             key={index}

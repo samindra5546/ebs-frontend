@@ -169,8 +169,8 @@ export const ChildPolicySetup = () => {
       <div ref={inputFormRef} />
 
       <TourPageTitle
-        activeMenu="Child Policy"
-        motherMenu="Tour Configuration"
+        activeMenu="Child Policy Setup"
+        motherMenu="Child Policy/Child Policy List"
         pageContent="Child Policy"
       />
 
@@ -312,7 +312,7 @@ export const ChildPolicySetup = () => {
                   <button
                     type="submit"
                     className="btn me-3"
-                    style={{backgroundColor: '#362465', color: '#fff'}}
+                    style={{ backgroundColor: '#362465', color: '#fff' }}
                     disabled={cpLoading}>
                     {cpLoading ? `Saving...` : 'Save Policy'}
                   </button>
@@ -320,7 +320,7 @@ export const ChildPolicySetup = () => {
                   <button
                     type="submit"
                     className="btn me-3"
-                    style={{backgroundColor: '#362465', color: '#fff'}}
+                    style={{ backgroundColor: '#362465', color: '#fff' }}
                     disabled={cpUpdateLoading}>
                     {cpUpdateLoading ? 'Updating...' : 'Update'}
                   </button>
