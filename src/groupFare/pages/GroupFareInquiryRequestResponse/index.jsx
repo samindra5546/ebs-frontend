@@ -194,7 +194,8 @@ const GroupFareInquiryRequestResponse = () => {
       renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'status'
+      field: 'inqueryStatuses',
+      headerName: 'Status'
     }
   ];
   //#endregion
