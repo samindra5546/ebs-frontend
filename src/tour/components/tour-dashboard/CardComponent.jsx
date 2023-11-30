@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 export const CardComponent = ({
   name,
@@ -8,19 +8,29 @@ export const CardComponent = ({
   tourLink,
   hajjLink
 }) => {
+  const navigate = useNavigate();
+
   return (
     <div className="card p-4" style={{ borderRadius: '30px' }}>
       <h3>{name}</h3>
       <div className="row">
         <div className="col-5 mt-2">
-          <Link
-            to={tourLink.isActive ? tourLink.url : '#'}
-            style={!tourLink.isActive ? { cursor: 'not-allowed' } : {}}>
+          <div
+            onClick={() =>
+              navigate(`${tourLink.url}`, {
+                state: false
+              })
+            }
+            style={
+              !tourLink.isActive
+                ? { cursor: 'not-allowed' }
+                : { cursor: 'pointer' }
+            }>
             <h4 className="mb-0">Tour</h4>
             <h3 className="p-0">
               <u>{tourCount}</u>
             </h3>
-          </Link>
+          </div>
         </div>
 
         {hajjLink.isActive && (
@@ -30,14 +40,23 @@ export const CardComponent = ({
             </div>
 
             <div className="col-5 mt-2">
-              <Link
-                to={hajjLink.isActive ? hajjLink.url : '#'}
-                style={!hajjLink.isActive ? { cursor: 'not-allowed' } : {}}>
+              <div
+                onClick={() =>
+                  navigate(`${hajjLink.url}`, {
+                    state: true
+                  })
+                }
+                // to={hajjLink.isActive ? hajjLink.url : '#'}
+                style={
+                  !hajjLink.isActive
+                    ? { cursor: 'not-allowed' }
+                    : { cursor: 'pointer' }
+                }>
                 <h4 className="mb-0">Hajj/Umrah</h4>
                 <h3 className="p-0">
                   <u>{hajjCount}</u>
                 </h3>
-              </Link>
+              </div>
             </div>
           </>
         )}

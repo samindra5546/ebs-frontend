@@ -4,11 +4,11 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { PolicyTypeTable } from './PolicyTypeTable';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useTourPost, useTourPut } from '$tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import { CreateOrBackToList } from '../common/CustomTourTableActions';
 import Swal from 'sweetalert2';
+import { useTourPost, useTourPut } from '../../tour-api/tourQueryClient';
 
 export const RefundPolicy = () => {
   const { state } = useLocation();
@@ -158,7 +158,6 @@ export const RefundPolicy = () => {
     '/refundPolicies',
     {
       onSuccess: ({ data }) => {
-        refetch();
         clearErrors();
         setFormValues(data?.data);
         setRefundPolicy(data?.data);
@@ -171,7 +170,6 @@ export const RefundPolicy = () => {
   const { mutate: refundPolicyUpdateMutate, isLoading: updateLoading } =
     useTourPut('/refundPolicies', {
       onSuccess: ({ data }) => {
-        refetch();
         clearErrors();
         setFormValues(data?.data);
         setRefundPolicyId(data?.data?.id);
@@ -401,3 +399,4 @@ export const RefundPolicy = () => {
     </Fragment>
   );
 };
+

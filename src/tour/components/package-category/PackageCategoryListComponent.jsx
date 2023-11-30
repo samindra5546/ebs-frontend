@@ -1,4 +1,3 @@
-import deleteConfirmation from '$tour/tour-utils/swal/delete-confirmation';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -7,6 +6,7 @@ import { useTourDelete, useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
 import { DeleteAction, EditAction } from '../common/CustomTourTableActions';
+import { deleteConfirmation } from '../../tour-utils/swal';
 
 const PackageCategoryListComponent = () => {
   const navigate = useNavigate();
@@ -123,7 +123,7 @@ const PackageCategoryListComponent = () => {
       )
     }),
     columnHelper.accessor('id', {
-      header: () => <span>Action</span>,
+      header: () => <span>Actions</span>,
       cell: packageCategoryActionFn
     })
   ];
@@ -154,3 +154,4 @@ const PackageCategoryListComponent = () => {
 };
 
 export default PackageCategoryListComponent;
+
