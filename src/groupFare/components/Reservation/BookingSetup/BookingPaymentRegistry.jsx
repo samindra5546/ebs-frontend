@@ -6,6 +6,8 @@ import TableLoaderSkeleton from '../../../../flight/components/SharedLayouts/Tab
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 import { Table } from 'react-bootstrap';
 import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
+import PaymentClaimForm from './Payment/PaymentClaimForm';
+import PaymentHistoryList from './Payment/PaymentHistoryList';
 
 const BookingPaymentRegistry = () => {
   const { bookingId } = useParams();
@@ -21,7 +23,7 @@ const BookingPaymentRegistry = () => {
 
   return (
     <div>
-      <div className="card">
+      {/* <div className="card">
         <div className="card-header">
           <h4 className="card-title">Group Fare Payment Claim</h4>
         </div>
@@ -155,10 +157,17 @@ const BookingPaymentRegistry = () => {
             )}
           </Table>
         </div>
-      </div>
+      </div> */}
+      <PaymentClaimForm
+        bookingInfo={bookingInfo}
+        bookingInfoRefetch={bookingInfoRefetch}
+      />
+
+      <PaymentHistoryList />
     </div>
   );
 };
 
 export default BookingPaymentRegistry;
+
 
