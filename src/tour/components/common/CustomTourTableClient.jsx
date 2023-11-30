@@ -19,7 +19,7 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     state: {
-      globalFilter: filtering.trim()
+      globalFilter: filtering
     },
     onGlobalFilterChanged: setFiltering
   });
@@ -59,23 +59,32 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
                       </tr>
                     ))}
                   </thead>
-                  <tbody>
-                    {tableInstance.getRowModel().rows?.map((row, idx) => (
-                      <tr key={idx}>
-                        <td className="text-center">
-                          {(page - 1) * size + (idx + 1)}
-                        </td>
-                        {row.getVisibleCells().map((cell, idx) => (
-                          <td className="sticky-col-right" key={idx}>
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext()
-                            )}
+
+                  {tableInstance?.getRowModel()?.rows?.length > 0 ? (
+                    <tbody>
+                      {tableInstance.getRowModel().rows?.map((row, idx) => (
+                        <tr key={idx}>
+                          <td className="text-center">
+                            {(page - 1) * size + (idx + 1)}
                           </td>
-                        ))}
+                          {row.getVisibleCells().map((cell, idx) => (
+                            <td className="sticky-col-right" key={idx}>
+                              {flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext()
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  ) : (
+                    <tbody>
+                      <tr>
+                        <td>No Content Found</td>
                       </tr>
-                    ))}
-                  </tbody>
+                    </tbody>
+                  )}
                 </Table>
               </div>
 
