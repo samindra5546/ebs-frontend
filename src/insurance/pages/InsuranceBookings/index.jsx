@@ -50,6 +50,15 @@ const InsuranceBookings = () => {
       headerName: 'Request Id'
     },
     {
+      field: 'customerName'
+    },
+    {
+      field: 'phone'
+    },
+    {
+      field: 'email'
+    },
+    {
       field: 'destinationCountryName',
       headerName: 'Country Name'
     },
@@ -70,13 +79,25 @@ const InsuranceBookings = () => {
       field: 'supplierName'
     },
     {
-      field: 'customerName'
+      field: 'totalSupplierCost'
     },
     {
-      field: 'phone'
+      field: 'totalSellingPrice'
+    },
+    {
+      field: 'totalDiscount'
     },
     {
       field: 'netInvoiceAmount'
+    },
+    {
+      field: 'totalPaidAmount'
+    },
+    {
+      field: 'totalDueAmount'
+    },
+    {
+      field: 'grossMargin'
     },
     {
       field: 'action',

@@ -77,7 +77,10 @@ const InsuranceInquiryList = () => {
       renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'status'
+      field: 'customerStatus'
+    },
+    {
+      field: 'inquiryStatus'
     },
     {
       field: 'action',

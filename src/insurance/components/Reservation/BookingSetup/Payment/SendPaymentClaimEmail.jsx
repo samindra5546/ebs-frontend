@@ -1,5 +1,4 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -23,22 +22,24 @@ const SendPaymentClaimEmail = ({ open = false, handleClose = console.log }) => {
     mode: 'all',
     resolver: yupResolver(validationSchema)
   });
-  const {
-    data: { data: emailConfigs = {} } = {},
-    error: emailError = {},
-    isLoading: emailConfigsLoading
-  } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/1`], {
-    onSuccess: ({ data: emailConfigs = {} }) => {
-      if (emailConfigs?.subject) {
-        reset({
-          to: emailConfigs?.to?.map((mail) => ({ value: mail, label: mail })),
-          cc: emailConfigs?.cc?.map((mail) => ({ value: mail, label: mail })),
-          subject: emailConfigs?.subject,
-          body: emailConfigs?.htmlBody
-        });
-      }
-    }
-  });
+
+  // const {
+  //   data: { data: emailConfigs = {} } = {},
+  //   error: emailError = {},
+  //   isLoading: emailConfigsLoading
+  // } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/1`], {
+  //   onSuccess: ({ data: emailConfigs = {} }) => {
+  //     if (emailConfigs?.subject) {
+  //       reset({
+  //         to: emailConfigs?.to?.map((mail) => ({ value: mail, label: mail })),
+  //         cc: emailConfigs?.cc?.map((mail) => ({ value: mail, label: mail })),
+  //         subject: emailConfigs?.subject,
+  //         body: emailConfigs?.htmlBody
+  //       });
+  //     }
+  //   }
+  // });
+
   const handleEmailSend = async (data) => {
     setIsMailSending(true);
     data['to'] = data?.to?.map((e) => e?.value);
