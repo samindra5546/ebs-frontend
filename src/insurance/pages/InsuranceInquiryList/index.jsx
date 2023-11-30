@@ -101,9 +101,7 @@ const InsuranceInquiryList = () => {
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Booking"
               onClick={() =>
-                navigate(
-                  `/insurance-booking-setup?requestId=${row?.insuranceBookingId}`
-                )
+                navigate(`/insurance-booking-setup/${row?.insuranceBookingId}`)
               }>
               <i className="fas fa-calendar-plus"></i>
             </button>
