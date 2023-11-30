@@ -1,22 +1,22 @@
 // External Import
-import React from "react";
-import { useForm } from "react-hook-form";
-import { BsChevronDown } from "react-icons/bs";
+import React from 'react';
+import { useForm } from 'react-hook-form';
+import { BsChevronDown } from 'react-icons/bs';
 // import { yupResolver } from "@hookform/resolvers/yup";
 
 // Internal Import
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
 
-import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
-import { API } from "../../../api/endpoints";
-import usePost from "../../../hooks/use-post.hook";
-import usePut from "../../../hooks/use-put.hook";
-import { CRUD_ACTION_TYPE } from "../../../utils/crudActionTypes";
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { API } from '../../../api/endpoints';
+import usePost from '../../../hooks/use-post.hook';
+import usePut from '../../../hooks/use-put.hook';
+import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 
 const schema = yup.object().shape({
-  date: yup.number().required("Fiscal Year is required"),
-  day: yup.array().min(1).of(yup.string().required()),
+  date: yup.number().required('Fiscal Year is required'),
+  day: yup.array().min(1).of(yup.string().required())
 });
 
 export const CreateorUpdateWeekend = ({
@@ -25,22 +25,22 @@ export const CreateorUpdateWeekend = ({
   Rfetech,
   edititem,
   title,
-  handleEdit,
+  handleEdit
 }) => {
-  const dayList = ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"];
+  const dayList = ['Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu'];
   // All Function
   const {
     register,
     handleSubmit,
     reset,
     setValue,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(schema),
     values: {
       day: edititem && edititem?.map((day) => day?.weekEndDay),
-      date: edititem && edititem && edititem[0]?.financialYearId,
-    },
+      date: edititem && edititem && edititem[0]?.financialYearId
+    }
   });
 
   // weekend create mutation
@@ -59,17 +59,17 @@ export const CreateorUpdateWeekend = ({
   const weekendapiEndpoint = API.getupdateWeekend;
   const { mutate: wekkendUpdate, isLoading: Isloading } = usePut(
     weekendapiEndpoint,
-    onSuccess,
+    onSuccess
   );
 
   // reset data
   const fnClear = () => {
     if (title === CRUD_ACTION_TYPE.UPDATE) {
       setValue(
-        "day",
-        edititem?.map((day) => day?.weekEndDay),
+        'day',
+        edititem?.map((day) => day?.weekEndDay)
       );
-      setValue("date", edititem[0]?.financialYearId);
+      setValue('date', edititem[0]?.financialYearId);
     } else {
       reset();
     }
@@ -88,7 +88,7 @@ export const CreateorUpdateWeekend = ({
     const payload = data?.day?.map((item) => ({
       financialYearId: data?.date,
       weekEndDay: item,
-      branchCode: "",
+      branchCode: ''
     }));
 
     if (title !== CRUD_ACTION_TYPE.UPDATE || edititem.length < 1) {
@@ -109,22 +109,22 @@ export const CreateorUpdateWeekend = ({
                   Fiscal Year
                   <span className="text-danger">&nbsp;*</span>
                 </label>
-                <div className="col-lg-8 row " style={{ display: "flex" }}>
-                  <div style={{ position: "relative" }}>
+                <div className="col-lg-8 row " style={{ display: 'flex' }}>
+                  <div style={{ position: 'relative' }}>
                     <BsChevronDown
                       style={{
-                        position: "absolute",
-                        right: "25px",
-                        top: "50%",
-                        transform: "translateY(-50%)",
+                        position: 'absolute',
+                        right: '25px',
+                        top: '50%',
+                        transform: 'translateY(-50%)'
                       }}
                     />
                     <select
-                      {...register("date")}
+                      {...register('date')}
                       className="form-control pt-0"
                       name="date"
                       style={{
-                        cursor: fnIsEditing() ? "not-allowed" : "default",
+                        cursor: fnIsEditing() ? 'not-allowed' : 'default'
                       }}
                       disabled={fnIsEditing()}
                       onChange={(e) => {
@@ -132,8 +132,7 @@ export const CreateorUpdateWeekend = ({
                         if (title === CRUD_ACTION_TYPE.UPDATE) {
                           handleEdit(selectedName);
                         }
-                      }}
-                    >
+                      }}>
                       {data?.data?.map((item, index) => (
                         <option value={item?.id} key={index}>
                           {item?.name}
@@ -151,10 +150,9 @@ export const CreateorUpdateWeekend = ({
           </div>
           <fieldset
             className="border rounded"
-            style={{ marginBottom: "2%", paddingLeft: "2%" }}
-          >
+            style={{ marginBottom: '2%', paddingLeft: '2%' }}>
             <legend className="float-none w-auto fs-4 fw-bold">
-              {"Weekend Info"}
+              {'Weekend Info'}
             </legend>
             <div className="row pb-2">
               <div className="col-lg-2 ">
@@ -170,11 +168,11 @@ export const CreateorUpdateWeekend = ({
                     <input
                       key={i}
                       type="checkbox"
-                      name={"day"}
-                      {...register("day")}
+                      name={'day'}
+                      {...register('day')}
                       value={item}
                     />
-                    <label style={{ paddingLeft: "2px" }}>{item}</label>
+                    <label style={{ paddingLeft: '2px' }}>{item}</label>
                   </div>
                 ))}
               </div>
@@ -186,14 +184,15 @@ export const CreateorUpdateWeekend = ({
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <button type="submit" className="btn btn-primary mt-2">
-              {title === CRUD_ACTION_TYPE.UPDATE && edititem?.length > 0 ? "Update" : "Submit"}
+              {title === CRUD_ACTION_TYPE.UPDATE && edititem?.length > 0
+                ? 'Update'
+                : 'Submit'}
             </button>
 
             <button
               type="button"
               className="btn btn-danger mt-2"
-              onClick={fnClear}
-            >
+              onClick={fnClear}>
               Clear
             </button>
           </div>

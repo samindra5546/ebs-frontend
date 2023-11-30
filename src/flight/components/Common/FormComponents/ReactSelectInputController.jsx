@@ -47,6 +47,7 @@ const ReactSelectInputController = ({
               placeholder={isMulti ? 'Select one or more' : '--- Select ---'}
               onChange={handleSelectChange}
               value={!value ? value : selectedOption}
+              menuPortalTarget={document?.body}
             />
 
             {!hideErrorMessage && !!error && (

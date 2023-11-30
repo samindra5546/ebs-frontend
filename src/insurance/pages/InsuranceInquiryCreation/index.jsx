@@ -7,16 +7,16 @@ import ReactSelectInputController from '../../../flight/components/Common/FormCo
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../../flight/hooks/useFlightCreate';
-import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import { scrollToForm } from '../../../utilities/helperUtils';
+import useInsuranceCreate from '../../hooks/useInsuranceCreate';
+import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceInquiryCreation = () => {
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
   const { control, handleSubmit, setValue, setFocus, reset } = useForm();
 
   const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Country/DropdownForCountries'
+    '/api/Common/DropdownForCountries'
   ]);
 
   const formInputs = [
@@ -70,8 +70,8 @@ const InsuranceInquiryCreation = () => {
   };
 
   const { mutate: inquiryCreateMutation, isLoading: inquiryCreateLoading } =
-    useFlightCreate({
-      endpoint: '/api/InsuranceInquiry/InsuranceInquiryRegistraionAdd',
+    useInsuranceCreate({
+      endpoint: '/api/Inquiry/InsuranceInquiryRegistraionAdd',
       onSuccess: ({ data }) => {
         setInquiryForUpdate(data?.data);
         setFormValues(data?.data);
@@ -79,8 +79,8 @@ const InsuranceInquiryCreation = () => {
     });
 
   const { mutate: inquiryUpdateMutation, isLoading: inquiryUpdateLoading } =
-    useFlightUpdate({
-      endpoint: '/api/InsuranceInquiry/InsuranceInquiryRegistraionUpdate',
+    useInsuranceUpdate({
+      endpoint: '/api/Inquiry/InsuranceInquiryRegistraionUpdate',
       onSuccess: ({ data }) => {
         setInquiryForUpdate(data?.data);
         setFormValues(data?.data);

@@ -6,6 +6,18 @@ import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const PaymentDetails = ({ control }) => {
   const bookingInfo = useWatch({ control });
+  const totalSupplierCost = !isNaN(bookingInfo?.totalSupplierCost)
+    ? bookingInfo?.totalSupplierCost
+    : 0;
+  const totalSellingPrice = !isNaN(bookingInfo?.totalSellingPrice)
+    ? bookingInfo?.totalSellingPrice
+    : 0;
+  const totalDiscount = !isNaN(bookingInfo?.totalDiscount)
+    ? bookingInfo?.totalDiscount
+    : 0;
+  const totalPaidAmount = !isNaN(bookingInfo?.totalPaidAmount)
+    ? bookingInfo?.totalPaidAmount
+    : 0;
 
   const formInputs = [
     {
@@ -22,25 +34,19 @@ const PaymentDetails = ({ control }) => {
   const calculatedAmount = [
     {
       name: 'netInvoiceAmount',
-      value: bookingInfo?.totalSellingPrice - bookingInfo?.totalDiscount
+      value: totalSellingPrice - totalDiscount
     },
     {
       name: 'totalPaidAmount',
-      value: bookingInfo?.totalPaidAmount
+      value: totalPaidAmount
     },
     {
       name: 'totalDueAmount',
-      value:
-        bookingInfo?.totalSellingPrice -
-        bookingInfo?.totalDiscount -
-        bookingInfo?.totalPaidAmount
+      value: totalSellingPrice - totalDiscount - totalPaidAmount
     },
     {
       name: 'grossMargin',
-      value:
-        bookingInfo?.totalSellingPrice -
-        bookingInfo?.totalSupplierCost -
-        bookingInfo?.totalDiscount
+      value: totalSellingPrice - totalSupplierCost - totalDiscount
     }
   ];
 

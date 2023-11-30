@@ -22,8 +22,8 @@
     "CompanyImageWidthHeight": "200",
     "SpecialOfferImageWidth": "300",
     "SpecialOfferImageHeight": "200",
-    "HolidayPackageImageWidth": "24",
-    "HolidayPackageImageHeight": "24"
+    "HolidayPackageImageWidth": "650",
+    "HolidayPackageImageHeight": "200"
     
   }
 }

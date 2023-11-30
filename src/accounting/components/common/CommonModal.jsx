@@ -1,13 +1,7 @@
-import React from "react";
-import { Modal } from "react-bootstrap";
+import React from 'react';
+import { Modal } from 'react-bootstrap';
 
-const CommonModal = ({
-  show,
-  children,
-  size,
-  onClose,
-}) => {
- 
+const CommonModal = ({ show, children, size, onClose }) => {
   return (
     <Modal
       show={show}
@@ -16,11 +10,10 @@ const CommonModal = ({
       aria-labelledby="contained-modal-title-vcenter"
       centered
       keyboard={false}
-      backdrop="static"
-    >
+      backdrop="static">
       <Modal.Body>{children}</Modal.Body>
     </Modal>
-  )
+  );
 };
 
 export default CommonModal;

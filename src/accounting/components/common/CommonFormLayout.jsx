@@ -1,8 +1,8 @@
-import React from "react";
-import { Fragment } from "react";
-import { AiOutlineClose } from "react-icons/ai";
+import React from 'react';
+import { Fragment } from 'react';
+import { AiOutlineClose } from 'react-icons/ai';
 
-const CommonFormLayout = ({ children, title, closebtn, reset}) => {
+const CommonFormLayout = ({ children, title, closebtn, reset }) => {
   return (
     <Fragment>
       <div className="row">
@@ -16,10 +16,9 @@ const CommonFormLayout = ({ children, title, closebtn, reset}) => {
                     type="button"
                     className="btn btn-danger d-inine-flex text-center p-2"
                     onClick={() => {
-                      closebtn(); 
+                      closebtn();
                       reset && reset();
-                    }}
-                  >
+                    }}>
                     <AiOutlineClose className="p-1" size={25} color="#f0f0f0" />
                     Close
                   </button>
@@ -28,7 +27,6 @@ const CommonFormLayout = ({ children, title, closebtn, reset}) => {
             </div>
             <div className="">
               <div className="">{children}</div>
-              
             </div>
           </div>
         </div>

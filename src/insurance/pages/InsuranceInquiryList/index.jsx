@@ -6,12 +6,15 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../../flight/hooks/useFlightCreate';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
+import InquiryListFilters from '../../components/InquiryList/InquiryListFilters';
+import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 
 const InsuranceInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
+  const [queryFilters, setQueryFilters] = useState('');
+  const [show, setShow] = useState(false);
   const { page, size, searchParam } = useUrlPagination();
   const navigate = useNavigate();
 
@@ -22,6 +25,9 @@ const InsuranceInquiryList = () => {
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'requestId'
     },
     {
       field: 'customerName',
@@ -39,11 +45,8 @@ const InsuranceInquiryList = () => {
       )
     },
     {
-      field: 'dateofInquiry'
-    },
-    {
-      field: 'requestId',
-      headerName: 'Request Code'
+      field: 'dateofInquiry',
+      renderCell: ({ value }) => dateFormatter(value)
     },
     {
       field: 'phone',
@@ -74,7 +77,10 @@ const InsuranceInquiryList = () => {
       renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'status'
+      field: 'customerStatus'
+    },
+    {
+      field: 'inquiryStatus'
     },
     {
       field: 'action',
@@ -98,16 +104,14 @@ const InsuranceInquiryList = () => {
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Booking"
               onClick={() =>
-                navigate(
-                  `/insurance-booking-setup?requestId=${row?.insuranceBookingId}`
-                )
+                navigate(`/insurance-booking-setup/${row?.insuranceBookingId}`)
               }>
               <i className="fas fa-calendar-plus"></i>
             </button>
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Decline"
-              onClick={() => handleSupplierDelete(row?.insuranceBookingId)}>
+              onClick={() => handleInquiryDecline(row?.insuranceBookingId)}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -122,20 +126,31 @@ const InsuranceInquiryList = () => {
     isLoading: allInquiriesLoading,
     refetch: allInquiriesRefetch
   } = useQuery([
-    `/api/InsuranceInquiry/GetInsuranceInquiryList?PageNumber=${page}&PageSize=${size}&CustomerName=${searchParam}`
+    `/api/Inquiry/GetInsuranceInquiryList?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
   ]);
+
+  const toggleFilterMenu = () => {
+    setShow((prev) => {
+      if (!prev) {
+        return true;
+      }
+
+      setQueryFilters('');
+      return false;
+    });
+  };
   //#endregion
 
   //#region Inquiry List Mutations
-  const { mutate: inquiryDeclineMutation } = useFlightCreate({
-    endpoint: `/api/InsuranceInquiry/UpdateInsuranceInqueryStatusForDeclined?bookingInsuranceId=${inquiryIdForDecline}`,
+  const { mutate: inquiryDeclineMutation } = useInsuranceCreate({
+    endpoint: `/api/Inquiry/UpdateInsuranceInqueryStatusForDeclined?bookingInsuranceId=${inquiryIdForDecline}`,
     onSuccess: () => {
       allInquiriesRefetch();
       setInquiryIdForDecline(null);
     }
   });
 
-  const handleSupplierDelete = async (id) => {
+  const handleInquiryDecline = async (id) => {
     if (!id) return;
 
     const { isConfirmed } = await Swal.fire({
@@ -160,9 +175,29 @@ const InsuranceInquiryList = () => {
       <PageTitle activeMenu="Inquiry List" motherMenu="Inquiry & Bookings" />
 
       <div className="card">
-        <div className="card-header d-flex justify-content-between gap-2">
-          <h4 className="card-title">Inquiry List</h4>
-          <TableSearchBar placeholderText="Customer Name" />
+        <div className="card-header d-block">
+          <div className="d-flex justify-content-between gap-2">
+            <h4 className="card-title">Inquiry List</h4>
+            <div className="d-flex gap-2 align-items-center">
+              <TableSearchBar placeholderText="Enter Request ID" />
+              <button
+                className={`action-btn-rounded ${
+                  show ? 'bg-danger' : 'bg-primary'
+                }`}
+                onClick={toggleFilterMenu}>
+                <i
+                  className={`fa ${
+                    show ? 'fa-times' : 'fa-filter'
+                  } text-white fs-5 d-block`}
+                />
+              </button>
+            </div>
+          </div>
+
+          <div className={`collapsible ${show ? 'open' : ''}`}>
+            <hr />
+            <InquiryListFilters setFilters={setQueryFilters} />
+          </div>
         </div>
 
         <div className="card-body table-container">

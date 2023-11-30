@@ -7,11 +7,11 @@ import SimpleFormBuilder from '../../../../../flight/components/Common/FormCompo
 
 const BookingInfo = ({ control }) => {
   const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Country/DropdownForCountries'
+    '/api/Common/DropdownForCountries'
   ]);
 
   const { data: { data: supplierOptions = [] } = {} } = useQuery([
-    '/api/CommonSupplier/DropdownForSuppliers'
+    '/api/Supplier/DropdownForInsuranceSuppliers'
   ]);
 
   const formInputs = [
@@ -44,13 +44,6 @@ const BookingInfo = ({ control }) => {
     {
       name: 'returnDate',
       controller: DatePickerController
-    },
-    {
-      name: 'numberOfTravelers',
-      inputProps: {
-        type: 'number',
-        max: 50
-      }
     },
     {
       name: 'commonSupplierId',

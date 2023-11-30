@@ -352,7 +352,7 @@ const B2CService = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`}
+                            lengthInfo={`(Recommended size: Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`}
                             aspectRatioInfo={
                               B2CServiceIconUrlImageUrlWidth /
                               B2CServiceIconUrlImageUrlHeight
@@ -370,7 +370,7 @@ const B2CService = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${B2CServiceBackgroundUrlImageUrlWidth}px X Height: ${B2CServiceBackgroundUrlImageUrlHeight}px)`}
+                            lengthInfo={`(Recommended size: Width: ${B2CServiceBackgroundUrlImageUrlWidth}px X Height: ${B2CServiceBackgroundUrlImageUrlHeight}px)`}
                             aspectRatioInfo={
                               B2CServiceBackgroundUrlImageUrlWidth /
                               B2CServiceBackgroundUrlImageUrlHeight
@@ -393,9 +393,7 @@ const B2CService = () => {
                             name="description"
                             control={control}
                             defaultValue=""
-                            render={({
-                              field: { onChange, value },
-                            }) => (
+                            render={({ field: { onChange, value } }) => (
                               <JoditEditor
                                 ref={editor}
                                 config={{
@@ -490,3 +488,4 @@ const B2CService = () => {
 };
 
 export default B2CService;
+

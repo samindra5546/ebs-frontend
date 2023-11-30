@@ -60,6 +60,17 @@ const PaymentMethod = () => {
         .test('channel', 'Channel number must be greater then 0 ', (value) => {
           return value ? parseInt(value) > 0 : true;
         }),
+      gatewayChargeRate: yup
+        .string()
+        .test(
+          'chargeRate',
+          'Gateway charge rate must be greater then 0 or Equal to 0 ',
+          (value) => {
+            return parseInt(value) >= 0;
+          }
+        )
+        .matches(/^([1-9][0-9]?|100)$/, 'Maximum number limit 0 to 100')
+        .required('Gateway charge rate is required'),
       isCash: yup.string().trim().required('Is Card is required'),
       isBank: yup.string().trim().required('Is Bank is required'),
       logo: yup
@@ -88,6 +99,17 @@ const PaymentMethod = () => {
           'Maximum number limit 3 digit and no decimal number'
         )
         .required('Channel number required'),
+      gatewayChargeRate: yup
+        .string()
+        .test(
+          'chargeRate',
+          'Gateway charge rate must be greater then 0 or Equal to 0 ',
+          (value) => {
+            return parseInt(value) >= 0;
+          }
+        )
+        .matches(/^([1-9][0-9]?|100)$/, 'Maximum number limit 0 to 100')
+        .required('Gateway charge rate is required'),
       isCash: yup.string().trim().required('Is Card is required'),
       logo: yup.lazy((value) => {
         if (typeof value === 'object') {
@@ -156,6 +178,7 @@ const PaymentMethod = () => {
     formData.append('name', data.name);
     formData.append('paymentGatewayChannel', data.paymentGatewayChannel);
     formData.append('paymentGatewayCardType', data.paymentGatewayCardType);
+    formData.append('gatewayChargeRate', data.gatewayChargeRate);
     formData.append('isCash', data.isCash);
     formData.append('isActive', data.isActive);
     formData.append('isBank', data.isBank);
@@ -179,6 +202,7 @@ const PaymentMethod = () => {
     setValue('logo', data.logoUrl);
     setValue('paymentGatewayChannel', `${data.paymentGatewayChannel}`);
     setValue('paymentGatewayCardType', `${data.paymentGatewayCardType}`);
+    setValue('gatewayChargeRate', `${data.gatewayChargeRate}`);
     setValue('isCash', data.isCash);
     setValue('isActive', data.isActive);
     setValue('isBank', data.isBank);
@@ -290,6 +314,29 @@ const PaymentMethod = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
+                          htmlFor="val-gatewayChargeRate">
+                          Gateway Charge Rate
+                          <span className="text-danger ps-1">*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="number"
+                            className="form-control"
+                            id="val-gatewayChargeRate"
+                            name="val-gatewayChargeRate"
+                            placeholder="Enter payment gateway charge rate"
+                            {...register('gatewayChargeRate')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.gatewayChargeRate?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
                           htmlFor="isCash">
                           Is Cash
                         </label>
@@ -382,7 +429,7 @@ const PaymentMethod = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`}
+                            lengthInfo={`(Recommended size: Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`}
                             aspectRatioInfo={
                               PaymentMethodImageUrlWidth /
                               PaymentMethodImageUrlHeight

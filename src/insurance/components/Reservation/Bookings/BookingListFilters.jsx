@@ -1,38 +1,68 @@
+import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import DatePickerController from '../../../../flight/components/Common/FormComponents/DatePickerController';
+import ReactSelectInputController from '../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../flight/components/Common/FormComponents/SelectInputController';
 import TextInputController from '../../../../flight/components/Common/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
-const BookingListFilters = () => {
+const BookingListFilters = ({ setFilters = () => {} }) => {
   const { control, reset, handleSubmit } = useForm();
+
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
+
+  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
+    '/api/Inquiry/DropdownForInquiryResponseStatus'
+  ]);
+
   const searchFields = [
     {
-      name: 'visaPackageName',
-      controller: SelectInputController
+      name: 'PaymentStatus',
+      controller: SelectInputController,
+      inputProps: {
+        options: inquiryResponseStatus
+      }
     },
     {
-      name: 'country',
-      controller: SelectInputController
+      name: 'DestinationCountryId',
+      label: 'Destination Country',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
+      }
     },
     {
-      name: 'visaMode',
-      controller: SelectInputController
+      name: 'FromDate',
+      controller: DatePickerController
     },
     {
-      name: 'bookingCustomerName'
-    },
-    {
-      name: 'requestDateRange',
+      name: 'ToDate',
       controller: DatePickerController
     }
   ];
 
+  const onFormSubmit = (data) => {
+    const searchQuery = Object.entries(data)
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    if (searchQuery) {
+      setFilters(searchQuery);
+    }
+  };
+
+  const onFormReset = () => {
+    reset();
+    setFilters('');
+  };
+
   return (
     <div>
       <div className="form-validation">
-        <form className="form-valide" onSubmit={handleSubmit(console.log)}>
+        <form className="form-valide" onSubmit={handleSubmit(onFormSubmit)}>
           <div className="form-group row">
             {searchFields?.map(
               ({
@@ -69,7 +99,7 @@ const BookingListFilters = () => {
             </button>
             <button
               type="button"
-              onClick={() => reset()}
+              onClick={onFormReset}
               className="btn btn-danger ms-2">
               Reset
             </button>
