@@ -28,7 +28,7 @@ const GroupFareInquiryRequestResponse = () => {
     .object({
       inquiryResponseAddDto: yup
         .object({
-          groupFareCustomerStatus: yup
+          inqueryStatuses: yup
             .number('Common Supplier is required')
             .required('Common Supplier is required')
             .transform((p, o) => (o === '' ? null : p)),
@@ -129,7 +129,7 @@ const GroupFareInquiryRequestResponse = () => {
       controller: DatePickerController
     },
     {
-      name: 'inquiryResponseAddDto.groupFareCustomerStatus',
+      name: 'inquiryResponseAddDto.inqueryStatuses',
       label: 'Status',
       controller: SelectInputController,
       inputProps: {
@@ -215,9 +215,11 @@ const GroupFareInquiryRequestResponse = () => {
   });
 
   const handleFormSubmit = (data) => {
-    data['id'] = inquiryRequestDetails?.groupFareBookingId;
+    data['id'] = inquiryRequestDetails?.id;
+    data['inquiryResponseAddDto'].bookingId = inquiryRequestDetails?.id;
     inquiryResponseMutation(data);
   };
+
 
   //#endregion
 
@@ -277,4 +279,6 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
+
+
 
