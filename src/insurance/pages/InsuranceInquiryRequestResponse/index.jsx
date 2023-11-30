@@ -15,6 +15,7 @@ import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoadin
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
@@ -27,7 +28,7 @@ const InsuranceInquiryRequestResponse = () => {
     .object({
       inquiryResponseAddDto: yup
         .object({
-          insuranceCustomerStatus: yup
+          inquiryStatuses: yup
             .number('Common Supplier is required')
             .required('Common Supplier is required')
             .transform((p, o) => (o === '' ? null : p)),
@@ -115,7 +116,7 @@ const InsuranceInquiryRequestResponse = () => {
       controller: DatePickerController
     },
     {
-      name: 'inquiryResponseAddDto.insuranceCustomerStatus',
+      name: 'inquiryResponseAddDto.inquiryStatuses',
       label: 'Status',
       controller: SelectInputController,
       inputProps: {
@@ -173,16 +174,18 @@ const InsuranceInquiryRequestResponse = () => {
       renderCell: ({ index }) => index + 1
     },
     {
-      field: 'responseDate'
+      field: 'responseDate',
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
       field: 'responseMessage'
     },
     {
-      field: 'nextReminderDate'
+      field: 'nextReminderDate',
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'status'
+      field: 'inqueryStatus'
     }
   ];
   //#endregion
@@ -207,6 +210,8 @@ const InsuranceInquiryRequestResponse = () => {
 
   const handleFormSubmit = (data) => {
     data['id'] = inquiryRequestDetails?.insuranceBookingId;
+    data['inquiryResponseAddDto'].bookingId =
+      inquiryRequestDetails?.insuranceBookingId;
     inquiryResponseMutation(data);
   };
 
