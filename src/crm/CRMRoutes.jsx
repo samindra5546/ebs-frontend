@@ -3,6 +3,7 @@ import CRMMyOnHoldRequests from './pages/CRMActionCenter/CRMMyOnHoldRequests/CRM
 import CRMOnHoldRequests from './pages/CRMAllSupport/CRMOnHoldRequests/CRMOnHoldRequests';
 import CRMResolvedRequests from './pages/CRMAllSupport/CRMResolvedRequests/CRMOnHoldRequests';
 import CRMArchivedRequests from './pages/CRMAllSupport/CRMArchivedRequests/CRMArchivedRequests';
+import CRMCreateSupportTicket from './pages/CRMActionCenter/CRMCreateSupportTicket/CRMCreateSupportTicket';
 
 // CRM action center
 const CRMUnassignedRequests = lazy(
@@ -43,6 +44,10 @@ const CRMCustomerProfile = lazy(
 );
 
 const CRMRoutes = [
+  {
+    path: 'crm-create-support-ticket',
+    element: <CRMCreateSupportTicket />
+  },
   {
     path: 'crm-unassigned-requests',
     element: <CRMUnassignedRequests />
