@@ -1595,67 +1595,6 @@ export const BookingForm = ({
                         htmlFor="defaultMarkup"
                         className="mb-0 d-flex align-items-center gap-3">
                         Default Markup :
-                        <Controller
-                          control={control}
-                          name="defaultMarkupType"
-                          render={({ field }) => {
-                            return (
-                              <div className="d-flex flex-column flex-md-row gap-2">
-                                <div className="d-flex gap-2 align-items-center">
-                                  <input
-                                    type="radio"
-                                    id="amount"
-                                    checked={parseInt(defaultMarkupType) === 1}
-                                    {...field}
-                                    disabled={true}
-                                    value={1}
-                                  />
-                                  <label
-                                    className={`mb-0 ${
-                                      parseInt(defaultMarkupType) === 1
-                                        ? 'fw-bold'
-                                        : ''
-                                    }`}
-                                    style={
-                                      parseInt(defaultMarkupType) === 1
-                                        ? { color: '#000' }
-                                        : { color: '#555' }
-                                    }
-                                    role="button"
-                                    htmlFor="amount">
-                                    Amount
-                                  </label>
-                                </div>
-
-                                <div className="d-flex gap-2 align-items-center">
-                                  <input
-                                    type="radio"
-                                    id="percentage"
-                                    checked={parseInt(defaultMarkupType) === 2}
-                                    {...field}
-                                    disabled={true}
-                                    value={2}
-                                  />
-                                  <label
-                                    className={`mb-0 ${
-                                      parseInt(defaultMarkupType) === 2
-                                        ? 'fw-bold'
-                                        : ''
-                                    }`}
-                                    style={
-                                      parseInt(defaultMarkupType) === 2
-                                        ? { color: '#000' }
-                                        : { color: '#555' }
-                                    }
-                                    role="button"
-                                    htmlFor="percentage">
-                                    Percentage
-                                  </label>
-                                </div>
-                              </div>
-                            );
-                          }}
-                        />
                       </label>
                     </div>
                     <div className="col-4" style={{ fontSize: '1rem' }}>
@@ -1710,7 +1649,7 @@ export const BookingForm = ({
                                 <div className="d-flex gap-2 align-items-center">
                                   <input
                                     type="radio"
-                                    id="amount"
+                                    id="currentMarkupAmount"
                                     checked={parseInt(currentMarkupType) === 1}
                                     {...field}
                                     onChange={(e) => {
@@ -1731,7 +1670,7 @@ export const BookingForm = ({
                                         : { color: '#555' }
                                     }
                                     role="button"
-                                    htmlFor="amount">
+                                    htmlFor="currentMarkupAmount">
                                     Amount
                                   </label>
                                 </div>
@@ -1739,7 +1678,7 @@ export const BookingForm = ({
                                 <div className="d-flex gap-2 align-items-center">
                                   <input
                                     type="radio"
-                                    id="percentage"
+                                    id="currentMarkupPercentage"
                                     checked={parseInt(currentMarkupType) === 2}
                                     {...field}
                                     onChange={(e) => {
@@ -1760,7 +1699,7 @@ export const BookingForm = ({
                                         : { color: '#555' }
                                     }
                                     role="button"
-                                    htmlFor="percentage">
+                                    htmlFor="currentMarkupPercentage">
                                     Percentage
                                   </label>
                                 </div>
