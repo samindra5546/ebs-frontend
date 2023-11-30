@@ -59,7 +59,7 @@ const PaymentHistoryList = () => {
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
-      renderCell: ({ row }) => {
+      renderCell: () => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <button

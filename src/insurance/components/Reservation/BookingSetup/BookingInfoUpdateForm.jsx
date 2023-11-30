@@ -18,12 +18,18 @@ const BookingInfoUpdateForm = () => {
     }
   });
 
-  const setFormValues = (data = {}) => {
+  const setFormValues = ({ bookingPassengers = [], ...data }) => {
     reset();
 
     Object.entries(data).forEach(([key, value]) => {
       setValue(key, value);
     });
+
+    if (!bookingPassengers?.length) {
+      setValue('bookingPassengers', [{}]);
+    } else {
+      setValue('bookingPassengers', bookingPassengers);
+    }
   };
 
   const {
