@@ -12,9 +12,9 @@ import {
   useTourQuery
 } from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
-import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 import { childAgesList } from '../package-booking/staticData/staticData';
+import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
 
 export const PackageInquirySetup = () => {
   const inputFormRef = useRef(null);
@@ -366,15 +366,12 @@ export const PackageInquirySetup = () => {
                             setTravelerAddPanelOpenStatus((prev) => !prev)
                           }>
                           <span>
-                            {`${nonInputVariables?.noOfAdults} Adult${
-                              nonInputVariables?.noOfAdults > 1 ? 's' : ''
-                            }`}
-                            {` ${nonInputVariables?.noOfChilds} Child${
-                              nonInputVariables?.noOfChilds > 1 ? 'ren ' : ' '
-                            }`}
-                            {`${nonInputVariables?.noOfInfants} Infant${
-                              nonInputVariables?.noOfInfants > 1 ? 's' : ''
-                            }`}
+                            {`${nonInputVariables?.noOfAdults} Adult${nonInputVariables?.noOfAdults > 1 ? 's' : ''
+                              }`}
+                            {` ${nonInputVariables?.noOfChilds} Child${nonInputVariables?.noOfChilds > 1 ? 'ren ' : ' '
+                              }`}
+                            {`${nonInputVariables?.noOfInfants} Infant${nonInputVariables?.noOfInfants > 1 ? 's' : ''
+                              }`}
                           </span>
                           <i className="fa-solid fa-chevron-down"></i>
                         </div>
@@ -457,11 +454,10 @@ export const PackageInquirySetup = () => {
                                               })
                                             )}
                                             placeholderFn={() => {
-                                              return `Child ${
-                                                index + 1 > 0 && index + 1 < 10
-                                                  ? `0${index + 1}`
-                                                  : index + 1
-                                              }`;
+                                              return `Child ${index + 1 > 0 && index + 1 < 10
+                                                ? `0${index + 1}`
+                                                : index + 1
+                                                }`;
                                             }}
                                             fieldName="childAges"
                                             indexNumber={index}
@@ -673,11 +669,13 @@ export const PackageInquirySetup = () => {
                             render={({ field, fieldState: { error } }) => (
                               <DatePicker
                                 {...field}
+                                autoComplete="off"
                                 isClearable={false}
                                 showPopperArrow={false}
                                 selected={selectedJourneyDate}
                                 minDate={new Date()}
                                 onChange={(date) => {
+                                  clearErrors('journeyDate');
                                   setValue('journeyDate', date);
                                   setSelectedJourneyDate(date);
                                 }}
@@ -688,14 +686,13 @@ export const PackageInquirySetup = () => {
                               />
                             )}
                           />
-                          <img
-                            src="/src/images/svg/calenderLogo.svg"
-                            alt="Calender Icon"
-                            width={16}
-                            height={16}
-                            className="position-absolute"
-                            style={{ top: 'calc(50% - 8px)', right: '10px' }}
-                          />
+
+                          <span className=' position-absolute' style={{ top: '50%', transform: 'translateY(-50%)', right: '15px', color: '#c1c1c1' }}>
+                            <i
+                              className="fa-solid fa-calendar-days "
+                              style={{ color: '#c1c1c1' }}
+                            ></i>
+                          </span>
                         </div>
                         {errors && (
                           <p className="text-danger m-0">

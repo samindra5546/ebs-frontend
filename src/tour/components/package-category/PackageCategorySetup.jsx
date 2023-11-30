@@ -13,6 +13,7 @@ import {
 import { PackageImageDropZone } from './PackageImageDropZone';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLayoutEffect } from 'react';
+import { CreateOrBackToList } from '../common/CustomTourTableActions';
 
 export const PackageCategorySetup = () => {
   const { state } = useLocation();
@@ -268,22 +269,11 @@ export const PackageCategorySetup = () => {
         </button>
       </div> */}
 
-      <div className="d-flex justify-content-end mt-2 mb-3">
-        <button
-          type="button"
-          style={{
-            backgroundColor: '#362465',
-            color: '#ffffff',
-            marginRight: '5px'
-          }}
-          className="btn mb-3"
-          onClick={() => {
-            navigate('/package-category/list');
-            refetch();
-          }}>
-          {'Back To List '}
-        </button>
-      </div>
+      <CreateOrBackToList
+        path={'/package-category/list'}
+        title={'Back To List'}
+        refetch={refetch}
+      />
 
       <div className="row">
         {/* {showCategoryList ? (
