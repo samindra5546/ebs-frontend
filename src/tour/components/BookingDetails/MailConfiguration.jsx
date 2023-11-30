@@ -4,8 +4,8 @@ import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller } from 'react-hook-form';
-import AppMarkDownEditor from '$flight/components/Common/FormComponents/AppMarkDownEditor';
 import CreatableSelect from 'react-select/creatable';
+import AppMarkDownEditor from '../../../flight/components/Common/FormComponents/AppMarkDownEditor';
 
 const schemaMail = yup.object().shape({
   toMailAddress: yup.array().min(1, 'Select at least one option'),
@@ -266,3 +266,4 @@ const MailConfiguration = ({ mailData, invoice }) => {
 };
 
 export default MailConfiguration;
+

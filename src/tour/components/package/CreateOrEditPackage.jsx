@@ -36,7 +36,8 @@ const DEFAULT_FORM_DATA = {
   stepFour: {
     currentMarkUp: 0,
     discount: 0,
-    isDiscountInPercentage: true
+    isDiscountInPercentage: true,
+    isCurrentMarkupInPercentage: true
   }
 };
 const stepData = [
@@ -207,7 +208,8 @@ const CreateOrEditPackage = () => {
         netPrice: _data?.packageCostPricePerPerson,
         currentMarkUp: _data?.currentMarkUp ?? 0,
         discount: _data?.generalDiscount ?? 0,
-        isDiscountInPercentage: !!_data?.isDiscountInPercentage
+        isDiscountInPercentage: !!_data?.isDiscountInPercentage,
+        isCurrentMarkupInPercentage: !!_data?.isCurrentMarkUpInPercentage
       }
     }));
   };
