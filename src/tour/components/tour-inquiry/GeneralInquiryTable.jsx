@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
-import { useTourPatch } from '$tour-api/tourQueryClient';
 import { useNavigate } from 'react-router-dom';
 import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { declineConfirmation } from '../../tour-utils/swal';
-import { dateFormatter } from '$utilities/dateFormatter';
-import { PACKAGE_BOOKING_CREATE_FROM_INQUIRY } from '$tour/constants/constants';
+import { useTourPatch } from '../../tour-api/tourQueryClient';
+import { PACKAGE_BOOKING_CREATE_FROM_INQUIRY } from '../../constants/constants';
+import { dateFormatter } from '../../tour-utils/dateFormatter';
 
 export const GeneralInquiryTable = ({
   allGeneralInquiries,
@@ -186,6 +186,7 @@ export const GeneralInquiryTable = ({
                               className="btn btn-danger shadow sharp m-1"
                               disabled={inquiryStatus === 'Declined'}
                               onClick={() => {
+                                console.log(first)
                                 generalInquiryDeclineHandler(tourInquiryId);
                               }}>
                               Decline
@@ -210,3 +211,4 @@ export const GeneralInquiryTable = ({
     </div>
   );
 };
+

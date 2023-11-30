@@ -9,12 +9,12 @@ import {
 } from '../../tour-api/tourQueryClient';
 import * as yup from 'yup';
 import ReportTable from './ReportTable';
-import TourPageTitle from '$tour/components/common/TourPageTitle';
 import FormLabel from '../../components/common/FormLabel';
 import {
   CustomInput,
   CustomSelect
 } from '../../components/hook-form-components';
+import TourPageTitle from '../../components/common/TourPageTitle';
 
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -429,3 +429,4 @@ const TourPackageReport = () => {
 };
 
 export default TourPackageReport;
+
