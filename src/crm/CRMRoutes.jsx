@@ -4,6 +4,7 @@ import CRMOnHoldRequests from './pages/CRMAllSupport/CRMOnHoldRequests/CRMOnHold
 import CRMResolvedRequests from './pages/CRMAllSupport/CRMResolvedRequests/CRMOnHoldRequests';
 import CRMArchivedRequests from './pages/CRMAllSupport/CRMArchivedRequests/CRMArchivedRequests';
 import CRMCreateSupportTicket from './pages/CRMActionCenter/CRMCreateSupportTicket/CRMCreateSupportTicket';
+import CRMLeadsCreateForm from './components/CRMAllLeads/CRMLeadsCreateForm';
 
 // CRM action center
 const CRMUnassignedRequests = lazy(
@@ -95,6 +96,10 @@ const CRMRoutes = [
   {
     path: 'crm-customer-profile/:customer_id',
     element: <CRMCustomerProfile />
+  },
+  {
+    path: 'crm-create-lead',
+    element: <CRMLeadsCreateForm />
   }
 ];
 
