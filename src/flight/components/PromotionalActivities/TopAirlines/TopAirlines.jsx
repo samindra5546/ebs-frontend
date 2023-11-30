@@ -6,7 +6,6 @@ import * as yup from 'yup';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
-import { imageDimensionChecker } from '../../../helpers/utilities';
 import ImageDropzone from '../../Common/ImageDropzone';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import TopAirlinesTable from './TopAirlinesTable';
@@ -73,16 +72,6 @@ const TopAirlines = () => {
         .test('fileSize', 'Maximum file size 3MB', (value) => {
           return value?.size <= 3000000;
         })
-        .test(
-          'fileDimension',
-          `Image should be width ${TopAirlineImageUrlWidth}px and height ${TopAirlineImageUrlHeight}px`,
-          async (value) =>
-            await imageDimensionChecker(
-              TopAirlineImageUrlWidth,
-              TopAirlineImageUrlHeight,
-              value
-            )
-        )
         .required('Image is required')
     })
     .required();
@@ -102,16 +91,6 @@ const TopAirlines = () => {
             .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
-            .test(
-              'fileDimension',
-              `Image should be width ${TopAirlineImageUrlWidth}px and height ${TopAirlineImageUrlHeight}px`,
-              async (value) =>
-                await imageDimensionChecker(
-                  TopAirlineImageUrlWidth,
-                  TopAirlineImageUrlHeight,
-                  value
-                )
-            )
             .required('Image is required');
         } else {
           return yup.string().notRequired();
