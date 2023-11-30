@@ -55,7 +55,7 @@ const CRMRoutes = [
   },
   {
     path: 'crm-all-support-requests',
-    element: <CRMAllSupportRequests />
+    element: <CRMAllInProgressRequests />
   },
   {
     path: 'crm-in-progress-requests',
