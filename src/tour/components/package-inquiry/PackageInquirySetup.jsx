@@ -39,6 +39,7 @@ export const PackageInquirySetup = () => {
     nonInputVariablesInitial
   );
   const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
+  const mobileNumberPattern = /^[\d+\-]{11,15}$/;
 
   const customReactSelectStyles = {
     control: (defaultStyles) => ({
@@ -76,8 +77,7 @@ export const PackageInquirySetup = () => {
         .string()
         .trim()
         .required('Mobile number is required')
-        .min(11, 'Minimum phone number length can be 11 characters')
-        .max(15, 'Maximum phone number length can be 15 characters'),
+        .matches(mobileNumberPattern, "Enter a valid Mobile Number"),
       customerNeed: yup.string().trim().nullable(),
       isHajjUmrah: yup.boolean(),
       journeyDate: yup.string().required('Date is required'),
