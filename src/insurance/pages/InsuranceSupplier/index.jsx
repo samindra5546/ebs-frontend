@@ -9,6 +9,7 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import flightAPI from '../../../flight/helpers/flightAPI';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
@@ -39,9 +40,15 @@ const InsuranceSupplier = () => {
   const { control, handleSubmit, setValue, setFocus, reset } =
     useValidatedForm(supplierSchema);
 
-  const { data: { data: commonSuppliers = [] } = {} } = useQuery([
-    '/api/Supplier/DropdownForInsuranceSuppliers'
-  ]);
+  const { data: { data: commonSuppliers = [] } = {} } = useQuery(
+    ['/api/CommonSupplier/DropdownForSuppliers'],
+    async () => {
+      const { data } = await flightAPI(
+        '/api/CommonSupplier/DropdownForSuppliers'
+      );
+      return data;
+    }
+  );
 
   const formInputs = [
     {
