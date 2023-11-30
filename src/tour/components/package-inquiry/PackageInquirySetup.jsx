@@ -213,10 +213,17 @@ export const PackageInquirySetup = () => {
     `/tourPackages/packagesForInquiry`
   );
 
-  const packageDropdownList = packageList?.map((item) => ({
-    label: item.packageNameCode,
-    value: item
-  }));
+  const tourPackageDropdownList = packageList?.filter((item) => item.isHajjUmrah === false)
+    .map((item) => ({
+      label: item.packageNameCode,
+      value: item,
+    }));
+
+  const hajjPackageDropdownList = packageList?.filter((item) => item.isHajjUmrah === true)
+    .map((item) => ({
+      label: item.packageNameCode,
+      value: item,
+    }));
 
   const handleDropdownChange = (selectedPackage) => {
     const selectedPackageItem = selectedPackage?.value;
@@ -589,16 +596,12 @@ export const PackageInquirySetup = () => {
                             ref={selectRef}
                             value={selectedDropdownPackage}
                             inputId="selectInputElement"
+                            isClearable={true}
                             onChange={handleDropdownChange}
                             options={
-                              packageDropdownList ? packageDropdownList : []
+                              watch('isHajjUmrah') ? (hajjPackageDropdownList ? hajjPackageDropdownList : []) :
+                                (tourPackageDropdownList ? tourPackageDropdownList : [])
                             }
-                            filterOption={(option) => {
-                              if (watch('isHajjUmrah')) {
-                                return option?.value?.isHajjUmrah === true;
-                              }
-                              return option?.value?.isHajjUmrah === false;
-                            }}
                             placeholder="Search a package"
                             styles={customReactSelectStyles}
                           />
