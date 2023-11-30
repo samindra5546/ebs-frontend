@@ -685,7 +685,7 @@ export const PackageInquirySetup = () => {
                             )}
                           />
 
-                          <span className=' position-absolute' style={{ top: '50%', transform: 'translateY(-50%)', right: '15px', zIndex: '1', color: '#c1c1c1' }}>
+                          <span className=' position-absolute' style={{ top: '50%', transform: 'translateY(-50%)', right: '15px', color: '#c1c1c1' }}>
                             <i
                               className="fa-solid fa-calendar-days "
                               style={{ color: '#c1c1c1' }}
