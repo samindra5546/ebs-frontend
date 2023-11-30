@@ -6,11 +6,15 @@ import { Controller, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
-import TourPageTitle from '../common/TourPageTitle';
-import formatDate from '../common/dateFormatter';
+
 import InquiryHistoryList from './InquiryHistoryList';
+import useTourUrlPagination from '../../../tour/hooks/useTourUrlPagination';
+import {
+  useTourQuery,
+  useTourPost
+} from '../../../tour/tour-api/tourQueryClient';
+import TourPageTitle from '../../../tour/components/common/TourPageTitle';
+import formatDate from '../../../tour/components/common/dateFormatter';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);

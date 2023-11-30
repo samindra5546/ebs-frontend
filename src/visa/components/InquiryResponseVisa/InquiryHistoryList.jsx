@@ -1,8 +1,11 @@
 import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import formatDate from '../common/dateFormatter';
-import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
+import formatDate from '../../../tour/components/common/dateFormatter';
+import {
+  TableLoaderSkeleton,
+  TableEmptyMessage
+} from '../../../tour/components/common/table';
 
 const InquiryHistoryList = ({
   data,
