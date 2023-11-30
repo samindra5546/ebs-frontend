@@ -1,4 +1,6 @@
 import { lazy } from '@loadable/component';
+import CRMMyOnHoldRequests from './pages/CRMActionCenter/CRMMyOnHoldRequests/CRMMyOnHoldRequests';
+import CRMOnHoldRequests from './pages/CRMAllSupport/CRMOnHoldRequests/CRMOnHoldRequests';
 
 // CRM action center
 const CRMUnassignedRequests = lazy(
@@ -48,12 +50,28 @@ const CRMRoutes = [
     element: <CRMRequestsAssigned />
   },
   {
+    path: 'crm-my-on-hold-requests',
+    element: <CRMMyOnHoldRequests />
+  },
+  {
     path: 'crm-all-support-requests',
     element: <CRMAllSupportRequests />
   },
   {
     path: 'crm-in-progress-requests',
-    element: <CRMAllInProgressRequests />
+    element: <CRMAllSupportRequests />
+  },
+  {
+    path: 'crm-resolved-requests',
+    element: <CRMAllSupportRequests />
+  },
+  {
+    path: 'crm-archived-requests',
+    element: <CRMAllSupportRequests />
+  },
+  {
+    path: 'cmr-on-hold-requests',
+    element: <CRMOnHoldRequests />
   },
   {
     path: 'crm-all-customers',
