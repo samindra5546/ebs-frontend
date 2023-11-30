@@ -18,6 +18,7 @@ import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 import flightAPI from '../../../flight/helpers/flightAPI';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 
 const GroupFareInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
@@ -182,13 +183,15 @@ const GroupFareInquiryRequestResponse = () => {
       renderCell: ({ index }) => index + 1
     },
     {
-      field: 'responseDate'
+      field: 'responseDate',
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
       field: 'responseMessage'
     },
     {
-      field: 'nextReminderDate'
+      field: 'nextReminderDate',
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
       field: 'status'
@@ -219,7 +222,6 @@ const GroupFareInquiryRequestResponse = () => {
     data['inquiryResponseAddDto'].bookingId = inquiryRequestDetails?.id;
     inquiryResponseMutation(data);
   };
-
 
   //#endregion
 
@@ -279,6 +281,4 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
-
-
 
