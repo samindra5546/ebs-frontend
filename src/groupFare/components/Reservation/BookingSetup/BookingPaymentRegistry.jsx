@@ -30,13 +30,23 @@ const BookingPaymentRegistry = () => {
             <div className="col-xl-6 form-group mb-3 row">
               <label className="col-lg-4 col-form-label">Request ID</label>
               <div className="col-lg-6">
-                <input type="text" className="form-control" />
+                <input
+                  type="text"
+                  value={bookingInfo?.requestCode}
+                  className="form-control"
+                />
               </div>
             </div>
             <div className="col-xl-6 form-group mb-3 row">
-              <label className="col-lg-4 col-form-label">Country Name</label>
+              <label className="col-lg-4 col-form-label">
+                Destination Country
+              </label>
               <div className="col-lg-6">
-                <input type="text" className="form-control" />
+                <input
+                  type="text"
+                  value={bookingInfo?.destinationCountryName}
+                  className="form-control"
+                />
               </div>
             </div>
           </div>
@@ -151,5 +161,4 @@ const BookingPaymentRegistry = () => {
 };
 
 export default BookingPaymentRegistry;
-
 

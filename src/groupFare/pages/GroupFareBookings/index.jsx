@@ -81,7 +81,7 @@ const GroupFareBookings = () => {
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Edit"
-              onClick={() => navigate(`/insurance-booking-setup/${row?.id}`)}>
+              onClick={() => navigate(`/group-fare-booking-setup/${row?.id}`)}>
               <i className="fas fa-edit"></i>
             </button>
             <button

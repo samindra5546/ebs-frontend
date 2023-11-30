@@ -75,7 +75,8 @@ const GroupFareInquiryList = () => {
       renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'status'
+      field: 'inquiryStatus',
+      headerName: 'Status'
     },
     {
       field: 'action',
@@ -96,9 +97,7 @@ const GroupFareInquiryList = () => {
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Booking"
-              onClick={() =>
-                navigate(`/group-fare-booking-setup/${row?.id}`)
-              }>
+              onClick={() => navigate(`/group-fare-booking-setup/${row?.id}`)}>
               <i className="fas fa-calendar-plus"></i>
             </button>
             <button
