@@ -198,7 +198,7 @@ export const PackageInquirySetup = () => {
     data.journeyDate = moment(data.journeyDate).format(
       'YYYY-MM-DDTHH:mm:ss.SSS'
     );
-    data.childAges = data.childAges.map((item) => item.age);
+    data.childAges = data.childAges?.map((item) => item.age);
     data = { ...data, ...nonInputVariables };
 
     if (isCreate) {
@@ -553,7 +553,9 @@ export const PackageInquirySetup = () => {
                                 updateInquiryType('2');
                                 setIsTourSpecificInquiry(true);
                               }
-                              // setSelectedDropdownPackage([])
+                              setPackageId('');
+                              setValue('packageId', '');
+                              setSelectedDropdownPackage([]);
                             }
                           })}
                         />
