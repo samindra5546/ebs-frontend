@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import TableEmptyMessage from '../../../../flight/components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../../../flight/components/SharedLayouts/TableLoaderSkeleton';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
@@ -8,8 +8,7 @@ import { Table } from 'react-bootstrap';
 import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
 
 const BookingPaymentRegistry = () => {
-  const [searchParams] = useSearchParams();
-  const bookingId = searchParams.get('bookingId');
+  const { bookingId } = useParams();
   const { page, size } = useUrlPagination();
 
   const {
@@ -152,4 +151,5 @@ const BookingPaymentRegistry = () => {
 };
 
 export default BookingPaymentRegistry;
+
 

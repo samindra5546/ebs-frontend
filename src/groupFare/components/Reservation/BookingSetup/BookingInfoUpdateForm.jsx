@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useForm } from 'react-hook-form';
-import { useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
 import BookingCustomerInfo from './Booking/BookingCustomerInfo';
 import BookingInfo from './Booking/BookingInfo';
@@ -10,8 +10,7 @@ import TravellersInformation from './Booking/TravellersInformation';
 import useGroupFareUpdate from '../../../hooks/useGroupFareUpdate';
 
 const BookingInfoUpdateForm = () => {
-  const [searchParams] = useSearchParams();
-  const bookingId = searchParams.get('bookingId');
+  const { bookingId } = useParams();
   const { control, setValue, reset } = useForm({
     mode: 'all'
   });
@@ -102,5 +101,6 @@ const BookingInfoUpdateForm = () => {
 };
 
 export default BookingInfoUpdateForm;
+
 
 
