@@ -42,7 +42,7 @@ const CRMAllTravelers = () => {
 
   return (
     <>
-      <PageTitle activeMenu="All Travelers" motherMenu="Action Center" />
+      <PageTitle activeMenu="All Travelers" motherMenu="Support Reports" />
       <div className="card">
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">All Travelers List</h4>

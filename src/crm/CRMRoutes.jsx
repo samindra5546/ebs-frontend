@@ -1,4 +1,9 @@
 import { lazy } from '@loadable/component';
+import CRMMyOnHoldRequests from './pages/CRMActionCenter/CRMMyOnHoldRequests/CRMMyOnHoldRequests';
+import CRMOnHoldRequests from './pages/CRMAllSupport/CRMOnHoldRequests/CRMOnHoldRequests';
+import CRMResolvedRequests from './pages/CRMAllSupport/CRMResolvedRequests/CRMOnHoldRequests';
+import CRMArchivedRequests from './pages/CRMAllSupport/CRMArchivedRequests/CRMArchivedRequests';
+import CRMCreateSupportTicket from './pages/CRMActionCenter/CRMCreateSupportTicket/CRMCreateSupportTicket';
 
 // CRM action center
 const CRMUnassignedRequests = lazy(
@@ -31,11 +36,18 @@ const CRMAllCustomers = lazy(
 const CRMAllTravelers = lazy(
   () => import('./pages/CRMSupportReports/CRMAllTravelers/CRMAllTravelers')
 );
+const CRMAllLeads = lazy(
+  () => import('./pages/CRMSupportReports/CRMAllLeads/CRMAllLeads')
+);
 const CRMCustomerProfile = lazy(
   () => import('./pages/CRMSupportReports/CRMAllCustomers/CRMCustomerProfile')
 );
 
 const CRMRoutes = [
+  {
+    path: 'crm-create-support-ticket',
+    element: <CRMCreateSupportTicket />
+  },
   {
     path: 'crm-unassigned-requests',
     element: <CRMUnassignedRequests />
@@ -43,6 +55,10 @@ const CRMRoutes = [
   {
     path: 'crm-requests-assigned-me',
     element: <CRMRequestsAssigned />
+  },
+  {
+    path: 'crm-my-on-hold-requests',
+    element: <CRMMyOnHoldRequests />
   },
   {
     path: 'crm-all-support-requests',
@@ -53,12 +69,28 @@ const CRMRoutes = [
     element: <CRMAllInProgressRequests />
   },
   {
+    path: 'crm-resolved-requests',
+    element: <CRMResolvedRequests />
+  },
+  {
+    path: 'crm-archived-requests',
+    element: <CRMArchivedRequests />
+  },
+  {
+    path: 'cmr-on-hold-requests',
+    element: <CRMOnHoldRequests />
+  },
+  {
     path: 'crm-all-customers',
     element: <CRMAllCustomers />
   },
   {
     path: 'crm-all-travelers',
     element: <CRMAllTravelers />
+  },
+  {
+    path: 'crm-all-leads',
+    element: <CRMAllLeads />
   },
   {
     path: 'crm-customer-profile/:customer_id',
