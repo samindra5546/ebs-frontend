@@ -34,10 +34,19 @@ const ConfigurationProvider = ({ children }) => {
         HolidayPackageImageHeight: '24'
       }
     }
-  } = useQuery(['configuration'], async () => {
-    const { data } = await axios('/configuration.json');
-    return data;
-  });
+  } = useQuery(
+    ['configuration'],
+    async () => {
+      const { data } = await axios('/configuration.json');
+      return data;
+    },
+    {
+      retry: false,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false
+    }
+  );
 
   return (
     <ConfigurationContext.Provider value={configuration}>

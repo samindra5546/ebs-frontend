@@ -13,15 +13,7 @@ const renderSuccessMessage = ({ data: { data = {} } = {} }) => {
 
 const renderErrorMessage = ({ data = {} }) => {
   const responseMessage = data?.response?.data?.message;
-  console.log(
-    '🚀 ~ file: mutationToaster.js:16 ~ renderErrorMessage ~ responseMessage:',
-    responseMessage
-  );
   const responseData = data?.response?.data?.data;
-  console.log(
-    '🚀 ~ file: mutationToaster.js:18 ~ renderErrorMessage ~ responseData:',
-    responseData
-  );
 
   if (responseData && responseData.length > 0) {
     return responseData.join('\n');

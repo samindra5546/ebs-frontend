@@ -6,6 +6,7 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
 import BookingListFilters from '../../components/Reservation/Bookings/BookingListFilters';
 
 const InsuranceBookings = () => {
@@ -16,10 +17,10 @@ const InsuranceBookings = () => {
   //#region Insurance Booking Queries
   const {
     data: { data: allBookings = {} } = {},
-    isLoading: allBookingsLoading,
-    refetch: refetchAllBookings
+    isLoading: allBookingsLoading
+    // refetch: refetchAllBookings
   } = useQuery([
-    `/api/InsuranceInquiry/GetInsuranceBookingInquiryResponseList?PageNumber=${page}&PageSize=${size}`
+    `/api/InsuranceBooking/GetAll?PageNumber=${page}&PageSize=${size}`
   ]);
 
   const tableColumns = [
@@ -31,31 +32,37 @@ const InsuranceBookings = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'requestId'
+      field: 'requestCode',
+      headerName: 'Request Id'
     },
     {
-      field: 'countryName'
+      field: 'destinationCountryName',
+      headerName: 'Country Name'
     },
     {
-      field: 'journeyDate'
+      field: 'journeyDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'returnDate'
+      field: 'returnDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'numberOfTravllers'
+      field: 'numberOfTravelers',
+      headerName: 'Traverlers Number',
+      renderCell: ({ value }) => `${value} Person`
     },
     {
       field: 'supplierName'
     },
     {
-      field: 'nameOfCustomer'
+      field: 'customerName'
     },
     {
-      field: 'contactInfo'
+      field: 'phone'
     },
     {
-      field: 'totalInvoiceAmount'
+      field: 'netInvoiceAmount'
     },
     {
       field: 'action',
@@ -75,7 +82,10 @@ const InsuranceBookings = () => {
             </button>
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
-              title="Edit">
+              title="Edit"
+              onClick={() =>
+                navigate(`/insurance-booking-setup?requestId=${row?.id}`)
+              }>
               <i className="fas fa-edit"></i>
             </button>
             <button

@@ -6,7 +6,6 @@ import * as yup from 'yup';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
-import { imageDimensionChecker } from '../../../helpers/utilities';
 import useUrlPagination from '../../../hooks/useUrlPagination';
 import ImageDropzone from '../../Common/ImageDropzone';
 import CustomLoader from '../../SharedLayouts/CustomLoader';
@@ -73,10 +72,6 @@ const HeroBanner = () => {
     .object({
       headerText: yup
         .string()
-        .matches(
-          /^[a-zA-Z\s]+$/,
-          'Header Title must contain only letters and spaces'
-        )
         .required('This field is required'),
       subText: yup.string().trim().required('This field is required'),
       platformTypes: yup
@@ -88,32 +83,12 @@ const HeroBanner = () => {
         .test('fileSize', 'Maximum file size 3MB', (value) => {
           return value?.size <= 3000000;
         })
-        .test(
-          'fileDimension',
-          `Image should be width ${HeroBannerImageUrlWidthForWeb}px and height ${HeroBannerImageUrlHeightForWeb}px`,
-          async (value) =>
-            await imageDimensionChecker(
-              HeroBannerImageUrlWidthForWeb,
-              HeroBannerImageUrlHeightForWeb,
-              value
-            )
-        )
         .required('Image is required'),
       homeAdsImage: yup
         .mixed()
         .test('fileSize', 'Maximum file size 3MB', (value) => {
           return value?.size <= 3000000;
         })
-        .test(
-          'fileDimension',
-          `Image should be width ${HeroBannerAdsUrlWidth}px and height ${HeroBannerAdsUrlHeight}px`,
-          async (value) =>
-            await imageDimensionChecker(
-              HeroBannerAdsUrlWidth,
-              HeroBannerAdsUrlHeight,
-              value
-            )
-        )
         .required('Image is required')
     })
     .required();
@@ -123,10 +98,6 @@ const HeroBanner = () => {
     .object({
       headerText: yup
         .string()
-        .matches(
-          /^[a-zA-Z\s]+$/,
-          'Header Title must contain only letters and spaces'
-        )
         .required('This field is required'),
       subText: yup.string().trim().required('This field is required'),
       image: yup.lazy((value) => {
@@ -136,16 +107,6 @@ const HeroBanner = () => {
             .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
-            .test(
-              'fileDimension',
-              `Image should be width ${HeroBannerImageUrlWidthForWeb}px and height ${HeroBannerImageUrlHeightForWeb}px`,
-              async (value) =>
-                await imageDimensionChecker(
-                  HeroBannerImageUrlWidthForWeb,
-                  HeroBannerImageUrlHeightForWeb,
-                  value
-                )
-            )
             .required('Image is required');
         } else {
           return yup.string().notRequired();
@@ -158,16 +119,6 @@ const HeroBanner = () => {
             .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
-            .test(
-              'fileDimension',
-              `Image should be width ${HeroBannerAdsUrlWidth}px and height ${HeroBannerAdsUrlHeight}px`,
-              async (value) =>
-                await imageDimensionChecker(
-                  HeroBannerAdsUrlWidth,
-                  HeroBannerAdsUrlHeight,
-                  value
-                )
-            )
             .required('Image is required');
         } else {
           return yup.string().notRequired();
