@@ -15,12 +15,12 @@ export const TourSmallCounter = ({
   };
 
   const handleRemove = () => {
-    // if (nonInputVariables?.[itemToModify] > 0) {
-    setNonInputVariables((prev) => ({
-      ...prev,
-      [itemToModify]: prev?.[itemToModify] - 1
-    }));
-    // }
+    if (nonInputVariables?.[itemToModify] > 0) {
+      setNonInputVariables((prev) => ({
+        ...prev,
+        [itemToModify]: prev?.[itemToModify] - 1
+      }));
+    }
     onButtonClick('remove');
   };
 
