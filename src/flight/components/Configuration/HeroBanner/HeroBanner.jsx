@@ -70,9 +70,7 @@ const HeroBanner = () => {
   //hero banner create schema
   const heroBannerSchema = yup
     .object({
-      headerText: yup
-        .string()
-        .required('This field is required'),
+      headerText: yup.string().required('This field is required'),
       subText: yup.string().trim().required('This field is required'),
       platformTypes: yup
         .mixed()
@@ -96,9 +94,7 @@ const HeroBanner = () => {
   //hero banner update schema
   const heroBannerUpdateSchema = yup
     .object({
-      headerText: yup
-        .string()
-        .required('This field is required'),
+      headerText: yup.string().required('This field is required'),
       subText: yup.string().trim().required('This field is required'),
       image: yup.lazy((value) => {
         if (typeof value === 'object') {
@@ -385,7 +381,7 @@ const HeroBanner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`}
+                            lengthInfo={`(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`}
                             aspectRatioInfo={
                               HeroBannerImageUrlWidthForWeb /
                               HeroBannerImageUrlHeightForWeb
@@ -403,7 +399,7 @@ const HeroBanner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${HeroBannerAdsUrlWidth}px X Height: ${HeroBannerAdsUrlHeight}px)`}
+                            lengthInfo={`(Recommended size: Width: ${HeroBannerAdsUrlWidth}px X Height: ${HeroBannerAdsUrlHeight}px)`}
                             aspectRatioInfo={
                               HeroBannerAdsUrlWidth / HeroBannerAdsUrlHeight
                             }
@@ -448,3 +444,4 @@ const HeroBanner = () => {
 };
 
 export default HeroBanner;
+

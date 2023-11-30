@@ -13,10 +13,11 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 import { scrollToForm } from '../../../utilities/helperUtils';
+import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
@@ -27,7 +28,7 @@ const InsuranceInquiryRequestResponse = () => {
     .object({
       inquiryResponseAddDto: yup
         .object({
-          insuranceCustomerStatus: yup
+          inquiryStatuses: yup
             .number('Common Supplier is required')
             .required('Common Supplier is required')
             .transform((p, o) => (o === '' ? null : p)),
@@ -49,11 +50,11 @@ const InsuranceInquiryRequestResponse = () => {
   );
 
   const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Country/DropdownForCountries'
+    '/api/Common/DropdownForCountries'
   ]);
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
-    '/api/InsuranceInquiry/DropdownForInquiryResponseStatus'
+    '/api/Inquiry/DropdownForInquiryResponseStatus'
   ]);
 
   const formInputs = [
@@ -78,10 +79,6 @@ const InsuranceInquiryRequestResponse = () => {
         countryCodeKey: 'phoneCountryCode',
         readOnly: true
       }
-    },
-    {
-      name: 'dateofInquiry',
-      controller: DatePickerController
     },
     {
       name: 'destinationCountryId',
@@ -114,22 +111,22 @@ const InsuranceInquiryRequestResponse = () => {
     //   },
     // },
     {
-      name: 'inquiryResponseAddDto.responseMessage',
-      label: 'Response Message',
-      controller: TextAreaInputController
-    },
-    {
       name: 'inquiryResponseAddDto.nextReminderDate',
       label: 'Next Reminder Date',
       controller: DatePickerController
     },
     {
-      name: 'inquiryResponseAddDto.insuranceCustomerStatus',
+      name: 'inquiryResponseAddDto.inquiryStatuses',
       label: 'Status',
       controller: SelectInputController,
       inputProps: {
         options: inquiryResponseStatus
       }
+    },
+    {
+      name: 'inquiryResponseAddDto.responseMessage',
+      label: 'Response Message',
+      controller: TextAreaInputController
     }
   ];
 
@@ -148,7 +145,7 @@ const InsuranceInquiryRequestResponse = () => {
     isLoading: inquiryRequestDetailsLoading
   } = useQuery(
     [
-      `/api/InsuranceInquiry/GetInsuranceBookingInfoForInquiryResponse?InsuranceBookingId=${inquiryId}`
+      `/api/Inquiry/GetInsuranceBookingInfoForInquiryResponse?InsuranceBookingId=${inquiryId}`
     ],
     {
       refetchOnReconnect: false,
@@ -165,7 +162,7 @@ const InsuranceInquiryRequestResponse = () => {
     isLoading: allInquiryRequestResponseHistoryLoading,
     refetch: refetchAllInquiryRequestResponseHistory
   } = useQuery([
-    `/api/InsuranceInquiry/GetInsuranceBookingInquiryResponseList?InsuranceBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
+    `/api/Inquiry/GetInsuranceBookingInquiryResponseList?InsuranceBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   const tableColumns = [
@@ -177,16 +174,18 @@ const InsuranceInquiryRequestResponse = () => {
       renderCell: ({ index }) => index + 1
     },
     {
-      field: 'responseDate'
+      field: 'responseDate',
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
       field: 'responseMessage'
     },
     {
-      field: 'nextReminderDate'
+      field: 'nextReminderDate',
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'status'
+      field: 'inqueryStatus'
     }
   ];
   //#endregion
@@ -201,8 +200,8 @@ const InsuranceInquiryRequestResponse = () => {
   const {
     mutate: inquiryResponseMutation,
     isLoading: inquiryResponseMutationLoading
-  } = useFlightUpdate({
-    endpoint: '/api/InsuranceInquiry/InsuranceBookingAndResponseUpdate',
+  } = useInsuranceUpdate({
+    endpoint: '/api/Inquiry/InsuranceBookingAndResponseUpdate',
     onSuccess: () => {
       handleFormReset();
       refetchAllInquiryRequestResponseHistory();
@@ -211,6 +210,8 @@ const InsuranceInquiryRequestResponse = () => {
 
   const handleFormSubmit = (data) => {
     data['id'] = inquiryRequestDetails?.insuranceBookingId;
+    data['inquiryResponseAddDto'].bookingId =
+      inquiryRequestDetails?.insuranceBookingId;
     inquiryResponseMutation(data);
   };
 

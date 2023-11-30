@@ -1,22 +1,22 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import React, { Fragment, useEffect, useState } from "react";
-import { Button, Col, Row } from "react-bootstrap";
-import "react-datepicker/dist/react-datepicker.css";
-import { useForm } from "react-hook-form";
-import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
-import { dateFormatter } from "../../../utilities/dateFormatter";
-import { API } from "../../api/endpoints";
-import useGET from "../../hooks/use-get.hook";
-import usePost from "../../hooks/use-post.hook";
-import formatDate from "../../utils/formatDate";
-import CommonInputFields from "../common/CommonInputFields";
-import DayOpenCloseSchema from "./validation/DayOpenSchema";
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { Fragment, useEffect, useState } from 'react';
+import { Button, Col, Row } from 'react-bootstrap';
+import 'react-datepicker/dist/react-datepicker.css';
+import { useForm } from 'react-hook-form';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { API } from '../../api/endpoints';
+import useGET from '../../hooks/use-get.hook';
+import usePost from '../../hooks/use-post.hook';
+import formatDate from '../../utils/formatDate';
+import CommonInputFields from '../common/CommonInputFields';
+import DayOpenCloseSchema from './validation/DayOpenSchema';
 
 const CreateDayOpenClose = ({ refetch }) => {
   const [id, setId] = useState();
 
   const { data: getOpenData } = useGET(
-    API.GetDayOpenClose + (id ? `branchId=${id}` : ""),
+    API.GetDayOpenClose + (id ? `branchId=${id}` : '')
   ); // Only add branchId if id is not null
 
   const {
@@ -24,7 +24,7 @@ const CreateDayOpenClose = ({ refetch }) => {
     reset,
     control,
     setValue,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(DayOpenCloseSchema),
     defaultValues: {
@@ -32,13 +32,13 @@ const CreateDayOpenClose = ({ refetch }) => {
         ? getOpenData.data?.dateToBeClosed
           ? getOpenData?.data?.dateToBeClosed
           : dateFormatter(new Date())
-        : "",
+        : '',
       openDate: getOpenData
         ? getOpenData.data?.dateToBeOpen
           ? getOpenData?.data?.dateToBeOpen
           : dateFormatter(new Date())
-        : "",
-    },
+        : ''
+    }
   });
 
   const getSelectedValue = (obj) => {
@@ -50,8 +50,8 @@ const CreateDayOpenClose = ({ refetch }) => {
 
   useEffect(() => {
     if (id) {
-      setValue("closeDate", getOpenData?.data?.dateToClose);
-      setValue("openDate", getOpenData?.data?.dateToBeOpen);
+      setValue('closeDate', getOpenData?.data?.dateToClose);
+      setValue('openDate', getOpenData?.data?.dateToBeOpen);
     }
   }, [id, getOpenData]);
 
@@ -65,13 +65,13 @@ const CreateDayOpenClose = ({ refetch }) => {
   const apiEndpoint = API.PostDayOpenClose;
   const { mutate: submitDayOpenClose, refetch: refetchBranchSelect } = usePost(
     apiEndpoint,
-    onSuccess,
+    onSuccess
   );
 
   const _handleSubmit = (data) => {
     const payload = {
       dateToBeClosed: formatDate(data?.closeDate),
-      branchId: data?.branchId,
+      branchId: data?.branchId
     };
 
     submitDayOpenClose(payload);
@@ -92,10 +92,9 @@ const CreateDayOpenClose = ({ refetch }) => {
               <Col>
                 <fieldset
                   className="border  rounded"
-                  style={{ marginBottom: "2%", paddingLeft: "2%" }}
-                >
+                  style={{ marginBottom: '2%', paddingLeft: '2%' }}>
                   <legend className="float-none w-auto fs-4 fw-bold">
-                    {"Day Open / Closing"}
+                    {'Day Open / Closing'}
                   </legend>
                   <div className="  pt-3">
                     <div className="col-lg-6">
@@ -109,7 +108,7 @@ const CreateDayOpenClose = ({ refetch }) => {
                         fnCustomLabel={fnCustomLabel}
                         control={control}
                         asyncOptionsUrl={
-                          API.Branchdropdownyear + "?isActive=true "
+                          API.Branchdropdownyear + '?isActive=true '
                         }
                         dataLabel="name"
                         dataValue="id"
@@ -137,7 +136,7 @@ const CreateDayOpenClose = ({ refetch }) => {
                         errors={errors}
                         type="date"
                         placeholder="Open Date"
-                        name={"openDate"}
+                        name={'openDate'}
                         control={control}
                         disabled="true"
                         // {...field}
@@ -157,8 +156,7 @@ const CreateDayOpenClose = ({ refetch }) => {
                 className="btn btn-danger mt-2"
                 onClick={() => {
                   reset();
-                }}
-              >
+                }}>
                 Clear
               </button>
             </div>

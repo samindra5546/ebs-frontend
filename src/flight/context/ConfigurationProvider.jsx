@@ -30,8 +30,8 @@ const ConfigurationProvider = ({ children }) => {
         CompanyImageWidthHeight: '200',
         SpecialOfferImageWidth: '294',
         SpecialOfferImageHeight: '180',
-        HolidayPackageImageWidth: '24',
-        HolidayPackageImageHeight: '24'
+        HolidayPackageImageWidth: '650',
+        HolidayPackageImageHeight: '200'
       }
     }
   } = useQuery(

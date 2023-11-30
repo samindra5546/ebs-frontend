@@ -1,34 +1,34 @@
 //hook
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import usePost from "../../../hooks/use-post.hook";
-import SearchModal from "../../common/SearchModal";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import usePost from '../../../hooks/use-post.hook';
+import SearchModal from '../../common/SearchModal';
 
 //schema
 
 //components
-import { Button, Col, Form, InputGroup, Row } from "react-bootstrap";
+import { Button, Col, Form, InputGroup, Row } from 'react-bootstrap';
 import CommonInputFields, {
-  CustomFieldLayout,
-} from "../../common/CommonInputFields";
+  CustomFieldLayout
+} from '../../common/CommonInputFields';
 
 // APIs
-import { API } from "../../../api/endpoints";
+import { API } from '../../../api/endpoints';
 
 //icons
-import { BiSearch } from "react-icons/bi";
+import { BiSearch } from 'react-icons/bi';
 
 //notification toast
-import { format } from "date-fns";
-import { useEffect } from "react";
-import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
-import useGET from "../../../hooks/use-get.hook";
-import usePut from "../../../hooks/use-put.hook";
-import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
-import { allowOnlyIntegerNumber } from "../../../utils/commonFunc";
-import { FORM_TEXTS } from "../../../utils/formText";
-import SubParentGlValidationSchema from "../validation/sub-parent-gl-validation-schema";
+import { format } from 'date-fns';
+import { useEffect } from 'react';
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import useGET from '../../../hooks/use-get.hook';
+import usePut from '../../../hooks/use-put.hook';
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
+import { allowOnlyIntegerNumber } from '../../../utils/commonFunc';
+import { FORM_TEXTS } from '../../../utils/formText';
+import SubParentGlValidationSchema from '../validation/sub-parent-gl-validation-schema';
 
 const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   const [showModal, setShowModal] = useState(false);
@@ -40,15 +40,15 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
     reset,
     watch,
     setValue,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(SubParentGlValidationSchema),
     defaultValues: {
       accStatus: true,
       allowManualTransaction: true,
-      allowAutoTransaction: true,
+      allowAutoTransaction: true
     },
-    values: editItem ?? null,
+    values: editItem ?? null
   });
 
   const onSuccess = (message) => {
@@ -64,14 +64,14 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   };
 
   const getItemFromParentGlTable = (obj) => {
-    obj?.accountNo && setValue("accParent", obj?.accountNo);
+    obj?.accountNo && setValue('accParent', obj?.accountNo);
 
-    setValue("accTypeId", obj?.accTypeId);
-    setValue("accCurrCode", obj?.currencyCode);
-    setValue("currencyInformationId", obj?.currencyInformationId);
-    setValue("chartOfParentAccountId", obj?.id);
-    setValue("accParentName", obj?.accName);
-    obj?.accLevel && setValue("accLevel", parseInt(obj?.accLevel) + 1);
+    setValue('accTypeId', obj?.accTypeId);
+    setValue('accCurrCode', obj?.currencyCode);
+    setValue('currencyInformationId', obj?.currencyInformationId);
+    setValue('chartOfParentAccountId', obj?.id);
+    setValue('accParentName', obj?.accName);
+    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1);
   };
 
   // add sub gl
@@ -81,7 +81,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   const updateParentGlEndPoint = API.UpdateChartOfParentAccount;
   const { mutate: parentGlUpdatedData, isLoading: isloadingUpdate } = usePut(
     updateParentGlEndPoint,
-    onSuccess,
+    onSuccess
   );
 
   const _handleSubmit = (data) => {
@@ -103,19 +103,19 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
   };
 
   const getSelectedValueParentGlName = (obj) => {
-    setValue("accTypeId", obj?.accTypeId);
-    setValue("accCurrCode", obj?.currencyCode);
-    setValue("currencyInformationId", obj?.currencyInformationId);
-    setValue("chartOfParentAccountId", obj?.id);
-    setValue("accParentName", obj?.accName);
-    obj?.accLevel && setValue("accLevel", parseInt(obj?.accLevel) + 1);
+    setValue('accTypeId', obj?.accTypeId);
+    setValue('accCurrCode', obj?.currencyCode);
+    setValue('currencyInformationId', obj?.currencyInformationId);
+    setValue('chartOfParentAccountId', obj?.id);
+    setValue('accParentName', obj?.accName);
+    obj?.accLevel && setValue('accLevel', parseInt(obj?.accLevel) + 1);
   };
 
   const getSelectedValueCurrency = (obj) => {
-    setValue("currencyInformationId", obj?.id);
+    setValue('currencyInformationId', obj?.id);
   };
-  const accParentWatch = watch("accParent");
-  const accNoWatch = watch("accNo");
+  const accParentWatch = watch('accParent');
+  const accNoWatch = watch('accNo');
 
   const getActualGlCode = async () => {
     if (
@@ -124,16 +124,16 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
       accNoWatch.length !== 3 ||
       accParentWatch.length !== 5
     ) {
-      setValue("accountNo", "");
-      setValue("actualAccountNo", "");
+      setValue('accountNo', '');
+      setValue('actualAccountNo', '');
       return;
     }
     const res = await accountingAxiosInstance.get(
-      API.GetActualSubGLCode + "000" + accParentWatch + accNoWatch,
+      API.GetActualSubGLCode + '000' + accParentWatch + accNoWatch
     );
     if (res?.data) {
-      setValue("accountNo", "000" + accParentWatch + accNoWatch);
-      setValue("actualAccountNo", res?.data);
+      setValue('accountNo', '000' + accParentWatch + accNoWatch);
+      setValue('actualAccountNo', res?.data);
     }
   };
 
@@ -144,14 +144,14 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
 
   // Function to check if a date is weekend
   const isWeekend = (date, weekend) => {
-    const abbreviatedDayName = format(date, "EEE");
+    const abbreviatedDayName = format(date, 'EEE');
     return !weekend.includes(abbreviatedDayName);
   };
 
   const {
     data: transectiondate,
     isLoading: IsLoading,
-    isError: IsError,
+    isError: IsError
   } = useGET(API.FinancialDateTransection);
 
   // form text
@@ -163,15 +163,14 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
         <form onSubmit={handleSubmit(_handleSubmit)}>
           <Row>
             {fields?.map((field) =>
-              field?.name === "accNo" ? (
+              field?.name === 'accNo' ? (
                 <Col xs={12} sm={6} key={field?.name}>
                   <CustomFieldLayout
                     label={field?.label}
                     errors={errors}
                     type={field?.type}
                     name={field?.name}
-                    required={field?.required}
-                  >
+                    required={field?.required}>
                     <Controller
                       name={field?.name}
                       control={control}
@@ -179,7 +178,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                         <InputGroup className="mb-3">
                           <InputGroup.Text>
                             000
-                            {watch("accParent") ? watch("accParent") : ""}
+                            {watch('accParent') ? watch('accParent') : ''}
                           </InputGroup.Text>
                           <Form.Control
                             value={value}
@@ -209,30 +208,30 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                       name={field?.name}
                       control={control}
                       {...field}
-                      {...(field?.name === "accountNo"
+                      {...(field?.name === 'accountNo'
                         ? { getSelectedValue: getSelectedValueAutoCom }
-                        : field?.name === "accCurrCode"
-                        ? { getSelectedValue: getSelectedValueCurrency }
-                        : field?.name === "accountCategoryId"
-                        ? {
-                            getSelectedValue: getSelectedValueAccountId,
-                          }
-                        : field?.name === "accParent"
-                        ? {
-                            asyncOptionsUrl:
-                              API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                              `?isActive=true&glCode=`,
-                            getSelectedValue: getSelectedValueParentGlName,
-                            onKeyPress: allowOnlyIntegerNumber,
-                          }
-                        : null)}
+                        : field?.name === 'accCurrCode'
+                          ? { getSelectedValue: getSelectedValueCurrency }
+                          : field?.name === 'accountCategoryId'
+                            ? {
+                                getSelectedValue: getSelectedValueAccountId
+                              }
+                            : field?.name === 'accParent'
+                              ? {
+                                  asyncOptionsUrl:
+                                    API.ChartOfParentAccountGetByGLCodeAndTypeId +
+                                    `?isActive=true&glCode=`,
+                                  getSelectedValue:
+                                    getSelectedValueParentGlName,
+                                  onKeyPress: allowOnlyIntegerNumber
+                                }
+                              : null)}
                     />
-                    {field?.name === "accParent" && (
+                    {field?.name === 'accParent' && (
                       <Button
                         className="position-absolute top-0 p-2"
                         variant="outline-primary"
-                        style={{ right: 0 }}
-                      >
+                        style={{ right: 0 }}>
                         <BiSearch
                           size={25}
                           onClick={() => {
@@ -243,7 +242,7 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
                     )}
                   </div>
                 </Col>
-              ),
+              )
             )}
           </Row>
 
@@ -257,21 +256,20 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
               className="btn btn-danger mt-2"
               onClick={() =>
                 reset({
-                  accountNo: "",
-                  accLevel: "",
-                  accName: "",
+                  accountNo: '',
+                  accLevel: '',
+                  accName: '',
                   accStatus: true,
-                  accNo: "",
-                  branchConsolidation: "",
-                  accParent: "",
-                  accParentId: "",
-                  accTypeId: "",
-                  accCurrCode: "",
-                  cfsparentId: "",
-                  accountCategoryId: "",
+                  accNo: '',
+                  branchConsolidation: '',
+                  accParent: '',
+                  accParentId: '',
+                  accTypeId: '',
+                  accCurrCode: '',
+                  cfsparentId: '',
+                  accountCategoryId: ''
                 })
-              }
-            >
+              }>
               {CLEAR}
             </button>
           </div>
@@ -279,8 +277,8 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
         <SearchModal
           show={showModal}
           onClose={handleCloseModal}
-          size={"lg"}
-          criteria={"p"}
+          size={'lg'}
+          criteria={'p'}
           getItemFromParentGlTable={getItemFromParentGlTable}
           status={true}
         />
@@ -290,131 +288,131 @@ const CreateOrUpdateSubsidiaryGL = ({ closebtn, editItem, refetch }) => {
 };
 const fields = [
   {
-    label: "Parent GL Code",
-    name: "accParent",
-    type: "autocomplete",
+    label: 'Parent GL Code',
+    name: 'accParent',
+    type: 'autocomplete',
     inputDisable: true,
-    dataLabel: "accountNo",
-    dataValue: "accountNo",
-    placeholder: "Enter Parent GL code",
-    required: true,
+    dataLabel: 'accountNo',
+    dataValue: 'accountNo',
+    placeholder: 'Enter Parent GL code',
+    required: true
   },
 
   {
-    label: "GL Code",
-    name: "accNo",
-    placeholder: "GL code",
-    required: true,
+    label: 'GL Code',
+    name: 'accNo',
+    placeholder: 'GL code',
+    required: true
   },
   {
-    label: "Parent GL Name",
-    name: "accParentName",
-    type: "text",
-    placeholder: "Parent GL Name",
+    label: 'Parent GL Name',
+    name: 'accParentName',
+    type: 'text',
+    placeholder: 'Parent GL Name',
     required: false,
-    disabled: true,
+    disabled: true
   },
   {
-    label: "Actual GL Code",
-    name: "actualAccountNo",
-    type: "text",
-    placeholder: "GL code",
+    label: 'Actual GL Code',
+    name: 'actualAccountNo',
+    type: 'text',
+    placeholder: 'GL code',
     disabled: true,
-    required: true,
+    required: true
   },
   {
-    label: "Account Category",
-    name: "accountCategoryId",
-    type: "dropdown",
-    placeholder: "Account Category",
+    label: 'Account Category',
+    name: 'accountCategoryId',
+    type: 'dropdown',
+    placeholder: 'Account Category',
     required: true,
     asyncOptionsUrl: API.DropdownForAccount,
-    dataLabel: "name",
-    dataValue: "id",
+    dataLabel: 'name',
+    dataValue: 'id'
   },
   {
-    label: "GL Name",
-    name: "accName",
-    type: "text",
-    placeholder: "Enter GL name",
-    required: true,
+    label: 'GL Name',
+    name: 'accName',
+    type: 'text',
+    placeholder: 'Enter GL name',
+    required: true
   },
 
   {
-    label: "Cash Flow Caption",
-    name: "cfsparentId",
-    type: "dropdown",
-    placeholder: "Select Cash Flow",
+    label: 'Cash Flow Caption',
+    name: 'cfsparentId',
+    type: 'dropdown',
+    placeholder: 'Select Cash Flow',
     required: false,
     asyncOptionsUrl: API.GetDropdownForCFSParentDetails,
-    dataLabel: "name",
-    dataValue: "id",
+    dataLabel: 'name',
+    dataValue: 'id'
   },
   {
-    label: "Branch Consolidation",
-    name: "branchConsolidation",
-    type: "dropdown",
-    placeholder: "Select Consolidation",
+    label: 'Branch Consolidation',
+    name: 'branchConsolidation',
+    type: 'dropdown',
+    placeholder: 'Select Consolidation',
     required: true,
     options: [
-      { label: "Consolidate", value: "consolidate" },
-      { label: "Branch wise", value: "branch" },
+      { label: 'Consolidate', value: 'consolidate' },
+      { label: 'Branch wise', value: 'branch' }
     ],
-    dataLabel: "label",
-    dataValue: "value",
+    dataLabel: 'label',
+    dataValue: 'value'
   },
 
   {
-    label: "Account Type",
-    name: "accTypeId",
-    type: "dropdown",
-    placeholder: "Account Type",
+    label: 'Account Type',
+    name: 'accTypeId',
+    type: 'dropdown',
+    placeholder: 'Account Type',
     required: true,
     asyncOptionsUrl: API.GetDropdownForAccTypes,
-    dataLabel: "name",
-    dataValue: "id",
-    disabled: true,
+    dataLabel: 'name',
+    dataValue: 'id',
+    disabled: true
   },
   {
-    label: "Currency",
-    name: "accCurrCode",
-    type: "dropdown",
+    label: 'Currency',
+    name: 'accCurrCode',
+    type: 'dropdown',
     asyncOptionsUrl: API.currencydropdownyear,
-    dataLabel: "code",
-    dataValue: "code",
-    placeholder: "Currency",
+    dataLabel: 'code',
+    dataValue: 'code',
+    placeholder: 'Currency',
     required: true,
+    disabled: true
+  },
+
+  {
+    label: 'Manual Transaction',
+    name: 'allowManualTransaction',
+    placeholder: 'Check Status',
+    type: 'booleanRadio'
+  },
+
+  {
+    label: 'GL Level',
+    name: 'accLevel',
+    type: 'text',
     disabled: true,
+    placeholder: 'GL level',
+    required: false
   },
 
   {
-    label: "Manual Transaction",
-    name: "allowManualTransaction",
-    placeholder: "Check Status",
-    type: "booleanRadio",
-  },
-
-  {
-    label: "GL Level",
-    name: "accLevel",
-    type: "text",
-    disabled: true,
-    placeholder: "GL level",
-    required: false,
-  },
-
-  {
-    label: "Auto Transaction",
-    name: "allowAutoTransaction",
-    placeholder: "Check Status",
-    type: "booleanRadio",
+    label: 'Auto Transaction',
+    name: 'allowAutoTransaction',
+    placeholder: 'Check Status',
+    type: 'booleanRadio'
   },
   {
-    label: "Status",
-    name: "accStatus",
-    placeholder: "Check Status",
-    type: "status",
-  },
+    label: 'Status',
+    name: 'accStatus',
+    placeholder: 'Check Status',
+    type: 'status'
+  }
 
   // Add more field objects for other types (daterange, select, radio, checkbox) here
 ];

@@ -1,16 +1,16 @@
-import React, { Suspense } from 'react';
-import { Outlet } from 'react-router-dom';
-import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
 import { QueryClientProvider } from '@tanstack/react-query';
-import CRMQueryClient from '../CRM/crmUtilities/APIHelper/CRM_QueryClient';
+import { Suspense } from 'react';
+import { Outlet } from 'react-router-dom';
+import crmQueryClient from '../crm/utilities/crmQueryClient';
+import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
 
 const CRMOutlet = () => {
   return (
-    <QueryClientProvider client={CRMQueryClient}>
-      <Suspense fallback={<CustomLoading />}>
+    <Suspense fallback={<CustomLoading />}>
+      <QueryClientProvider client={crmQueryClient}>
         <Outlet />
-      </Suspense>
-    </QueryClientProvider>
+      </QueryClientProvider>
+    </Suspense>
   );
 };
 

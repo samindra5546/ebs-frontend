@@ -9,13 +9,14 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import flightAPI from '../../../flight/helpers/flightAPI';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import useFlightCreate from '../../../flight/hooks/useFlightCreate';
-import useFlightDelete from '../../../flight/hooks/useFlightDelete';
-import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
+import useInsuranceCreate from '../../hooks/useInsuranceCreate';
+import useInsuranceDelete from '../../hooks/useInsuranceDelete';
+import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
@@ -39,9 +40,15 @@ const InsuranceSupplier = () => {
   const { control, handleSubmit, setValue, setFocus, reset } =
     useValidatedForm(supplierSchema);
 
-  const { data: { data: commonSuppliers = [] } = {} } = useQuery([
-    '/api/CommonSupplier/DropdownForSuppliers'
-  ]);
+  const { data: { data: commonSuppliers = [] } = {} } = useQuery(
+    ['/api/CommonSupplier/DropdownForSuppliers'],
+    async () => {
+      const { data } = await flightAPI(
+        '/api/CommonSupplier/DropdownForSuppliers'
+      );
+      return data;
+    }
+  );
 
   const formInputs = [
     {
@@ -75,7 +82,7 @@ const InsuranceSupplier = () => {
     refetch: allInsuranceSupplierRefetch
   } = useQuery(
     [
-      `/api/InsuranceSupplier/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+      `/api/Supplier/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -85,7 +92,7 @@ const InsuranceSupplier = () => {
   );
 
   const { data: { data: supplierForUpdate = {} } = {} } = useQuery(
-    [`/api/InsuranceSupplier/Get/${supplierIdForUpdate}`],
+    [`/api/Supplier/Get/${supplierIdForUpdate}`],
     {
       enabled: !!supplierIdForUpdate,
       onSuccess: ({ data }) => {
@@ -137,8 +144,8 @@ const InsuranceSupplier = () => {
 
   //#region Insurance Supplier Mutations
   const { mutate: supplierCreateMutation, isLoading: supplierCreateLoading } =
-    useFlightCreate({
-      endpoint: '/api/InsuranceSupplier/Add',
+    useInsuranceCreate({
+      endpoint: '/api/Supplier/Add',
       onSuccess: () => {
         allInsuranceSupplierRefetch();
         reset();
@@ -146,8 +153,8 @@ const InsuranceSupplier = () => {
     });
 
   const { mutate: supplierUpdateMutation, isLoading: supplierUpdateLoading } =
-    useFlightUpdate({
-      endpoint: '/api/InsuranceSupplier/Update',
+    useInsuranceUpdate({
+      endpoint: '/api/Supplier/Update',
       onSuccess: () => {
         reset();
         setSupplierIdForUpdate(null);
@@ -155,8 +162,8 @@ const InsuranceSupplier = () => {
       }
     });
 
-  const { mutate: supplierDeleteMutation } = useFlightDelete({
-    endpoint: '/api/InsuranceSupplier/Delete',
+  const { mutate: supplierDeleteMutation } = useInsuranceDelete({
+    endpoint: '/api/Supplier/Delete',
     onSuccess: () => {
       allInsuranceSupplierRefetch();
     }
