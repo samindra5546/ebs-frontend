@@ -1,11 +1,17 @@
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import EmailConfigurations from '../../../../../flight/components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
+import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
 
-const SendPaymentClaimEmail = ({ open = false, handleClose = console.log }) => {
+const SendPaymentClaimEmail = ({
+  open = false,
+  handleClose = console.log,
+  paymentHistory
+}) => {
   const [isMailSending, setIsMailSending] = useState(false);
 
   // validation schema
@@ -23,22 +29,27 @@ const SendPaymentClaimEmail = ({ open = false, handleClose = console.log }) => {
     resolver: yupResolver(validationSchema)
   });
 
-  // const {
-  //   data: { data: emailConfigs = {} } = {},
-  //   error: emailError = {},
-  //   isLoading: emailConfigsLoading
-  // } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/1`], {
-  //   onSuccess: ({ data: emailConfigs = {} }) => {
-  //     if (emailConfigs?.subject) {
-  //       reset({
-  //         to: emailConfigs?.to?.map((mail) => ({ value: mail, label: mail })),
-  //         cc: emailConfigs?.cc?.map((mail) => ({ value: mail, label: mail })),
-  //         subject: emailConfigs?.subject,
-  //         body: emailConfigs?.htmlBody
-  //       });
-  //     }
-  //   }
-  // });
+  const {
+    data: { data: emailConfigs = {} } = {},
+    error: emailError = {},
+    isLoading: emailConfigsLoading
+  } = useQuery(
+    [
+      `/api/Booking/GetEmailReceiverInfoForInsurance?claimId=${paymentHistory?.claimId}&isClaim=${paymentHistory?.isClaim}`
+    ],
+    {
+      onSuccess: ({ data: emailConfigs = {} }) => {
+        if (emailConfigs?.subject) {
+          reset({
+            to: emailConfigs?.to?.map((mail) => ({ value: mail, label: mail })),
+            cc: emailConfigs?.cc?.map((mail) => ({ value: mail, label: mail })),
+            subject: emailConfigs?.subject,
+            body: emailConfigs?.htmlBody
+          });
+        }
+      }
+    }
+  );
 
   const handleEmailSend = async (data) => {
     setIsMailSending(true);
@@ -54,6 +65,8 @@ const SendPaymentClaimEmail = ({ open = false, handleClose = console.log }) => {
     //   handleClose();
     // });
 
+    console.log(data);
+
     setIsMailSending(false);
   };
   return (
@@ -65,23 +78,31 @@ const SendPaymentClaimEmail = ({ open = false, handleClose = console.log }) => {
       size="xl">
       <Modal.Header closeButton></Modal.Header>
       <Modal.Body className="m-0 p-0 custom-tab-1 modal-ticket-container-body">
-        <form className="form-valide" onSubmit={handleSubmit(handleEmailSend)}>
-          <EmailConfigurations
-            reset={reset}
-            control={control}
-            isLoading={isMailSending}
-          />
-        </form>
-        {/* {emailConfigs?.subject ? (
+        {emailConfigsLoading ? (
+          <CustomLoading />
         ) : (
-          <div className="text-center mt-5">
-            <h4>
-              <i className="fa fa-exclamation-triangle text-warning me-2 fs-3" />
-              {emailError?.response?.data?.message ??
-                'Email template not found, Please set the template.'}
-            </h4>
+          <div>
+            {emailConfigs?.subject ? (
+              <form
+                className="form-valide"
+                onSubmit={handleSubmit(handleEmailSend)}>
+                <EmailConfigurations
+                  reset={reset}
+                  control={control}
+                  isLoading={isMailSending}
+                />
+              </form>
+            ) : (
+              <div className="text-center mt-5">
+                <h4>
+                  <i className="fa fa-exclamation-triangle text-warning me-2 fs-3" />
+                  {emailError?.response?.data?.message ??
+                    'Email template not found, Please set the template.'}
+                </h4>
+              </div>
+            )}
           </div>
-        )} */}
+        )}
       </Modal.Body>
     </Modal>
   );
