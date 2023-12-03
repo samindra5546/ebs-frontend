@@ -198,7 +198,7 @@ const GroupFareInquiryRequestResponse = () => {
       renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'inqueryStatuses',
+      field: 'inquiryStatus',
       headerName: 'Status'
     }
   ];
@@ -287,4 +287,5 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
+
 
