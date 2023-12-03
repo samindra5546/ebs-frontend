@@ -7,12 +7,15 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
+import InquiryListFilters from '../../../insurance/components/InquiryList/InquiryListFilters';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
 const GroupFareInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
   const { page, size, searchParam } = useUrlPagination();
+  const [queryFilters, setQueryFilters] = useState('');
+  const [show, setShow] = useState(false);
   const navigate = useNavigate();
 
   const tableColumns = [
@@ -118,8 +121,19 @@ const GroupFareInquiryList = () => {
     isLoading: allInquiriesLoading,
     refetch: allInquiriesRefetch
   } = useQuery([
-    `/api/Inquiry/GetGroupFareInquiryList?PageNumber=${page}&PageSize=${size}&CustomerName=${searchParam}`
+    `/api/Inquiry/GetGroupFareInquiryList?PageNumber=${page}&PageSize=${size}&RequestCode=${searchParam}`
   ]);
+
+  const toggleFilterMenu = () => {
+    setShow((prev) => {
+      if (!prev) {
+        return true;
+      }
+
+      setQueryFilters('');
+      return false;
+    });
+  };
   //#endregion
 
   //#region Inquiry List Mutations
@@ -156,9 +170,29 @@ const GroupFareInquiryList = () => {
       <PageTitle activeMenu="Inquiry List" motherMenu="Inquiry & Bookings" />
 
       <div className="card">
-        <div className="card-header d-flex justify-content-between gap-2">
-          <h4 className="card-title">Inquiry List</h4>
-          <TableSearchBar placeholderText="Customer Name" />
+        <div className="card-header d-block">
+          <div className="d-flex justify-content-between gap-2">
+            <h4 className="card-title">Inquiry List</h4>
+            <div className="d-flex gap-2 align-items-center">
+              <TableSearchBar placeholderText="Enter Request ID" />
+              <button
+                className={`action-btn-rounded ${
+                  show ? 'bg-danger' : 'bg-primary'
+                }`}
+                onClick={toggleFilterMenu}>
+                <i
+                  className={`fa ${
+                    show ? 'fa-times' : 'fa-filter'
+                  } text-white fs-5 d-block`}
+                />
+              </button>
+            </div>
+          </div>
+
+          <div className={`collapsible ${show ? 'open' : ''}`}>
+            <hr />
+            <InquiryListFilters setFilters={setQueryFilters} />
+          </div>
         </div>
 
         <div className="card-body table-container">
@@ -179,5 +213,3 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
-
-

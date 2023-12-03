@@ -4,8 +4,8 @@ import DatePickerController from '../../../../../flight/components/Common/FormCo
 import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormBuilder from '../../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
-import flightAPI from '../../../../../flight/helpers/flightAPI';
 import TextAreaInputController from '../../../../../flight/components/Common/FormComponents/TextAreaInputController';
+import flightAPI from '../../../../../flight/helpers/flightAPI';
 
 const BookingInfo = ({ control }) => {
   const { data: { data: countryOptions = [] } = {} } = useQuery(
@@ -112,11 +112,11 @@ const BookingInfo = ({ control }) => {
 
   return (
     <div className={'form-group row'}>
+      <h4>Booking Info</h4>
+
       <SimpleFormBuilder control={control} formInputs={formInputs} />
     </div>
   );
 };
 
 export default BookingInfo;
-
-

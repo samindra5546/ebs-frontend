@@ -63,6 +63,8 @@ const BookingInfo = ({ control }) => {
 
   return (
     <div className={'form-group row'}>
+      <h4>Booking Info</h4>
+
       <SimpleFormBuilder control={control} formInputs={formInputs} />
     </div>
   );

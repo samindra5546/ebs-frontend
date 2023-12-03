@@ -13,12 +13,12 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import flightAPI from '../../../flight/helpers/flightAPI';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
-import flightAPI from '../../../flight/helpers/flightAPI';
-import { dateFormatter } from '../../../utilities/dateFormatter';
 
 const GroupFareInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
@@ -123,11 +123,6 @@ const GroupFareInquiryRequestResponse = () => {
     //   },
     // },
     {
-      name: 'inquiryResponseAddDto.responseMessage',
-      label: 'Response Message',
-      controller: TextAreaInputController
-    },
-    {
       name: 'inquiryResponseAddDto.nextReminderDate',
       label: 'Next Reminder Date',
       controller: DatePickerController
@@ -139,6 +134,11 @@ const GroupFareInquiryRequestResponse = () => {
       inputProps: {
         options: inquiryResponseStatus
       }
+    },
+    {
+      name: 'inquiryResponseAddDto.responseMessage',
+      label: 'Response Message',
+      controller: TextAreaInputController
     }
   ];
 
@@ -287,5 +287,3 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
-
-
