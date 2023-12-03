@@ -58,6 +58,7 @@ const BookingInfoUpdateForm = () => {
       numberOfTravelers: 1,
       bookingPassengers: [
         {
+          id: 0,
           passengerName: '',
           dateOfBirth: null,
           nationalityId: '',
@@ -70,7 +71,7 @@ const BookingInfoUpdateForm = () => {
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
     data['bookingPassengers'] = !bookingPassengers?.length
-      ? [{}]
+      ? [{ id: 0 }]
       : bookingPassengers;
 
     reset(data);

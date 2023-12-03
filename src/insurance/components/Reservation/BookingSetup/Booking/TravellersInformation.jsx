@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { Controller, useFieldArray, useFormState } from 'react-hook-form';
+import { useFieldArray, useFormState } from 'react-hook-form';
 import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
 import PhoneNumberInputController from '../../../../../flight/components/Common/FormComponents/PhoneNumberInputController';
@@ -31,7 +31,10 @@ const TravellersInformation = ({ control }) => {
     },
     {
       name: 'phoneNumber',
-      controller: PhoneNumberInputController
+      controller: PhoneNumberInputController,
+      inputProps: {
+        countryCodeKey: 'phoneCountryCode'
+      }
     },
     {
       name: 'dateOfBirth',
@@ -61,7 +64,7 @@ const TravellersInformation = ({ control }) => {
         <button
           className="btn btn-secondary"
           type="button"
-          onClick={() => append({})}>
+          onClick={() => append({ id: 0 })}>
           + Traveller
         </button>
       </div>
@@ -75,13 +78,6 @@ const TravellersInformation = ({ control }) => {
                 <u>Traveller {index + 1}:</u>
               </h6>
             </div>
-
-            <Controller
-              control={control}
-              name={'id'}
-              defaultValue={0}
-              render={({ field }) => <input hidden {...field} />}
-            />
 
             {/* Form  */}
             {formInputs.map(
