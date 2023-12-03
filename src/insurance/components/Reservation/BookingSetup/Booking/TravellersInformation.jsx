@@ -9,7 +9,11 @@ import TextInputController from '../../../../../flight/components/Common/FormCom
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const TravellersInformation = ({ control }) => {
-  const { fields: bookingPassengers = [{}], append } = useFieldArray({
+  const {
+    fields: bookingPassengers = [{}],
+    append,
+    remove
+  } = useFieldArray({
     control,
     name: 'bookingPassengers',
     exact: true
@@ -75,8 +79,15 @@ const TravellersInformation = ({ control }) => {
             {index !== 0 && <hr className="mt-3" />}
             <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
               <h6 className="m-0">
-                <u>Traveller {index + 1}:</u>
-              </h6>
+                <u>Segment {index + 1}:</u>
+              </h6>{' '}
+              <button
+                className="btn btn-danger"
+                type="button"
+                disabled={bookingPassengers?.length <= 1}
+                onClick={() => remove(index)}>
+                <i className="fa fa-trash"></i>
+              </button>
             </div>
 
             {/* Form  */}
