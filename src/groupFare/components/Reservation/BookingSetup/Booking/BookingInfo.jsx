@@ -42,7 +42,8 @@ const BookingInfo = ({ control }) => {
       name: 'requestDate',
       controller: DatePickerController,
       inputProps: {
-        readOnly: true
+        readOnly: true,
+        dateOnly: true
       }
     },
     {
