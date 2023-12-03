@@ -10,6 +10,7 @@ import {
 } from '../../../tour/tour-api/tourQueryClient';
 import { useLocation } from 'react-router-dom';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
+import { useVisaPost, useVisaPut } from '../../visa-api/visaQueryClient';
 
 export const VisaTypeSetupComponent = () => {
   const { state } = useLocation();
@@ -52,7 +53,7 @@ export const VisaTypeSetupComponent = () => {
 
   // visa type create mutation
   const { mutate: visaTypeCreateMutate, isLoading: visaTypeLoading } =
-    useTourPost(`/visaTypes`, {
+    useVisaPost(`/visaTypes`, {
       onSuccess: (response) => {
         setVisaTypeId(response?.data?.id);
         setFormValues(response?.data);
@@ -61,7 +62,7 @@ export const VisaTypeSetupComponent = () => {
 
   // visa type update mutation
   const { mutate: visaTypeUpdateMutate, isLoading: visaTypeUpdateLoading } =
-    useTourPut(`/visaTypes/${visaTypeId}`, {
+    useVisaPut(`/visaTypes/${visaTypeId}`, {
       onSuccess: (response) => {
         setVisaTypeId(response?.data?.id);
         setFormValues(response?.data);

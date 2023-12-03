@@ -1,19 +1,19 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createColumnHelper } from '@tanstack/react-table';
-import { useTourQuery } from '../../../tour/tour-api/tourQueryClient';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import {
-  DeleteAction,
+  DeleteVisaAction,
   EditAction
 } from '../../../tour/components/common/CustomTourTableActions';
 import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
+import { useVisaQuery } from '../../visa-api/visaQueryClient';
 
 export const VisaTypeListComponent = () => {
   const navigate = useNavigate();
   const columnHelper = createColumnHelper();
 
-  const { data, isLoading, refetch } = useTourQuery(
+  const { data, isLoading, refetch } = useVisaQuery(
     ['visa_type_list'],
     `/visaTypes`
   );
@@ -32,7 +32,7 @@ export const VisaTypeListComponent = () => {
             }}
           />
 
-          <DeleteAction
+          <DeleteVisaAction
             title="Package Tag"
             apiEndpoint={`/visaTypes`}
             id={tableInstance?.row?.original?.id}
