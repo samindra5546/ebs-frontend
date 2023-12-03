@@ -52,6 +52,12 @@ const BookingInfo = ({ control }) => {
       inputProps: {
         options: supplierOptions
       }
+    },
+    {
+      name: 'numberOfTravelers',
+      inputProps: {
+        type: 'number'
+      }
     }
   ];
 
