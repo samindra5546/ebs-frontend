@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useRef, useState } from 'react';
 import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
@@ -16,12 +16,18 @@ export const VisaServiceCreationSetup = () => {
   const { state } = useLocation();
   const visaService = state?.visaService;
 
+  const button1Ref = useRef(null);
+    const button2Ref = useRef(null);
+
   const [step, setStep] = useState(1);
   const prevStep = () => {
     setStep((current) => current - 1);
   };
   const nextStep = () => {
     setStep((current) => current + 1);
+  };
+  const handleButtonClick = () => {
+     button2Ref.current.click();
   };
 
   const [formData, setFormData] = useState({});
@@ -32,6 +38,7 @@ export const VisaServiceCreationSetup = () => {
       formData={formData}
       setFormData={setFormData}
       nextStep={nextStep}
+      button2Ref={button2Ref}
     />,
     <VisaServiceCreationStepTwo
       key={1}
@@ -75,9 +82,13 @@ export const VisaServiceCreationSetup = () => {
           <div className="d-flex justify-content-end">
             <Button
               variant="secondary"
+              ref={button1Ref}
               type="submit"
               className="px-5"
-              onClick={nextStep}>
+              onClick={() => {
+                nextStep();
+                handleButtonClick();
+              }}>
               Continue
             </Button>
           </div>
@@ -93,10 +104,9 @@ export const VisaServiceCreationSetup = () => {
             <Button
               style={{
                 background: 'white',
-                color: 'black',
-                border: 'none'
+                color: 'black'
               }}
-              variant="primary"
+              variant="secondary"
               type="submit"
               className="px-5"
               onClick={prevStep}>

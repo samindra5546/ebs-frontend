@@ -123,9 +123,6 @@ export const VisaServiceCreationStepTwo = ({
                 />
               </div>
             </div>
-
-            <div className="col-xl-6"></div>
-            <div className="col-xl-6"></div>
           </div>
         </div>
       </div>

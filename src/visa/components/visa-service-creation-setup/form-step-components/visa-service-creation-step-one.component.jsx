@@ -1,6 +1,6 @@
 import { DevTool } from '@hookform/devtools';
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import {
   CustomInput,
@@ -13,12 +13,12 @@ import { useVisaQuery } from '../../../visa-api/visaQueryClient';
 // import { useVisaQuery } from '../../../visa-api/visaQueryClient';
 
 export const VisaServiceCreationStepOne = ({
+  button2Ref,
   formData = {},
   setFormData = () => {},
   nextStep = () => {}
 }) => {
-
-  const [inheritFromText , setInheritFromText] = useState("")
+  const [inheritFromText, setInheritFromText] = useState('');
 
   const { register, handleSubmit, control, errors } = useForm({
     mode: 'all',
@@ -26,80 +26,72 @@ export const VisaServiceCreationStepOne = ({
     resolver: yupResolver(schema)
   });
 
+
   //api calls
   //visa service name
-    const {
-      data: inheritFromVisaNameList,
-      isLoading: inheritFromVisaNameListLoading,
-      refetch: inheritFromVisaNameRefetch
-    } = useVisaQuery(
-      [`inherit-from + ${inheritFromText}`],
-      `countryWiseVisaService/countryWiseVisaService/dropDown?searchText=${inheritFromText}`,
-      {
-        onSuccess: (data) => {
-        }
-      }
-    );
-    //country type
-    const {
-      data: countryList,
-      isLoading: countryLoading,
-      refetch: countryRefetch
-    } = useVisaQuery(
-      [`country-type`],
-      `countryWiseVisaService/visaCountry/dropDown`,
-      {
-        onSuccess: (data) => {}
-      }
-    );
-    //entry type
-    const {
-      data: entryTypeList,
-      isLoading: entryTypeLoading,
-      refetch: entryTypeRefetch
-    } = useVisaQuery(
-      [`entry-type`],
-      `countryWiseVisaService/entryType/dropDown`,
-      {
-        onSuccess: (data) => {}
-      }
-    );
-    //visa type
-    const {
-      data: visaTypeList,
-      isLoading: visaTypeLoading,
-      refetch: visaTypeRefetch
-    } = useVisaQuery(
-      [`visa-type`],
-      `countryWiseVisaService/visaType/dropDown`,
-      {
-        onSuccess: (data) => {}
-      }
-    );
-    //visa mode
-     const {
-       data: visaModeList,
-       isLoading: visaModeLoading,
-       refetch: visaModeRefetch
-     } = useVisaQuery(
-       [`visa-mode`],
-       `countryWiseVisaService/visaMode/dropDown`,
-       {
-         onSuccess: (data) => {}
-       }
-     );
-    //sales channel
-     const {
-       data: salesChannelList,
-       isLoading: salesChannelLoading,
-       refetch: salesChannelRefetch
-     } = useVisaQuery(
-       [`sales-channel`],
-       `countryWiseVisaService/salesChannel/dropDown`,
-       {
-         onSuccess: (data) => {}
-       }
-     );
+  const {
+    data: inheritFromVisaNameList,
+    isLoading: inheritFromVisaNameListLoading,
+    refetch: inheritFromVisaNameRefetch
+  } = useVisaQuery(
+    [`inherit-from + ${inheritFromText}`],
+    `countryWiseVisaService/countryWiseVisaService/dropDown?searchText=${inheritFromText}`,
+    {
+      onSuccess: (data) => {}
+    }
+  );
+  //country type
+  const {
+    data: countryList,
+    isLoading: countryLoading,
+    refetch: countryRefetch
+  } = useVisaQuery(
+    [`country-type`],
+    `countryWiseVisaService/visaCountry/dropDown`,
+    {
+      onSuccess: (data) => {}
+    }
+  );
+  //entry type
+  const {
+    data: entryTypeList,
+    isLoading: entryTypeLoading,
+    refetch: entryTypeRefetch
+  } = useVisaQuery(
+    [`entry-type`],
+    `countryWiseVisaService/entryType/dropDown`,
+    {
+      onSuccess: (data) => {}
+    }
+  );
+  //visa type
+  const {
+    data: visaTypeList,
+    isLoading: visaTypeLoading,
+    refetch: visaTypeRefetch
+  } = useVisaQuery([`visa-type`], `countryWiseVisaService/visaType/dropDown`, {
+    onSuccess: (data) => {}
+  });
+  //visa mode
+  const {
+    data: visaModeList,
+    isLoading: visaModeLoading,
+    refetch: visaModeRefetch
+  } = useVisaQuery([`visa-mode`], `countryWiseVisaService/visaMode/dropDown`, {
+    onSuccess: (data) => {}
+  });
+  //sales channel
+  const {
+    data: salesChannelList,
+    isLoading: salesChannelLoading,
+    refetch: salesChannelRefetch
+  } = useVisaQuery(
+    [`sales-channel`],
+    `countryWiseVisaService/salesChannel/dropDown`,
+    {
+      onSuccess: (data) => {}
+    }
+  );
 
   const [visaStatus] = useWatch({ control, name: ['visaStatus'] });
 
@@ -109,8 +101,6 @@ export const VisaServiceCreationStepOne = ({
     perPersonPriceInWeb: null
   };
   const [feeValues, setFeeValues] = useState(feeDefaults);
-
-
 
   // const { data: dataCountryList } = useVisaQuery(
   //   'visa_country_list',
@@ -298,6 +288,16 @@ export const VisaServiceCreationStepOne = ({
                 />
               </div>
             </div>
+            <Button
+              style={{ display: 'none' }}
+              ref={button2Ref}
+              onClick={() => {
+                console.log('first');
+              }}
+              type="submit">
+              {' '}
+              jfnfdn
+            </Button>
             <DevTool control={control} placement="bottom-left" />
           </div>
         </form>
