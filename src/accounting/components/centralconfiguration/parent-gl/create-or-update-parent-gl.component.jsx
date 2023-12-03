@@ -31,9 +31,6 @@ import SearchModal from '../../common/SearchModal';
 
 const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
   const [showModal, setShowModal] = useState(false);
-  const [isEditing, setIsEditing] = useState(false)
-
-  console.log('isEditing: ', isEditing);
 
   // All Function
   const {
@@ -84,6 +81,8 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
   );
 
   const _handleSubmit = (data) => {
+    console.log('data: ', data);
+
     editItem?.id
       ? parentGlUpdatedData(data)
       : mutate({
@@ -106,43 +105,36 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
   };
 
   const getSelectedValueParentGlName = (obj) => {
+    console.log('selected obj: ', obj);
     if (!obj) return;
 
-    console.log('selected obj: ', obj);
-    // console.log({ editItem });
+    // setValue('accParent', obj?.accParent);
+    setValue('accParent', obj?.accountNo);
+    setValue('accParentName', obj?.accTypeName);
     setValue('accTypeId', obj?.accTypeId);
     setValue('accTypeName', obj?.accTypeName);
     setValue('currencyCode', obj?.currencyCode);
     setValue('currencyInformationId', obj?.currencyInformationId);
     setValue('accParentId', obj?.id);
     setValue('accName', obj?.accName);
-    setValue('accParentName', obj?.accParentName);
     setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
   };
 
   // autocomplete value from modal-search 
   const getItemFromParentGlTable = (obj) => {
+    console.log('modal obj: ', obj);
+
     if (!obj) return;
 
-    // setValue('accountNo', '');
-    // setValue('accTypeId', obj?.accTypeId);
-    // setValue('accParent', obj?.accParent);
-    // setValue('accParentName', obj?.accTypeName);
-    // setValue('accParentId', obj?.id);
-    // setValue('accName', '');
-    // setValue('accStatus', obj?.accStatus);
-    // setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
-    // setValue('currencyCode', obj?.currencyCode);
-    // setValue('currencyInformationId', obj?.currencyInformationId);
-
-    // return;
     obj &&
       Object.entries(obj).map(([key, value]) => {
         setValue(key, value);
       });
 
-    setValue('accParent', obj?.accParent);
+    // setValue('accParent', obj?.accParent);
+    setValue('accParent', obj?.accountNo);
     setValue('accParentName', obj?.accTypeName);
+    setValue('accountNo', "")
   };
 
   const {
@@ -189,16 +181,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
   useEffect(() => {
     editItem?.id && setError('accountNo', null);
   }, [editItem?.id]);
-
-  useEffect(() => {
-    if (Object.keys(editItem ?? {}).length > 0) {
-      setIsEditing(true)
-    } else {
-      setIsEditing(false)
-    }
-  }, [editItem]);
-
-  console.log((Object.keys(editItem ?? {}).length > 0 ? { onUseMemo: true } : { onUseMemo: false }));
 
   return (
     <div className="card-body">
