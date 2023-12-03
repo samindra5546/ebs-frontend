@@ -29,7 +29,7 @@ const GroupFareInquiryRequestResponse = () => {
     .object({
       inquiryResponseAddDto: yup
         .object({
-          inqueryStatuses: yup
+          inquiryStatus: yup
             .number('Common Supplier is required')
             .required('Common Supplier is required')
             .transform((p, o) => (o === '' ? null : p)),
@@ -133,7 +133,7 @@ const GroupFareInquiryRequestResponse = () => {
       controller: DatePickerController
     },
     {
-      name: 'inquiryResponseAddDto.inqueryStatuses',
+      name: 'inquiryResponseAddDto.inquiryStatus',
       label: 'Status',
       controller: SelectInputController,
       inputProps: {
@@ -287,5 +287,4 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
-
 
