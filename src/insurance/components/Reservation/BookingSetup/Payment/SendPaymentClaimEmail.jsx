@@ -1,11 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import { toFormData } from 'multipart-object';
 import React, { useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import EmailConfigurations from '../../../../../flight/components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
 import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
+import useInsuranceCreate from '../../../../hooks/useInsuranceCreate';
 
 const SendPaymentClaimEmail = ({
   open = false,
@@ -51,21 +53,27 @@ const SendPaymentClaimEmail = ({
     }
   );
 
+  const { mutateAsync: emailEticketMutationAsync } = useInsuranceCreate({
+    endpoint: '/api/Email/SendEmail',
+    isMultiPart: true,
+    onSuccess: () => {}
+  });
+
   const handleEmailSend = async (data) => {
     setIsMailSending(true);
     data['to'] = data?.to?.map((e) => e?.value);
     data['cc'] = data?.cc?.map((e) => e?.value);
-    data['base64FileName'] = `E-Ticket of Booking ID 1`;
-
-    // await emailEticketMutationAsync(
-    //   toFormData(data, {
-    //     separator: 'bracket'
-    //   })
-    // ).then(() => {
-    //   handleClose();
-    // });
-
-    console.log(data);
+    try {
+      await emailEticketMutationAsync(
+        toFormData(data, {
+          separator: 'bracket'
+        })
+      ).then(() => {
+        handleClose();
+      });
+    } catch (error) {
+      console.log('Error sending mail');
+    }
 
     setIsMailSending(false);
   };

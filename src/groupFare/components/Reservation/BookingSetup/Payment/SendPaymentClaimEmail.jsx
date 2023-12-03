@@ -5,6 +5,7 @@ import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import EmailConfigurations from '../../../../../flight/components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
+import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
 
 const SendPaymentClaimEmail = ({
   open = false,
@@ -73,28 +74,34 @@ const SendPaymentClaimEmail = ({
       size="xl">
       <Modal.Header closeButton></Modal.Header>
       <Modal.Body className="m-0 p-0 custom-tab-1 modal-ticket-container-body">
-        <form className="form-valide" onSubmit={handleSubmit(handleEmailSend)}>
-          <EmailConfigurations
-            reset={reset}
-            control={control}
-            isLoading={isMailSending}
-          />
-        </form>
-        {/* {emailConfigs?.subject ? (
+        {emailConfigsLoading ? (
+          <CustomLoading />
         ) : (
-          <div className="text-center mt-5">
-            <h4>
-              <i className="fa fa-exclamation-triangle text-warning me-2 fs-3" />
-              {emailError?.response?.data?.message ??
-                'Email template not found, Please set the template.'}
-            </h4>
+          <div>
+            {emailConfigs?.subject ? (
+              <form
+                className="form-valide"
+                onSubmit={handleSubmit(handleEmailSend)}>
+                <EmailConfigurations
+                  reset={reset}
+                  control={control}
+                  isLoading={isMailSending}
+                />
+              </form>
+            ) : (
+              <div className="text-center mt-5">
+                <h4>
+                  <i className="fa fa-exclamation-triangle text-warning me-2 fs-3" />
+                  {emailError?.response?.data?.message ??
+                    'Email template not found, Please set the template.'}
+                </h4>
+              </div>
+            )}
           </div>
-        )} */}
+        )}
       </Modal.Body>
     </Modal>
   );
 };
 
 export default SendPaymentClaimEmail;
-
-
