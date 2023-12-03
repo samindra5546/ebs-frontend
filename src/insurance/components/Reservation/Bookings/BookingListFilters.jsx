@@ -36,11 +36,17 @@ const BookingListFilters = ({ setFilters = () => {} }) => {
     },
     {
       name: 'FromDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
     },
     {
       name: 'ToDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
     }
   ];
 

@@ -1,14 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { Controller, useFieldArray } from 'react-hook-form';
+import { Controller, useFieldArray, useFormState } from 'react-hook-form';
 import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
+import PhoneNumberInputController from '../../../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const TravellersInformation = ({ control }) => {
   const { fields: bookingPassengers = [{}], append } = useFieldArray({
+    control,
+    name: 'bookingPassengers',
+    exact: true
+  });
+
+  const { errors: formErrors } = useFormState({
     control,
     name: 'bookingPassengers',
     exact: true
@@ -21,6 +28,10 @@ const TravellersInformation = ({ control }) => {
   const formInputs = [
     {
       name: 'passengerName'
+    },
+    {
+      name: 'phoneNumber',
+      controller: PhoneNumberInputController
     },
     {
       name: 'dateOfBirth',
@@ -103,6 +114,14 @@ const TravellersInformation = ({ control }) => {
           </div>
         );
       })}
+
+      <div>
+        {formErrors?.bookingPassengers?.message && (
+          <span role="alert" className="d-block text-danger">
+            * {formErrors?.bookingPassengers?.message}
+          </span>
+        )}
+      </div>
     </div>
   );
 };

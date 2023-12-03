@@ -36,19 +36,31 @@ const InquiryListFilters = ({ setFilters = () => {} }) => {
     },
     {
       name: 'JourneyFromDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
     },
     {
       name: 'JourneyToDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
     },
     {
       name: 'ReturnFromDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
     },
     {
       name: 'ReturnToDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
     }
   ];
 
