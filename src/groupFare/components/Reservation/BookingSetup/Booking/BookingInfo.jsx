@@ -5,6 +5,7 @@ import ReactSelectInputController from '../../../../../flight/components/Common/
 import SelectInputController from '../../../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormBuilder from '../../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import flightAPI from '../../../../../flight/helpers/flightAPI';
+import TextAreaInputController from '../../../../../flight/components/Common/FormComponents/TextAreaInputController';
 
 const BookingInfo = ({ control }) => {
   const { data: { data: countryOptions = [] } = {} } = useQuery(
@@ -85,7 +86,21 @@ const BookingInfo = ({ control }) => {
       }
     },
     {
-      name: 'serviceDescription'
+      name: 'serviceDescription',
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 3
+      }
+    },
+    {
+      name: 'termsAndConditions',
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 3
+      }
+    },
+    {
+      name: 'remarks',
     }
   ];
 
@@ -97,3 +112,4 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
+
