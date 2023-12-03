@@ -109,11 +109,7 @@ const MainApp = () => {
               element: <VisaAdminOutlet />,
               children: VisaRoutes
             },
-            {
-              path: 'inquiry-response-visa',
-              element: <InquiryResponseVisa />,
-              children: VisaRoutes
-            }
+    
           ]
         },
 

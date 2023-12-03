@@ -55,7 +55,7 @@ export const VisaServiceCreationSetup = () => {
         }
         motherMenu="Visa Service"
       />
-      <CreateOrBackToList path="/visa-service/list" title="Back to List" />
+      <CreateOrBackToList path="/visa/visa-service/list" title="Back to List" />
 
       <div className="d-flex justify-content-between mb-3 gap-3">
         <div>
@@ -71,9 +71,39 @@ export const VisaServiceCreationSetup = () => {
       </div>
       <div className="jodit-react-container">
         <StepFormComponent />
-        <Button variant="secondary" type="submit" className="px-5">
-          Continue
-        </Button>
+        {step === 1 ? (
+          <div className="d-flex justify-content-end">
+            <Button
+              variant="secondary"
+              type="submit"
+              className="px-5"
+              onClick={nextStep}>
+              Continue
+            </Button>
+          </div>
+        ) : (
+          <div className="d-flex justify-content-end gap-2">
+            <Button
+              variant="secondary"
+              type="submit"
+              className="px-5"
+              onClick={prevStep}>
+              Save
+            </Button>
+            <Button
+              style={{
+                background: 'white',
+                color: 'black',
+                border: 'none'
+              }}
+              variant="primary"
+              type="submit"
+              className="px-5"
+              onClick={prevStep}>
+              Previous
+            </Button>
+          </div>
+        )}
       </div>
     </Fragment>
   );

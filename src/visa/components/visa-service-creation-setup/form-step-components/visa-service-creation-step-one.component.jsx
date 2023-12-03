@@ -9,6 +9,7 @@ import {
 import { dataCountryList } from '../staticData';
 import { defaultValues, schema } from './step-one-form-options';
 import { Button } from 'react-bootstrap';
+import { useVisaQuery } from '../../../visa-api/visaQueryClient';
 // import { useVisaQuery } from '../../../visa-api/visaQueryClient';
 
 export const VisaServiceCreationStepOne = ({
@@ -16,11 +17,89 @@ export const VisaServiceCreationStepOne = ({
   setFormData = () => {},
   nextStep = () => {}
 }) => {
+
+  const [inheritFromText , setInheritFromText] = useState("")
+
   const { register, handleSubmit, control, errors } = useForm({
     mode: 'all',
     defaultValues: defaultValues,
     resolver: yupResolver(schema)
   });
+
+  //api calls
+  //visa service name
+    const {
+      data: inheritFromVisaNameList,
+      isLoading: inheritFromVisaNameListLoading,
+      refetch: inheritFromVisaNameRefetch
+    } = useVisaQuery(
+      [`inherit-from + ${inheritFromText}`],
+      `countryWiseVisaService/countryWiseVisaService/dropDown?searchText=${inheritFromText}`,
+      {
+        onSuccess: (data) => {
+        }
+      }
+    );
+    //country type
+    const {
+      data: countryList,
+      isLoading: countryLoading,
+      refetch: countryRefetch
+    } = useVisaQuery(
+      [`country-type`],
+      `countryWiseVisaService/visaCountry/dropDown`,
+      {
+        onSuccess: (data) => {}
+      }
+    );
+    //entry type
+    const {
+      data: entryTypeList,
+      isLoading: entryTypeLoading,
+      refetch: entryTypeRefetch
+    } = useVisaQuery(
+      [`entry-type`],
+      `countryWiseVisaService/entryType/dropDown`,
+      {
+        onSuccess: (data) => {}
+      }
+    );
+    //visa type
+    const {
+      data: visaTypeList,
+      isLoading: visaTypeLoading,
+      refetch: visaTypeRefetch
+    } = useVisaQuery(
+      [`visa-type`],
+      `countryWiseVisaService/visaType/dropDown`,
+      {
+        onSuccess: (data) => {}
+      }
+    );
+    //visa mode
+     const {
+       data: visaModeList,
+       isLoading: visaModeLoading,
+       refetch: visaModeRefetch
+     } = useVisaQuery(
+       [`visa-mode`],
+       `countryWiseVisaService/visaMode/dropDown`,
+       {
+         onSuccess: (data) => {}
+       }
+     );
+    //sales channel
+     const {
+       data: salesChannelList,
+       isLoading: salesChannelLoading,
+       refetch: salesChannelRefetch
+     } = useVisaQuery(
+       [`sales-channel`],
+       `countryWiseVisaService/salesChannel/dropDown`,
+       {
+         onSuccess: (data) => {}
+       }
+     );
 
   const [visaStatus] = useWatch({ control, name: ['visaStatus'] });
 
@@ -30,6 +109,8 @@ export const VisaServiceCreationStepOne = ({
     perPersonPriceInWeb: null
   };
   const [feeValues, setFeeValues] = useState(feeDefaults);
+
+
 
   // const { data: dataCountryList } = useVisaQuery(
   //   'visa_country_list',
@@ -102,7 +183,7 @@ export const VisaServiceCreationStepOne = ({
                   name="country"
                   control={control}
                   label="Country name"
-                  options={dataCountryList?.map((country) => ({
+                  options={countryList?.map((country) => ({
                     label: country?.name,
                     value: country?.id
                   }))}
@@ -114,7 +195,7 @@ export const VisaServiceCreationStepOne = ({
                   name="inheritFrom"
                   control={control}
                   label="Inherit From - Visa Service Name"
-                  options={dataCountryList?.map((country) => ({
+                  options={inheritFromVisaNameList?.map((country) => ({
                     label: country?.name,
                     value: country?.id
                   }))}
@@ -138,9 +219,9 @@ export const VisaServiceCreationStepOne = ({
                   name="visaMode"
                   control={control}
                   label="Visa Mode"
-                  options={dataCountryList?.map((country) => ({
-                    label: country?.name,
-                    value: country?.id
+                  options={visaModeList?.map((item) => ({
+                    label: item?.name,
+                    value: item?.id
                   }))}
                 />
               </div>
@@ -165,9 +246,9 @@ export const VisaServiceCreationStepOne = ({
                   name="entryType"
                   control={control}
                   label="Entry Type"
-                  options={dataCountryList?.map((country) => ({
-                    label: country?.name,
-                    value: country?.id
+                  options={entryTypeList?.map((item) => ({
+                    label: item?.name,
+                    value: item?.id
                   }))}
                 />
               </div>
@@ -210,9 +291,9 @@ export const VisaServiceCreationStepOne = ({
                   name="salesChannel"
                   control={control}
                   label="Sales Channel"
-                  options={dataCountryList?.map((country) => ({
-                    label: country?.name,
-                    value: country?.id
+                  options={salesChannelList?.map((item) => ({
+                    label: item?.name,
+                    value: item?.id
                   }))}
                 />
               </div>
