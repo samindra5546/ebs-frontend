@@ -11,6 +11,7 @@ import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import { Table } from 'react-bootstrap';
+import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
 
 const TicketIssueReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -68,6 +69,7 @@ const TicketIssueReport = () => {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -129,18 +131,18 @@ const TicketIssueReport = () => {
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
-                          <input
-                            type="date"
+                          {/* <input
+                            type="datetime-local"
                             className="form-control"
                             id="fromDate"
                             name="fromDate"
                             {...register('fromDate')}
+                          /> */}
+                          <DatePickerController
+                            name="fromDate"
+                            control={control}
+                            isQueryField
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.fromDate?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -155,7 +157,7 @@ const TicketIssueReport = () => {
                         </label>
                         <div className="col-lg-12">
                           <input
-                            type="Date"
+                            type="datetime-local"
                             className="form-control"
                             id="toDate"
                             name="toDate"
@@ -561,3 +563,4 @@ const TicketIssueReport = () => {
 };
 
 export default TicketIssueReport;
+
