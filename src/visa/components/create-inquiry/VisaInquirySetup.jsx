@@ -1,0 +1,635 @@
+import { yupResolver } from '@hookform/resolvers/yup';
+import moment from 'moment';
+import React, { Fragment, useRef, useState } from 'react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { Controller, useForm } from 'react-hook-form';
+import Select from 'react-select';
+import * as yup from 'yup';
+import TourPageTitle from "../../../tour/components/common/TourPageTitle";
+import {useVisaPost, useVisaPut, useVisaQuery} from "../../visa-api/visaQueryClient";
+
+export const VisaInquirySetup = () => {
+  const inputFormRef = useRef(null);
+  const inquiryNumberSearchRef = useRef(null);
+  const inquiryNumberRef = useRef(null);
+  const countrySearchRef = useRef(null);
+  const visaServiceSearchRef = useRef(null);
+  const requestDateRef = useRef(null);
+  const visaTypeRef = useRef(null);
+  const [savedInquiryId, setSavedInquiryId] = useState('');
+  const [isCreate, setIsCreate] = useState(true);
+  const [selectedInquiryNumber, setSelectedInquiryNumber] = useState([]);
+  const [selectedCountry, setSelectedCountry] = useState([]);
+  const [selectedVisaService, setSelectedVisaService] = useState([]);
+  const [selectedJourneyDate, setSelectedJourneyDate] = useState('');
+  const [isReRequest, setIsReRequest] = useState(false);
+  const [visaServices, setVisaServices] = useState([]);
+  const [visaServiceId, setVisaServiceId] = useState(null);
+  const mobileNumberPattern = /^(\+?\d{11,15})$/;
+  const emailAddressPattern = /^[a-zA-Z0-9]{1,30}@[a-zA-Z0-9]{1,10}\.[a-zA-Z]{1,5}$/;
+
+  const customReactSelectStyles = {
+    control: (defaultStyles) => ({
+      ...defaultStyles,
+      padding: '0 !important',
+      fontSize: '1rem',
+      fontWeight: '400',
+      lineHeight: '1.5',
+      color: '#212529',
+      backgroundColor: '#fff',
+      border: '1px solid #9568ff !important',
+      borderRadius: '0.625rem'
+    })
+  };
+
+  const changeToReRequestType = (type) => {
+    if (type === 1) {
+      setIsReRequest(type);
+      setValue('isReRequest', type);
+    } else {
+      setIsReRequest(false);
+      setValue('isReRequest', false);
+    }
+  };
+
+  const piSchema = yup
+    .object({
+      customerName: yup
+        .string()
+        .trim()
+        .required('Name is required')
+        .max(100, 'Maximum customer name length can be 100 characters'),
+      customerEmail: yup
+        .string()
+        .trim()
+        .required('Email is required')
+        .matches(emailAddressPattern, "Must be a valid email address"),
+      customerMobile: yup
+        .string()
+        .trim()
+        .required('Mobile number is required')
+        .matches(mobileNumberPattern, "Enter a valid Mobile Number"),
+      journeyDate: yup.string().required('Journey Date is required'),
+      noOfTravellers: yup
+        .number()
+        .required('No of Travellers is required')
+        .typeError('Must be a number')
+        .min(1, 'No of Travellers must be greater than 0')
+        .max(1000, 'Max No of Travellers cannot exceed 1000'),
+      inquiryMessage: yup
+        .string()
+        .trim()
+        .max(1000, 'Max No of Travellers cannot exceed 1000'),
+      visaServiceId: yup
+        .string()
+        .trim()
+        .required("Visa service is required")
+    })
+    .required();
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    clearErrors,
+    control,
+    formState: { errors }
+  } = useForm({
+    mode: 'all',
+    resolver: yupResolver(piSchema)
+  });
+
+  const { data: inquiryNumbers, refetch: refetchInquiryNumbers } = useVisaQuery(
+    ['inquiry_number_search'],
+    `/visaInquiries/inquiryNumbers`
+  );
+
+  const inquiryNumberDropdownList = inquiryNumbers?.map((item) => ({
+    label: item.inquiryNumber,
+    value: item
+  }));
+
+  const { data: countries } = useVisaQuery(
+    ['visa_countries_search'],
+    `/visaInquiries/visaServices`
+  );
+
+  const countryList = [];
+  if (countries !== null && typeof countries === 'object') {
+    for (const [key, value] of Object.entries(countries)) {
+      countryList.push({
+        label: key,
+        value: value
+      })
+    }
+  }
+
+  const { mutate: viCreateMutation } = useVisaPost(`/visaInquiries`, {
+    onSuccess: (response) => {
+      setFormValues(response.data);
+      setIsCreate(false);
+      setSavedInquiryId(response.data.id);
+      refetchInquiryNumbers();
+    }
+  });
+
+  const { mutate: viUpdateMutate } = useVisaPut(`/visaInquiries/${savedInquiryId}`, {
+    onSuccess: (response) => {
+      setFormValues(response.data);
+      setIsCreate(false);
+      setSavedInquiryId(response.data.id);
+      refetchInquiryNumbers();
+    }
+  });
+
+  const onSubmit = (data) => {
+    data.visaServiceId = visaServiceId;
+    data.isReRequest = isReRequest;
+    data.journeyDate = moment(data.journeyDate).format('YYYY-MM-DDTHH:mm:ss.SSS');
+
+    if (isCreate) {
+      viCreateMutation(data);
+    } else {
+      viUpdateMutate(data);
+    }
+  };
+
+  const handleInquiryNumberChange = (selectedItem) => {
+    setSelectedInquiryNumber(selectedItem);
+    const itemData = selectedItem?.value;
+    console.log(itemData)
+    if (itemData) {
+      clearErrors();
+      setSavedInquiryId(itemData.inquiryId);
+      const inquiryCountry = countryList?.filter(item => item.label === itemData.visaCountryName);
+      setSelectedCountry(inquiryCountry);
+      const visaServices = inquiryCountry[0]?.value?.map(item => ({
+        label: item.visaServiceName,
+        value: item
+      }));
+      setVisaServices(visaServices);
+      const selectedVisaService = visaServices?.filter(item => item.value.visaServiceId === itemData.visaServiceId);
+      setSelectedVisaService(selectedVisaService);
+      setVisaServiceId(itemData.visaServiceId);
+      setValue("customerName", itemData.customerName);
+      setValue("customerEmail", itemData.customerEmail);
+      setValue("customerMobile", itemData.customerMobile);
+      setValue("noOfTravellers", itemData.noOfTravellers);
+      setValue("inquiryMessage", itemData.inquiryMessage);
+      setValue("visaServiceId", itemData.visaServiceId);
+      setValue("journeyDate", formatDateForDisplay(itemData.journeyDate));
+      requestDateRef.current.value = formatDateForDisplay(itemData.dateOfInquiry);
+      visaTypeRef.current.value = itemData.visaType;
+    } else {
+      clearForm();
+    }
+  };
+
+  const handleCountryChange = (selectedItem) => {
+    setSelectedCountry(selectedItem);
+    const visaServices = selectedItem?.value?.map(item => ({
+      label: item.visaServiceName,
+      value: item
+    }));
+    setVisaServices(visaServices);
+    setSelectedVisaService([]);
+    visaTypeRef.current.value = '---------------';
+  }
+
+  const handleVisaServiceChange = (selectedItem) => {
+    setSelectedVisaService(selectedItem);
+    setValue('visaServiceId', selectedItem.value.visaServiceId);
+    setVisaServiceId(selectedItem.value.visaServiceId);
+    visaTypeRef.current.value = selectedItem.value.visaType;
+  }
+
+  const setFormValues = (data) => {
+    clearErrors();
+    reset();
+    setValue('customerName', data.customerName);
+    setValue('customerEmail', data.customerEmail);
+    setValue('customerMobile', data.customerMobile);
+    setValue('inquiryType', data.inquiryType);
+    setValue('inquiryMessage', data.inquiryMessage);
+    setValue("noOfTravellers", data.noOfTravellers);
+    setValue("visaServiceId", data.visaServiceId);
+    if (data.journeyDate) {
+      setValue("journeyDate", formatDateForDisplay(data.journeyDate));
+    }
+    inquiryNumberRef.current.value = data.inquiryNumber;
+    visaTypeRef.current.value = data.visaType;
+    requestDateRef.current.value = formatDateForDisplay(data.dateOfInquiry);
+  };
+
+  const formatDateForDisplay = (date) => {
+    return moment(date).format('DD-MMM-YYYY');
+  }
+
+  const clearForm = () => {
+    reset();
+    setIsCreate(false);
+    changeToReRequestType(0);
+    setSavedInquiryId('');
+    setSelectedJourneyDate('');
+    setSelectedInquiryNumber([]);
+    setSelectedCountry([]);
+    setSelectedVisaService([]);
+  }
+
+  return (
+    <Fragment>
+      <div ref={inputFormRef} />
+
+      <TourPageTitle
+        activeMenu="Visa Service Inquiry Registration"
+        motherMenu="Visa Service"
+        pageContent="Visa Service Inquiry Registration"
+      />
+
+      <form
+        className="form-valide"
+        action="#"
+        method="post"
+        onSubmit={handleSubmit(onSubmit)}>
+        <div className="row">
+          <div className="mt-2 mb-4">
+            <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
+              Visa Service Inquiry Registration
+            </h1>
+          </div>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">Visa Service Inquiry Info</h4>
+              </div>
+              <div className="card-body">
+                <div className="row">
+                  <div className="col-xl-8">
+                    <div className="form-group mb-4 row d-flex align-items-center">
+                      <div className="col-lg-12">
+                        <p className="d-inline-block mb-0">
+                          <input
+                            type="radio"
+                            checked={!isReRequest}
+                            className="form-check-input align-top"
+                            onClick={() => {
+                              clearForm();
+                              setIsCreate(true);
+                              changeToReRequestType(0);
+                            }}
+                          />
+                          <span className="px-2 fs-18 fw-bold">New Request</span>
+                        </p>
+                        <p className="d-inline-block mb-0 mx-3">
+                          <input
+                            type="radio"
+                            checked={isReRequest}
+                            className="form-check-input align-top"
+                            onClick={() => {
+                              clearForm();
+                              setIsCreate(true);
+                              changeToReRequestType(1);
+                            }}
+                          />
+                          <span className="px-2 fs-18 fw-bold">Re-Request</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    {isReRequest && (
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="packageId">
+                          Previous Request ID
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-8">
+                          <Select
+                            ref={inquiryNumberSearchRef}
+                            isClearable={true}
+                            value={selectedInquiryNumber}
+                            inputId="selectInputElement"
+                            onChange={handleInquiryNumberChange}
+                            options={
+                              inquiryNumberDropdownList ? inquiryNumberDropdownList : []
+                            }
+                            placeholder="Search an Inquiry Number"
+                            styles={customReactSelectStyles}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="inquiryNumber">
+                        {isReRequest && ('New')} Request ID
+                      </label>
+                      <div className="col-lg-8">
+                        <input
+                          ref={inquiryNumberRef}
+                          disabled
+                          id="inquiryNumber"
+                          name="inquiryNumber"
+                          type="text"
+                          className="form-control"
+                          placeholder="---------------"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="requestDate">
+                        Request Date
+                      </label>
+                      <div className="col-lg-8">
+                        <input
+                          ref={requestDateRef}
+                          disabled
+                          id="requestDate"
+                          name="requestDate"
+                          type="text"
+                          className="form-control"
+                          placeholder="---------------"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="customerName">
+                        Customer Name
+                        <span className="text-danger">&nbsp;*</span>
+                      </label>
+                      <div className="col-lg-8">
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter Customer Name"
+                          {...register('customerName')}
+                        />
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {errors.customerName?.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="customerMobile">
+                        Mobile Number
+                        <span className="text-danger">&nbsp;*</span>
+                      </label>
+                      <div className="col-lg-8">
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter Mobile Number"
+                          {...register('customerMobile')}
+                        />
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {errors.customerMobile?.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="customerEmail">
+                        Email Address
+                        <span className="text-danger">&nbsp;*</span>
+                      </label>
+                      <div className="col-lg-8">
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter Email Address"
+                          {...register('customerEmail')}
+                        />
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {errors.customerEmail?.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="packageId">
+                        Destination Country
+                        <span className="text-danger">&nbsp;*</span>
+                      </label>
+                      <div className="col-lg-8">
+                        <Select
+                          ref={countrySearchRef}
+                          isClearable={true}
+                          value={selectedCountry}
+                          inputId="selectInputElement"
+                          onChange={handleCountryChange}
+                          options={
+                            countryList ? countryList : []
+                          }
+                          placeholder="Search a Country"
+                          styles={customReactSelectStyles}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="packageId">
+                        Visa Service
+                        <span className="text-danger">&nbsp;*</span>
+                      </label>
+                      <div className="col-lg-8">
+                        <Select
+                          ref={visaServiceSearchRef}
+                          isClearable={true}
+                          value={selectedVisaService}
+                          inputId="selectInputElement"
+                          onChange={handleVisaServiceChange}
+                          options={
+                            visaServices ? visaServices : []
+                          }
+                          placeholder="Search a Visa Service"
+                          styles={customReactSelectStyles}
+                        />
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {errors.visaServiceId?.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="visaType">
+                        Visa Type
+                      </label>
+                      <div className="col-lg-8">
+                        <input
+                          ref={visaTypeRef}
+                          disabled
+                          id="visaType"
+                          name="visaType"
+                          type="text"
+                          className="form-control"
+                          placeholder="---------------"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="journeyDate">
+                        Preferred Journey Date
+                        <span className="text-danger">&nbsp;*</span>
+                      </label>
+                      <div className="col-lg-8">
+                        <div className="position-relative">
+                          <Controller
+                            control={control}
+                            name="journeyDate"
+                            render={({ field, fieldState: { error } }) => (
+                              <DatePicker
+                                {...field}
+                                autoComplete="off"
+                                isClearable={false}
+                                showPopperArrow={false}
+                                selected={selectedJourneyDate}
+                                minDate={new Date()}
+                                onChange={(date) => {
+                                  clearErrors('journeyDate');
+                                  setValue('journeyDate', date);
+                                  setSelectedJourneyDate(date);
+                                }}
+                                wrapperClassName="d-block"
+                                className="form-control"
+                                placeholderText="Select Date"
+                                dateFormat="dd-MMM-yyyy"
+                              />
+                            )}
+                          />
+                          <span className=' position-absolute' style={{ top: '50%', transform: 'translateY(-50%)', right: '15px', color: '#c1c1c1' }}>
+                            <i
+                              className="fa-solid fa-calendar-days "
+                              style={{ color: '#c1c1c1' }}
+                            ></i>
+                          </span>
+                        </div>
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {errors.journeyDate?.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="noOfTravellers">
+                        Number of Travelers
+                        <span className="text-danger">&nbsp;*</span>
+                      </label>
+                      <div className="col-lg-8">
+                        <input
+                          type="number"
+                          className="form-control"
+                          placeholder="Enter No of Travellers"
+                          {...register('noOfTravellers')}
+                        />
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {errors.noOfTravellers?.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label">
+                        Remarks
+                      </label>
+
+                      <div className="col-lg-8">
+                        <textarea
+                          rows="3"
+                          className="form-control"
+                          placeholder="Enter Remarks"
+                          {...register('inquiryMessage')}
+                        ></textarea>
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {errors.inquiryMessage?.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div className="row">
+            <div className="form-group mb-3 row gap-2">
+              <div className="col-lg-12 p-0 text-end">
+                <button
+                  type="submit"
+                  className="btn btn-lg me-4"
+                  style={{ backgroundColor: '#362465', color: '#fff' }}>
+                  {(isCreate || isReRequest) ? 'Save Inquiry' : 'Update Inquiry'}
+                </button>
+                <button
+                  type="reset"
+                  className="btn btn-lg me-4"
+                  style={{
+                    backgroundColor: '#fff',
+                    border: '1px solid #362465'
+                  }}
+                  onClick={() => {
+                    clearForm();
+                    setSelectedJourneyDate(null);
+                    setIsCreate(true);
+                  }}>
+                  Reset
+                </button>
+                <button
+                  disabled={isCreate}
+                  type="button"
+                  className="btn btn-lg"
+                  style={{ backgroundColor: '#9568FF', color: '#fff' }}>
+                  Send Mail
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </Fragment>
+  );
+};
+
