@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 import { AiOutlineCloseCircle } from 'react-icons/ai';
 import { set } from 'nprogress';
+import useCrmCreate from '../../../hooks/useCrmCreate';
 
 const CRMCreateSupportTicket = () => {
   // serach text
@@ -17,12 +18,18 @@ const CRMCreateSupportTicket = () => {
     '/api/CommonDropdown/DropdownForB2CServiceCode'
   ]);
 
+  //.........getting Services type data.........//
+  const { data: { data: supportsData = [] } = {} } = useQuery([
+    '/api/Support/DropdownForSupportType'
+  ]);
+
   //.........getting user data loading.........//
-  const { data, isLoading } = useQuery(
+  const { data, isFetching: userisFetching } = useQuery(
     [`/api/Support/GetB2CUserByPhoneOrEmail?item=${searchTxt}`, searchTxt],
 
     {
       enabled: !!searchTxt,
+      cacheTime: 0,
       onSuccess: ({ data }) => {
         setFormValues(data);
       },
@@ -31,21 +38,31 @@ const CRMCreateSupportTicket = () => {
       }
     }
   );
+  // POST mutate
+  const { mutate: supportTicketMutate, isLoading: supportTicketIsLoading } =
+    useCrmCreate({
+      endpoint: '/api/Support/Add',
+      isMultiPart: true,
+      onSuccess: () => {
+        reset();
+      }
+    });
 
+  // validation schema
   const createSupportTicketSchema = yup.object().shape({
-    message: yup.string().required('Message is required'),
-    serviceCode: yup
+    supportDescription: yup.string().required('Description is required'),
+    serviceId: yup
       .string()
       .required('Service is required')
       .oneOf(
-        servicesData.map((service) => `${service.id}`),
+        servicesData.map((service) => `${service?.id}`),
         'Choose Service Code'
       ),
-    supportType: yup
+    supportTypeId: yup
       .string()
-      .required('Service is required')
+      .required('Support is required')
       .oneOf(
-        servicesData.map((service) => `${service.id}`),
+        supportsData.map((support) => `${support?.id}`),
         'Choose Support Type'
       )
   });
@@ -55,6 +72,7 @@ const CRMCreateSupportTicket = () => {
     register,
     handleSubmit,
     setValue,
+    watch,
     reset,
     clearErrors,
     formState: { errors }
@@ -70,7 +88,14 @@ const CRMCreateSupportTicket = () => {
   } = useForm();
 
   const onSubmit = (data) => {
-    console.log(data);
+    const payload = {
+      b2CUserId: data?.b2CUserId,
+      serviceId: data?.serviceId,
+      supportTypeId: data?.supportTypeId,
+      supportDescription: data?.supportDescription,
+      attachment: data?.attachment.length > 0 ? data?.attachment : null
+    };
+    supportTicketMutate(payload);
   };
 
   const searchHandler = (data) => {
@@ -82,11 +107,14 @@ const CRMCreateSupportTicket = () => {
   };
 
   const setFormValues = (data) => {
+    setValue('b2CUserId', data?.id);
     setValue('fullName', data?.fullName);
     setValue('email', data?.email);
     setValue('phone', data?.phone);
     setValue('userCode', data?.userCode);
   };
+
+  const b2CUserId = watch('b2CUserId');
 
   return (
     <>
@@ -121,7 +149,7 @@ const CRMCreateSupportTicket = () => {
                 )}
               </div>
               <button type="submit" className="btn btn-primary">
-                Search
+                {Boolean(userisFetching) ? 'Searching...' : 'Search'}
               </button>
             </form>
           </div>
@@ -178,7 +206,7 @@ const CRMCreateSupportTicket = () => {
                     <div className="form-group mb-3 row">
                       <label
                         className="col-lg-12 col-form-label"
-                        htmlFor="serviceCode">
+                        htmlFor="serviceId">
                         Select Service
                         <span className="text-danger">&nbsp;*</span>
                       </label>
@@ -186,9 +214,9 @@ const CRMCreateSupportTicket = () => {
                       <div className="col-lg-12">
                         <select
                           className="form-select"
-                          id="serviceCode"
-                          name="serviceCode"
-                          {...register('serviceCode')}>
+                          id="serviceId"
+                          name="serviceId"
+                          {...register('serviceId')}>
                           <option value={''} hidden>
                             Select Service
                           </option>
@@ -200,7 +228,7 @@ const CRMCreateSupportTicket = () => {
                         </select>
                         {errors && (
                           <p className="text-danger m-0">
-                            {errors.serviceCode?.message}
+                            {errors.serviceId?.message}
                           </p>
                         )}
                       </div>
@@ -255,20 +283,20 @@ const CRMCreateSupportTicket = () => {
                     <div className="form-group mb-3 row">
                       <label
                         className="col-lg-12 col-form-label"
-                        htmlFor="supportType">
+                        htmlFor="supportTypeId">
                         Select Support Type
                         <span className="text-danger">&nbsp;*</span>
                       </label>
                       <div className="col-lg-12">
                         <select
                           className="form-select"
-                          id="supportType"
-                          name="supportType"
-                          {...register('supportType')}>
+                          id="supportTypeId"
+                          name="supportTypeId"
+                          {...register('supportTypeId')}>
                           <option value={''} hidden>
                             Select Support Type
                           </option>
-                          {servicesData?.map(({ name = '', id = '' }) => (
+                          {supportsData?.map(({ name = '', id = '' }) => (
                             <option value={id} key={id}>
                               {name}
                             </option>
@@ -276,34 +304,34 @@ const CRMCreateSupportTicket = () => {
                         </select>
                         {errors && (
                           <p className="text-danger m-0">
-                            {errors.supportType?.message}
+                            {errors.supportTypeId?.message}
                           </p>
                         )}
                       </div>
                     </div>
                   </div>
                 </div>
-                {/* message  */}
+                {/* support Description  */}
                 <div className="col-xl-8">
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-12 col-form-label"
-                      htmlFor="val-message">
-                      Message
+                      htmlFor="val-description">
+                      Description
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-12">
                       <textarea
                         className="form-txtarea form-control"
-                        id="val-message"
-                        name="val-message"
+                        id="val-description"
+                        name="val-description"
                         rows="5"
-                        placeholder="Type support message here…​"
-                        {...register('message')}
+                        placeholder="Type support description here…​"
+                        {...register('supportDescription')}
                       />
                       {errors && (
                         <p className="text-danger m-0">
-                          {errors.message?.message}
+                          {errors.supportDescription?.message}
                         </p>
                       )}
                     </div>
@@ -330,8 +358,11 @@ const CRMCreateSupportTicket = () => {
                 </div>
                 <div className="col-xl-8">
                   <div className="d-flex gap-2">
-                    <button type="submit" className="btn btn-primary">
-                      Save
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={!Boolean(b2CUserId) || supportTicketIsLoading}>
+                      {supportTicketIsLoading ? 'Saving...' : 'Save'}
                     </button>
                     <button
                       type="button"
