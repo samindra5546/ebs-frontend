@@ -18,6 +18,7 @@ import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 import flightAPI from '../../../flight/helpers/flightAPI';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 
 const GroupFareInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
@@ -28,7 +29,7 @@ const GroupFareInquiryRequestResponse = () => {
     .object({
       inquiryResponseAddDto: yup
         .object({
-          groupFareCustomerStatus: yup
+          inqueryStatuses: yup
             .number('Common Supplier is required')
             .required('Common Supplier is required')
             .transform((p, o) => (o === '' ? null : p)),
@@ -129,7 +130,7 @@ const GroupFareInquiryRequestResponse = () => {
       controller: DatePickerController
     },
     {
-      name: 'inquiryResponseAddDto.groupFareCustomerStatus',
+      name: 'inquiryResponseAddDto.inqueryStatuses',
       label: 'Status',
       controller: SelectInputController,
       inputProps: {
@@ -182,16 +183,19 @@ const GroupFareInquiryRequestResponse = () => {
       renderCell: ({ index }) => index + 1
     },
     {
-      field: 'responseDate'
+      field: 'responseDate',
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
       field: 'responseMessage'
     },
     {
-      field: 'nextReminderDate'
+      field: 'nextReminderDate',
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'status'
+      field: 'inqueryStatuses',
+      headerName: 'Status'
     }
   ];
   //#endregion
@@ -215,7 +219,8 @@ const GroupFareInquiryRequestResponse = () => {
   });
 
   const handleFormSubmit = (data) => {
-    data['id'] = inquiryRequestDetails?.groupFareBookingId;
+    data['id'] = inquiryRequestDetails?.id;
+    data['inquiryResponseAddDto'].bookingId = inquiryRequestDetails?.id;
     inquiryResponseMutation(data);
   };
 

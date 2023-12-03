@@ -1,19 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useForm } from 'react-hook-form';
-import { useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
-import useFlightUpdate from '../../../../flight/hooks/useFlightUpdate';
+import useGroupFareUpdate from '../../../hooks/useGroupFareUpdate';
 import BookingCustomerInfo from './Booking/BookingCustomerInfo';
 import BookingInfo from './Booking/BookingInfo';
 import PaymentDetails from './Booking/PaymentDetails';
 import TravellersInformation from './Booking/TravellersInformation';
 
 const BookingInfoUpdateForm = () => {
-  const [searchParams] = useSearchParams();
-  const bookingId = searchParams.get('bookingId');
+  const { bookingId } = useParams();
   const { control, setValue, reset } = useForm({
-    mode: 'all'
+    mode: 'all',
+    defaultValues: {
+      bookingPassengers: [{}]
+    }
   });
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
@@ -23,11 +25,11 @@ const BookingInfoUpdateForm = () => {
       setValue(key, value);
     });
 
-    bookingPassengers?.map((pax, idx) => {
-      Object.entries(pax).forEach(([key, value]) => {
-        setValue(`bookingPassengers[${idx}].${key}`, value);
-      });
-    });
+    if (!bookingPassengers?.length) {
+      setValue('bookingPassengers', [{}]);
+    } else {
+      setValue('bookingPassengers', bookingPassengers);
+    }
   };
 
   const {
@@ -40,19 +42,21 @@ const BookingInfoUpdateForm = () => {
   });
 
   const { mutate: bookingInfoMutation, isLoading: bookingInfoMutationLoading } =
-    useFlightUpdate({
+    useGroupFareUpdate({
       endpoint: '/api/Booking/UpdateGroupFareBookingData',
       onSuccess: () => bookingInfoRefetch()
     });
 
   const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
-    payload['groupFareBookingPassengers'] = bookingPassengers.map((pax) => ({
+    payload['numberOfTravelers'] = bookingPassengers?.length;
+    payload['bookingPassengers'] = bookingPassengers.map((pax) => ({
       ...pax,
-      groupFareBookingId: bookingInfo?.id
+      bookingId: bookingInfo?.id
     }));
 
     bookingInfoMutation(payload);
   };
+
   return (
     <div className="card">
       <div className="card-body">
@@ -102,5 +106,3 @@ const BookingInfoUpdateForm = () => {
 };
 
 export default BookingInfoUpdateForm;
-
-

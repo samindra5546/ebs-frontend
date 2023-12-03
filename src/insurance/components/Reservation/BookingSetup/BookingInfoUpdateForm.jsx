@@ -12,7 +12,10 @@ import TravellersInformation from './Booking/TravellersInformation';
 const BookingInfoUpdateForm = () => {
   const { bookingId } = useParams();
   const { control, setValue, reset } = useForm({
-    mode: 'all'
+    mode: 'all',
+    defaultValues: {
+      bookingPassengers: [{}]
+    }
   });
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
@@ -22,11 +25,11 @@ const BookingInfoUpdateForm = () => {
       setValue(key, value);
     });
 
-    bookingPassengers?.map((pax, idx) => {
-      Object.entries(pax).forEach(([key, value]) => {
-        setValue(`bookingPassengers[${idx}].${key}`, value);
-      });
-    });
+    if (!bookingPassengers?.length) {
+      setValue('bookingPassengers', [{}]);
+    } else {
+      setValue('bookingPassengers', bookingPassengers);
+    }
   };
 
   const {
@@ -45,13 +48,15 @@ const BookingInfoUpdateForm = () => {
     });
 
   const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
+    payload['numberOfTravelers'] = bookingPassengers?.length;
     payload['bookingPassengers'] = bookingPassengers.map((pax) => ({
       ...pax,
-      insuranceBookingId: bookingInfo?.id
+      bookingId: bookingInfo?.id
     }));
 
     bookingInfoMutation(payload);
   };
+
   return (
     <div className="card">
       <div className="card-header">

@@ -15,6 +15,16 @@ const BookingInfo = ({ control }) => {
     }
   );
 
+  const { data: { data: cabinClasses = [] } = {} } = useQuery(
+    ['/api/CommonDropdown/DropdownForCabinClasses'],
+    async () => {
+      const { data } = await flightAPI(
+        '/api/CommonDropdown/DropdownForCabinClasses'
+      );
+      return data;
+    }
+  );
+
   const { data: { data: supplierOptions = [] } = {} } = useQuery([
     '/api/Supplier/DropdownForGroupFareSuppliers'
   ]);
@@ -35,14 +45,6 @@ const BookingInfo = ({ control }) => {
       }
     },
     {
-      name: 'destinationCountryId',
-      label: 'Destination Country',
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: countryOptions
-      }
-    },
-    {
       name: 'journeyDate',
       controller: DatePickerController
     },
@@ -51,19 +53,39 @@ const BookingInfo = ({ control }) => {
       controller: DatePickerController
     },
     {
-      name: 'numberOfTravelers',
-      inputProps: {
-        type: 'number',
-        max: 50
-      }
-    },
-    {
       name: 'commonSupplierId',
       label: 'Supplier',
       controller: SelectInputController,
       inputProps: {
         options: supplierOptions
       }
+    },
+    {
+      name: 'cabinClassId',
+      label: 'Cabin Class',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: cabinClasses
+      }
+    },
+    {
+      name: 'originCountryId',
+      label: 'Origin Country',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
+      }
+    },
+    {
+      name: 'destinationCountryId',
+      label: 'Destination Country',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
+      }
+    },
+    {
+      name: 'serviceDescription'
     }
   ];
 
@@ -75,6 +97,3 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
-
-
-

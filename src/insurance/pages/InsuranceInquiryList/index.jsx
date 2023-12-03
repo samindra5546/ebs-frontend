@@ -77,7 +77,10 @@ const InsuranceInquiryList = () => {
       renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'status'
+      field: 'customerStatus'
+    },
+    {
+      field: 'inquiryStatus'
     },
     {
       field: 'action',
@@ -101,16 +104,14 @@ const InsuranceInquiryList = () => {
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Booking"
               onClick={() =>
-                navigate(
-                  `/insurance-booking-setup?requestId=${row?.insuranceBookingId}`
-                )
+                navigate(`/insurance-booking-setup/${row?.insuranceBookingId}`)
               }>
               <i className="fas fa-calendar-plus"></i>
             </button>
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Decline"
-              onClick={() => handleSupplierDelete(row?.insuranceBookingId)}>
+              onClick={() => handleInquiryDecline(row?.insuranceBookingId)}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -149,7 +150,7 @@ const InsuranceInquiryList = () => {
     }
   });
 
-  const handleSupplierDelete = async (id) => {
+  const handleInquiryDecline = async (id) => {
     if (!id) return;
 
     const { isConfirmed } = await Swal.fire({

@@ -10,6 +10,7 @@ const DatePickerController = ({
   max,
   readOnly = false,
   dateOnly = false,
+  isQueryField = false,
   ...otherProps
 }) => {
   const handleDateDisable = (date) => {
@@ -35,7 +36,7 @@ const DatePickerController = ({
     <Controller
       name={name}
       control={control}
-      defaultValue={''}
+      defaultValue={isQueryField ? '' : null}
       render={({ field: { value, onChange }, fieldState: { error } }) => {
         const dateValue = moment(value);
         const isValidDate = !!value && dateValue?.isValid();
@@ -54,7 +55,11 @@ const DatePickerController = ({
               value={isValidDate ? dateValue.toDate() : null}
               onChange={(value) =>
                 onChange(
-                  value ? moment(value).format('YYYY-MM-DDTHH:mm:ss') : ''
+                  value
+                    ? moment(value).format('YYYY-MM-DDTHH:mm:ss')
+                    : isQueryField
+                      ? ''
+                      : null
                 )
               }
               {...otherProps}

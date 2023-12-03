@@ -11,15 +11,15 @@ const GroupFareSupplier = lazy(() => import('./pages/GroupFareSupplier'));
 
 // -- Reservation
 const GroupFareInquiryList = lazy(() => import('./pages/GroupFareInquiryList'));
-const GroupFareInquiryRequestResponse = lazy(() =>
-  import('./pages/GroupFareInquiryRequestResponse')
+const GroupFareInquiryRequestResponse = lazy(
+  () => import('./pages/GroupFareInquiryRequestResponse')
 );
-const GroupFareInquiryCreation = lazy(() =>
-  import('./pages/GroupFareInquiryCreation')
+const GroupFareInquiryCreation = lazy(
+  () => import('./pages/GroupFareInquiryCreation')
 );
 const GroupFareBookings = lazy(() => import('./pages/GroupFareBookings'));
-const GroupFareBookingInvoices = lazy(() =>
-  import('./pages/GroupFareBookings/GroupFareBookingInvoices')
+const GroupFareBookingInvoices = lazy(
+  () => import('./pages/GroupFareBookings/GroupFareBookingInvoices')
 );
 
 //#endregion
@@ -50,7 +50,7 @@ const GroupFareRoutes = [
     element: <GroupFareBookings />
   },
   {
-    path: 'group-fare-booking-setup',
+    path: 'group-fare-booking-setup/:bookingId',
     element: <GroupFareBookingSetup />
   }
 ];

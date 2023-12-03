@@ -75,7 +75,8 @@ const GroupFareInquiryList = () => {
       renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'status'
+      field: 'inquiryStatus',
+      headerName: 'Status'
     },
     {
       field: 'action',
@@ -96,15 +97,13 @@ const GroupFareInquiryList = () => {
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Booking"
-              onClick={() =>
-                navigate(`/group-fare-booking-setup?bookingId=${row?.id}`)
-              }>
+              onClick={() => navigate(`/group-fare-booking-setup/${row?.id}`)}>
               <i className="fas fa-calendar-plus"></i>
             </button>
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Decline"
-              onClick={() => handleSupplierDelete(row?.groupFareBookingId)}>
+              onClick={() => handleSupplierDelete(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
           </div>

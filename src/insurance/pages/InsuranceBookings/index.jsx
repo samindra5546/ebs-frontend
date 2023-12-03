@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
@@ -8,6 +9,7 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import BookingListFilters from '../../components/Reservation/Bookings/BookingListFilters';
+import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceBookings = () => {
   const { page, size, searchParam } = useUrlPagination();
@@ -48,6 +50,15 @@ const InsuranceBookings = () => {
       headerName: 'Request Id'
     },
     {
+      field: 'customerName'
+    },
+    {
+      field: 'phone'
+    },
+    {
+      field: 'email'
+    },
+    {
       field: 'destinationCountryName',
       headerName: 'Country Name'
     },
@@ -68,12 +79,6 @@ const InsuranceBookings = () => {
       field: 'supplierName'
     },
     {
-      field: 'customerName'
-    },
-    {
-      field: 'phone'
-    },
-    {
       field: 'netInvoiceAmount'
     },
     {
@@ -84,14 +89,6 @@ const InsuranceBookings = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            {/* <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Invoices"
-              onClick={() =>
-                navigate(`/insurance-bookings/invoices/${row?.id}`)
-              }>
-              <i className="fas fa-file-alt"></i>
-            </button> */}
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Edit"
@@ -99,8 +96,9 @@ const InsuranceBookings = () => {
               <i className="fas fa-edit"></i>
             </button>
             <button
-              className="btn btn-secondary shadow btn-xs sharp"
-              title="Cancel">
+              className="btn btn-danger shadow btn-xs sharp"
+              title="Decline"
+              onClick={() => handleInquiryDecline(row?.insuranceBookingId)}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -109,6 +107,30 @@ const InsuranceBookings = () => {
     }
   ];
   //#endregion
+
+  const { mutate: declineBookingMutation } = useInsuranceUpdate({
+    endpoint: '/api/Booking/InsuranceBookingStatusUpdate'
+  });
+
+  const handleInquiryDecline = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You won't be able to revert this!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, Decline it!'
+    });
+
+    if (!isConfirmed) return;
+
+    declineBookingMutation({
+      id
+    });
+  };
 
   return (
     <div>
