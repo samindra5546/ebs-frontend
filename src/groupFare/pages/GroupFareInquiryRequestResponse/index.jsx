@@ -87,7 +87,10 @@ const GroupFareInquiryRequestResponse = () => {
     },
     {
       name: 'dateofInquiry',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'destinationCountryId',
@@ -284,6 +287,4 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
-
-
 
