@@ -34,7 +34,7 @@ const InquirySetup = () => {
   useEffect(() => {
     setSelectedInquiryId(stateData?.selectedData);
     setSelectedInquiryNumber(stateData?.selectedinquiryNumber);
-    setValue('tourInquiryId', stateData?.selectedData);
+    setValue('visaServiceInquiryId', stateData?.selectedData);
     setUrlPath(stateData?.path);
   }, []);
 
@@ -94,7 +94,7 @@ const InquirySetup = () => {
     data: allInquiryIdList
   } = useTourQuery(
     [`inquiry_list + ${inquiryNumber}`],
-    `/tourInquiryResponses/inquiryNumber/list?inquiryNumber=${inquiryNumber}`
+    `/visaInquiryResponse/inquiryNumber/list?inquiryNumber=${inquiryNumber}`
   );
 
   const inquiryOptionList = allInquiryIdList?.map((item) => ({
@@ -113,7 +113,7 @@ const InquirySetup = () => {
     data: inquiryResponseByIdData
   } = useTourQuery(
     ['inquiryResponseById', selectedInquiryId],
-    `/tourInquiryResponses/tourInquiry?id=${selectedInquiryId}`,
+    `/visaInquiryResponse/visaInquiry?id=${selectedInquiryId}`,
 
     {
       enabled: !!selectedInquiryId,
@@ -135,7 +135,7 @@ const InquirySetup = () => {
     data: inquiryHistoryListById
   } = useTourQuery(
     ['inquiryHistoryListById', selectedInquiryId, page, size],
-    `/tourInquiryResponses/inquiryId?inquiryId=${selectedInquiryId}&pageNumber=${page}&pageSize=${size}`,
+    `/visaInquiryResponse/inquiryId?inquiryId=${selectedInquiryId}&pageNumber=${page}&pageSize=${size}`,
     {
       enabled: !!selectedInquiryId,
       onSuccess: ({ data = {} }) => {
@@ -146,7 +146,7 @@ const InquirySetup = () => {
 
   //submit response
   const { mutate: inquiryResponseAdd, isLoading: inquiryResponseAddLoading } =
-    useTourPost('/tourInquiryResponses', {
+    useTourPost('/visaInquiryResponse', {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');
@@ -166,14 +166,14 @@ const InquirySetup = () => {
       responseDate,
       inquiryStatus,
       nextReminderDate,
-      tourInquiryId
+      visaServiceInquiryId
     } = data;
     const newObject = {
       responseText,
       responseDate,
       inquiryStatus,
       nextReminderDate,
-      tourInquiryId
+      visaServiceInquiryId
     };
     inquiryResponseAdd(newObject);
 
@@ -249,7 +249,7 @@ const InquirySetup = () => {
                               }
                               onChange={(e) => {
                                 setSelectedInquiryId(e.value);
-                                setValue('tourInquiryId', e.value);
+                                setValue('visaServiceInquiryId', e.value);
                               }}
                               onInputChange={handleInputChange}
                               styles={customReactSelectStyles}
@@ -279,7 +279,7 @@ const InquirySetup = () => {
                                       type="text"
                                       placeholder="Enter description">
                                       {formatDate(
-                                        inquiryResponseByIdData?.responseDate
+                                        inquiryResponseByIdData?.dateOfInquiry
                                       )}
                                     </p>
                                   </div>
@@ -299,7 +299,7 @@ const InquirySetup = () => {
                                   type="text"
                                   {...register('name')}
                                   defaultValue={''}>
-                                  {inquiryResponseByIdData?.name}
+                                  {inquiryResponseByIdData?.contactName}
                                 </p>
                               </div>
                             </div>
@@ -339,7 +339,7 @@ const InquirySetup = () => {
                                     type="text"
                                     placeholder="Enter description"
                                     {...register('inquiryNumber')}>
-                                    {inquiryResponseByIdData?.mobileNumber}
+                                    {inquiryResponseByIdData?.phoneNumber}
                                   </p>
                                 </div>
                                 {/* </div> */}
@@ -382,9 +382,9 @@ const InquirySetup = () => {
                                     <p
                                       type="text"
                                       placeholder="Enter description">
-                                      {formatDate(
-                                        inquiryResponseByIdData?.responseDate
-                                      )}
+                                      {
+                                        inquiryResponseByIdData?.destinationCountry
+                                      }
                                     </p>
                                   </div>
                                 </div>
@@ -404,9 +404,7 @@ const InquirySetup = () => {
                                     <p
                                       type="text"
                                       placeholder="Enter description">
-                                      {formatDate(
-                                        inquiryResponseByIdData?.responseDate
-                                      )}
+                                      {inquiryResponseByIdData?.visaType}
                                     </p>
                                   </div>
                                 </div>
@@ -427,7 +425,7 @@ const InquirySetup = () => {
                                       type="text"
                                       placeholder="Enter description">
                                       {formatDate(
-                                        inquiryResponseByIdData?.responseDate
+                                        inquiryResponseByIdData?.departureDate
                                       )}
                                     </p>
                                   </div>
@@ -448,9 +446,7 @@ const InquirySetup = () => {
                                     <p
                                       type="text"
                                       placeholder="Enter description">
-                                      {formatDate(
-                                        inquiryResponseByIdData?.responseDate
-                                      )}
+                                      {inquiryResponseByIdData?.noOfTravellers}
                                     </p>
                                   </div>
                                 </div>
@@ -470,9 +466,7 @@ const InquirySetup = () => {
                                     <p
                                       type="text"
                                       placeholder="Enter description">
-                                      {formatDate(
-                                        inquiryResponseByIdData?.responseDate
-                                      )}
+                                      {inquiryResponseByIdData?.inquiryMessage}
                                     </p>
                                   </div>
                                 </div>
@@ -508,7 +502,7 @@ const InquirySetup = () => {
                             </div>
                           </div>
 
-                          {/* {watch('inquiryStatus') != 5 && (
+                          {watch('inquiryStatus') != 5 && (
                             <div className="col-xl-12">
                               <div className="row">
                                 <div className="col-lg-12">
@@ -550,7 +544,7 @@ const InquirySetup = () => {
                                 </div>
                               </div>
                             </div>
-                          )} */}
+                          )}
 
                           {!isClosed && (
                             <div className="col-xl-12">
