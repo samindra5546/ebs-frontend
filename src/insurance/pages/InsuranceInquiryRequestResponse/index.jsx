@@ -142,7 +142,8 @@ const InsuranceInquiryRequestResponse = () => {
   //#region Insurance Inquiry Request Response Queries
   const {
     data: { data: inquiryRequestDetails = {} } = {},
-    isLoading: inquiryRequestDetailsLoading
+    isLoading: inquiryRequestDetailsLoading,
+    refetch: refetchInquiryRequestDetails
   } = useQuery(
     [
       `/api/Inquiry/GetInsuranceBookingInfoForInquiryResponse?InsuranceBookingId=${inquiryId}`
@@ -202,7 +203,8 @@ const InsuranceInquiryRequestResponse = () => {
     isLoading: inquiryResponseMutationLoading
   } = useInsuranceUpdate({
     endpoint: '/api/Inquiry/InsuranceBookingAndResponseUpdate',
-    onSuccess: () => {
+    onSuccess: async () => {
+      await refetchInquiryRequestDetails();
       handleFormReset();
       refetchAllInquiryRequestResponseHistory();
     }
