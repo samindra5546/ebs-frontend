@@ -31,7 +31,7 @@ const CreateLedgerReport = ({ fields }) => {
     resolver: yupResolver(LedgerReportSchema),
     defaultValues: {
       dateFilter: "vd",
-      GLType: "c",
+      glType: "c",
       fromDate: new Date(),
       toDate: new Date(),
     },
@@ -42,18 +42,25 @@ const CreateLedgerReport = ({ fields }) => {
     setValue("accountName", obj?.accName);
   };
 
+  // track glType's value
   const GLType = watch("glType");
-  useEffect(() => {
-    setValue("accountNumber", "");
-  }, [GLType]);
+
+  // form submit action
   const _handleSubmit = (data) => {
     const searchParams = new URLSearchParams({
       ...data,
       fromDate: dateFormatter(data?.fromDate),
       toDate: dateFormatter(data?.toDate),
     });
+
     window.open(`/ledger-report-preview?${searchParams.toString()}`, "_blank");
   };
+
+  // side effects
+  useEffect(() => {
+    setValue("accountNumber", "");
+    setValue("accountName", "");
+  }, [GLType]);
 
   return (
     <div>
@@ -63,7 +70,7 @@ const CreateLedgerReport = ({ fields }) => {
             <Row>
               {fields?.map((item, index) => (
                 <Col
-                  key={index}
+                  key={item.id}
                   sm={
                     item?.name === "GlDetails" || item?.name === "DateRange"
                       ? 12
@@ -71,7 +78,6 @@ const CreateLedgerReport = ({ fields }) => {
                   }
                 >
                   <fieldset
-                    key={item?.index}
                     className="border rounded"
                     style={{ marginBottom: "2%", paddingLeft: "2%" }}
                   >
@@ -82,7 +88,7 @@ const CreateLedgerReport = ({ fields }) => {
                     {item?.name === "GlDetails" ? (
                       <div className="row">
                         {item?.options?.map((field) => (
-                          <div key={index} className="col-md-6">
+                          <div key={field.name} className="col-md-6">
                             <div className="position-relative">
                               <CommonInputFields
                                 label={field?.label}
@@ -122,7 +128,7 @@ const CreateLedgerReport = ({ fields }) => {
                     ) : item?.name === "DateRange" ? (
                       <div className="row">
                         {item?.options?.map((field) => (
-                          <div key={index} className="col-md-6">
+                          <div key={field.name} className="col-md-6">
                             <CommonInputFields
                               label={field?.label}
                               errors={errors}
@@ -160,7 +166,7 @@ const CreateLedgerReport = ({ fields }) => {
                 className="btn btn-danger mt-2"
                 onClick={() => {
                   reset({
-                    AccountNumber: "",
+                    accountNumber: "",
                   });
                 }}
               >

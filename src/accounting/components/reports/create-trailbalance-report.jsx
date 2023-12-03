@@ -105,7 +105,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
                         </div>
                       ))}
                     </div>
-                  ) : item?.name === "dateRange" ? (
+                  ) : item?.name === "DateRange" ? (
                     <div className="row">
                       {item?.options?.map((field, index) => (
                         <div key={index} className="col-md-6">

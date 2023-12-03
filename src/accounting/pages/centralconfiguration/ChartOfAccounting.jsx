@@ -3,15 +3,15 @@ import React, {
   Suspense,
   useCallback,
   useMemo,
-  useState,
-} from "react";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import { API } from "../../api/endpoints";
-import CommonCardHeader from "../../components/common/CommonCardHeader";
-import CustomTreeTable from "../../components/common/CustomTreeTable";
-import useGET from "../../hooks/use-get.hook";
-import { searchValueInColumn } from "../../utils/commonFunc";
-import { exportToExcel } from "../../utils/exportToExcel";
+  useState
+} from 'react';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { API } from '../../api/endpoints';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CustomTreeTable from '../../components/common/CustomTreeTable';
+import useGET from '../../hooks/use-get.hook';
+import { searchValueInColumn } from '../../utils/commonFunc';
+import { exportToExcel } from '../../utils/exportToExcel';
 
 function ChartOfAccounting() {
   const [isLoading, setIsLoading] = useState(false);
@@ -22,29 +22,29 @@ function ChartOfAccounting() {
     isLoading: ChartDataLoading,
     isError,
     error,
-    refetch,
+    refetch
   } = useGET(API.GetChartOfAccountTree);
 
   const handleExport = () => {
     const transformProperties = (obj) => {
       return {
         // AccountNo: obj?.accNo,
-        "Account Parent": obj?.accParent,
-        "Account Name": obj?.accName,
-        "Currency Code": obj?.currencyCode,
-        "Allow Auto Transaction":
-          obj?.allowAutoTransaction === true ? "Active " : "Inactive",
-        "Allow Manual Transaction":
-          obj?.allowManualTransaction === true ? "Active" : "Inactive",
-        "Acc Type Name": obj?.accTypeName,
-        "Acc Status": obj?.accStatus === true ? "Active" : "Inactive",
+        'Account Parent': obj?.accParent,
+        'Account Name': obj?.accName,
+        'Currency Code': obj?.currencyCode,
+        'Allow Auto Transaction':
+          obj?.allowAutoTransaction === true ? 'Active ' : 'Inactive',
+        'Allow Manual Transaction':
+          obj?.allowManualTransaction === true ? 'Active' : 'Inactive',
+        'Acc Type Name': obj?.accTypeName,
+        'Acc Status': obj?.accStatus === true ? 'Active' : 'Inactive'
       };
     };
     exportToExcel(
       data?.data,
-      "Chart Of Accounting",
+      'Chart Of Accounting',
       setIsLoading,
-      transformProperties,
+      transformProperties
     );
   };
 
@@ -56,51 +56,57 @@ function ChartOfAccounting() {
   const columns = useMemo(
     () => [
       {
-        accessorKey: "accName",
-        header: "GL Name",
-        cell: (info) => info.getValue() ?? "N/A",
+        header: '',
+        accessorKey: 'accNameNav'
       },
       {
-        accessorKey: "accountNo",
-        header: () => "Account",
+        header: 'GL Name',
+        accessorKey: 'accName',
         enableColumnFilter: true,
         filterFn: filterByColumn,
+        cell: (info) => info.getValue() ?? 'N/A'
       },
       {
-        accessorKey: "accParent",
+        accessorKey: 'accountNo',
+        header: () => 'Account',
+        enableColumnFilter: true,
+        filterFn: filterByColumn
+      },
+      {
+        accessorKey: 'accParent',
         header: () => <span>GL Parent No.</span>,
-        filterFn: filterByColumn,
+        filterFn: filterByColumn
       },
       {
-        accessorKey: "accTypeName",
-        header: "GL Type",
-        cell: (info) => info.getValue() ?? "N/A",
+        accessorKey: 'accTypeName',
+        header: 'GL Type',
+        cell: (info) => info.getValue() ?? 'N/A',
         enableColumnFilter: true,
-        filterFn: filterByColumn,
+        filterFn: filterByColumn
       },
       {
-        accessorKey: "currencyCode",
-        header: "Currency Code",
-        cell: (info) => info.getValue() ?? "N/A",
+        accessorKey: 'currencyCode',
+        header: 'Currency Code',
+        cell: (info) => info.getValue() ?? 'N/A',
         enableColumnFilter: true,
-        filterFn: filterByColumn,
+        filterFn: filterByColumn
       },
       {
-        accessorKey: "accStatus",
-        header: "Status",
+        accessorKey: 'accStatus',
+        header: 'Status',
         enableColumnFilter: true,
         filterFn: filterByColumn,
         cell: (info) => {
           let value = info.getValue();
           if (value) {
-            return "🟢 Active";
+            return '🟢 Active';
           } else {
-            return "🔴 InActive";
+            return '🔴 In Active';
           }
-        },
-      },
+        }
+      }
     ],
-    [],
+    []
   );
 
   const tableData = useMemo(() => data?.data, [data?.data]);
@@ -112,7 +118,7 @@ function ChartOfAccounting() {
         pageContent="Chart_of_Accounting"
       />
       <CommonCardHeader
-        title={"Chart of Accounting"}
+        title={'Chart of Accounting'}
         enableExport
         disabledAdd
         handleExport={handleExport}

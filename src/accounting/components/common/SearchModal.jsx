@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from "react";
-import { Form } from "react-bootstrap";
-import { Controller, useForm } from "react-hook-form";
-import { API } from "../../api/endpoints";
-import CommonFormLayout from "./CommonFormLayout";
-import { CustomDropdown } from "./CommonInputFields";
-import CommonModal from "./CommonModal";
+import React, { useEffect, useState } from 'react';
+import { Form } from 'react-bootstrap';
+import { Controller, useForm } from 'react-hook-form';
+import { API } from '../../api/endpoints';
+import CommonFormLayout from './CommonFormLayout';
+import { CustomDropdown } from './CommonInputFields';
+import CommonModal from './CommonModal';
 
-import { AiOutlineSelect } from "react-icons/ai";
-import { SearchLoader } from "../../assets";
-import useGET from "../../hooks/use-get.hook";
-import CommonTable from "./CommonTable";
+import { AiOutlineSelect } from 'react-icons/ai';
+import { SearchLoader } from '../../assets';
+import useGET from '../../hooks/use-get.hook';
+import CommonTable from './CommonTable';
 
 const ShowSearchList = ({
   isLoading,
@@ -21,27 +21,27 @@ const ShowSearchList = ({
   size,
   setSize,
   page,
-  setPage,
+  setPage
 }) => {
   const handleEdit = (item) => {
-    getItemFromParentGlTable(item);
+    getItemFromParentGlTable(item, 'setData');
     // setGlCode({ glCode: item?.accountNo, glname: item?.accName })
     onClose();
     reset();
   };
 
   const headings = [
-    { label: "Account Name", className: "w-25", key: "accName" },
-    { label: "GL Code", className: "w-25", key: "accountNo" },
-    { label: "GL Type", className: "w-25", key: "accTypeName" },
+    { label: 'Account Name', className: 'w-25', key: 'accName' },
+    { label: 'GL Code', className: 'w-25', key: 'accountNo' },
+    { label: 'GL Type', className: 'w-25', key: 'accTypeName' }
   ];
 
   const actionIcons = [
     {
-      icon: <AiOutlineSelect color="#610EC8" fontWeight={"800"} size={16} />,
+      icon: <AiOutlineSelect color="#610EC8" fontWeight={'800'} size={16} />,
       handler: handleEdit,
-      bgColor: "#EDE1FC",
-    },
+      bgColor: '#EDE1FC'
+    }
   ];
 
   return (
@@ -60,11 +60,11 @@ const ShowSearchList = ({
           action
         />
       ) : (
-        <div style={{ display: "flex", justifyContent: "center" }}>
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
           <img
             src={SearchLoader}
             alt="SearchLoader"
-            style={{ width: "400px", height: "400px" }}
+            style={{ width: '400px', height: '400px' }}
           />
         </div>
       )}
@@ -80,7 +80,7 @@ const SearchModal = ({
   getItemFromParentGlTable,
   criteria,
   category,
-  status,
+  status
 }) => {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState(false);
@@ -92,12 +92,12 @@ const SearchModal = ({
     control,
     formState: { errors },
     reset,
-    setValue,
+    setValue
   } = useForm({});
 
   useEffect(() => {
     if (category) {
-      setValue("categoryId", category ? category : null);
+      setValue('categoryId', category ? category : null);
     }
   }, [category]);
 
@@ -106,14 +106,14 @@ const SearchModal = ({
     isLoading,
     isError,
     error,
-    refetch,
+    refetch
   } = useGET(
     API.GetChartOfAccountForSearching +
-      `?accountCriteria=${criteria}
+    `?accountCriteria=${criteria}
       &pageNumber=${search ? 1 : page}
       &pageSize=${pagesize}
     ` +
-      `${params ? params : ""}`,
+    `${params ? params : ''}`
   );
 
   const _handleSubmit = (formData) => {
@@ -126,26 +126,24 @@ const SearchModal = ({
     }
 
     const queryParams =
-      `&accountType=${formData?.accountType || ""}&categoryId=${
-        formData.categoryId || ""
+      `&accountType=${formData?.accountType || ''}&categoryId=${formData.categoryId || ''
       }
-    &accountNo=${formData?.accountNo || ""}
-    &accountName=${formData?.accountName?.trim() || ""}
+    &accountNo=${formData?.accountNo || ''}
+    &accountName=${formData?.accountName?.trim() || ''}
     ` + `&isActive=${status ? status : formData.status}`;
     setParams(queryParams);
   };
   const resetClose = () => {
     reset();
-    setParams("");
+    setParams('');
   };
 
   return (
     <CommonModal show={show} size={size}>
       <CommonFormLayout
         closebtn={onClose}
-        title={"Search Account"}
-        reset={resetClose}
-      >
+        title={'Search Account'}
+        reset={resetClose}>
         <div className="card-body">
           <div className="form-validation">
             <Form onSubmit={handleSubmit(_handleSubmit)}>
@@ -154,8 +152,7 @@ const SearchModal = ({
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear"
-                    >
+                      htmlFor="fiscalyear">
                       Searching Criteria
                     </label>
                     <div className="col-lg-8">
@@ -170,18 +167,18 @@ const SearchModal = ({
                               label="Parent Account"
                               type="radio"
                               value="p"
-                              checked={field.value === "p"}
-                              onChange={() => field.onChange("p")}
-                              disabled={criteria === "c" ? true : false}
+                              checked={criteria === 'p'}
+                              onChange={() => field.onChange('p')}
+                              disabled={criteria === 'c' ? true : false}
                             />
                             <Form.Check
                               id="c"
                               label="Subsidiary Account"
                               type="radio"
                               value="c"
-                              checked={field.value === "c"}
-                              onChange={() => field.onChange("c")}
-                              disabled={criteria === "p" ? true : false}
+                              checked={criteria === 'c'}
+                              onChange={() => field.onChange('c')}
+                              disabled={criteria === 'p' ? true : false}
                             />
                           </div>
                         )}
@@ -192,8 +189,7 @@ const SearchModal = ({
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear"
-                    >
+                      htmlFor="fiscalyear">
                       Account No.
                     </label>
                     <div className="col-lg-6">
@@ -214,8 +210,7 @@ const SearchModal = ({
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear"
-                    >
+                      htmlFor="fiscalyear">
                       Account Name
                     </label>
                     <div className="col-lg-6">
@@ -237,8 +232,7 @@ const SearchModal = ({
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear"
-                    >
+                      htmlFor="fiscalyear">
                       Account Type
                     </label>
                     <div className="col-lg-6">
@@ -247,8 +241,8 @@ const SearchModal = ({
                         control={control}
                         placeholder="Select Account Type"
                         asyncOptionsUrl={API.GetDropdownForAccTypes}
-                        dataLabel={"name"}
-                        dataValue={"id"}
+                        dataLabel={'name'}
+                        dataValue={'id'}
                         disabled={category ? true : false}
                       />
                     </div>
@@ -256,8 +250,7 @@ const SearchModal = ({
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear"
-                    >
+                      htmlFor="fiscalyear">
                       Account Category
                     </label>
                     <div className="col-lg-6">
@@ -266,16 +259,15 @@ const SearchModal = ({
                         control={control}
                         placeholder="Select Account Category"
                         asyncOptionsUrl={API.DropdownForAccount}
-                        dataLabel={"name"}
-                        dataValue={"id"}
+                        dataLabel={'name'}
+                        dataValue={'id'}
                       />
                     </div>
                   </div>
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear"
-                    >
+                      htmlFor="fiscalyear">
                       Account Status
                     </label>
                     <div className="col-lg-8">
