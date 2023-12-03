@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
@@ -13,6 +13,8 @@ import TravellersInformation from './Booking/TravellersInformation';
 
 const BookingInfoUpdateForm = () => {
   const { bookingId } = useParams();
+  const queryClient = useQueryClient();
+
   const bookingInfoUpdateSchema = yup
     .object({
       numberOfTravelers: yup
@@ -80,20 +82,21 @@ const BookingInfoUpdateForm = () => {
     reset(data);
   };
 
-  const {
-    data: { data: bookingInfo } = {},
-    isLoading: bookingInfoLoading,
-    refetch: bookingInfoRefetch
-  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${bookingId}`], {
-    refetchOnReconnect: false,
-    refetchOnWindowFocus: false,
-    onSuccess: ({ data }) => setFormValues(data)
-  });
+  const { data: { data: bookingInfo } = {}, isLoading: bookingInfoLoading } =
+    useQuery([`/api/Booking/GetBookingInfo?BookingId=${bookingId}`], {
+      refetchOnReconnect: false,
+      refetchOnWindowFocus: false,
+      onSuccess: ({ data }) => setFormValues(data)
+    });
 
   const { mutate: bookingInfoMutation, isLoading: bookingInfoMutationLoading } =
     useGroupFareUpdate({
       endpoint: '/api/Booking/UpdateGroupFareBookingData',
-      onSuccess: () => bookingInfoRefetch()
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: ['/api/Booking/GetBookingInfo?BookingId=' + bookingId]
+        });
+      }
     });
 
   const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
