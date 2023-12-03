@@ -8,7 +8,7 @@ import TableSearchBar from '../../../flight/components/Common/TableComponents/Ta
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import useGroupFareCreate from '../../hooks/useGroupFareCreate';
+import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
 const GroupFareInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
@@ -123,7 +123,7 @@ const GroupFareInquiryList = () => {
   //#endregion
 
   //#region Inquiry List Mutations
-  const { mutate: inquiryDeclineMutation } = useGroupFareCreate({
+  const { mutate: inquiryDeclineMutation } = useGroupFareUpdate({
     endpoint: `/api/Inquiry/UpdateGroupFareInqueryStatusForDeclined?bookingGroupFareId=${inquiryIdForDecline}`,
     onSuccess: () => {
       allInquiriesRefetch();

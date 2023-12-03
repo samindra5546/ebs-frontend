@@ -87,7 +87,10 @@ const GroupFareInquiryRequestResponse = () => {
     },
     {
       name: 'dateofInquiry',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'destinationCountryId',
@@ -151,7 +154,8 @@ const GroupFareInquiryRequestResponse = () => {
   //#region Group Fare Inquiry Request Response Queries
   const {
     data: { data: inquiryRequestDetails = {} } = {},
-    isLoading: inquiryRequestDetailsLoading
+    isLoading: inquiryRequestDetailsLoading,
+    refetch: refetchInquiryRequestDetails
   } = useQuery(
     [
       `/api/Inquiry/GetGroupFareBookingInfoForInquiryResponse?GroupFareBookingId=${inquiryId}`
@@ -212,7 +216,8 @@ const GroupFareInquiryRequestResponse = () => {
     isLoading: inquiryResponseMutationLoading
   } = useGroupFareUpdate({
     endpoint: '/api/Inquiry/UpdateGroupFareBookingAndResponseData',
-    onSuccess: () => {
+    onSuccess: async () => {
+      await refetchInquiryRequestDetails();
       handleFormReset();
       refetchAllInquiryRequestResponseHistory();
     }
