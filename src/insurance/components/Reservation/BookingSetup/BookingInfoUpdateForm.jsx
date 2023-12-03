@@ -27,6 +27,10 @@ const BookingInfoUpdateForm = () => {
           yup.object({
             passengerName: yup
               .string()
+              .required('The field cannot be left blank.'),
+            nationalityId: yup
+              .number()
+              .typeError('The field cannot be left blank.')
               .required('The field cannot be left blank.')
           })
         )

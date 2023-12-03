@@ -1,15 +1,15 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
+import * as yup from 'yup';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
 import useGroupFareUpdate from '../../../hooks/useGroupFareUpdate';
 import BookingCustomerInfo from './Booking/BookingCustomerInfo';
 import BookingInfo from './Booking/BookingInfo';
 import PaymentDetails from './Booking/PaymentDetails';
 import TravellersInformation from './Booking/TravellersInformation';
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
 
 const BookingInfoUpdateForm = () => {
   const { bookingId } = useParams();
@@ -26,6 +26,10 @@ const BookingInfoUpdateForm = () => {
           yup.object({
             passengerName: yup
               .string()
+              .required('The field cannot be left blank.'),
+            nationalityId: yup
+              .number()
+              .typeError('The field cannot be left blank.')
               .required('The field cannot be left blank.')
           })
         )
@@ -150,4 +154,3 @@ const BookingInfoUpdateForm = () => {
 };
 
 export default BookingInfoUpdateForm;
-
