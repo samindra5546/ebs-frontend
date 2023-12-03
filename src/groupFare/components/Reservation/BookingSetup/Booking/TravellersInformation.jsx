@@ -1,15 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { Controller, useFieldArray } from 'react-hook-form';
+import { Controller, useFieldArray, useFormState } from 'react-hook-form';
 import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
+import PhoneNumberInputController from '../../../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import flightAPI from '../../../../../flight/helpers/flightAPI';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const TravellersInformation = ({ control }) => {
-  const { fields: bookingPassengers = [{}], append } = useFieldArray({
+  const {
+    fields: bookingPassengers = [{}],
+    append,
+    remove
+  } = useFieldArray({
     control,
     name: 'bookingPassengers',
     exact: true
@@ -22,10 +27,19 @@ const TravellersInformation = ({ control }) => {
       return data;
     }
   );
+  const { errors: formErrors } = useFormState({
+    control,
+    name: 'bookingPassengers',
+    exact: true
+  });
 
   const formInputs = [
     {
       name: 'passengerName'
+    },
+    {
+      name: 'phoneNumber',
+      controller: PhoneNumberInputController
     },
     {
       name: 'dateOfBirth',
@@ -55,7 +69,7 @@ const TravellersInformation = ({ control }) => {
         <button
           className="btn btn-secondary"
           type="button"
-          onClick={() => append({})}>
+          onClick={() => append({ id: 0 })}>
           + Traveller
         </button>
       </div>
@@ -65,8 +79,15 @@ const TravellersInformation = ({ control }) => {
             {index !== 0 && <hr className="mt-3" />}
             <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
               <h6 className="m-0">
-                <u>Traveller {index + 1}:</u>
-              </h6>
+                <u>Segment {index + 1}:</u>
+              </h6>{' '}
+              <button
+                className="btn btn-danger"
+                type="button"
+                disabled={bookingPassengers?.length <= 1}
+                onClick={() => remove(index)}>
+                <i className="fa fa-trash"></i>
+              </button>
             </div>
 
             <Controller
@@ -107,6 +128,13 @@ const TravellersInformation = ({ control }) => {
           </div>
         );
       })}
+      <div>
+        {formErrors?.bookingPassengers?.message && (
+          <span role="alert" className="d-block text-danger">
+            * {formErrors?.bookingPassengers?.message}
+          </span>
+        )}
+      </div>
     </div>
   );
 };

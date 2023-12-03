@@ -20,8 +20,8 @@ const InsuranceBookings = () => {
   //#region Insurance Booking Queries
   const {
     data: { data: allBookings = {} } = {},
-    isLoading: allBookingsLoading
-    // refetch: refetchAllBookings
+    isLoading: allBookingsLoading,
+    refetch: refetchAllBookings
   } = useQuery([
     `/api/Booking/GetAll?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
   ]);
@@ -98,7 +98,7 @@ const InsuranceBookings = () => {
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Decline"
-              onClick={() => handleInquiryDecline(row?.insuranceBookingId)}>
+              onClick={() => handleInquiryDecline(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -109,7 +109,8 @@ const InsuranceBookings = () => {
   //#endregion
 
   const { mutate: declineBookingMutation } = useInsuranceUpdate({
-    endpoint: '/api/Booking/InsuranceBookingStatusUpdate'
+    endpoint: '/api/Booking/InsuranceBookingStatusUpdate',
+    onSuccess: () => refetchAllBookings()
   });
 
   const handleInquiryDecline = async (id) => {

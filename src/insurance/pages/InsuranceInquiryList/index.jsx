@@ -9,7 +9,7 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import InquiryListFilters from '../../components/InquiryList/InquiryListFilters';
-import useInsuranceCreate from '../../hooks/useInsuranceCreate';
+import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
@@ -142,7 +142,7 @@ const InsuranceInquiryList = () => {
   //#endregion
 
   //#region Inquiry List Mutations
-  const { mutate: inquiryDeclineMutation } = useInsuranceCreate({
+  const { mutate: inquiryDeclineMutation } = useInsuranceUpdate({
     endpoint: `/api/Inquiry/UpdateInsuranceInqueryStatusForDeclined?bookingInsuranceId=${inquiryIdForDecline}`,
     onSuccess: () => {
       allInquiriesRefetch();

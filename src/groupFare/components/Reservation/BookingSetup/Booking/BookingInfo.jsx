@@ -4,6 +4,7 @@ import DatePickerController from '../../../../../flight/components/Common/FormCo
 import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormBuilder from '../../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
+import TextAreaInputController from '../../../../../flight/components/Common/FormComponents/TextAreaInputController';
 import flightAPI from '../../../../../flight/helpers/flightAPI';
 
 const BookingInfo = ({ control }) => {
@@ -41,7 +42,8 @@ const BookingInfo = ({ control }) => {
       name: 'requestDate',
       controller: DatePickerController,
       inputProps: {
-        readOnly: true
+        readOnly: true,
+        dateOnly: true
       }
     },
     {
@@ -85,12 +87,34 @@ const BookingInfo = ({ control }) => {
       }
     },
     {
-      name: 'serviceDescription'
+      name: 'serviceDescription',
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 3
+      }
+    },
+    {
+      name: 'termsAndConditions',
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 3
+      }
+    },
+    {
+      name: 'remarks'
+    },
+    {
+      name: 'numberOfTravelers',
+      inputProps: {
+        type: 'number'
+      }
     }
   ];
 
   return (
     <div className={'form-group row'}>
+      <h4>Booking Info</h4>
+
       <SimpleFormBuilder control={control} formInputs={formInputs} />
     </div>
   );
