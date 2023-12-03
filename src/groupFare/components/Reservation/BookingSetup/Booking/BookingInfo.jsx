@@ -100,7 +100,13 @@ const BookingInfo = ({ control }) => {
       }
     },
     {
-      name: 'remarks',
+      name: 'remarks'
+    },
+    {
+      name: 'numberOfTravelers',
+      inputProps: {
+        type: 'number'
+      }
     }
   ];
 
@@ -112,4 +118,5 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
+
 
