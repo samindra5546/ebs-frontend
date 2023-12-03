@@ -1,5 +1,5 @@
 import React, { Fragment, useState } from 'react';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
@@ -71,6 +71,9 @@ export const VisaServiceCreationSetup = () => {
       </div>
       <div className="jodit-react-container">
         <StepFormComponent />
+        <Button variant="secondary" type="submit" className="px-5">
+          Continue
+        </Button>
       </div>
     </Fragment>
   );
@@ -85,7 +88,6 @@ const StepCountComponent = ({
 }) => {
   return (
     <div className="d-flex mt-2 gap-3">
-      {' '}
       {stepData.map((item, index) => {
         const isActive = isEditMode || item.id <= step;
         return (
