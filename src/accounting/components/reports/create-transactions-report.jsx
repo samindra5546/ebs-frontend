@@ -50,22 +50,32 @@ const CreateTransactionReport = ({ fields }) => {
     );
   };
 
+  // get autocomplete value
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
+
+    setValue("accountNo", obj?.accountNo);
     setValue("subsidiaryGLName", obj?.accName);
     setValue("accountId", obj?.id);
   };
+
   const getSelectedTransNo = (obj) => {
     if (!obj) return;
     setValue("transactionId", obj?.id);
   };
+
   // Close Modal ...
   const handleCloseModal = () => {
     setShowModal(false);
   };
 
+  // get autocomplete value from search-modal
   const getItemFromParentGlTable = (obj) => {
-    obj?.accountNo && setValue("accountNo", obj?.accountNo);
+    if (!obj) return;
+
+    setValue("accountNo", obj?.accountNo);
+    setValue("subsidiaryGLName", obj?.accName);
+    setValue("accountId", obj?.id);
   };
 
   return (
@@ -99,12 +109,13 @@ const CreateTransactionReport = ({ fields }) => {
                                 {...field}
                                 {...(field?.name === "accountNo"
                                   ? {
-                                      getSelectedValue:
-                                        getSelectedValueParentGlName,
-                                    }
+                                    onUseMemo: false,
+                                    getSelectedValue:
+                                      getSelectedValueParentGlName,
+                                  }
                                   : field?.name === "transNo" && {
-                                      getSelectedValue: getSelectedTransNo,
-                                    })}
+                                    getSelectedValue: getSelectedTransNo,
+                                  })}
                               />
                               {field?.name === "accountNo" && (
                                 <Button

@@ -512,6 +512,7 @@ export const AutoComplete = ({
   asyncOptionsUrl,
   dataValue,
   getSelectedValue,
+  onUseMemo = true,
   inputDisable,
   ...props
 }) => {
@@ -535,21 +536,21 @@ export const AutoComplete = ({
         );
         const optionList = options
           ? options?.filter((option) =>
-              option[dataLabel]
-                ?.toString()
-                ?.toLowerCase()
-                .includes(
-                  inputRef?.current?.value?.toString()?.toLowerCase() ?? "",
-                ),
-            )
+            option[dataLabel]
+              ?.toString()
+              ?.toLowerCase()
+              .includes(
+                inputRef?.current?.value?.toString()?.toLowerCase() ?? "",
+              ),
+          )
           : data?.data?.filter((option) =>
-              option[dataLabel]
-                ?.toString()
-                ?.toLowerCase()
-                .includes(
-                  inputRef?.current?.value?.toString()?.toLowerCase() ?? "",
-                ),
-            );
+            option[dataLabel]
+              ?.toString()
+              ?.toLowerCase()
+              .includes(
+                inputRef?.current?.value?.toString()?.toLowerCase() ?? "",
+              ),
+          );
         // transform option data
         const _options = optionList?.map((option) => ({
           label: option[dataLabel] ?? "",
@@ -561,7 +562,7 @@ export const AutoComplete = ({
           if (!onFocus && data?.data?.length === 1 && value) {
             getSelectedValue && getSelectedValue(data?.data[0]);
           }
-        }, [value, data?.data?.length]);
+        }, [onUseMemo ? (value, data?.data?.length) : null]);
 
         const handleOnChange = (selected) => {
           onChange(selected?.value); // Update the form field value with the selected option

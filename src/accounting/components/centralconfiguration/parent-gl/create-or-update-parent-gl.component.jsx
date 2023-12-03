@@ -31,6 +31,9 @@ import SearchModal from '../../common/SearchModal';
 
 const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
   const [showModal, setShowModal] = useState(false);
+  const [isEditing, setIsEditing] = useState(false)
+
+  console.log('isEditing: ', isEditing);
 
   // All Function
   const {
@@ -84,9 +87,9 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     editItem?.id
       ? parentGlUpdatedData(data)
       : mutate({
-          ...data,
-          accountNo: data?.accParent?.split('')[0] + data?.accountNo
-        });
+        ...data,
+        accountNo: data?.accParent?.split('')[0] + data?.accountNo
+      });
   };
 
   // Close Modal ...
@@ -94,20 +97,52 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     setShowModal(false);
   };
 
-  const getItemFromParentGlTable = (obj) => {
-    setEditFn(null);
-    setValue('accountNo', '');
+  // autocomplete value from select
+  const getSelectedValueAutoCom = (obj) => {
+    obj &&
+      Object.entries(obj).map(([key, value]) => {
+        setValue(key, value);
+      });
+  };
+
+  const getSelectedValueParentGlName = (obj) => {
+    if (!obj) return;
+
+    console.log('selected obj: ', obj);
+    // console.log({ editItem });
     setValue('accTypeId', obj?.accTypeId);
-    setValue('accParentName', obj?.accTypeName);
-    setValue('accParentId', obj?.id);
-    setValue('accName', '');
-    setValue('accParent', obj?.accParent);
-    setValue('accStatus', obj?.accStatus);
-    setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
+    setValue('accTypeName', obj?.accTypeName);
     setValue('currencyCode', obj?.currencyCode);
     setValue('currencyInformationId', obj?.currencyInformationId);
+    setValue('accParentId', obj?.id);
+    setValue('accName', obj?.accName);
+    setValue('accParentName', obj?.accParentName);
+    setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
+  };
 
-    return;
+  // autocomplete value from modal-search 
+  const getItemFromParentGlTable = (obj) => {
+    if (!obj) return;
+
+    // setValue('accountNo', '');
+    // setValue('accTypeId', obj?.accTypeId);
+    // setValue('accParent', obj?.accParent);
+    // setValue('accParentName', obj?.accTypeName);
+    // setValue('accParentId', obj?.id);
+    // setValue('accName', '');
+    // setValue('accStatus', obj?.accStatus);
+    // setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
+    // setValue('currencyCode', obj?.currencyCode);
+    // setValue('currencyInformationId', obj?.currencyInformationId);
+
+    // return;
+    obj &&
+      Object.entries(obj).map(([key, value]) => {
+        setValue(key, value);
+      });
+
+    setValue('accParent', obj?.accParent);
+    setValue('accParentName', obj?.accTypeName);
   };
 
   const {
@@ -155,7 +190,15 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     editItem?.id && setError('accountNo', null);
   }, [editItem?.id]);
 
-  useEffect(() => {}, [editItem]);
+  useEffect(() => {
+    if (Object.keys(editItem ?? {}).length > 0) {
+      setIsEditing(true)
+    } else {
+      setIsEditing(false)
+    }
+  }, [editItem]);
+
+  console.log((Object.keys(editItem ?? {}).length > 0 ? { onUseMemo: true } : { onUseMemo: false }));
 
   return (
     <div className="card-body">
@@ -205,23 +248,30 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
                       type={field?.type}
                       name={field?.name}
                       control={control}
+                      onUseMemo={false}
                       {...field}
-                      {...(field?.name === 'accParent' &&
-                      editItem?.accTypeId &&
-                      editItem?.currencyInformationId
+                      {...(field?.name === "accountNo"
                         ? {
+                          getSelectedValue: getSelectedValueAutoCom,
+                        }
+                        : field?.name === "accParent" &&
+                          editItem?.accTypeId &&
+                          editItem?.currencyInformationId
+                          ? {
                             asyncOptionsUrl:
                               API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                              `?isActive=true&typeId=${editItem?.accTypeId}&currencyInformationId=${editItem?.currencyInformationId}&glCode=`
+                              `?isActive=true&typeId=${editItem?.accTypeId}&currencyInformationId=${editItem?.currencyInformationId}&glCode=`,
+                            getSelectedValue: getSelectedValueParentGlName,
+
                           }
-                        : field?.name === 'accParent'
-                          ? {
+                          : field?.name === "accParent"
+                            ? {
                               asyncOptionsUrl:
                                 API.ChartOfParentAccountGetByGLCodeAndTypeId +
                                 `?isActive=true&glCode=`,
-                              onKeyPress: allowOnlyIntegerNumber
+                              getSelectedValue: getSelectedValueParentGlName,
                             }
-                          : null)}
+                            : null)}
                     />
                     {field?.name === 'accParent' && (
                       <Button
