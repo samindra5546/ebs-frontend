@@ -45,8 +45,8 @@ export const VisaInquirySetup = () => {
 
   const changeToReRequestType = (type) => {
     if (type === 1) {
-      setIsReRequest(type);
-      setValue('isReRequest', type);
+      setIsReRequest(true);
+      setValue('isReRequest', true);
     } else {
       setIsReRequest(false);
       setValue('isReRequest', false);
@@ -138,7 +138,6 @@ export const VisaInquirySetup = () => {
   const { mutate: viUpdateMutate } = useVisaPut(`/visaInquiries/${savedInquiryId}`, {
     onSuccess: (response) => {
       setFormValues(response.data);
-      setIsCreate(false);
       setSavedInquiryId(response.data.id);
       refetchInquiryNumbers();
     }
@@ -148,6 +147,7 @@ export const VisaInquirySetup = () => {
     data.visaServiceId = visaServiceId;
     data.isReRequest = isReRequest;
     data.journeyDate = moment(data.journeyDate).format('YYYY-MM-DDTHH:mm:ss.SSS');
+    data.previousInquiryNumber = selectedInquiryNumber?.value?.inquiryNumber;
 
     if (isCreate) {
       viCreateMutation(data);
@@ -159,7 +159,7 @@ export const VisaInquirySetup = () => {
   const handleInquiryNumberChange = (selectedItem) => {
     setSelectedInquiryNumber(selectedItem);
     const itemData = selectedItem?.value;
-    console.log(itemData)
+    setIsCreate(true);
     if (itemData) {
       clearErrors();
       setSavedInquiryId(itemData.inquiryId);
@@ -180,6 +180,7 @@ export const VisaInquirySetup = () => {
       setValue("inquiryMessage", itemData.inquiryMessage);
       setValue("visaServiceId", itemData.visaServiceId);
       setValue("journeyDate", formatDateForDisplay(itemData.journeyDate));
+      inquiryNumberRef.current.value = '---------------';
       requestDateRef.current.value = formatDateForDisplay(itemData.dateOfInquiry);
       visaTypeRef.current.value = itemData.visaType;
     } else {
@@ -601,7 +602,7 @@ export const VisaInquirySetup = () => {
                   type="submit"
                   className="btn btn-lg me-4"
                   style={{ backgroundColor: '#362465', color: '#fff' }}>
-                  {(isCreate || isReRequest) ? 'Save Inquiry' : 'Update Inquiry'}
+                  {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
                 </button>
                 <button
                   type="reset"
