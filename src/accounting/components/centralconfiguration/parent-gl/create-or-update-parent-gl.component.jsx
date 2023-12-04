@@ -50,7 +50,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     },
     values: editItem || null
   });
-  // console.log('edit items entry: ', Object.keys(editItem));
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -81,8 +80,6 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
   );
 
   const _handleSubmit = (data) => {
-    console.log('data: ', data);
-
     editItem?.id
       ? parentGlUpdatedData(data)
       : mutate({
@@ -105,25 +102,20 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
   };
 
   const getSelectedValueParentGlName = (obj) => {
-    console.log('selected obj: ', obj);
     if (!obj) return;
 
-    // setValue('accParent', obj?.accParent);
     setValue('accParent', obj?.accountNo);
-    setValue('accParentName', obj?.accTypeName);
+    setValue('accParentName', obj?.accName);
     setValue('accTypeId', obj?.accTypeId);
     setValue('accTypeName', obj?.accTypeName);
     setValue('currencyCode', obj?.currencyCode);
     setValue('currencyInformationId', obj?.currencyInformationId);
     setValue('accParentId', obj?.id);
-    setValue('accName', obj?.accName);
     setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
   };
 
   // autocomplete value from modal-search 
   const getItemFromParentGlTable = (obj) => {
-    console.log('modal obj: ', obj);
-
     if (!obj) return;
 
     obj &&
@@ -131,9 +123,9 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
         setValue(key, value);
       });
 
-    // setValue('accParent', obj?.accParent);
     setValue('accParent', obj?.accountNo);
-    setValue('accParentName', obj?.accTypeName);
+    setValue('accName', "");
+    setValue('accParentName', obj?.accName);
     setValue('accountNo', "")
   };
 
