@@ -239,7 +239,7 @@ const CustomRadioGroup = ({
     value: option[dataValue] ?? "",
   }));
   return (
-    <div className=" d-flex gap-4 fs-4">
+    <div className=" d-flex gap-4 fs-5">
       {_options?.map((option, index) => (
         <label key={index}>
           <Controller
