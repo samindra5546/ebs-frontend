@@ -58,6 +58,16 @@ const GroupFareInquiryRequestResponse = () => {
     }
   );
 
+  const { data: { data: cabinClasses = [] } = {} } = useQuery(
+    ['/api/CommonDropdown/DropdownForCabinClasses'],
+    async () => {
+      const { data } = await flightAPI(
+        '/api/CommonDropdown/DropdownForCabinClasses'
+      );
+      return data;
+    }
+  );
+
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
     '/api/Inquiry/DropdownForInquiryResponseStatus'
   ]);
@@ -86,10 +96,11 @@ const GroupFareInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'dateofInquiry',
-      controller: DatePickerController,
+      name: 'originCountryId',
+      label: 'Origin Country',
+      controller: ReactSelectInputController,
       inputProps: {
-        dateOnly: true
+        options: countryOptions
       }
     },
     {
@@ -111,17 +122,18 @@ const GroupFareInquiryRequestResponse = () => {
     {
       name: 'numberOfTravelers',
       inputProps: {
-        // readOnly: true,
         type: 'number'
       }
     },
-    // {
-    //   name: "responseDate",
-    //   controller: DatePickerController,
-    //   inputProps: {
-    //     readOnly: true,
-    //   },
-    // },
+
+    {
+      name: 'cabinClassId',
+      label: 'Cabin Class',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: cabinClasses
+      }
+    },
     {
       name: 'inquiryResponseAddDto.nextReminderDate',
       label: 'Next Reminder Date',
@@ -287,3 +299,4 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
+
