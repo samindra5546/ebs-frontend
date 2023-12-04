@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
 import CustomTable from '../../../../flight/components/Common/TableComponents/CustomTable';
@@ -8,6 +8,10 @@ import {
   dateFormatter,
   timeFormatter
 } from '../../../../utilities/dateFormatter';
+import CRMAdvanceFilterIcon from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilterIcon';
+import CRMAdvanceFilter from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilter';
+import CRMUnassignedRequestsTable from '../../../components/CRMUnassignedRequests/CRMUnassignedRequestsTable';
+import { useQuery } from '@tanstack/react-query';
 
 const dummyData = [
   {
@@ -37,103 +41,27 @@ const dummyData = [
 ];
 
 const CRMUnassignedRequests = () => {
-  const { page, size, searchParam } = useUrlPagination();
+  const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
+    useUrlPagination();
+  // advance filter helper state
+  const [show, setShow] = useState(false);
+  const handleClose = () => setShow(false);
+  const handleShow = () => setShow(true);
+  const [advanceSearchQuery, setAdvanceSearchQuery] = useState({});
 
-  const columns = [
+  const {
+    data: { data: allUnAssignedRequestData = {} } = {},
+    isLoading: allUnAssignedRequestIsLoading
+  } = useQuery(
+    [
+      `/api/Support/GetAllUnAssignedRequest?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+    ],
     {
-      field: 'customerId',
-      headerName: (
-        <>
-          Customer <br /> ID
-        </>
-      )
-    },
-    {
-      field: 'generatedOn',
-      headerClasses: 'w-10',
-      headerName: (
-        <>
-          Generated <br /> on
-        </>
-      ),
-      renderCell: ({ value }) => (
-        <>
-          {dateFormatter(value)} <br />
-          {timeFormatter(value)}
-        </>
-      )
-    },
-    {
-      field: 'supportId',
-      headerName: (
-        <>
-          Support <br /> ID
-        </>
-      )
-    },
-    {
-      field: 'service',
-      headerName: <>service</>
-    },
-    {
-      field: 'supportType',
-      headerName: (
-        <>
-          Support <br /> Type
-        </>
-      )
-    },
-    {
-      field: 'supportDetails',
-      headerName: (
-        <>
-          Support <br /> Details
-        </>
-      )
-    },
-    {
-      field: 'attachment',
-      headerName: <>attachment​</>
-    },
-    {
-      field: 'assignee',
-      headerName: (
-        <>
-          Generated <br /> by
-        </>
-      )
-    },
-
-    {
-      field: 'status',
-      headerName: <>status</>
-    },
-
-    {
-      field: 'action',
-      headerClasses: 'text-center sticky-col-right',
-      bodyClasses: 'text-center sticky-col-right',
-      renderCell: ({ row }) => (
-        <div className="d-flex gap-1 justify-content-center">
-          <button
-            className="btn btn-info shadow btn-xs sharp me-1"
-            title="Edit">
-            <i className="fas fa-edit"></i>
-          </button>
-          <button
-            className="btn btn-warning shadow btn-xs sharp me-1"
-            title="Assigned">
-            <i className="fa-solid fa-user-check"></i>
-          </button>
-          <button
-            className="btn btn-success shadow btn-xs sharp me-1"
-            title="Assigned">
-            <i className="fa-solid fa-thumbs-up"></i>
-          </button>
-        </div>
-      )
+      onSuccess: ({ response = {} }) => {
+        rollbackPageByRecords(response?.totalRecords);
+      }
     }
-  ];
+  );
 
   return (
     <>
@@ -141,16 +69,30 @@ const CRMUnassignedRequests = () => {
       <div className="card">
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">Unassigned Requests List</h4>
-          <TableSearchBar placeholderText="Search" />
+          <div className="d-flex gap-2 align-items-center">
+            <TableSearchBar placeholderText={'Search'} />
+            <CRMAdvanceFilterIcon
+              show={show}
+              handleShow={handleShow}
+              handleClose={handleClose}
+            />
+          </div>
+        </div>
+        <div>
+          <CRMAdvanceFilter
+            show={show}
+            setAdvanceSearchQuery={setAdvanceSearchQuery}
+          />
         </div>
         <div className="card-body table-container">
-          <CustomTable
-            columns={columns}
-            data={dummyData}
-            tableLoading={false}
+          <CRMUnassignedRequestsTable
+            data={allUnAssignedRequestData}
+            dataLoading={allUnAssignedRequestIsLoading}
+            page={page}
+            setPage={setPage}
+            size={size}
+            setSize={setSize}
           />
-
-          <TablePagination totalPages={1} totalRecords={10} />
         </div>
       </div>
     </>
