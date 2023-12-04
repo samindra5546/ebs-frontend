@@ -2,40 +2,29 @@ import React from 'react';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
+import { archiveConfirmation } from '../../utilities/helper/crmSwalConfirmations';
+import Swal from 'sweetalert2';
+import useCrmDelete from '../../hooks/useCrmDelete';
 
 const CRMUnassignedRequestsTable = ({ data, dataLoading }) => {
-  console.log(data?.data);
+  // Table Columns
   const columns = [
     {
       field: 'customerId',
-      headerName: (
-        <>
-          Customer <br /> ID
-        </>
-      )
+      headerName: <>Customer ID</>
     },
     {
       field: 'createdOn',
-      headerClasses: 'w-10',
-      headerName: (
-        <>
-          Generated <br /> on
-        </>
-      ),
+      headerName: <>Generated on</>,
       renderCell: ({ value }) => (
         <>
-          {dateFormatter(value)} <br />
-          {timeFormatter(value)}
+          {dateFormatter(value)} :{timeFormatter(value)}
         </>
       )
     },
     {
       field: 'supportId',
-      headerName: (
-        <>
-          Support <br /> ID
-        </>
-      )
+      headerName: <>Support ID</>
     },
     {
       field: 'serviceName',
@@ -43,23 +32,15 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading }) => {
     },
     {
       field: 'supportType',
-      headerName: (
-        <>
-          Support <br /> Type
-        </>
-      )
+      headerName: <>Support Type</>
     },
     {
       field: 'supportDescription',
-      headerName: (
-        <>
-          Support <br /> Description
-        </>
-      )
+      headerName: <>Support Description</>
     },
     {
       field: 'attachmentUrl',
-      headerName: <>attachment URL</>,
+      headerName: <>attachment</>,
       renderCell: ({ value }) => {
         return (
           <a
@@ -72,11 +53,6 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading }) => {
         );
       }
     },
-    // {
-    //   field: 'assignee',
-    //   headerName: <>Assignee</>
-    // },
-
     {
       field: 'status',
       headerName: <>status</>,
@@ -95,25 +71,46 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading }) => {
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          {/* <button
-            className="btn btn-info shadow btn-xs sharp me-1"
-            title="Edit">
-            <i className="fas fa-edit"></i>
-          </button> */}
           <button
             className="btn btn-warning shadow btn-xs sharp me-1"
-            title="Assigned">
+            title="Assign to">
             <i className="fa-solid fa-user-check"></i>
           </button>
-          {/* <button
-            className="btn btn-success shadow btn-xs sharp me-1"
-            title="Assigned">
-            <i className="fa-solid fa-thumbs-up"></i>
-          </button> */}
+          <button
+            className="btn btn-danger shadow btn-xs sharp me-1"
+            title="Archive"
+            onClick={() => archiveHandler(row?.supportId)}>
+            <i class="fa-solid fa-inbox"></i>
+          </button>
         </div>
       )
     }
   ];
+
+  //Archive Mutation
+  const { mutate: archiveMutate } = useCrmDelete({
+    endpoint: '',
+    onSuccess: ({ response }) => {
+      Swal.fire({
+        title: 'Successful!',
+        text: 'Support ticket has been Archived.',
+        icon: 'success'
+      });
+    }
+  });
+
+  // Archive Handler
+  const archiveHandler = (suppportId) => {
+    console.log(suppportId);
+    if (suppportId) {
+      archiveConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          archiveMutate(suppportId);
+        }
+      });
+    }
+  };
+
   return (
     <div className="table-container">
       <CustomTable
