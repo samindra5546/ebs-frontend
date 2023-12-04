@@ -390,7 +390,7 @@ export const LocationSetup = () => {
         pageContent="Location Setup"
       />
 
-      <CreateOrBackToList path="/location/list" title="Back to List" />
+      <CreateOrBackToList path="/location-list" title="Back to List" />
 
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <Fragment>
@@ -833,7 +833,7 @@ export const LocationSetup = () => {
             <button
               type="button"
               onClick={() => {
-                locationSetupId ? navigate('/location/list') : reset(),
+                locationSetupId ? navigate('/location-list') : reset(),
                   setTogglePointOfInterest(false);
               }}
               className="btn btn-danger">

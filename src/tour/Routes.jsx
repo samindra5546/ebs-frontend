@@ -7,8 +7,8 @@ import RefundPolicyList from './pages/RefundPolicyList';
 
 const TourReport = lazy(() => import('./pages/TourReport'));
 const PackageList = lazy(() => import('./pages/PackageList'));
-const BookedPackageListComponent = lazy(
-  () => import('../tour/pages/BookedPackage')
+const BookedPackageListComponent = lazy(() =>
+  import('../tour/pages/BookedPackage')
 );
 const TourDashboard = lazy(() => import('../tour/pages/TourDashboard'));
 const TourPackageInquirySetup = lazy(() =>
@@ -42,7 +42,7 @@ const TourRoutes = [
     element: <Package />
   },
   {
-    path: 'package/list',
+    path: 'package-list',
     element: <PackageList />
   },
   {
@@ -50,7 +50,7 @@ const TourRoutes = [
     element: <ChildPolicy />
   },
   {
-    path: 'child-policy/list',
+    path: 'child-policy-list',
     element: <ChildPolicyList />
   },
   {
@@ -75,7 +75,7 @@ const TourRoutes = [
     element: <Location />
   },
   {
-    path: 'location/list',
+    path: 'location-list',
     element: <LocationList />
   },
   {
@@ -83,7 +83,7 @@ const TourRoutes = [
     element: <PackageTagSetup />
   },
   {
-    path: 'package-tag/list',
+    path: 'package-tag-list',
     element: <PackageTagList />
   },
   {
@@ -91,7 +91,7 @@ const TourRoutes = [
     element: <PackageCategory />
   },
   {
-    path: 'package-category/list',
+    path: 'package-category-list',
     element: <PackageCategoryList />
   },
   {
@@ -107,15 +107,15 @@ const TourRoutes = [
     element: <TourPackageInquirySetup />
   },
   {
-    path: 'package-booking/create',
+    path: 'package-booking-create',
     element: <PackageBooking />
   },
   {
-    path: 'package-booking/update',
+    path: 'package-booking-update',
     element: <PackageBooking />
   },
   {
-    path: 'package-booking/inquiry/create',
+    path: 'package-booking-inquiry-create',
     element: <PackageBooking />
   },
   {
@@ -123,7 +123,7 @@ const TourRoutes = [
     element: <RefundPolicySetup />
   },
   {
-    path: 'refund-policy/list',
+    path: 'refund-policy-list',
     element: <RefundPolicyList />
   },
   {

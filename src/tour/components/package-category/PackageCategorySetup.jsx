@@ -270,7 +270,7 @@ export const PackageCategorySetup = () => {
       </div> */}
 
       <CreateOrBackToList
-        path={'/package-category/list'}
+        path={'/package-category-list'}
         title={'Back To List'}
         refetch={refetch}
       />
@@ -448,7 +448,7 @@ export const PackageCategorySetup = () => {
                             type="button"
                             onClick={() => {
                               packageCategoryId
-                                ? navigate('/package-category/list')
+                                ? navigate('/package-category-list')
                                 : reset();
                             }}
                             className="btn btn-danger">
