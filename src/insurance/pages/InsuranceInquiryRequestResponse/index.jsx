@@ -25,10 +25,18 @@ const InsuranceInquiryRequestResponse = () => {
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
     .object({
+      destinationCountryId: yup
+        .number('Destination country is required')
+        .transform((p, o) => (o === '' ? null : p))
+        .integer('Destination country must be a whole number')
+        .required('Destination country is required'),
+      journeyDate: yup.date().required('Journey date is required'),
+      returnDate: yup.date().required('Return date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
         .integer('Number of travellers must be a whole number')
+        .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required'),
       inquiryResponseAddDto: yup
         .object({
@@ -71,15 +79,17 @@ const InsuranceInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'returnDate',
+      name: 'requestDate',
       label: 'Inquiry Date',
       controller: DatePickerController,
+      required: true,
       inputProps: {
         readOnly: true
       }
     },
     {
       name: 'customerName',
+      required: true,
       inputProps: {
         readOnly: true
       }
@@ -87,6 +97,7 @@ const InsuranceInquiryRequestResponse = () => {
     {
       name: 'email',
       label: 'Customer Email',
+      required: true,
       inputProps: {
         readOnly: true
       }
@@ -94,6 +105,7 @@ const InsuranceInquiryRequestResponse = () => {
     {
       name: 'phone',
       label: 'Customer Phone',
+      required: true,
       controller: PhoneNumberInputController,
       inputProps: {
         countryCodeKey: 'phoneCountryCode',
@@ -103,6 +115,7 @@ const InsuranceInquiryRequestResponse = () => {
     {
       name: 'destinationCountryId',
       label: 'Destination Country',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: countryOptions
@@ -110,14 +123,17 @@ const InsuranceInquiryRequestResponse = () => {
     },
     {
       name: 'journeyDate',
+      required: true,
       controller: DatePickerController
     },
     {
       name: 'returnDate',
+      required: true,
       controller: DatePickerController
     },
     {
       name: 'numberOfTravelers',
+      required: true,
       inputProps: {
         type: 'number'
       }
@@ -125,11 +141,13 @@ const InsuranceInquiryRequestResponse = () => {
     {
       name: 'inquiryResponseAddDto.nextReminderDate',
       label: 'Next Reminder Date',
+      required: true,
       controller: DatePickerController
     },
     {
       name: 'inquiryResponseAddDto.inquiryStatuses',
       label: 'Inquiry Status',
+      required: true,
       controller: SelectInputController,
       inputProps: {
         options: inquiryResponseStatus
@@ -138,6 +156,7 @@ const InsuranceInquiryRequestResponse = () => {
     {
       name: 'inquiryResponseAddDto.responseMessage',
       label: 'Response Message',
+      required: true,
       controller: TextAreaInputController
     }
   ];
