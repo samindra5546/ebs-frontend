@@ -34,8 +34,13 @@ export const RefundPolicy = () => {
 
   //refund policy create schema
   const refundPolicy_schema = yup.object().shape({
-    name: yup.string().trim().required('Policy Name is required'),
-    description: yup.string().trim(),
+    name: yup
+      .string()
+      .trim()
+      .min(1)
+      .max(500)
+      .required('Policy Name is required'),
+    description: yup.string().trim().max(1200),
     status: yup.boolean(),
     policyMethods: yup
       .array()
@@ -399,4 +404,3 @@ export const RefundPolicy = () => {
     </Fragment>
   );
 };
-
