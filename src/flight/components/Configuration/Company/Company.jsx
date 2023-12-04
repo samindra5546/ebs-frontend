@@ -11,7 +11,7 @@ import ImageDropzone from '../../Common/ImageDropzone';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import CompanyTable from './CompanyTable';
-import { handleOnErrorValidationMessage } from '$flight/helpers/validationMessageHandler';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 
 const Company = () => {
   const [companyId, setCompanyId] = useState('');
@@ -48,21 +48,22 @@ const Company = () => {
     {
       cacheTime: 0,
       onError: () => {
-       handleOnErrorValidationMessage
+        handleOnErrorValidationMessage;
       }
     }
   );
 
   // getting Ticket histoy details data
-  const {
-    refetch: companyDetailsDataRefetch
-  } = useQuery([`/api/Company/Get/${companyId}`], {
-    enabled: !!companyId,
-    cacheTime: 0,
-    onSuccess: ({ data: response }) => {
-      updateFormData(response);
+  const { refetch: companyDetailsDataRefetch } = useQuery(
+    [`/api/Company/Get/${companyId}`],
+    {
+      enabled: !!companyId,
+      cacheTime: 0,
+      onSuccess: ({ data: response }) => {
+        updateFormData(response);
+      }
     }
-  });
+  );
 
   //company create schema
   let organizationData = organizations?.map((item = {}) => `${item?.id}`);
