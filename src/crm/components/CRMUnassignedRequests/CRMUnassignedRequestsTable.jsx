@@ -6,7 +6,7 @@ import { archiveConfirmation } from '../../utilities/helper/crmSwalConfirmations
 import Swal from 'sweetalert2';
 import useCrmDelete from '../../hooks/useCrmDelete';
 
-const CRMUnassignedRequestsTable = ({ data, dataLoading }) => {
+const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
   // Table Columns
   const columns = [
     {
@@ -73,7 +73,7 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading }) => {
         <div className="d-flex gap-1 justify-content-center">
           <button
             className="btn btn-warning shadow btn-xs sharp me-1"
-            title="Assign to">
+            title="Assign to me">
             <i className="fa-solid fa-user-check"></i>
           </button>
           <button
@@ -91,6 +91,7 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading }) => {
   const { mutate: archiveMutate } = useCrmDelete({
     endpoint: '',
     onSuccess: ({ response }) => {
+      refetch();
       Swal.fire({
         title: 'Successful!',
         text: 'Support ticket has been Archived.',

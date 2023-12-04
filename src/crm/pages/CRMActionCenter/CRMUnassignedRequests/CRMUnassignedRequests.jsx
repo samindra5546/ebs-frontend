@@ -51,7 +51,8 @@ const CRMUnassignedRequests = () => {
 
   const {
     data: { data: allUnAssignedRequestData = {} } = {},
-    isLoading: allUnAssignedRequestIsLoading
+    isLoading: allUnAssignedRequestIsLoading,
+    refetch: refetchAllUnAssignedRequest
   } = useQuery(
     [
       `/api/Support/GetAllUnAssignedRequest?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
@@ -92,6 +93,7 @@ const CRMUnassignedRequests = () => {
             setPage={setPage}
             size={size}
             setSize={setSize}
+            refetch={refetchAllUnAssignedRequest}
           />
         </div>
       </div>
