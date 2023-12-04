@@ -4,7 +4,7 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import { archiveConfirmation } from '../../utilities/helper/crmSwalConfirmations';
 import Swal from 'sweetalert2';
-import useCrmDelete from '../../hooks/useCrmDelete';
+import useCrmUpdate from '../../hooks/useCrmUpdate';
 
 const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
   // Table Columns
@@ -31,7 +31,7 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
       headerName: <>service</>
     },
     {
-      field: 'supportType',
+      field: 'supportTypeName',
       headerName: <>Support Type</>
     },
     {
@@ -88,7 +88,7 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
   ];
 
   //Archive Mutation
-  const { mutate: archiveMutate } = useCrmDelete({
+  const { mutate: archiveMutate } = useCrmUpdate({
     endpoint: '',
     onSuccess: ({ response }) => {
       refetch();

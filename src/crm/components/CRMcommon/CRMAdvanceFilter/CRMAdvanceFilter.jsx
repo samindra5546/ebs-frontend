@@ -3,7 +3,7 @@ import React from 'react';
 import SelectInputController from '../../../../flight/components/Common/FormComponents/SelectInputController';
 import { useForm } from 'react-hook-form';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
-import { validate } from 'uuid';
+import TextInputController from '../../../../flight/components/Common/FormComponents/TextInputController';
 
 const CRMAdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
   const { control, reset, handleSubmit } = useForm();
@@ -19,6 +19,10 @@ const CRMAdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
   ]);
 
   const filterFileds = [
+    {
+      name: 'CustomerId',
+      controller: TextInputController
+    },
     {
       name: 'ServiceId',
       controller: SelectInputController,
@@ -60,7 +64,7 @@ const CRMAdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                       inputProps = {}
                     } = item;
                     return (
-                      <div className={'form-group mb-3 col-xl-3'} key={name}>
+                      <div className={'form-group mb-3 col-xl-4'} key={name}>
                         <div>
                           <label className="fs-5" htmlFor={`input-${name}`}>
                             {`${label || convertToTitleCase(name)}:`}

@@ -1,44 +1,11 @@
 import React, { useState } from 'react';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
-import CustomTable from '../../../../flight/components/Common/TableComponents/CustomTable';
-import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
 import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
-import {
-  dateFormatter,
-  timeFormatter
-} from '../../../../utilities/dateFormatter';
 import CRMAdvanceFilterIcon from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilterIcon';
 import CRMAdvanceFilter from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilter';
 import CRMUnassignedRequestsTable from '../../../components/CRMUnassignedRequests/CRMUnassignedRequestsTable';
 import { useQuery } from '@tanstack/react-query';
-
-const dummyData = [
-  {
-    id: 1,
-    generatedOn: '2023-11-01',
-    assignee: 'John Doe',
-    customerId: 'FT4321',
-    supportId: '123',
-    supportDetails: 'Lorem ipsum dolor sit amet',
-    service: 'Flight',
-    supportType: 'Date Change​',
-    status: 'Unassigned',
-    attachment: 'https://tanstack.com/query/v5/docs/react'
-  },
-  {
-    id: 2,
-    generatedOn: '2023-11-02',
-    assignee: 'Jane Smith',
-    customerId: 'FT1234',
-    supportId: '321',
-    supportDetails: 'Consectetur adipiscing elit',
-    service: 'Tour',
-    supportType: 'Refund',
-    status: 'In-Progress​',
-    attachment: 'https://tanstack.com/query/v5/docs/react'
-  }
-];
 
 const CRMUnassignedRequests = () => {
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
