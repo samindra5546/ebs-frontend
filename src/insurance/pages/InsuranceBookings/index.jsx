@@ -92,17 +92,8 @@ const InsuranceBookings = () => {
       headerName: 'Request Id'
     },
     {
-      field: 'customerName'
-    },
-    {
-      field: 'phone'
-    },
-    {
-      field: 'email'
-    },
-    {
       field: 'destinationCountryName',
-      headerName: 'Country Name'
+      headerName: 'Destination Country'
     },
     {
       field: 'journeyDate',
@@ -115,13 +106,31 @@ const InsuranceBookings = () => {
     {
       field: 'numberOfTravelers',
       headerName: 'Traverlers Number',
-      renderCell: ({ value }) => `${value} Person`
+      bodyClasses: 'text-center'
     },
     {
       field: 'supplierName'
     },
     {
-      field: 'netInvoiceAmount'
+      field: 'customerName'
+    },
+    {
+      field: 'phone',
+      headerName: 'Customer Phone'
+    },
+    {
+      field: 'email',
+      headerName: 'Customer Email'
+    },
+    {
+      field: 'netInvoiceAmount',
+      headerName: 'Total Invoice Amount'
+    },
+    {
+      field: 'totalPaidAmount'
+    },
+    {
+      field: 'totalDueAmount'
     },
     {
       field: 'action',
@@ -139,8 +148,8 @@ const InsuranceBookings = () => {
             </button>
             <button
               className="btn btn-danger shadow btn-xs sharp"
-              title="Decline"
-              onClick={() => handleInquiryDecline(row?.id)}>
+              title="Cancel"
+              onClick={() => handleBookingCancel(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -155,17 +164,17 @@ const InsuranceBookings = () => {
     onSuccess: () => refetchAllBookings()
   });
 
-  const handleInquiryDecline = async (id) => {
+  const handleBookingCancel = async (id) => {
     if (!id) return;
 
     const { isConfirmed } = await Swal.fire({
-      title: 'Are you sure?',
-      text: "You won't be able to revert this!",
+      title: 'Do you want to cancel the request?',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#9568FF',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes, Decline it!'
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
     });
 
     if (!isConfirmed) return;
