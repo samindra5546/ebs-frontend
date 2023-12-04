@@ -15,7 +15,7 @@ const InquiryListFilters = ({ setFilters = () => {} }) => {
 
   const searchFields = [
     {
-      name: 'CustomerName'
+      name: 'Name'
     },
     {
       name: 'PhoneNumber'

@@ -7,7 +7,6 @@ import ReactSelectInputController from '../../../flight/components/Common/FormCo
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { scrollToForm } from '../../../utilities/helperUtils';
 import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
@@ -66,7 +65,6 @@ const InsuranceInquiryCreation = () => {
     });
 
     setFocus(formInputs[0].name);
-    scrollToForm();
   };
 
   const { mutate: inquiryCreateMutation, isLoading: inquiryCreateLoading } =
