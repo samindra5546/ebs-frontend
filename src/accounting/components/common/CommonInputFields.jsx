@@ -217,6 +217,7 @@ export const CustomCheckbox = ({ name, control, text, ...props }) => {
           className="fw-none"
           label={text}
           checked={value}
+          style={{ fontSize: 16, fontWeight: 'normal', marginBottom: 0 }}
           {...props}
           {...rest}
         />

@@ -81,7 +81,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
                 <fieldset
                   key={item?.index}
                   className="border border-2  rounded"
-                  style={{ marginBottom: "2%", paddingLeft: "2%" }}
+                  style={{ marginBottom: "2%", paddingLeft: item?.name === "BranchSelection" ? "1%" : "2%" }}
                 >
                   <legend className="float-none w-auto fs-4 fw-bold">
                     {item?.title}
