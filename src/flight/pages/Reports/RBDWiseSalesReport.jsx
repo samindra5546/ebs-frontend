@@ -25,16 +25,6 @@ const RBDWiseSalesReport = () => {
     '/api/CommonDropdown/DropdownForFlightTypes'
   ]);
 
-  //.........getting routes Type data.........//
-  const { data: { data: routesData = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForTripTypes'
-  ]);
-
-  //.........getting RBD Type data.........//
-  const { data: { data: RBDData = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForRBD'
-  ]);
-
   //.........getting data low to high Type data.........//
   const { data: { data: lowToHighData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFilterTypes'
@@ -213,37 +203,6 @@ const RBDWiseSalesReport = () => {
                         </div>
                       </div>
                     </div>
-                    {/* RBD   */}
-                    <div className="col-xl-4">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="supplierIds">
-                          RBD
-                        </label>
-                        <div className="col-lg-12">
-                          <Controller
-                            control={control}
-                            name={'supplierIds'}
-                            defaultValue={[]}
-                            render={({ field }) => (
-                              <Select
-                                isMulti
-                                menuShouldScrollIntoView
-                                inputId={field?.name}
-                                options={RBDData}
-                                getOptionLabel={(option) => option?.name}
-                                getOptionValue={(option) => option?.id}
-                                classNamePrefix="select"
-                                placeholder="Select one or more"
-                                {...field}
-                                isDisabled={!fromDate || !toDate}
-                              />
-                            )}
-                          />
-                        </div>
-                      </div>
-                    </div>
                     {/* sector / flighType  */}
                     <div className="col-xl-4">
                       <div className="form-group mb-3 row">
@@ -263,37 +222,6 @@ const RBDWiseSalesReport = () => {
                                 menuShouldScrollIntoView
                                 inputId={field?.name}
                                 options={sectorsData}
-                                getOptionLabel={(option) => option?.name}
-                                getOptionValue={(option) => option?.id}
-                                classNamePrefix="select"
-                                placeholder="Select one or more"
-                                {...field}
-                                isDisabled={!fromDate || !toDate}
-                              />
-                            )}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    {/* route /tripType  */}
-                    <div className="col-xl-4">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="tripTypeIds">
-                          Route Type
-                        </label>
-                        <div className="col-lg-12">
-                          <Controller
-                            control={control}
-                            name={'tripTypeIds'}
-                            defaultValue={[]}
-                            render={({ field }) => (
-                              <Select
-                                isMulti
-                                menuShouldScrollIntoView
-                                inputId={field?.name}
-                                options={routesData}
                                 getOptionLabel={(option) => option?.name}
                                 getOptionValue={(option) => option?.id}
                                 classNamePrefix="select"
