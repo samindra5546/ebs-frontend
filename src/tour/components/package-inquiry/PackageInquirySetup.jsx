@@ -39,7 +39,8 @@ export const PackageInquirySetup = () => {
     nonInputVariablesInitial
   );
   const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
-  const mobileNumberPattern = /^[\d+\-]{11,15}$/;
+  const mobileNumberPattern = /^(\+?\d{11,15})$/;
+  const emailAddressPattern = /^[a-zA-Z0-9]{1,30}@[a-zA-Z0-9]{1,10}\.[a-zA-Z]{1,5}$/;
 
   const customReactSelectStyles = {
     control: (defaultStyles) => ({
@@ -71,8 +72,7 @@ export const PackageInquirySetup = () => {
         .string()
         .trim()
         .required('Email is required')
-        .email('Must be a valid email address')
-        .max(100, 'Maximum email length can be 100 characters'),
+        .matches(emailAddressPattern, "Must be a valid email address"),
       customerMobile: yup
         .string()
         .trim()
