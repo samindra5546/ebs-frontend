@@ -118,6 +118,8 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
   const getItemFromParentGlTable = (obj) => {
     if (!obj) return;
 
+    setEditFn(null)
+
     obj &&
       Object.entries(obj).map(([key, value]) => {
         setValue(key, value);
@@ -126,7 +128,8 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     setValue('accParent', obj?.accountNo);
     setValue('accName', "");
     setValue('accParentName', obj?.accName);
-    setValue('accountNo', "")
+    setValue('accountNo', "");
+    setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
   };
 
   const {
