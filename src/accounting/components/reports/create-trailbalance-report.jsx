@@ -122,17 +122,19 @@ const CreateTrailbalanceReport = ({ fields }) => {
                     </div>
                   ) : item?.name === "Others" ? (
                     <div className="row">
-                      {item?.options?.map((field, index) => (
-                        <div key={index} className="col-md-6">
-                          <CommonInputFields
-                            errors={errors}
-                            type={field?.type}
-                            name={field?.name}
-                            control={control}
-                            {...field}
-                          />
-                        </div>
-                      ))}
+                      <div className="d-flex gap-4">
+                        {item?.options?.map((field, index) => (
+                          <div key={index}>
+                            <CommonInputFields
+                              errors={errors}
+                              type={field?.type}
+                              name={field?.name}
+                              control={control}
+                              {...field}
+                            />
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   ) : (
                     <div key={index}>
