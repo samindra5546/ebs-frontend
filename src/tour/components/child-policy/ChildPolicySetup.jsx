@@ -174,7 +174,7 @@ export const ChildPolicySetup = () => {
         pageContent="Child Policy"
       />
 
-      <CreateOrBackToList path={'/child-policy/list'} title={'Back To List'} />
+      <CreateOrBackToList path={'/child-policy-list'} title={'Back To List'} />
 
       <div className="row">
         <form
@@ -339,7 +339,7 @@ export const ChildPolicySetup = () => {
                   type="button"
                   onClick={() => {
                     childPolicyId
-                      ? navigate('/child-policy/list')
+                      ? navigate('/child-policy-list')
                       : (reset(),
                         setChildPolicyId(''),
                         setCpEditorData(''),

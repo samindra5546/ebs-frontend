@@ -81,7 +81,11 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
                   ) : (
                     <tbody>
                       <tr>
-                        <td>No Content Found</td>
+                        <td colSpan={99} className="text-center py-4">
+                          <div className="text-primary fs-5">
+                            No data available.
+                          </div>
+                        </td>
                       </tr>
                     </tbody>
                   )}
