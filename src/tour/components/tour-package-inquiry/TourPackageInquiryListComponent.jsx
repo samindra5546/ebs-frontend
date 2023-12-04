@@ -89,7 +89,7 @@ const TourPackageInquiryListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
             onCLick={() =>
-              navigate('/package-booking/inquiry/create', {
+              navigate('/package-booking-inquiry-create', {
                 state: {
                   inquiryId: row?.original.tourInquiryId,
                   selectedinquiryNumber: row?.original.inquiryNumber,

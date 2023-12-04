@@ -39,7 +39,7 @@ export const PackageInquirySetup = () => {
     nonInputVariablesInitial
   );
   const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
-  const mobileNumberPattern = /^(\+?\d{11,15})$/;
+  const mobileNumberPattern = /^(\+?\d{9,15})$/;
   const emailAddressPattern = /^[a-zA-Z0-9]{1,30}@[a-zA-Z0-9]{1,10}\.[a-zA-Z]{1,5}$/;
 
   const customReactSelectStyles = {

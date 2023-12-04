@@ -379,7 +379,7 @@ const CreateOrEditPackage = () => {
         motherMenu="Package"
         pageContent={'Package'}
       />
-      <CreateOrBackToList path="/package/list" title="Back to List" />
+      <CreateOrBackToList path="/package-list" title="Back to List" />
 
       <div ref={inputFormRef} />
 

@@ -249,7 +249,7 @@ export const RefundPolicy = () => {
         pageContent="Refund Policy"
       />
 
-      <CreateOrBackToList path={'/refund-policy/list'} title={'Back To List'} />
+      <CreateOrBackToList path={'/refund-policy-list'} title={'Back To List'} />
 
       <div className="row">
         <div className="col-lg-12">
@@ -386,7 +386,7 @@ export const RefundPolicy = () => {
                               setRefundPolicyId(null);
                               setFormValues(initialFormData);
                               reset();
-                              navigate('/refund-policy/list');
+                              navigate('/refund-policy-list');
                             }}
                             className="btn btn-danger">
                             Cancel
