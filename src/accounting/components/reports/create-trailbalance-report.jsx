@@ -45,7 +45,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
       fromDate: dateFormatter(data?.fromDate),
       toDate: dateFormatter(data?.toDate),
     });
-    window.open(`/trailBalancePreview?${searchParams.toString()}`, "_blank");
+    window.open(`/trail-balance-report-preview?${searchParams.toString()}`, "_blank");
   };
 
   const getSelectedValue = (obj) => {
