@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
 import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
@@ -29,11 +30,7 @@ const InsuranceSupplier = () => {
         .number('Common Supplier is required')
         .required('Common Supplier is required')
         .transform((p, o) => (o === '' ? null : p)),
-      remarks: yup
-        .string()
-        .trim()
-        .required('Remarks required')
-        .max(200, 'Remarks should be less than 200 characters')
+      remarks: yup.string().notRequired()
     })
     .required();
 
@@ -55,6 +52,7 @@ const InsuranceSupplier = () => {
       name: 'commonSupplierId',
       label: 'Common Supplier',
       controller: SelectInputController,
+      required: true,
       inputProps: {
         options: commonSuppliers
       }
@@ -110,11 +108,36 @@ const InsuranceSupplier = () => {
       renderCell: ({ index }) => index + 1
     },
     {
+      field: 'supplierCode'
+    },
+    {
       field: 'commonSupplierName',
       headerName: 'Supplier Name'
     },
     {
+      field: 'contactPerson'
+    },
+    {
+      field: 'phone',
+      headerName: 'Phone Number'
+    },
+    {
+      field: 'email',
+      headerName: 'Email Address'
+    },
+    {
+      field: 'address'
+    },
+    {
+      field: 'countryName',
+      headerName: 'Country'
+    },
+    {
       field: 'remarks'
+    },
+    {
+      field: 'status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',
