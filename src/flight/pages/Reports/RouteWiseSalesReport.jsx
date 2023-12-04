@@ -10,6 +10,7 @@ import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import { Table } from 'react-bootstrap';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
+import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
 
 const RouteWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -59,14 +60,7 @@ const RouteWiseSalesReport = () => {
   });
 
   //  Hook form for  validation  and  form  handling //
-  const {
-    register,
-    handleSubmit,
-    reset,
-    control,
-    watch,
-    formState: { errors }
-  } = useForm({
+  const { register, handleSubmit, reset, control, watch } = useForm({
     mode: 'all',
     resolver: yupResolver(filter_schema)
   });
@@ -184,18 +178,11 @@ const RouteWiseSalesReport = () => {
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
-                          <input
-                            type="date"
-                            className="form-control"
-                            id="fromDate"
+                          <DatePickerController
                             name="fromDate"
-                            {...register('fromDate')}
+                            control={control}
+                            isQueryField
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.fromDate?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -209,20 +196,11 @@ const RouteWiseSalesReport = () => {
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
-                          <input
-                            type="Date"
-                            className="form-control"
-                            id="toDate"
+                          <DatePickerController
                             name="toDate"
-                            {...register('toDate')}
-                            min={fromDate}
-                            disabled={!fromDate}
+                            control={control}
+                            isQueryField
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.toDate?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -345,7 +323,7 @@ const RouteWiseSalesReport = () => {
           </div>
         </div>
 
-        {allRoutesReportsData?.data?.data?.length && (
+        {allRoutesReportsData?.data?.data && (
           <div className="col-lg-12">
             <div className="card">
               <div className="card-body">
@@ -397,7 +375,7 @@ const RouteWiseSalesReport = () => {
                           </>
                         </Fragment>
                       ))}
-                      {allRoutesReportsData?.data?.data?.length > 0 && (
+                      {!!allRoutesReportsData?.data?.data?.length && (
                         <tr className="fw-bold">
                           <td colSpan={2} className="text-end">
                             Grand Total:
@@ -422,3 +400,4 @@ const RouteWiseSalesReport = () => {
 };
 
 export default RouteWiseSalesReport;
+

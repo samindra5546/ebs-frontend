@@ -131,13 +131,6 @@ const TicketIssueReport = () => {
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
-                          {/* <input
-                            type="datetime-local"
-                            className="form-control"
-                            id="fromDate"
-                            name="fromDate"
-                            {...register('fromDate')}
-                          /> */}
                           <DatePickerController
                             name="fromDate"
                             control={control}
@@ -156,18 +149,11 @@ const TicketIssueReport = () => {
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
-                          <input
-                            type="datetime-local"
-                            className="form-control"
-                            id="toDate"
+                          <DatePickerController
                             name="toDate"
-                            {...register('toDate')}
+                            control={control}
+                            isQueryField
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.toDate?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
