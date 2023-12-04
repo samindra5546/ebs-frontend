@@ -1,5 +1,6 @@
 import { lazy } from '@loadable/component';
 import { Fragment } from 'react';
+import VisaSupplier from "./pages/VisaSupplier";
 
 
 const VisaRoutes = [
@@ -7,6 +8,10 @@ const VisaRoutes = [
     path: '',
     element: <Fragment/>
   },
+  {
+    path: 'service-wise-supplier',
+    element: <VisaSupplier />,
+  }
   
 ];
 
