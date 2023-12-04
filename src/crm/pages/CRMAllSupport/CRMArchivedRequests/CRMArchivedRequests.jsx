@@ -5,7 +5,6 @@ import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
 import CRMAdvanceFilterIcon from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilterIcon';
 import CRMAdvanceFilter from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilter';
 import { useQuery } from '@tanstack/react-query';
-import CRMAllInProgressRequestsTable from '../../../components/CRMAllInProgressRequests/CRMAllInProgressRequestsTable';
 import CRMArchivedRequestsTable from '../../../components/CRMArchivedRequests/CRMArchivedRequestsTable';
 
 const CRMAllInProgressRequests = () => {
