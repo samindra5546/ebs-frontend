@@ -88,12 +88,12 @@ const CRMAllSupportRequestsTable = ({ data, dataLoading }) => {
           <button
             className="btn btn-warning shadow btn-xs sharp me-1"
             title="Assigned">
-            <i class="fa-solid fa-user-check"></i>
+            <i className="fa-solid fa-user-check"></i>
           </button>
           <button
             className="btn btn-success shadow btn-xs sharp me-1"
             title="Assigned">
-            <i class="fa-solid fa-thumbs-up"></i>
+            <i className="fa-solid fa-thumbs-up"></i>
           </button>
         </div>
       )

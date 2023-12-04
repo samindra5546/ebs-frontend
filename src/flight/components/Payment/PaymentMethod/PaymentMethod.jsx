@@ -57,6 +57,7 @@ const PaymentMethod = () => {
         .required('Payment Gatway Channel is required'),
       paymentGatewayCardType: yup
         .string()
+        .required('Payment method card type is required')
         .test('channel', 'Channel number must be greater then 0 ', (value) => {
           return value ? parseInt(value) > 0 : true;
         }),
@@ -66,10 +67,11 @@ const PaymentMethod = () => {
           'chargeRate',
           'Gateway charge rate must be greater then 0 or Equal to 0 ',
           (value) => {
+            console.log(typeof parseInt(value));
             return parseInt(value) >= 0;
           }
         )
-        .matches(/^([1-9][0-9]?|100)$/, 'Maximum number limit 0 to 100')
+        .matches(/^([0-9][0-9]?|100)$/, 'Maximum number limit 0 to 100')
         .required('Gateway charge rate is required'),
       isCash: yup.string().trim().required('Is Card is required'),
       isBank: yup.string().trim().required('Is Bank is required'),
@@ -99,6 +101,12 @@ const PaymentMethod = () => {
           'Maximum number limit 3 digit and no decimal number'
         )
         .required('Channel number required'),
+      paymentGatewayCardType: yup
+        .string()
+        .required('Payment method card type is required')
+        .test('channel', 'Channel number must be greater then 0 ', (value) => {
+          return value ? parseInt(value) > 0 : true;
+        }),
       gatewayChargeRate: yup
         .string()
         .test(
@@ -108,7 +116,7 @@ const PaymentMethod = () => {
             return parseInt(value) >= 0;
           }
         )
-        .matches(/^([1-9][0-9]?|100)$/, 'Maximum number limit 0 to 100')
+        .matches(/^([0-9][0-9]?|100)$/, 'Maximum number limit 0 to 100')
         .required('Gateway charge rate is required'),
       isCash: yup.string().trim().required('Is Card is required'),
       logo: yup.lazy((value) => {
@@ -294,6 +302,7 @@ const PaymentMethod = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-card-channel">
                           Payment Gatway Card Type
+                          <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
                           <input

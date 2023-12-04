@@ -7,7 +7,7 @@ import { dateFormatter } from '../../../../../utilities/dateFormatter';
 import SendPaymentClaimEmail from './SendPaymentClaimEmail';
 
 const PaymentHistoryList = () => {
-  const [showSendEmailModal, setShowSendEmailModal] = useState(false);
+  const [selectedRow, setSelectedRow] = useState(false);
   const { page, size } = useUrlPagination();
   const { bookingId } = useParams();
 
@@ -65,7 +65,7 @@ const PaymentHistoryList = () => {
             <button
               className="btn btn-warning shadow btn-xs sharp"
               title="Send Email"
-              onClick={() => setShowSendEmailModal(true)}>
+              onClick={() => setSelectedRow(row)}>
               <i className="fas fa-envelope"></i>
             </button>
           </div>
@@ -89,10 +89,11 @@ const PaymentHistoryList = () => {
         </div>
       </div>
 
-      {showSendEmailModal && (
+      {!!selectedRow?.claimId && (
         <SendPaymentClaimEmail
           open={true}
-          handleClose={() => setShowSendEmailModal(false)}
+          handleClose={() => setSelectedRow(null)}
+          paymentHistory={selectedRow}
         />
       )}
     </div>

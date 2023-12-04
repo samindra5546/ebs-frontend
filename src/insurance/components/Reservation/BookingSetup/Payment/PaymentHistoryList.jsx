@@ -7,9 +7,9 @@ import { dateFormatter } from '../../../../../utilities/dateFormatter';
 import SendPaymentClaimEmail from './SendPaymentClaimEmail';
 
 const PaymentHistoryList = () => {
-  const [showSendEmailModal, setShowSendEmailModal] = useState(false);
   const { page, size } = useUrlPagination();
   const { bookingId } = useParams();
+  const [selectedRow, setSelectedRow] = useState(null);
 
   const {
     data: { data: paymentHistory } = [],
@@ -59,13 +59,13 @@ const PaymentHistoryList = () => {
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
-      renderCell: () => {
+      renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <button
               className="btn btn-warning shadow btn-xs sharp"
               title="Send Email"
-              onClick={() => setShowSendEmailModal(true)}>
+              onClick={() => setSelectedRow(row)}>
               <i className="fas fa-envelope"></i>
             </button>
           </div>
@@ -89,10 +89,11 @@ const PaymentHistoryList = () => {
         </div>
       </div>
 
-      {showSendEmailModal && (
+      {!!selectedRow?.claimId && (
         <SendPaymentClaimEmail
           open={true}
-          handleClose={() => setShowSendEmailModal(false)}
+          handleClose={() => setSelectedRow(null)}
+          paymentHistory={selectedRow}
         />
       )}
     </div>

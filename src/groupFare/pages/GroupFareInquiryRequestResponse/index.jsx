@@ -13,12 +13,12 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import flightAPI from '../../../flight/helpers/flightAPI';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
-import flightAPI from '../../../flight/helpers/flightAPI';
-import { dateFormatter } from '../../../utilities/dateFormatter';
 
 const GroupFareInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
@@ -29,7 +29,7 @@ const GroupFareInquiryRequestResponse = () => {
     .object({
       inquiryResponseAddDto: yup
         .object({
-          inqueryStatuses: yup
+          inquiryStatus: yup
             .number('Common Supplier is required')
             .required('Common Supplier is required')
             .transform((p, o) => (o === '' ? null : p)),
@@ -87,7 +87,10 @@ const GroupFareInquiryRequestResponse = () => {
     },
     {
       name: 'dateofInquiry',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'destinationCountryId',
@@ -120,22 +123,22 @@ const GroupFareInquiryRequestResponse = () => {
     //   },
     // },
     {
-      name: 'inquiryResponseAddDto.responseMessage',
-      label: 'Response Message',
-      controller: TextAreaInputController
-    },
-    {
       name: 'inquiryResponseAddDto.nextReminderDate',
       label: 'Next Reminder Date',
       controller: DatePickerController
     },
     {
-      name: 'inquiryResponseAddDto.inqueryStatuses',
+      name: 'inquiryResponseAddDto.inquiryStatus',
       label: 'Status',
       controller: SelectInputController,
       inputProps: {
         options: inquiryResponseStatus
       }
+    },
+    {
+      name: 'inquiryResponseAddDto.responseMessage',
+      label: 'Response Message',
+      controller: TextAreaInputController
     }
   ];
 
@@ -151,7 +154,8 @@ const GroupFareInquiryRequestResponse = () => {
   //#region Group Fare Inquiry Request Response Queries
   const {
     data: { data: inquiryRequestDetails = {} } = {},
-    isLoading: inquiryRequestDetailsLoading
+    isLoading: inquiryRequestDetailsLoading,
+    refetch: refetchInquiryRequestDetails
   } = useQuery(
     [
       `/api/Inquiry/GetGroupFareBookingInfoForInquiryResponse?GroupFareBookingId=${inquiryId}`
@@ -194,7 +198,7 @@ const GroupFareInquiryRequestResponse = () => {
       renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'inqueryStatuses',
+      field: 'inquiryStatus',
       headerName: 'Status'
     }
   ];
@@ -212,7 +216,8 @@ const GroupFareInquiryRequestResponse = () => {
     isLoading: inquiryResponseMutationLoading
   } = useGroupFareUpdate({
     endpoint: '/api/Inquiry/UpdateGroupFareBookingAndResponseData',
-    onSuccess: () => {
+    onSuccess: async () => {
+      await refetchInquiryRequestDetails();
       handleFormReset();
       refetchAllInquiryRequestResponseHistory();
     }
@@ -282,4 +287,3 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
-
