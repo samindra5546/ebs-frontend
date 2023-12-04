@@ -17,7 +17,8 @@ export const VisaServiceCreationSetup = () => {
   const visaService = state?.visaService;
 
   const button1Ref = useRef(null);
-    const button2Ref = useRef(null);
+  const buttonstep1Ref = useRef(null);
+  const buttonstep2Ref = useRef(null);
 
   const [step, setStep] = useState(1);
   const prevStep = () => {
@@ -27,7 +28,12 @@ export const VisaServiceCreationSetup = () => {
     setStep((current) => current + 1);
   };
   const handleButtonClick = () => {
-     button2Ref.current.click();
+    buttonstep1Ref.current.click();
+
+  };
+  const handleSecondButtonClick = () => {
+    buttonstep2Ref.current.click();
+
   };
 
   const [formData, setFormData] = useState({});
@@ -38,19 +44,21 @@ export const VisaServiceCreationSetup = () => {
       formData={formData}
       setFormData={setFormData}
       nextStep={nextStep}
-      button2Ref={button2Ref}
+      buttonstep1Ref={buttonstep1Ref}
     />,
     <VisaServiceCreationStepTwo
       key={1}
       formData={formData}
       setFormData={setFormData}
       prevStep={prevStep}
+      buttonstep2Ref={buttonstep2Ref}
     />
   ];
 
   const StepFormComponent = () => {
     return stepForms[step - 1];
   };
+  console.log({ formData });
 
   return (
     <Fragment>
@@ -86,7 +94,6 @@ export const VisaServiceCreationSetup = () => {
               type="submit"
               className="px-5"
               onClick={() => {
-                nextStep();
                 handleButtonClick();
               }}>
               Continue
@@ -98,7 +105,9 @@ export const VisaServiceCreationSetup = () => {
               variant="secondary"
               type="submit"
               className="px-5"
-              onClick={prevStep}>
+              onClick={() => {
+                handleSecondButtonClick();
+              }}>
               Save
             </Button>
             <Button
