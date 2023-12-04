@@ -5,9 +5,7 @@ import PackageCategoryList from './pages/PackageCategoryList';
 import PackageTagList from './pages/PackageTagList';
 import RefundPolicyList from './pages/RefundPolicyList';
 
-const TourPackageReport = lazy(() =>
-  import('./pages/Reports/TourPackageReport')
-);
+const TourReport = lazy(() => import('./pages/TourReport'));
 const PackageList = lazy(() => import('./pages/PackageList'));
 const BookedPackageListComponent = lazy(() =>
   import('../tour/pages/BookedPackage')
@@ -138,7 +136,7 @@ const TourRoutes = [
   },
   {
     path: 'tour-package-report',
-    element: <TourPackageReport />
+    element: <TourReport />
   }
 ];
 
