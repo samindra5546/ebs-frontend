@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import TourPageTitle from '../common/TourPageTitle';
-import PackageCategoryTable from './PackageCategoryTable';
 import {
   useTourPost,
   useTourPut,
