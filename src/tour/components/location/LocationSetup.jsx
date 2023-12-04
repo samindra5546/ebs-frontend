@@ -390,7 +390,7 @@ export const LocationSetup = () => {
         pageContent="Location Setup"
       />
 
-      <CreateOrBackToList path="/location/list" title="Back to List View" />
+      <CreateOrBackToList path="/location/list" title="Back to List" />
 
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <Fragment>
