@@ -19,7 +19,7 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     state: {
-      globalFilter: filtering
+      globalFilter: filtering.trim()
     },
     onGlobalFilterChanged: setFiltering
   });
@@ -59,23 +59,36 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
                       </tr>
                     ))}
                   </thead>
-                  <tbody>
-                    {tableInstance.getRowModel().rows?.map((row, idx) => (
-                      <tr key={idx}>
-                        <td className="text-center">
-                          {(page - 1) * size + (idx + 1)}
-                        </td>
-                        {row.getVisibleCells().map((cell, idx) => (
-                          <td className="sticky-col-right" key={idx}>
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext()
-                            )}
+
+                  {tableInstance?.getRowModel()?.rows?.length > 0 ? (
+                    <tbody>
+                      {tableInstance.getRowModel().rows?.map((row, idx) => (
+                        <tr key={idx}>
+                          <td className="text-center">
+                            {(page - 1) * size + (idx + 1)}
                           </td>
-                        ))}
+                          {row.getVisibleCells().map((cell, idx) => (
+                            <td className="sticky-col-right" key={idx}>
+                              {flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext()
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  ) : (
+                    <tbody>
+                      <tr>
+                        <td colSpan={99} className="text-center py-4">
+                          <div className="text-primary fs-5">
+                            No data available.
+                          </div>
+                        </td>
                       </tr>
-                    ))}
-                  </tbody>
+                    </tbody>
+                  )}
                 </Table>
               </div>
 

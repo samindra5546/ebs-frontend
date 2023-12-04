@@ -1,21 +1,37 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, QueryClient } from '@tanstack/react-query';
 import tourBackEnd from './tourAxiosInstance';
 import mutationToaster from '../../tour/tour-api/tourMutationToaster';
 import FileSaver from 'file-saver';
 
-export const useTourQuery = (queryKey, apiEndPoint, options = {}) => {
+export const tourQueryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      queryFn: tourBackEnd
+    }
+  }
+});
+
+export const useTourQuery = (
+  queryKey,
+  apiEndPoint,
+  options = {},
+  queryParam = {}
+) => {
   return useQuery(
     [queryKey],
     async () => {
-      const { data } = await tourBackEnd.get(apiEndPoint);
+      const { data } = await tourBackEnd.get(apiEndPoint, {
+        params: queryParam
+      });
       return data;
     },
 
     {
-      ...options,
-      refetchOnMount: true,
-      refetchOnReconnect: false,
-      refetchOnWindowFocus: false
+      ...options
     }
   );
 };
@@ -74,3 +90,4 @@ export const useTourPostFile = (apiEndPoint, options = {}, config) =>
       }
     }
   );
+
