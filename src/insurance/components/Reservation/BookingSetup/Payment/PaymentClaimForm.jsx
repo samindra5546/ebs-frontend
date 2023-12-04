@@ -139,7 +139,7 @@ const PaymentClaimForm = () => {
                   <button
                     className="btn btn-danger"
                     type="button"
-                    onChange={() => reset()}>
+                    onClick={() => reset()}>
                     Reset
                   </button>
                 </div>
