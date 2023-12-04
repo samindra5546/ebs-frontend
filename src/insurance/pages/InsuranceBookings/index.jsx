@@ -2,13 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
-import BookingListFilters from '../../components/Reservation/Bookings/BookingListFilters';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceBookings = () => {
@@ -18,6 +21,45 @@ const InsuranceBookings = () => {
   const navigate = useNavigate();
 
   //#region Insurance Booking Queries
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
+
+  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
+    '/api/Inquiry/DropdownForInquiryResponseStatus'
+  ]);
+
+  const searchFields = [
+    {
+      name: 'PaymentStatus',
+      controller: SelectInputController,
+      inputProps: {
+        options: inquiryResponseStatus
+      }
+    },
+    {
+      name: 'DestinationCountryId',
+      label: 'Destination Country',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
+      }
+    },
+    {
+      name: 'FromDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'ToDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    }
+  ];
   const {
     data: { data: allBookings = {} } = {},
     isLoading: allBookingsLoading,
@@ -158,10 +200,12 @@ const InsuranceBookings = () => {
                   </button>
                 </div>
               </div>
-              <div className={`collapsible ${show ? 'open' : ''}`}>
-                <hr />
-                <BookingListFilters setFilters={setQueryFilters} />
-              </div>
+
+              <FilterFormBuilder
+                show={show}
+                searchFields={searchFields}
+                setQueryFilters={setQueryFilters}
+              />
             </div>
 
             <div className="card-body">

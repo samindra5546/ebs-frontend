@@ -16,6 +16,7 @@ const FilterFormBuilder = ({
 
   const onFormSubmit = (data) => {
     const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
 

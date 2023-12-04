@@ -2,13 +2,18 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import { dateFormatter } from '../../../utilities/dateFormatter';
-import InquiryListFilters from '../../components/InquiryList/InquiryListFilters';
+import {
+  dateFormatter,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceInquiryList = () => {
@@ -25,6 +30,10 @@ const InsuranceInquiryList = () => {
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'dateofInquiry',
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'requestId'
@@ -45,10 +54,6 @@ const InsuranceInquiryList = () => {
       )
     },
     {
-      field: 'dateofInquiry',
-      renderCell: ({ value }) => dateFormatter(value)
-    },
-    {
       field: 'phone',
       headerName: 'Contact Number'
     },
@@ -67,14 +72,14 @@ const InsuranceInquiryList = () => {
     {
       field: 'numberOfTravelers',
       headerName: 'Traverlers Number',
-      renderCell: ({ value }) => `${value} Person`
+      bodyClasses: 'text-center'
     },
     {
       field: 'customerType'
     },
     {
       field: 'nextReminderDate',
-      renderCell: ({ value }) => dateFormatter(value, true)
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'customerStatus'
@@ -121,6 +126,61 @@ const InsuranceInquiryList = () => {
   ];
 
   //#region Inquiry List Queries
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
+
+  const searchFields = [
+    {
+      name: 'Name'
+    },
+    {
+      name: 'PhoneNumber'
+    },
+    {
+      name: 'NumberOfTravelers',
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'DestinationCountryId',
+      label: 'Destination Country',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
+      }
+    },
+    {
+      name: 'JourneyFromDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'JourneyToDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'ReturnFromDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'ReturnToDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    }
+  ];
+
   const {
     data: { data: allInquiries = {} } = {},
     isLoading: allInquiriesLoading,
@@ -154,13 +214,13 @@ const InsuranceInquiryList = () => {
     if (!id) return;
 
     const { isConfirmed } = await Swal.fire({
-      title: 'Are you sure?',
-      text: "You won't be able to revert this!",
+      title: 'Do you want to cancel the request?',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#9568FF',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes, Decline it!'
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
     });
 
     if (!isConfirmed) return;
@@ -194,10 +254,11 @@ const InsuranceInquiryList = () => {
             </div>
           </div>
 
-          <div className={`collapsible ${show ? 'open' : ''}`}>
-            <hr />
-            <InquiryListFilters setFilters={setQueryFilters} />
-          </div>
+          <FilterFormBuilder
+            show={show}
+            searchFields={searchFields}
+            setQueryFilters={setQueryFilters}
+          />
         </div>
 
         <div className="card-body table-container">
