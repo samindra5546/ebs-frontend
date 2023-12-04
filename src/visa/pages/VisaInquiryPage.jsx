@@ -1,6 +1,7 @@
-import { VisaInquiry } from '../components/visa-inquiry/VisaInquiry';
+
+import VisaInquiryList from "../components/visa-inquiry/VisaInquiryList";
 
 const VisaInquiryPage = () => {
-  return <VisaInquiry />;
+  return <VisaInquiryList />;
 };
 export default VisaInquiryPage;

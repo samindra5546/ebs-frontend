@@ -1,4 +1,3 @@
-import { useTourPatch } from '../../../tour/tour-api/tourQueryClient';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -11,28 +10,39 @@ import {
 } from '../../../tour/components/common/CustomTourTableActions';
 import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
 import { dateFormatter } from '../../../tour/tour-utils/dateFormatter';
+import {useVisaPatch, useVisaQuery} from "../../visa-api/visaQueryClient";
 
-const VisaInquiryList = ({ allVisaInquiries, refetch }) => {
+const VisaInquiryList = () => {
   const navigate = useNavigate();
   const columnHelper = createColumnHelper();
   const [visaInquiryId, setVisaInquiryId] = useState(null);
 
+  const {
+    data: visaInquiries,
+    isLoading: visaInquiriesLoading,
+    refetch: visaInquiryRefetch
+  } = useVisaQuery(
+      [`visa-inquiry`],
+      `/visaInquiries?page=${1}&size=${1000}`
+      // `/tourInquiries?page=${1}&size=${1000}`
+  );
+
   const customerTypes = {
-    Reminder: 'Lead',
-    Pending: 'New',
-    Declined: 'Declined',
-    Closed: 'Closed',
-    Booked: 'Booked'
+    New: "Pending",
+    Reminder: "Lead",
+    Declined: "Declined",
+    Closed: "Closed",
+    Booked: "Booked"
   };
 
   //decline mutate
   const {
     mutate: visaInquiryDeclineMutate,
     isLoading: visaInquiryDeclineLoading
-  } = useTourPatch(`tourInquiries/decline/${visaInquiryId}`, {
+  } = useVisaPatch(`visaInquiries/${visaInquiryId}/decline`, {
     onSuccess: () => {
       Swal.fire('Declined!', `Visa Inquiry has been declined.`, 'success');
-      refetch();
+      visaInquiryRefetch();
       setVisaInquiryId(null);
     }
   });
@@ -58,7 +68,7 @@ const VisaInquiryList = ({ allVisaInquiries, refetch }) => {
                 state: {
                   inquiryId: row?.original.tourInquiryId,
                   selectedinquiryNumber: row?.original.inquiryNumber,
-                  path: 'generalInquiry'
+                  path: 'visaInquiry'
                 }
               })
             }
@@ -69,14 +79,14 @@ const VisaInquiryList = ({ allVisaInquiries, refetch }) => {
                 state: {
                   selectedData: row?.original.tourInquiryId,
                   selectedinquiryNumber: row?.original.inquiryNumber,
-                  path: 'generalInquiry'
+                  path: 'visaInquiry'
                 }
               })
             }
           />
           <DeclineAction
             onCLick={() => {
-              visaInquiryDeclineHandler(row?.original.tourInquiryId);
+              visaInquiryDeclineHandler(row?.original?.id);
             }}
           />
         </div>
@@ -116,9 +126,6 @@ const VisaInquiryList = ({ allVisaInquiries, refetch }) => {
     columnHelper.accessor('mobileNumber', {
       header: () => <span>Mobile</span>
     }),
-    columnHelper.accessor('serviceType', {
-      header: () => <span>Service Type</span>
-    }),
     columnHelper.accessor('country', {
       header: () => <span>Country</span>
     }),
@@ -130,11 +137,17 @@ const VisaInquiryList = ({ allVisaInquiries, refetch }) => {
         </>
       )
     }),
-    columnHelper.accessor('noOfTravelers', {
+    columnHelper.accessor('noOfTravellers', {
       header: () => <span>Number of Travelers</span>
     }),
     columnHelper.accessor('remarks', {
       header: () => <span>Remarks</span>
+    }),
+    columnHelper.accessor('visaType', {
+      header: () => <span>Service Type</span>
+    }),
+    columnHelper.accessor('visaModeName', {
+      header: () => <span>Visa Mode</span>
     }),
     columnHelper.accessor('customerTypes', {
       header: () => <span>Customer Type</span>,
@@ -171,8 +184,8 @@ const VisaInquiryList = ({ allVisaInquiries, refetch }) => {
     <Fragment>
       <CustomTourTableClient
         columns={VisaInquiryColumns}
-        data={allVisaInquiries?.content}
-        title="General Inquiry List"
+        data={visaInquiries?.content}
+        title="Visa Inquiry List"
       />
     </Fragment>
   );
