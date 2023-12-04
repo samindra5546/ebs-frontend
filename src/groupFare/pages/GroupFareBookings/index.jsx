@@ -107,7 +107,7 @@ const GroupFareBookings = () => {
               <div className="d-flex justify-content-between">
                 <h4 className="card-title">Travel Group Fare Booking List</h4>
                 <div className="d-flex gap-2 align-items-center">
-                  <TableSearchBar placeholder="Enter Request ID" />
+                  <TableSearchBar placeholderText="Enter Request ID" />
                   <button
                     className={`action-btn-rounded ${
                       show ? 'bg-danger' : 'bg-primary'
@@ -149,4 +149,5 @@ const GroupFareBookings = () => {
 };
 
 export default GroupFareBookings;
+
 
