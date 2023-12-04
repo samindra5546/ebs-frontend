@@ -405,7 +405,9 @@ const TicketIssueReport = () => {
                               <td rowSpan={paxLength[i] + 1}>
                                 {data?.purpose}
                               </td>
-                              <td rowSpan={paxLength[i] + 1}>{data?.userId}</td>
+                              <td rowSpan={paxLength[i] + 1}>
+                                {data?.userCode}
+                              </td>
                               <td rowSpan={paxLength[i] + 1}>
                                 {data?.userName}
                               </td>
@@ -549,4 +551,5 @@ const TicketIssueReport = () => {
 };
 
 export default TicketIssueReport;
+
 
