@@ -11,6 +11,7 @@ import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkele
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import { Table } from 'react-bootstrap';
+import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
 
 const ReissueReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -66,6 +67,7 @@ const ReissueReport = () => {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -124,18 +126,11 @@ const ReissueReport = () => {
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
-                          <input
-                            type="date"
-                            className="form-control"
-                            id="fromDate"
+                          <DatePickerController
                             name="fromDate"
-                            {...register('fromDate')}
+                            control={control}
+                            isQueryField
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.fromDate?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -149,18 +144,11 @@ const ReissueReport = () => {
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
-                          <input
-                            type="Date"
-                            className="form-control"
-                            id="toDate"
+                          <DatePickerController
                             name="toDate"
-                            {...register('toDate')}
+                            control={control}
+                            isQueryField
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.toDate?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>

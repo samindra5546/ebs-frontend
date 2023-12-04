@@ -8,18 +8,34 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import BookingListFilters from '../../components/Reservation/Bookings/BookingListFilters';
+import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import Swal from 'sweetalert2';
 
 const GroupFareBookings = () => {
-  const { page, size } = useUrlPagination();
+  const { page, size, searchParam } = useUrlPagination();
   const [show, setShow] = useState(false);
   const navigate = useNavigate();
+  const [queryFilters, setQueryFilters] = useState('');
 
   //#region Group Fare Booking Queries
   const {
     data: { data: allBookings = {} } = {},
-    isLoading: allBookingsLoading
-    // refetch: refetchAllBookings
-  } = useQuery([`/api/Booking/GetAll?PageNumber=${page}&PageSize=${size}`]);
+    isLoading: allBookingsLoading,
+    refetch: refetchAllBookings
+  } = useQuery([
+    `/api/Booking/GetAll?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
+  ]);
+
+  const toggleFilterMenu = () => {
+    setShow((prev) => {
+      if (!prev) {
+        return true;
+      }
+
+      setQueryFilters('');
+      return false;
+    });
+  };
 
   const tableColumns = [
     {
@@ -85,8 +101,9 @@ const GroupFareBookings = () => {
               <i className="fas fa-edit"></i>
             </button>
             <button
-              className="btn btn-secondary shadow btn-xs sharp"
-              title="Cancel">
+              className="btn btn-danger shadow btn-xs sharp"
+              title="Cancel"
+              onClick={() => handleInquiryDecline(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -95,6 +112,31 @@ const GroupFareBookings = () => {
     }
   ];
   //#endregion
+
+  const { mutate: declineBookingMutation } = useGroupFareUpdate({
+    endpoint: '/api/Booking/GroupFareBookingStatusUpdate',
+    onSuccess: () => refetchAllBookings()
+  });
+
+  const handleInquiryDecline = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await Swal.fire({
+      title: 'Are you sure?',
+      text: "You won't be able to revert this!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, Decline it!'
+    });
+
+    if (!isConfirmed) return;
+
+    declineBookingMutation({
+      id
+    });
+  };
 
   return (
     <div>
@@ -107,12 +149,12 @@ const GroupFareBookings = () => {
               <div className="d-flex justify-content-between">
                 <h4 className="card-title">Travel Group Fare Booking List</h4>
                 <div className="d-flex gap-2 align-items-center">
-                  <TableSearchBar placeholder="Enter Request ID" />
+                  <TableSearchBar placeholderText="Enter Request ID" />
                   <button
                     className={`action-btn-rounded ${
                       show ? 'bg-danger' : 'bg-primary'
                     }`}
-                    onClick={() => setShow((prev) => !prev)}>
+                    onClick={toggleFilterMenu}>
                     <i
                       className={`fa ${
                         show ? 'fa-times' : 'fa-filter'
@@ -123,7 +165,7 @@ const GroupFareBookings = () => {
               </div>
               <div className={`collapsible ${show ? 'open' : ''}`}>
                 <hr />
-                <BookingListFilters />
+                <BookingListFilters setFilters={setQueryFilters} />
               </div>
             </div>
 

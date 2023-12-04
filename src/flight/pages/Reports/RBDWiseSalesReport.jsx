@@ -11,6 +11,7 @@ import { Table } from 'react-bootstrap';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import { Fragment } from 'react';
+import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
 
 const RBDWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -22,16 +23,6 @@ const RBDWiseSalesReport = () => {
   //.........getting sector Type data.........//
   const { data: { data: sectorsData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
-  ]);
-
-  //.........getting routes Type data.........//
-  const { data: { data: routesData = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForTripTypes'
-  ]);
-
-  //.........getting RBD Type data.........//
-  const { data: { data: RBDData = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForRBD'
   ]);
 
   //.........getting data low to high Type data.........//
@@ -66,14 +57,7 @@ const RBDWiseSalesReport = () => {
   });
 
   //  Hook form for  validation  and  form  handling //
-  const {
-    register,
-    handleSubmit,
-    reset,
-    control,
-    watch,
-    formState: { errors }
-  } = useForm({
+  const { register, handleSubmit, reset, control, watch } = useForm({
     mode: 'all',
     resolver: yupResolver(filter_schema)
   });
@@ -193,18 +177,11 @@ const RBDWiseSalesReport = () => {
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
-                          <input
-                            type="date"
-                            className="form-control"
-                            id="fromDate"
+                          <DatePickerController
                             name="fromDate"
-                            {...register('fromDate')}
+                            control={control}
+                            isQueryField
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.fromDate?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -218,50 +195,10 @@ const RBDWiseSalesReport = () => {
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
-                          <input
-                            type="Date"
-                            className="form-control"
-                            id="toDate"
+                          <DatePickerController
                             name="toDate"
-                            {...register('toDate')}
-                            min={fromDate}
-                            disabled={!fromDate}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.toDate?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    {/* RBD   */}
-                    <div className="col-xl-4">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="supplierIds">
-                          RBD
-                        </label>
-                        <div className="col-lg-12">
-                          <Controller
                             control={control}
-                            name={'supplierIds'}
-                            defaultValue={[]}
-                            render={({ field }) => (
-                              <Select
-                                isMulti
-                                menuShouldScrollIntoView
-                                inputId={field?.name}
-                                options={RBDData}
-                                getOptionLabel={(option) => option?.name}
-                                getOptionValue={(option) => option?.id}
-                                classNamePrefix="select"
-                                placeholder="Select one or more"
-                                {...field}
-                                isDisabled={!fromDate || !toDate}
-                              />
-                            )}
+                            isQueryField
                           />
                         </div>
                       </div>
@@ -285,37 +222,6 @@ const RBDWiseSalesReport = () => {
                                 menuShouldScrollIntoView
                                 inputId={field?.name}
                                 options={sectorsData}
-                                getOptionLabel={(option) => option?.name}
-                                getOptionValue={(option) => option?.id}
-                                classNamePrefix="select"
-                                placeholder="Select one or more"
-                                {...field}
-                                isDisabled={!fromDate || !toDate}
-                              />
-                            )}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    {/* route /tripType  */}
-                    <div className="col-xl-4">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="tripTypeIds">
-                          Route Type
-                        </label>
-                        <div className="col-lg-12">
-                          <Controller
-                            control={control}
-                            name={'tripTypeIds'}
-                            defaultValue={[]}
-                            render={({ field }) => (
-                              <Select
-                                isMulti
-                                menuShouldScrollIntoView
-                                inputId={field?.name}
-                                options={routesData}
                                 getOptionLabel={(option) => option?.name}
                                 getOptionValue={(option) => option?.id}
                                 classNamePrefix="select"
@@ -382,7 +288,7 @@ const RBDWiseSalesReport = () => {
           </div>
         </div>
 
-        {allRBDReportsData?.data?.data?.length && (
+        {allRBDReportsData?.data?.data && (
           <div className="col-lg-12">
             <div className="card">
               <div className="card-body">
@@ -497,7 +403,7 @@ const RBDWiseSalesReport = () => {
                           </>
                         </Fragment>
                       ))}
-                      {allRBDReportsData?.data?.data?.length > 0 && (
+                      {!!allRBDReportsData?.data?.data?.length && (
                         <tr className="fw-bold">
                           <td></td>
                           <td colSpan={2} className="text-end">
@@ -524,3 +430,4 @@ const RBDWiseSalesReport = () => {
 };
 
 export default RBDWiseSalesReport;
+
