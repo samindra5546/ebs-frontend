@@ -16,8 +16,7 @@ export const VisaServiceCreationStepOne = ({
   buttonstep1Ref,
   formData,
   setFormData,
-  nextStep,
-  setStep
+  nextStep
 }) => {
   const [inheritFromText, setInheritFromText] = useState('');
 
@@ -115,20 +114,20 @@ export const VisaServiceCreationStepOne = ({
     }
   }, [feeValues?.visaFeePerPerson, feeValues?.serviceChargePerPerson]);
 
-  const onSubmit = handleSubmit((value) => {
+  const onSubmit = (value) => {
     setFormData((prevFormData) => ({
       ...prevFormData,
       ...value
     }));
-    setStep((prev) => prev + 1);
-  });
+    nextStep();
+  };
 
   console.log({ formData });
 
   return (
     <div>
       <div className="card">
-        <form id="stepOneForm" onSubmit={onSubmit}>
+        <form id="stepOneForm" onSubmit={handleSubmit(onSubmit)}>
           <div className="card-header">
             <h4 className="fw-bold">Visa Service Setup</h4>
             <div className="text-nowrap d-flex align-items-center">

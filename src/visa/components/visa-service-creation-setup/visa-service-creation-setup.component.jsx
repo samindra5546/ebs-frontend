@@ -21,7 +21,7 @@ export const VisaServiceCreationSetup = () => {
   const buttonstep1Ref = useRef("");
   const buttonstep2Ref = useRef("");
 
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(2);
   const prevStep = () => {
     setStep((current) => current - 1);
   };
@@ -45,7 +45,6 @@ export const VisaServiceCreationSetup = () => {
       setFormData={setFormData}
       nextStep={nextStep}
       buttonstep1Ref={buttonstep1Ref}
-      setStep={setStep}
     />,
     <VisaServiceCreationStepTwo
       key={1}
