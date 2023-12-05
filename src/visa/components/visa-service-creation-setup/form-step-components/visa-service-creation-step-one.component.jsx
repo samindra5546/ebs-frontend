@@ -1,4 +1,4 @@
-import { DevTool } from '@hookform/devtools';
+// import { DevTool } from '@hookform/devtools';
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -6,7 +6,7 @@ import {
   CustomInput,
   CustomSelect
 } from '../../../../tour/components/hook-form-components';
-import { dataCountryList } from '../staticData';
+// import { dataCountryList } from '../staticData';
 import { defaultValues, schema } from './step-one-form-options';
 import { Button } from 'react-bootstrap';
 import { useVisaQuery } from '../../../visa-api/visaQueryClient';
@@ -16,7 +16,8 @@ export const VisaServiceCreationStepOne = ({
   buttonstep1Ref,
   formData,
   setFormData,
-  nextStep
+  nextStep,
+  setStep
 }) => {
   const [inheritFromText, setInheritFromText] = useState('');
 
@@ -119,7 +120,7 @@ export const VisaServiceCreationStepOne = ({
       ...prevFormData,
       ...value
     }));
-    nextStep();
+    setStep((prev) => prev + 1);
   });
 
   console.log({ formData });
@@ -283,7 +284,7 @@ export const VisaServiceCreationStepOne = ({
               </div>
             </div>
             <Button
-              style={{ display: 'none' }}
+              // style={{ display: 'none' }}
               ref={buttonstep1Ref}
               onClick={() => {
                 console.log('first');
@@ -293,7 +294,7 @@ export const VisaServiceCreationStepOne = ({
               {' '}
               Submit
             </Button>
-            <DevTool control={control} placement="bottom-left" />
+            {/* <DevTool control={control} placement="bottom-left" /> */}
           </div>
         </form>
       </div>
@@ -304,7 +305,7 @@ export const VisaServiceCreationStepOne = ({
         </div>
         <div className="card-body">
           <div className="row">
-            <div className="col-md-12 col-lg-10 offset-lg-1 col-xl-9 offset-xl-2 d-flex flex-column align-items-end">
+            <div className="col-md-12 col-lg-10 col-xl-9 offset-lg-2 offset-xl-3 d-flex flex-column align-items-end">
               <div className="col-12">
                 <div className="form-group row mb-2">
                   <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
