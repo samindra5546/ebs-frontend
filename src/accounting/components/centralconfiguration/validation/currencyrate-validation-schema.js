@@ -7,11 +7,11 @@ const CurrencyRateValidationSchema = yup
       .nullable().required("Currency Code is required"),
     rateAtBuy: yup
       .string()
-      .required()
+      .required("Buy Rate is required")
       .matches(/^\d+(\.\d+)?$/, "Rate at Buy must be a number"),
     rateAtSale: yup
       .string()
-      .required()
+      .required("Sale Rate is required")
       .matches(/^\d+(\.\d+)?$/, "Rate at Sale must be a number"),
   })
   .required();
