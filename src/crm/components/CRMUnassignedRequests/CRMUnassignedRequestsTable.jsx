@@ -47,7 +47,7 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
       field: 'attachmentUrl',
       headerName: <>attachment</>,
       renderCell: ({ value }) => {
-        return (
+        return Boolean(value) ? (
           <a
             href={value}
             target="_blank"
@@ -55,6 +55,8 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
             View attachment
             <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
+        ) : (
+          'N/A'
         );
       }
     },

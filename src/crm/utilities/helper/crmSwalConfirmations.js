@@ -3,7 +3,7 @@ import Swal from 'sweetalert2';
 export const archiveConfirmation = () => {
   return Swal.fire({
     title: 'Are you sure?',
-    text: "You won't be able to revert this!",
+    text: 'This request will be marked as “Archived”.',
     icon: 'warning',
     showCancelButton: true,
     confirmButtonColor: '#9568ff',
@@ -11,13 +11,50 @@ export const archiveConfirmation = () => {
     confirmButtonText: 'Yes, Archive it!'
   });
 };
+
 export const assignToMeConfirmation = () => {
   return Swal.fire({
     title: 'Are you sure?',
+    text: 'This request will be marked as “Assigned”.',
     icon: 'info',
     showCancelButton: true,
     confirmButtonColor: '#9568ff',
     cancelButtonColor: '#d33',
     confirmButtonText: 'Yes, Assign it!'
+  });
+};
+
+export const resolveConfirmation = () => {
+  return Swal.fire({
+    title: 'Are you sure?',
+    text: 'This request will be marked as “Resolved”.',
+    icon: 'info',
+    showCancelButton: true,
+    confirmButtonColor: '#9568ff',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Yes, Resolved it!'
+  });
+};
+
+export const onHoldConfirmation = () => {
+  return Swal.fire({
+    title: 'Are you sure?',
+    text: 'This request will be marked as “on-hold”.',
+    icon: 'info',
+    showCancelButton: true,
+    confirmButtonColor: '#9568ff',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Yes, Hold it!'
+  });
+};
+export const handOverConfirmation = () => {
+  return Swal.fire({
+    title: 'Are you sure?',
+    text: 'This request will be assign seleted person.',
+    icon: 'info',
+    showCancelButton: true,
+    confirmButtonColor: '#9568ff',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Yes, Hand-Over it!'
   });
 };
