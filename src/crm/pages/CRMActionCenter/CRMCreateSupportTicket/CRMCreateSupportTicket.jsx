@@ -6,7 +6,6 @@ import { useForm } from 'react-hook-form';
 import { useQuery } from '@tanstack/react-query';
 import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 import { AiOutlineCloseCircle } from 'react-icons/ai';
-import { set } from 'nprogress';
 import useCrmCreate from '../../../hooks/useCrmCreate';
 
 const CRMCreateSupportTicket = () => {
@@ -45,6 +44,7 @@ const CRMCreateSupportTicket = () => {
       isMultiPart: true,
       onSuccess: () => {
         reset();
+        setSearchTxt('');
       }
     });
 
@@ -89,11 +89,11 @@ const CRMCreateSupportTicket = () => {
 
   const onSubmit = (data) => {
     const payload = {
-      b2CUserId: data?.b2CUserId,
+      b2cUserId: data?.b2cUserId,
       serviceId: data?.serviceId,
       supportTypeId: data?.supportTypeId,
       supportDescription: data?.supportDescription,
-      attachment: data?.attachment.length > 0 ? data?.attachment : null
+      attachment: data?.attachment.length > 0 ? data?.attachment[0] : null
     };
     supportTicketMutate(payload);
   };
@@ -107,14 +107,14 @@ const CRMCreateSupportTicket = () => {
   };
 
   const setFormValues = (data) => {
-    setValue('b2CUserId', data?.id);
+    setValue('b2cUserId', data?.id);
     setValue('fullName', data?.fullName);
     setValue('email', data?.email);
     setValue('phone', data?.phone);
     setValue('userCode', data?.userCode);
   };
 
-  const b2CUserId = watch('b2CUserId');
+  const b2cUserId = watch('b2cUserId');
 
   return (
     <>
@@ -361,7 +361,7 @@ const CRMCreateSupportTicket = () => {
                     <button
                       type="submit"
                       className="btn btn-primary"
-                      disabled={!Boolean(b2CUserId) || supportTicketIsLoading}>
+                      disabled={!Boolean(b2cUserId) || supportTicketIsLoading}>
                       {supportTicketIsLoading ? 'Saving...' : 'Save'}
                     </button>
                     <button

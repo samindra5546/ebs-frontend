@@ -2,11 +2,16 @@
   border: 1px solid $primary;
   border-radius: 0.625rem;
 
+  .rs-btn-disabled {
+    background-color: #e9ecef !important;
+  }
+
   .rs-picker-toggle {
     justify-content: start;
     border-radius: 0.625rem;
     background-color: $white;
     padding: 0.52rem 0.75rem;
+    height: 2.5rem !important;
 
     &-placeholder,
     &-value {
@@ -38,7 +43,9 @@
 
     &-caret.rs-icon,
     &-clean.rs-btn-close {
-      top: 6px;
+      top: 10px;
+      height: 18px;
+      width: 18px;
     }
   }
 }

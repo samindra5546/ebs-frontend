@@ -65,34 +65,6 @@ const PaymentClaimForm = () => {
           <CustomLoading fullscreen={false} />
         ) : (
           <>
-            <div className="row form-group">
-              <div className="col-xl-6 form-group mb-3 row">
-                <label className="col-lg-4 col-form-label">Request ID</label>
-                <div className="col-lg-6">
-                  <input
-                    type="text"
-                    className="form-control"
-                    readOnly
-                    value={bookingInfo?.requestCode}
-                    onChange={() => {}}
-                  />
-                </div>
-              </div>
-              <div className="col-xl-6 form-group mb-3 row">
-                <label className="col-lg-4 col-form-label">
-                  Destination Country
-                </label>
-                <div className="col-lg-6">
-                  <input
-                    type="text"
-                    className="form-control"
-                    readOnly
-                    value={bookingInfo?.destinationCountryName}
-                    onChange={() => {}}
-                  />
-                </div>
-              </div>
-            </div>
             <form onSubmit={handleSubmit(onFormSubmit)}>
               <Table
                 responsive
@@ -139,7 +111,7 @@ const PaymentClaimForm = () => {
                   <button
                     className="btn btn-danger"
                     type="button"
-                    onChange={() => reset()}>
+                    onClick={() => reset()}>
                     Reset
                   </button>
                 </div>
