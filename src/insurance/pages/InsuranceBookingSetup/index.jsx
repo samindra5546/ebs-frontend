@@ -12,7 +12,7 @@ const InsuranceBookingSetup = () => {
   const [bookingIdQuery, setBookingIdQuery] = useState(bookingId);
   const [bookingCodeQuery, setBookingCodeQuery] = useState('');
 
-  const handleBookingCodeChange = (code) => {
+  const handleBookingCodeChange = (code = '') => {
     setBookingCodeQuery(code);
     setBookingIdQuery(0);
   };
@@ -30,7 +30,8 @@ const InsuranceBookingSetup = () => {
     {
       refetchOnReconnect: false,
       refetchOnWindowFocus: false,
-      cacheTime: 0
+      cacheTime: 0,
+      enabled: Boolean(bookingIdQuery || bookingCodeQuery)
     }
   );
 
@@ -48,26 +49,34 @@ const InsuranceBookingSetup = () => {
         handleBookingCodeChange={handleBookingCodeChange}
       />
 
-      <Tabs
-        defaultActiveKey={0}
-        id="uncontrolled-tab-example"
-        className="custom-tab border-0 ps-2">
-        <Tab title={'Booking'} eventKey={0}>
-          <BookingInfoUpdateForm
-            bookingInfo={bookingInfo}
-            bookingInfoLoading={bookingInfoLoading}
-            bookingInfoRefetch={bookingInfoRefetch}
-          />
-        </Tab>
+      {!bookingIdQuery && !bookingCodeQuery ? (
+        <div className="card alert alert-warning" role="alert">
+          <p className="m-0">
+            Provide <strong>Booking ID</strong> to get booking info
+          </p>
+        </div>
+      ) : (
+        <Tabs
+          defaultActiveKey={0}
+          id="uncontrolled-tab-example"
+          className="custom-tab border-0 ps-2">
+          <Tab title={'Booking'} eventKey={0}>
+            <BookingInfoUpdateForm
+              bookingInfo={bookingInfo}
+              bookingInfoLoading={bookingInfoLoading}
+              bookingInfoRefetch={bookingInfoRefetch}
+            />
+          </Tab>
 
-        <Tab title={'Payment Registry & History'} eventKey={1}>
-          <BookingPaymentRegistry
-            bookingInfo={bookingInfo}
-            bookingInfoLoading={bookingInfoLoading}
-            bookingInfoRefetch={bookingInfoRefetch}
-          />
-        </Tab>
-      </Tabs>
+          <Tab title={'Payment Registry & History'} eventKey={1}>
+            <BookingPaymentRegistry
+              bookingInfo={bookingInfo}
+              bookingInfoLoading={bookingInfoLoading}
+              bookingInfoRefetch={bookingInfoRefetch}
+            />
+          </Tab>
+        </Tabs>
+      )}
     </div>
   );
 };

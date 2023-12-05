@@ -21,9 +21,7 @@ const BookingRequestSearch = ({
   }, [bookingDate]);
 
   const onFormSubmit = (data) => {
-    if (data?.requestCode) {
-      handleBookingCodeChange(data?.requestCode);
-    }
+    handleBookingCodeChange(data?.requestCode);
   };
 
   return (
