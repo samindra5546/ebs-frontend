@@ -42,50 +42,30 @@ const BookingInfoUpdateForm = ({
     })
     .required();
 
-  const { control, reset } = useForm({
+  const { control, setValue, reset } = useForm({
     mode: 'all',
-    resolver: yupResolver(bookingInfoUpdateSchema),
-    defaultValues: {
-      requestCode: '',
-      requestDate: null,
-      destinationCountryId: '',
-      journeyDate: null,
-      returnDate: null,
-      commonSupplierId: '',
-      customerName: '',
-      phoneCountryCode: '880',
-      phone: '',
-      email: '',
-      totalSupplierCost: '',
-      totalSellingPrice: '',
-      totalDiscount: '',
-      numberOfTravelers: 1,
-      bookingPassengers: [
-        {
-          id: 0,
-          passengerName: '',
-          dateOfBirth: null,
-          nationalityId: '',
-          passportNumber: '',
-          passportExpireDate: null
-        }
-      ]
-    }
+    resolver: yupResolver(bookingInfoUpdateSchema)
   });
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
-    data['bookingPassengers'] = !bookingPassengers?.length
+    const bookingPassengersData = !bookingPassengers?.length
       ? [{ id: 0 }]
       : bookingPassengers;
 
-    reset(data);
+    Object.entries(data).forEach(([key, value]) => {
+      setValue(key, value);
+    });
+
+    setValue('bookingPassengers', bookingPassengersData);
   };
 
   useEffect(() => {
-    if (bookingInfo?.requestCode) {
+    if (bookingInfo?.id) {
       setFormValues(bookingInfo);
+    } else {
+      reset();
     }
-  }, [bookingInfo]);
+  }, [bookingInfo?.id]);
 
   const { mutate: bookingInfoMutation, isLoading: bookingInfoMutationLoading } =
     useInsuranceUpdate({
@@ -100,6 +80,7 @@ const BookingInfoUpdateForm = ({
       bookingId: bookingInfo?.id
     }));
 
+    console.log(payload);
     bookingInfoMutation(payload);
   };
 
@@ -136,7 +117,7 @@ const BookingInfoUpdateForm = ({
                     type="submit"
                     className="btn btn-primary"
                     disabled={bookingInfoMutationLoading}>
-                    {bookingInfoMutationLoading ? 'Loading...' : 'Save Changes'}
+                    {bookingInfoMutationLoading ? 'Saving...' : 'Save Booking'}
                   </button>
                   <button
                     type="button"
