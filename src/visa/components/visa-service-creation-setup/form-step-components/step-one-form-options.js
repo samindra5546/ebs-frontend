@@ -1,9 +1,9 @@
 import * as yup from 'yup';
 
 export const defaultValues = {
-  visaStatus: false,
+  isActive: false,
 
-  country: null,
+  visaCountryId: null,
   inheritFrom: null,
 
   // country: {
@@ -12,22 +12,22 @@ export const defaultValues = {
   // },
 
   visaServiceName: null,
-  visaMode: null,
+  visaModeId: null,
 
-  visaType: null,
-  entryType: null,
+  visaTypeId: null,
+  visaEntryTypeId: null,
 
   validity: null,
-  maximumStay: null,
+  maxStay: null,
 
   processingTime: null,
   salesChannel: null
 };
 
 export const schema = yup.object().shape({
-  visaStatus: yup.boolean().required('Visa status is required'),
+  isActive: yup.boolean().required('Visa status is required'),
 
-  country: yup
+  visaCountryId: yup
     .number()
     // .object()
     // .shape({
@@ -38,10 +38,10 @@ export const schema = yup.object().shape({
   inheritFrom: yup.number().notRequired(),
 
   visaServiceName: yup.string().required('Visa service name is required'),
-  visaMode: yup.number().required('Visa mode is required'),
+  visaModeId: yup.number().required('Visa mode is required'),
 
-  visaType: yup.number().required('Visa type is required'),
-  entryType: yup.number().required('Entry type is required'),
+  visaTypeId: yup.number().required('Visa type is required'),
+  visaEntryTypeId: yup.number().required('Entry type is required'),
 
   validity: yup.number().required('Validity is required'),
   maxStay: yup.number().required('Maximum stay is required'),

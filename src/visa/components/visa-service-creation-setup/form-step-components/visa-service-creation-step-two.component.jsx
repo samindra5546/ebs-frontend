@@ -41,8 +41,10 @@ export const VisaServiceCreationStepTwo = ({
         ...prevFormData,
         ...data
       };
+      
+      const { inheritFrom, ...newObj } = updatedData;
 
-      coutryWiseVisaMutate(updatedData);
+      coutryWiseVisaMutate(newObj);
 
       return updatedData;
     });

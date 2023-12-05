@@ -1,27 +1,11 @@
 import * as yup from 'yup';
 
 export const defaultValues = {
-  visaStatus: false,
-
-  country: null,
-  inheritFrom: null,
-
-  // country: {
-  //   label: null,
-  //   value: null
-  // },
-
-  visaServiceName: null,
-  visaMode: null,
-
-  visaType: null,
-  entryType: null,
-
-  validity: null,
-  maximumStay: null,
-
-  processingTime: null,
-  salesChannel: null
+  applicationGuideline: null,
+  whoCanApply: null,
+  requiredDocuments: null,
+  policy: null,
+  additionalInformation: null
 };
 
 export const stepTwoSchema = yup.object().shape({

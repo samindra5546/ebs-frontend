@@ -101,7 +101,7 @@ export const VisaServiceCreationStepOne = ({
     }
   );
 
-  const [visaStatus] = useWatch({ control, name: ['visaStatus'] });
+  const [isActive] = useWatch({ control, name: ['isActive'] });
 
   const feeDefaults = {
     visaFeePerPerson: null,
@@ -135,36 +135,34 @@ export const VisaServiceCreationStepOne = ({
 
   return (
     <div>
-      <div className="card">
-        <form id="stepOneForm" onSubmit={handleSubmit(onSubmit)}>
+      <form id="stepOneForm" onSubmit={handleSubmit(onSubmit)}>
+        <div className="card">
           <div className="card-header">
             <h4 className="fw-bold">Visa Service Setup</h4>
             <div className="text-nowrap d-flex align-items-center">
               <label
                 role="button"
                 className="col-form-label user-select-none text-dark fw-bold"
-                htmlFor="visaStatus">
+                htmlFor="isActive">
                 Status
               </label>
               <div className="form-check form-switch">
                 <input
-                  {...register('visaStatus')}
+                  {...register('isActive')}
                   style={{ marginLeft: '-20px' }}
                   className="form-check-input"
                   type="checkbox"
                   role="switch"
-                  id="visaStatus"
+                  id="isActive"
                 />
                 {errors && (
-                  <p className="text-danger m-0">
-                    {errors?.visaStatus?.message}
-                  </p>
+                  <p className="text-danger m-0">{errors?.isActive?.message}</p>
                 )}
               </div>
               <div
                 className="ms-2 fs-6 user-select-none fw-bold"
                 style={{ width: '4rem' }}>
-                {visaStatus ? 'Active' : 'Inactive'}
+                {isActive ? 'Active' : 'Inactive'}
               </div>
             </div>
           </div>
@@ -173,7 +171,7 @@ export const VisaServiceCreationStepOne = ({
               <div className="col-lg-6">
                 <CustomSelect
                   isRequired
-                  name="country"
+                  name="visaCountryId"
                   control={control}
                   label="Country name"
                   options={countryList?.map((country) => ({
@@ -209,7 +207,7 @@ export const VisaServiceCreationStepOne = ({
               <div className="col-xl-6">
                 <CustomSelect
                   isRequired
-                  name="visaMode"
+                  name="visaModeId"
                   control={control}
                   label="Visa Mode"
                   options={visaModeList?.map((item) => ({
@@ -224,7 +222,7 @@ export const VisaServiceCreationStepOne = ({
               <div className="col-xl-6">
                 <CustomSelect
                   isRequired
-                  name="visaType"
+                  name="visaTypeId"
                   control={control}
                   label="Visa Type"
                   options={visaTypeList?.map((item) => ({
@@ -236,7 +234,7 @@ export const VisaServiceCreationStepOne = ({
               <div className="col-xl-6">
                 <CustomSelect
                   isRequired
-                  name="entryType"
+                  name="visaEntryTypeId"
                   control={control}
                   label="Entry Type"
                   options={entryTypeList?.map((item) => ({
@@ -304,110 +302,121 @@ export const VisaServiceCreationStepOne = ({
             </Button>
             {/* <DevTool control={control} placement="bottom-left" /> */}
           </div>
-        </form>
-      </div>
-
-      <div className="card">
-        <div className="card-header">
-          <h4 className="fw-bold">Payment Details</h4>
         </div>
-        <div className="card-body">
-          <div className="row">
-            <div className="col-md-12 col-lg-10 col-xl-9 offset-lg-2 offset-xl-3 d-flex flex-column align-items-end">
-              <div className="col-12">
-                <div className="form-group row mb-2">
-                  <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
-                    <label
-                      style={{ alignSelf: 'flex-start' }}
-                      htmlFor="visaFee"
-                      className="mb-0 form-label fw-bold text-dark">
-                      Visa Fee (Per Person)
-                      <span className="text-danger">&nbsp;*</span> :
-                    </label>
-                  </div>
-                  <div className="col-4" style={{ fontSize: '1rem' }}>
-                    <div className="d-flex align-items-start">
-                      <input
-                        type="number"
-                        className="form-control text-end text-bold"
-                        id="visaFee"
-                        value={feeValues?.visaFeePerPerson}
-                        onChange={(e) =>
-                          setFeeValues((prev) => ({
-                            ...prev,
-                            visaFeePerPerson: e.currentTarget?.value
-                          }))
-                        }
-                      />
-                      <strong
-                        className="text-end mt-2"
-                        style={{ width: '5ch' }}>
-                        BDT
-                      </strong>
-                    </div>
-                    {/* TODO - Show Errors */}
-                  </div>
-                </div>
 
-                <div className="form-group row mb-2">
-                  <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
-                    <label
-                      style={{ alignSelf: 'flex-start' }}
-                      htmlFor="serviceCharge"
-                      className="mb-0 form-label fw-bold text-dark">
-                      Service Charge (Per Person)
-                      <span className="text-danger">&nbsp;*</span> :
-                    </label>
-                  </div>
-                  <div className="col-4" style={{ fontSize: '1rem' }}>
-                    <div className="d-flex align-items-start">
-                      <input
-                        type="number"
-                        className="form-control text-end text-bold"
-                        id="serviceCharge"
-                        value={feeValues?.serviceChargePerPerson}
-                        onChange={(e) =>
-                          setFeeValues((prev) => ({
-                            ...prev,
-                            serviceChargePerPerson: e.currentTarget?.value
-                          }))
-                        }
-                      />
-                      <strong
-                        className="text-end mt-2"
-                        style={{ width: '5ch' }}>
-                        BDT
-                      </strong>
+        <div className="card">
+          <div className="card-header">
+            <h4 className="fw-bold">Payment Details</h4>
+          </div>
+          <div className="card-body">
+            <div className="row">
+              <div className="col-md-12 col-lg-10 col-xl-9 offset-lg-2 offset-xl-3 d-flex flex-column align-items-end">
+                <div className="col-12">
+                  <div className="form-group row mb-2">
+                    <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
+                      <label
+                        style={{ alignSelf: 'flex-start' }}
+                        htmlFor="visaFee"
+                        className="mb-0 form-label fw-bold text-dark">
+                        Visa Fee (Per Person)
+                        <span className="text-danger">&nbsp;*</span> :
+                      </label>
                     </div>
-                    {/* TODO - Show Errors */}
+                    <div className="col-4" style={{ fontSize: '1rem' }}>
+                      <div className="d-flex align-items-start">
+                        <input
+                          type="number"
+                          className="form-control text-end text-bold"
+                          {...register('visaFeePerPerson')}
+                          id="visaFee"
+                          value={feeValues?.visaFeePerPerson}
+                          onChange={(e) =>
+                            setFeeValues((prev) => ({
+                              ...prev,
+                              visaFeePerPerson: e.target?.value
+                            }))
+                          }
+                        />
+                        <strong
+                          className="text-end mt-2"
+                          style={{ width: '5ch' }}>
+                          BDT
+                        </strong>
+                      </div>
+                      {/* TODO - Show Errors */}
+                    </div>
                   </div>
-                </div>
 
-                <div className="form-group row mb-2">
-                  <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
-                    <label className="mb-0 form-label fw-bold text-dark">
-                      Per Person price in Web :
-                    </label>
+                  <div className="form-group row mb-2">
+                    <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
+                      <label
+                        style={{ alignSelf: 'flex-start' }}
+                        htmlFor="serviceCharge"
+                        className="mb-0 form-label fw-bold text-dark">
+                        Service Charge (Per Person)
+                        <span className="text-danger">&nbsp;*</span> :
+                      </label>
+                    </div>
+                    <div className="col-4" style={{ fontSize: '1rem' }}>
+                      <div className="d-flex align-items-start">
+                        <input
+                          type="number"
+                          {...register('serviceChargePerPerson')}
+                          className="form-control text-end text-bold"
+                          id="serviceCharge"
+                          value={feeValues?.serviceChargePerPerson}
+                          onChange={(e) =>
+                            setFeeValues((prev) => ({
+                              ...prev,
+                              serviceChargePerPerson: e.target?.value
+                            }))
+                          }
+                        />
+                        <strong
+                          className="text-end mt-2"
+                          style={{ width: '5ch' }}>
+                          BDT
+                        </strong>
+                      </div>
+                      {/* TODO - Show Errors */}
+                    </div>
                   </div>
-                  <div
-                    className="col-4 d-flex align-items-center"
-                    style={{ fontSize: '1rem', cursor: 'default' }}>
+
+                  <div className="form-group row mb-2">
+                    <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
+                      <label className="mb-0 form-label fw-bold text-dark">
+                        Per Person price in Web :
+                      </label>
+                    </div>
                     <div
-                      className="form-control fs-6 d-flex align-items-center justify-content-end text-truncate"
-                      style={{ backgroundColor: '#e9ecef' }}>
-                      {feeValues?.totalChargePerPersonInWeb}
+                      className="col-4 d-flex align-items-center"
+                      style={{ fontSize: '1rem', cursor: 'default' }}>
+                      <input
+                        type="number"
+                        id="totalChargePerPersonInWeb"
+                        {...register('totalChargePerPersonInWeb')}
+                        className="form-control fs-6 d-flex align-items-center justify-content-end text-truncate"
+                        style={{ backgroundColor: '#e9ecef' }}
+                        value={feeValues?.totalChargePerPersonInWeb}
+                        onChange={(e) =>
+                          setFeeValues((prev) => ({
+                            ...prev,
+                            totalChargePerPersonInWeb: e.target?.value
+                          }))
+                        }
+                      />
+
+                      <strong className="text-end" style={{ width: '5ch' }}>
+                        BDT
+                      </strong>
                     </div>
-                    <strong className="text-end" style={{ width: '5ch' }}>
-                      BDT
-                    </strong>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </form>
     </div>
   );
 };
-
