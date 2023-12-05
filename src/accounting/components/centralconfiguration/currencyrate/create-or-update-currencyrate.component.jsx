@@ -56,8 +56,9 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
   const { mutate, isLoading } = usePost(AddCurrencyRate, onSuccess);
 
   const currencyDefaultName = data?.data[0]?.name;
+
   const onSubmit = (data) => {
-    data.currencyCode = currency ? currency : currencyDefaultName;
+    data?.currencyName ?? currencyDefaultName;
     mutate(data);
   };
 
