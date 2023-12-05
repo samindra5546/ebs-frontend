@@ -132,9 +132,14 @@ export const BookingForm = ({
     );
 
     // package price after applying default markup
-    const calculatedPackagePriceAfterDefaultMarkup =
-      packageCostPriceNumeric +
-      packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+    let calculatedPackagePriceAfterDefaultMarkup = 0;
+    if(fetchedFormData?.isPackageDefaultMarkupInPercentage){
+      calculatedPackagePriceAfterDefaultMarkup =
+          packageCostPriceNumeric +
+          packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+    }else {
+      calculatedPackagePriceAfterDefaultMarkup = packageCostPriceNumeric + defaultMarkupNumeric;
+    }
     if (calculatedPackagePriceAfterDefaultMarkup) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
