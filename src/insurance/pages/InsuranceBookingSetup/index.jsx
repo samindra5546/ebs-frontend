@@ -8,17 +8,31 @@ import BookingPaymentRegistry from '../../components/Reservation/BookingSetup/Bo
 import BookingRequestSearch from '../../components/Reservation/BookingSetup/BookingRequestSearch';
 
 const InsuranceBookingSetup = () => {
-  const { bookingId } = useParams();
+  const { bookingId = 0 } = useParams();
   const [bookingIdQuery, setBookingIdQuery] = useState(bookingId);
+  const [bookingCodeQuery, setBookingCodeQuery] = useState('');
+
+  const handleBookingCodeChange = (code) => {
+    setBookingCodeQuery(code);
+    setBookingIdQuery(0);
+  };
 
   const {
     data: { data: bookingInfo } = {},
     isLoading: bookingInfoLoading,
     refetch: bookingInfoRefetch
-  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${bookingIdQuery}`], {
-    refetchOnReconnect: false,
-    refetchOnWindowFocus: false
-  });
+  } = useQuery(
+    [
+      `/api/Booking/GetBookingInfo?BookingId=${bookingIdQuery}&BookingCode=${bookingCodeQuery}`,
+      bookingIdQuery,
+      bookingCodeQuery
+    ],
+    {
+      refetchOnReconnect: false,
+      refetchOnWindowFocus: false,
+      cacheTime: 0
+    }
+  );
 
   return (
     <div>
@@ -27,11 +41,11 @@ const InsuranceBookingSetup = () => {
         activeMenu={'Travel Insurance Booking Setup'}
         motherMenu={'Inquiry & Bookings'}
       />
+
       <BookingRequestSearch
-        bookingInfo={bookingInfo}
-        bookingInfoLoading={bookingInfoLoading}
-        bookingInfoRefetch={bookingInfoRefetch}
-        setBookingIdQuery={setBookingIdQuery}
+        bookingCodeQuery={bookingInfo?.requestCode}
+        bookingDate={bookingInfo?.requestDate}
+        handleBookingCodeChange={handleBookingCodeChange}
       />
 
       <Tabs
@@ -45,6 +59,7 @@ const InsuranceBookingSetup = () => {
             bookingInfoRefetch={bookingInfoRefetch}
           />
         </Tab>
+
         <Tab title={'Payment Registry & History'} eventKey={1}>
           <BookingPaymentRegistry
             bookingInfo={bookingInfo}

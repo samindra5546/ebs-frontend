@@ -11,7 +11,7 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceBookings = () => {
@@ -101,11 +101,11 @@ const InsuranceBookings = () => {
     },
     {
       field: 'journeyDate',
-      renderCell: ({ value }) => prettyDateTime(value, true)
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
       field: 'returnDate',
-      renderCell: ({ value }) => prettyDateTime(value, true)
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
       field: 'numberOfTravelers',
@@ -137,7 +137,7 @@ const InsuranceBookings = () => {
       field: 'totalDueAmount'
     },
     {
-      field: 'status'
+      field: 'bookingStatus'
     },
     {
       field: 'action',
