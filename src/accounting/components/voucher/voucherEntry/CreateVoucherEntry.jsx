@@ -37,8 +37,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
     watch,
     setValue,
     getValues,
-    formState: { errors },
-    setError
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(VoucherEnterSchema),
     defaultValues: {
@@ -227,21 +226,35 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
         accName: item?.accName
       })
     );
+
+    let checkEmptyAccNo = false;
+    transformTransactionDetails.filter((item) => {
+      if (!item.accountNo) {
+        checkEmptyAccNo = true;
+        return;
+      }
+    })
+
+    if (checkEmptyAccNo) {
+      toast.error(`Enter Account No`)
+      return;
+    }
+
     try {
       const res = tempId
         ? await accountingAxiosInstance.put(API.UpdateAccountingTemplate, {
-            id: tempId,
-            templateName,
-            genParticular,
-            additionalInfo,
-            accountingTemplateDetails: transformTransactionDetails
-          })
+          id: tempId,
+          templateName,
+          genParticular,
+          additionalInfo,
+          accountingTemplateDetails: transformTransactionDetails
+        })
         : await accountingAxiosInstance.post(API.AddAccountingTemplate, {
-            templateName,
-            genParticular,
-            additionalInfo,
-            accountingTemplateDetails: transformTransactionDetails
-          });
+          templateName,
+          genParticular,
+          additionalInfo,
+          accountingTemplateDetails: transformTransactionDetails
+        });
 
       res?.data && toast.success('Successfully save template.');
       //refetch updated list
