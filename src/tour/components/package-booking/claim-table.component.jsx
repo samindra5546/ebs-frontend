@@ -106,7 +106,7 @@ export const ClaimTable = ({
                       <input
                         className="form-control"
                         type="text"
-                        placeholder="Search"
+                        placeholder="Enter Claim Amount"
                         value={claimAmount}
                         onChange={(e) => setClaimAmount(e.target.value)}
                       />
