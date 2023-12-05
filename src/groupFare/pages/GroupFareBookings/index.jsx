@@ -50,8 +50,24 @@ const GroupFareBookings = () => {
       headerName: 'Request Id'
     },
     {
+      field: 'customerName'
+    },
+    {
+      field: 'phone'
+    },
+    {
+      field: 'email'
+    },
+    {
+      field: 'travelType'
+    },
+    {
+      field: 'doriginCountryName',
+      headerName: 'Origin Country'
+    },
+    {
       field: 'destinationCountryName',
-      headerName: 'Country Name'
+      headerName: 'Destination Country'
     },
     {
       field: 'journeyDate',
@@ -67,16 +83,17 @@ const GroupFareBookings = () => {
       renderCell: ({ value }) => `${value} Person`
     },
     {
+      field: 'cabinClassName',
+      label: 'Cabin Class'
+    },
+    {
       field: 'supplierName'
     },
     {
-      field: 'customerName'
-    },
-    {
-      field: 'phone'
-    },
-    {
       field: 'netInvoiceAmount'
+    },
+    {
+      field: 'totlServiceAmount'
     },
     {
       field: 'action',

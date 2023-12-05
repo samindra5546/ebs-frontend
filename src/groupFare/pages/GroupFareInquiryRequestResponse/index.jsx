@@ -74,7 +74,28 @@ const GroupFareInquiryRequestResponse = () => {
 
   const formInputs = [
     {
+      name: 'requestCode',
+      label: 'Inquiry Id',
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
+      name: 'returnDate',
+      label: 'Inquiry Date',
+      controller: DatePickerController,
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
       name: 'customerName',
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
+      name: 'address',
       inputProps: {
         readOnly: true
       }
@@ -94,6 +115,11 @@ const GroupFareInquiryRequestResponse = () => {
         countryCodeKey: 'phoneCountryCode',
         readOnly: true
       }
+    },
+    {
+      name: 'travelType',
+      label: 'Travel Type',
+      controller: SelectInputController
     },
     {
       name: 'originCountryId',
@@ -212,6 +238,30 @@ const GroupFareInquiryRequestResponse = () => {
     {
       field: 'inquiryStatus',
       headerName: 'Status'
+    },
+    {
+      field: 'action',
+      headerName: 'Actions',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ index }) => {
+        return index === 0 ? (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              className="btn btn-info shadow btn-xs sharp me-1"
+              title="Edit">
+              <i className="fas fa-edit"></i>
+            </button>
+            <button
+              className="btn btn-warning shadow btn-xs sharp"
+              title="Send Email">
+              <i className="fas fa-envelope"></i>
+            </button>
+          </div>
+        ) : (
+          ''
+        );
+      }
     }
   ];
   //#endregion
