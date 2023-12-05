@@ -7,15 +7,17 @@ import {
 } from '../../../../tour/components/hook-form-components';
 import { Button } from 'react-bootstrap';
 import { useVisaQuery } from '../../../visa-api/visaQueryClient';
-import { defaultValues, schema } from './step-one-form-options';
+import { schema } from './step-one-form-options';
 
 export const VisaServiceCreationStepOne = ({
   buttonstep1Ref,
   formData,
   setFormData,
-  nextStep
+  nextStep,
+  state
 }) => {
   const [inheritFromText, setInheritFromText] = useState('');
+  const [inheritedFromId, setInheritedFromId] = useState('');
 
   const {
     register,
@@ -28,10 +30,27 @@ export const VisaServiceCreationStepOne = ({
     defaultValues: formData,
     resolver: yupResolver(schema)
   });
-  console.log(
-    '🚀 ~ file: visa-service-creation-step-one.component.jsx:28 ~ errors:',
-    errors
-  );
+
+  const setFormFunction = (item) => {
+    setValue('visaServiceName', item.visaServiceName);
+    setValue('validity', item.validity);
+    setValue('maxStay', item.maxStay);
+    setValue('processingTime', item.processingTime);
+    setValue('salesChannel', item.salesChannel);
+    setValue('visaFeePerPerson', item.visaFeePerPerson);
+    setValue('serviceChargePerPerson', item.serviceChargePerPerson);
+    setValue('totalChargePerPersonInWeb', item.totalChargePerPersonInWeb);
+    setValue('visaModeId', item.visaModeId);
+    setValue('visaTypeId', item.visaTypeId);
+    setValue('visaEntryTypeId', item.visaEntryTypeId);
+    setValue('visaCountryId', item.visaCountryId);
+    setValue('isActive', item.isActive);
+    setValue('applicationGuideline', item.applicationGuideline);
+    setValue('whoCanApply', item.whoCanApply);
+    setValue('requiredDocuments', item.requiredDocuments);
+    setValue('additionalInformation', item.additionalInformation);
+    setValue('policy', item.policy);
+  };
 
   //api calls
   //visa service name
@@ -40,10 +59,23 @@ export const VisaServiceCreationStepOne = ({
     isLoading: inheritFromVisaNameListLoading,
     refetch: inheritFromVisaNameRefetch
   } = useVisaQuery(
-    [`inherit-from + ${inheritFromText}`],
-    `countryWiseVisaService/countryWiseVisaService/dropDown?searchText=${inheritFromText}`,
+    [`inherit-from-dropdown + ${inheritFromText}`],
+    `countryWiseVisaService/countryWiseVisaService/dropDown?searchText=${inheritFromText}`
+  );
+
+  //visa service on change of inherit From
+  const {
+    data: visaServicedataOnInheritedFrom,
+    isLoading: visaServiceOnInheritedFromLoading,
+    refetch: visaServiceOnInheritedFromRefetch
+  } = useVisaQuery(
+    [`inherit-from + ${inheritedFromId}`],
+    `countryWiseVisaService/${inheritedFromId}`,
     {
-      onSuccess: (data) => {}
+      onSuccess: (data) => {
+        console.log({ data });
+        setFormFunction(data);
+      }
     }
   );
   //country name
@@ -133,7 +165,12 @@ export const VisaServiceCreationStepOne = ({
     nextStep();
   };
 
-  console.log({ formData });
+  const handleInheritFrom = (e, handler) => {
+    setInheritedFromId(e.target.value);
+    // visaServiceOnInheritedFromRefetch();
+  };
+
+  // console.log({ visaServiceOnInheritedFrom });
 
   return (
     <div>
@@ -192,6 +229,7 @@ export const VisaServiceCreationStepOne = ({
                     label: item?.name,
                     value: item?.id
                   }))}
+                  handleChange={handleInheritFrom}
                 />
               </div>
             </div>
@@ -292,10 +330,9 @@ export const VisaServiceCreationStepOne = ({
               </div>
             </div>
             <Button
-              // style={{ display: 'none' }}
+              style={{ display: 'none' }}
               ref={buttonstep1Ref}
               onClick={() => {
-                console.log('first');
                 console.log({ errors });
               }}
               type="submit">
@@ -331,7 +368,7 @@ export const VisaServiceCreationStepOne = ({
                           className="form-control text-end text-bold"
                           {...register('visaFeePerPerson')}
                           id="visaFee"
-                          value={feeValues?.visaFeePerPerson}
+                          // value={feeValues?.visaFeePerPerson}
                           onChange={(e) =>
                             setFeeValues((prev) => ({
                               ...prev,
@@ -366,7 +403,7 @@ export const VisaServiceCreationStepOne = ({
                           {...register('serviceChargePerPerson')}
                           className="form-control text-end text-bold"
                           id="serviceCharge"
-                          value={feeValues?.serviceChargePerPerson}
+                          // value={feeValues?.serviceChargePerPerson}
                           onChange={(e) =>
                             setFeeValues((prev) => ({
                               ...prev,
@@ -400,7 +437,7 @@ export const VisaServiceCreationStepOne = ({
                         {...register('totalChargePerPersonInWeb')}
                         className="form-control fs-6 d-flex align-items-center justify-content-end text-truncate"
                         style={{ backgroundColor: '#e9ecef' }}
-                        value={feeValues?.totalChargePerPersonInWeb}
+                        // value={feeValues?.totalChargePerPersonInWeb}
                       />
 
                       <strong className="text-end" style={{ width: '5ch' }}>

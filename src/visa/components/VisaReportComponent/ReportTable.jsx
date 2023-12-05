@@ -7,94 +7,70 @@ const ReportTable = ({ data, reportValue }) => {
   const columnHelper = createColumnHelper();
 
   const detailReportListColumns = [
-    columnHelper.accessor('bookingNumber', {
-      header: () => <span>Booking ID</span>
+    columnHelper.accessor('requestDate', {
+      header: () => <span>Request Date</span>
     }),
-    columnHelper.accessor('userCode', {
-      header: () => <span>User ID</span>
+    columnHelper.accessor('requestId', {
+      header: () => <span>Request ID</span>
     }),
-    columnHelper.accessor('name', {
-      header: () => <span>User Name</span>
+    columnHelper.accessor('customerId', {
+      header: () => <span>Customer ID</span>
     }),
-
+    columnHelper.accessor('customerName', {
+      header: () => <span>Customer Name</span>
+    }),
+    columnHelper.accessor('phoneNumber', {
+      header: () => <span>Phone Number</span>
+    }),
     columnHelper.accessor('email', {
       header: () => <span>Email</span>
     }),
-    columnHelper.accessor('mobileNumber', {
-      header: () => <span>Contact Number</span>
+    columnHelper.accessor('country', {
+      header: () => <span>Country</span>
     }),
-    columnHelper.accessor('packageCode', {
-      header: () => <span>Package ID</span>
+    columnHelper.accessor('preferredJourneyDate', {
+      header: () => <span>Estimated Journey Date</span>
     }),
-    columnHelper.accessor('packageName', {
-      header: () => <span>Package Name</span>
+    columnHelper.accessor('noOfTravellers', {
+      header: () => <span>Number of Travellers</span>
     }),
-    columnHelper.accessor('bookingDate', {
-      header: () => <span>Booking Date</span>
+    columnHelper.accessor('travellerName', {
+      header: () => <span>Traveller Name</span>
     }),
-    columnHelper.accessor('packageMode', {
-      header: () => <span>Package Type</span>
+    columnHelper.accessor('dateOfBirth', {
+      header: () => <span>Traveller DOB</span>
     }),
-    columnHelper.accessor('activityDuration', {
-      header: () => <span>Duration</span>
+    columnHelper.accessor('passportNumber', {
+      header: () => <span>Passport</span>
     }),
-    columnHelper.accessor('journeyDate', {
-      header: () => <span>Journey Date</span>
+    columnHelper.accessor('serviceStatus', {
+      header: () => <span> Service Status</span>
     }),
-    columnHelper.accessor('returnDate', {
-      header: () => <span>Return Date</span>
+    columnHelper.accessor('supplierName', {
+      header: () => <span> Supplier Name</span>
     }),
-    columnHelper.accessor('noOfAdults', {
-      header: () => <span> Adults</span>
+    columnHelper.accessor('totalSupplierCost', {
+      header: () => <span> Supplier Cost</span>
     }),
-    columnHelper.accessor('noOfChilds', {
-      header: () => <span> Childs</span>
+    columnHelper.accessor('serviceCharge', {
+      header: () => <span>Visa Service Amount</span>
     }),
-    columnHelper.accessor('noOfInfants', {
-      header: () => <span> Infants</span>
-    }),
-
-    columnHelper.accessor('packagePricePerPerson', {
-      header: () => <span>Listed Price Per Pax</span>
-    }),
-    columnHelper.accessor('totalBuyingPrice', {
-      header: () => <span>Total Buying Price</span>
-    }),
-    columnHelper.accessor('defaultMarkup', {
-      header: () => <span>Default Markup Rate</span>
-    }),
-    columnHelper.accessor('currentMarkup', {
-      header: () => <span>Current Markup Rate</span>
-    }),
-    columnHelper.accessor('appliedMarkupValue', {
-      header: () => <span>Applied Markup Value</span>
-    }),
-    columnHelper.accessor('totalSellingPrice', {
-      header: () => <span>Total Selling Price</span>
-    }),
-    columnHelper.accessor('discountPercentage', {
-      header: () => <span>Discount in %</span>
-    }),
-    columnHelper.accessor('discountAmount', {
-      header: () => <span>Discount In Amount</span>
+    columnHelper.accessor('discount', {
+      header: () => <span>Discount</span>
     }),
     columnHelper.accessor('netInvoiceAmount', {
-      header: () => <span>Net Invoiced Amount</span>
+      header: () => <span>Net Invoice Amount</span>
     }),
     columnHelper.accessor('totalPaid', {
       header: () => <span>Total Paid Amount</span>
     }),
-    columnHelper.accessor('totalDueAmount', {
-      header: () => <span>Total Due Amount</span>
+    columnHelper.accessor('totalDue', {
+      header: () => <span>Total Due</span>
     }),
     columnHelper.accessor('grossMargin', {
       header: () => <span>Gross Margin</span>
-    })
-
-    // columnHelper.accessor('salesChannel', {
-    //   header: () => <span>Sales Channel</span>,
-    //   accessorFn: salesChannelAccessorFn
-    // }),
+    }),
+    
   ];
 
   const summaryReportListColumns = [
@@ -135,8 +111,8 @@ const ReportTable = ({ data, reportValue }) => {
             ? detailReportListColumns
             : summaryReportListColumns
         }
-        data={reportValue == '1' ? data?.reportList : data?.summaryReport}
-        title="Tour Package Details Report"
+        data={reportValue == '1' ? data?.detailsReport : data?.summaryReport}
+        title="Visa Package Details Report"
       />
     </div>
   );

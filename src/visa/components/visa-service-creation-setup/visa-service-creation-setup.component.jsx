@@ -1,10 +1,11 @@
 import React, { Fragment, useRef, useState } from 'react';
 import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { useLocation } from 'react-router';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { VisaServiceCreationStepOne } from './form-step-components/visa-service-creation-step-one.component';
 import { VisaServiceCreationStepTwo } from './form-step-components/visa-service-creation-step-two.component';
+import { useLocation } from 'react-router-dom';
+
 
 const COLOR_CODE = '#362465';
 const stepData = [
@@ -28,15 +29,10 @@ export const VisaServiceCreationSetup = () => {
   const nextStep = () => {
     setStep((current) => current + 1);
   };
-  const handleButtonClick = () => {
-    buttonstep1Ref.current.click();
-  };
-  const handleSecondButtonClick = () => {
-    buttonstep2Ref.current.click();
-  };
 
   const stepForms = [
     <VisaServiceCreationStepOne
+      state={state}
       key={0}
       formData={formData}
       setFormData={setFormData}
@@ -55,7 +51,6 @@ export const VisaServiceCreationSetup = () => {
   const StepFormComponent = () => {
     return stepForms[step - 1];
   };
-  console.log({ formData });
 
   return (
     <Fragment>
@@ -91,7 +86,7 @@ export const VisaServiceCreationSetup = () => {
               type="submit"
               className="px-5"
               onClick={() => {
-                handleButtonClick();
+                buttonstep1Ref.current.click();
               }}>
               Continue
             </Button>
@@ -102,7 +97,9 @@ export const VisaServiceCreationSetup = () => {
               variant="secondary"
               type="submit"
               className="px-5"
-              onClick={handleSecondButtonClick}>
+              onClick={() => {
+                buttonstep2Ref.current.click();
+              }}>
               Save
             </Button>
             <Button
@@ -178,4 +175,3 @@ const StepCountComponent = ({
     </div>
   );
 };
-

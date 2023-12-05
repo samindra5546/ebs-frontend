@@ -1,18 +1,24 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useEffect } from 'react';
 import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
+import {
+  EditAction,
+  DeleteAction
+} from '../../../tour/components/common/CustomTourTableActions';
+import { TableLoaderSkeleton } from '../../../tour/components/common/table';
 
 const VisaServiceList = () => {
   const columnHelper = createColumnHelper();
   const navigate = useNavigate();
 
+
   const {
     data: countryWiseVisaServiceList,
-    isLoading: generalInquiriesLoading,
-    refetch: generalInquiryRefetch
+    isLoading: countryWiseVisaServiceListLoading,
+    refetch: countryWiseVisaServiceListRefetch
   } = useVisaQuery(
     [`general-inquiry`],
     // `/tourInquiries?page=${page}&size=${size}`,
@@ -23,6 +29,42 @@ const VisaServiceList = () => {
       }
     }
   );
+
+  // //updated visa service name
+  // const {
+  //   data: inheritFromVisaNameList,
+  //   isLoading: inheritFromVisaNameListLoading,
+  //   refetch: inheritFromVisaNameRefetch
+  // } = useVisaQuery([`inherit-from + ${inheritFromText}`]);
+
+  //action function
+  const countryWiseVisaListAction = (row) => {
+    return countryWiseVisaServiceListLoading ? (
+      <TableLoaderSkeleton roleDeleteLoading />
+    ) : (
+      <>
+        <div className="d-flex gap-1 justify-content-center">
+          <EditAction
+            onCLick={() => {
+               navigate('/visa/country-visa-service', {
+                 state: {
+                   // inquiryId: row?.original?.inquiryId,
+                   bookingId: row?.original?.id
+                 }
+               });
+              console.log({ row });
+            }}
+          />
+
+          <DeleteAction
+            onCLick={() => {
+              // bookedPackageDeclineHandler(row?.original.id);
+            }}
+          />
+        </div>
+      </>
+    );
+  };
 
   const VisaServiceColumns = [
     columnHelper.accessor('visaServiceName', {
@@ -101,14 +143,18 @@ const VisaServiceList = () => {
           )}
         </>
       )
+    }),
+    columnHelper.accessor('id', {
+      header: () => <span>Action</span>,
+      cell: ({row}) => countryWiseVisaListAction(row)
     })
-    // // columnHelper.accessor('id', {
-    //   header: () => <span>Action</span>,
-    //   cell: packageTagActionFn
-    // })
   ];
 
   console.log({ countryWiseVisaServiceList });
+
+  useEffect(() => {
+    countryWiseVisaServiceListRefetch();
+  }, []);
 
   return (
     <Fragment>
@@ -121,7 +167,7 @@ const VisaServiceList = () => {
       <div className="d-flex justify-content-end mb-4">
         <button
           className="btn btn-secondary"
-          onClick={() => navigate('/visa/visa-service/create')}>
+          onClick={() => navigate('/visa/country-visa-service')}>
           {'Create'}
         </button>
       </div>

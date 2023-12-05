@@ -25,7 +25,7 @@ export const VisaServiceCreationStepTwo = ({
     watch,
     formState: { errors }
   } = useForm({
-    //  defaultValues: state,
+    defaultValues: formData,
     mode: 'all',
     resolver: yupResolver(stepTwoSchema)
   });
@@ -58,7 +58,7 @@ export const VisaServiceCreationStepTwo = ({
       <div className="card-header">
         <h4 className="card-title">Visa Guidelines</h4>
       </div>
-      <form onSubmit={onSubmit}>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <div className="card-body">
           <div className="form-validation">
             <div className="row">
@@ -149,9 +149,6 @@ export const VisaServiceCreationStepTwo = ({
                 <Button
                   style={{ display: 'none' }}
                   ref={buttonstep2Ref}
-                  onClick={() => {
-                    onSubmit();
-                  }}
                   type="submit">
                   {' '}
                   Submit

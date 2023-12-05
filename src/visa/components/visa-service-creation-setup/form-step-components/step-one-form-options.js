@@ -25,7 +25,7 @@ export const defaultValues = {
 };
 
 export const schema = yup.object().shape({
-  isActive: yup.boolean().required('Visa status is required'),
+  isActive: yup.boolean(),
 
   visaCountryId: yup
     .number()
@@ -43,10 +43,10 @@ export const schema = yup.object().shape({
   visaTypeId: yup.number().required('Visa type is required'),
   visaEntryTypeId: yup.number().required('Entry type is required'),
 
-  validity: yup.number().required('Validity is required'),
-  maxStay: yup.number().required('Maximum stay is required'),
+  validity: yup.string().required('Validity is required'),
+  maxStay: yup.string().required('Maximum stay is required'),
 
-  processingTime: yup.number().required('Processing time is required'),
+  processingTime: yup.string().required('Processing time is required'),
   salesChannel: yup.number().required('Sales channel is required')
 });
 

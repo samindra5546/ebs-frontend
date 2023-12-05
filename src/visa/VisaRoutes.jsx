@@ -16,7 +16,7 @@ const VisaRoutes = [
     element: <InquiryResponseVisa />
   },
   {
-    path: 'visa-service/create',
+    path: 'country-visa-service',
     element: <VisaServiceCreation />
   },
   {

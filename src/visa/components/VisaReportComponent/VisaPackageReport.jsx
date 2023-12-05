@@ -2,10 +2,8 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useRef, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Controller, useForm } from 'react-hook-form';
-
 import * as yup from 'yup';
 import ReportTable from './ReportTable';
-// import FormLabel from '../../components/common/FormLabel';
 import {
   CustomInput,
   CustomSelect
@@ -20,9 +18,10 @@ const VisaPackageReport = () => {
   const [summaryReportData, setSummaryReportData] = useState('');
   const isDownloadDisabledRef = useRef(true);
 
-  const tourReportSchema = yup
+  const visaReportSchema = yup
     .object({
-      packageModeList: yup.mixed().required('Select a package type'),
+      // packagesNameList: yup.mixed().required('Select a package type'),
+      // reportCountryList: yup.mixed().required('Select a Country type'),
       fromDate: yup.date().required('Select a start date'),
       toDate: yup
         .date()
@@ -34,59 +33,15 @@ const VisaPackageReport = () => {
   const { control, handleSubmit, reset, setValue, register, getValues } =
     useForm({
       mode: 'all',
-      resolver: yupResolver(tourReportSchema)
+      resolver: yupResolver(visaReportSchema)
     });
 
-  // get all packge mode list
-  const { refetch: packageModeListRefetch, data: packageModeList } =
+
+  // get all country name list
+  const { refetch: packagesNameRefetch, data: reportCountryList } =
     useVisaQuery(
-      ['package-mode-list'],
-      `/tourPackages/packageModes`,
-
-      {
-        select: (res) =>
-          res?.map((entry) => ({
-            id: entry?.name,
-            value: entry?.name,
-            label: entry?.displayName
-          }))
-      }
-    );
-
-  // get all used location list
-  const { refetch, data: allUsedLocationList } = useVisaQuery(
-    ['used-location-list'],
-    `/locations/locationUsedDropdown`,
-
-    {
-      select: (res) =>
-        res?.map((entry) => ({
-          id: entry?.id,
-          value: entry?.id,
-          label: entry?.displayName
-        }))
-    }
-  );
-  // get all packages name list
-  const { refetch: packagesNameRefetch, data: packagesName } = useVisaQuery(
-    ['package-name-list'],
-    `/tourPackages/packageNameDropdown`,
-
-    {
-      select: (res) =>
-        res?.map((entry) => ({
-          id: entry?.id,
-          value: entry?.id,
-          label: entry?.displayName
-        }))
-    }
-  );
-
-  // get all packages category dropdown
-  const { refetch: packagesCategoryRefetch, data: packagesCategory } =
-    useVisaQuery(
-      ['package-category-list'],
-      `/tourPackages/categoryDropdown`,
+      ['country-name-list'],
+      `/visaService/usedCountryNameDropdown`,
 
       {
         select: (res) =>
@@ -98,9 +53,24 @@ const VisaPackageReport = () => {
       }
     );
 
+  // get all packages category dropdown
+  const { refetch: packagesRefetch, data: packagesNameList } = useVisaQuery(
+    ['package-list'],
+    `/visaService/packageNameDropdown`,
+
+    {
+      select: (res) =>
+        res?.map((entry) => ({
+          id: entry?.id,
+          value: entry?.id,
+          label: entry?.displayName
+        }))
+    }
+  );
+
   // detail report create mutation
-  const { mutate: tourDetailReportMutate } = useVisaPost(
-    `/tourReports/packageDetailsReport`,
+  const { mutate: visaDetailReportMutate } = useVisaPost(
+    `/visaReport/visaBookingDetailsReport`,
 
     {
       onSuccess: (data) => {
@@ -111,7 +81,7 @@ const VisaPackageReport = () => {
 
   // summary report create mutation
   const { mutate: tourSummaryReportMutate } = useVisaPost(
-    `/tourReports/packageDetailsSummaryReport`,
+    `/visaReport/visaBookingDetailsReport/packageDetailsSummaryReport`,
 
     {
       onSuccess: (data) => {
@@ -124,7 +94,7 @@ const VisaPackageReport = () => {
   const {
     mutate: detailReportExcelMutate,
     isLoading: detailReportExcelLoading
-  } = useVisaPostFile(`/tourReports/detailsReport/exportExcel`);
+  } = useVisaPostFile(`/visaReport/visaBookingDetailsReportExcel`);
   // Summary Report Excel Download
   const {
     mutate: summaryReportExcelMutate,
@@ -133,24 +103,20 @@ const VisaPackageReport = () => {
   //
 
   const createRequestBody = (data) => {
-    const reportPackageList = data?.reportPackageList
+    const packagesNameList = data?.packagesNameList
       ?.map((item) => item.id)
       .join();
-    const reportLocationList = data?.reportLocationList
+    const reportCountryList = data?.reportCountryList
       ?.map((item) => item.id)
       .join();
-    const reportCategoryList = data?.reportCategoryList
-      ?.map((item) => item.id)
-      .join();
+    
 
     const reqBody = {
       fromDate: data?.fromDate,
       toDate: data?.toDate,
       isBookingDate: data?.isBookingDate,
-      tourPackageIds: reportPackageList,
-      locationIds: reportLocationList,
-      packageCategoryIds: reportCategoryList,
-      packageType: data?.packageModeList
+      countryId: reportCountryList,
+      visaPackageId: packagesNameList
     };
 
     return reqBody;
@@ -160,7 +126,7 @@ const VisaPackageReport = () => {
     const reqBody = createRequestBody(data);
 
     getValues('reportType') == '1'
-      ? tourDetailReportMutate(reqBody)
+      ? visaDetailReportMutate(reqBody)
       : tourSummaryReportMutate(reqBody);
     isDownloadDisabledRef.current = false;
   };
@@ -191,7 +157,7 @@ const VisaPackageReport = () => {
 
   return (
     <div>
-      <TourPageTitle activeMenu="Tour Package" motherMenu="Reports" />
+      <TourPageTitle activeMenu="Visa Package" motherMenu="Reports" />
 
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <Fragment>
@@ -212,7 +178,7 @@ const VisaPackageReport = () => {
                     id="inlineRadio1"
                   />
                   <label className="form-check-label" htmlFor="inlineRadio1">
-                    Tour Package Details Report
+                    Visa Package Details Report
                   </label>
                 </div>
                 <div className="form-check form-check-inline cursor-pointer">
@@ -224,7 +190,7 @@ const VisaPackageReport = () => {
                     id="inlineRadio2"
                   />
                   <label className="form-check-label" htmlFor="inlineRadio2">
-                    Tour Package Summary Report
+                    Visa Package Summary Report
                   </label>
                 </div>
               </div>
@@ -237,7 +203,6 @@ const VisaPackageReport = () => {
               <h4>Report Filtering Criteria</h4>
             </div>
 
-         
             <div className="row mb-3">
               <div className="col-xl-6">
                 <div className="form-group mb-3 mx-3 row">
@@ -245,9 +210,9 @@ const VisaPackageReport = () => {
                     <CustomSelect
                       control={control}
                       // defaultValue={stepOneData?.packageTag}
-                      name="reportPackageList"
-                      label="Package name"
-                      options={packagesName}
+                      name="reportCountryList"
+                      label="Country"
+                      options={reportCountryList}
                       // isRequired
                       isMultiSelect
                     />
@@ -266,9 +231,9 @@ const VisaPackageReport = () => {
                     <CustomSelect
                       control={control}
                       // defaultValue={stepOneData?.packageTag}
-                      name="reportCategoryList"
-                      label="Category name"
-                      options={packagesCategory}
+                      name="packagesNameList"
+                      label="Visa Package name"
+                      options={packagesNameList}
                       // isRequired
                       isMultiSelect
                     />
@@ -309,7 +274,7 @@ const VisaPackageReport = () => {
                         className="form-check-input me-0 "
                         {...register('isBookingDate')}
                       />
-                      <span className="px-2">Journey Date</span>
+                      <span className="px-2">Estimated Journey Date</span>
                     </p>
                   </div>
                 </div>
