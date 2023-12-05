@@ -20,11 +20,20 @@ export const VisaServiceCreationStepOne = ({
 }) => {
   const [inheritFromText, setInheritFromText] = useState('');
 
-  const { register, handleSubmit, control, errors } = useForm({
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors }
+  } = useForm({
     mode: 'all',
     defaultValues: defaultValues,
     resolver: yupResolver(schema)
   });
+  console.log(
+    '🚀 ~ file: visa-service-creation-step-one.component.jsx:28 ~ errors:',
+    errors
+  );
 
   //api calls
   //visa service name
@@ -401,3 +410,4 @@ export const VisaServiceCreationStepOne = ({
     </div>
   );
 };
+

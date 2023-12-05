@@ -44,8 +44,9 @@ export const schema = yup.object().shape({
   entryType: yup.number().required('Entry type is required'),
 
   validity: yup.number().required('Validity is required'),
-  maximumStay: yup.number().required('Maximum stay is required'),
+  maxStay: yup.number().required('Maximum stay is required'),
 
   processingTime: yup.number().required('Processing time is required'),
   salesChannel: yup.number().required('Sales channel is required')
 });
+

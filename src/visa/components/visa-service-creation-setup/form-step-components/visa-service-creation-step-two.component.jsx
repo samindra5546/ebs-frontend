@@ -36,11 +36,16 @@ export const VisaServiceCreationStepTwo = ({
     });
 
   const onSubmit = handleSubmit((data) => {
-    setFormData((prevFormData) => ({
-      ...prevFormData,
-      ...data
-    }));
-    coutryWiseVisaMutate(formData);
+    setFormData((prevFormData) => {
+      const updatedData = {
+        ...prevFormData,
+        ...data
+      };
+
+      coutryWiseVisaMutate(updatedData);
+
+      return updatedData;
+    });
   });
 
   console.log({ formData });
@@ -157,3 +162,4 @@ export const VisaServiceCreationStepTwo = ({
     </div>
   );
 };
+

@@ -17,11 +17,11 @@ export const VisaServiceCreationSetup = () => {
   const visaService = state?.visaService;
 
   const [formData, setFormData] = useState({});
-  const button1Ref = useRef("");
-  const buttonstep1Ref = useRef("");
-  const buttonstep2Ref = useRef("");
+  const button1Ref = useRef('');
+  const buttonstep1Ref = useRef('');
+  const buttonstep2Ref = useRef('');
 
-  const [step, setStep] = useState(2);
+  const [step, setStep] = useState(1);
   const prevStep = () => {
     setStep((current) => current - 1);
   };
@@ -30,13 +30,10 @@ export const VisaServiceCreationSetup = () => {
   };
   const handleButtonClick = () => {
     buttonstep1Ref.current.click();
-
   };
-  // const handleSecondButtonClick = () => {
-  //   buttonstep2Ref.current.click();
-
-  // };
-
+  const handleSecondButtonClick = () => {
+    buttonstep2Ref.current.click();
+  };
 
   const stepForms = [
     <VisaServiceCreationStepOne
@@ -105,7 +102,7 @@ export const VisaServiceCreationSetup = () => {
               variant="secondary"
               type="submit"
               className="px-5"
-              onClick={handleButtonClick}>
+              onClick={handleSecondButtonClick}>
               Save
             </Button>
             <Button
@@ -181,3 +178,4 @@ const StepCountComponent = ({
     </div>
   );
 };
+
