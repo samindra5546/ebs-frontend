@@ -1,5 +1,7 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
@@ -14,7 +16,6 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
@@ -38,9 +39,9 @@ const InsuranceInquiryRequestResponse = () => {
         .integer('Number of travellers must be a whole number')
         .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required'),
-      inquiryResponseAddDto: yup
+      inquiryResponseDto: yup
         .object({
-          inquiryStatuses: yup
+          inquiryStatus: yup
             .number('Status is required')
             .required('Status is required')
             .transform((p, o) => (o === '' ? null : p)),
@@ -57,9 +58,11 @@ const InsuranceInquiryRequestResponse = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, reset } = useValidatedForm(
-    inquiryResponseSchema
-  );
+  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
+    resolver: yupResolver(inquiryResponseSchema),
+    mode: 'all',
+    defaultValues: { inquiryResponseDto: { id: 0 } }
+  });
 
   const { data: { data: countryOptions = [] } = {} } = useQuery([
     '/api/Common/DropdownForCountries'
@@ -113,6 +116,13 @@ const InsuranceInquiryRequestResponse = () => {
       }
     },
     {
+      name: 'address',
+      required: true,
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
       name: 'destinationCountryId',
       label: 'Destination Country',
       required: true,
@@ -139,13 +149,13 @@ const InsuranceInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'inquiryResponseAddDto.nextReminderDate',
+      name: 'inquiryResponseDto.nextReminderDate',
       label: 'Next Reminder Date',
       required: true,
       controller: DatePickerController
     },
     {
-      name: 'inquiryResponseAddDto.inquiryStatuses',
+      name: 'inquiryResponseDto.inquiryStatus',
       label: 'Inquiry Status',
       required: true,
       controller: SelectInputController,
@@ -154,7 +164,7 @@ const InsuranceInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'inquiryResponseAddDto.responseMessage',
+      name: 'inquiryResponseDto.responseMessage',
       label: 'Response Message',
       required: true,
       controller: TextAreaInputController
@@ -166,6 +176,18 @@ const InsuranceInquiryRequestResponse = () => {
       if (data[el.name]) {
         setValue(el.name, data[el.name]);
       }
+    });
+  };
+
+  const setInquiryResponseFormValues = (data) => {
+    setValue('inquiryResponseDto.id', data?.id);
+    setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatusId);
+    setValue('inquiryResponseDto.responseMessage', data?.responseMessage);
+    setValue('inquiryResponseDto.nextReminderDate', data?.nextReminderDate);
+
+    window.scrollTo({
+      behavior: 'smooth',
+      top: 600
     });
   };
   //#endregion
@@ -216,19 +238,20 @@ const InsuranceInquiryRequestResponse = () => {
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'inqueryStatus'
+      field: 'inquiryStatus'
     },
     {
       field: 'action',
       headerName: 'Actions',
       headerClasses: 'text-center sticky-col-right w-5',
       bodyClasses: 'text-center sticky-col-right',
-      renderCell: ({ index }) => {
+      renderCell: ({ index, row }) => {
         return index === 0 ? (
           <div className="d-flex gap-1 justify-content-center">
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
-              title="Edit">
+              title="Edit"
+              onClick={() => setInquiryResponseFormValues(row)}>
               <i className="fas fa-edit"></i>
             </button>
             <button
@@ -266,8 +289,9 @@ const InsuranceInquiryRequestResponse = () => {
 
   const handleFormSubmit = (data) => {
     data['id'] = inquiryRequestDetails?.insuranceBookingId;
-    data['inquiryResponseAddDto'].bookingId =
+    data['inquiryResponseDto'].bookingId =
       inquiryRequestDetails?.insuranceBookingId;
+
     inquiryResponseMutation(data);
   };
 

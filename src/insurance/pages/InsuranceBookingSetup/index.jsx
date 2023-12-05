@@ -52,7 +52,7 @@ const InsuranceBookingSetup = () => {
       {!bookingIdQuery && !bookingCodeQuery ? (
         <div className="card alert alert-warning" role="alert">
           <p className="m-0">
-            Provide <strong>Booking ID</strong> to get booking info
+            Provide <strong>Request ID</strong> to get booking info
           </p>
         </div>
       ) : (
