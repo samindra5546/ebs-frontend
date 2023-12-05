@@ -1,16 +1,13 @@
-// import { DevTool } from '@hookform/devtools';
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import {
   CustomInput,
   CustomSelect
 } from '../../../../tour/components/hook-form-components';
-// import { dataCountryList } from '../staticData';
-import { defaultValues, schema } from './step-one-form-options';
 import { Button } from 'react-bootstrap';
 import { useVisaQuery } from '../../../visa-api/visaQueryClient';
-// import { useVisaQuery } from '../../../visa-api/visaQueryClient';
+import { defaultValues, schema } from './step-one-form-options';
 
 export const VisaServiceCreationStepOne = ({
   buttonstep1Ref,
@@ -24,10 +21,11 @@ export const VisaServiceCreationStepOne = ({
     register,
     handleSubmit,
     control,
-    formState: { errors }
+    formState: { errors },
+    setValue
   } = useForm({
     mode: 'all',
-    defaultValues: defaultValues,
+    defaultValues: formData,
     resolver: yupResolver(schema)
   });
   console.log(
@@ -104,9 +102,9 @@ export const VisaServiceCreationStepOne = ({
   const [isActive] = useWatch({ control, name: ['isActive'] });
 
   const feeDefaults = {
-    visaFeePerPerson: null,
-    serviceChargePerPerson: null,
-    totalChargePerPersonInWeb: null
+    visaFeePerPerson: 0,
+    serviceChargePerPerson: 0,
+    totalChargePerPersonInWeb: 0
   };
   const [feeValues, setFeeValues] = useState(feeDefaults);
 
@@ -120,6 +118,10 @@ export const VisaServiceCreationStepOne = ({
         ...prev,
         totalChargePerPersonInWeb: visaFeePerPerson + serviceChargePerPerson
       }));
+      setValue(
+        'totalChargePerPersonInWeb',
+        visaFeePerPerson + serviceChargePerPerson
+      );
     }
   }, [feeValues?.visaFeePerPerson, feeValues?.serviceChargePerPerson]);
 
@@ -392,18 +394,13 @@ export const VisaServiceCreationStepOne = ({
                       className="col-4 d-flex align-items-center"
                       style={{ fontSize: '1rem', cursor: 'default' }}>
                       <input
+                        readOnly
                         type="number"
                         id="totalChargePerPersonInWeb"
                         {...register('totalChargePerPersonInWeb')}
                         className="form-control fs-6 d-flex align-items-center justify-content-end text-truncate"
                         style={{ backgroundColor: '#e9ecef' }}
                         value={feeValues?.totalChargePerPersonInWeb}
-                        onChange={(e) =>
-                          setFeeValues((prev) => ({
-                            ...prev,
-                            totalChargePerPersonInWeb: e.target?.value
-                          }))
-                        }
                       />
 
                       <strong className="text-end" style={{ width: '5ch' }}>
