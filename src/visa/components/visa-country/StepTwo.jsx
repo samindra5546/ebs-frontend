@@ -1,18 +1,15 @@
 import React, { Fragment } from 'react';
 import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useFieldArray, useForm } from 'react-hook-form';
+import { useVisaPost } from '../../visa-api/visaQueryClient';
 
-const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
-  const visaCountrySchema = yup
+const StepTwo = ({ prevStep, formData, setFormData }) => {
+  const visaCountryStepTwoSchema = yup
     .object({
-      name: yup
-        .string()
-        .trim()
-        .required('Visa Country Name is required')
-        .max(20, "Visa Country Name shouldn't be larger than 20 characters"),
-
       faq: yup.array().of(
         yup.object().shape({
+          serialNumber: yup.string(),
           question: yup.string(),
           answer: yup.string()
           // .number().transform((_, val) => (val === '' ? null : Number(val)))
@@ -34,7 +31,7 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
     formState: { errors }
   } = useForm({
     mode: 'all',
-    // resolver: yupResolver(visaCountrySchema),
+    resolver: yupResolver(visaCountryStepTwoSchema),
     defaultValues: formData.stepTwo
   });
 
@@ -43,19 +40,33 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
     control
   });
 
-  const handleFormSubmit = (data) => {
-    console.log('data----', data);
-
-    setFormData((prevState) => {
-      const updatedData = { ...prevState, stepTwo: data };
-      console.log('updatedData', updatedData);
-      return updatedData;
+  const { mutate: addCountryMutate, isLoading: addCountryLoading } =
+    useVisaPost(`/visaCountry`, {
+      onSuccess: (response) => {}
     });
 
-    // nextStep();
-  };
+  const handleFormSubmit = (data) => {
+    setFormData((prevState) => {
+      const updatedData = { ...prevState, stepTwo: data };
+      // console.log('updatedData', updatedData);
 
-  console.log('errors', errors);
+      const formData2 = new FormData();
+
+      formData2.append('imageFile', updatedData?.stepOne?.imageFile);
+      formData2.append('bannerFile', updatedData?.stepOne?.bannerFile);
+
+      const obj = {
+        countryId: updatedData?.stepOne?.countryId,
+        isActive: updatedData?.stepOne?.isActive,
+        countryTagIdentifierRequests: updatedData?.stepOne?.tags,
+        countryWiseFAQRequests: updatedData?.stepTwo?.faq
+      };
+
+      formData2.append('request', JSON.stringify(obj));
+      addCountryMutate(formData2);
+      return updatedData;
+    });
+  };
 
   return (
     <Fragment>
@@ -63,11 +74,11 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
         <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
           <div className="card">
             <div className="card-body">
-              <div className="row">
-                {fields.map((field, index) => (
-                  <Fragment key={index}>
+              {fields.map((field, index) => (
+                <Fragment key={index}>
+                  <div className="row">
                     <div className="col-md-1 mt-3" style={{ width: '80px' }}>
-                      <label className="form-label fw-bold">
+                      <label className="form-label fw-bold mb-3">
                         SL No
                         <span className="text-danger">&nbsp;</span>
                       </label>
@@ -88,6 +99,14 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
                         </p>
                       )}
                     </div>
+
+                    <input
+                      className="form-control"
+                      placeholder="Write serialNumber"
+                      {...register(`faq.${index}.serialNumber`)}
+                      value={index + 1}
+                      type="hidden"
+                    />
 
                     <div className="col-md-4 mt-3">
                       <label className="form-label fw-bold">
@@ -149,18 +168,9 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
                         </button>
                       )}
                     </div>
-                  </Fragment>
-                ))}
-
-                {/* <div className="col-md-1 mt-5">
-                  <button
-                    type="button"
-                    className="btn btn-success px-2 py-0"
-                    onClick={() => append({ question: '', answer: '' })}>
-                    <i className="fa-solid fa-plus"></i>
-                  </button>
-                </div> */}
-              </div>
+                  </div>
+                </Fragment>
+              ))}
             </div>
           </div>
 
@@ -171,7 +181,9 @@ const StepTwo = ({ nextStep, prevStep, formData, setFormData }) => {
               style={{ marginRight: '10px' }}>
               Previous
             </button>
-            <button className="btn btn-secondary">Save Country</button>
+            <button className="btn btn-secondary" type="submit">
+              Save Country
+            </button>
           </div>
         </form>
       </div>

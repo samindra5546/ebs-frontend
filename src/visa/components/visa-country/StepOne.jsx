@@ -1,16 +1,16 @@
-import React, { Fragment, useEffect, useRef, useState } from 'react';
+import React, { Fragment } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 // import MyJoditEditor from '../../../tour/components/hook-form-components/MyJoditEditor';
 import Select from 'react-select';
 import PackageTourImageDropzone from '../../../tour/components/package/PackageTourImageDropzone';
+import { useVisaQuery } from '../../visa-api/visaQueryClient';
 
 export const StepOne = ({ nextStep, formData, setFormData }) => {
-  const visaCountrySchema = yup
+  const visaCountryStepOneSchema = yup
     .object({
-      name: yup
+      countryId: yup
         .string()
         .trim()
         .required('Visa Country Name is required')
@@ -18,11 +18,25 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
 
       tags: yup.array().of(
         yup.object().shape({
-          tagIdentifier: yup.string(),
-          tagPosition: yup.string()
+          tagIdentifierId: yup.string(),
+          displayPosition: yup.string()
           // .number().transform((_, val) => (val === '' ? null : Number(val)))
         })
-      )
+      ),
+
+      imageFile: yup
+        .mixed()
+        .test('fileSize', 'Maximum file size 6MB', (value) => {
+          return value?.size <= 6000000;
+        })
+        .required('Visa Service Image is required'),
+
+      bannerFile: yup
+        .mixed()
+        .test('fileSize', 'Maximum file size 6MB', (value) => {
+          return value?.size <= 6000000;
+        })
+        .required('Country Banner Image is required')
     })
     .required();
 
@@ -39,7 +53,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
     formState: { errors }
   } = useForm({
     mode: 'all',
-    // resolver: yupResolver(visaCountrySchema),
+    resolver: yupResolver(visaCountryStepOneSchema),
     defaultValues: formData?.stepOne
   });
 
@@ -50,15 +64,20 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
 
   const activeStatus = watch('isActive');
 
+  const { data: dataCountryList, refetch: refetchCountry } = useVisaQuery(
+    'country_list',
+    `/visaCountry/countryInfo`
+  );
+
+  const { data: dataTagList, refetch: refetchTag } = useVisaQuery(
+    'tag_list',
+    `/visaCountry/tagIdentifiers`
+  );
+
   const handleFormSubmit = (data) => {
-    console.log('data----', data);
-
     setFormData((prevState) => ({ ...prevState, stepOne: data }));
-
     nextStep();
   };
-
-  console.log('errors', errors);
 
   return (
     <Fragment>
@@ -75,30 +94,40 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
 
                   <Controller
                     control={control}
-                    defaultValue="1"
-                    name="name"
+                    // defaultValue="1"
+                    name="countryId"
                     rules={{ required: true }}
                     render={({ field, value, name, ref }) => (
                       <Select
                         name={field.name}
                         inputRef={field.ref}
-                        options={[
-                          { value: '1', label: 'Bangladesh' },
-                          { value: '2', label: 'Bhutan' },
-                          { value: '3', label: 'Maldives' }
-                        ]}
-                        value={[
-                          { value: '1', label: 'Bangladesh' },
-                          { value: '2', label: 'Bhutan' },
-                          { value: '3', label: 'Maldives' }
-                        ].find((c) => c.value === field.value)}
+                        options={dataCountryList?.map((country) => ({
+                          value: country?.countryId,
+                          label:
+                            country?.countryName +
+                            ' (' +
+                            country?.countryCode +
+                            ')'
+                        }))}
+                        value={dataCountryList
+                          ?.map((country) => ({
+                            value: country?.countryId,
+                            label:
+                              country?.countryName +
+                              ' (' +
+                              country?.countryCode +
+                              ')'
+                          }))
+                          .find((c) => c.value === field.value)}
                         onChange={(val) => field.onChange(val.value)}
                       />
                     )}
                   />
 
                   {errors && (
-                    <p className="text-danger m-0">{errors.name?.message}</p>
+                    <p className="text-danger m-0">
+                      {errors.countryId?.message}
+                    </p>
                   )}
                 </div>
 
@@ -127,14 +156,14 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                 <div className="col-md-6">
                   <label className="form-label fw-bold">
                     Visa Service Image
-                    <span className="text-danger">&nbsp;</span>
+                    <span className="text-danger">&nbsp;*</span>
                   </label>
                   <PackageTourImageDropzone
                     control={control}
                     lengthInfo={`(Width: 800px X Height: 400px)`}
                     aspectRatioInfo={'450/200'}
                     widthInfo={'350px'}
-                    registerName={'image'}
+                    registerName={'imageFile'}
                     maxSize={2}
                     // registerpath={(v) => setValue(`image.path`, v?.path)}
                     isDisableIndex
@@ -144,23 +173,23 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                 <div className="col-md-6">
                   <label className="form-label fw-bold">
                     Country Banner Image
-                    <span className="text-danger">&nbsp;</span>
+                    <span className="text-danger">&nbsp;*</span>
                   </label>
                   <PackageTourImageDropzone
                     control={control}
                     lengthInfo={`(Width: 800px X Height: 400px)`}
                     aspectRatioInfo={'450/200'}
                     widthInfo={'350px'}
-                    registerName={'image2'}
+                    registerName={'bannerFile'}
                     maxSize={2}
                     // registerpath={(v) => setValue(`image.path`, v?.path)}
                   />
                 </div>
               </div>
 
-              <div className="row">
-                {fields.map((field, index) => (
-                  <Fragment key={index}>
+              {fields.map((field, index) => (
+                <Fragment key={index}>
+                  <div className="row">
                     <div className="col-md-6 mt-3">
                       <label className="form-label fw-bold">
                         Tag Identifier
@@ -169,14 +198,17 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                       <select
                         className="form-select"
                         defaultValue=""
-                        {...register(`tags.${index}.tagIdentifier`)}>
+                        {...register(`tags.${index}.tagIdentifierId`)}>
                         <option value="">--Select--</option>
-                        <option value="Identifier 1">Identifier 1</option>
-                        <option value="Identifier 2">Identifier 2</option>
+                        {dataTagList?.map((tag, index) => (
+                          <option key={index} value={tag.id}>
+                            {tag.name}
+                          </option>
+                        ))}
                       </select>
                       {errors && (
                         <p className="text-danger m-0">
-                          {errors.tags?.[index]?.tagIdentifier?.message}
+                          {errors.tags?.[index]?.tagIdentifierId?.message}
                         </p>
                       )}
                     </div>
@@ -189,21 +221,42 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                       <select
                         className="form-select"
                         defaultValue=""
-                        {...register(`tags.${index}.tagPosition`)}>
+                        {...register(`tags.${index}.displayPosition`)}>
                         <option value="">--Select--</option>
-                        <option value="Position 1">Position 1</option>
-                        <option value="Position 2">Position 2</option>
+                        {Array.apply(null, { length: 15 }).map(
+                          (value, index) => (
+                            <option key={index} value={index + 1}>
+                              {index + 1}
+                            </option>
+                          )
+                        )}
                       </select>
                       {errors && (
                         <p className="text-danger m-0">
-                          {errors.tags?.[index]?.tagPosition?.message}
+                          {errors.tags?.[index]?.displayPosition?.message}
                         </p>
                       )}
                     </div>
 
-                    <div className="col-md-1 mt-5">
-                      {index > 0 && (
+                    <div className="col-md-2 mt-5 d-flex gap-2">
+                      <button
+                        type="button"
+                        className="btn btn-success px-2 py-0"
+                        onClick={() =>
+                          append({ tagIdentifierId: '', displayPosition: '' })
+                        }>
+                        <i className="fa-solid fa-plus"></i>
+                      </button>
+                      {index > 0 ? (
                         <button
+                          type="button"
+                          className="btn btn-danger px-2 py-0"
+                          onClick={() => remove(index)}>
+                          <i className="bi bi-trash-fill"></i>
+                        </button>
+                      ) : (
+                        <button
+                          disabled
                           type="button"
                           className="btn btn-danger px-2 py-0"
                           onClick={() => remove(index)}>
@@ -211,20 +264,9 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                         </button>
                       )}
                     </div>
-                  </Fragment>
-                ))}
-
-                <div className="col-md-1 mt-5">
-                  <button
-                    type="button"
-                    className="btn btn-success px-2 py-0"
-                    onClick={() =>
-                      append({ tagIdentifier: '', tagPosition: '' })
-                    }>
-                    <i className="fa-solid fa-plus"></i>
-                  </button>
-                </div>
-              </div>
+                  </div>
+                </Fragment>
+              ))}
             </div>
           </div>
 

@@ -123,7 +123,7 @@ export const VisaTypeSetupComponent = () => {
             <div className="card-body">
               <div className="row">
                 <div className="col-md-12">
-                  <label className="form-label">
+                  <label className="form-label fw-bold">
                     Visa Category Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -141,7 +141,7 @@ export const VisaTypeSetupComponent = () => {
 
               <div className="row mt-3">
                 <div className="col-md-12">
-                  <label className="form-label">
+                  <label className="form-label fw-bold">
                     Description
                     <span className="text-danger">&nbsp;</span>
                   </label>
@@ -173,7 +173,7 @@ export const VisaTypeSetupComponent = () => {
 
               <div className="row mt-3">
                 <div className="col-md-4">
-                  <label className="form-label">Status</label>
+                  <label className="form-label fw-bold">Status</label>
                   <div className="form-check form-switch">
                     <input
                       role="switch"

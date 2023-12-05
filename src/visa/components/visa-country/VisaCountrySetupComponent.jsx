@@ -9,18 +9,18 @@ const COLOR_CODE = '#362465';
 const defaultValue = {
   stepOne: {
     isActive: true,
-    tags: [{ tagIdentifier: '', tagPosition: '' }]
+    tags: [{ tagIdentifierId: '', displayPosition: '' }]
   },
   stepTwo: {
-    faq: [{ question: '', answer: '' }]
+    faq: [{ serialNumber: '1', question: '', answer: '' }]
   }
 };
 
-export function VisaCountrySetupComponent() {
+export const VisaCountrySetupComponent = () => {
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState(defaultValue);
 
-  console.log('VisaCountrySetupComponent--', formData);
+  // console.log('VisaCountrySetupComponent-- formData', formData);
 
   const nextStep = () => {
     setStep(step + 1);
@@ -104,7 +104,6 @@ export function VisaCountrySetupComponent() {
       setFormData={setFormData}
     />,
     <StepTwo
-      nextStep={nextStep}
       prevStep={prevStep}
       formData={formData}
       setFormData={setFormData}
@@ -140,4 +139,4 @@ export function VisaCountrySetupComponent() {
       </div>
     </div>
   );
-}
+};
