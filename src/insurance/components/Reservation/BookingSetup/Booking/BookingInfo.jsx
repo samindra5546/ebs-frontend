@@ -20,20 +20,6 @@ const BookingInfo = ({ control }) => {
 
   const formInputs = [
     {
-      name: 'requestCode',
-      label: 'Request Id',
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
-      name: 'requestDate',
-      controller: DatePickerController,
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
       name: 'destinationCountryId',
       label: 'Destination Country',
       controller: ReactSelectInputController,

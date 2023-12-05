@@ -2,7 +2,11 @@ import React from 'react';
 import PaymentClaimForm from './Payment/PaymentClaimForm';
 import PaymentHistoryList from './Payment/PaymentHistoryList';
 
-const BookingPaymentRegistry = () => {
+const BookingPaymentRegistry = ({
+  bookingInfo = {},
+  bookingInfoLoading = false,
+  bookingInfoRefetch = () => {}
+}) => {
   return (
     <div>
       <PaymentClaimForm />
