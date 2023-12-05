@@ -132,7 +132,8 @@ const InsuranceInquiryList = () => {
 
   const searchFields = [
     {
-      name: 'Name'
+      name: 'Name',
+      label: 'Customer Name'
     },
     {
       name: 'PhoneNumber'

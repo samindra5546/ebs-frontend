@@ -31,11 +31,8 @@ const InsuranceBookings = () => {
 
   const searchFields = [
     {
-      name: 'PaymentStatus',
-      controller: SelectInputController,
-      inputProps: {
-        options: inquiryResponseStatus
-      }
+      name: 'Name',
+      label: 'Customer Name'
     },
     {
       name: 'DestinationCountryId',
@@ -57,6 +54,13 @@ const InsuranceBookings = () => {
       controller: DatePickerController,
       inputProps: {
         isQueryField: true
+      }
+    },
+    {
+      name: 'PaymentStatus',
+      controller: SelectInputController,
+      inputProps: {
+        options: inquiryResponseStatus
       }
     }
   ];
@@ -131,6 +135,9 @@ const InsuranceBookings = () => {
     },
     {
       field: 'totalDueAmount'
+    },
+    {
+      field: 'status'
     },
     {
       field: 'action',
