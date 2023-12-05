@@ -113,9 +113,13 @@ export const VisaCountrySetupComponent = () => {
   return (
     <div>
       <TourPageTitle
-        activeMenu={'Visa Country List / Visa Country Setup'}
+        activeMenu={
+          'Service Providing Country List / Service Providing Country Setup'
+        }
         motherMenu="Visa Service Configurations"
-        pageContent={'Package'}
+        pageContent={
+          'Service Providing Country List : Service Providing Country Setup'
+        }
       />
       <div>
         <CreateOrBackToList

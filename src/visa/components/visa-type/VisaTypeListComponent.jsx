@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { createColumnHelper } from '@tanstack/react-table';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import {
-  DeleteVisaAction,
+  DeleteAction,
   EditAction
 } from '../../../tour/components/common/CustomTourTableActions';
 import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
@@ -32,8 +32,8 @@ export const VisaTypeListComponent = () => {
             }}
           />
 
-          <DeleteVisaAction
-            title="Package Tag"
+          <DeleteAction
+            title="Visa Type"
             apiEndpoint={`/visaTypes`}
             id={tableInstance?.row?.original?.id}
             refetch={refetch}
@@ -43,7 +43,7 @@ export const VisaTypeListComponent = () => {
     );
   };
 
-  const PackageTagColumns = [
+  const visaTypeColumns = [
     columnHelper.accessor('name', {
       header: () => <span>Type Name</span>
     }),
@@ -83,9 +83,9 @@ export const VisaTypeListComponent = () => {
   return (
     <Fragment>
       <TourPageTitle
-        activeMenu={'Package Tag List'}
-        motherMenu="Policy"
-        pageContent={'Package Tag List : Package Tag'}
+        activeMenu={'Visa Type List'}
+        motherMenu="Visa Service Configuration"
+        pageContent={'Visa Type List : Visa Service Configuration'}
       />
 
       <div className="d-flex justify-content-end mb-4">
@@ -97,7 +97,7 @@ export const VisaTypeListComponent = () => {
       </div>
 
       <CustomTourTableClient
-        columns={PackageTagColumns}
+        columns={visaTypeColumns}
         data={data}
         title="Visa Type List"
       />

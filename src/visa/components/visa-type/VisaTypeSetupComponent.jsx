@@ -107,7 +107,7 @@ export const VisaTypeSetupComponent = () => {
       <TourPageTitle
         activeMenu={'Visa Type List / Visa Type Setup'}
         motherMenu="Visa Service Configurations"
-        pageContent={'Package'}
+        pageContent={'Visa'}
       />
       <div className="d-flex justify-content-between mb-4">
         <h2>Visa Type Setup</h2>
