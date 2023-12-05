@@ -1,6 +1,6 @@
 import { lazy } from '@loadable/component';
-import { Fragment } from 'react';
-import { VisaBookingSetup, VisaBookingList } from './pages/index';
+const VisaBookingSetup = lazy(() => import('./pages/booking/setup'));
+const VisaBookingList = lazy(() => import('./pages/booking/list'));
 
 const VisaRoutes = [
   {
