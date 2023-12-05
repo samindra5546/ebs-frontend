@@ -58,7 +58,7 @@ const InsuranceInquiryRequestResponse = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
+  const { control, handleSubmit, setValue, reset } = useForm({
     resolver: yupResolver(inquiryResponseSchema),
     mode: 'all',
     defaultValues: { inquiryResponseDto: { id: 0 } }
