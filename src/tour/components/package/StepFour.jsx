@@ -107,7 +107,7 @@ const StepFour = ({
 
                 return result.discountPrice >= 0;
               },
-              message: 'Discount price at last 0'
+              message: 'At most discount price could be Package Sales Price (Web)'
             });
           }
         )

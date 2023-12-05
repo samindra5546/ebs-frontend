@@ -1,8 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useQuery } from '@tanstack/react-query';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
 import useInsuranceUpdate from '../../../hooks/useInsuranceUpdate';
@@ -11,9 +9,11 @@ import BookingInfo from './Booking/BookingInfo';
 import PaymentDetails from './Booking/PaymentDetails';
 import TravellersInformation from './Booking/TravellersInformation';
 
-const BookingInfoUpdateForm = () => {
-  const { bookingId } = useParams();
-
+const BookingInfoUpdateForm = ({
+  bookingInfo = {},
+  bookingInfoLoading = false,
+  bookingInfoRefetch = () => {}
+}) => {
   const bookingInfoUpdateSchema = yup
     .object({
       numberOfTravelers: yup
@@ -81,15 +81,11 @@ const BookingInfoUpdateForm = () => {
     reset(data);
   };
 
-  const {
-    data: { data: bookingInfo } = {},
-    isLoading: bookingInfoLoading,
-    refetch: bookingInfoRefetch
-  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${bookingId}`], {
-    refetchOnReconnect: false,
-    refetchOnWindowFocus: false,
-    onSuccess: ({ data }) => setFormValues(data)
-  });
+  useEffect(() => {
+    if (bookingInfo?.requestCode) {
+      setFormValues(bookingInfo);
+    }
+  }, [bookingInfo]);
 
   const { mutate: bookingInfoMutation, isLoading: bookingInfoMutationLoading } =
     useInsuranceUpdate({

@@ -607,87 +607,94 @@ export const BookingForm = ({
   );
 
   // data for tour directions
-  const [tourDirections, setTourDirections] = useState([]);
-  useTourQuery(['tour-directions'], `/tourPackages/tourDirections`, {
-    onSuccess: (data) => {
-      const arr = data?.map((location) => ({
-        id: location.name,
-        name: location?.value
-      }));
-      setTourDirections(arr);
+  const { data: tourDirections } = useTourQuery(
+    ['tour-directions'],
+    `/tourPackages/tourDirections`,
+    {
+      select: (data) =>
+        data?.map((location) => ({
+          id: location.name,
+          name: location?.value
+        }))
     }
-  });
+  );
 
   // data for travel modes
-  const [travelModes, setTravelModes] = useState([]);
-  useTourQuery(['travel-modes'], `/tourPackages/travelModes`, {
-    onSuccess: (data) => {
-      const arr = data?.map((location) => ({
-        id: location.name,
-        name: location?.value
-      }));
-      setTravelModes(arr);
+  const { data: travelModes } = useTourQuery(
+    ['travel-modes'],
+    `/tourPackages/travelModes`,
+    {
+      select: (data) =>
+        data?.map((location) => ({
+          id: location.name,
+          name: location?.value
+        }))
     }
-  });
+  );
 
   // data for travel modes
-  const [packageModes, setPackageModes] = useState([]);
-  useTourQuery(['package-modes'], `/tourPackages/packageModes`, {
-    onSuccess: (data) => {
-      const arr = data?.map((packageMode) => ({
-        id: packageMode.name,
-        name: packageMode?.displayName
-      }));
-      setPackageModes(arr);
+  const { data: packageModes } = useTourQuery(
+    ['package-modes'],
+    `/tourPackages/packageModes`,
+    {
+      select: (data) =>
+        data?.map((packageMode) => ({
+          id: packageMode.name,
+          name: packageMode?.displayName
+        }))
     }
-  });
+  );
 
   // data for audiences / 'Package For'
-  const [audiences, setAudiences] = useState([]);
-  useTourQuery(['package-for-audiences'], `/tourPackages/audience/active-all`, {
-    onSuccess: (data) => {
-      const arr = data?.map((audience) => ({
-        id: audience.id,
-        name: audience?.audienceName
-      }));
-      setAudiences(arr);
+  const { data: audiences } = useTourQuery(
+    ['package-for-audiences'],
+    `/tourPackages/audience/active-all`,
+    {
+      select: (data) =>
+        data?.map((audience) => ({
+          id: audience.id,
+          name: audience?.audienceName
+        }))
     }
-  });
+  );
 
-  const [genders, setGenders] = useState([]);
-  useTourQuery(['tour-genders'], `/tourBookings/gender/list`, {
-    onSuccess: (data) => {
-      const arr = data?.map((gender) => ({
-        id: gender.value,
-        name: gender?.type
-      }));
-      setGenders(arr);
+  const { data: genders } = useTourQuery(
+    ['tour-genders'],
+    `/tourBookings/gender/list`,
+    {
+      select: (data) =>
+        data?.map((gender) => ({
+          id: gender.value,
+          name: gender?.type
+        }))
     }
-  });
-
-  // data for child policy dropdown
-  const [refundPolicyDropdown, setRefundPolicyDropdown] = useState([]);
-  useTourQuery(['refund-policy'], '/refundPolicies/active-all', {
-    onSuccess: (data) => {
-      const refundPolicyFormatted = data?.map((policy) => ({
-        id: policy?.id,
-        name: policy?.policyTitle
-      }));
-      setRefundPolicyDropdown(refundPolicyFormatted);
-    }
-  });
+  );
 
   // data for child policy dropdown
-  const [childPolicyDropdown, setChildPolicyDropdown] = useState([]);
-  useTourQuery(['child-policies'], '/childPolicies/active-all', {
-    onSuccess: (data) => {
-      const childPoliciesFormatted = data?.map((policy) => ({
-        label: policy?.policyTitle,
-        value: policy?.id
-      }));
-      setChildPolicyDropdown(childPoliciesFormatted);
+  const { data: refundPolicyDropdown } = useTourQuery(
+    ['refund-policy'],
+    '/refundPolicies/active-all',
+    {
+      select: (data) =>
+        data?.map((policy) => ({
+          id: policy?.id,
+          name: policy?.policyTitle
+        }))
     }
-  });
+  );
+
+  // data for child policy dropdown
+  const { data: childPolicyDropdown } = useTourQuery(
+    ['child-policies'],
+    '/childPolicies/active-all',
+    {
+      select: (data) =>
+        data?.map((policy) => ({
+          label: policy?.policyTitle,
+          value: policy?.id
+        }))
+    }
+  );
 
   /**
    * Number of travelers

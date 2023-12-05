@@ -1,17 +1,17 @@
-import React, { Fragment, useState } from 'react';
-import PageTitle from '../../components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../hooks/useUrlPagination';
-import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
-import { useQuery } from '@tanstack/react-query';
-import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import TablePagination from '../../components/Common/TableComponents/TablePagination';
-import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
-import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
-import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
+import TablePagination from '../../components/Common/TableComponents/TablePagination';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
+import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
+import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
+import useUrlPagination from '../../hooks/useUrlPagination';
 
 const ReissueReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -453,7 +453,7 @@ const ReissueReport = () => {
                           <React.Fragment key={i}>
                             <tr>
                               <td>{(page - 1) * size + (i + 1)}</td>
-                              <td>{data?.userId}</td>
+                              <td>{data?.userCode}</td>
                               <td className="frozen-column">
                                 {data?.userName}
                               </td>

@@ -2,13 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
-import BookingListFilters from '../../components/Reservation/Bookings/BookingListFilters';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceBookings = () => {
@@ -18,6 +21,49 @@ const InsuranceBookings = () => {
   const navigate = useNavigate();
 
   //#region Insurance Booking Queries
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
+
+  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
+    '/api/Inquiry/DropdownForInquiryResponseStatus'
+  ]);
+
+  const searchFields = [
+    {
+      name: 'Name',
+      label: 'Customer Name'
+    },
+    {
+      name: 'DestinationCountryId',
+      label: 'Destination Country',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
+      }
+    },
+    {
+      name: 'FromDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'ToDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'PaymentStatus',
+      controller: SelectInputController,
+      inputProps: {
+        options: inquiryResponseStatus
+      }
+    }
+  ];
   const {
     data: { data: allBookings = {} } = {},
     isLoading: allBookingsLoading,
@@ -50,17 +96,8 @@ const InsuranceBookings = () => {
       headerName: 'Request Id'
     },
     {
-      field: 'customerName'
-    },
-    {
-      field: 'phone'
-    },
-    {
-      field: 'email'
-    },
-    {
       field: 'destinationCountryName',
-      headerName: 'Country Name'
+      headerName: 'Destination Country'
     },
     {
       field: 'journeyDate',
@@ -73,13 +110,34 @@ const InsuranceBookings = () => {
     {
       field: 'numberOfTravelers',
       headerName: 'Traverlers Number',
-      renderCell: ({ value }) => `${value} Person`
+      bodyClasses: 'text-center'
     },
     {
       field: 'supplierName'
     },
     {
-      field: 'netInvoiceAmount'
+      field: 'customerName'
+    },
+    {
+      field: 'phone',
+      headerName: 'Customer Phone'
+    },
+    {
+      field: 'email',
+      headerName: 'Customer Email'
+    },
+    {
+      field: 'netInvoiceAmount',
+      headerName: 'Total Invoice Amount'
+    },
+    {
+      field: 'totalPaidAmount'
+    },
+    {
+      field: 'totalDueAmount'
+    },
+    {
+      field: 'status'
     },
     {
       field: 'action',
@@ -97,8 +155,8 @@ const InsuranceBookings = () => {
             </button>
             <button
               className="btn btn-danger shadow btn-xs sharp"
-              title="Decline"
-              onClick={() => handleInquiryDecline(row?.id)}>
+              title="Cancel"
+              onClick={() => handleBookingCancel(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -113,17 +171,17 @@ const InsuranceBookings = () => {
     onSuccess: () => refetchAllBookings()
   });
 
-  const handleInquiryDecline = async (id) => {
+  const handleBookingCancel = async (id) => {
     if (!id) return;
 
     const { isConfirmed } = await Swal.fire({
-      title: 'Are you sure?',
-      text: "You won't be able to revert this!",
+      title: 'Do you want to cancel the request?',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#9568FF',
       cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes, Decline it!'
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
     });
 
     if (!isConfirmed) return;
@@ -158,10 +216,12 @@ const InsuranceBookings = () => {
                   </button>
                 </div>
               </div>
-              <div className={`collapsible ${show ? 'open' : ''}`}>
-                <hr />
-                <BookingListFilters setFilters={setQueryFilters} />
-              </div>
+
+              <FilterFormBuilder
+                show={show}
+                searchFields={searchFields}
+                setQueryFilters={setQueryFilters}
+              />
             </div>
 
             <div className="card-body">

@@ -1,86 +1,38 @@
-import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useForm } from 'react-hook-form';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import TextInputController from '../../../flight/components/Common/FormComponents/TextInputController';
-import { convertToTitleCase } from '../../../utilities/helperUtils';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import TextInputController from './TextInputController';
 
-const InquiryListFilters = ({ setFilters = () => {} }) => {
-  const { control, reset, handleSubmit } = useForm();
+const FilterFormBuilder = ({
+  searchFields = [],
+  show = false,
+  setQueryFilters = () => {}
+}) => {
+  if (!searchFields?.length) {
+    return;
+  }
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
-  ]);
-
-  const searchFields = [
-    {
-      name: 'CustomerName'
-    },
-    {
-      name: 'PhoneNumber'
-    },
-    {
-      name: 'NumberOfTravelers',
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'DestinationCountryId',
-      label: 'Destination Country',
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: countryOptions
-      }
-    },
-    {
-      name: 'JourneyFromDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
-    },
-    {
-      name: 'JourneyToDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
-    },
-    {
-      name: 'ReturnFromDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
-    },
-    {
-      name: 'ReturnToDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
-    }
-  ];
+  const { control, handleSubmit, reset } = useForm();
 
   const onFormSubmit = (data) => {
     const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
 
     if (searchQuery) {
-      setFilters(searchQuery);
+      setQueryFilters(searchQuery);
     }
   };
 
   const onFormReset = () => {
     reset();
-    setFilters('');
+    setQueryFilters('');
   };
 
   return (
-    <div>
+    <div className={`collapsible ${show ? 'open' : ''}`}>
+      <hr />
       <div className="form-validation">
         <form className="form-valide" onSubmit={handleSubmit(onFormSubmit)}>
           <div className="form-group row">
@@ -130,4 +82,4 @@ const InquiryListFilters = ({ setFilters = () => {} }) => {
   );
 };
 
-export default InquiryListFilters;
+export default FilterFormBuilder;

@@ -50,7 +50,7 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
     <>
       {' '}
       {show && (
-        <div className="card m-0">
+        <div className="card mb-3">
           <div className="card-body py-3">
             <div className="form-validation">
               <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>

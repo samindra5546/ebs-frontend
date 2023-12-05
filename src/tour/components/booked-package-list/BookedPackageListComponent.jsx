@@ -94,7 +94,7 @@ const BookedPackageListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() =>
-              navigate('/package-booking/update', {
+              navigate('/package-booking-update', {
                 state: {
                   // inquiryId: row?.original?.inquiryId,
                   bookingId: row?.original?.id,

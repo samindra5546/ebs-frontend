@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import TourPageTitle from '../common/TourPageTitle';
-import PackageCategoryTable from './PackageCategoryTable';
 import {
   useTourPost,
   useTourPut,
@@ -270,7 +269,7 @@ export const PackageCategorySetup = () => {
       </div> */}
 
       <CreateOrBackToList
-        path={'/package-category/list'}
+        path={'/package-category-list'}
         title={'Back To List'}
         refetch={refetch}
       />
@@ -448,7 +447,7 @@ export const PackageCategorySetup = () => {
                             type="button"
                             onClick={() => {
                               packageCategoryId
-                                ? navigate('/package-category/list')
+                                ? navigate('/package-category-list')
                                 : reset();
                             }}
                             className="btn btn-danger">

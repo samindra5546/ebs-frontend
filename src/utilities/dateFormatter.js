@@ -1,7 +1,7 @@
 import moment from 'moment';
 
 export const dateFormatter = (date) => {
-  return date && moment(date).format('YYYY-MM-DD');
+  return date && moment(date).format('DD MMM, YYYY');
 };
 
 export const timeFormatter = (date) => {
