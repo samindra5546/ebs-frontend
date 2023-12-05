@@ -38,8 +38,11 @@ const TravellersInformation = ({ control }) => {
       name: 'passengerName'
     },
     {
-      name: 'phoneNumber',
-      controller: PhoneNumberInputController
+      name: 'phone',
+      controller: PhoneNumberInputController,
+      inputProps: {
+        countryCodeKey: 'phoneCountryCode'
+      }
     },
     {
       name: 'dateOfBirth',

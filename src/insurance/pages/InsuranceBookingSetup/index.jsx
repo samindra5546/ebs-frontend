@@ -23,6 +23,15 @@ const InsuranceBookingSetup = () => {
         <Tab title={'Payment Registry & History'} eventKey={1}>
           <BookingPaymentRegistry />
         </Tab>
+        {/* <Tab title={'Payment Registry & History'} eventKey={3}>
+          <div
+            className="card"
+            style={{
+              maxWidth: '1000px'
+            }}>
+            <InsuranceBookingInvoicePreview />
+          </div>
+        </Tab> */}
       </Tabs>
     </div>
   );

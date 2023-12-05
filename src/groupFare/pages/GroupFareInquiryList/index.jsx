@@ -7,9 +7,9 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import InquiryListFilters from '../../../insurance/components/InquiryList/InquiryListFilters';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import InquiryListFilters from '../../components/InquiryList/InquiryListFilters';
 
 const GroupFareInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
@@ -121,7 +121,7 @@ const GroupFareInquiryList = () => {
     isLoading: allInquiriesLoading,
     refetch: allInquiriesRefetch
   } = useQuery([
-    `/api/Inquiry/GetGroupFareInquiryList?PageNumber=${page}&PageSize=${size}&RequestCode=${searchParam}`
+    `/api/Inquiry/GetGroupFareInquiryList?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
   ]);
 
   const toggleFilterMenu = () => {
@@ -213,3 +213,5 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
+
+

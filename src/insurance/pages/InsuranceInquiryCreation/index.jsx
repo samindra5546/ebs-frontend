@@ -1,19 +1,43 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { scrollToForm } from '../../../utilities/helperUtils';
+import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceInquiryCreation = () => {
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
-  const { control, handleSubmit, setValue, setFocus, reset } = useForm();
+
+  const inquiryCreationSchema = yup
+    .object({
+      customerName: yup.string().required('Customer name is required'),
+      phone: yup.string().required('Customer phone number is required'),
+      email: yup.string().required('Customer email is required'),
+      destinationCountryId: yup
+        .number('Destination country is required')
+        .transform((p, o) => (o === '' ? null : p))
+        .integer('Destination country must be a whole number')
+        .required('Destination country is required'),
+      journeyDate: yup.date().required('Journey date is required'),
+      returnDate: yup.date().required('Return date is required'),
+      numberOfTravelers: yup
+        .number('Number of travellers is required')
+        .typeError('Number of travellers must be a number')
+        .integer('Number of travellers must be a whole number')
+        .min(1, 'Number of travellers must be greater than 0')
+        .required('Number of travellers is required')
+    })
+    .required();
+
+  const { control, handleSubmit, setValue, setFocus, reset } = useValidatedForm(
+    inquiryCreationSchema
+  );
 
   const { data: { data: countryOptions = [] } = {} } = useQuery([
     '/api/Common/DropdownForCountries'
@@ -21,10 +45,13 @@ const InsuranceInquiryCreation = () => {
 
   const formInputs = [
     {
-      name: 'customerName'
+      name: 'customerName',
+      required: true
     },
     {
       name: 'phone',
+      label: 'Customer Phone',
+      required: true,
       controller: PhoneNumberInputController,
       inputProps: {
         countryCodeKey: 'phoneCountryCode'
@@ -32,6 +59,8 @@ const InsuranceInquiryCreation = () => {
     },
     {
       name: 'email',
+      label: 'Customer Email',
+      required: true,
       inputProps: {
         type: 'email'
       }
@@ -39,6 +68,7 @@ const InsuranceInquiryCreation = () => {
     {
       name: 'destinationCountryId',
       label: 'Destination Country',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: countryOptions
@@ -46,16 +76,37 @@ const InsuranceInquiryCreation = () => {
     },
     {
       name: 'journeyDate',
+      required: true,
       controller: DatePickerController
     },
     {
       name: 'returnDate',
+      required: true,
       controller: DatePickerController
     },
     {
       name: 'numberOfTravelers',
+      required: true,
       inputProps: {
         type: 'number'
+      }
+    }
+  ];
+
+  const requestInfoInputs = [
+    {
+      name: 'requestCode',
+      label: 'Inquiry Id',
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
+      name: 'requestDate',
+      label: 'Inquiry Date',
+      controller: DatePickerController,
+      inputProps: {
+        readOnly: true
       }
     }
   ];
@@ -65,8 +116,13 @@ const InsuranceInquiryCreation = () => {
       setValue(el.name, data[el.name]);
     });
 
+    if (inquiryForUpdate?.id) {
+      requestInfoInputs.forEach((el) => {
+        setValue(el.name, data[el.name]);
+      });
+    }
+
     setFocus(formInputs[0].name);
-    scrollToForm();
   };
 
   const { mutate: inquiryCreateMutation, isLoading: inquiryCreateLoading } =
@@ -115,6 +171,13 @@ const InsuranceInquiryCreation = () => {
             </div>
             <div className="card-body">
               <form onSubmit={handleSubmit(handleFormSubmit)}>
+                {!!inquiryForUpdate?.id && (
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={requestInfoInputs}
+                  />
+                )}
+
                 <SimpleFormBuilder control={control} formInputs={formInputs} />
 
                 <SimpleFormActions
