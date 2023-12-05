@@ -99,7 +99,7 @@ export const BookingForm = ({
     discount,
     tourCode,
     inquiryLocation,
-    otherPolicy,
+    // otherPolicy,
     discountType,
     adultInformation,
     childInformation,
@@ -115,7 +115,7 @@ export const BookingForm = ({
       'discount',
       'tourCode',
       'inquiryLocation',
-      'otherPolicy',
+      // 'otherPolicy',
       'discountType',
       'adultInformation',
       'childInformation',
@@ -124,6 +124,8 @@ export const BookingForm = ({
       'currentMarkupType'
     ]
   });
+
+  const [otherPolicy, setOtherPolicy] = useState(null);
 
   useEffect(() => {
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
@@ -300,13 +302,6 @@ export const BookingForm = ({
         ageArray?.push({ age: fetchedFormData?.childAges?.[i]?.childAge });
       }
       appendChildAge(ageArray);
-
-      // if (fetchedFormData?.childAges.length > 0) {
-      //   const ageArray = fetchedFormData?.childAges?.map((age) => ({
-      //     age: age?.childAge
-      //   }));
-      //   appendChildAge(ageArray);
-      // }
     }
   }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId]);
 
