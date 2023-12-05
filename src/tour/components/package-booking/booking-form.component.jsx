@@ -1130,7 +1130,7 @@ export const BookingForm = ({
 
                           <div className="col-xl-12">
                             <div className="d-flex justify-content-between mt-2">
-                              <label>Child (Age below 12 years)</label>
+                              <label>Child (Age 2 to 12 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1204,7 +1204,7 @@ export const BookingForm = ({
 
                           <div className="col-xl-12">
                             <div className="d-flex justify-content-between mt-2">
-                              <label>Infant</label>
+                              <label>Infant (Age below 2 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1963,7 +1963,7 @@ export const BookingForm = ({
           </div>
         </div>
       </div>
-      {/* <DevTool control={control} placement="bottom-left" /> */}
+      <DevTool control={control} placement="bottom-left" />
     </form>
   );
 };
