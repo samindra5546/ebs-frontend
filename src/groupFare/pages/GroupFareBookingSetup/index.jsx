@@ -1,10 +1,10 @@
+import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
+import { useParams } from 'react-router-dom';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import BookingInfoUpdateForm from '../../components/Reservation/BookingSetup/BookingInfoUpdateForm';
 import BookingPaymentRegistry from '../../components/Reservation/BookingSetup/BookingPaymentRegistry';
-import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router-dom';
 import BookingRequestSearch from '../../components/Reservation/BookingSetup/BookingRequestSearch';
 
 const GroupFareBookingSetup = () => {
@@ -82,6 +82,3 @@ const GroupFareBookingSetup = () => {
 };
 
 export default GroupFareBookingSetup;
-
-
-
