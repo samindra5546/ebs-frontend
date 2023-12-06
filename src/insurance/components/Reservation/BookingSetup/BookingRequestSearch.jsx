@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import DatePickerController from '../../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../flight/components/Common/FormComponents/FormInputLabel';
 import TextInputController from '../../../../flight/components/Common/FormComponents/TextInputController';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
 
 const BookingRequestSearch = ({
   bookingCodeQuery = '',
@@ -16,10 +16,6 @@ const BookingRequestSearch = ({
       setValue('requestCode', bookingCodeQuery);
     }
   }, [bookingCodeQuery]);
-
-  useEffect(() => {
-    setValue('requestDate', bookingDate);
-  }, [bookingDate]);
 
   const onFormSubmit = (data) => {
     handleBookingCodeChange(data?.requestCode);
@@ -59,11 +55,9 @@ const BookingRequestSearch = ({
               />
             </div>
             <div className="col-lg-4">
-              <DatePickerController
-                control={control}
-                name="requestDate"
-                readOnly
-              />
+              <p readOnly className="form-control m-0 pt-0">
+                {prettyDateTime(bookingDate, true)}
+              </p>
             </div>
           </div>
         </form>
