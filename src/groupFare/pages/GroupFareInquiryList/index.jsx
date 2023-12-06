@@ -85,7 +85,8 @@ const GroupFareInquiryList = () => {
       renderCell: ({ value }) => `${value} Person`
     },
     {
-      field: 'cabinClass'
+      field: 'cabinClassName',
+      headerName: 'Cabin class'
     },
     {
       field: 'customerType'
@@ -210,63 +211,63 @@ const GroupFareInquiryList = () => {
   //#endregion
 
   //#region Inquiry List Mutations
-const { mutateAsync: inquiryDeclineMutationAsync } = useGroupFareUpdate({
-  endpoint: `/api/Inquiry/UpdateGroupFareInqueryStatusForDeclined?bookingGroupFareId=${inquiryIdForDecline}`,
-  onSuccess: () => {
-    allInquiriesRefetch();
-  }
-});
+  const { mutateAsync: inquiryDeclineMutationAsync } = useGroupFareUpdate({
+    endpoint: `/api/Inquiry/UpdateGroupFareInqueryStatusForDeclined?bookingGroupFareId=${inquiryIdForDecline}`,
+    onSuccess: () => {
+      allInquiriesRefetch();
+    }
+  });
 
-const { mutateAsync: emailEticketMutationAsync } = useGroupFareCreate({
-  endpoint: '/api/Email/SendEmail',
-  isMultiPart: true,
-  onSuccess: () => {}
-});
+  const { mutateAsync: emailEticketMutationAsync } = useGroupFareCreate({
+    endpoint: '/api/Email/SendEmail',
+    isMultiPart: true,
+    onSuccess: () => {}
+  });
 
-const handleInquiryDecline = async (id) => {
-  if (!id) return;
-  setInquiryIdForDecline(id);
+  const handleInquiryDecline = async (id) => {
+    if (!id) return;
+    setInquiryIdForDecline(id);
 
-  try {
-    const { data } = await groupFareAPI(
-      `/api/Email/GetEmailInfoForInquiryDecline?bookingId=${id}`
-    );
-    const emailConfigs = data?.data;
+    try {
+      const { data } = await groupFareAPI(
+        `/api/Email/GetEmailInfoForInquiryDecline?bookingId=${id}`
+      );
+      const emailConfigs = data?.data;
 
-    const { isConfirmed } = await Swal.fire({
-      title: 'Do you want to cancel the request?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes',
-      cancelButtonText: 'No'
-    });
+      const { isConfirmed } = await Swal.fire({
+        title: 'Do you want to cancel the request?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#9568FF',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No'
+      });
 
-    if (!isConfirmed) return;
+      if (!isConfirmed) return;
 
-    await inquiryDeclineMutationAsync();
+      await inquiryDeclineMutationAsync();
 
-    const payload = {};
-    payload['subject'] = emailConfigs?.subject;
-    payload['body'] = emailConfigs?.htmlBody;
-    payload['to'] = emailConfigs?.to;
-    payload['cc'] = emailConfigs?.cc;
+      const payload = {};
+      payload['subject'] = emailConfigs?.subject;
+      payload['body'] = emailConfigs?.htmlBody;
+      payload['to'] = emailConfigs?.to;
+      payload['cc'] = emailConfigs?.cc;
 
-    await emailEticketMutationAsync(payload);
-  } catch (error) {
-    Swal.fire({
-      title: 'Something went wrong',
-      text:
-        error?.response?.data?.message ??
-        'Email template not found, Please set the template.',
-      icon: 'error'
-    });
+      await emailEticketMutationAsync(payload);
+    } catch (error) {
+      Swal.fire({
+        title: 'Something went wrong',
+        text:
+          error?.response?.data?.message ??
+          'Email template not found, Please set the template.',
+        icon: 'error'
+      });
 
-    return;
-  }
-  setInquiryIdForDecline(null);
-};
+      return;
+    }
+    setInquiryIdForDecline(null);
+  };
   //#endregion
 
   return (
@@ -318,6 +319,5 @@ const handleInquiryDecline = async (id) => {
 };
 
 export default GroupFareInquiryList;
-
 
 

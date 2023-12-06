@@ -15,6 +15,7 @@ import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
+import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 
 const GroupFareInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
@@ -22,6 +23,9 @@ const GroupFareInquiryCreation = () => {
 
   const { data: { data: countryOptions = [] } = {} } = useQuery([
     '/api/Common/DropdownForCountries'
+  ]);
+  const { data: { data: tripTypes = [] } = {} } = useQuery([
+    '/api/Inquiry/GetDropdownForTripType'
   ]);
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
@@ -146,6 +150,15 @@ const GroupFareInquiryCreation = () => {
       required: true,
       inputProps: {
         type: 'number'
+      }
+    },
+    {
+      name: 'tripTye',
+      label: 'Travel Type',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: tripTypes
       }
     }
   ];
