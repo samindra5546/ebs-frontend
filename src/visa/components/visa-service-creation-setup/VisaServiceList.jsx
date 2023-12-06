@@ -1,19 +1,15 @@
 import React, { Fragment, useEffect } from 'react';
 import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
-import {
-  EditAction,
-  DeleteAction
-} from '../../../tour/components/common/CustomTourTableActions';
+import { EditAction, DeleteAction } from '../common/CustomVisaTableActions';
 import { TableLoaderSkeleton } from '../../../tour/components/common/table';
+import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 
 const VisaServiceList = () => {
   const columnHelper = createColumnHelper();
   const navigate = useNavigate();
-
 
   const {
     data: countryWiseVisaServiceList,
@@ -59,7 +55,7 @@ const VisaServiceList = () => {
             title="Visa Service"
             apiEndpoint={`/countryWiseVisaService`}
             id={row?.original?.id}
-      
+            refetch={countryWiseVisaServiceListRefetch}
           />
         </div>
       </>
@@ -146,7 +142,7 @@ const VisaServiceList = () => {
     }),
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
-      cell: ({row}) => countryWiseVisaListAction(row)
+      cell: ({ row }) => countryWiseVisaListAction(row)
     })
   ];
 
@@ -172,10 +168,11 @@ const VisaServiceList = () => {
         </button>
       </div>
 
-      <CustomTourTableClient
+      <CustomVisaTableClient
         columns={VisaServiceColumns}
         data={countryWiseVisaServiceList?.content}
         title="Country Wise Visa Service List"
+        
       />
     </Fragment>
   );

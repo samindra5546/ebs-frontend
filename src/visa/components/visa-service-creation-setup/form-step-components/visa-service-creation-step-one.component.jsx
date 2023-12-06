@@ -65,7 +65,6 @@ export const VisaServiceCreationStepOne = ({
     `countryWiseVisaService/countryWiseVisaService/dropDown?searchText=${inheritFromText}`,
     {
       onSuccess: (data) => {
-        console.log({ data });
       }
     }
   );
@@ -80,7 +79,6 @@ export const VisaServiceCreationStepOne = ({
     `countryWiseVisaService/${inheritedFromId}`,
     {
       onSuccess: (data) => {
-        console.log({ data });
         setFormFunction(data);
       }
     }

@@ -5,6 +5,7 @@ import VisaServiceList from './components/visa-service-creation-setup/VisaServic
 import VisaReport from './pages/VisaReport';
 const VisaBookingSetup = lazy(() => import('./pages/booking/setup'));
 const VisaBookingList = lazy(() => import('./pages/booking/list'));
+import VisaSupplier from "./pages/VisaSupplier";
 
 const VisaServiceCreation = lazy(() => import('./pages/visa-service-creation'));
 
@@ -36,7 +37,11 @@ const VisaRoutes = [
   {
     path: 'booking-list',
     element: <VisaBookingList />
+  },{
+    path: 'service-wise-supplier',
+    element: <VisaSupplier />,
   }
+  
 ];
 
 export default VisaRoutes;
