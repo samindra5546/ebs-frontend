@@ -99,7 +99,7 @@ export const BookingForm = ({
     discount,
     tourCode,
     inquiryLocation,
-    otherPolicy,
+    // otherPolicy,
     discountType,
     adultInformation,
     childInformation,
@@ -115,7 +115,7 @@ export const BookingForm = ({
       'discount',
       'tourCode',
       'inquiryLocation',
-      'otherPolicy',
+      // 'otherPolicy',
       'discountType',
       'adultInformation',
       'childInformation',
@@ -125,6 +125,8 @@ export const BookingForm = ({
     ]
   });
 
+  const [otherPolicy, setOtherPolicy] = useState(null);
+
   useEffect(() => {
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
     const defaultMarkupNumeric = parseFloat(
@@ -132,9 +134,14 @@ export const BookingForm = ({
     );
 
     // package price after applying default markup
-    const calculatedPackagePriceAfterDefaultMarkup =
-      packageCostPriceNumeric +
-      packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+    let calculatedPackagePriceAfterDefaultMarkup = 0;
+    if(fetchedFormData?.isPackageDefaultMarkupInPercentage){
+      calculatedPackagePriceAfterDefaultMarkup =
+          packageCostPriceNumeric +
+          packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+    }else {
+      calculatedPackagePriceAfterDefaultMarkup = packageCostPriceNumeric + defaultMarkupNumeric;
+    }
     if (calculatedPackagePriceAfterDefaultMarkup) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
@@ -300,13 +307,6 @@ export const BookingForm = ({
         ageArray?.push({ age: fetchedFormData?.childAges?.[i]?.childAge });
       }
       appendChildAge(ageArray);
-
-      // if (fetchedFormData?.childAges.length > 0) {
-      //   const ageArray = fetchedFormData?.childAges?.map((age) => ({
-      //     age: age?.childAge
-      //   }));
-      //   appendChildAge(ageArray);
-      // }
     }
   }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId]);
 
@@ -1130,7 +1130,7 @@ export const BookingForm = ({
 
                           <div className="col-xl-12">
                             <div className="d-flex justify-content-between mt-2">
-                              <label>Child (Age below 12 years)</label>
+                              <label>Child (Age 2 to 12 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1204,7 +1204,7 @@ export const BookingForm = ({
 
                           <div className="col-xl-12">
                             <div className="d-flex justify-content-between mt-2">
-                              <label>Infant</label>
+                              <label>Infant (Age below 2 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1906,14 +1906,6 @@ export const BookingForm = ({
                           console.log(errors);
                         }}>
                         Test Status
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-warning me-5"
-                        onClick={() => {
-                          resetForm();
-                        }}>
-                        Test Reset
                       </button> */}
                       {/* <-- Buttons for testing */}
 
