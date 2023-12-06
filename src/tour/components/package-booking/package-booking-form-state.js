@@ -153,7 +153,11 @@ export function getPackageBookingFormSchema() {
       tourPackageId: yup.number().notRequired(), // for payload use only
       tourName: yup.string().required('Tour name is required'),
       tourLocation: yup.mixed().required('Tour location is required'),
-      inquiryLocation: yup.mixed().required(), // for payload use only
+      inquiryLocation: yup.mixed().when(['tourLocation'], {
+        is: (tourLocation) => tourLocation,
+        then: (schema) => schema.notRequired(),
+        otherwise: (schema) => schema.required()
+      }), // for payload use only
       tourDirection: yup
         .string()
         .oneOf(['IN_BOUND', 'OUT_BOUND'], 'Select an option')
