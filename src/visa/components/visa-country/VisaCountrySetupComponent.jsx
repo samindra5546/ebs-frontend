@@ -20,6 +20,10 @@ const defaultValue = {
 
 export const VisaCountrySetupComponent = () => {
   const { state } = useLocation();
+  console.log(
+    '🚀 ~ file: VisaCountrySetupComponent.jsx:23 ~ VisaCountrySetupComponent ~ state:',
+    state
+  );
   const [visaCountryId, setVisaCountryId] = useState('');
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState(defaultValue);
@@ -104,6 +108,7 @@ export const VisaCountrySetupComponent = () => {
       nextStep={nextStep}
       formData={formData}
       setFormData={setFormData}
+      editMode={visaCountryId}
     />,
     <StepTwo
       prevStep={prevStep}

@@ -1,26 +1,47 @@
-import React, { Fragment } from 'react';
-import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import React, { Fragment, useEffect } from 'react';
+import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import * as yup from 'yup';
-// import MyJoditEditor from '../../../tour/components/hook-form-components/MyJoditEditor';
 import Select from 'react-select';
 import PackageTourImageDropzone from '../../../tour/components/package/PackageTourImageDropzone';
 import { useVisaQuery } from '../../visa-api/visaQueryClient';
 
-export const StepOne = ({ nextStep, formData, setFormData }) => {
+export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
   const visaCountryStepOneSchema = yup
     .object({
-      countryId: yup
-        .string()
-        .trim()
-        .required('Visa Country Name is required')
-        .max(20, "Visa Country Name shouldn't be larger than 20 characters"),
+      countryId: yup.object().required('Visa Country Name is required'),
 
       tags: yup.array().of(
         yup.object().shape({
           tagIdentifierId: yup.string(),
           displayPosition: yup.string()
-          // .number().transform((_, val) => (val === '' ? null : Number(val)))
+        })
+      ),
+
+      imageFile: yup
+        .mixed()
+        .test('fileSize', 'Maximum file size 6MB', (value) => {
+          return value?.size <= 6000000;
+        })
+        .required('Visa Service Image is required'),
+
+      bannerFile: yup
+        .mixed()
+        .test('fileSize', 'Maximum file size 6MB', (value) => {
+          return value?.size <= 6000000;
+        })
+        .required('Country Banner Image is required')
+    })
+    .required();
+
+  const visaCountryStepOneSchemaEditMode = yup
+    .object({
+      countryId: yup.string().required('Visa Country Name is required'),
+
+      tags: yup.array().of(
+        yup.object().shape({
+          tagIdentifierId: yup.string(),
+          displayPosition: yup.string()
         })
       ),
 
@@ -53,7 +74,9 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
     formState: { errors }
   } = useForm({
     mode: 'all',
-    resolver: yupResolver(visaCountryStepOneSchema),
+    resolver: yupResolver(
+      editMode ? visaCountryStepOneSchemaEditMode : visaCountryStepOneSchema
+    ),
     defaultValues: formData?.stepOne
   });
 
@@ -62,11 +85,29 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
     control
   });
 
+  useEffect(() => {
+    if (editMode) {
+      setFormData((prev) => ({
+        ...prev,
+        stepOne: {
+          countryId: 'SOme Country'
+        }
+      }));
+    }
+  }, []);
+
   const activeStatus = watch('isActive');
 
   const { data: dataCountryList, refetch: refetchCountry } = useVisaQuery(
-    'country_list',
-    `/visaCountries/countryInfo`
+    ['country_list'],
+    `/visaCountries/countryInfo`,
+    {
+      select: (data) =>
+        data?.map((country) => ({
+          value: country?.countryId,
+          label: country?.countryName + ' (' + country?.countryCode + ')'
+        }))
+    }
   );
 
   const { data: dataTagList, refetch: refetchTag } = useVisaQuery(
@@ -92,43 +133,39 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                     <span className="text-danger">&nbsp;*</span>
                   </label>
 
-                  <Controller
-                    control={control}
-                    // defaultValue="1"
-                    name="countryId"
-                    rules={{ required: true }}
-                    render={({ field, value, name, ref }) => (
-                      <Select
-                        name={field.name}
-                        inputRef={field.ref}
-                        options={dataCountryList?.map((country) => ({
-                          value: country?.countryId,
-                          label:
-                            country?.countryName +
-                            ' (' +
-                            country?.countryCode +
-                            ')'
-                        }))}
-                        value={dataCountryList
-                          ?.map((country) => ({
-                            value: country?.countryId,
-                            label:
-                              country?.countryName +
-                              ' (' +
-                              country?.countryCode +
-                              ')'
-                          }))
-                          .find((c) => c.value === field.value)}
-                        onChange={(val) => field.onChange(val.value)}
-                      />
-                    )}
-                  />
+                  <>
+                    <Controller
+                      control={control}
+                      defaultValue={formData?.stepOne?.countryId}
+                      name="countryId"
+                      render={({ field, fieldState: { error } }) => (
+                        <>
+                          {editMode ? (
+                            <>
+                              <input
+                                disabled
+                                {...field}
+                                className="form-control"
+                              />
+                            </>
+                          ) : (
+                            <>
+                              <Select
+                                {...field}
+                                onChange={field.onChange}
+                                value={field?.value}
+                                options={dataCountryList}
+                              />
+                            </>
+                          )}
 
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.countryId?.message}
-                    </p>
-                  )}
+                          {error && (
+                            <p className="text-danger m-0">{error?.message}</p>
+                          )}
+                        </>
+                      )}
+                    />
+                  </>
                 </div>
 
                 <div className="col-md-6">

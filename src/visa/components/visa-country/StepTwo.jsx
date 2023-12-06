@@ -5,6 +5,7 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { useVisaPost, useVisaPut } from '../../visa-api/visaQueryClient';
 
 const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
+  console.log('visaCountryId', visaCountryId);
   const visaCountryStepTwoSchema = yup
     .object({
       faq: yup.array().of(
@@ -41,9 +42,7 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
   });
 
   const { mutate: visaCountryCreateMutate, isLoading: addCountryLoading } =
-    useVisaPost(`/visaCountries`, {
-      onSuccess: (response) => {}
-    });
+    useVisaPost(`/visaCountries`);
 
   //  update mutation
   const {
@@ -54,36 +53,32 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
   });
 
   const handleFormSubmit = (data) => {
-    setFormData((prevState) => {
-      const updatedData = { ...prevState, stepTwo: data };
-      // console.log('updatedData', updatedData);
+    console.log('🚀 ~ file: StepTwo.jsx:56 ~ handleFormSubmit ~ data:', data);
+    setFormData((prevState) => ({ ...prevState, stepTwo: data }));
 
-      const formData2 = new FormData();
+    const requestForm = new FormData();
 
-      if (visaCountryId) {
-        formData2.append('id', visaCountryId);
-      }
+    if (visaCountryId) {
+      requestForm.append('id', visaCountryId);
+    }
 
-      formData2.append('imageFile', updatedData?.stepOne?.imageFile);
-      formData2.append('bannerFile', updatedData?.stepOne?.bannerFile);
+    requestForm.append('imageFile', formData?.stepOne?.imageFile);
+    requestForm.append('bannerFile', formData?.stepOne?.bannerFile);
 
-      const obj = {
-        countryId: updatedData?.stepOne?.countryId,
-        isActive: updatedData?.stepOne?.isActive,
-        tagIdentifierRequests: updatedData?.stepOne?.tags,
-        countryWiseFAQRequests: updatedData?.stepTwo?.faq
-      };
+    const obj = {
+      countryId: formData?.stepOne?.countryId?.value,
+      isActive: formData?.stepOne?.isActive,
+      tagIdentifierRequests: formData?.stepOne?.tags,
+      countryWiseFAQRequests: data.faq
+    };
 
-      formData2.append('request', JSON.stringify(obj));
+    requestForm.append('request', JSON.stringify(obj));
 
-      if (visaCountryId) {
-        visaCountryUpdateMutate(formData2);
-      } else {
-        visaCountryCreateMutate(formData2);
-      }
-
-      return updatedData;
-    });
+    if (visaCountryId) {
+      visaCountryUpdateMutate(requestForm);
+    } else {
+      visaCountryCreateMutate(requestForm);
+    }
   };
 
   return (
@@ -194,13 +189,16 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
 
           <div className="float-end">
             <button
-              className="btn btn-success"
-              onClick={prevStep}
+              className="btn btn-secondary"
+              type="submit"
               style={{ marginRight: '10px' }}>
-              Previous
+              {visaCountryId ? 'Update' : 'Save'} Country
             </button>
-            <button className="btn btn-secondary" type="submit">
-              Save Country
+            <button
+              className="btn"
+              onClick={prevStep}
+              style={{ border: '2px solid black' }}>
+              Previous
             </button>
           </div>
         </form>
