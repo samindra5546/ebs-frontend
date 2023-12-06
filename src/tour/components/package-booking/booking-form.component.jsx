@@ -544,7 +544,7 @@ export const BookingForm = ({
         setTourPackageFormSection(modifiedData, setValue, trigger);
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          perPersonCostPrice: data?.perPersonCost
+          perPersonCostPrice: data?.packageCostPricePerPerson
         }));
         setNonInputVariables((prev) => ({
           ...prev,
