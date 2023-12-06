@@ -7,6 +7,10 @@ const CRMResolvedRequestsTable = ({ data, dataLoading, refetch }) => {
   // Table Columns
   const columns = [
     {
+      field: 'supportId',
+      headerName: <>Support ID</>
+    },
+    {
       field: 'customerId',
       headerName: <>Customer ID</>
     },
@@ -18,10 +22,6 @@ const CRMResolvedRequestsTable = ({ data, dataLoading, refetch }) => {
           {dateFormatter(value)} :{timeFormatter(value)}
         </>
       )
-    },
-    {
-      field: 'supportId',
-      headerName: <>Support ID</>
     },
     {
       field: 'serviceName',
@@ -39,7 +39,7 @@ const CRMResolvedRequestsTable = ({ data, dataLoading, refetch }) => {
       field: 'attachmentUrl',
       headerName: <>attachment</>,
       renderCell: ({ value }) => {
-        return (
+        return Boolean(value) ? (
           <a
             href={value}
             target="_blank"
@@ -47,6 +47,8 @@ const CRMResolvedRequestsTable = ({ data, dataLoading, refetch }) => {
             View attachment
             <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
+        ) : (
+          'N/A'
         );
       }
     },

@@ -7,6 +7,10 @@ const CRMOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
   // Table Columns
   const columns = [
     {
+      field: 'supportId',
+      headerName: <>Support ID</>
+    },
+    {
       field: 'customerId',
       headerName: <>Customer ID</>
     },
@@ -19,10 +23,7 @@ const CRMOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
         </>
       )
     },
-    {
-      field: 'supportId',
-      headerName: <>Support ID</>
-    },
+
     {
       field: 'serviceName',
       headerName: <>service</>
@@ -39,7 +40,7 @@ const CRMOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
       field: 'attachmentUrl',
       headerName: <>attachment</>,
       renderCell: ({ value }) => {
-        return (
+        return Boolean(value) ? (
           <a
             href={value}
             target="_blank"
@@ -47,6 +48,8 @@ const CRMOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
             View attachment
             <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
+        ) : (
+          'N/A'
         );
       }
     },

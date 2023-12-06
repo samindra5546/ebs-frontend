@@ -1,36 +1,39 @@
-import React from 'react';
-import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
-import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
+import React, { useState } from 'react';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
+import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
+import CRMAdvanceFilterIcon from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilterIcon';
+import CRMAdvanceFilter from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilter';
+import { useQuery } from '@tanstack/react-query';
+import CRMRequestsAssignedTable from '../../../components/CRMRequestsAssigned/CRMRequestsAssignedTable';
 import CRMMyOnHoldRequestsTable from '../../../components/CRMMyOnHoldRequests/CRMMyOnHoldRequestsTable';
-const dummyData = [
-  {
-    id: 1,
-    generatedOn: '2023-11-01',
-    assignee: 'John Doe',
-    customerId: 'FT4321',
-    supportId: '123',
-    supportDetails: 'Lorem ipsum dolor sit amet',
-    service: 'Flight',
-    supportType: 'Date Change',
-    status: 'Unassigned',
-    attachment: 'https://tanstack.com/query/v5/docs/react'
-  },
-  {
-    id: 2,
-    generatedOn: '2023-11-02',
-    assignee: 'Jane Smith',
-    customerId: 'FT1234',
-    supportId: '321',
-    supportDetails: 'Consectetur adipiscing elit',
-    service: 'Tour',
-    supportType: 'Refund',
-    status: 'In-Progress',
-    attachment: 'https://tanstack.com/query/v5/docs/react'
-  }
-];
+
 const CRMMyOnHoldRequests = () => {
-  const { page, size, setSize, setPage, searchParam } = useUrlPagination();
+  // URL Pagination data
+  const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
+    useUrlPagination();
+
+  // advance filter helper state
+  const [show, setShow] = useState(false);
+  const handleClose = () => setShow(false);
+  const handleShow = () => setShow(true);
+  const [advanceSearchQuery, setAdvanceSearchQuery] = useState({});
+
+  // GET All UnAssigned Requests data
+  const {
+    data: { data: allAssignedRequestData = {} } = {},
+    isLoading: allAssignedRequestIsLoading,
+    refetch: refetchAllAssignedRequest
+  } = useQuery(
+    [
+      `/api/Support/GetAllAssignedRequest?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+    ],
+    {
+      onSuccess: ({ response = {} }) => {
+        rollbackPageByRecords(response?.totalRecords);
+      }
+    }
+  );
 
   return (
     <>
@@ -38,16 +41,30 @@ const CRMMyOnHoldRequests = () => {
       <div className="card">
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">My On-Hold Requests List</h4>
-          <TableSearchBar placeholderText="Search" />
+          <div className="d-flex gap-2 align-items-center">
+            <TableSearchBar placeholderText={'Search'} />
+            <CRMAdvanceFilterIcon
+              show={show}
+              handleShow={handleShow}
+              handleClose={handleClose}
+            />
+          </div>
+        </div>
+        <div>
+          <CRMAdvanceFilter
+            show={show}
+            setAdvanceSearchQuery={setAdvanceSearchQuery}
+          />
         </div>
         <div className="card-body table-container">
           <CRMMyOnHoldRequestsTable
-            data={dummyData}
-            dataLoading={false}
+            data={allAssignedRequestData}
+            dataLoading={allAssignedRequestIsLoading}
             page={page}
             setPage={setPage}
             size={size}
             setSize={setSize}
+            refetch={refetchAllAssignedRequest}
           />
         </div>
       </div>

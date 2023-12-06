@@ -15,6 +15,10 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
   // Table Columns
   const columns = [
     {
+      field: 'supportId',
+      headerName: <>Support ID</>
+    },
+    {
       field: 'customerId',
       headerName: <>Customer ID</>
     },
@@ -27,10 +31,7 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
         </>
       )
     },
-    {
-      field: 'supportId',
-      headerName: <>Support ID</>
-    },
+
     {
       field: 'serviceName',
       headerName: <>service</>
