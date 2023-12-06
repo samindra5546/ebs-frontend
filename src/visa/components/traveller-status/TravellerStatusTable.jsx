@@ -110,7 +110,7 @@ export const TravellerStatusTable = forwardRef(({
 													<option key={item.value}
 																	value={item.value}
 																	selected={item.value === visaStatus}>
-														{item.label}
+														{item.name}
 													</option>
 												))}
 											</select>
