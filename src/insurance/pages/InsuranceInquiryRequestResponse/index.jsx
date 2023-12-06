@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
@@ -17,9 +17,11 @@ import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoadin
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
+import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceInquiryRequestResponse = () => {
+  const [idForEmail, setIdForEmail] = useState(false);
   const { page, size } = useUrlPagination();
   const { inquiryId } = useParams();
 
@@ -262,7 +264,8 @@ const InsuranceInquiryRequestResponse = () => {
             </button>
             <button
               className="btn btn-warning shadow btn-xs sharp"
-              title="Send Email">
+              title="Send Email"
+              onClick={() => setIdForEmail(row?.id)}>
               <i className="fas fa-envelope"></i>
             </button>
           </div>
@@ -354,6 +357,14 @@ const InsuranceInquiryRequestResponse = () => {
           />
         </div>
       </div>
+
+      {!!idForEmail && (
+        <SendInquiryResponseEmail
+          open={true}
+          handleClose={() => setIdForEmail(false)}
+          inquiryResponseId={idForEmail}
+        />
+      )}
     </div>
   );
 };
