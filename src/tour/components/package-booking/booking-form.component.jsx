@@ -1891,7 +1891,7 @@ export const BookingForm = ({
                   <div className="form-group mb-3 row gap-2">
                     <div className="d-flex justify-content-end gap-1">
                       {/* Buttons for testing --> */}
-                      <button
+                      {/* <button
                         type="button"
                         className="btn btn-success"
                         onClick={() => {
@@ -1901,7 +1901,7 @@ export const BookingForm = ({
                           console.log(errors);
                         }}>
                         Test Status
-                      </button>
+                      </button> */}
                       {/* <-- Buttons for testing */}
 
                       <button
@@ -1950,7 +1950,7 @@ export const BookingForm = ({
           </div>
         </div>
       </div>
-      <DevTool control={control} placement="bottom-left" />
+      {/* <DevTool control={control} placement="bottom-left" /> */}
     </form>
   );
 };
