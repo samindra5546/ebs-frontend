@@ -1,19 +1,22 @@
-import React, { useState } from 'react';
-import { CustomSelect } from '../../../../tour/components/hook-form-components';
+import React, { useEffect, useState } from 'react';
+// import { CustomSelect } from '../../../../tour/components/hook-form-components';
 import MyJoditEditor from '../../../../tour/components/hook-form-components/MyJoditEditor';
 import FormLabel from '../../../../tour/components/common/FormLabel';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 import { stepTwoSchema } from './step-two-form-options';
-import { useVisaPost } from '../../../visa-api/visaQueryClient';
+import { useVisaPost, useVisaPut } from '../../../visa-api/visaQueryClient';
 import { Button } from 'react-bootstrap';
 
 export const VisaServiceCreationStepTwo = ({
   buttonstep2Ref,
   formData,
   setFormData,
+  state,
   prevStep = () => {}
 }) => {
+  const [updatedServiceId, setUpdatedServiceId] = useState(null);
+
   const {
     register,
     handleSubmit,
@@ -30,10 +33,21 @@ export const VisaServiceCreationStepTwo = ({
     resolver: yupResolver(stepTwoSchema)
   });
 
-  const { mutate: coutryWiseVisaMutate, isLoading: coutryWiseVisaLoading } =
-    useVisaPost(`/countryWiseVisaService`, {
-      onSuccess: (response) => {}
-    });
+  //save visa service mutate
+  const {
+    mutate: coutryWiseVisaPostMutate,
+    isLoading: coutryWiseVisaPostLoading
+  } = useVisaPost(`/countryWiseVisaService`, {
+    onSuccess: (response) => {}
+  });
+
+  // update visa service mutate
+  const {
+    mutate: coutryWiseVisaUpdateMutate,
+    isLoading: ccoutryWiseVisaUpdateLoading
+  } = useVisaPut(`/countryWiseVisaService/${updatedServiceId}`, {
+    onSuccess: (response) => {}
+  });
 
   const onSubmit = handleSubmit((data) => {
     setFormData((prevFormData) => {
@@ -41,16 +55,23 @@ export const VisaServiceCreationStepTwo = ({
         ...prevFormData,
         ...data
       };
-      
+
       const { inheritFrom, ...newObj } = updatedData;
 
-      !coutryWiseVisaLoading && coutryWiseVisaMutate(newObj);
+      {
+        !state
+          ? !coutryWiseVisaPostLoading && coutryWiseVisaPostMutate(newObj)
+          : !ccoutryWiseVisaUpdateLoading && coutryWiseVisaUpdateMutate(newObj);
+      }
 
       return updatedData;
     });
   });
 
-  console.log({ formData });
+  console.log({ state });
+  useEffect(() => {
+    setUpdatedServiceId(state?.inheritFromId);
+  }, []);
 
   const [cpEditorData, setCpEditorData] = useState('');
   return (
@@ -161,4 +182,3 @@ export const VisaServiceCreationStepTwo = ({
     </div>
   );
 };
-

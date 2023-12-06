@@ -40,6 +40,7 @@ export const VisaServiceCreationSetup = () => {
       buttonstep1Ref={buttonstep1Ref}
     />,
     <VisaServiceCreationStepTwo
+      state={state}
       key={1}
       formData={formData}
       setFormData={setFormData}
@@ -100,7 +101,7 @@ export const VisaServiceCreationSetup = () => {
               onClick={() => {
                 buttonstep2Ref.current.click();
               }}>
-              Save
+              {state ? 'Update' : 'Save'}
             </Button>
             <Button
               style={{

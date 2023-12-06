@@ -8,7 +8,6 @@ import {
 import { Button } from 'react-bootstrap';
 import { useVisaQuery } from '../../../visa-api/visaQueryClient';
 import { schema } from './step-one-form-options';
-import { useLocation } from 'react-router-dom';
 
 export const VisaServiceCreationStepOne = ({
   buttonstep1Ref,
@@ -18,7 +17,7 @@ export const VisaServiceCreationStepOne = ({
   state
 }) => {
   const [inheritFromText, setInheritFromText] = useState('');
-  const [inheritedFromId, setInheritedFromId] = useState('');
+  const [inheritedFromId, setInheritedFromId] = useState(null);
 
   const {
     register,
@@ -32,8 +31,6 @@ export const VisaServiceCreationStepOne = ({
     resolver: yupResolver(schema)
   });
 
-    console.log({state})
-
   const setFormFunction = (item) => {
     setValue('visaServiceName', item.visaServiceName);
     setValue('validity', item.validity);
@@ -46,7 +43,9 @@ export const VisaServiceCreationStepOne = ({
     setValue('visaModeId', item.visaModeId);
     setValue('visaTypeId', item.visaTypeId);
     setValue('visaEntryTypeId', item.visaEntryTypeId);
-    setValue('visaCountryId', item.visaCountryId);
+    {
+      state && setValue('visaCountryId', item.visaCountryId);
+    }
     setValue('isActive', item.isActive);
     setValue('applicationGuideline', item.applicationGuideline);
     setValue('whoCanApply', item.whoCanApply);
@@ -63,7 +62,12 @@ export const VisaServiceCreationStepOne = ({
     refetch: inheritFromVisaNameRefetch
   } = useVisaQuery(
     [`inherit-from-dropdown + ${inheritFromText}`],
-    `countryWiseVisaService/countryWiseVisaService/dropDown?searchText=${inheritFromText}`
+    `countryWiseVisaService/countryWiseVisaService/dropDown?searchText=${inheritFromText}`,
+    {
+      onSuccess: (data) => {
+        console.log({ data });
+      }
+    }
   );
 
   //visa service on change of inherit From
@@ -170,10 +174,15 @@ export const VisaServiceCreationStepOne = ({
 
   const handleInheritFrom = (e, handler) => {
     setInheritedFromId(e.target.value);
+
     // visaServiceOnInheritedFromRefetch();
   };
 
-  // console.log({ visaServiceOnInheritedFrom });
+  useEffect(() => {
+    setInheritedFromId(state?.inheritFromId);
+  }, []);
+
+  console.log({ state });
 
   return (
     <div>
@@ -228,7 +237,6 @@ export const VisaServiceCreationStepOne = ({
                   name="inheritFrom"
                   control={control}
                   label="Inherit From - Visa Service Name"
-                  value = {state && state?.inheritFromId}
                   options={inheritFromVisaNameList?.map((item) => ({
                     label: item?.name,
                     value: item?.id
