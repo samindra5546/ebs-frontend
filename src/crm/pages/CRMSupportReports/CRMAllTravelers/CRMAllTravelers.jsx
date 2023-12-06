@@ -3,43 +3,25 @@ import CRMAllTravelersTable from '../../../components/CRMAllTravelers/CRMAllTrav
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
-
-const dummyData = [
-  {
-    id: 1,
-    firstName: 'Tafsir',
-    lastName: 'Ahmed',
-    dateOfBirth: '01-01-1990',
-    gender: 'Male',
-    email: 'test@gmail.com',
-    phone: '0170000000',
-    nationality: 'Bangladesh',
-    passportNumber: 'B000000',
-    passportExpiry: '01-01-1990',
-    passportImage: 'google.com',
-    customer: 'No',
-    associatedCustomers: 'FT1234'
-  },
-  {
-    id: 2,
-    firstName: 'Tafsir',
-    lastName: 'Ahmed',
-    dateOfBirth: '01-01-1990',
-    gender: 'Male',
-    email: 'test@gmail.com',
-    phone: '0170000000',
-    nationality: 'Bangladesh',
-    passportNumber: 'B000000',
-    passportExpiry: '01-01-1990',
-    passportImage: 'google.com',
-    customer: 'No',
-    associatedCustomers: 'FT1234'
-  }
-];
+import { useQuery } from '@tanstack/react-query';
 
 const CRMAllTravelers = () => {
-  const { page, size, setSize, setPage, searchParam } = useUrlPagination();
-
+  const { page, size, setSize, setPage, searchParam, rollbackPageByRecords } =
+    useUrlPagination();
+  //GET All data
+  const {
+    data: { data: allTravelersData = {} } = {},
+    isLoading: allTravelersLoading,
+    refetch: refetchallTravelers
+  } = useQuery(
+    [`/api/Report/GetAllTraveler?PageNumber=${page}&PageSize=${size}`],
+    {
+      onSuccess: ({ response = {} }) => {
+        rollbackPageByRecords(response?.totalRecords);
+      }
+    }
+  );
+  console.log(allTravelersLoading);
   return (
     <>
       <PageTitle activeMenu="All Travelers" motherMenu="Support Reports" />
@@ -50,12 +32,13 @@ const CRMAllTravelers = () => {
         </div>
         <div className="card-body table-container">
           <CRMAllTravelersTable
-            data={dummyData}
-            dataLoading={false}
+            data={allTravelersData}
+            dataLoading={allTravelersLoading}
             page={page}
             setPage={setPage}
             size={size}
             setSize={setSize}
+            refetch={refetchallTravelers}
           />
         </div>
       </div>
