@@ -38,7 +38,7 @@ const CRMOnHoldRequests = () => {
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">On-Hold Requests List</h4>
           <div className="d-flex gap-2 align-items-center">
-            <TableSearchBar placeholderText={'Search'} />
+            <TableSearchBar placeholderText={'Enter Support Id'} />
             <CRMAdvanceFilterIcon
               show={show}
               handleShow={handleShow}

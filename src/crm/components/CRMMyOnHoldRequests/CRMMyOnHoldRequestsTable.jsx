@@ -72,7 +72,7 @@ const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-info me-1"></i> {row?.status}
+            <i className="fa fa-circle text-primary me-1"></i> {row?.status}
           </div>
         );
       }
