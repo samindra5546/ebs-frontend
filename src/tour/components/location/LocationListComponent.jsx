@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useEffect } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import {
@@ -86,6 +86,10 @@ const LocationListComponent = () => {
     })
   ];
 
+  useEffect(() => {
+    refetch();
+  }, []);
+
   return (
     <Fragment>
       <TourPageTitle
@@ -93,7 +97,7 @@ const LocationListComponent = () => {
         motherMenu="Location"
         pageContent={'Location List : Location'}
       />
-      <CreateOrBackToList path="/location" title="Create" />
+      <CreateOrBackToList path="/location" title="Create" refetch={refetch} />
       <CustomTourTableClient
         columns={LocationColumns}
         data={data?.content}
