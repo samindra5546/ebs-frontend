@@ -6,15 +6,11 @@ import { Controller, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
-
 import InquiryHistoryList from './InquiryHistoryList';
 import useTourUrlPagination from '../../../tour/hooks/useTourUrlPagination';
-import {
-  useTourQuery,
-  useTourPost
-} from '../../../tour/tour-api/tourQueryClient';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import formatDate from '../../../tour/components/common/dateFormatter';
+import { useVisaPost, useVisaQuery } from '../../visa-api/visaQueryClient';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -92,7 +88,7 @@ const InquirySetup = () => {
     isLoading: allLocationLoading,
     refetch: inquiryRefetch,
     data: allInquiryIdList
-  } = useTourQuery(
+  } = useVisaQuery(
     [`inquiry_list + ${inquiryNumber}`],
     `/visaInquiryResponse/inquiryNumber/list?inquiryNumber=${inquiryNumber}`
   );
@@ -111,7 +107,7 @@ const InquirySetup = () => {
     isLoading: inquiryResponseLoading,
     refetch: inquiryResponseRefetch,
     data: inquiryResponseByIdData
-  } = useTourQuery(
+  } = useVisaQuery(
     ['inquiryResponseById', selectedInquiryId],
     `/visaInquiryResponse/visaInquiry?id=${selectedInquiryId}`,
 
@@ -133,7 +129,7 @@ const InquirySetup = () => {
     isLoading: tourInquiryResponseLoading,
     refetch: responseHistoryRefetch,
     data: inquiryHistoryListById
-  } = useTourQuery(
+  } = useVisaQuery(
     ['inquiryHistoryListById', selectedInquiryId, page, size],
     `/visaInquiryResponse/inquiryId?inquiryId=${selectedInquiryId}&pageNumber=${page}&pageSize=${size}`,
     {
@@ -146,7 +142,7 @@ const InquirySetup = () => {
 
   //submit response
   const { mutate: inquiryResponseAdd, isLoading: inquiryResponseAddLoading } =
-    useTourPost('/visaInquiryResponse', {
+    useVisaPost('/visaInquiryResponse', {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');

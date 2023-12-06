@@ -20,8 +20,7 @@ const VisaServiceList = () => {
     isLoading: countryWiseVisaServiceListLoading,
     refetch: countryWiseVisaServiceListRefetch
   } = useVisaQuery(
-    [`general-inquiry`],
-    // `/tourInquiries?page=${page}&size=${size}`,
+    [`visa-service-list`],
     `countryWiseVisaService?pageNumber=1&pageSize=1000`,
     {
       onSuccess: (data) => {
@@ -46,20 +45,21 @@ const VisaServiceList = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-               navigate('/visa/country-visa-service', {
-                 state: {
-                   // inquiryId: row?.original?.inquiryId,
-                   bookingId: row?.original?.id
-                 }
-               });
+              navigate('/visa/country-visa-service', {
+                state: {
+                  // inquiryId: row?.original?.inquiryId,
+                  inheritFromId: row?.original?.id
+                }
+              });
               console.log({ row });
             }}
           />
 
           <DeleteAction
-            onCLick={() => {
-              // bookedPackageDeclineHandler(row?.original.id);
-            }}
+            title="Visa Service"
+            apiEndpoint={`/countryWiseVisaService`}
+            id={row?.original?.id}
+      
           />
         </div>
       </>

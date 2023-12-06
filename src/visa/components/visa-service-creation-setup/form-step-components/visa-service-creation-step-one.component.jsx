@@ -8,6 +8,7 @@ import {
 import { Button } from 'react-bootstrap';
 import { useVisaQuery } from '../../../visa-api/visaQueryClient';
 import { schema } from './step-one-form-options';
+import { useLocation } from 'react-router-dom';
 
 export const VisaServiceCreationStepOne = ({
   buttonstep1Ref,
@@ -30,6 +31,8 @@ export const VisaServiceCreationStepOne = ({
     defaultValues: formData,
     resolver: yupResolver(schema)
   });
+
+    console.log({state})
 
   const setFormFunction = (item) => {
     setValue('visaServiceName', item.visaServiceName);
@@ -225,6 +228,7 @@ export const VisaServiceCreationStepOne = ({
                   name="inheritFrom"
                   control={control}
                   label="Inherit From - Visa Service Name"
+                  value = {state && state?.inheritFromId}
                   options={inheritFromVisaNameList?.map((item) => ({
                     label: item?.name,
                     value: item?.id
