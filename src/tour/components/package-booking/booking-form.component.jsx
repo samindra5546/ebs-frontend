@@ -1672,7 +1672,7 @@ export const BookingForm = ({
                   <div className="form-group row mb-2">
                     <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
                       <label
-                        htmlFor="discount"
+                        htmlFor="currentMarkup"
                         className="mb-0 d-flex align-items-center gap-3">
                         Current Markup :
                         <Controller
