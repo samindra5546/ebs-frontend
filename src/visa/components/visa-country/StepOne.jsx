@@ -66,12 +66,12 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
 
   const { data: dataCountryList, refetch: refetchCountry } = useVisaQuery(
     'country_list',
-    `/visaCountry/countryInfo`
+    `/visaCountries/countryInfo`
   );
 
   const { data: dataTagList, refetch: refetchTag } = useVisaQuery(
     'tag_list',
-    `/visaCountry/tagIdentifiers`
+    `/visaCountries/tagIdentifiers`
   );
 
   const handleFormSubmit = (data) => {

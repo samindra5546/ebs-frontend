@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StepOne } from './StepOne';
 import StepTwo from './StepTwo';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { useLocation } from 'react-router-dom';
+import { useVisaQuery } from '../../visa-api/visaQueryClient';
+import { toast } from 'react-toastify';
 
 const COLOR_CODE = '#362465';
 const defaultValue = {
@@ -17,6 +20,11 @@ const defaultValue = {
 };
 
 export const VisaCountrySetupComponent = () => {
+  const { state } = useLocation();
+  // console.log('state------', state);
+  const [visaCountryId, setVisaCountryId] = useState('');
+  console.log('visaCountryId------', visaCountryId);
+
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState(defaultValue);
 
@@ -110,6 +118,80 @@ export const VisaCountrySetupComponent = () => {
     />
   ];
 
+  useEffect(() => {
+    if (state) {
+      visaCountryUpdateHandler(state);
+    }
+  }, [state]);
+
+  // visa type update handler
+  const visaCountryUpdateHandler = (data) => {
+    console.log('visaCountryUpdateHandler---', data);
+    setVisaCountryId(data?.visaCountryId);
+    // setFormValues(data);
+  };
+
+  const { data: visaCountryDetails = {}, refetch } = useVisaQuery(
+    ['visa_country_details', visaCountryId],
+    `/visaCountries/${visaCountryId}`,
+    {
+      enabled: !!visaCountryId
+    }
+  );
+
+  console.log('visaCountryDetails----', visaCountryDetails);
+
+  useEffect(() => {
+    if (!Object.hasOwn(visaCountryDetails, 'id') || !visaCountryId) return;
+    handleFormDataSet();
+  }, [visaCountryDetails?.id]);
+
+  const handleFormDataSet = async () => {
+    const _data = visaCountryDetails;
+
+    // console.log('path---', _data?.imagePath);
+
+    const imageResponse = await fetch(_data?.imagePath);
+    const imageBlob = await imageResponse?.blob();
+    const imageUrlObj = new URL(_data?.imagePath);
+    const imageFileName = imageUrlObj.pathname.split('/').pop();
+    const imageExistingFile = new File([imageBlob], imageFileName);
+
+    const bannerResponse = await fetch(_data?.bannerPath);
+    const bannerBlob = await bannerResponse?.blob();
+    const bannerUrlObj = new URL(_data?.bannerPath);
+    const bannerFileName = bannerUrlObj.pathname.split('/').pop();
+    const bannerExistingFile = new File([bannerBlob], bannerFileName);
+
+    setFormData((prevState) => ({
+      ...prevState,
+      isEditMode: true,
+      stepOne: {
+        ...prevState.stepOne,
+
+        countryId: _data?.countryId,
+        imageFile: imageExistingFile,
+        bannerFile: bannerExistingFile,
+        tags: _data?.tagIdentifierResponse?.length
+          ? _data?.tagIdentifierResponse?.map((item) => ({
+              tagIdentifierId: item?.tagIdentifierId,
+              displayPosition: item?.displayPosition
+            }))
+          : [{ tagIdentifierId: '', displayPosition: '' }]
+      },
+      stepTwo: {
+        ...prevState.stepTwo,
+        faq: _data?.countryWiseFAQResponse?.length
+          ? _data?.countryWiseFAQResponse?.map((item) => ({
+              serialNumber: item?.serialNumber,
+              question: item?.question,
+              answer: item?.answer
+            }))
+          : [{ serialNumber: '1', question: '', answer: '' }]
+      }
+    }));
+  };
+
   return (
     <div>
       <TourPageTitle
@@ -135,7 +217,7 @@ export const VisaCountrySetupComponent = () => {
           step={step}
           setStep={setStep}
           COLOR_CODE={COLOR_CODE}
-          // isEditMode={!!countryId}
+          isEditMode={!!visaCountryId}
         />
       </div>
       <div className="jodit-react-container">

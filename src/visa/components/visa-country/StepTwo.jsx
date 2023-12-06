@@ -41,7 +41,7 @@ const StepTwo = ({ prevStep, formData, setFormData }) => {
   });
 
   const { mutate: addCountryMutate, isLoading: addCountryLoading } =
-    useVisaPost(`/visaCountry`, {
+    useVisaPost(`/visaCountries`, {
       onSuccess: (response) => {}
     });
 

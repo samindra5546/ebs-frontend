@@ -93,7 +93,7 @@ export const VisaCountryListComponent = () => {
       <div className="d-flex justify-content-end mb-4">
         <button
           className="btn btn-secondary"
-          onClick={() => navigate('/visa/visa-type-setup')}>
+          onClick={() => navigate('/visa/visa-country-setup')}>
           {'Create'}
         </button>
       </div>
