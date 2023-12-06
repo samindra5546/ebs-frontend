@@ -54,6 +54,16 @@ const GroupFareInquiryList = () => {
       headerName: 'Contact Number'
     },
     {
+      field: 'address'
+    },
+    {
+      field: 'travelType'
+    },
+    {
+      field: 'originCountryName',
+      headerName: 'Origin Country'
+    },
+    {
       field: 'destinationCountryName',
       headerName: 'Destination Country'
     },
@@ -69,6 +79,9 @@ const GroupFareInquiryList = () => {
       field: 'numberOfTravelers',
       headerName: 'Traverlers Number',
       renderCell: ({ value }) => `${value} Person`
+    },
+    {
+      field: 'cabinClass'
     },
     {
       field: 'customerType'
@@ -213,5 +226,4 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
-
 

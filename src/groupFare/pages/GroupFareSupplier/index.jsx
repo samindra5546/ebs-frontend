@@ -13,14 +13,18 @@ import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
-import flightAPI from '../../../flight/helpers/flightAPI';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 import useGroupFareDelete from '../../hooks/useGroupFareDelete';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
+import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
 
 const GroupFareSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const [show, setShow] = useState(false);
+  const [queryFilters, setQueryFilters] = useState('');
 
   //#region Group Fare Supplier Forms
   const supplierSchema = yup
@@ -29,32 +33,23 @@ const GroupFareSupplier = () => {
         .number('Common Supplier is required')
         .required('Common Supplier is required')
         .transform((p, o) => (o === '' ? null : p)),
-      remarks: yup
-        .string()
-        .trim()
-        .required('Remarks required')
-        .max(200, 'Remarks should be less than 200 characters')
+      remarks: yup.string().notRequired()
     })
     .required();
 
   const { control, handleSubmit, setValue, setFocus, reset } =
     useValidatedForm(supplierSchema);
 
-  const { data: { data: commonSuppliers = [] } = {} } = useQuery(
-    ['/api/CommonSupplier/DropdownForSuppliers'],
-    async () => {
-      const { data } = await flightAPI(
-        '/api/CommonSupplier/DropdownForSuppliers'
-      );
-      return data;
-    }
-  );
+  const { data: { data: commonSuppliers = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCommonSuppliers'
+  ]);
 
   const formInputs = [
     {
       name: 'commonSupplierId',
-      label: 'Common Supplier',
+      label: 'Supplier Code & Name',
       controller: SelectInputController,
+      required: true,
       inputProps: {
         options: commonSuppliers
       }
@@ -76,13 +71,45 @@ const GroupFareSupplier = () => {
   //#endregion
 
   //#region Group Fare Supplier Queries
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
+
+  const { data: { data: supplierTypeOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForSupplierTypes'
+  ]);
+
+  const searchFields = [
+    {
+      name: 'SupplierCode'
+    },
+    {
+      name: 'SupplierType',
+      controller: SelectInputController,
+      inputProps: {
+        options: supplierTypeOptions
+      }
+    },
+    {
+      name: 'CountryId',
+      label: 'Country Name',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
+      }
+    },
+    {
+      name: 'ContactPerson'
+    }
+  ];
+
   const {
     data: { data: allGroupFareSupplier = {} } = {},
     isLoading: allGroupFareSupplierLoading,
     refetch: allGroupFareSupplierRefetch
   } = useQuery(
     [
-      `/api/Supplier/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+      `/api/Supplier/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}&${queryFilters}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -90,6 +117,17 @@ const GroupFareSupplier = () => {
       }
     }
   );
+
+  const toggleFilterMenu = () => {
+    setShow((prev) => {
+      if (!prev) {
+        return true;
+      }
+
+      setQueryFilters('');
+      return false;
+    });
+  };
 
   const { data: { data: supplierForUpdate = {} } = {} } = useQuery(
     [`/api/Supplier/Get/${supplierIdForUpdate}`],
@@ -110,11 +148,35 @@ const GroupFareSupplier = () => {
       renderCell: ({ index }) => index + 1
     },
     {
+      field: 'supplierCode'
+    },
+    {
       field: 'commonSupplierName',
       headerName: 'Supplier Name'
     },
     {
+      field: 'contactPerson'
+    },
+    {
+      field: 'phoneNumber',
+    },
+    {
+      field: 'email',
+      headerName: 'Email Address'
+    },
+    {
+      field: 'address'
+    },
+    {
+      field: 'countryName',
+      headerName: 'Country'
+    },
+    {
       field: 'remarks'
+    },
+    {
+      field: 'status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',
@@ -221,10 +283,32 @@ const GroupFareSupplier = () => {
       </div>
 
       <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Group Fare Supplier List</h4>
-          <TableSearchBar placeholderText="Supplier Name" />
+        <div className="card-header d-block">
+          <div className="d-flex justify-content-between gap-2">
+            <h4 className="card-title">Group Fare Supplier List</h4>
+            <div className="d-flex gap-2 align-items-center">
+              <TableSearchBar placeholderText="Supplier Name" />
+              <button
+                className={`action-btn-rounded ${
+                  show ? 'bg-danger' : 'bg-primary'
+                }`}
+                onClick={toggleFilterMenu}>
+                <i
+                  className={`fa ${
+                    show ? 'fa-times' : 'fa-filter'
+                  } text-white fs-5 d-block`}
+                />
+              </button>
+            </div>
+          </div>
+
+          <FilterFormBuilder
+            show={show}
+            searchFields={searchFields}
+            setQueryFilters={setQueryFilters}
+          />
         </div>
+
         <div className="card-body">
           <CustomTable
             columns={tableColumns}
@@ -243,4 +327,6 @@ const GroupFareSupplier = () => {
 };
 
 export default GroupFareSupplier;
+
+
 

@@ -50,6 +50,10 @@ const GroupFareRoutes = [
     element: <GroupFareBookings />
   },
   {
+    path: 'group-fare-booking-setup',
+    element: <GroupFareBookingSetup />
+  },
+  {
     path: 'group-fare-booking-setup/:bookingId',
     element: <GroupFareBookingSetup />
   }
