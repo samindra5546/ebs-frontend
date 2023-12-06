@@ -15,7 +15,6 @@ import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoadin
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../../flight/helpers/flightAPI';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
@@ -29,11 +28,22 @@ const GroupFareInquiryRequestResponse = () => {
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
     .object({
+      address: yup.string().trim().required('Address is required'),
+      originCountryId: yup
+        .number('Origin country is required')
+        .transform((p, o) => (o === '' ? null : p))
+        .integer('Origin country must be a whole number')
+        .required('Origin country is required'),
       destinationCountryId: yup
         .number('Destination country is required')
         .transform((p, o) => (o === '' ? null : p))
         .integer('Destination country must be a whole number')
         .required('Destination country is required'),
+      cabinClassId: yup
+        .number('Cabin Class is required')
+        .transform((p, o) => (o === '' ? null : p))
+        .integer('Cabin Class must be a whole number')
+        .required('Cabin Class is required'),
       journeyDate: yup.date().required('Journey date is required'),
       returnDate: yup.date().required('Return date is required'),
       numberOfTravelers: yup
@@ -42,7 +52,7 @@ const GroupFareInquiryRequestResponse = () => {
         .integer('Number of travellers must be a whole number')
         .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required'),
-      inquiryResponseAddDto: yup
+      inquiryResponseDto: yup
         .object({
           inquiryStatus: yup
             .number('Common Supplier is required')
@@ -67,9 +77,9 @@ const GroupFareInquiryRequestResponse = () => {
     defaultValues: { inquiryResponseDto: { id: 0 } }
   });
 
- const { data: { data: countryOptions = [] } = {} } = useQuery([
-   '/api/Common/DropdownForCountries'
- ]);
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
     ['/api/CommonDropdown/DropdownForCabinClasses'],
@@ -89,6 +99,7 @@ const GroupFareInquiryRequestResponse = () => {
     {
       name: 'requestCode',
       label: 'Inquiry Id',
+      required: true,
       inputProps: {
         readOnly: true
       }
@@ -96,6 +107,7 @@ const GroupFareInquiryRequestResponse = () => {
     {
       name: 'returnDate',
       label: 'Inquiry Date',
+      required: true,
       controller: DatePickerController,
       inputProps: {
         readOnly: true
@@ -103,12 +115,14 @@ const GroupFareInquiryRequestResponse = () => {
     },
     {
       name: 'customerName',
+      required: true,
       inputProps: {
         readOnly: true
       }
     },
     {
       name: 'address',
+      required: true,
       inputProps: {
         readOnly: true
       }
@@ -116,6 +130,7 @@ const GroupFareInquiryRequestResponse = () => {
     {
       name: 'email',
       label: 'Customer Email',
+      required: true,
       inputProps: {
         readOnly: true
       }
@@ -123,6 +138,7 @@ const GroupFareInquiryRequestResponse = () => {
     {
       name: 'phone',
       label: 'Customer Phone',
+      required: true,
       controller: PhoneNumberInputController,
       inputProps: {
         countryCodeKey: 'phoneCountryCode',
@@ -137,6 +153,7 @@ const GroupFareInquiryRequestResponse = () => {
     {
       name: 'originCountryId',
       label: 'Origin Country',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: countryOptions
@@ -145,6 +162,7 @@ const GroupFareInquiryRequestResponse = () => {
     {
       name: 'destinationCountryId',
       label: 'Destination Country',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: countryOptions
@@ -152,14 +170,23 @@ const GroupFareInquiryRequestResponse = () => {
     },
     {
       name: 'journeyDate',
-      controller: DatePickerController
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'returnDate',
-      controller: DatePickerController
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'numberOfTravelers',
+      required: true,
       inputProps: {
         type: 'number'
       }
@@ -168,27 +195,31 @@ const GroupFareInquiryRequestResponse = () => {
     {
       name: 'cabinClassId',
       label: 'Cabin Class',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: cabinClasses
       }
     },
     {
-      name: 'inquiryResponseAddDto.nextReminderDate',
+      name: 'inquiryResponseDto.nextReminderDate',
       label: 'Next Reminder Date',
+      required: true,
       controller: DatePickerController
     },
     {
-      name: 'inquiryResponseAddDto.inquiryStatus',
+      name: 'inquiryResponseDto.inquiryStatus',
       label: 'Status',
+      required: true,
       controller: SelectInputController,
       inputProps: {
         options: inquiryResponseStatus
       }
     },
     {
-      name: 'inquiryResponseAddDto.responseMessage',
+      name: 'inquiryResponseDto.responseMessage',
       label: 'Response Message',
+      required: true,
       controller: TextAreaInputController
     }
   ];
@@ -257,12 +288,13 @@ const GroupFareInquiryRequestResponse = () => {
       headerName: 'Actions',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
-      renderCell: ({ index }) => {
+      renderCell: ({ index, row }) => {
         return index === 0 ? (
           <div className="d-flex gap-1 justify-content-center">
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
-              title="Edit">
+              title="Edit"
+              onClick={() => setInquiryResponseFormValues(row)}>
               <i className="fas fa-edit"></i>
             </button>
             <button
@@ -300,8 +332,20 @@ const GroupFareInquiryRequestResponse = () => {
 
   const handleFormSubmit = (data) => {
     data['id'] = inquiryRequestDetails?.id;
-    data['inquiryResponseAddDto'].bookingId = inquiryRequestDetails?.id;
+    data['inquiryResponseDto'].bookingId = inquiryRequestDetails?.id;
     inquiryResponseMutation(data);
+  };
+
+  const setInquiryResponseFormValues = (data) => {
+    setValue('inquiryResponseDto.id', data?.id);
+    setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatusId);
+    setValue('inquiryResponseDto.responseMessage', data?.responseMessage);
+    setValue('inquiryResponseDto.nextReminderDate', data?.nextReminderDate);
+
+    window.scrollTo({
+      behavior: 'smooth',
+      top: 600
+    });
   };
 
   //#endregion
@@ -362,6 +406,4 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
-
-
 

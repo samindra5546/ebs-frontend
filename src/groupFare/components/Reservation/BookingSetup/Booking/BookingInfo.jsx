@@ -51,11 +51,17 @@ const BookingInfo = ({ control }) => {
     },
     {
       name: 'journeyDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'returnDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'commonSupplierId',
@@ -156,3 +162,5 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
+
+

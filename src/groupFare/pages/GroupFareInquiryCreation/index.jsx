@@ -16,17 +16,45 @@ import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 const GroupFareInquiryCreation = () => {
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
 
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
+
+  const { data: { data: cabinClasses = [] } = {} } = useQuery(
+    ['/api/CommonDropdown/DropdownForCabinClasses'],
+    async () => {
+      const { data } = await flightAPI(
+        '/api/CommonDropdown/DropdownForCabinClasses'
+      );
+      return data;
+    }
+  );
+
   const groupFareCreationSchema = yup
     .object({
       customerName: yup.string().required('Customer name is required'),
       phone: yup.string().required('Customer phone number is required'),
-      email: yup.string().required('Customer email is required'),
+      email: yup
+        .string()
+        .trim()
+        .matches(/^[a-zA-Z0-9@.]+$/, 'Invalid email format')
+        .required('Email is required'),
       address: yup.string().required('Address is required'),
+      originCountryId: yup
+        .number('Origin country is required')
+        .transform((p, o) => (o === '' ? null : p))
+        .integer('Origin country must be a whole number')
+        .required('Origin country is required'),
       destinationCountryId: yup
         .number('Destination country is required')
         .transform((p, o) => (o === '' ? null : p))
         .integer('Destination country must be a whole number')
         .required('Destination country is required'),
+      cabinClassId: yup
+        .number('Cabin class is required')
+        .transform((p, o) => (o === '' ? null : p))
+        .integer('Cabin class must be a whole number')
+        .required('Cabin class is required'),
       journeyDate: yup.date().required('Journey date is required'),
       returnDate: yup.date().required('Return date is required'),
       numberOfTravelers: yup
@@ -42,26 +70,14 @@ const GroupFareInquiryCreation = () => {
     groupFareCreationSchema
   );
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
-  ]);
-
-  const { data: { data: cabinClasses = [] } = {} } = useQuery(
-    ['/api/CommonDropdown/DropdownForCabinClasses'],
-    async () => {
-      const { data } = await flightAPI(
-        '/api/CommonDropdown/DropdownForCabinClasses'
-      );
-      return data;
-    }
-  );
-
   const formInputs = [
     {
-      name: 'customerName'
+      name: 'customerName',
+      required: true
     },
     {
       name: 'phone',
+      required: true,
       controller: PhoneNumberInputController,
       inputProps: {
         countryCodeKey: 'phoneCountryCode'
@@ -69,16 +85,19 @@ const GroupFareInquiryCreation = () => {
     },
     {
       name: 'email',
+      required: true,
       inputProps: {
         type: 'email'
       }
     },
     {
-      name: 'address'
+      name: 'address',
+      required: true
     },
     {
       name: 'cabinClassId',
       label: 'Cabin Class',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: cabinClasses
@@ -87,6 +106,7 @@ const GroupFareInquiryCreation = () => {
     {
       name: 'originCountryId',
       label: 'Origin Country',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: countryOptions
@@ -95,6 +115,7 @@ const GroupFareInquiryCreation = () => {
     {
       name: 'destinationCountryId',
       label: 'Destination Country',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: countryOptions
@@ -102,14 +123,23 @@ const GroupFareInquiryCreation = () => {
     },
     {
       name: 'journeyDate',
-      controller: DatePickerController
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'returnDate',
-      controller: DatePickerController
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'numberOfTravelers',
+      required: true,
       inputProps: {
         type: 'number'
       }
@@ -220,3 +250,4 @@ const GroupFareInquiryCreation = () => {
 };
 
 export default GroupFareInquiryCreation;
+
