@@ -52,6 +52,11 @@ export const VisaServiceCreationStepOne = ({
     setValue('requiredDocuments', item.requiredDocuments);
     setValue('additionalInformation', item.additionalInformation);
     setValue('policy', item.policy);
+    setFeeValues({
+      serviceChargePerPerson: item.serviceChargePerPerson,
+      visaFeePerPerson: item.visaFeePerPerson,
+      totalChargePerPersonInWeb: item.totalChargePerPersonInWeb
+    });
   };
 
   //api calls
@@ -64,8 +69,7 @@ export const VisaServiceCreationStepOne = ({
     [`inherit-from-dropdown + ${inheritFromText}`],
     `countryWiseVisaService/countryWiseVisaService/dropDown?searchText=${inheritFromText}`,
     {
-      onSuccess: (data) => {
-      }
+      onSuccess: (data) => {}
     }
   );
 
@@ -80,7 +84,8 @@ export const VisaServiceCreationStepOne = ({
     {
       onSuccess: (data) => {
         setFormFunction(data);
-      }
+      },
+      enabled: !!inheritedFromId
     }
   );
   //country name
@@ -180,7 +185,6 @@ export const VisaServiceCreationStepOne = ({
     setInheritedFromId(state?.inheritFromId);
   }, []);
 
-  console.log({ state });
 
   return (
     <div>
@@ -343,7 +347,6 @@ export const VisaServiceCreationStepOne = ({
               style={{ display: 'none' }}
               ref={buttonstep1Ref}
               onClick={() => {
-                console.log({ errors });
               }}
               type="submit">
               {' '}

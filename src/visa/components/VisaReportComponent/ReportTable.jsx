@@ -1,6 +1,6 @@
 import React from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
-import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
+import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 
 const ReportTable = ({ data, reportValue }) => {
   const columnHelper = createColumnHelper();
@@ -100,7 +100,7 @@ const ReportTable = ({ data, reportValue }) => {
 
   return (
     <div>
-      <CustomTourTableClient
+      <CustomVisaTableClient
         columns={
           reportValue == '1'
             ? detailReportListColumns

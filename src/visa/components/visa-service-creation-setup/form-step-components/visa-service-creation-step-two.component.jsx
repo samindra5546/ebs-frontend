@@ -68,7 +68,6 @@ export const VisaServiceCreationStepTwo = ({
     });
   });
 
-  console.log({ state });
   useEffect(() => {
     setUpdatedServiceId(state?.inheritFromId);
   }, []);

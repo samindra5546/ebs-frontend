@@ -152,7 +152,6 @@ const VisaPackageReport = () => {
     fieldsToReset.forEach((field) => setValue(field, ''));
   };
 
-  console.log({ detailReportExcelLoading });
 
   return (
     <div>
