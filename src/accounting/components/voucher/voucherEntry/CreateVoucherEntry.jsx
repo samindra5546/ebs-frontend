@@ -388,7 +388,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
           name: 'transNo',
           type: 'text',
           placeholder: 'Enter TXN code',
-          required: true,
+          required: false,
           disabled: true
         },
         {
@@ -396,7 +396,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
           name: 'transDate',
           type: 'date',
           placeholder: 'Enter TXN Date',
-          disabled: true
+          disabled: true,
+          required: true,
         },
         {
           label: 'Value Date',
