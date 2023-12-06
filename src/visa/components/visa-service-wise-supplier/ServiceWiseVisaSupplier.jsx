@@ -21,6 +21,9 @@ export const ServiceWiseVisaSupplier = () => {
             supplierId: yup
                 .number()
                 .required('Supplier is required'),
+            remarks: yup
+                .string()
+                .max(250,"Remarks can't be greater than 250 characters")
         })
         .required();
 
@@ -112,49 +115,58 @@ export const ServiceWiseVisaSupplier = () => {
                                     <div className="form-validation">
                                         <div className="row">
                                             <div className="col-lg-12">
-                                                <label
-                                                    htmlFor="inquiry_list"
-                                                    className="col-lg-3 col-form-label">
-                                                    Supplier Name/Code
-                                                    <span className="text-danger ps-1">*</span>
-                                                </label>
-                                                <div className="mt-2">
-                                                    <Select
-                                                        placeholder="Write Supplier Name/Code"
-                                                        ref={typeaheadRef}
-                                                        {...register('supplierId')}
-                                                        value={selectedSupplierDropdown}
-                                                        options={
-                                                            supplierOptionList ? supplierOptionList : []
-                                                        }
-                                                        onChange={(e) => {
-                                                            setValue('supplierId',e.value,{shouldValidate: true})
-                                                            setSelectedSupplierDropdown(e);
-                                                        }}
-                                                        styles={customReactSelectStyles}
-                                                    />
-                                                    {errors && (
-                                                        <p className="text-danger m-0">
-                                                            {errors?.supplierId?.message}
-                                                        </p>
-                                                    )}
+                                                <div className="form-group row mb-3">
+                                                    <label
+                                                        htmlFor="inquiry_list"
+                                                        className="col-lg-3 col-form-label">
+                                                        Supplier Name/Code
+                                                        <span className="text-danger ps-1">*</span>
+                                                    </label>
+                                                    <div className="col-lg-9 mt-2">
+                                                        <Select
+                                                            placeholder="Write Supplier Name/Code"
+                                                            ref={typeaheadRef}
+                                                            {...register('supplierId')}
+                                                            value={selectedSupplierDropdown}
+                                                            options={
+                                                                supplierOptionList ? supplierOptionList : []
+                                                            }
+                                                            onChange={(e) => {
+                                                                setValue('supplierId',e.value,{shouldValidate: true})
+                                                                setSelectedSupplierDropdown(e);
+                                                            }}
+                                                            styles={customReactSelectStyles}
+                                                        />
+                                                        {errors && (
+                                                            <p className="text-danger m-0">
+                                                                {errors?.supplierId?.message}
+                                                            </p>
+                                                        )}
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                         <div className="row">
                                             <div className="col-lg-12">
-                                                <label
-                                                    htmlFor="inquiry_list"
-                                                    className="col-lg-3 col-form-label">
-                                                    Remarks
-                                                </label>
-                                                <div className="mt-2">
-                                                    <textarea
-                                                        placeholder="Write Remarks"
-                                                        rows={4}
-                                                        {...register('remarks')}
-                                                        className="form-control border-dark"
-                                                    />
+                                                <div className="form-group row">
+                                                    <label
+                                                        htmlFor="inquiry_list"
+                                                        className="col-lg-3 col-form-label">
+                                                        Remarks
+                                                    </label>
+                                                    <div className="col-lg-9 mt-2">
+                                                        <textarea
+                                                            placeholder="Write Remarks"
+                                                            rows={4}
+                                                            {...register('remarks')}
+                                                            className="form-control border-dark"
+                                                        />
+                                                        {errors && (
+                                                            <p className="text-danger m-0">
+                                                                {errors?.remarks?.message}
+                                                            </p>
+                                                        )}
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
