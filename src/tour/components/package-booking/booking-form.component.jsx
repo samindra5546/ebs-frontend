@@ -143,22 +143,6 @@ export const BookingForm = ({
       calculatedPackagePriceAfterDefaultMarkup =
         packageCostPriceNumeric + defaultMarkupNumeric;
     }
-    console.log(
-      '📢[booking-form.component.jsx:132]: packageCostPriceNumeric: ',
-      packageCostPriceNumeric
-    );
-    console.log(
-      '📢[booking-form.component.jsx:134]: nonInputPaymentValues.defaultMarkup: ',
-      nonInputPaymentValues.defaultMarkup
-    );
-    console.log(
-      '📢[booking-form.component.jsx:134]: defaultMarkupNumeric: ',
-      defaultMarkupNumeric
-    );
-    console.log(
-      '📢[booking-form.component.jsx:138]: calculatedPackagePriceAfterDefaultMarkup: ',
-      calculatedPackagePriceAfterDefaultMarkup
-    );
     if (calculatedPackagePriceAfterDefaultMarkup) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
@@ -721,10 +705,6 @@ export const BookingForm = ({
 
   useEffect(() => {
     if (dataGeneralPolicy?.defaultMarkup) {
-      console.log(
-        '📢[booking-form.component.jsx:723]: dataGeneralPolicy?.defaultMarkup: ',
-        dataGeneralPolicy?.defaultMarkup
-      );
       setNonInputPaymentValues((prev) => ({
         ...prev,
         defaultMarkup: dataGeneralPolicy?.defaultMarkup
