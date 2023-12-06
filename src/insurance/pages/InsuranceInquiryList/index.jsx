@@ -14,6 +14,8 @@ import {
   dateFormatter,
   prettyDateTime
 } from '../../../utilities/dateFormatter';
+import insuranceAPI from '../../helpers/insuranceAPI';
+import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceInquiryList = () => {
@@ -203,31 +205,62 @@ const InsuranceInquiryList = () => {
   //#endregion
 
   //#region Inquiry List Mutations
-  const { mutate: inquiryDeclineMutation } = useInsuranceUpdate({
+  const { mutateAsync: inquiryDeclineMutationAsync } = useInsuranceUpdate({
     endpoint: `/api/Inquiry/UpdateInsuranceInqueryStatusForDeclined?bookingInsuranceId=${inquiryIdForDecline}`,
     onSuccess: () => {
       allInquiriesRefetch();
-      setInquiryIdForDecline(null);
     }
+  });
+
+  const { mutateAsync: emailEticketMutationAsync } = useInsuranceCreate({
+    endpoint: '/api/Email/SendEmail',
+    isMultiPart: true,
+    onSuccess: () => {}
   });
 
   const handleInquiryDecline = async (id) => {
     if (!id) return;
-
-    const { isConfirmed } = await Swal.fire({
-      title: 'Do you want to cancel the request?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes',
-      cancelButtonText: 'No'
-    });
-
-    if (!isConfirmed) return;
-
     setInquiryIdForDecline(id);
-    inquiryDeclineMutation();
+
+    try {
+      const { data } = await insuranceAPI(
+        `/api/Email/GetEmailInfoForInquiryDecline?bookingId=${id}`
+      );
+      const emailConfigs = data?.data;
+
+      const { isConfirmed } = await Swal.fire({
+        title: 'Do you want to cancel the request?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#9568FF',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No'
+      });
+
+      if (!isConfirmed) return;
+
+      await inquiryDeclineMutationAsync();
+
+      const payload = {};
+      payload['subject'] = emailConfigs?.subject;
+      payload['body'] = emailConfigs?.htmlBody;
+      payload['to'] = emailConfigs?.to;
+      payload['cc'] = emailConfigs?.cc;
+
+      await emailEticketMutationAsync(payload);
+    } catch (error) {
+      Swal.fire({
+        title: 'Something went wrong',
+        text:
+          error?.response?.data?.message ??
+          'Email template not found, Please set the template.',
+        icon: 'error'
+      });
+
+      return;
+    }
+    setInquiryIdForDecline(null);
   };
   //#endregion
 

@@ -12,7 +12,7 @@ const PaymentClaimForm = ({
   bookingInfoRefetch = () => {},
   paymentHistoryRefetch = () => {}
 }) => {
-  const couponCreateSchema = yup
+  const claimCreateSchema = yup
     .object({
       claimAmount: yup
         .number()
@@ -21,7 +21,7 @@ const PaymentClaimForm = ({
     })
     .required();
 
-  const { control, handleSubmit, reset } = useValidatedForm(couponCreateSchema);
+  const { control, handleSubmit, reset } = useValidatedForm(claimCreateSchema);
 
   const { mutate: claimCreateMutation, isLoading: claimCreateMutationLoading } =
     useInsuranceCreate({
