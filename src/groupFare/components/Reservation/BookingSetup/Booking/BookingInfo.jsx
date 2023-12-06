@@ -11,13 +11,9 @@ import flightAPI from '../../../../../flight/helpers/flightAPI';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const BookingInfo = ({ control }) => {
-  const { data: { data: countryOptions = [] } = {} } = useQuery(
-    ['/api/Country/DropdownForCountries'],
-    async () => {
-      const { data } = await flightAPI('/api/Country/DropdownForCountries');
-      return data;
-    }
-  );
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
     ['/api/CommonDropdown/DropdownForCabinClasses'],
@@ -34,13 +30,6 @@ const BookingInfo = ({ control }) => {
   ]);
 
   const formInputs = [
-    {
-      name: 'requestCode',
-      label: 'Request Id',
-      inputProps: {
-        readOnly: true
-      }
-    },
     {
       name: 'requestDate',
       controller: DatePickerController,
@@ -162,5 +151,4 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
-
 

@@ -21,6 +21,9 @@ const BookingCustomerInfo = ({ control }) => {
       inputProps: {
         type: 'email'
       }
+    },
+    {
+      name: 'address'
     }
   ];
   return (
@@ -33,3 +36,4 @@ const BookingCustomerInfo = ({ control }) => {
 };
 
 export default BookingCustomerInfo;
+
