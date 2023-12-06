@@ -135,13 +135,30 @@ export const BookingForm = ({
 
     // package price after applying default markup
     let calculatedPackagePriceAfterDefaultMarkup = 0;
-    if(fetchedFormData?.isPackageDefaultMarkupInPercentage){
+    if (fetchedFormData?.isPackageDefaultMarkupInPercentage) {
       calculatedPackagePriceAfterDefaultMarkup =
-          packageCostPriceNumeric +
-          packageCostPriceNumeric * (defaultMarkupNumeric / 100);
-    }else {
-      calculatedPackagePriceAfterDefaultMarkup = packageCostPriceNumeric + defaultMarkupNumeric;
+        packageCostPriceNumeric +
+        packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+    } else {
+      calculatedPackagePriceAfterDefaultMarkup =
+        packageCostPriceNumeric + defaultMarkupNumeric;
     }
+    console.log(
+      '📢[booking-form.component.jsx:132]: packageCostPriceNumeric: ',
+      packageCostPriceNumeric
+    );
+    console.log(
+      '📢[booking-form.component.jsx:134]: nonInputPaymentValues.defaultMarkup: ',
+      nonInputPaymentValues.defaultMarkup
+    );
+    console.log(
+      '📢[booking-form.component.jsx:134]: defaultMarkupNumeric: ',
+      defaultMarkupNumeric
+    );
+    console.log(
+      '📢[booking-form.component.jsx:138]: calculatedPackagePriceAfterDefaultMarkup: ',
+      calculatedPackagePriceAfterDefaultMarkup
+    );
     if (calculatedPackagePriceAfterDefaultMarkup) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
@@ -271,13 +288,14 @@ export const BookingForm = ({
       // commonReset();
       // setBookingFormState(fetchedFormData);
       setPackageBookingForm(fetchedFormData, setValue);
-      setNonInputPaymentValues({
+      setNonInputPaymentValues((prev) => ({
+        ...prev,
         perPersonCostPrice: fetchedFormData?.perPersonCost,
-        defaultMarkup: fetchedFormData?.defaultMarkup,
+        // defaultMarkup: fetchedFormData?.defaultMarkup,
         totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice,
         totalDue: fetchedFormData?.totalDue,
         totalPaid: fetchedFormData?.totalPaid || 0
-      });
+      }));
       setNonInputVariables((prev) => ({
         ...prev,
         isPackageActivityBased: fetchedFormData?.activity === 1 ? true : false,
@@ -287,13 +305,13 @@ export const BookingForm = ({
         noOfInfants: fetchedFormData?.noOfInfants || 0
       }));
       setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
-      setValue(
-        'defaultMarkupType',
-        fetchedFormData?.isPackageDefaultMarkupInPercentage === true ||
-          fetchedFormData?.isPackageDefaultMarkupInPercentage === null
-          ? 2
-          : 1
-      );
+      // setValue(
+      //   'defaultMarkupType',
+      //   fetchedFormData?.isPackageDefaultMarkupInPercentage === true ||
+      //     fetchedFormData?.isPackageDefaultMarkupInPercentage === null
+      //     ? 2
+      //     : 1
+      // );
       setValue(
         'currentMarkupType',
         fetchedFormData?.isCurrentMarkUpBookingInPercentage === true ||
@@ -695,6 +713,32 @@ export const BookingForm = ({
         }))
     }
   );
+
+  const { data: dataGeneralPolicy } = useTourQuery(
+    ['general_policy'],
+    `/generalPolicies`
+  );
+
+  useEffect(() => {
+    if (dataGeneralPolicy?.defaultMarkup) {
+      console.log(
+        '📢[booking-form.component.jsx:723]: dataGeneralPolicy?.defaultMarkup: ',
+        dataGeneralPolicy?.defaultMarkup
+      );
+      setNonInputPaymentValues((prev) => ({
+        ...prev,
+        defaultMarkup: dataGeneralPolicy?.defaultMarkup
+      }));
+
+      setValue(
+        'defaultMarkupType',
+        dataGeneralPolicy?.isDefaultMarkupInPercentage === true ||
+          dataGeneralPolicy?.isDefaultMarkupInPercentage === null
+          ? 2
+          : 1
+      );
+    }
+  }, [dataGeneralPolicy?.defaultMarkup]);
 
   /**
    * Number of travelers
