@@ -384,11 +384,20 @@ export const CustomDropdown = ({
     null,
     Boolean(asyncOptionsUrl),
   );
+
   const optionList = options ?? data?.data ?? [];
   const _options = optionList?.map((option) => ({
     label: (fnCustomLabel ? option : option[dataLabel]) ?? "",
     value: option[dataValue] ?? "",
   }));
+
+  const fnShowPlaceholderItem = () => {
+    if (asyncOptionsUrl) {
+      if (isLoading) return 'Loading...'
+      if (!_options?.length) return 'No Option Found'
+    }
+    return placeholder;
+  };
 
   return (
     <Controller
@@ -414,7 +423,7 @@ export const CustomDropdown = ({
             value={value ?? ""}
           >
             <option value="">
-              {isLoading && !_options.length ? "Loading..." : placeholder}
+              {fnShowPlaceholderItem()}
             </option>
             {_options?.length &&
               _options.map((option) => (

@@ -775,6 +775,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           control={control}
                           {...field}
                           getSelectedValue={_handleChangeTemplate}
+                          placeholder={tempDropOptions?.length > 0 ? field?.placeholder : 'No Template Found!'}
                           // {...(field?.name === 'template' && {
                           //   getSelectedValue: _handleChangeTemplate,
                           // })}
