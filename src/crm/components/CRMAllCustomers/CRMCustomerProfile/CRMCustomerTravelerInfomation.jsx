@@ -1,7 +1,8 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
+import { dateFormatter } from '../../../../utilities/dateFormatter';
 
-const CRMCustomerTravelerInfomation = () => {
+const CRMCustomerTravelerInfomation = ({ data = [] }) => {
   return (
     <div>
       <h4 className="fs-4 mb-2">Travelers Information:</h4>
@@ -47,20 +48,73 @@ const CRMCustomerTravelerInfomation = () => {
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td className="">Taseen</td>
-            <td className="">Bappi</td>
-            <td className="">19-06-2023</td>
-            <td className="">Male</td>
-            <td className="">tafsir@mail.com</td>
-            <td className="">0170000000</td>
-            <td className="">Bangladeshi</td>
-            <td className="">B0000000</td>
-            <td className="">19-06-2023</td>
-            <td className="">View</td>
-            <td className="">Yes</td>
-            <td className="">No</td>
-          </tr>
+          {data.map((item = {}, index) => {
+            return (
+              <tr key={index}>
+                <td>{item?.firstName ?? 'N/A'}</td>
+                <td>{item?.lastName ?? 'N/A'}</td>
+                <td>{dateFormatter(item?.dateOfBirth)}</td>
+                <td>{item?.gender ?? 'N/A'}</td>
+                <td>{item?.email ?? 'N/A'}</td>
+                <td>{item?.phone ?? 'N/A'}</td>
+                <td>{item?.nationality ?? 'N/A'}</td>
+                <td>{item?.passportNumber ?? 'N/A'}</td>
+                <td className="">
+                  {item?.passportExpiryDate
+                    ? dateFormatter(item?.passportExpiryDate)
+                    : 'N/A'}
+                </td>
+                <td className="">
+                  {Boolean(item?.passportFileUrl) ? (
+                    <a
+                      href={item?.passportFileUrl}
+                      target="_blank"
+                      className="d-flex gap-2 align-items-center">
+                      View Image
+                      <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                    </a>
+                  ) : (
+                    'N/A'
+                  )}
+                </td>
+
+                <td>
+                  {item?.isCustomer ? (
+                    <div className="d-flex ">
+                      {item?.isSaved === true ? (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i> Yes
+                        </div>
+                      ) : (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i> No
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    'N/A'
+                  )}
+                </td>
+                <td>
+                  {item?.isCustomer ? (
+                    <div className="d-flex ">
+                      {item?.isCustomer === true ? (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i> Yes
+                        </div>
+                      ) : (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i> No
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    'N/A'
+                  )}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </Table>
     </div>

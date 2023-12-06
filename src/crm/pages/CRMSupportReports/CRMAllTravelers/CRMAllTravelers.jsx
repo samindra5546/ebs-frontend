@@ -21,7 +21,6 @@ const CRMAllTravelers = () => {
       }
     }
   );
-  console.log(allTravelersLoading);
   return (
     <>
       <PageTitle activeMenu="All Travelers" motherMenu="Support Reports" />

@@ -1,10 +1,10 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
 
-const CRMCustomerSupportRequests = () => {
+const CRMCustomerSupportRequests = ({ data }) => {
   return (
     <div>
-      <h4 className="fs-4 mb-2">Travelers Information:</h4>
+      <h4 className="fs-4 mb-2">Suppport Information:</h4>
       <Table responsive className="primary-table-bordered  table-container">
         <thead className="table-light">
           <tr>
@@ -32,33 +32,19 @@ const CRMCustomerSupportRequests = () => {
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td className="">324</td>
-            <td className="">19-06-23 17:50​</td>
-            <td className="">Refund</td>
-            <td className="">Support Details​</td>
-            <td className="">View</td>
-            <td className="">Taseen</td>
-            <td className="">In-Progress​</td>
-          </tr>
-          <tr>
-            <td className="">324</td>
-            <td className="">19-06-23 17:50​</td>
-            <td className="">Refund</td>
-            <td className="">Support Details​</td>
-            <td className="">View</td>
-            <td className="">Taseen</td>
-            <td className="">In-Progress​</td>
-          </tr>
-          <tr>
-            <td className="">324</td>
-            <td className="">19-06-23 17:50​</td>
-            <td className="">Refund</td>
-            <td className="">Support Details​</td>
-            <td className="">View</td>
-            <td className="">Taseen</td>
-            <td className="">In-Progress​</td>
-          </tr>
+          {data.map((item = {}, index) => {
+            return (
+              <tr key={index}>
+                <td>{item?.supportId ?? 'N/A'}</td>
+                <td>{item?.createdDate ?? 'N/A'}</td>
+                <td>{item?.supportTypeName ?? 'N/A'}</td>
+                <td>{item?.supportDetails ?? 'N/A'}</td>
+                <td>{item?.attachmentUrl ?? 'N/A'}</td>
+                <td>{item?.assignedBy ?? 'N/A'}</td>
+                <td>{item?.status ?? 'N/A'}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </Table>
     </div>

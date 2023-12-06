@@ -26,8 +26,8 @@ const CRMCustomerTable = ({ data, dataLoading }) => {
       )
     },
     {
-      field: 'name',
-      headerName: <>Name</>
+      field: 'customerName',
+      headerName: <>Customer Name</>
     },
     ,
     {
@@ -40,7 +40,13 @@ const CRMCustomerTable = ({ data, dataLoading }) => {
     },
     {
       field: 'lastActiveDate',
-      headerName: <>last Active Date</>
+      headerName: <>last Active Date</>,
+      renderCell: ({ value }) => (
+        <>
+          {dateFormatter(value)} <span>:</span>
+          {timeFormatter(value)}
+        </>
+      )
     },
 
     {
@@ -79,8 +85,15 @@ const CRMCustomerTable = ({ data, dataLoading }) => {
   ];
   return (
     <div className="table-container">
-      <CustomTable columns={columns} data={data} tableLoading={dataLoading} />
-      <TablePagination totalPages={1} totalRecords={10} />
+      <CustomTable
+        columns={columns}
+        data={data?.data}
+        tableLoading={dataLoading}
+      />
+      <TablePagination
+        totalPages={data?.totalPages}
+        totalRecords={data?.totalRecords}
+      />
     </div>
   );
 };

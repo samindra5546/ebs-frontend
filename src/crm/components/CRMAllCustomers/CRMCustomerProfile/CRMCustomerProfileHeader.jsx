@@ -1,8 +1,12 @@
 import React from 'react';
 import customerImg from '../../../../images/contacts/5.jpg';
 import { Table } from 'react-bootstrap';
+import {
+  dateFormatter,
+  timeFormatter
+} from '../../../../utilities/dateFormatter';
 
-const CRMCustomerProfileHeader = () => {
+const CRMCustomerProfileHeader = ({ data }) => {
   return (
     <div className="row ">
       <div className="col-lg-3 d-flex align-items-center justify-content-center">
@@ -18,7 +22,7 @@ const CRMCustomerProfileHeader = () => {
       <div className="col-lg-9">
         <div>
           <div className="d-flex aligns-items-center justify-content-between mb-4">
-            <h3 className="m-0">Taseenul Hoque Bappi</h3>
+            <h3 className="m-0">{data?.customerName ?? 'N/A'}</h3>
             <div>
               <p className="m-0 bg-primary text-white px-2 rounded-3 text-center ">
                 Corporate
@@ -32,7 +36,10 @@ const CRMCustomerProfileHeader = () => {
                   Email
                 </th>
                 <th scope="col" className="fs-6 text-uppercase py-1">
-                  Phone Number
+                  Primary Phone
+                </th>
+                <th scope="col" className="fs-6 text-uppercase py-1">
+                  Secondary Phone
                 </th>
                 <th scope="col" className="fs-6 text-uppercase py-1">
                   Customer ID
@@ -44,15 +51,25 @@ const CRMCustomerProfileHeader = () => {
             </thead>
             <tbody>
               <tr>
-                <td className="">tafsir@mail.com</td>
+                <td className="">{data?.email ?? 'N/A'}</td>
                 <td className="d-flex gap-1 ">
-                  0123456789
+                  {data.phoneNumberPrimary ?? 'N/A'}
                   <span className="m-0 bg-primary text-white px-1 rounded-3 text-center ">
                     Primary
                   </span>
                 </td>
-                <td className="">FT1234</td>
-                <td className="">19-06-23 17:50</td>
+                <td className="">{data.phoneNumberPrimary ?? 'N/A'}</td>
+                <td className="">{data?.customerId ?? 'N/A'}</td>
+                <td className="">
+                  {data?.accountCreatedOn ? (
+                    <>
+                      {dateFormatter(data?.accountCreatedOn)} <span>:</span>
+                      {timeFormatter(data?.accountCreatedOn)}
+                    </>
+                  ) : (
+                    'N/A'
+                  )}
+                </td>
               </tr>
             </tbody>
           </Table>
