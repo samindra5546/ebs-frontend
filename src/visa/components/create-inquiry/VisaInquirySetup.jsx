@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
-import React, { Fragment, useRef, useState } from 'react';
+import React, {Fragment, useEffect, useRef, useState} from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Controller, useForm } from 'react-hook-form';
@@ -17,8 +17,8 @@ export const VisaInquirySetup = () => {
   const visaServiceSearchRef = useRef(null);
   const requestDateRef = useRef(null);
   const visaTypeRef = useRef(null);
-  const [savedInquiryId, setSavedInquiryId] = useState('');
   const [isCreate, setIsCreate] = useState(true);
+  const [savedInquiryId, setSavedInquiryId] = useState('');
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState([]);
   const [selectedVisaService, setSelectedVisaService] = useState([]);
@@ -26,7 +26,8 @@ export const VisaInquirySetup = () => {
   const [isReRequest, setIsReRequest] = useState(false);
   const [visaServices, setVisaServices] = useState([]);
   const [visaServiceId, setVisaServiceId] = useState(null);
-  const mobileNumberPattern = /^(\+?\d{11,15})$/;
+  const dashedPlaceholder = "---------------";
+  const mobileNumberPattern = /^(\+?\d{9,15})$/;
   const emailAddressPattern = /^[a-zA-Z0-9]{1,30}@[a-zA-Z0-9]{1,10}\.[a-zA-Z]{1,5}$/;
 
   const customReactSelectStyles = {
@@ -59,7 +60,7 @@ export const VisaInquirySetup = () => {
         .string()
         .trim()
         .required('Name is required')
-        .max(100, 'Maximum customer name length can be 100 characters'),
+        .max(250, 'Customer name cannot exceed 250 characters'),
       customerEmail: yup
         .string()
         .trim()
@@ -76,11 +77,11 @@ export const VisaInquirySetup = () => {
         .required('No of Travellers is required')
         .typeError('Must be a number')
         .min(1, 'No of Travellers must be greater than 0')
-        .max(1000, 'Max No of Travellers cannot exceed 1000'),
+        .max(999, 'Number of Travellers cannot exceed 999'),
       inquiryMessage: yup
         .string()
         .trim()
-        .max(1000, 'Max No of Travellers cannot exceed 1000'),
+        .max(1000, 'Remarks cannot exceed 1000 characters'),
       visaServiceId: yup
         .string()
         .trim()
@@ -180,7 +181,7 @@ export const VisaInquirySetup = () => {
       setValue("inquiryMessage", itemData.inquiryMessage);
       setValue("visaServiceId", itemData.visaServiceId);
       setValue("journeyDate", formatDateForDisplay(itemData.journeyDate));
-      inquiryNumberRef.current.value = '---------------';
+      inquiryNumberRef.current.value = dashedPlaceholder;
       requestDateRef.current.value = formatDateForDisplay(itemData.dateOfInquiry);
       visaTypeRef.current.value = itemData.visaType;
     } else {
@@ -196,7 +197,7 @@ export const VisaInquirySetup = () => {
     }));
     setVisaServices(visaServices);
     setSelectedVisaService([]);
-    visaTypeRef.current.value = '---------------';
+    visaTypeRef.current.value = dashedPlaceholder;
   }
 
   const handleVisaServiceChange = (selectedItem) => {
@@ -338,7 +339,7 @@ export const VisaInquirySetup = () => {
                           name="inquiryNumber"
                           type="text"
                           className="form-control"
-                          placeholder="---------------"
+                          placeholder={dashedPlaceholder}
                         />
                       </div>
                     </div>
@@ -357,7 +358,7 @@ export const VisaInquirySetup = () => {
                           name="requestDate"
                           type="text"
                           className="form-control"
-                          placeholder="---------------"
+                          value={formatDateForDisplay(new Date())}
                         />
                       </div>
                     </div>
@@ -493,7 +494,7 @@ export const VisaInquirySetup = () => {
                           name="visaType"
                           type="text"
                           className="form-control"
-                          placeholder="---------------"
+                          placeholder={dashedPlaceholder}
                         />
                       </div>
                     </div>
@@ -594,19 +595,19 @@ export const VisaInquirySetup = () => {
           </div>
         </div>
 
-        <div>
+        <div className="mt-3 mb-5">
           <div className="row">
-            <div className="form-group mb-3 row gap-2">
+            <div className="form-group row gap-2">
               <div className="col-lg-12 p-0 text-end">
                 <button
                   type="submit"
-                  className="btn btn-lg me-4"
+                  className="btn btn-lg me-4 py-4"
                   style={{ backgroundColor: '#362465', color: '#fff' }}>
                   {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
                 </button>
                 <button
                   type="reset"
-                  className="btn btn-lg me-4"
+                  className="btn btn-lg me-4 py-4"
                   style={{
                     backgroundColor: '#fff',
                     border: '1px solid #362465'
@@ -621,7 +622,7 @@ export const VisaInquirySetup = () => {
                 <button
                   disabled={isCreate}
                   type="button"
-                  className="btn btn-lg"
+                  className="btn btn-lg py-4"
                   style={{ backgroundColor: '#9568FF', color: '#fff' }}>
                   Send Mail
                 </button>
