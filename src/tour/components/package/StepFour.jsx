@@ -77,7 +77,7 @@ const StepFour = ({
       currentMarkUp: yup
         .number()
         .typeError('Current Markup must be a number')
-        .min(0.01, 'Current Markup must be greater than 0')
+        .min(0.00, 'Current Markup must be greater than 0')
         .nullable(),
       isDiscountInPercentage: yup
         .boolean()
@@ -607,7 +607,7 @@ const StepFour = ({
                     </div>
                     <h4 className="col-4 text-end">
                       {/* <span id="packageSalesPriceWeb"></span> BDT */}
-                      {currentMarkUp
+                      {parseInt(currentMarkUp)
                         ? calcValue.salePrice.toFixed(2)
                         : calcValue.netPrice.toFixed(2)}{' '}
                       BDT
