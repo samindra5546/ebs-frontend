@@ -19,6 +19,8 @@ import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 const GroupFareInquiryRequestResponse = () => {
   const { page, size } = useUrlPagination();
@@ -27,6 +29,19 @@ const GroupFareInquiryRequestResponse = () => {
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
     .object({
+      destinationCountryId: yup
+        .number('Destination country is required')
+        .transform((p, o) => (o === '' ? null : p))
+        .integer('Destination country must be a whole number')
+        .required('Destination country is required'),
+      journeyDate: yup.date().required('Journey date is required'),
+      returnDate: yup.date().required('Return date is required'),
+      numberOfTravelers: yup
+        .number('Number of travellers is required')
+        .typeError('Number of travellers must be a number')
+        .integer('Number of travellers must be a whole number')
+        .min(1, 'Number of travellers must be greater than 0')
+        .required('Number of travellers is required'),
       inquiryResponseAddDto: yup
         .object({
           inquiryStatus: yup
@@ -46,17 +61,15 @@ const GroupFareInquiryRequestResponse = () => {
     })
     .required();
 
-  const { control, handleSubmit, setFocus, setValue, reset } = useValidatedForm(
-    inquiryResponseSchema
-  );
+  const { control, handleSubmit, setFocus, setValue, reset } = useForm({
+    resolver: yupResolver(inquiryResponseSchema),
+    mode: 'all',
+    defaultValues: { inquiryResponseDto: { id: 0 } }
+  });
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery(
-    ['/api/Country/DropdownForCountries'],
-    async () => {
-      const { data } = await flightAPI('/api/Country/DropdownForCountries');
-      return data;
-    }
-  );
+ const { data: { data: countryOptions = [] } = {} } = useQuery([
+   '/api/Common/DropdownForCountries'
+ ]);
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
     ['/api/CommonDropdown/DropdownForCabinClasses'],
@@ -349,4 +362,6 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
+
+
 
