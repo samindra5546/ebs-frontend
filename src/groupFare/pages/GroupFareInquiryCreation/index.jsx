@@ -99,15 +99,6 @@ const GroupFareInquiryCreation = () => {
       required: true
     },
     {
-      name: 'cabinClassId',
-      label: 'Cabin Class',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: cabinClasses
-      }
-    },
-    {
       name: 'originCountryId',
       label: 'Origin Country',
       required: true,
@@ -142,6 +133,15 @@ const GroupFareInquiryCreation = () => {
       }
     },
     {
+      name: 'cabinClassId',
+      label: 'Cabin Class',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: cabinClasses
+      }
+    },
+    {
       name: 'numberOfTravelers',
       required: true,
       inputProps: {
@@ -149,7 +149,6 @@ const GroupFareInquiryCreation = () => {
       }
     }
   ];
-
 
   const setFormValues = (data) => {
     formInputs.forEach((el) => {
