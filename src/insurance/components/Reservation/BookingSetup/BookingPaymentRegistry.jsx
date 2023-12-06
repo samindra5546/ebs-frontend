@@ -9,9 +9,13 @@ const BookingPaymentRegistry = ({
 }) => {
   return (
     <div>
-      <PaymentClaimForm />
+      <PaymentClaimForm
+        bookingInfo={bookingInfo}
+        bookingInfoLoading={bookingInfoLoading}
+        bookingInfoRefetch={bookingInfoRefetch}
+      />
 
-      <PaymentHistoryList />
+      <PaymentHistoryList bookingInfo={bookingInfo} />
     </div>
   );
 };

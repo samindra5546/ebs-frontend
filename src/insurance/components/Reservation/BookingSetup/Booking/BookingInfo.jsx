@@ -20,16 +20,9 @@ const BookingInfo = ({ control }) => {
 
   const formInputs = [
     {
-      name: 'destinationCountryId',
-      label: 'Destination Country',
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: countryOptions
-      }
-    },
-    {
       name: 'journeyDate',
       controller: DatePickerController,
+      required: true,
       inputProps: {
         dateOnly: true
       }
@@ -37,20 +30,32 @@ const BookingInfo = ({ control }) => {
     {
       name: 'returnDate',
       controller: DatePickerController,
+      required: true,
       inputProps: {
         dateOnly: true
+      }
+    },
+    {
+      name: 'destinationCountryId',
+      label: 'Destination Country',
+      controller: ReactSelectInputController,
+      required: true,
+      inputProps: {
+        options: countryOptions
       }
     },
     {
       name: 'commonSupplierId',
       label: 'Supplier',
       controller: SelectInputController,
+      required: true,
       inputProps: {
         options: supplierOptions
       }
     },
     {
       name: 'numberOfTravelers',
+      required: true,
       inputProps: {
         type: 'number'
       }
@@ -61,6 +66,7 @@ const BookingInfo = ({ control }) => {
     {
       name: 'serviceDescription',
       controller: TextAreaInputController,
+      required: true,
       inputProps: {
         rowNumber: 3
       }

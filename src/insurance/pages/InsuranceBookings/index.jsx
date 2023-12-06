@@ -25,8 +25,8 @@ const InsuranceBookings = () => {
     '/api/Common/DropdownForCountries'
   ]);
 
-  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
-    '/api/Inquiry/DropdownForInquiryResponseStatus'
+  const { data: { data: paymentStatusOptions = [] } = {} } = useQuery([
+    '/api/Booking/GetDropdownForPaymentStatus'
   ]);
 
   const searchFields = [
@@ -60,7 +60,7 @@ const InsuranceBookings = () => {
       name: 'PaymentStatus',
       controller: SelectInputController,
       inputProps: {
-        options: inquiryResponseStatus
+        options: paymentStatusOptions
       }
     }
   ];

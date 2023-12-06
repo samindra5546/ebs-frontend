@@ -1,4 +1,3 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import { Table } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
@@ -8,17 +7,12 @@ import CustomLoading from '../../../../../flight/components/SharedLayouts/Custom
 import useValidatedForm from '../../../../../flight/hooks/useValidatedForm';
 import useInsuranceCreate from '../../../../hooks/useInsuranceCreate';
 
-const PaymentClaimForm = () => {
+const PaymentClaimForm = ({
+  bookingInfo = {},
+  bookingInfoLoading = false,
+  bookingInfoRefetch = () => {}
+}) => {
   const { bookingId } = useParams();
-  const queryClient = useQueryClient();
-
-  const {
-    data: { data: bookingInfo } = {},
-    isLoading: bookingInfoLoading,
-    refetch: bookingInfoRefetch
-  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${bookingId}`], {
-    cacheTime: 0
-  });
 
   const claimCreateSchema = yup
     .object({
@@ -35,12 +29,6 @@ const PaymentClaimForm = () => {
     useInsuranceCreate({
       endpoint: '/api/Booking/PaymentClaimAdd',
       onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: [
-            '/api/Booking/GetPaymentHistoryList?BookingId=' + bookingId
-          ]
-        });
-
         bookingInfoRefetch();
         reset();
       }
