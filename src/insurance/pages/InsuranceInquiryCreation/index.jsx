@@ -21,10 +21,9 @@ const InsuranceInquiryCreation = () => {
       email: yup.string().required('Customer email is required'),
       address: yup.string().required('Address is required'),
       destinationCountryId: yup
-        .number('Destination country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Destination country must be a whole number')
-        .required('Destination country is required'),
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.'),
       journeyDate: yup.date().required('Journey date is required'),
       returnDate: yup.date().required('Return date is required'),
       numberOfTravelers: yup

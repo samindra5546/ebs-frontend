@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import DatePickerController from '../../../../flight/components/Common/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../flight/components/Common/FormComponents/FormInputLabel';
 import TextInputController from '../../../../flight/components/Common/FormComponents/TextInputController';
 
 const BookingRequestSearch = ({
@@ -32,9 +33,13 @@ const BookingRequestSearch = ({
       <div className="card-body">
         <form className="row form-group" onSubmit={handleSubmit(onFormSubmit)}>
           <div className="col-xl-12 form-group mb-3 row">
-            <label className="col-lg-2 col-form-label" htmlFor="val-requestId">
-              Request ID
-            </label>
+            <div className="col-lg-2">
+              <FormInputLabel
+                required
+                inputName="requestCode"
+                label="Request ID"
+              />
+            </div>
             <div className="col-lg-4">
               <TextInputController control={control} name="requestCode" />
             </div>
@@ -46,7 +51,13 @@ const BookingRequestSearch = ({
           </div>
 
           <div className="col-xl-12 form-group mb-3 row">
-            <label className="col-lg-2 col-form-label">Request Date</label>
+            <div className="col-lg-2">
+              <FormInputLabel
+                required
+                inputName="requestDate"
+                label="Request Date"
+              />
+            </div>
             <div className="col-lg-4">
               <DatePickerController
                 control={control}

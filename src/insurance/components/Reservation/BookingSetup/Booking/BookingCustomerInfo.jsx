@@ -5,11 +5,13 @@ import SimpleFormBuilder from '../../../../../flight/components/Common/FormCompo
 const BookingCustomerInfo = ({ control }) => {
   const formInputs = [
     {
-      name: 'customerName'
+      name: 'customerName',
+      required: true
     },
     {
       name: 'phone',
       label: 'Customer Phone',
+      required: true,
       controller: PhoneNumberInputController,
       inputProps: {
         countryCodeKey: 'phoneCountryCode'
@@ -18,6 +20,7 @@ const BookingCustomerInfo = ({ control }) => {
     {
       name: 'email',
       label: 'Customer Email',
+      required: true,
       inputProps: {
         type: 'email'
       }

@@ -9,6 +9,43 @@ import BookingInfo from './Booking/BookingInfo';
 import PaymentDetails from './Booking/PaymentDetails';
 import TravellersInformation from './Booking/TravellersInformation';
 
+// {
+//   "customerName": "asvasv",
+//   "phoneCountryCode": "880",
+//   "phone": "1214342341",
+//   "email": "hasbulla.khan@technonext.com",
+//   "destinationCountryId": 228,
+//   "journeyDate": "2023-12-15T11:45:20",
+//   "returnDate": "2023-12-20T11:45:20",
+//   "commonSupplierId": 1,
+//   "numberOfTravelers": 1,
+//   "serviceDescription": "fbdfbdf",
+//   "termsAndConditions": "",
+//   "remarks": "",
+//   "totalSupplierCost": 222,
+//   "totalSellingPrice": 333,
+//   "totalDiscount": 11,
+//   "id": 1,
+//   "requestCode": "YQO7CBVBD5AZ9",
+//   "requestDate": "0001-01-01T00:00:00",
+//   "address": "",
+//   "destinationCountryName": "Kazakhstan",
+//   "supplierName": null,
+//   "netInvoiceAmount": 322,
+//   "totalPaidAmount": 0,
+//   "totalDueAmount": 322,
+//   "grossMargin": 100,
+//   "bookingStatus": null,
+//   "bookingPassengers": [
+//       {
+//           "id": 0,
+//           "passengerName": "dfbfdbsd",
+//           "nationalityId": 71,
+//           "bookingId": 1
+//       }
+//   ]
+// }
+
 const BookingInfoUpdateForm = ({
   bookingInfo = {},
   bookingInfoLoading = false,
@@ -16,11 +53,39 @@ const BookingInfoUpdateForm = ({
 }) => {
   const bookingInfoUpdateSchema = yup
     .object({
+      customerName: yup.string().required('The field cannot be left blank.'),
+      phone: yup.string().required('The field cannot be left blank.'),
+      email: yup.string().required('The field cannot be left blank.'),
+      journeyDate: yup.date().required('The field cannot be left blank.'),
+      returnDate: yup.date().required('The field cannot be left blank.'),
+      destinationCountryId: yup
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.'),
+      commonSupplierId: yup
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.'),
       numberOfTravelers: yup
         .number()
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.')
         .min(1, 'Cannot be less than 1.'),
+      serviceDescription: yup
+        .string()
+        .required('The field cannot be left blank.'),
+      totalSupplierCost: yup
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.'),
+      totalSellingPrice: yup
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.'),
+      totalDiscount: yup
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.'),
       bookingPassengers: yup
         .array()
         .of(
@@ -34,11 +99,7 @@ const BookingInfoUpdateForm = ({
               .required('The field cannot be left blank.')
           })
         )
-        .test(
-          'mustMatchNumberOfTravelers',
-          'Traveller list is not same as Number of Travellers',
-          (value, schema) => value?.length === schema?.parent?.numberOfTravelers
-        )
+        .min(1, 'Atleast one traveller information is required')
     })
     .required();
 
