@@ -6,6 +6,7 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import BookingInfoUpdateForm from '../../components/Reservation/BookingSetup/BookingInfoUpdateForm';
 import BookingPaymentRegistry from '../../components/Reservation/BookingSetup/BookingPaymentRegistry';
 import BookingRequestSearch from '../../components/Reservation/BookingSetup/BookingRequestSearch';
+import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 
 const GroupFareBookingSetup = () => {
   const { bookingId = 0 } = useParams();
@@ -63,6 +64,10 @@ const GroupFareBookingSetup = () => {
                 Booking with provided <strong>Request ID</strong> is not found
               </p>
             </div>
+          ) : bookingInfoLoading ? (
+            <div className="card alert alert-warning" role="alert">
+              <CustomLoading fullscreen={false} />
+            </div>
           ) : (
             <Tabs
               defaultActiveKey={0}
@@ -71,7 +76,6 @@ const GroupFareBookingSetup = () => {
               <Tab title={'Booking'} eventKey={0}>
                 <BookingInfoUpdateForm
                   bookingInfo={bookingInfo}
-                  bookingInfoLoading={bookingInfoLoading}
                   bookingInfoRefetch={bookingInfoRefetch}
                 />
               </Tab>
@@ -79,7 +83,6 @@ const GroupFareBookingSetup = () => {
               <Tab title={'Payment Registry & History'} eventKey={1}>
                 <BookingPaymentRegistry
                   bookingInfo={bookingInfo}
-                  bookingInfoLoading={bookingInfoLoading}
                   bookingInfoRefetch={bookingInfoRefetch}
                 />
               </Tab>

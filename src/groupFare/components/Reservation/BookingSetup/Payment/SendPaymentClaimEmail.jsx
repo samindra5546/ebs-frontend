@@ -13,7 +13,7 @@ const SendPaymentClaimEmail = ({
   paymentHistory
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
-  console.log(paymentHistory);
+
   // validation schema
   const validationSchema = yup
     .object({
@@ -34,7 +34,7 @@ const SendPaymentClaimEmail = ({
     isLoading: emailConfigsLoading
   } = useQuery(
     [
-      `/api/Booking/GetEmailReceiverInfoForGroupFare?claimId=${paymentHistory?.claimId}&isClaim=${paymentHistory?.isClaim}`
+      `/api/Email/GetEmailInfoForPayment?claimId=${paymentHistory?.claimId}&isClaim=${paymentHistory?.isClaim}`
     ],
     {
       onSuccess: ({ data: emailConfigs = {} }) => {
@@ -55,15 +55,7 @@ const SendPaymentClaimEmail = ({
     data['cc'] = data?.cc?.map((e) => e?.value);
     data['base64FileName'] = `E-Ticket of Booking ID 1`;
 
-    // await emailEticketMutationAsync(
-    //   toFormData(data, {
-    //     separator: 'bracket'
-    //   })
-    // ).then(() => {
-    //   handleClose();
-    // });
-
-    setIsMailSending(false);
+     setIsMailSending(false);
   };
   return (
     <Modal
@@ -72,7 +64,9 @@ const SendPaymentClaimEmail = ({
       aria-labelledby="download-eticker-preview-modal"
       centered
       size="xl">
-      <Modal.Header closeButton></Modal.Header>
+      <Modal.Header closeButton>
+        <h4 className="m-0 p-0">Payment claim email</h4>
+      </Modal.Header>
       <Modal.Body className="m-0 p-0 custom-tab-1 modal-ticket-container-body">
         {emailConfigsLoading ? (
           <CustomLoading />
@@ -105,3 +99,5 @@ const SendPaymentClaimEmail = ({
 };
 
 export default SendPaymentClaimEmail;
+
+

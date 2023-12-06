@@ -12,8 +12,12 @@ import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 import * as yup from 'yup';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
+import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
+import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 
 const GroupFareInquiryCreation = () => {
+  const [showEmailModal, setShowEmailModal] = useState(false);
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
 
   const { data: { data: countryOptions = [] } = {} } = useQuery([
@@ -169,12 +173,6 @@ const GroupFareInquiryCreation = () => {
       setValue(el.name, data[el.name]);
     });
 
-    if (inquiryForUpdate?.id) {
-      requestInfoInputs.forEach((el) => {
-        setValue(el.name, data[el.name]);
-      });
-    }
-
     setFocus(formInputs[0].name);
     scrollToForm();
   };
@@ -222,15 +220,52 @@ const GroupFareInquiryCreation = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">Inquiry Creation</h4>
+              {!!inquiryForUpdate?.id && (
+                <button
+                  className="btn btn-primary"
+                  onClick={() => setShowEmailModal(true)}>
+                  Send Email
+                </button>
+              )}
             </div>
             <div className="card-body">
+              <div className={`row ${inquiryForUpdate?.id ? '' : 'd-none'}`}>
+                <div className="col-xl-6 form-group mb-3 row">
+                  <div className="col-lg-4">
+                    <FormInputLabel
+                      required
+                      inputName="requestCode"
+                      label="Request ID"
+                    />
+                  </div>
+                  <div className="col-lg-6">
+                    <div readOnly className="form-control m-0 pt-0">
+                      {inquiryForUpdate?.requestCode}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="col-xl-6 form-group mb-3 row">
+                  <div className="col-lg-4">
+                    <FormInputLabel
+                      required
+                      inputName="requestDate"
+                      label="Request Date"
+                    />
+                  </div>
+                  <div className="col-lg-6">
+                    <p readOnly className="form-control m-0 pt-0">
+                      {prettyDateTime(inquiryForUpdate?.requestDate, true)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               <form onSubmit={handleSubmit(handleFormSubmit)}>
-                {!!inquiryForUpdate?.id && (
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={requestInfoInputs}
-                  />
-                )}
+                <SimpleFormBuilder
+                  control={control}
+                  formInputs={requestInfoInputs}
+                />
 
                 <SimpleFormBuilder control={control} formInputs={formInputs} />
 
@@ -245,6 +280,14 @@ const GroupFareInquiryCreation = () => {
           </div>
         </div>
       </div>
+
+      {!!showEmailModal && (
+        <SendInquiryRegistrationEmail
+          open={true}
+          handleClose={() => setShowEmailModal(false)}
+          inquiryId={inquiryForUpdate?.id}
+        />
+      )}
     </div>
   );
 };

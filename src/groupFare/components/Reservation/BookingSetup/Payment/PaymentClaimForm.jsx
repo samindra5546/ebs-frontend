@@ -1,6 +1,5 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
@@ -10,10 +9,9 @@ import useGroupFareCreate from '../../../../hooks/useGroupFareCreate';
 const PaymentClaimForm = ({
   bookingInfo = {},
   bookingInfoLoading = false,
-  bookingInfoRefetch = () => {}
+  bookingInfoRefetch = () => {},
+  paymentHistoryRefetch = () => {}
 }) => {
-  const { bookingId } = useParams();
-
   const claimCreateSchema = yup
     .object({
       claimAmount: yup
@@ -30,13 +28,14 @@ const PaymentClaimForm = ({
       endpoint: '/api/Booking/PaymentClaimAdd',
       onSuccess: () => {
         bookingInfoRefetch();
+        paymentHistoryRefetch();
         reset();
       }
     });
 
   const onFormSubmit = (data) => {
     const payload = {
-      bookingId,
+      bookingId: bookingInfo?.id,
       claimAmount: data.claimAmount
     };
 
