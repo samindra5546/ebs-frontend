@@ -32,7 +32,18 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   const [date, setDate] = useState();
 
   // For Form Data ....
-  const [formData, setFormData] = useState([]);
+  const initialFormData = {
+    holidayName: '',
+    holidayStartDate: null,
+    holidayEndDate: null,
+    noOfDays: 0,
+    branchId: [],
+    branchList: [],
+    financialYearId: fiscalYearId,
+    isDeleted: false
+  };
+
+  const [formData, setFormData] = useState([initialFormData]);
 
   // Holiday Data Calling FUnction
   const fetchExistingHolidayData = async (fid) => {
@@ -46,8 +57,8 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
         endDate: response?.data?.data?.financialYearEndDate
       });
 
-      const data = await response?.data?.data?.holidayList;
-      const newData = data?.map((item) => {
+      const holidayList = await response?.data?.data?.holidayList;
+      const newHolidayList = holidayList?.map((item) => {
         return {
           ...item,
           branchList: item?.branchList?.map((branch) => ({
@@ -58,7 +69,11 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
         };
       });
 
-      setFormData(data ? newData : ''); // Set the existing holiday data to the state
+      if (holidayList && holidayList?.length > 0) {
+        setFormData(newHolidayList)
+      } else {
+        setFormData([initialFormData])
+      }
       setIsLoading(false);
     } catch (error) {
       console.error(error);
@@ -73,23 +88,12 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
       fetchExistingHolidayData(fiscalYearId);
     } else {
       // Initialize with a single empty object for adding new holidays
-      setFormData([
-        {
-          holidayName: '',
-          holidayStartDate: null,
-          holidayEndDate: null,
-          noOfDays: 1,
-          branchId: [],
-          branchList: [],
-          financialYearId: fiscalYearId
-        }
-      ]);
+      setFormData([initialFormData]);
     }
   }, [fiscalYearId]);
 
   // For Financial Dropdown .....
   const handleSelectChange = (obj) => {
-    // const selectedId = e.target.value;
     setFiscalId(obj?.id);
   };
 
@@ -283,10 +287,9 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     <div className="card-body">
       <div className="form-validation">
         <Form onSubmit={handleSubmit(_handleSubmit)}>
-          <div className="d-flex justify-content-center ">
+          <div className="row justify-content-center">
             <div
-              className="d-flex align-items-center"
-              style={{ width: '100%', maxWidth: '550px', marginLeft: '15px' }}>
+              className="col-5">
               <CommonInputFields
                 label="Financial Year Name"
                 name={'financialYearName'}
@@ -302,6 +305,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
               />
             </div>
           </div>
+          
           <div
             className="row justify-content-end px-4"
             style={{ marginTop: '25px' }}>
@@ -315,7 +319,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
           </div>
           <div className="row px-4" style={{ paddingBottom: '20px' }}>
             {isLoading && <CommonDataLoader />}
-            {formData.length > 0 ? (
+            {formData && formData?.length > 0 && (
               <>
                 <Table className="primary-table-bordered table-bordered mx-auto">
                   <thead className="thead-primary ">
@@ -331,10 +335,9 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
                   <tbody>
                     {/* Add new rows with input fields */}
-                    {formData.length > 0 &&
-                      formData?.map(
-                        (item, index) =>
-                          !item?.isDeleted && (
+                    {formData?.map(
+                      (item, index) =>
+                        !item?.isDeleted && (
                             <tr key={index}>
                               <td>
                                 <Form.Control
@@ -587,39 +590,14 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                 </div>
                               </td>
                             </tr>
-                          )
-                      )}
+                      )
+                    )}
                   </tbody>
                 </Table>
               </>
-            ) : (
-              <>
-                <div
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    justifyContent: 'center'
-                  }}>
-                  <div>
-                    <p
-                      style={{
-                        textAlign: 'center',
-                        fontSize: '30px',
-                        fontStyle: 'bold'
-                      }}>
-                      No Data Found !
-                    </p>
-                    <img
-                      src={SearchLoader}
-                      alt="loader"
-                      width={200}
-                      height={200}
-                    />
-                  </div>
-                </div>
-              </>
             )}
           </div>
+          
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             {formData?.length < 1 ? (
               <LoadingButton disable={true}>
