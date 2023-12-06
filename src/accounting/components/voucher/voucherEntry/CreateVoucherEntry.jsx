@@ -475,6 +475,16 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
     // Add more field objects for other types (daterange, select, radio, checkbox) here
   ];
 
+  const fnSetTemplatePlaceholder = (field) => {
+    if (field?.type === 'dropdown') {
+      const placeholder = tempDropOptions?.length > 0 ? field?.placeholder : 'No template found!';
+
+      return placeholder;
+    } else {
+      return "Enter Template Name"
+    }
+  }
+
   return (
     <div className="card-body">
       <div className="form-validation">
@@ -776,7 +786,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           control={control}
                           {...field}
                           getSelectedValue={_handleChangeTemplate}
-                          placeholder={tempDropOptions?.length > 0 ? field?.placeholder : 'No Template Found!'}
+                          placeholder={fnSetTemplatePlaceholder(field)}
                           // {...(field?.name === 'template' && {
                           //   getSelectedValue: _handleChangeTemplate,
                           // })}
