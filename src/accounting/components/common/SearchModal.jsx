@@ -247,23 +247,25 @@ const SearchModal = ({
                       />
                     </div>
                   </div>
-                  <div className="form-group mb-3 row">
-                    <label
-                      className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear">
-                      Account Category
-                    </label>
-                    <div className="col-lg-6">
-                      <CustomDropdown
-                        name="categoryId"
-                        control={control}
-                        placeholder="Select Account Category"
-                        asyncOptionsUrl={API.DropdownForAccount}
-                        dataLabel={'name'}
-                        dataValue={'id'}
-                      />
+                  {(criteria === 'c') &&
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="fiscalyear">
+                        Account Category
+                      </label>
+                      <div className="col-lg-6">
+                        <CustomDropdown
+                          name="categoryId"
+                          control={control}
+                          placeholder="Select Account Category"
+                          asyncOptionsUrl={API.DropdownForAccount}
+                          dataLabel={'name'}
+                          dataValue={'id'}
+                        />
+                      </div>
                     </div>
-                  </div>
+                  }
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
