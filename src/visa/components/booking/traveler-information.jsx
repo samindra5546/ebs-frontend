@@ -1,0 +1,59 @@
+import React from 'react';
+import { CustomInput } from '../../../tour/components/hook-form-components';
+
+const TravelerInformation = ({ control, index, name }) => {
+  return (
+    <div
+      className="row gy-3 my-5 py-3 rounded"
+      style={{ background: '#FFFAFF' }}>
+      <div className="col-lg-6">
+        <CustomInput
+          control={control}
+          name={`${name}.${index}.travellerName`}
+          label="Name"
+          placeholder="Write name here"
+          isRequired
+        />
+      </div>
+      <div className="col-lg-6">
+        <CustomInput
+          control={control}
+          name={`${name}.${index}.dateOfBirth`}
+          label="Date of Birth"
+          type="date"
+        />
+      </div>
+      <div className="col-lg-4">
+        <CustomInput
+          control={control}
+          name={`${name}.${index}.nationality`}
+          label="Nationality"
+          placeholder="Write nationality here"
+          inlineLabel={false}
+        />
+      </div>
+      <div className="col-lg-4">
+        <CustomInput
+          control={control}
+          name={`${name}.${index}.passportNumber`}
+          label="Passport Number"
+          placeholder="123456"
+          inlineLabel={false}
+          isRequired
+        />
+      </div>
+      <div className="col-lg-4">
+        <CustomInput
+          control={control}
+          name={`${name}.${index}.passportExpiryDate`}
+          label="Passport Expiry Date"
+          type="date"
+          inlineLabel={false}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default TravelerInformation;
+
