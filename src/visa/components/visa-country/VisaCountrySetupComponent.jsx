@@ -6,7 +6,6 @@ import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTa
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import { useVisaQuery } from '../../visa-api/visaQueryClient';
-import { toast } from 'react-toastify';
 
 const COLOR_CODE = '#362465';
 const defaultValue = {
@@ -21,14 +20,9 @@ const defaultValue = {
 
 export const VisaCountrySetupComponent = () => {
   const { state } = useLocation();
-  // console.log('state------', state);
   const [visaCountryId, setVisaCountryId] = useState('');
-  console.log('visaCountryId------', visaCountryId);
-
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState(defaultValue);
-
-  // console.log('VisaCountrySetupComponent-- formData', formData);
 
   const nextStep = () => {
     setStep(step + 1);
@@ -115,6 +109,7 @@ export const VisaCountrySetupComponent = () => {
       prevStep={prevStep}
       formData={formData}
       setFormData={setFormData}
+      visaCountryId={visaCountryId}
     />
   ];
 
@@ -124,11 +119,9 @@ export const VisaCountrySetupComponent = () => {
     }
   }, [state]);
 
-  // visa type update handler
+  // visa country update handler
   const visaCountryUpdateHandler = (data) => {
-    console.log('visaCountryUpdateHandler---', data);
     setVisaCountryId(data?.visaCountryId);
-    // setFormValues(data);
   };
 
   const { data: visaCountryDetails = {}, refetch } = useVisaQuery(
@@ -139,8 +132,6 @@ export const VisaCountrySetupComponent = () => {
     }
   );
 
-  console.log('visaCountryDetails----', visaCountryDetails);
-
   useEffect(() => {
     if (!Object.hasOwn(visaCountryDetails, 'id') || !visaCountryId) return;
     handleFormDataSet();
@@ -148,8 +139,6 @@ export const VisaCountrySetupComponent = () => {
 
   const handleFormDataSet = async () => {
     const _data = visaCountryDetails;
-
-    // console.log('path---', _data?.imagePath);
 
     const imageResponse = await fetch(_data?.imagePath);
     const imageBlob = await imageResponse?.blob();

@@ -2,9 +2,9 @@ import React, { Fragment } from 'react';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useFieldArray, useForm } from 'react-hook-form';
-import { useVisaPost } from '../../visa-api/visaQueryClient';
+import { useVisaPost, useVisaPut } from '../../visa-api/visaQueryClient';
 
-const StepTwo = ({ prevStep, formData, setFormData }) => {
+const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
   const visaCountryStepTwoSchema = yup
     .object({
       faq: yup.array().of(
@@ -40,10 +40,18 @@ const StepTwo = ({ prevStep, formData, setFormData }) => {
     control
   });
 
-  const { mutate: addCountryMutate, isLoading: addCountryLoading } =
+  const { mutate: visaCountryCreateMutate, isLoading: addCountryLoading } =
     useVisaPost(`/visaCountries`, {
       onSuccess: (response) => {}
     });
+
+  //  update mutation
+  const {
+    mutate: visaCountryUpdateMutate,
+    isLoading: visaCountryUpdateLoading
+  } = useVisaPut(`/visaCountries/${visaCountryId}`, {
+    onSuccess: (response) => {}
+  });
 
   const handleFormSubmit = (data) => {
     setFormData((prevState) => {
@@ -52,18 +60,28 @@ const StepTwo = ({ prevStep, formData, setFormData }) => {
 
       const formData2 = new FormData();
 
+      if (visaCountryId) {
+        formData2.append('id', visaCountryId);
+      }
+
       formData2.append('imageFile', updatedData?.stepOne?.imageFile);
       formData2.append('bannerFile', updatedData?.stepOne?.bannerFile);
 
       const obj = {
         countryId: updatedData?.stepOne?.countryId,
         isActive: updatedData?.stepOne?.isActive,
-        countryTagIdentifierRequests: updatedData?.stepOne?.tags,
+        tagIdentifierRequests: updatedData?.stepOne?.tags,
         countryWiseFAQRequests: updatedData?.stepTwo?.faq
       };
 
       formData2.append('request', JSON.stringify(obj));
-      addCountryMutate(formData2);
+
+      if (visaCountryId) {
+        visaCountryUpdateMutate(formData2);
+      } else {
+        visaCountryCreateMutate(formData2);
+      }
+
       return updatedData;
     });
   };

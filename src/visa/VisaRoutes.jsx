@@ -1,9 +1,10 @@
 import { lazy } from '@loadable/component';
 import { Fragment } from 'react';
-import VisaCountryList from './pages/VisaCountryList';
 const VisaTypeSetup = lazy(() => import('./pages/VisaTypeSetup'));
 const VisaTypeList = lazy(() => import('./pages/VisaTypeList'));
 const VisaCountrySetup = lazy(() => import('./pages/VisaCountrySetup'));
+const VisaCountryList = lazy(() => import('./pages/VisaCountryList'));
+const VisaDashboard = lazy(() => import('./pages/VisaDashboard'));
 
 const VisaRoutes = [
   {
@@ -25,6 +26,10 @@ const VisaRoutes = [
   {
     path: 'visa-country/list',
     element: <VisaCountryList />
+  },
+  {
+    path: 'visa-dashboard',
+    element: <VisaDashboard />
   }
 ];
 
