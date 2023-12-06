@@ -21,14 +21,6 @@ export const PackageBookingSetup = () => {
   const { state, key } = useLocation();
   const inquiryId = state?.inquiryId;
   const bookingId = state?.bookingId;
-  console.log(
-    '📢[package-booking-setup.component.jsx:23]: inquiryId: ',
-    inquiryId
-  );
-  console.log(
-    '📢[package-booking-setup.component.jsx:25]: bookingId: ',
-    bookingId
-  );
 
   const [fetchedFormData, setFetchedFormData] = useState({});
 
