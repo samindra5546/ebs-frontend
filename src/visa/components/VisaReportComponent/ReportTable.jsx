@@ -1,5 +1,4 @@
 import React from 'react';
-// import { CustomTourTableClient } from '../../components/common/CustomTourTableClient';
 import { createColumnHelper } from '@tanstack/react-table';
 import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
 
@@ -52,14 +51,14 @@ const ReportTable = ({ data, reportValue }) => {
     columnHelper.accessor('totalSupplierCost', {
       header: () => <span> Supplier Cost</span>
     }),
-    columnHelper.accessor('serviceCharge', {
-      header: () => <span>Visa Service Amount</span>
+    columnHelper.accessor('totalSellingPrice', {
+      header: () => <span>Total Selling Price</span>
     }),
     columnHelper.accessor('discount', {
       header: () => <span>Discount</span>
     }),
     columnHelper.accessor('netInvoiceAmount', {
-      header: () => <span>Net Invoice Amount</span>
+      header: () => <span>Net Service Amount</span>
     }),
     columnHelper.accessor('totalPaid', {
       header: () => <span>Total Paid Amount</span>
@@ -69,36 +68,32 @@ const ReportTable = ({ data, reportValue }) => {
     }),
     columnHelper.accessor('grossMargin', {
       header: () => <span>Gross Margin</span>
-    }),
-    
+    })
   ];
 
   const summaryReportListColumns = [
-    columnHelper.accessor('numberOfPackage', {
-      header: () => <span>Number Of Package</span>
+    columnHelper.accessor('noOfVisaPackage', {
+      header: () => <span>Number Of Visa Package</span>
     }),
-    columnHelper.accessor('totalBuyingPrice', {
-      header: () => <span>Total Buying Price</span>
-    }),
-    columnHelper.accessor('appliedMarkupValue', {
-      header: () => <span>Applied Markup Value</span>
+    columnHelper.accessor('totalSupplierCost', {
+      header: () => <span>Total Supplier Cost</span>
     }),
     columnHelper.accessor('totalSellingPrice', {
       header: () => <span>Total Selling Price</span>
     }),
-    columnHelper.accessor('discountAmount', {
+    columnHelper.accessor('discountInAmount', {
       header: () => <span>Discount In Amount</span>
     }),
-    columnHelper.accessor('netInvoiceAmount', {
+    columnHelper.accessor('netInvoicedAmount', {
       header: () => <span>Net Invoiced Amount</span>
     }),
     columnHelper.accessor('totalPaid', {
       header: () => <span>Total Paid Amount</span>
     }),
-    columnHelper.accessor('totalDueAmount', {
+    columnHelper.accessor('totalDue', {
       header: () => <span>Total Due Amount</span>
     }),
-    columnHelper.accessor('grossMargin', {
+    columnHelper.accessor('totalGrossMargin', {
       header: () => <span>Gross Margin</span>
     })
   ];
@@ -111,7 +106,9 @@ const ReportTable = ({ data, reportValue }) => {
             ? detailReportListColumns
             : summaryReportListColumns
         }
-        data={reportValue == '1' ? data?.detailsReport : data?.summaryReport}
+        data={
+          reportValue == '1' ? data?.detailsReport : data?.summaryReportList
+        }
         title="Visa Package Details Report"
       />
     </div>

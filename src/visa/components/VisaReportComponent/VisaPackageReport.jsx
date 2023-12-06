@@ -8,7 +8,6 @@ import {
   CustomInput,
   CustomSelect
 } from '../../../tour/components/hook-form-components';
-// import TourPageTitle from '../../components/common/TourPageTitle';
 import { useVisaPost, useVisaPostFile, useVisaQuery } from '../../visa-api/visaQueryClient';
 import FormLabel from '../../../tour/components/common/FormLabel';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
@@ -41,7 +40,7 @@ const VisaPackageReport = () => {
   const { refetch: packagesNameRefetch, data: reportCountryList } =
     useVisaQuery(
       ['country-name-list'],
-      `/visaService/usedCountryNameDropdown`,
+      `/visaReport/usedCountryNameDropdown`,
 
       {
         select: (res) =>
@@ -56,7 +55,7 @@ const VisaPackageReport = () => {
   // get all packages category dropdown
   const { refetch: packagesRefetch, data: packagesNameList } = useVisaQuery(
     ['package-list'],
-    `/visaService/packageNameDropdown`,
+    `/visaReport/packageNameDropdown`,
 
     {
       select: (res) =>
@@ -80,8 +79,8 @@ const VisaPackageReport = () => {
   );
 
   // summary report create mutation
-  const { mutate: tourSummaryReportMutate } = useVisaPost(
-    `/visaReport/visaBookingDetailsReport/packageDetailsSummaryReport`,
+  const { mutate: visaSummaryReportMutate } = useVisaPost(
+    `/visaReport/visaBookingSummaryReport`,
 
     {
       onSuccess: (data) => {
@@ -99,7 +98,7 @@ const VisaPackageReport = () => {
   const {
     mutate: summaryReportExcelMutate,
     isLoading: summaryReportExcelLoading
-  } = useVisaPostFile(`/tourReports/summaryReport/exportExcel`);
+  } = useVisaPostFile(`/visaReport/visaBookingSummaryReportExcel`);
   //
 
   const createRequestBody = (data) => {
@@ -127,7 +126,7 @@ const VisaPackageReport = () => {
 
     getValues('reportType') == '1'
       ? visaDetailReportMutate(reqBody)
-      : tourSummaryReportMutate(reqBody);
+      : visaSummaryReportMutate(reqBody);
     isDownloadDisabledRef.current = false;
   };
 
