@@ -31,7 +31,8 @@ const TravellersInformation = ({ control }) => {
 
   const formInputs = [
     {
-      name: 'passengerName'
+      name: 'passengerName',
+      required: true
     },
     {
       name: 'phone',
@@ -47,6 +48,7 @@ const TravellersInformation = ({ control }) => {
     {
       name: 'nationalityId',
       label: 'Nationality',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: nationalityOptions
@@ -96,7 +98,8 @@ const TravellersInformation = ({ control }) => {
                 name = ' ',
                 label = '',
                 controller: InputController = TextInputController,
-                inputProps = {}
+                inputProps = {},
+                required = false
               }) => (
                 <div
                   className="col-xl-6
@@ -106,6 +109,7 @@ const TravellersInformation = ({ control }) => {
                     <FormInputLabel
                       label={label || convertToTitleCase(name)}
                       inputName={`bookingPassengers[${index}].${name}`}
+                      required={required}
                     />
                   </div>
                   <div className="col-lg-6">
@@ -134,3 +138,4 @@ const TravellersInformation = ({ control }) => {
 };
 
 export default TravellersInformation;
+
