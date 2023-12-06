@@ -150,23 +150,6 @@ const GroupFareInquiryCreation = () => {
     }
   ];
 
-  const requestInfoInputs = [
-    {
-      name: 'requestCode',
-      label: 'Inquiry Id',
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
-      name: 'requestDate',
-      label: 'Inquiry Date',
-      controller: DatePickerController,
-      inputProps: {
-        readOnly: true
-      }
-    }
-  ];
 
   const setFormValues = (data) => {
     formInputs.forEach((el) => {
@@ -262,11 +245,6 @@ const GroupFareInquiryCreation = () => {
               </div>
 
               <form onSubmit={handleSubmit(handleFormSubmit)}>
-                <SimpleFormBuilder
-                  control={control}
-                  formInputs={requestInfoInputs}
-                />
-
                 <SimpleFormBuilder control={control} formInputs={formInputs} />
 
                 <SimpleFormActions
