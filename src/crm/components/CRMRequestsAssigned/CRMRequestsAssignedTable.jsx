@@ -3,17 +3,17 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import {
-  archiveConfirmation,
-  assignToMeConfirmation,
   handOverConfirmation,
   onHoldConfirmation,
   resolveConfirmation
 } from '../../utilities/helper/crmSwalConfirmations';
 import Swal from 'sweetalert2';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
+import { useQuery } from '@tanstack/react-query';
 
 const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
   const [supportId, setSupportId] = useState('');
+  const [userId, setUserId] = useState('');
 
   // Table Columns
   const columns = [
@@ -87,25 +87,30 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
             className="btn btn-primary shadow btn-xs sharp me-1"
             title="On Hold"
             onClick={() => onHoldRequestHandler(row?.supportId)}>
-            <i class="fa-solid fa-hand"></i>
+            <i className="fa-solid fa-hand"></i>
           </button>
           <button
             className="btn btn-warning shadow btn-xs sharp me-1"
             title="Hand Over"
             onClick={() => handOverRequestHandler(row?.supportId)}>
-            <i class="fa-solid fa-handshake"></i>
+            <i className="fa-solid fa-handshake"></i>
           </button>
 
           <button
             className="btn btn-success shadow btn-xs sharp me-1"
             title="Resolve"
             onClick={() => resolveRequestHandler(row?.supportId)}>
-            <i class="fa-solid fa-thumbs-up"></i>
+            <i className="fa-solid fa-thumbs-up"></i>
           </button>
         </div>
       )
     }
   ];
+
+  // getting user data
+  const { data: { data: usersData = [] } = {} } = useQuery([
+    `/api/Support/DropdownForHandOverToAdminUsers`
+  ]);
 
   //Resolve Request Mutation
   const { mutate: resolveRequestMutate } = useCrmUpdate({
@@ -136,7 +141,7 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
   });
   // hand over request Mutation
   const { mutate: handOverRequestMutate } = useCrmUpdate({
-    endpoint: `/api/Support/HandOverSupport/${supportId}`,
+    endpoint: `/api/Support/HandOverSupport/${userId}/${supportId}`,
     onSuccess: ({ response }) => {
       setSupportId('');
       refetch();
@@ -149,11 +154,24 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
   });
 
   // hand over Handler
-  const handOverRequestHandler = (suppportId) => {
+  const handOverRequestHandler = async (suppportId) => {
     if (suppportId) {
       setSupportId(suppportId);
-      handOverConfirmation().then((result) => {
-        if (result.isConfirmed) {
+
+      // option data generated
+      let model = [];
+      usersData?.forEach((element = {}) => {
+        model[element.id] = element.name;
+      });
+      const inputOptions = new Promise((resolve) => {
+        setTimeout(() => {
+          resolve(model);
+        }, 1000);
+      });
+      // mutation submission
+      handOverConfirmation(inputOptions).then(({ value, isConfirmed }) => {
+        setUserId(value);
+        if (isConfirmed) {
           handOverRequestMutate(suppportId);
         }
       });

@@ -47,14 +47,22 @@ export const onHoldConfirmation = () => {
     confirmButtonText: 'Yes, Hold it!'
   });
 };
-export const handOverConfirmation = () => {
-  return Swal.fire({
+export const handOverConfirmation = async (inputOptions) => {
+  const { value, isConfirmed } = await Swal.fire({
     title: 'Are you sure?',
     text: 'This request will be assign seleted person.',
-    icon: 'info',
+    input: 'select',
+    inputOptions: inputOptions,
+    inputPlaceholder: 'Select a user',
     showCancelButton: true,
     confirmButtonColor: '#9568ff',
     cancelButtonColor: '#d33',
-    confirmButtonText: 'Yes, Hand-Over it!'
+    confirmButtonText: 'Yes, Hand-Over it!',
+    inputValidator: (value) => {
+      if (!value) {
+        return 'You need to choose one!';
+      }
+    }
   });
+  return { value, isConfirmed };
 };
