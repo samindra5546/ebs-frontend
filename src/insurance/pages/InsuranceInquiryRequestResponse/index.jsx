@@ -134,12 +134,18 @@ const InsuranceInquiryRequestResponse = () => {
     {
       name: 'journeyDate',
       required: true,
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'returnDate',
       required: true,
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'numberOfTravelers',
