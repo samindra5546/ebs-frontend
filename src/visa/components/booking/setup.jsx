@@ -1,7 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
-import BookingInvoiceModal from '../../../tour/components/BookingDetails/BookingDetailsInvoiceContainer';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import CustomSearchable from '../../../tour/components/hook-form-components/CustomSearchable';
@@ -11,21 +10,22 @@ import {
 } from '../../../tour/components/hook-form-components/index';
 import { ClaimTable } from '../../../tour/components/package-booking/claim-table.component';
 import { PaymentHistoryTable } from '../../../tour/components/package-booking/payment-history-table.component';
-import { useVisaPost, useVisaQuery } from '../../visa-api/visaQueryClient';
+import {
+  useVisaPost,
+  useVisaPut,
+  useVisaQuery
+} from '../../visa-api/visaQueryClient';
 import CustomAmountInput from './custom-amount-input';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
+import { useLocation } from 'react-router-dom';
+import { Button } from 'react-bootstrap';
 
 const VisaBookingSetup = () => {
-  const [activeTab, setActiveTab] = useState('booking');
-  const [selectedBookingDropdowns, setSelectedBookingDropdowns] = useState({
-    visaMode: [],
-    visaType: [],
-    visaEntryType: []
-  });
-  // const [inquiryItem, setInquiryItem] = useState({})
-
-  const bookingFormDefaultData = {
+  const { state } = useLocation();
+  const [bookingId, setBookingId] = useState(state?.bookingId);
+  const [inquiryNum, setInquiryNum] = useState(null);
+  const [defaultState, setDefaultState] = useState({
     noOfTravellers: 1,
     totalSupplierCost: 0,
     totalVisaFeeBooking: 0,
@@ -36,16 +36,37 @@ const VisaBookingSetup = () => {
     totalPaid: 0,
     totalDue: 0,
     visaBookingTravellerInfo: [{}]
-  };
+  });
+
+  const [activeTab, setActiveTab] = useState('booking');
+  const [selectedBookingDropdowns, setSelectedBookingDropdowns] = useState({
+    visaMode: [],
+    visaType: [],
+    visaEntryType: []
+  });
+  // const [inquiryItem, setInquiryItem] = useState({})
 
   const { data: inquiryData, isLoading: isInquiryDataLoading } = useVisaQuery(
     ['inquiry-number'],
     '/visaBooking/inquiryNumber/dropDown'
   );
+  const { data: selectedInquiry, isLoading: isSelectedInquiry } = useVisaQuery(
+    ['inquiry-number', inquiryNum],
+    '/visaBooking/inquiryNumber/dropDown',
+    {
+      enabled: !!inquiryNum,
+      onSuccess: (res) => {
+        handleSetDataByInquiryNumber(res?.[0], (data) =>
+          setValue('inquiryNumber', data)
+        );
+      }
+    },
+    { searchText: inquiryNum }
+  );
 
   const { data: suppliers, isLoading: isSuppliersLoading } = useVisaQuery(
     ['suppliers'],
-    '/visaSuppliers/supplierDropDown',
+    '/visaBooking/supplier/dropDown',
     {
       select: (res) =>
         res?.map((item) => ({ label: item?.displayName, value: item?.id }))
@@ -60,15 +81,26 @@ const VisaBookingSetup = () => {
           res?.map((item) => ({ label: item?.displayName, value: item?.id }))
       }
     );
+  const {
+    data: bookingDetails,
+    isLoading: isBookingDetailsLoading,
+    refetch
+  } = useVisaQuery(
+    ['booking-details', bookingId],
+    `/visaBooking/${bookingId}`,
+    {
+      enabled: !!bookingId
+    }
+  );
 
   const { mutate: submitVisaBooking } = useVisaPost('/visaBooking', {
     onSuccess: (data) => {
-      console.log('visa booking success: ', data);
+      setBookingId(data?.data?.data);
+      reset();
     }
   });
 
-  // http://192.168.168.154:2006/api/v1/visaBooking
-  // http://192.168.168.154:2006/api/v1/visaBooking
+  const { mutate: updateVisaBooking } = useVisaPut(`/visaBooking/${bookingId}`);
 
   const {
     handleSubmit,
@@ -80,7 +112,7 @@ const VisaBookingSetup = () => {
   } = useForm({
     mode: 'all',
     resolver: yupResolver(visaBookingSchema),
-    defaultValues: bookingFormDefaultData
+    defaultValues: defaultState
   });
 
   const { fields, append, remove } = useFieldArray({
@@ -130,7 +162,7 @@ const VisaBookingSetup = () => {
   const handleInquiryNumberChange = (data, action, handler) => {
     if (action?.action === 'clear') {
       setValue('inquiryNumber', undefined);
-      setValue('bookingDate', '');
+      setValue('dateOfInquiry', '');
       setValue('countryName', '');
       setValue('contactName', '');
       setValue('phoneNumber', '');
@@ -145,8 +177,10 @@ const VisaBookingSetup = () => {
     }
     if (!data) return;
 
-    console.log('noOfTravellers', { data, noOfTravellers });
+    handleSetDataByInquiryNumber(data, handler);
+  };
 
+  const handleSetDataByInquiryNumber = (data, handler) => {
     setSelectedBookingDropdowns({
       visaEntryType: [
         { value: data?.visaEntryTypeId, label: data?.visaEntryTypeName }
@@ -155,7 +189,7 @@ const VisaBookingSetup = () => {
       visaType: [{ value: data?.visaTypeId, label: data?.visaTypeName }]
     });
 
-    setValue('bookingDate', data?.dateOfInquiry?.split('T')?.[0]);
+    setValue('dateOfInquiry', data?.dateOfInquiry?.split('T')?.[0]);
     setValue(
       'preferredJourneyDate',
       data?.preferredJourneyDate?.split('T')?.[0]
@@ -177,7 +211,6 @@ const VisaBookingSetup = () => {
       'totalServiceChargeBooking',
       data?.serviceChargePerPerson * data?.noOfTravellers
     );
-
     handler(data);
   };
 
@@ -197,20 +230,12 @@ const VisaBookingSetup = () => {
 
     const supplier = parseFloat(totalSupplierCost) || 0;
 
-    console.log({
-      visaFee,
-      serviceCharge,
-      convinience,
-      courier,
-      other
-    });
-
     const total = visaFee + serviceCharge + convinience + courier + other;
     let netAmount = total;
 
     setValue('totalSellingPriceWithoutDiscBooking', total);
     if (discount) {
-      netAmount = total - (total * discount) / 100;
+      netAmount = total - discount;
       setValue('netServiceAmountAfterDiscBooking', netAmount);
       setValue('totalDue', netAmount);
     } else {
@@ -228,30 +253,98 @@ const VisaBookingSetup = () => {
     totalSupplierCost
   ]);
 
-  // useEffect(() => {
-  //   if (!inquiryNumber) return;
-  //   setValue(
-  //     'totalVisaFeeBooking',
-  //     inquiryNumber?.visaFeePerPerson ?? 0 * inquiryNumber?.noOfTravellers
-  //   );
-  //   setValue(
-  //     'totalServiceChargeBooking',
-  //     inquiryNumber?.serviceChargePerPerson ?? 0 * inquiryNumber?.noOfTravellers
-  //   );
-  // }, [inquiryNumber]);
-
-  console.log('render test');
-
   const onSubmit = (data) => {
     const payload = {
-      ...data,
       inquiryNumber: data.inquiryNumber?.inquiryNumber,
+      visaInquiryId: data?.inquiryNumber?.id,
+      dateOfInquiry: data?.dateOfInquiry
+        ? new Date(data?.dateOfInquiry).toISOString()
+        : null,
+      // processingTime: 'string',
       visaFeePerPerson: inquiryNumber?.visaFeePerPerson,
-      serviceChargePerPerson: inquiryNumber?.serviceChargePerPerson
+      serviceChargePerPerson: inquiryNumber?.serviceChargePerPerson,
+      totalChargePerPersonInWeb: data?.totalChargePerPersonInWeb,
+      contactName: data?.contactName,
+      phoneNumber: data?.phoneNumber,
+      email: data?.email,
+      noOfTravellers: data?.noOfTravellers,
+      preferredJourneyDate: data?.preferredJourneyDate
+        ? new Date(data?.preferredJourneyDate).toISOString()
+        : null,
+      visaServiceShortDescription: data?.visaServiceShortDescription,
+      termsAndCondition: data?.termsAndCondition,
+      remarks: data?.remarks,
+      passportDeliveryMode: data?.passportDeliveryMode,
+      courierAddress: data?.courierAddress,
+      totalSupplierCost: data?.totalSupplierCost,
+      totalVisaFeeBooking: data?.totalVisaFeeBooking,
+      totalServiceChargeBooking: data?.totalServiceChargeBooking,
+      convinienceFeeBooking: data?.convinienceFeeBooking,
+      courierFeeBooking: data?.courierFeeBooking,
+      otherFeeBooking: data?.otherFeeBooking,
+      totalSellingPriceWithoutDiscBooking:
+        data?.totalSellingPriceWithoutDiscBooking,
+      discountInAmount: data?.discountInAmount,
+      netServiceAmountAfterDiscBooking: data?.netServiceAmountAfterDiscBooking,
+      grossMargin: data?.grossMargin,
+      totalPaid: data?.totalPaid,
+      totalDue: data?.totalDue,
+      visaBookingStatus: data?.visaBookingStatus,
+      remarksForStatus: data?.remarksForStatus,
+      cancellationDate: data?.cancellationDate,
+      visaServiceName: data?.visaServiceName,
+      // countryWiseVisaServiceId: data?.countryWiseVisaServiceId,
+      visaModeId: data?.visaModeId,
+      visaTypeId: data?.visaTypeId,
+      visaEntryTypeId: inquiryNumber?.visaEntryTypeId,
+      supplierId: data?.supplierId,
+      visaBookingTravellerInfo: data?.visaBookingTravellerInfo?.map((item) => ({
+        dateOfBirth: item?.dateOfBirth
+          ? new Date(item?.dateOfBirth).toISOString()
+          : null,
+        nationality: item?.nationality,
+        travellerName: item?.travellerName,
+        passportNumber: item?.passportNumber,
+        passportExpiryDate: item?.passportExpiryDate
+          ? new Date(item?.passportExpiryDate).toISOString()
+          : null
+      }))
     };
-    console.log('submitted data: ', payload);
-    submitVisaBooking(payload);
+
+    if (bookingId) {
+      updateVisaBooking(payload);
+    } else {
+      submitVisaBooking(payload);
+    }
   };
+
+  useEffect(() => {
+    if (!bookingDetails) return;
+
+    const {
+      id,
+      inquiryNumber,
+      bookingDate,
+      visaFeePerPerson,
+      serviceChargePerPerson,
+
+      visaBookingStatus,
+      remarksForStatus,
+      cancellationDate,
+      visaServiceName,
+      visaInquiryId,
+      ...rest
+    } = bookingDetails;
+
+    setDefaultState(bookingDetails);
+    for (const key in rest) {
+      if (Object.hasOwnProperty.call(rest, key)) {
+        setValue(key, rest[key]);
+      }
+    }
+
+    setInquiryNum(bookingDetails?.inquiryNumber);
+  }, [bookingDetails]);
 
   return (
     <Fragment>
@@ -261,13 +354,9 @@ const VisaBookingSetup = () => {
       />
       <div className="d-flex justify-content-between align-items-center">
         <h2>Visa Service Booking</h2>
-        <CreateOrBackToList
-          path="/visa/booking-list/list"
-          title="Back to List"
-        />
+        <CreateOrBackToList path="/visa/booking/list" title="Back to List" />
       </div>
 
-      <pre>{JSON.stringify(errors, null, 4)}</pre>
       <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
         <section>
           <div className="card">
@@ -295,11 +384,11 @@ const VisaBookingSetup = () => {
                 <div className="col-lg-6">
                   <CustomInput
                     control={control}
-                    name="bookingDate"
+                    name="dateOfInquiry"
                     type="date"
                     label="Request Date"
                     placeholder={new Date()}
-                    conditions={{ disabled: true }}
+                    conditions={{ disabled: true, readOnly: true }}
                   />
                 </div>
               </div>
@@ -348,7 +437,7 @@ const VisaBookingSetup = () => {
                         name="countryName"
                         label="Country"
                         placeholder="Select request ID"
-                        conditions={{ disabled: true }}
+                        conditions={{ disabled: true, readOnly: true }}
                       />
                     </div>
                     <div className="col-lg-6">
@@ -368,7 +457,7 @@ const VisaBookingSetup = () => {
                         placeholder="Select visa mode"
                         options={selectedBookingDropdowns.visaMode}
                         isRequired
-                        conditions={{ disabled: true }}
+                        conditions={{ disabled: true, readOnly: true }}
                       />
                     </div>
                     <div className="col-lg-6">
@@ -379,7 +468,7 @@ const VisaBookingSetup = () => {
                         placeholder="Select visa type"
                         options={selectedBookingDropdowns.visaType}
                         isRequired
-                        conditions={{ disabled: true }}
+                        conditions={{ disabled: true, readOnly: true }}
                       />
                     </div>
                     <div className="col-lg-6">
@@ -390,7 +479,7 @@ const VisaBookingSetup = () => {
                         placeholder="Select visa entry type"
                         options={selectedBookingDropdowns.visaEntryType}
                         isRequired
-                        conditions={{ disabled: true }}
+                        conditions={{ disabled: true, readOnly: true }}
                       />
                     </div>
                     <div className="col-lg-6">
@@ -418,7 +507,7 @@ const VisaBookingSetup = () => {
                         name="contactName"
                         label="Customer Name"
                         placeholder="Select request ID"
-                        conditions={{ disabled: true }}
+                        conditions={{ disabled: true, readOnly: true }}
                       />
                     </div>
                     <div className="col-lg-6">
@@ -427,7 +516,7 @@ const VisaBookingSetup = () => {
                         name="phoneNumber"
                         label="Phone Number"
                         placeholder="Select request ID"
-                        conditions={{ disabled: true }}
+                        conditions={{ disabled: true, readOnly: true }}
                       />
                     </div>
                     <div className="col-lg-6">
@@ -436,7 +525,7 @@ const VisaBookingSetup = () => {
                         name="email"
                         label="Customer Email Address"
                         placeholder="Select request ID"
-                        conditions={{ disabled: true }}
+                        conditions={{ disabled: true, readOnly: true }}
                       />
                     </div>
                     <div className="col-lg-6">
@@ -487,7 +576,7 @@ const VisaBookingSetup = () => {
                         labelCls="col-lg-2"
                         fieldCls="col-lg-10"
                         isRequired
-                        conditions={{ disabled: true }}
+                        conditions={{ disabled: true, readOnly: true }}
                       />
                     </div>
                     <div className="col-lg-12">
@@ -531,13 +620,13 @@ const VisaBookingSetup = () => {
                       name="totalChargePerPersonInWeb"
                       defaultValue=""
                       label="Per Person Price  :"
-                      conditions={{ disabled: true }}
+                      conditions={{ disabled: true, readOnly: true }}
                       isRequired
                     />
                     <CustomAmountInput
                       control={control}
                       name="totalSupplierCost"
-                      defaultValue=""
+                      defaultValue={defaultState?.totalSupplierCost}
                       label="Total Supplier Cost  :"
                       isRequired
                     />
@@ -581,7 +670,7 @@ const VisaBookingSetup = () => {
                       defaultValue=""
                       label="Total Selling Price :"
                       isRequired
-                      conditions={{ disabled: true }}
+                      conditions={{ disabled: true, readOnly: true }}
                     />
                     <CustomAmountInput
                       control={control}
@@ -596,7 +685,7 @@ const VisaBookingSetup = () => {
                       defaultValue=""
                       label="Net Service Amount :"
                       isRequired
-                      conditions={{ disabled: true }}
+                      conditions={{ disabled: true, readOnly: true }}
                     />
                     <hr />
                     <CustomAmountInput
@@ -605,7 +694,7 @@ const VisaBookingSetup = () => {
                       defaultValue=""
                       label="Total Paid Amount   :"
                       isRequired
-                      conditions={{ disabled: true }}
+                      conditions={{ disabled: true, readOnly: true }}
                     />
                     <CustomAmountInput
                       control={control}
@@ -613,7 +702,7 @@ const VisaBookingSetup = () => {
                       defaultValue=""
                       label="Total Due Amount   :"
                       isRequired
-                      conditions={{ disabled: true }}
+                      conditions={{ disabled: true, readOnly: true }}
                     />
                     <CustomAmountInput
                       control={control}
@@ -621,7 +710,7 @@ const VisaBookingSetup = () => {
                       defaultValue=""
                       label="Gross Margin   :"
                       isRequired
-                      conditions={{ disabled: true }}
+                      conditions={{ disabled: true, readOnly: true }}
                     />
                   </div>
                 </div>
@@ -675,7 +764,7 @@ const VisaBookingSetup = () => {
                           name="country"
                           label="Booking ID"
                           placeholder="Booking ID"
-                          conditions={{ disabled: true }}
+                          conditions={{ disabled: true, readOnly: true }}
                         />
                       </div>
                       <div className="col-lg-6">
@@ -684,7 +773,7 @@ const VisaBookingSetup = () => {
                           name="country"
                           label="Country Name"
                           placeholder="Country Name"
-                          conditions={{ disabled: true }}
+                          conditions={{ disabled: true, readOnly: true }}
                         />
                       </div>
                     </div>
@@ -715,9 +804,9 @@ const VisaBookingSetup = () => {
           )}
         </section>
         <section className="d-flex justify-content-end align-items-center">
-          <button className="btn btn-primary" type="submit">
-            Save
-          </button>
+          <Button variant="secondary" className="px-5" type="submit">
+            {!!bookingId ? 'Update' : 'Save'}
+          </Button>
         </section>
       </form>
     </Fragment>

@@ -4,7 +4,7 @@ import { CustomInput } from '../../../tour/components/hook-form-components';
 const TravelerInformation = ({ control, index, name }) => {
   return (
     <div
-      className="row gy-3 my-5 py-3 rounded"
+      className={`row gy-3 rounded ${index > 0 && 'py-3 my-5'}`}
       style={{ background: '#FFFAFF' }}>
       <div className="col-lg-6">
         <CustomInput
