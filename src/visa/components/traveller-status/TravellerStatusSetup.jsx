@@ -3,7 +3,7 @@ import React, {Fragment, useEffect, useRef, useState} from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import Select from 'react-select';
 import TourPageTitle from "../../../tour/components/common/TourPageTitle";
-import {useVisaPost, useVisaPut, useVisaQuery} from "../../visa-api/visaQueryClient";
+import {useVisaPut, useVisaQuery} from "../../visa-api/visaQueryClient";
 import {TravellerStatusTable} from "./TravellerStatusTable";
 
 export const TravellerStatusSetup = () => {
@@ -27,32 +27,6 @@ export const TravellerStatusSetup = () => {
 	const [initialTravellerStatus, setInitialTravellerStatus] = useState(new Map());
 	const [currentTravellerStatus, setCurrentTravellerStatus] = useState(new Map());
 	const dashedPlaceholder = "---------------";
-	const bookingStatusList = [
-		{
-			label: 'Draft',
-			value: 1
-		},
-		{
-			label: 'Processing',
-			value: 2
-		},
-		{
-			label: 'Submitted',
-			value: 3
-		},
-		{
-			label: 'Rejected',
-			value: 4
-		},
-		{
-			label: 'Completed',
-			value: 5
-		},
-		{
-			label: 'Cancelled',
-			value: 6
-		}
-	];
 
 	const customReactSelectStyles = {
 		control: (defaultStyles) => ({
@@ -71,6 +45,11 @@ export const TravellerStatusSetup = () => {
 	const { data: inquiryNumbers, refetch: refetchInquiryNumbers } = useVisaQuery(
 		['inquiry_number_search'],
 		`/visaBooking/travellerStatusInquiries`
+	);
+
+	const { data: bookingStatusList } = useVisaQuery(
+		['booking_status'],
+		`/visaBooking/bookingStatusDropdown`
 	);
 
 	const inquiryNumberDropdownList = inquiryNumbers?.map((item) => ({
@@ -94,10 +73,9 @@ export const TravellerStatusSetup = () => {
 
 	useEffect(() => {
 		if (fetchedTravellers) {
-			const travellerStatusMap = new Map(fetchedTravellers?.map(item => [item.travellerId, item.visaStatus]));
 			setTravellerList(fetchedTravellers);
-			setInitialTravellerStatus(travellerStatusMap);
-			setCurrentTravellerStatus(travellerStatusMap);
+			setInitialTravellerStatus(new Map(fetchedTravellers?.map(item => [item.travellerId, item.visaStatus])));
+			setCurrentTravellerStatus(new Map(fetchedTravellers?.map(item => [item.travellerId, item.visaStatus])));
 		}
 	}, [fetchedTravellers]);
 
@@ -115,7 +93,6 @@ export const TravellerStatusSetup = () => {
 			customerNameRef.current.value = itemData.customerName;
 			customerMobileRef.current.value = itemData.customerMobile;
 			customerEmailRef.current.value = itemData.customerEmail;
-			customerRemarksRef.current.value = itemData.remarks;
 			requestDateRef.current.value = formatDateForDisplay(itemData.dateOfInquiry);
 			refetchTravellerList();
 		} else {
@@ -153,7 +130,7 @@ export const TravellerStatusSetup = () => {
 		customerNameRef.current.value = dashedPlaceholder;
 		customerMobileRef.current.value = dashedPlaceholder;
 		customerEmailRef.current.value = dashedPlaceholder;
-		customerRemarksRef.current.value = dashedPlaceholder;
+		customerRemarksRef.current.value = "";
 		requestDateRef.current.value = dashedPlaceholder;
 		setTravellerList([]);
 	}
@@ -209,16 +186,14 @@ export const TravellerStatusSetup = () => {
 
 									<div className="col col-6 form-group mb-3">
 										<label
-											className="col-form-label"
-											htmlFor="visaType">
+											className="col-form-label">
 											Request Date
+											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
 												ref={requestDateRef}
 												disabled
-												id="visaType"
-												name="visaType"
 												type="text"
 												className="form-control"
 												placeholder={dashedPlaceholder}
@@ -240,6 +215,7 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Visa Country
+											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -255,6 +231,7 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Visa Service
+											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -270,6 +247,7 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Visa Type
+											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -285,6 +263,7 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Visa Mode
+											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -311,6 +290,7 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Customer Name
+											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -326,6 +306,7 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Phone Number
+											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -341,6 +322,7 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Email Address
+											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -355,16 +337,17 @@ export const TravellerStatusSetup = () => {
 
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
-											Status Update
+											Booking Status
+											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<select className="form-select" onChange={(e) => {
 												setSelectedBookingStatus(e.target.value)
 											}}>
-												<option value="">--Select--</option>
+												<option value="" hidden>--Select--</option>
 												{bookingStatusList?.map((item) => (
 													<option key={item.value} value={item.value} selected={item.value === selectedBookingStatus}>
-														{item.label}
+														{item.name}
 													</option>
 												))}
 											</select>
@@ -378,9 +361,8 @@ export const TravellerStatusSetup = () => {
 										<textarea
 											ref={customerRemarksRef}
 											rows="2"
-											disabled
 											className="form-control"
-											placeholder={dashedPlaceholder}
+											placeholder="Enter Remarks"
 										></textarea>
 									</div>
 								</div>
