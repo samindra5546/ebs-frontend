@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
-import React, {Fragment, useEffect, useRef, useState} from 'react';
+import React, {Fragment, useRef, useState} from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Controller, useForm } from 'react-hook-form';
@@ -18,17 +18,19 @@ export const VisaInquirySetup = () => {
   const requestDateRef = useRef(null);
   const visaTypeRef = useRef(null);
   const [isCreate, setIsCreate] = useState(true);
+  const [isReRequest, setIsReRequest] = useState(false);
   const [savedInquiryId, setSavedInquiryId] = useState('');
+  const [selectedJourneyDate, setSelectedJourneyDate] = useState('');
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState([]);
   const [selectedVisaService, setSelectedVisaService] = useState([]);
-  const [selectedJourneyDate, setSelectedJourneyDate] = useState('');
-  const [isReRequest, setIsReRequest] = useState(false);
   const [visaServices, setVisaServices] = useState([]);
-  const [visaServiceId, setVisaServiceId] = useState(null);
+  const [visaServiceId, setVisaServiceId] = useState('');
   const dashedPlaceholder = "---------------";
+  const dummyValueForSelect = "_";
   const mobileNumberPattern = /^(\+?\d{9,15})$/;
-  const emailAddressPattern = /^[a-zA-Z0-9]{1,30}@[a-zA-Z0-9]{1,10}\.[a-zA-Z]{1,5}$/;
+  const emailAddressPattern = /^[a-zA-Z0-9!*#$%&_]{1,40}@[a-zA-Z0-9!*#$%&_]{1,20}(\.[a-zA-Z]{1,10})+$/;
+  const buttonBgColorPrimary = '#362465';
 
   const customReactSelectStyles = {
     control: (defaultStyles) => ({
@@ -54,7 +56,7 @@ export const VisaInquirySetup = () => {
     }
   };
 
-  const piSchema = yup
+  const viSchema = yup
     .object({
       customerName: yup
         .string()
@@ -65,7 +67,8 @@ export const VisaInquirySetup = () => {
         .string()
         .trim()
         .required('Email is required')
-        .matches(emailAddressPattern, "Must be a valid email address"),
+        .matches(emailAddressPattern, "Must be a valid email address")
+        .max(250, "Email address cannot exceed 250 characters"),
       customerMobile: yup
         .string()
         .trim()
@@ -82,10 +85,26 @@ export const VisaInquirySetup = () => {
         .string()
         .trim()
         .max(1000, 'Remarks cannot exceed 1000 characters'),
-      visaServiceId: yup
+      visaCountry: yup
         .string()
         .trim()
-        .required("Visa service is required")
+        .required("Visa country is required"),
+      visaService: yup
+        .string()
+        .trim()
+        .required("Visa service is required"),
+      previousInquiryNumber: yup
+        .string()
+        .trim()
+        .nullable()
+        .when('isReRequest', {
+          is: true,
+          then: () =>
+            yup
+              .string()
+              .trim()
+              .required("Previous Request ID is required")
+        })
     })
     .required();
 
@@ -94,12 +113,13 @@ export const VisaInquirySetup = () => {
     handleSubmit,
     setValue,
     reset,
+    setError,
     clearErrors,
     control,
     formState: { errors }
   } = useForm({
     mode: 'all',
-    resolver: yupResolver(piSchema)
+    resolver: yupResolver(viSchema)
   });
 
   const { data: inquiryNumbers, refetch: refetchInquiryNumbers } = useVisaQuery(
@@ -164,6 +184,7 @@ export const VisaInquirySetup = () => {
     if (itemData) {
       clearErrors();
       setSavedInquiryId(itemData.inquiryId);
+      setValue('previousInquiryNumber', dummyValueForSelect);
       const inquiryCountry = countryList?.filter(item => item.label === itemData.visaCountryName);
       setSelectedCountry(inquiryCountry);
       const visaServices = inquiryCountry[0]?.value?.map(item => ({
@@ -179,32 +200,54 @@ export const VisaInquirySetup = () => {
       setValue("customerMobile", itemData.customerMobile);
       setValue("noOfTravellers", itemData.noOfTravellers);
       setValue("inquiryMessage", itemData.inquiryMessage);
-      setValue("visaServiceId", itemData.visaServiceId);
+      setValue("visaCountry", dummyValueForSelect);
+      setValue("visaService", itemData.visaServiceId);
       setValue("journeyDate", formatDateForDisplay(itemData.journeyDate));
       inquiryNumberRef.current.value = dashedPlaceholder;
       requestDateRef.current.value = formatDateForDisplay(itemData.dateOfInquiry);
       visaTypeRef.current.value = itemData.visaType;
     } else {
       clearForm();
+      setValue("previousInquiryNumber", "");
+      setError('previousInquiryNumber', {type: 'required', message: 'Previous Request ID is required'});
     }
   };
 
   const handleCountryChange = (selectedItem) => {
-    setSelectedCountry(selectedItem);
-    const visaServices = selectedItem?.value?.map(item => ({
-      label: item.visaServiceName,
-      value: item
-    }));
-    setVisaServices(visaServices);
-    setSelectedVisaService([]);
-    visaTypeRef.current.value = dashedPlaceholder;
+    if (selectedItem) {
+      clearErrors('visaCountry');
+      setValue('visaCountry', dummyValueForSelect);
+      setSelectedCountry(selectedItem);
+      const visaServices = selectedItem?.value?.map(item => ({
+        label: item.visaServiceName,
+        value: item
+      }));
+      setVisaServices(visaServices);
+      setSelectedVisaService([]);
+      visaTypeRef.current.value = dashedPlaceholder;
+    } else {
+      setValue('visaCountry', "");
+      setSelectedCountry([]);
+      setSelectedVisaService([]);
+      setVisaServices([]);
+      visaTypeRef.current.value = dashedPlaceholder;
+      setError('visaCountry', {type: 'required', message: 'Visa country is required'});
+    }
   }
 
   const handleVisaServiceChange = (selectedItem) => {
-    setSelectedVisaService(selectedItem);
-    setValue('visaServiceId', selectedItem.value.visaServiceId);
-    setVisaServiceId(selectedItem.value.visaServiceId);
-    visaTypeRef.current.value = selectedItem.value.visaType;
+    if (selectedItem) {
+      clearErrors('visaService');
+      setSelectedVisaService(selectedItem);
+      setValue('visaService', selectedItem.value.visaServiceId);
+      setVisaServiceId(selectedItem.value.visaServiceId);
+      visaTypeRef.current.value = selectedItem.value.visaType;
+    } else {
+      setValue('visaService', "");
+      setSelectedVisaService([]);
+      visaTypeRef.current.value = dashedPlaceholder;
+      setError('visaService', {type: 'required', message: 'Visa service is required'});
+    }
   }
 
   const setFormValues = (data) => {
@@ -216,13 +259,17 @@ export const VisaInquirySetup = () => {
     setValue('inquiryType', data.inquiryType);
     setValue('inquiryMessage', data.inquiryMessage);
     setValue("noOfTravellers", data.noOfTravellers);
-    setValue("visaServiceId", data.visaServiceId);
+    setValue("visaService", data.visaServiceId);
+    setValue("visaCountry", dummyValueForSelect);
     if (data.journeyDate) {
       setValue("journeyDate", formatDateForDisplay(data.journeyDate));
     }
     inquiryNumberRef.current.value = data.inquiryNumber;
     visaTypeRef.current.value = data.visaType;
     requestDateRef.current.value = formatDateForDisplay(data.dateOfInquiry);
+    if (isReRequest) {
+      setValue('previousInquiryNumber', dummyValueForSelect);
+    }
   };
 
   const formatDateForDisplay = (date) => {
@@ -231,13 +278,15 @@ export const VisaInquirySetup = () => {
 
   const clearForm = () => {
     reset();
-    setIsCreate(false);
-    changeToReRequestType(0);
+    clearErrors();
     setSavedInquiryId('');
     setSelectedJourneyDate('');
     setSelectedInquiryNumber([]);
     setSelectedCountry([]);
+    setVisaServices([]);
     setSelectedVisaService([]);
+    setIsCreate(true);
+    setIsReRequest(false);
   }
 
   return (
@@ -256,8 +305,8 @@ export const VisaInquirySetup = () => {
         method="post"
         onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
-          <div className="mt-2 mb-4">
-            <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
+          <div className="mt-3 mb-4">
+            <h1 className="fw-bold fs-32" style={{ color: buttonBgColorPrimary }}>
               Visa Service Inquiry Registration
             </h1>
           </div>
@@ -282,7 +331,7 @@ export const VisaInquirySetup = () => {
                               changeToReRequestType(0);
                             }}
                           />
-                          <span className="px-2 fs-18 fw-bold">New Request</span>
+                          <span className="px-2 fs-18 fw-bold" style={{ color: buttonBgColorPrimary }}>New Request</span>
                         </p>
                         <p className="d-inline-block mb-0 mx-3">
                           <input
@@ -295,7 +344,7 @@ export const VisaInquirySetup = () => {
                               changeToReRequestType(1);
                             }}
                           />
-                          <span className="px-2 fs-18 fw-bold">Re-Request</span>
+                          <span className="px-2 fs-18 fw-bold" style={{ color: buttonBgColorPrimary }}>Re-Request</span>
                         </p>
                       </div>
                     </div>
@@ -321,6 +370,11 @@ export const VisaInquirySetup = () => {
                             placeholder="Search an Inquiry Number"
                             styles={customReactSelectStyles}
                           />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.previousInquiryNumber?.message}
+                            </p>
+                          )}
                         </div>
                       </div>
                     )}
@@ -449,6 +503,11 @@ export const VisaInquirySetup = () => {
                           placeholder="Search a Country"
                           styles={customReactSelectStyles}
                         />
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {errors.visaCountry?.message}
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -474,7 +533,7 @@ export const VisaInquirySetup = () => {
                         />
                         {errors && (
                           <p className="text-danger m-0">
-                            {errors.visaServiceId?.message}
+                            {errors.visaService?.message}
                           </p>
                         )}
                       </div>
@@ -597,12 +656,12 @@ export const VisaInquirySetup = () => {
 
         <div className="mt-3 mb-5">
           <div className="row">
-            <div className="form-group row gap-2">
+            <div className="form-group">
               <div className="col-lg-12 p-0 text-end">
                 <button
                   type="submit"
                   className="btn btn-lg me-4 py-4"
-                  style={{ backgroundColor: '#362465', color: '#fff' }}>
+                  style={{ backgroundColor: buttonBgColorPrimary, color: '#fff' }}>
                   {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
                 </button>
                 <button
@@ -610,7 +669,7 @@ export const VisaInquirySetup = () => {
                   className="btn btn-lg me-4 py-4"
                   style={{
                     backgroundColor: '#fff',
-                    border: '1px solid #362465'
+                    border: `1px solid ${buttonBgColorPrimary}`
                   }}
                   onClick={() => {
                     clearForm();
