@@ -15,6 +15,7 @@ const CustomSearchable = ({
   isMultiSelect = false,
   inlineLabel = true,
   handleChange,
+  handleSearch = (newValue, action) => {},
   labelCls = '',
   fieldCls = ''
 }) => {
@@ -52,9 +53,7 @@ const CustomSearchable = ({
                 isMulti={isMultiSelect}
                 isSearchable
                 options={options}
-                onInputChange={(newValue, actionMeta) =>
-                  console.log('newValue', newValue)
-                }
+                onInputChange={handleSearch}
                 className="basic-multi-select"
                 styles={{
                   control: (baseStyles, state) => ({

@@ -1,6 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import { Button } from 'react-bootstrap';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useLocation } from 'react-router-dom';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import CustomSearchable from '../../../tour/components/hook-form-components/CustomSearchable';
@@ -18,13 +20,13 @@ import {
 import CustomAmountInput from './custom-amount-input';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
-import { useLocation } from 'react-router-dom';
-import { Button } from 'react-bootstrap';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
+
   const [bookingId, setBookingId] = useState(state?.bookingId);
   const [inquiryNum, setInquiryNum] = useState(null);
+  const [inquirySearch, setInquirySearch] = useState(null);
   const [defaultState, setDefaultState] = useState({
     noOfTravellers: 1,
     totalSupplierCost: 0,
@@ -44,7 +46,6 @@ const VisaBookingSetup = () => {
     visaType: [],
     visaEntryType: []
   });
-  // const [inquiryItem, setInquiryItem] = useState({})
 
   const { data: inquiryData, isLoading: isInquiryDataLoading } = useVisaQuery(
     ['inquiry-number'],
@@ -178,6 +179,13 @@ const VisaBookingSetup = () => {
     if (!data) return;
 
     handleSetDataByInquiryNumber(data, handler);
+  };
+
+  const handleSearchInquiry = (newValue, action) => {
+    console.log({ newValue, action });
+    // if (action?.action == 'input-change') {
+    //   setInquirySearch(newValue);
+    // }
   };
 
   const handleSetDataByInquiryNumber = (data, handler) => {
@@ -372,6 +380,7 @@ const VisaBookingSetup = () => {
                     label="Request ID"
                     placeholder="Select Request ID"
                     options={inquiryData}
+                    handleSearch={handleSearchInquiry}
                     conditions={{
                       getOptionLabel: (option) => option?.inquiryNumber,
                       getOptionValue: (option) => option?.inquiryNumber,
