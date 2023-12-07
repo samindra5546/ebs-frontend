@@ -1,5 +1,6 @@
 import { lazy } from '@loadable/component';
 
+const TravellerStatus = lazy(() => import('./pages/TravellerStatus'));
 const VisaInquiry = lazy(() => import('./pages/VisaInquiry'));
 import { Fragment } from 'react';
 import InquiryResponseVisa from './pages/InquiryResponseVisa';
@@ -19,8 +20,8 @@ const VisaRoutes = [
     element: <VisaInquiry />
   },
   {
-    path: '',
-    element: <Fragment />
+    path: 'traveller-status',
+    element: <TravellerStatus />
   },
   {
     path: 'inquiry-response-visa',
