@@ -6,9 +6,14 @@ const FormLabel = ({ title = '', required = false, xl = false }) => {
       className={`form-label fw-bold text-dark ${xl ? '' : 'fs-5'} mb-0`}
       style={{ fontSize: 19 }}>
       {title}
-      {required && <span className="text-danger ps-1">*</span>}
+      {required ? (
+        <span className="text-danger ps-1">*</span>
+      ) : (
+        <span> &nbsp; &nbsp;</span>
+      )}
     </label>
   );
 };
 
 export default FormLabel;
+
