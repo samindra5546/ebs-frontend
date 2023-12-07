@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
@@ -16,12 +16,13 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../../flight/helpers/flightAPI';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import { scrollToForm } from '../../../utilities/helperUtils';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 
 const GroupFareInquiryRequestResponse = () => {
+  const [idForEmail, setIdForEmail] = useState(false);
   const { page, size } = useUrlPagination();
   const { inquiryId } = useParams();
 
@@ -65,13 +66,16 @@ const GroupFareInquiryRequestResponse = () => {
             .max(200, 'Response message should be less than 200 characters'),
           nextReminderDate: yup
             .date()
-            .required('Next reminder date is required')
+            .required('Next reminder date is required'),
+          tripType: yup
+            .number('Trip type is required')
+            .transform((p, o) => (o === '' ? null : p))
         })
         .required()
     })
     .required();
 
-  const { control, handleSubmit, setFocus, setValue, reset } = useForm({
+  const { control, handleSubmit, setValue, reset } = useForm({
     resolver: yupResolver(inquiryResponseSchema),
     mode: 'all',
     defaultValues: { inquiryResponseDto: { id: 0 } }
@@ -79,6 +83,10 @@ const GroupFareInquiryRequestResponse = () => {
 
   const { data: { data: countryOptions = [] } = {} } = useQuery([
     '/api/Common/DropdownForCountries'
+  ]);
+
+  const { data: { data: tripTypes = [] } = {} } = useQuery([
+    '/api/Inquiry/GetDropdownForTripType'
   ]);
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
@@ -105,7 +113,7 @@ const GroupFareInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'returnDate',
+      name: 'requestDate',
       label: 'Inquiry Date',
       required: true,
       controller: DatePickerController,
@@ -146,9 +154,12 @@ const GroupFareInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'travelType',
+      name: 'tripType',
       label: 'Travel Type',
-      controller: SelectInputController
+      controller: SelectInputController,
+      inputProps: {
+        options: tripTypes
+      }
     },
     {
       name: 'originCountryId',
@@ -226,10 +237,22 @@ const GroupFareInquiryRequestResponse = () => {
 
   const setFormValues = (data) => {
     formInputs.forEach((el) => {
-      setValue(el.name, data[el.name]);
+      if (data[el.name]) {
+        setValue(el.name, data[el.name]);
+      }
     });
+  };
 
-    setFocus(formInputs[0].name);
+  const setInquiryResponseFormValues = (data) => {
+    setValue('inquiryResponseDto.id', data?.id);
+    setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatusId);
+    setValue('inquiryResponseDto.responseMessage', data?.responseMessage);
+    setValue('inquiryResponseDto.nextReminderDate', data?.nextReminderDate);
+
+    window.scrollTo({
+      behavior: 'smooth',
+      top: 600
+    });
   };
   //#endregion
 
@@ -247,7 +270,6 @@ const GroupFareInquiryRequestResponse = () => {
       refetchOnWindowFocus: false,
       onSuccess: ({ data }) => {
         setFormValues(data);
-        scrollToForm();
       }
     }
   );
@@ -299,7 +321,8 @@ const GroupFareInquiryRequestResponse = () => {
             </button>
             <button
               className="btn btn-warning shadow btn-xs sharp"
-              title="Send Email">
+              title="Send Email"
+              onClick={() => setIdForEmail(row?.inquiryStatusId)}>
               <i className="fas fa-envelope"></i>
             </button>
           </div>
@@ -333,19 +356,8 @@ const GroupFareInquiryRequestResponse = () => {
   const handleFormSubmit = (data) => {
     data['id'] = inquiryRequestDetails?.id;
     data['inquiryResponseDto'].bookingId = inquiryRequestDetails?.id;
+
     inquiryResponseMutation(data);
-  };
-
-  const setInquiryResponseFormValues = (data) => {
-    setValue('inquiryResponseDto.id', data?.id);
-    setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatusId);
-    setValue('inquiryResponseDto.responseMessage', data?.responseMessage);
-    setValue('inquiryResponseDto.nextReminderDate', data?.nextReminderDate);
-
-    window.scrollTo({
-      behavior: 'smooth',
-      top: 600
-    });
   };
 
   //#endregion
@@ -401,6 +413,14 @@ const GroupFareInquiryRequestResponse = () => {
           />
         </div>
       </div>
+
+      {!!idForEmail && (
+        <SendInquiryResponseEmail
+          open={true}
+          handleClose={() => setIdForEmail(false)}
+          inquiryResponseId={idForEmail}
+        />
+      )}
     </div>
   );
 };

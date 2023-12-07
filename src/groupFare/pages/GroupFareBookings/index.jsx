@@ -106,10 +106,11 @@ const GroupFareBookings = () => {
       field: 'email'
     },
     {
-      field: 'travelType'
+      field: 'tripTypeName',
+      headerName: 'Travel Type'
     },
     {
-      field: 'doriginCountryName',
+      field: 'originCountryName',
       headerName: 'Origin Country'
     },
     {
@@ -137,10 +138,8 @@ const GroupFareBookings = () => {
       field: 'supplierName'
     },
     {
-      field: 'netInvoiceAmount'
-    },
-    {
-      field: 'totlServiceAmount'
+      field: 'netInvoiceAmount',
+      headerName: 'Total Service Amount'
     },
     {
       field: 'action',

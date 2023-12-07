@@ -70,7 +70,10 @@ const GroupFareInquiryCreation = () => {
         .typeError('Number of travellers must be a number')
         .integer('Number of travellers must be a whole number')
         .min(1, 'Number of travellers must be greater than 0')
-        .required('Number of travellers is required')
+        .required('Number of travellers is required'),
+      tripType: yup
+        .number('Trip type is required')
+        .transform((p, o) => (o === '' ? null : p))
     })
     .required();
 
@@ -153,7 +156,7 @@ const GroupFareInquiryCreation = () => {
       }
     },
     {
-      name: 'tripTye',
+      name: 'tripType',
       label: 'Travel Type',
       required: true,
       controller: SelectInputController,

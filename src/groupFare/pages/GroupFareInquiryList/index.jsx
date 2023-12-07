@@ -61,7 +61,8 @@ const GroupFareInquiryList = () => {
       field: 'address'
     },
     {
-      field: 'travelType'
+      field: 'tripTypeName',
+      headerName: 'Travel Type'
     },
     {
       field: 'originCountryName',
@@ -319,5 +320,4 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
-
 
