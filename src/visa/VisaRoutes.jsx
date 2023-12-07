@@ -8,7 +8,7 @@ const VisaRoutes = [
     element: <VisaBookingSetup />
   },
   {
-    path: 'booking-list',
+    path: 'booking/list',
     element: <VisaBookingList />
   }
 ];
