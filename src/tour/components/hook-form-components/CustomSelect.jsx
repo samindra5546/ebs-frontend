@@ -14,14 +14,22 @@ const CustomSelect = ({
   conditions = {},
   isMultiSelect = false,
   inlineLabel = true,
-  handleChange
+  handleChange,
+  labelCls = '',
+  fieldCls = ''
 }) => {
   return (
     <div className="row align-items-center">
-      <div className={inlineLabel ? 'col-lg-4' : 'col-lg-12'}>
+      <div
+        className={
+          labelCls ? labelCls : inlineLabel ? 'col-lg-4' : 'col-lg-12'
+        }>
         <FormLabel title={label} required={isRequired} />
       </div>
-      <div className={inlineLabel ? 'col-lg-8' : 'col-lg-12'}>
+      <div
+        className={
+          fieldCls ? fieldCls : inlineLabel ? 'col-lg-8' : 'col-lg-12'
+        }>
         <Controller
           name={name}
           control={control}
@@ -89,3 +97,4 @@ const CustomSelect = ({
 };
 
 export default CustomSelect;
+
