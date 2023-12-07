@@ -3,7 +3,6 @@ import React from 'react';
 import { useFieldArray, useFormState } from 'react-hook-form';
 import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
-import PhoneNumberInputController from '../../../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
@@ -31,14 +30,8 @@ const TravellersInformation = ({ control }) => {
 
   const formInputs = [
     {
-      name: 'passengerName'
-    },
-    {
-      name: 'phone',
-      controller: PhoneNumberInputController,
-      inputProps: {
-        countryCodeKey: 'phoneCountryCode'
-      }
+      name: 'passengerName',
+      required: true
     },
     {
       name: 'dateOfBirth',
@@ -96,7 +89,8 @@ const TravellersInformation = ({ control }) => {
                 name = ' ',
                 label = '',
                 controller: InputController = TextInputController,
-                inputProps = {}
+                inputProps = {},
+                required = false
               }) => (
                 <div
                   className="col-xl-6
@@ -106,6 +100,7 @@ const TravellersInformation = ({ control }) => {
                     <FormInputLabel
                       label={label || convertToTitleCase(name)}
                       inputName={`bookingPassengers[${index}].${name}`}
+                      required={required}
                     />
                   </div>
                   <div className="col-lg-6">
@@ -134,3 +129,4 @@ const TravellersInformation = ({ control }) => {
 };
 
 export default TravellersInformation;
+

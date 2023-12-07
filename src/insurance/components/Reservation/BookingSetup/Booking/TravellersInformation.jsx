@@ -73,7 +73,7 @@ const TravellersInformation = ({ control }) => {
                 label = '',
                 required = false,
                 controller: InputController = TextInputController,
-                inputProps = {}
+                inputProps = {},
               }) => (
                 <div
                   className="col-xl-6
@@ -112,3 +112,4 @@ const TravellersInformation = ({ control }) => {
 };
 
 export default TravellersInformation;
+

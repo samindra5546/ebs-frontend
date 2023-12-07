@@ -16,29 +16,49 @@ const BookingInfoUpdateForm = ({
 }) => {
   const bookingInfoUpdateSchema = yup
     .object({
+      customerName: yup.string().required('The field cannot be left blank.'),
+      phone: yup.string().required('The field cannot be left blank.'),
+      email: yup.string().required('The field cannot be left blank.'),
+      journeyDate: yup.date().required('The field cannot be left blank.'),
+      returnDate: yup.date().required('The field cannot be left blank.'),
+      destinationCountryId: yup
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.'),
+      supplierId: yup
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.'),
       numberOfTravelers: yup
         .number()
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.')
         .min(1, 'Cannot be less than 1.'),
+      serviceDescription: yup
+        .string()
+        .required('The field cannot be left blank.'),
+      totalSupplierCost: yup
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.'),
+      totalSellingPrice: yup
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.'),
+      totalDiscount: yup
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.'),
       bookingPassengers: yup
         .array()
         .of(
           yup.object({
             passengerName: yup
               .string()
-              .required('The field cannot be left blank.'),
-            nationalityId: yup
-              .number()
-              .typeError('The field cannot be left blank.')
               .required('The field cannot be left blank.')
           })
         )
-        .test(
-          'mustMatchNumberOfTravelers',
-          'Traveller list is not same as Number of Travellers',
-          (value, schema) => value?.length === schema?.parent?.numberOfTravelers
-        )
+        .min(1, 'Atleast one traveller information is required')
     })
     .required();
 
@@ -135,3 +155,4 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
+

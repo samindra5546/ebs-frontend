@@ -1,22 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
 import CustomTable from '../../../../../flight/components/Common/TableComponents/CustomTable';
 import useUrlPagination from '../../../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../../../utilities/dateFormatter';
 import SendPaymentClaimEmail from './SendPaymentClaimEmail';
 
-const PaymentHistoryList = () => {
-  const [selectedRow, setSelectedRow] = useState(false);
+const PaymentHistoryList = ({ paymentHistory, paymentHistoryLoading }) => {
   const { page, size } = useUrlPagination();
-  const { bookingId } = useParams();
-
-  const {
-    data: { data: paymentHistory } = [],
-    isLoading: paymentHistoryLoading
-  } = useQuery([`/api/Booking/GetPaymentHistoryList?BookingId=${bookingId}`], {
-    cacheTime: 0
-  });
+  const [selectedRow, setSelectedRow] = useState(false);
 
   const tableColumns = [
     {

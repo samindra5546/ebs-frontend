@@ -11,13 +11,9 @@ import flightAPI from '../../../../../flight/helpers/flightAPI';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const BookingInfo = ({ control }) => {
-  const { data: { data: countryOptions = [] } = {} } = useQuery(
-    ['/api/Country/DropdownForCountries'],
-    async () => {
-      const { data } = await flightAPI('/api/Country/DropdownForCountries');
-      return data;
-    }
-  );
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
     ['/api/CommonDropdown/DropdownForCabinClasses'],
@@ -35,13 +31,6 @@ const BookingInfo = ({ control }) => {
 
   const formInputs = [
     {
-      name: 'requestCode',
-      label: 'Request Id',
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
       name: 'requestDate',
       controller: DatePickerController,
       inputProps: {
@@ -51,11 +40,17 @@ const BookingInfo = ({ control }) => {
     },
     {
       name: 'journeyDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'returnDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'supplierId',
@@ -63,14 +58,6 @@ const BookingInfo = ({ control }) => {
       controller: SelectInputController,
       inputProps: {
         options: supplierOptions
-      }
-    },
-    {
-      name: 'cabinClassId',
-      label: 'Cabin Class',
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: cabinClasses
       }
     },
     {
@@ -87,6 +74,14 @@ const BookingInfo = ({ control }) => {
       controller: ReactSelectInputController,
       inputProps: {
         options: countryOptions
+      }
+    },
+    {
+      name: 'cabinClassId',
+      label: 'Cabin Class',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: cabinClasses
       }
     },
     {
@@ -156,3 +151,4 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
+

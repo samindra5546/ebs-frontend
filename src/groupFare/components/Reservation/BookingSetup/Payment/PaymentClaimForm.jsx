@@ -1,26 +1,18 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
 import useValidatedForm from '../../../../../flight/hooks/useValidatedForm';
 import useGroupFareCreate from '../../../../hooks/useGroupFareCreate';
 
-const PaymentClaimForm = () => {
-  const { bookingId } = useParams();
-  const queryClient = useQueryClient();
-
-  const {
-    data: { data: bookingInfo } = {},
-    isLoading: bookingInfoLoading,
-    refetch: bookingInfoRefetch
-  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${bookingId}`], {
-    cacheTime: 0
-  });
-
-  const couponCreateSchema = yup
+const PaymentClaimForm = ({
+  bookingInfo = {},
+  bookingInfoLoading = false,
+  bookingInfoRefetch = () => {},
+  paymentHistoryRefetch = () => {}
+}) => {
+  const claimCreateSchema = yup
     .object({
       claimAmount: yup
         .number()
@@ -29,26 +21,21 @@ const PaymentClaimForm = () => {
     })
     .required();
 
-  const { control, handleSubmit, reset } = useValidatedForm(couponCreateSchema);
+  const { control, handleSubmit, reset } = useValidatedForm(claimCreateSchema);
 
   const { mutate: claimCreateMutation, isLoading: claimCreateMutationLoading } =
     useGroupFareCreate({
       endpoint: '/api/Booking/PaymentClaimAdd',
       onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: [
-            '/api/Booking/GetPaymentHistoryList?BookingId=' + bookingId
-          ]
-        });
-
         bookingInfoRefetch();
+        paymentHistoryRefetch();
         reset();
       }
     });
 
   const onFormSubmit = (data) => {
     const payload = {
-      bookingId,
+      bookingId: bookingInfo?.id,
       claimAmount: data.claimAmount
     };
 
@@ -65,34 +52,6 @@ const PaymentClaimForm = () => {
           <CustomLoading fullscreen={false} />
         ) : (
           <>
-            <div className="row form-group">
-              <div className="col-xl-6 form-group mb-3 row">
-                <label className="col-lg-4 col-form-label">Request ID</label>
-                <div className="col-lg-6">
-                  <input
-                    type="text"
-                    className="form-control"
-                    readOnly
-                    value={bookingInfo?.requestCode}
-                    onChange={() => {}}
-                  />
-                </div>
-              </div>
-              <div className="col-xl-6 form-group mb-3 row">
-                <label className="col-lg-4 col-form-label">
-                  Destination Country
-                </label>
-                <div className="col-lg-6">
-                  <input
-                    type="text"
-                    className="form-control"
-                    readOnly
-                    value={bookingInfo?.destinationCountryName}
-                    onChange={() => {}}
-                  />
-                </div>
-              </div>
-            </div>
             <form onSubmit={handleSubmit(onFormSubmit)}>
               <Table
                 responsive
