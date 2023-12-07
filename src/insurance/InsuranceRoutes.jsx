@@ -18,9 +18,9 @@ const InsuranceInquiryCreation = lazy(
   () => import('./pages/InsuranceInquiryCreation')
 );
 const InsuranceBookings = lazy(() => import('./pages/InsuranceBookings'));
-const InsuranceBookingInvoices = lazy(
-  () => import('./pages/InsuranceBookingInvoices')
-);
+// const InsuranceBookingInvoices = lazy(
+//   () => import('./pages/InsuranceBookingInvoices')
+// );
 
 //#endregion
 
@@ -41,10 +41,10 @@ const InsuranceRoutes = [
     path: 'insurance-inquiry-creation',
     element: <InsuranceInquiryCreation />
   },
-  {
-    path: 'insurance-bookings/invoices/:bookingId',
-    element: <InsuranceBookingInvoices />
-  },
+  // {
+  //   path: 'insurance-bookings/invoices/:bookingId',
+  //   element: <InsuranceBookingInvoices />
+  // },
   {
     path: 'insurance-bookings',
     element: <InsuranceBookings />
