@@ -10,11 +10,17 @@ import EmailTemplateTable from './EmailTemplateTable';
 import flightAPI from '../../../../flight/helpers/flightAPI';
 import useUrlPagination from '../../../hooks/useUrlPagination';
 import mutationToaster from '../../../helpers/mutationToaster';
+import { toast } from 'react-toastify';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 
 const EmailTemplate = () => {
   const searchRef = useRef(null);
   const inputFormRef = useRef(null);
 
+  const [emailId, setEmailId] = useState('');
+
+  // notification area id
+  const [notificationAreaId, setNotificationAreaId] = useState('');
   const [editorData, setEditorData] = useState('');
   const [mailFormatVal, setMailFormatVal] = useState('');
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -37,6 +43,22 @@ const EmailTemplate = () => {
     }
   );
 
+  //getting Single Data
+  const { refetch: singleDataRefetch } = useQuery(
+    [`/api/EmailTemplate/Get/${emailId}`],
+
+    {
+      enabled: !!emailId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        emailUpdateHandler(data);
+      },
+      onError: (error) => {
+        toast.error(error.response.data.message);
+      }
+    }
+  );
+
   //getting notification Area data
   const { data: { data: notificationAreaData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForNotificationArea'
@@ -46,12 +68,20 @@ const EmailTemplate = () => {
     '/api/CommonDropdown/DropdownForNotificationReceiver'
   ]);
   //getting notification option data
-  const { data: { data: notificationOptionData = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForNotificationData'
-  ]);
-
+  const { data: { data: notificationOptionData = [] } = {} } = useQuery(
+    [
+      `/api/CommonDropdown/DropdownForNotificationData/${notificationAreaId}`,
+      notificationAreaId
+    ],
+    {
+      enabled: !!notificationAreaId,
+      onError: (error) => {
+        toast.error(error.response.data.message);
+      }
+    }
+  );
   const notificationAreaIds = notificationAreaData.map((item) => `${item.id}`);
-  const notificationOptionIds = notificationOptionData.map(
+  const notificationReceiverAreaIds = notificationReceiverAreaData.map(
     (item) => `${item.id}`
   );
   // validation schema
@@ -64,7 +94,7 @@ const EmailTemplate = () => {
       notificationReceiverId: yup
         .mixed()
         .required('Select one receiver type')
-        .oneOf(notificationOptionIds ?? [], 'Notification area is required'),
+        .oneOf(notificationReceiverAreaIds ?? [], 'Receiver is required'),
       subject: yup.string().trim().required('Subject is required')
       // body: yup.string().trim().required("Subject is required"),
     })
@@ -78,6 +108,7 @@ const EmailTemplate = () => {
     setFocus,
     reset,
     clearErrors,
+    watch,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -104,22 +135,19 @@ const EmailTemplate = () => {
   const {
     mutate: updateEmailTemplateMutation,
     isLoading: updateEmailTemplateLoading
-  } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.put('/api/EmailTemplate/Update', payload)),
-    {
-      onSuccess: () => {
-        setEmailTemplateUpdate(null);
-        setEditorData('');
-        refetch();
-        reset();
-      }
+  } = useFlightUpdate({
+    endpoint: '/api/EmailTemplate/Update',
+    onSuccess: () => {
+      setEmailTemplateUpdate(null);
+      setEditorData('');
+      setEmailId('');
+      refetch();
+      reset();
     }
-  );
+  });
 
   const formSubmitHandler = (data) => {
-    console.log(data);
-    if (!emailTemplateUpdate?.id) {
+    if (!emailId) {
       addEmailTemplateMutation({ ...data, body: editorData });
     } else {
       updateEmailTemplateMutation({
@@ -138,7 +166,7 @@ const EmailTemplate = () => {
     setFocus('notificationAreaId');
   };
 
-  const selectForUpdateHandler = (data) => {
+  const emailUpdateHandler = (data) => {
     clearErrors();
     setEmailTemplateUpdate(data);
     setEditorData(data?.body);
@@ -167,7 +195,6 @@ const EmailTemplate = () => {
       console.error('Failed to copy text:', error);
     }
   };
-
   return (
     <Fragment>
       <PageTitle activeMenu="Email Template" motherMenu="Configuration" />
@@ -202,7 +229,10 @@ const EmailTemplate = () => {
                             className="form-select"
                             id="val-notificationAreaId"
                             name="notificationAreaId"
-                            {...register('notificationAreaId')}>
+                            {...register('notificationAreaId')}
+                            onChange={(e) =>
+                              setNotificationAreaId(e.target.value)
+                            }>
                             <option value={''} hidden>
                               Please select one
                             </option>
@@ -291,16 +321,22 @@ const EmailTemplate = () => {
                           <div className="pb-3">
                             {' '}
                             Format:
-                            {notificationOptionData?.map(
-                              ({ name = '', id = '' }) => (
-                                <span
-                                  key={id}
-                                  className="text-primary m-1 inline-block"
-                                  role="button"
-                                  onClick={() => handleCopy(name)}>
-                                  {name},
-                                </span>
+                            {notificationOptionData.length > 0 ? (
+                              notificationOptionData?.map(
+                                ({ name = '', id = '' }) => (
+                                  <span
+                                    key={id}
+                                    className="text-primary m-1 inline-block"
+                                    role="button"
+                                    onClick={() => handleCopy(name)}>
+                                    {name},
+                                  </span>
+                                )
                               )
+                            ) : (
+                              <span className="text-primary px-2">
+                                No format available!!
+                              </span>
                             )}
                           </div>
 
@@ -316,7 +352,7 @@ const EmailTemplate = () => {
                       {/* action buttons */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!emailTemplateUpdate?.id ? (
+                          {!emailId ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -333,12 +369,12 @@ const EmailTemplate = () => {
                                 : 'Update'}
                             </button>
                           )}
-                          {emailTemplateUpdate?.id && (
+                          {emailId && (
                             <button
                               type="button"
                               className="btn btn-info"
                               onClick={() => {
-                                setFormData(emailTemplateUpdate);
+                                singleDataRefetch();
                               }}>
                               Reset
                             </button>
@@ -348,10 +384,12 @@ const EmailTemplate = () => {
                             onClick={() => {
                               reset();
                               setEmailTemplateUpdate({});
+                              setEmailId('');
                               setEditorData('');
+                              setNotificationAreaId('');
                             }}
                             className="btn btn-danger">
-                            {emailTemplateUpdate?.id ? 'Cancel' : 'Reset'}
+                            {emailId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
@@ -364,7 +402,7 @@ const EmailTemplate = () => {
         </div>
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
+            <div className="card-header d-flex flex-wrap justify-content-between gap-2">
               <h4 className="card-title col-lg-8">Email Template List</h4>
               <TableSearchBar />
             </div>
@@ -376,8 +414,8 @@ const EmailTemplate = () => {
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                updateHandler={selectForUpdateHandler}
                 refetch={refetch}
+                setId={setEmailId}
               />
             </div>
           </div>
