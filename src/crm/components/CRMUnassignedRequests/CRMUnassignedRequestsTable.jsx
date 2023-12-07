@@ -1,14 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
-import { archiveConfirmation } from '../../utilities/helper/crmSwalConfirmations';
+import {
+  archiveConfirmation,
+  assignToMeConfirmation
+} from '../../utilities/helper/crmSwalConfirmations';
 import Swal from 'sweetalert2';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
 
 const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
+  const [supportId, setSupportId] = useState('');
+
   // Table Columns
   const columns = [
+    {
+      field: 'supportId',
+      headerName: <>Support ID</>
+    },
     {
       field: 'customerId',
       headerName: <>Customer ID</>
@@ -22,10 +31,7 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
         </>
       )
     },
-    {
-      field: 'supportId',
-      headerName: <>Support ID</>
-    },
+
     {
       field: 'serviceName',
       headerName: <>service</>
@@ -42,7 +48,7 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
       field: 'attachmentUrl',
       headerName: <>attachment</>,
       renderCell: ({ value }) => {
-        return (
+        return Boolean(value) ? (
           <a
             href={value}
             target="_blank"
@@ -50,6 +56,8 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
             View attachment
             <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
+        ) : (
+          'N/A'
         );
       }
     },
@@ -73,7 +81,8 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
         <div className="d-flex gap-1 justify-content-center">
           <button
             className="btn btn-warning shadow btn-xs sharp me-1"
-            title="Assign to me">
+            title="Assign to me"
+            onClick={() => assignToMeHandler(row?.supportId)}>
             <i className="fa-solid fa-user-check"></i>
           </button>
           <button
@@ -87,10 +96,25 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
     }
   ];
 
+  //AssignToMe Mutation
+  const { mutate: assignToMeMutate } = useCrmUpdate({
+    endpoint: `/api/Support/AssignSupportTicketToMe/${supportId}`,
+    onSuccess: ({ response }) => {
+      setSupportId('');
+      refetch();
+      Swal.fire({
+        title: 'Successful!',
+        text: 'Support ticket has been Assigned.',
+        icon: 'success'
+      });
+    }
+  });
+
   //Archive Mutation
   const { mutate: archiveMutate } = useCrmUpdate({
-    endpoint: '',
+    endpoint: `/api/Support/ArchivedSupport/${supportId}`,
     onSuccess: ({ response }) => {
+      setSupportId('');
       refetch();
       Swal.fire({
         title: 'Successful!',
@@ -100,10 +124,21 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
     }
   });
 
+  // Assign to me Handler
+  const assignToMeHandler = (suppportId) => {
+    if (suppportId) {
+      setSupportId(suppportId);
+      assignToMeConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          assignToMeMutate(suppportId);
+        }
+      });
+    }
+  };
   // Archive Handler
   const archiveHandler = (suppportId) => {
-    console.log(suppportId);
     if (suppportId) {
+      setSupportId(suppportId);
       archiveConfirmation().then((result) => {
         if (result.isConfirmed) {
           archiveMutate(suppportId);

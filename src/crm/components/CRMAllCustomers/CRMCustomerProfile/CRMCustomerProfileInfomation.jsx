@@ -1,7 +1,8 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
+import { dateFormatter } from '../../../../utilities/dateFormatter';
 
-const CRMCustomerProfileInfomation = () => {
+const CRMCustomerProfileInfomation = ({ data }) => {
   return (
     <>
       <h4 className="fs-4 mb-2">Personal Information:</h4>
@@ -36,14 +37,32 @@ const CRMCustomerProfileInfomation = () => {
         </thead>
         <tbody>
           <tr>
-            <td className="">Taseen</td>
-            <td className="">Bappi</td>
-            <td className="">19-06-2023</td>
-            <td className="">Male</td>
-            <td className="">Bangladeshi</td>
-            <td className="">B0000000</td>
-            <td className="">19-06-2023</td>
-            <td className="">View</td>
+            <td className="">{data?.firstName ?? 'N/A'}</td>
+            <td className="">{data?.lastName ?? 'N/A'}</td>
+            <td className="">
+              {data?.dateOfBirth ? dateFormatter(data?.dateOfBirth) : 'N/A'}
+            </td>
+            <td className="">{data?.gender ?? 'N/A'}</td>
+            <td className="">{data?.nationality ?? 'N/A'}</td>
+            <td className="">{data?.passportNumber ?? 'N/A'}</td>
+            <td className="">
+              {data?.passportExpiryDate
+                ? dateFormatter(data?.passportExpiryDate)
+                : 'N/A'}
+            </td>
+            <td className="">
+              {Boolean(data?.passportImageUrl) ? (
+                <a
+                  href={data?.passportImageUrl}
+                  target="_blank"
+                  className="d-flex gap-2 align-items-center">
+                  View Image
+                  <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+              ) : (
+                'N/A'
+              )}
+            </td>
           </tr>
         </tbody>
       </Table>

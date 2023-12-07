@@ -8,14 +8,17 @@ import CRMUnassignedRequestsTable from '../../../components/CRMUnassignedRequest
 import { useQuery } from '@tanstack/react-query';
 
 const CRMUnassignedRequests = () => {
+  // URL Pagination data
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
     useUrlPagination();
+
   // advance filter helper state
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
   const [advanceSearchQuery, setAdvanceSearchQuery] = useState({});
 
+  // GET All UnAssigned Requests data
   const {
     data: { data: allUnAssignedRequestData = {} } = {},
     isLoading: allUnAssignedRequestIsLoading,
@@ -38,7 +41,7 @@ const CRMUnassignedRequests = () => {
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">Unassigned Requests List</h4>
           <div className="d-flex gap-2 align-items-center">
-            <TableSearchBar placeholderText={'Search'} />
+            <TableSearchBar placeholderText={'Enter Support Id'} />
             <CRMAdvanceFilterIcon
               show={show}
               handleShow={handleShow}

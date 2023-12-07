@@ -4,8 +4,23 @@ import CRMCustomerProfileInfomation from '../../../components/CRMAllCustomers/CR
 import CRMCustomerTravelerInfomation from '../../../components/CRMAllCustomers/CRMCustomerProfile/CRMCustomerTravelerInfomation';
 import CRMCustomerSupportRequests from '../../../components/CRMAllCustomers/CRMCustomerProfile/CRMCustomerSupportRequests';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import { useParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
 
 const CRMCustomerProfile = () => {
+  const { customer_id } = useParams();
+
+  //GET All data
+  const {
+    data: { data: customersDetailsData = {} } = {},
+    isLoading: customersDetailsLoading
+  } = useQuery(
+    [`/api/Report/GetCustomerDetails?UserId=${customer_id}`, customer_id],
+    {
+      enabled: !!customer_id
+    }
+  );
   return (
     <>
       <PageTitle
@@ -15,20 +30,28 @@ const CRMCustomerProfile = () => {
       />
       <div className=" m-0 mx-auto ">
         <div className="card p-4">
-          <div className="row">
-            <div className="col-xl-12">
-              <CRMCustomerProfileHeader />
+          {customersDetailsLoading ? (
+            <CustomLoading />
+          ) : (
+            <div className="row">
+              <div className="col-xl-12">
+                <CRMCustomerProfileHeader data={customersDetailsData} />
+              </div>
+              <div className="col-xl-12 mt-5">
+                <CRMCustomerProfileInfomation data={customersDetailsData} />
+              </div>
+              <div className="col-xl-12 mt-3">
+                <CRMCustomerTravelerInfomation
+                  data={customersDetailsData?.travelerInfoList}
+                />
+              </div>
+              <div className="col-xl-12 mt-3">
+                <CRMCustomerSupportRequests
+                  data={customersDetailsData?.supportRequests}
+                />
+              </div>
             </div>
-            <div className="col-xl-12 mt-5">
-              <CRMCustomerProfileInfomation />
-            </div>
-            <div className="col-xl-12 mt-3">
-              <CRMCustomerTravelerInfomation />
-            </div>
-            <div className="col-xl-12 mt-3">
-              <CRMCustomerSupportRequests />
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </>
