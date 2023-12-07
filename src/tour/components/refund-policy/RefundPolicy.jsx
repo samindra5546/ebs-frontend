@@ -40,7 +40,7 @@ export const RefundPolicy = () => {
       .min(1)
       .max(500)
       .required('Policy Name is required'),
-    description: yup.string().trim().max(1200),
+    description: yup.string().trim(),
     status: yup.boolean(),
     policyMethods: yup
       .array()
