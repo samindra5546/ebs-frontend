@@ -19,20 +19,12 @@ const BookingInfoUpdateForm = ({
       customerName: yup.string().required('The field cannot be left blank.'),
       phone: yup.string().required('The field cannot be left blank.'),
       email: yup.string().required('The field cannot be left blank.'),
-      assigneeName: yup.string().required('The field cannot be left blank.'),
-      assigneeDesignation: yup
-        .string()
+      assigneeId: yup
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
       flightNumber: yup.string().required('The field cannot be left blank.'),
       flightDate: yup.date().required('The field cannot be left blank.'),
-      destinationCountryId: yup
-        .number('The field cannot be left blank.')
-        .typeError('The field cannot be left blank.')
-        .required('The field cannot be left blank.'),
-      supplierId: yup
-        .number('The field cannot be left blank.')
-        .typeError('The field cannot be left blank.')
-        .required('The field cannot be left blank.'),
       numberOfTravelers: yup
         .number()
         .typeError('The field cannot be left blank.')
@@ -53,7 +45,7 @@ const BookingInfoUpdateForm = ({
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
-      bookingPassengers: yup
+      greetingBookingPassengers: yup
         .array()
         .of(
           yup.object({
@@ -70,20 +62,20 @@ const BookingInfoUpdateForm = ({
     mode: 'all',
     resolver: yupResolver(bookingInfoUpdateSchema),
     defaultValues: {
-      bookingPassengers: [{}]
+      greetingBookingPassengers: [{}]
     }
   });
 
-  const setFormValues = ({ bookingPassengers = [], ...data }) => {
-    const bookingPassengersData = !bookingPassengers?.length
+  const setFormValues = ({ greetingBookingPassengers = [], ...data }) => {
+    const bookingPassengersData = !greetingBookingPassengers?.length
       ? [{ id: 0 }]
-      : bookingPassengers;
+      : greetingBookingPassengers;
 
     Object.entries(data).forEach(([key, value]) => {
       setValue(key, value);
     });
 
-    setValue('bookingPassengers', bookingPassengersData);
+    setValue('greetingBookingPassengers', bookingPassengersData);
   };
 
   useEffect(() => {
@@ -96,16 +88,18 @@ const BookingInfoUpdateForm = ({
 
   const { mutate: bookingInfoMutation, isLoading: bookingInfoMutationLoading } =
     useGreetingsUpdate({
-      endpoint: '/api/Booking/UpdateBookingData',
+      endpoint: '/api/Booking/UpdateGreetingBookingData',
       onSuccess: () => bookingInfoRefetch()
     });
 
-  const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
-    payload['numberOfTravelers'] = bookingPassengers?.length;
-    payload['bookingPassengers'] = bookingPassengers.map((pax) => ({
-      ...pax,
-      bookingId: bookingInfo?.id
-    }));
+  const onFormSubmit = ({ greetingBookingPassengers = [], ...payload }) => {
+    payload['numberOfTravelers'] = greetingBookingPassengers?.length;
+    payload['greetingBookingPassengers'] = greetingBookingPassengers.map(
+      (pax) => ({
+        ...pax,
+        bookingId: bookingInfo?.id
+      })
+    );
 
     console.log(payload);
     bookingInfoMutation(payload);

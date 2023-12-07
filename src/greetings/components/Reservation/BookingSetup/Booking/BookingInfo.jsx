@@ -1,12 +1,18 @@
+import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
+import SelectInputController from '../../../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormBuilder from '../../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../../../../flight/components/Common/FormComponents/TextAreaInputController';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const BookingInfo = ({ control }) => {
+  const { data: { data: assigneesOptions = [] } = {} } = useQuery([
+    '/api/Assignee/DropdownForGreetingAssignees'
+  ]);
+
   const formInputs = [
     {
       name: 'flightNumber',
@@ -25,16 +31,17 @@ const BookingInfo = ({ control }) => {
       }
     },
     {
-      name: 'assigneeName',
-      required: true
+      name: 'assigneeId',
+      label: 'Assignee',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: assigneesOptions
+      }
     }
   ];
 
   const formInputsSingle = [
-    {
-      name: 'assigneeDesignation',
-      required: true
-    },
     {
       name: 'serviceDescription',
       controller: TextAreaInputController,
