@@ -24,7 +24,7 @@ const BookingRequestSearch = ({
   return (
     <div className="card">
       <div className="card-header">
-        <h4 className="card-title">Booking Request Info</h4>
+        <h4 className="card-title">Search Booking Info</h4>
       </div>
       <div className="card-body">
         <form className="row form-group" onSubmit={handleSubmit(onFormSubmit)}>

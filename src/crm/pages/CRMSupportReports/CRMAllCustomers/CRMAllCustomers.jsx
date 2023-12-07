@@ -3,33 +3,24 @@ import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
 import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
 import CRMCustomerTable from '../../../components/CRMAllCustomers/CRMCustomerTable/CRMCustomerTable';
-
-const dummyData = [
-  {
-    id: 1,
-    signUpDate: '2023-11-01',
-    lastActiveDate: '2023-11-01',
-    name: 'John Doe',
-    customerId: 'FT4321',
-    email: 'test@gmail.com',
-    phone: '0170000000',
-    status: 'Active'
-  },
-  {
-    id: 2,
-    signUpDate: '2023-11-02',
-    lastActiveDate: '2023-11-01',
-    name: 'Jane Smith',
-    customerId: 'FT1234',
-    email: 'test@gmail.com',
-    phone: '0170000000',
-    status: 'inActive'
-  }
-];
+import { useQuery } from '@tanstack/react-query';
 
 const CRMAllCustomers = () => {
-  const { page, size, setSize, setPage, searchParam } = useUrlPagination();
-
+  const { page, size, setSize, setPage, searchParam, rollbackPageByRecords } =
+    useUrlPagination();
+  //GET All data
+  const {
+    data: { data: allCustomersData = {} } = {},
+    isLoading: allCustomersLoading,
+    refetch: refetchallCustomers
+  } = useQuery(
+    [`/api/Report/GetAllCustomer?PageNumber=${page}&PageSize=${size}`],
+    {
+      onSuccess: ({ response = {} }) => {
+        rollbackPageByRecords(response?.totalRecords);
+      }
+    }
+  );
   return (
     <>
       <PageTitle activeMenu="All Customers" motherMenu="Support Reports" />
@@ -40,12 +31,13 @@ const CRMAllCustomers = () => {
         </div>
         <div className="card-body table-container">
           <CRMCustomerTable
-            data={dummyData}
-            dataLoading={false}
+            data={allCustomersData}
+            dataLoading={allCustomersLoading}
             page={page}
             setPage={setPage}
             size={size}
             setSize={setSize}
+            refetch={refetchallCustomers}
           />
         </div>
       </div>

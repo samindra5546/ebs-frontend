@@ -40,7 +40,7 @@ const GreetingsBookingSetup = () => {
     <div>
       <PageTitle
         isBack
-        activeMenu={'Booking Setup'}
+        activeMenu={'Meet & Greet Service Booking'}
         motherMenu={'Inquiry & Bookings'}
       />
 

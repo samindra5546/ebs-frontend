@@ -14,13 +14,10 @@ const GreetingsInquiryList = lazy(() => import('./pages/GreetingsInquiryList'));
 const GreetingsInquiryRequestResponse = lazy(
   () => import('./pages/GreetingsInquiryRequestResponse')
 );
-const GreetingsInquiryCreation = lazy(
-  () => import('./pages/GreetingsInquiryCreation')
+const GreetingsInquiryRegistration = lazy(
+  () => import('./pages/GreetingsInquiryRegistration')
 );
 const GreetingsBookings = lazy(() => import('./pages/GreetingsBookings'));
-const GreetingsBookingInvoices = lazy(
-  () => import('./pages/GreetingsBookingInvoices')
-);
 
 //#endregion
 
@@ -39,12 +36,12 @@ const GreetingsRoutes = [
   },
   {
     path: 'greetings-inquiry-registration',
-    element: <GreetingsInquiryCreation />
+    element: <GreetingsInquiryRegistration />
   },
-  {
-    path: 'greetings-bookings/invoices/:bookingId',
-    element: <GreetingsBookingInvoices />
-  },
+  // {
+  //   path: 'greetings-bookings/invoices/:bookingId',
+  //   element: <GreetingsBookingInvoices />
+  // },
   {
     path: 'greetings-booking-list',
     element: <GreetingsBookings />
