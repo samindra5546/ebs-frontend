@@ -59,23 +59,37 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
                       </tr>
                     ))}
                   </thead>
-                  <tbody>
-                    {tableInstance.getRowModel().rows?.map((row, idx) => (
-                      <tr key={idx}>
-                        <td className="text-center">
-                          {(page - 1) * size + (idx + 1)}
-                        </td>
-                        {row.getVisibleCells().map((cell, idx) => (
-                          <td className="sticky-col-right" key={idx}>
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext()
-                            )}
+
+                  {tableInstance?.getRowModel()?.rows?.length > 0 ? (
+                    <tbody>
+                      {tableInstance.getRowModel().rows?.map((row, idx) => (
+                        <tr key={idx}>
+                          <td className="text-center">
+                            {(page - 1) * size + (idx + 1)}
                           </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
+                          {row.getVisibleCells().map((cell, idx) => (
+                            <td className="sticky-col-right" key={idx}>
+                              {flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext()
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  ) : (
+                    <tbody style={{ width: '100%' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'center',
+                          width: '100%'
+                        }}>
+                        No Content Found
+                      </div>
+                    </tbody>
+                  )}
                 </Table>
               </div>
 
