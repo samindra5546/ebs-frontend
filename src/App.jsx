@@ -19,6 +19,7 @@ import FlightRoutes from './flight/FlightRoutes';
 import TourRoutes from './tour/Routes';
 import InsuranceRoutes from './insurance/InsuranceRoutes';
 import VisaRoutes from './visa/VisaRoutes';
+import InquiryResponseVisa from './visa/pages/InquiryResponseVisa';
 
 //#region Lazy imports
 const ChangeDefaultPassword = lazy(() =>
@@ -94,9 +95,9 @@ const MainApp = () => {
               children: InsuranceRoutes
             },
             {
-              path: "",
+              path: '',
               element: <AccountingAdminOutlet />,
-              children: AccountingRoutes,
+              children: AccountingRoutes
             },
             {
               path: '',
@@ -107,7 +108,8 @@ const MainApp = () => {
               path: 'visa',
               element: <VisaAdminOutlet />,
               children: VisaRoutes
-            }
+            },
+    
           ]
         },
 
