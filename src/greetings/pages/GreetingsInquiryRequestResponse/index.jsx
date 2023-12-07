@@ -284,7 +284,7 @@ const GreetingsInquiryRequestResponse = () => {
 
   const handleFormSubmit = ({ phoneCountryCode, phone, ...data }) => {
     data['inquiryRegistration'].id = inquiryRequestDetails?.id;
-    data['inquiryResponse'].greetingBookingId = inquiryRequestDetails?.id;
+    data['inquiryResponse'].bookingId = inquiryRequestDetails?.id;
     data['inquiryRegistration'].phone = phone;
     data['inquiryRegistration'].phoneCountryCode = phoneCountryCode;
 
@@ -357,3 +357,4 @@ const GreetingsInquiryRequestResponse = () => {
 };
 
 export default GreetingsInquiryRequestResponse;
+

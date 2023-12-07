@@ -31,7 +31,8 @@ const GreetingsInquiryList = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'dateofInquiry',
+      field: 'requestDate',
+      headerName: 'Date of Inquiry',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {

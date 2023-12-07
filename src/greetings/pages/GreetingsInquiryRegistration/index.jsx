@@ -59,11 +59,7 @@ const GreetingsInquiryRegistration = () => {
       }
     },
     {
-      name: 'numberOfTravelers',
-      required: true,
-      inputProps: {
-        type: 'number'
-      }
+      name: 'address'
     },
     {
       name: 'flightDate',
@@ -77,7 +73,11 @@ const GreetingsInquiryRegistration = () => {
       name: 'flightNumber'
     },
     {
-      name: 'address'
+      name: 'numberOfTravelers',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
     }
   ];
 
@@ -93,6 +93,7 @@ const GreetingsInquiryRegistration = () => {
     useGreetingsCreate({
       endpoint: '/api/Inquiry/GreetingInquiryRegistrationAdd',
       onSuccess: ({ data }) => {
+        console.log(data);
         setInquiryForUpdate(data?.data);
         setFormValues(data?.data);
       }

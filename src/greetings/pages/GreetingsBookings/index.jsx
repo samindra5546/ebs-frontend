@@ -115,7 +115,7 @@ const GreetingsBookings = () => {
       bodyClasses: 'text-center'
     },
     {
-      field: 'asigneeName'
+      field: 'assigneeName'
     },
     {
       field: 'netInvoiceAmount',
@@ -266,3 +266,4 @@ const GreetingsBookings = () => {
 };
 
 export default GreetingsBookings;
+
