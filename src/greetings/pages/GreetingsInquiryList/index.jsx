@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
@@ -35,7 +35,8 @@ const GreetingsInquiryList = () => {
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'requestId'
+      field: 'requestCode',
+      headerName: 'Request Id'
     },
     {
       field: 'customerName',
@@ -56,14 +57,15 @@ const GreetingsInquiryList = () => {
       field: 'phone',
       headerName: 'Contact Number'
     },
-    {
-      field: 'address'
-    },
+    // {
+    //   field: 'address'
+    // },
     {
       field: 'flightNumber'
     },
     {
-      field: 'flightDate'
+      field: 'flightDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'numberOfTravelers',
@@ -92,24 +94,20 @@ const GreetingsInquiryList = () => {
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Response"
               onClick={() =>
-                navigate(
-                  `/greetings-inquiry-list/response/${row?.greetingsBookingId}`
-                )
+                navigate(`/greetings-inquiry-list/response/${row?.id}`)
               }>
               <i className="fas fa-reply"></i>
             </button>
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Booking"
-              onClick={() =>
-                navigate(`/greetings-booking-setup/${row?.greetingsBookingId}`)
-              }>
+              onClick={() => navigate(`/greetings-booking-setup/${row?.id}`)}>
               <i className="fas fa-calendar-plus"></i>
             </button>
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Decline"
-              onClick={() => handleInquiryDecline(row?.greetingsBookingId)}>
+              onClick={() => handleInquiryDecline(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -119,58 +117,36 @@ const GreetingsInquiryList = () => {
   ];
 
   //#region Inquiry List Queries
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
+  const { data: { data: paymentStatusOptions = [] } = {} } = useQuery([
+    '/api/Booking/GetDropdownForPaymentStatus'
   ]);
 
   const searchFields = [
     {
-      name: 'Name',
-      label: 'Customer Name'
+      name: 'CustomerName'
     },
     {
-      name: 'PhoneNumber'
+      name: 'FlightNumber'
     },
     {
-      name: 'NumberOfTravelers',
-      inputProps: {
-        type: 'number'
-      }
-    },
-    {
-      name: 'DestinationCountryId',
-      label: 'Destination Country',
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: countryOptions
-      }
-    },
-    {
-      name: 'JourneyFromDate',
+      name: 'FromDate',
       controller: DatePickerController,
       inputProps: {
         isQueryField: true
       }
     },
     {
-      name: 'JourneyToDate',
+      name: 'ToDate',
       controller: DatePickerController,
       inputProps: {
         isQueryField: true
       }
     },
     {
-      name: 'ReturnFromDate',
-      controller: DatePickerController,
+      name: 'PaymentStatus',
+      controller: SelectInputController,
       inputProps: {
-        isQueryField: true
-      }
-    },
-    {
-      name: 'ReturnToDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
+        options: paymentStatusOptions
       }
     }
   ];
@@ -180,7 +156,7 @@ const GreetingsInquiryList = () => {
     isLoading: allInquiriesLoading,
     refetch: allInquiriesRefetch
   } = useQuery([
-    `/api/Inquiry/GetGreetingsInquiryList?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
+    `/api/Inquiry/GetAll?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
   ]);
 
   const toggleFilterMenu = () => {
@@ -197,7 +173,7 @@ const GreetingsInquiryList = () => {
 
   //#region Inquiry List Mutations
   const { mutateAsync: inquiryDeclineMutationAsync } = useGreetingsUpdate({
-    endpoint: `/api/Inquiry/UpdateGreetingsInqueryStatusForDeclined?bookingGreetingsId=${inquiryIdForDecline}`,
+    endpoint: `/api/Inquiry/GreetingInqueryStatusUpdateForDeclined?GreetingBookingId=${inquiryIdForDecline}`,
     onSuccess: () => {
       allInquiriesRefetch();
     }
@@ -304,4 +280,3 @@ const GreetingsInquiryList = () => {
 };
 
 export default GreetingsInquiryList;
-
