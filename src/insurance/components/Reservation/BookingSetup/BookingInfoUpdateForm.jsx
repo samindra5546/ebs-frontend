@@ -9,43 +9,6 @@ import BookingInfo from './Booking/BookingInfo';
 import PaymentDetails from './Booking/PaymentDetails';
 import TravellersInformation from './Booking/TravellersInformation';
 
-// {
-//   "customerName": "asvasv",
-//   "phoneCountryCode": "880",
-//   "phone": "1214342341",
-//   "email": "hasbulla.khan@technonext.com",
-//   "destinationCountryId": 228,
-//   "journeyDate": "2023-12-15T11:45:20",
-//   "returnDate": "2023-12-20T11:45:20",
-//   "commonSupplierId": 1,
-//   "numberOfTravelers": 1,
-//   "serviceDescription": "fbdfbdf",
-//   "termsAndConditions": "",
-//   "remarks": "",
-//   "totalSupplierCost": 222,
-//   "totalSellingPrice": 333,
-//   "totalDiscount": 11,
-//   "id": 1,
-//   "requestCode": "YQO7CBVBD5AZ9",
-//   "requestDate": "0001-01-01T00:00:00",
-//   "address": "",
-//   "destinationCountryName": "Kazakhstan",
-//   "supplierName": null,
-//   "netInvoiceAmount": 322,
-//   "totalPaidAmount": 0,
-//   "totalDueAmount": 322,
-//   "grossMargin": 100,
-//   "bookingStatus": null,
-//   "bookingPassengers": [
-//       {
-//           "id": 0,
-//           "passengerName": "dfbfdbsd",
-//           "nationalityId": 71,
-//           "bookingId": 1
-//       }
-//   ]
-// }
-
 const BookingInfoUpdateForm = ({
   bookingInfo = {},
   bookingInfoLoading = false,
@@ -141,7 +104,6 @@ const BookingInfoUpdateForm = ({
       bookingId: bookingInfo?.id
     }));
 
-    console.log(payload);
     bookingInfoMutation(payload);
   };
 

@@ -322,7 +322,7 @@ const GroupFareInquiryRequestResponse = () => {
             <button
               className="btn btn-warning shadow btn-xs sharp"
               title="Send Email"
-              onClick={() => setIdForEmail(row?.inquiryStatusId)}>
+              onClick={() => setIdForEmail(inquiryId)}>
               <i className="fas fa-envelope"></i>
             </button>
           </div>
@@ -426,3 +426,4 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
+
