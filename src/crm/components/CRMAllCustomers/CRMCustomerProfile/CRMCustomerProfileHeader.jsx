@@ -11,7 +11,7 @@ const CRMCustomerProfileHeader = ({ data }) => {
     <div className="row ">
       <div className="col-lg-3 d-flex align-items-center justify-content-center">
         <img
-          src={customerImg}
+          src={data?.userImageUrl ?? customerImg}
           alt=""
           height={'120'}
           width={'120'}
