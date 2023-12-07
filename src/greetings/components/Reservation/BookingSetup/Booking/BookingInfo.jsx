@@ -1,57 +1,21 @@
-import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
-import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormBuilder from '../../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../../../../flight/components/Common/FormComponents/TextAreaInputController';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const BookingInfo = ({ control }) => {
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
-  ]);
-
-  const { data: { data: supplierOptions = [] } = {} } = useQuery([
-    '/api/Supplier/DropdownForGreetingsSuppliers'
-  ]);
-
   const formInputs = [
     {
-      name: 'journeyDate',
+      name: 'flightNumber',
+      required: true
+    },
+    {
+      name: 'flightDate',
       controller: DatePickerController,
-      required: true,
-      inputProps: {
-        dateOnly: true
-      }
-    },
-    {
-      name: 'returnDate',
-      controller: DatePickerController,
-      required: true,
-      inputProps: {
-        dateOnly: true
-      }
-    },
-    {
-      name: 'destinationCountryId',
-      label: 'Destination Country',
-      controller: ReactSelectInputController,
-      required: true,
-      inputProps: {
-        options: countryOptions
-      }
-    },
-    {
-      name: 'supplierId',
-      label: 'Supplier',
-      controller: SelectInputController,
-      required: true,
-      inputProps: {
-        options: supplierOptions
-      }
+      required: true
     },
     {
       name: 'numberOfTravelers',
@@ -59,10 +23,18 @@ const BookingInfo = ({ control }) => {
       inputProps: {
         type: 'number'
       }
+    },
+    {
+      name: 'assigneeName',
+      required: true
     }
   ];
 
   const formInputsSingle = [
+    {
+      name: 'assigneeDesignation',
+      required: true
+    },
     {
       name: 'serviceDescription',
       controller: TextAreaInputController,
