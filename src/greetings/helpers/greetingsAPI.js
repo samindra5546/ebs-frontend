@@ -1,7 +1,7 @@
 import axios from 'axios';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
 
-const PROD_GREETINGS_ADMIN_BASE_URL = 'http://18.138.20.165:5053';
+const PROD_GREETINGS_ADMIN_BASE_URL = 'http://18.138.20.165:5054';
 
 export const GREETINGS_ADMIN_BASE_URL =
   import.meta.env.VITE_GREETINGS_ADMIN_BASE_URL ??
