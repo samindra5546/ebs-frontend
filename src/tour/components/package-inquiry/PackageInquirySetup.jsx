@@ -40,7 +40,7 @@ export const PackageInquirySetup = () => {
   );
   const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
   const mobileNumberPattern = /^(\+?\d{9,15})$/;
-  const emailAddressPattern = /^[a-zA-Z0-9]{1,30}@[a-zA-Z0-9]{1,10}\.[a-zA-Z]{1,5}$/;
+  const emailAddressPattern = /^[a-zA-Z0-9!*#$%&_]{1,40}@[a-zA-Z0-9!*#$%&_]{1,20}(\.[a-zA-Z]{1,10})+$/;
 
   const customReactSelectStyles = {
     control: (defaultStyles) => ({
@@ -779,13 +779,19 @@ export const PackageInquirySetup = () => {
           </div>
         </div>
 
-        <div>
+        <div className="mt-2 mb-4">
           <div className="row">
-            <div className="form-group mb-3 row gap-2">
+            <div className="form-group mb-3">
               <div className="col-lg-12 p-0 text-end">
                 <button
+                  type="submit"
+                  className="btn btn-lg me-4 py-4"
+                  style={{ backgroundColor: '#362465', color: '#fff' }}>
+                  {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
+                </button>
+                <button
                   type="reset"
-                  className="btn btn-lg me-4"
+                  className="btn btn-lg py-4"
                   style={{
                     backgroundColor: '#fff',
                     border: '1px solid #362465'
@@ -794,7 +800,6 @@ export const PackageInquirySetup = () => {
                     reset();
                     setSelectedDropdownPackage([]);
                     setSelectedJourneyDate(null);
-                    // setFormValues(initialFormValues);
                     updateInquiryType('2');
                     setIsTourSpecificInquiry(true);
                     setIsCreate(true);
@@ -804,12 +809,6 @@ export const PackageInquirySetup = () => {
                     setTravelerAddPanelOpenStatus(false);
                   }}>
                   Reset
-                </button>
-                <button
-                  type="submit"
-                  className="btn btn-lg"
-                  style={{ backgroundColor: '#362465', color: '#fff' }}>
-                  {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
                 </button>
               </div>
             </div>
