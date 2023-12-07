@@ -9,6 +9,7 @@ import PageTitle from '../../SharedLayouts/PageTitle';
 import SMSTemplateTable from './SMSTemplateTable';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import { toast } from 'react-toastify';
 
 const SMSTemplate = () => {
   const inputFormRef = useRef(null);
@@ -16,6 +17,8 @@ const SMSTemplate = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
   const [smsTemplateUpdate, setSMSTemplateUpdate] = useState('');
+  const [notificationAreaId, setNotificationAreaId] = useState('');
+  const [smsId, setSmsId] = useState('');
 
   //getting sms template data
   const {
@@ -33,6 +36,22 @@ const SMSTemplate = () => {
     }
   );
 
+  //getting Single Data
+  const { refetch: singleDataRefetch } = useQuery(
+    [`/api/SMSTemplate/Get/${smsId}`],
+
+    {
+      enabled: !!smsId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        smsUpdateHandler(data);
+      },
+      onError: (error) => {
+        toast.error(error.response.data.message);
+      }
+    }
+  );
+
   //getting notification Area data
   const { data: { data: notificationAreaData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForNotificationArea'
@@ -42,12 +61,20 @@ const SMSTemplate = () => {
     '/api/CommonDropdown/DropdownForNotificationReceiver'
   ]);
   //getting notification option data
-  const { data: { data: notificationOptionData = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForNotificationData'
-  ]);
-
+  const { data: { data: notificationOptionData = [] } = {} } = useQuery(
+    [
+      `/api/CommonDropdown/DropdownForNotificationData/${notificationAreaId}`,
+      notificationAreaId
+    ],
+    {
+      enabled: !!notificationAreaId,
+      onError: (error) => {
+        toast.error(error.response.data.message);
+      }
+    }
+  );
   const notificationAreaIds = notificationAreaData.map((item) => `${item.id}`);
-  const notificationOptionIds = notificationOptionData.map(
+  const notificationReceiverAreaIds = notificationReceiverAreaData.map(
     (item) => `${item.id}`
   );
   // validation schema
@@ -60,7 +87,7 @@ const SMSTemplate = () => {
       notificationReceiverId: yup
         .mixed()
         .required('Select one receiver type')
-        .oneOf(notificationOptionIds ?? [], 'Notification area is required'),
+        .oneOf(notificationReceiverAreaIds ?? [], 'Receiver is required'),
       message: yup
         .string()
         .trim()
@@ -102,13 +129,14 @@ const SMSTemplate = () => {
     endpoint: '/api/SMSTemplate/Update',
     onSuccess: () => {
       setSMSTemplateUpdate(null);
+      setSmsId('');
       refetch();
       reset();
     }
   });
 
   const formSubmitHandler = (data) => {
-    if (!smsTemplateUpdate?.id) {
+    if (!smsId) {
       addSMSTemplateMutation(data);
     } else {
       updateSMSlTemplateMutation({
@@ -125,7 +153,7 @@ const SMSTemplate = () => {
     setFocus('notificationAreaId');
   };
 
-  const selectForUpdateHandler = (data) => {
+  const smsUpdateHandler = (data) => {
     clearErrors();
     setSMSTemplateUpdate(data);
     setFormData(data);
@@ -135,7 +163,6 @@ const SMSTemplate = () => {
       top: inputFormRef.current?.offsetTop - 100
     });
   };
-
   const handleCopy = async (text) => {
     try {
       const textToCopy = text;
@@ -158,7 +185,7 @@ const SMSTemplate = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {smsTemplateUpdate?.id ? 'Update' : 'Create'} SMS Template
+                {smsId ? 'Update' : 'Create'} SMS Template
               </h4>
             </div>
             <div className="card-body">
@@ -182,7 +209,10 @@ const SMSTemplate = () => {
                             className="form-select"
                             id="val-notificationAreaId"
                             name="notificationAreaId"
-                            {...register('notificationAreaId')}>
+                            {...register('notificationAreaId')}
+                            onChange={(e) =>
+                              setNotificationAreaId(e.target.value)
+                            }>
                             <option value={''} hidden>
                               Please select one
                             </option>
@@ -246,16 +276,22 @@ const SMSTemplate = () => {
                           <div className="pb-3">
                             {' '}
                             Format:
-                            {notificationOptionData?.map(
-                              ({ name = '', id = '' }) => (
-                                <span
-                                  key={id}
-                                  className="text-primary m-1 inline-block"
-                                  role="button"
-                                  onClick={() => handleCopy(name)}>
-                                  {name},
-                                </span>
+                            {notificationOptionData?.length > 0 ? (
+                              notificationOptionData?.map(
+                                ({ name = '', id = '' }) => (
+                                  <span
+                                    key={id}
+                                    className="text-primary m-1 inline-block"
+                                    role="button"
+                                    onClick={() => handleCopy(name)}>
+                                    {name},
+                                  </span>
+                                )
                               )
+                            ) : (
+                              <span className="text-primary px-2">
+                                No format available!!
+                              </span>
                             )}
                           </div>
                           <textarea
@@ -271,31 +307,12 @@ const SMSTemplate = () => {
                             </p>
                           )}
                         </div>
-                        {/* <div className="col-lg-2">
-                          <select
-                            className="form-select"
-                            id="val-receiverId"
-                            name="receiverId"
-                            onChange={(e) => handleCopy(e.target.value)}
-                          >
-                            <option value={""} hidden>
-                              Select to insert
-                            </option>
-                            {notificationOptionData?.map(
-                              ({ name = "", id = "" }) => (
-                                <option value={name} key={id}>
-                                  {name}
-                                </option>
-                              )
-                            )}
-                          </select>
-                        </div> */}
                       </div>
 
                       {/* action buttons */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!smsTemplateUpdate?.id ? (
+                          {!smsId ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -312,12 +329,12 @@ const SMSTemplate = () => {
                                 : 'Update'}
                             </button>
                           )}
-                          {smsTemplateUpdate?.id && (
+                          {smsId && (
                             <button
                               type="button"
                               className="btn btn-info"
                               onClick={() => {
-                                setFormData(smsTemplateUpdate);
+                                singleDataRefetch();
                               }}>
                               Reset
                             </button>
@@ -327,9 +344,11 @@ const SMSTemplate = () => {
                             onClick={() => {
                               reset();
                               setSMSTemplateUpdate({});
+                              setSmsId('');
+                              setNotificationAreaId('');
                             }}
                             className="btn btn-danger">
-                            {smsTemplateUpdate?.id ? 'Cancel' : 'Reset'}
+                            {smsId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
@@ -354,8 +373,8 @@ const SMSTemplate = () => {
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                updateHandler={selectForUpdateHandler}
                 refetch={refetch}
+                setId={setSmsId}
               />
             </div>
           </div>
