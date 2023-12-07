@@ -24,4 +24,3 @@ const useGroupFareDelete = ({
 };
 
 export default useGroupFareDelete;
-

@@ -101,4 +101,3 @@ const PaymentHistoryList = () => {
 };
 
 export default PaymentHistoryList;
-

@@ -158,7 +158,7 @@ const GroupFareSupplier = () => {
       field: 'contactPerson'
     },
     {
-      field: 'phoneNumber',
+      field: 'phoneNumber'
     },
     {
       field: 'email',
@@ -327,6 +327,3 @@ const GroupFareSupplier = () => {
 };
 
 export default GroupFareSupplier;
-
-
-

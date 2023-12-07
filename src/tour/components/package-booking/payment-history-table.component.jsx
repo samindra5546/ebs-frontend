@@ -58,4 +58,3 @@ export const PaymentHistoryTable = ({ tableData, setShowModal = () => {} }) => {
     />
   );
 };
-
