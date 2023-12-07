@@ -227,11 +227,14 @@ export const VisaInquirySetup = () => {
       visaTypeRef.current.value = dashedPlaceholder;
     } else {
       setValue('visaCountry', "");
+      setValue('visaService', "");
       setSelectedCountry([]);
       setSelectedVisaService([]);
       setVisaServices([]);
+      setVisaServiceId('');
       visaTypeRef.current.value = dashedPlaceholder;
       setError('visaCountry', {type: 'required', message: 'Visa country is required'});
+      setError('visaService', {type: 'required', message: 'Visa service is required'});
     }
   }
 
@@ -245,6 +248,7 @@ export const VisaInquirySetup = () => {
     } else {
       setValue('visaService', "");
       setSelectedVisaService([]);
+      setVisaServiceId('');
       visaTypeRef.current.value = dashedPlaceholder;
       setError('visaService', {type: 'required', message: 'Visa service is required'});
     }
