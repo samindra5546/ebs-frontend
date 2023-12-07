@@ -2,11 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
 import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
-import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
+import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../flight/components/Common/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../../flight/components/Common/FormComponents/TextAreaInputController';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
@@ -21,42 +20,75 @@ import useGreetingsDelete from '../../hooks/useGreetingsDelete';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
 
 const GreetingsAssignee = () => {
-  const [show, setShow] = useState(false);
-  const [queryFilters, setQueryFilters] = useState('');
+  // const [show, setShow] = useState(false);
+  // const [queryFilters, setQueryFilters] = useState('');
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
-  //#region Greetings Supplier Forms
-  const supplierSchema = yup
-    .object({
-      commonSupplierId: yup
-        .number('Common Supplier is required')
-        .required('Common Supplier is required')
-        .transform((p, o) => (o === '' ? null : p)),
-      remarks: yup.string().notRequired()
+  //#region Greetings Forms
+  const assigneeSchema = yup
+    .object()
+    .shape({
+      assigneeCode: yup.string().required('Assignee Code is required'),
+      assigneeName: yup.string().required('Assignee Name is required'),
+      phone: yup.string().required('Phone Number is required'),
+      email: yup
+        .string()
+        .email('Invalid email format')
+        .required('Email is required'),
+      designation: yup.string().required('Designation is required'),
+      organization: yup.string().required('Organization is required'),
+      remarks: yup.string().required('Remarks is required'),
+      status: yup.boolean().required('Status is required')
     })
     .required();
 
   const { control, handleSubmit, setValue, setFocus, reset } =
-    useValidatedForm(supplierSchema);
-
-  const { data: { data: commonSuppliers = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCommonSuppliers'
-  ]);
+    useValidatedForm(assigneeSchema);
 
   const formInputs = [
     {
-      name: 'commonSupplierId',
-      label: 'Supplier Code & Name',
-      controller: SelectInputController,
+      name: 'assigneeCode',
+      required: true
+    },
+    {
+      name: 'assigneeName',
+      required: true
+    },
+    {
+      name: 'phone',
+      label: 'Phone Number',
+      required: true,
+      controller: PhoneNumberInputController
+    },
+    {
+      name: 'email',
+      label: 'Phone Address',
       required: true,
       inputProps: {
-        options: commonSuppliers
+        type: 'email'
       }
     },
     {
+      name: 'designation',
+      required: true
+    },
+    {
+      name: 'organization',
+      required: true
+    },
+    {
       name: 'remarks',
+      required: true,
       controller: TextAreaInputController
+    },
+    {
+      name: 'status',
+      required: true,
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active'
+      }
     }
   ];
 
@@ -70,46 +102,39 @@ const GreetingsAssignee = () => {
   };
   //#endregion
 
-  //#region Greetings Supplier Queries
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
-  ]);
+  //#region Greetings Queries
 
-  const { data: { data: supplierTypeOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForSupplierTypes'
-  ]);
-
-  const searchFields = [
-    {
-      name: 'SupplierCode'
-    },
-    {
-      name: 'SupplierType',
-      controller: SelectInputController,
-      inputProps: {
-        options: supplierTypeOptions
-      }
-    },
-    {
-      name: 'CountryId',
-      label: 'Country Name',
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: countryOptions
-      }
-    },
-    {
-      name: 'ContactPerson'
-    }
-  ];
+  // const searchFields = [
+  //   {
+  //     name: 'SupplierCode'
+  //   },
+  //   {
+  //     name: 'SupplierType',
+  //     controller: SelectInputController,
+  //     inputProps: {
+  //       options: supplierTypeOptions
+  //     }
+  //   },
+  //   {
+  //     name: 'CountryId',
+  //     label: 'Country Name',
+  //     controller: ReactSelectInputController,
+  //     inputProps: {
+  //       options: countryOptions
+  //     }
+  //   },
+  //   {
+  //     name: 'ContactPerson'
+  //   }
+  // ];
 
   const {
-    data: { data: allGreetingsSupplier = {} } = {},
+    data: { data: allGreetings = {} } = {},
     isLoading: allGreetingsSupplierLoading,
     refetch: allGreetingsSupplierRefetch
   } = useQuery(
     [
-      `/api/Supplier/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}&${queryFilters}`
+      `/api/Supplier/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -118,16 +143,16 @@ const GreetingsAssignee = () => {
     }
   );
 
-  const toggleFilterMenu = () => {
-    setShow((prev) => {
-      if (!prev) {
-        return true;
-      }
+  // const toggleFilterMenu = () => {
+  //   setShow((prev) => {
+  //     if (!prev) {
+  //       return true;
+  //     }
 
-      setQueryFilters('');
-      return false;
-    });
-  };
+  //     setQueryFilters('');
+  //     return false;
+  //   });
+  // };
 
   const { data: { data: supplierForUpdate = {} } = {} } = useQuery(
     [`/api/Supplier/Get/${supplierIdForUpdate}`],
@@ -148,14 +173,11 @@ const GreetingsAssignee = () => {
       renderCell: ({ index }) => index + 1
     },
     {
-      field: 'supplierCode'
+      field: 'assigneeCode'
     },
     {
-      field: 'commonSupplierName',
-      headerName: 'Supplier Name'
-    },
-    {
-      field: 'contactPerson'
+      field: 'assigneeName',
+      headerName: 'Name'
     },
     {
       field: 'phone',
@@ -166,11 +188,10 @@ const GreetingsAssignee = () => {
       headerName: 'Email Address'
     },
     {
-      field: 'address'
+      field: 'designation'
     },
     {
-      field: 'countryName',
-      headerName: 'Country'
+      field: 'organization'
     },
     {
       field: 'remarks'
@@ -205,7 +226,7 @@ const GreetingsAssignee = () => {
   ];
   //#endregion
 
-  //#region Greetings Supplier Mutations
+  //#region Greetings Mutations
   const { mutate: supplierCreateMutation, isLoading: supplierCreateLoading } =
     useGreetingsCreate({
       endpoint: '/api/Supplier/Add',
@@ -267,13 +288,8 @@ const GreetingsAssignee = () => {
         </div>
         <div className="card-body">
           <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <SimpleFormBuilder
-              isSingleColumn
-              control={control}
-              formInputs={formInputs}
-            />
+            <SimpleFormBuilder control={control} formInputs={formInputs} />
             <SimpleFormActions
-              isSingleColumn
               onFormReset={handleFormReset}
               onUpdateReset={() => setFormValues(supplierForUpdate)}
               isUpdating={!!supplierForUpdate?.id}
@@ -288,8 +304,8 @@ const GreetingsAssignee = () => {
           <div className="d-flex justify-content-between gap-2">
             <h4 className="card-title">Assignee List</h4>
             <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="Supplier Name" />
-              <button
+              <TableSearchBar placeholderText="Name" />
+              {/* <button
                 className={`action-btn-rounded ${
                   show ? 'bg-danger' : 'bg-primary'
                 }`}
@@ -299,27 +315,27 @@ const GreetingsAssignee = () => {
                     show ? 'fa-times' : 'fa-filter'
                   } text-white fs-5 d-block`}
                 />
-              </button>
+              </button> */}
             </div>
           </div>
 
-          <FilterFormBuilder
+          {/* <FilterFormBuilder
             show={show}
             searchFields={searchFields}
             setQueryFilters={setQueryFilters}
-          />
+          /> */}
         </div>
 
         <div className="card-body">
           <CustomTable
             columns={tableColumns}
-            data={allGreetingsSupplier?.data}
+            data={allGreetings?.data}
             tableLoading={allGreetingsSupplierLoading}
           />
 
           <TablePagination
-            totalPages={allGreetingsSupplier?.totalPages}
-            totalRecords={allGreetingsSupplier?.totalRecords}
+            totalPages={allGreetings?.totalPages}
+            totalRecords={allGreetings?.totalRecords}
           />
         </div>
       </div>
