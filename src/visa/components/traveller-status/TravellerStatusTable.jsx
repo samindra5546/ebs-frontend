@@ -105,7 +105,7 @@ export const TravellerStatusTable = forwardRef(({
 													currentTravellerStatus.set(travellerId, parseInt(e.target.value));
 												}}>
 												{travellerWiseOptionRefs.push({travellerId: travellerId, optionRef: optionRefs.current[index]})}
-												<option value="">--Select--</option>
+												<option value="" hidden>--Select--</option>
 												{bookingStatusList?.map((item) => (
 													<option key={item.value}
 																	value={item.value}

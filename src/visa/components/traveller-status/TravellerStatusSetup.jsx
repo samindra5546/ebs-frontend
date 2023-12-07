@@ -344,7 +344,7 @@ export const TravellerStatusSetup = () => {
 											<select className="form-select" onChange={(e) => {
 												setSelectedBookingStatus(e.target.value)
 											}}>
-												<option value="">--Select--</option>
+												<option value="" hidden>--Select--</option>
 												{bookingStatusList?.map((item) => (
 													<option key={item.value} value={item.value} selected={item.value === selectedBookingStatus}>
 														{item.name}
