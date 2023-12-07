@@ -1,10 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useFieldArray, useFormState } from 'react-hook-form';
-import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
 import PhoneNumberInputController from '../../../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
@@ -25,39 +22,18 @@ const TravellersInformation = ({ control }) => {
     exact: true
   });
 
-  const { data: { data: nationalityOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForNationalities'
-  ]);
-
   const formInputs = [
     {
-      name: 'passengerName'
+      name: 'passengerName',
+      required: true
     },
     {
       name: 'phone',
+      label: 'Phone Number',
       controller: PhoneNumberInputController,
       inputProps: {
         countryCodeKey: 'phoneCountryCode'
       }
-    },
-    {
-      name: 'dateOfBirth',
-      controller: DatePickerController
-    },
-    {
-      name: 'nationalityId',
-      label: 'Nationality',
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: nationalityOptions
-      }
-    },
-    {
-      name: 'passportNumber'
-    },
-    {
-      name: 'passportExpireDate',
-      controller: DatePickerController
     }
   ];
 
@@ -95,8 +71,9 @@ const TravellersInformation = ({ control }) => {
               ({
                 name = ' ',
                 label = '',
+                required = false,
                 controller: InputController = TextInputController,
-                inputProps = {}
+                inputProps = {},
               }) => (
                 <div
                   className="col-xl-6
@@ -104,6 +81,7 @@ const TravellersInformation = ({ control }) => {
                   key={name}>
                   <div className="col-lg-4">
                     <FormInputLabel
+                      required={required}
                       label={label || convertToTitleCase(name)}
                       inputName={`bookingPassengers[${index}].${name}`}
                     />
@@ -134,3 +112,4 @@ const TravellersInformation = ({ control }) => {
 };
 
 export default TravellersInformation;
+

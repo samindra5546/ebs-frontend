@@ -2,16 +2,20 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
+import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceInquiryCreation = () => {
+  const [showEmailModal, setShowEmailModal] = useState(false);
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
 
   const inquiryCreationSchema = yup
@@ -21,10 +25,9 @@ const InsuranceInquiryCreation = () => {
       email: yup.string().required('Customer email is required'),
       address: yup.string().required('Address is required'),
       destinationCountryId: yup
-        .number('Destination country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Destination country must be a whole number')
-        .required('Destination country is required'),
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.'),
       journeyDate: yup.date().required('Journey date is required'),
       returnDate: yup.date().required('Return date is required'),
       numberOfTravelers: yup
@@ -71,6 +74,22 @@ const InsuranceInquiryCreation = () => {
       required: true
     },
     {
+      name: 'journeyDate',
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
+    },
+    {
+      name: 'returnDate',
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
+    },
+    {
       name: 'destinationCountryId',
       label: 'Destination Country',
       required: true,
@@ -78,16 +97,6 @@ const InsuranceInquiryCreation = () => {
       inputProps: {
         options: countryOptions
       }
-    },
-    {
-      name: 'journeyDate',
-      required: true,
-      controller: DatePickerController
-    },
-    {
-      name: 'returnDate',
-      required: true,
-      controller: DatePickerController
     },
     {
       name: 'numberOfTravelers',
@@ -98,34 +107,10 @@ const InsuranceInquiryCreation = () => {
     }
   ];
 
-  const requestInfoInputs = [
-    {
-      name: 'requestCode',
-      label: 'Inquiry Id',
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
-      name: 'requestDate',
-      label: 'Inquiry Date',
-      controller: DatePickerController,
-      inputProps: {
-        readOnly: true
-      }
-    }
-  ];
-
   const setFormValues = (data) => {
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
-
-    if (inquiryForUpdate?.id) {
-      requestInfoInputs.forEach((el) => {
-        setValue(el.name, data[el.name]);
-      });
-    }
 
     setFocus(formInputs[0].name);
   };
@@ -173,16 +158,49 @@ const InsuranceInquiryCreation = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">Inquiry Creation</h4>
+
+              {!!inquiryForUpdate?.id && (
+                <button
+                  className="btn btn-primary"
+                  onClick={() => setShowEmailModal(true)}>
+                  Send Email
+                </button>
+              )}
             </div>
             <div className="card-body">
-              <form onSubmit={handleSubmit(handleFormSubmit)}>
-                {!!inquiryForUpdate?.id && (
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={requestInfoInputs}
-                  />
-                )}
+              <div className={`row ${inquiryForUpdate?.id ? '' : 'd-none'}`}>
+                <div className="col-xl-6 form-group mb-3 row">
+                  <div className="col-lg-4">
+                    <FormInputLabel
+                      required
+                      inputName="requestCode"
+                      label="Request ID"
+                    />
+                  </div>
+                  <div className="col-lg-6">
+                    <div readOnly className="form-control m-0 pt-0">
+                      {inquiryForUpdate?.requestCode}
+                    </div>
+                  </div>
+                </div>
 
+                <div className="col-xl-6 form-group mb-3 row">
+                  <div className="col-lg-4">
+                    <FormInputLabel
+                      required
+                      inputName="requestDate"
+                      label="Request Date"
+                    />
+                  </div>
+                  <div className="col-lg-6">
+                    <p readOnly className="form-control m-0 pt-0">
+                      {prettyDateTime(inquiryForUpdate?.requestDate, true)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <form onSubmit={handleSubmit(handleFormSubmit)}>
                 <SimpleFormBuilder control={control} formInputs={formInputs} />
 
                 <SimpleFormActions
@@ -196,6 +214,14 @@ const InsuranceInquiryCreation = () => {
           </div>
         </div>
       </div>
+
+      {!!showEmailModal && (
+        <SendInquiryRegistrationEmail
+          open={true}
+          handleClose={() => setShowEmailModal(false)}
+          inquiryId={inquiryForUpdate?.id}
+        />
+      )}
     </div>
   );
 };

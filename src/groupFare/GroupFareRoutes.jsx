@@ -18,9 +18,6 @@ const GroupFareInquiryCreation = lazy(
   () => import('./pages/GroupFareInquiryCreation')
 );
 const GroupFareBookings = lazy(() => import('./pages/GroupFareBookings'));
-const GroupFareBookingInvoices = lazy(
-  () => import('./pages/GroupFareBookings/GroupFareBookingInvoices')
-);
 
 //#endregion
 
@@ -40,10 +37,6 @@ const GroupFareRoutes = [
   {
     path: 'group-fare-inquiry-creation',
     element: <GroupFareInquiryCreation />
-  },
-  {
-    path: 'group-fare-bookings/invoices/:bookingId',
-    element: <GroupFareBookingInvoices />
   },
   {
     path: 'group-fare-bookings',

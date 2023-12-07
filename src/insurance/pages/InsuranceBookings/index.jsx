@@ -12,6 +12,8 @@ import TableSearchBar from '../../../flight/components/Common/TableComponents/Ta
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
+import insuranceAPI from '../../helpers/insuranceAPI';
+import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceBookings = () => {
@@ -25,8 +27,8 @@ const InsuranceBookings = () => {
     '/api/Common/DropdownForCountries'
   ]);
 
-  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
-    '/api/Inquiry/DropdownForInquiryResponseStatus'
+  const { data: { data: paymentStatusOptions = [] } = {} } = useQuery([
+    '/api/Booking/GetDropdownForPaymentStatus'
   ]);
 
   const searchFields = [
@@ -60,7 +62,7 @@ const InsuranceBookings = () => {
       name: 'PaymentStatus',
       controller: SelectInputController,
       inputProps: {
-        options: inquiryResponseStatus
+        options: paymentStatusOptions
       }
     }
   ];
@@ -166,29 +168,58 @@ const InsuranceBookings = () => {
   ];
   //#endregion
 
-  const { mutate: declineBookingMutation } = useInsuranceUpdate({
+  const { mutateAsync: declineBookingMutationAsync } = useInsuranceUpdate({
     endpoint: '/api/Booking/InsuranceBookingStatusUpdate',
     onSuccess: () => refetchAllBookings()
+  });
+
+  const { mutateAsync: emailEticketMutationAsync } = useInsuranceCreate({
+    endpoint: '/api/Email/SendEmail',
+    isMultiPart: true,
+    onSuccess: () => {}
   });
 
   const handleBookingCancel = async (id) => {
     if (!id) return;
 
-    const { isConfirmed } = await Swal.fire({
-      title: 'Do you want to cancel the request?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes',
-      cancelButtonText: 'No'
-    });
+    try {
+      const { data } = await insuranceAPI(
+        `/api/Email/GetEmailInfoForBookingCancel?bookingId=${id}`
+      );
+      const emailConfigs = data?.data;
 
-    if (!isConfirmed) return;
+      const { isConfirmed } = await Swal.fire({
+        title: 'Do you want to cancel the request?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#9568FF',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No'
+      });
 
-    declineBookingMutation({
-      id
-    });
+      if (!isConfirmed) return;
+
+      await declineBookingMutationAsync({
+        id
+      });
+
+      const payload = {};
+      payload['subject'] = emailConfigs?.subject;
+      payload['body'] = emailConfigs?.htmlBody;
+      payload['to'] = emailConfigs?.to;
+      payload['cc'] = emailConfigs?.cc;
+
+      await emailEticketMutationAsync(payload);
+    } catch (error) {
+      Swal.fire({
+        title: 'Something went wrong',
+        text:
+          error?.response?.data?.message ??
+          'Email template not found, Please set the template.',
+        icon: 'error'
+      });
+    }
   };
 
   return (

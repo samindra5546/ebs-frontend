@@ -17,4 +17,3 @@ const DEV_API = import.meta.env.VITE_TOUR_BASE_URL ?? PROD_API;
 
 // #### THIS IS FOR TEMPORARY
 export const TOUR_BASE_URL = DEV_API; //---for development server build -----////
-

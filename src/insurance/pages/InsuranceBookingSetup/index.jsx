@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
+import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import BookingInfoUpdateForm from '../../components/Reservation/BookingSetup/BookingInfoUpdateForm';
 import BookingPaymentRegistry from '../../components/Reservation/BookingSetup/BookingPaymentRegistry';
@@ -55,6 +56,10 @@ const InsuranceBookingSetup = () => {
             Provide <strong>Request ID</strong> to get booking info
           </p>
         </div>
+      ) : bookingInfoLoading ? (
+        <div className="card alert alert-warning" role="alert">
+          <CustomLoading fullscreen={false} />
+        </div>
       ) : (
         <div>
           {!bookingInfo?.requestCode ? (
@@ -71,7 +76,6 @@ const InsuranceBookingSetup = () => {
               <Tab title={'Booking'} eventKey={0}>
                 <BookingInfoUpdateForm
                   bookingInfo={bookingInfo}
-                  bookingInfoLoading={bookingInfoLoading}
                   bookingInfoRefetch={bookingInfoRefetch}
                 />
               </Tab>
@@ -79,7 +83,6 @@ const InsuranceBookingSetup = () => {
               <Tab title={'Payment Registry & History'} eventKey={1}>
                 <BookingPaymentRegistry
                   bookingInfo={bookingInfo}
-                  bookingInfoLoading={bookingInfoLoading}
                   bookingInfoRefetch={bookingInfoRefetch}
                 />
               </Tab>

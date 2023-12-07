@@ -21,13 +21,16 @@ const PaymentDetails = ({ control }) => {
 
   const formInputs = [
     {
-      name: 'totalSupplierCost'
+      name: 'totalSupplierCost',
+      required: true
     },
     {
-      name: 'totalSellingPrice'
+      name: 'totalSellingPrice',
+      required: true
     },
     {
-      name: 'totalDiscount'
+      name: 'totalDiscount',
+      required: true
     }
   ];
 

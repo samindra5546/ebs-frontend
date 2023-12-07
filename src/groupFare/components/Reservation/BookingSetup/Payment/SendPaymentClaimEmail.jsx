@@ -6,6 +6,8 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import EmailConfigurations from '../../../../../flight/components/BookingAndTicket/AllTickets/AllTickets/Popups/EmailConfigurations';
 import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
+import useGroupFareCreate from '../../../../hooks/useGroupFareCreate';
+import { toFormData } from 'multipart-object';
 
 const SendPaymentClaimEmail = ({
   open = false,
@@ -13,7 +15,7 @@ const SendPaymentClaimEmail = ({
   paymentHistory
 }) => {
   const [isMailSending, setIsMailSending] = useState(false);
-  console.log(paymentHistory);
+
   // validation schema
   const validationSchema = yup
     .object({
@@ -34,7 +36,7 @@ const SendPaymentClaimEmail = ({
     isLoading: emailConfigsLoading
   } = useQuery(
     [
-      `/api/Booking/GetEmailReceiverInfoForGroupFare?claimId=${paymentHistory?.claimId}&isClaim=${paymentHistory?.isClaim}`
+      `/api/Email/GetEmailInfoForPayment?claimId=${paymentHistory?.claimId}&isClaim=${paymentHistory?.isClaim}`
     ],
     {
       onSuccess: ({ data: emailConfigs = {} }) => {
@@ -49,22 +51,32 @@ const SendPaymentClaimEmail = ({
       }
     }
   );
+
+  const { mutateAsync: emailEticketMutationAsync } = useGroupFareCreate({
+    endpoint: '/api/Email/SendEmail',
+    isMultiPart: true,
+    onSuccess: () => {}
+  });
+
   const handleEmailSend = async (data) => {
     setIsMailSending(true);
     data['to'] = data?.to?.map((e) => e?.value);
     data['cc'] = data?.cc?.map((e) => e?.value);
-    data['base64FileName'] = `E-Ticket of Booking ID 1`;
-
-    // await emailEticketMutationAsync(
-    //   toFormData(data, {
-    //     separator: 'bracket'
-    //   })
-    // ).then(() => {
-    //   handleClose();
-    // });
+    try {
+      await emailEticketMutationAsync(
+        toFormData(data, {
+          separator: 'bracket'
+        })
+      ).then(() => {
+        handleClose();
+      });
+    } catch (error) {
+      console.log('Error sending mail');
+    }
 
     setIsMailSending(false);
   };
+
   return (
     <Modal
       show={open}
@@ -72,7 +84,9 @@ const SendPaymentClaimEmail = ({
       aria-labelledby="download-eticker-preview-modal"
       centered
       size="xl">
-      <Modal.Header closeButton></Modal.Header>
+      <Modal.Header closeButton>
+        <h4 className="m-0 p-0">Payment claim email</h4>
+      </Modal.Header>
       <Modal.Body className="m-0 p-0 custom-tab-1 modal-ticket-container-body">
         {emailConfigsLoading ? (
           <CustomLoading />
@@ -105,3 +119,4 @@ const SendPaymentClaimEmail = ({
 };
 
 export default SendPaymentClaimEmail;
+

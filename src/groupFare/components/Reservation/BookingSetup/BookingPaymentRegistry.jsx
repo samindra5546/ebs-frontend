@@ -1,30 +1,44 @@
-import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { useParams } from 'react-router-dom';
 import PaymentClaimForm from './Payment/PaymentClaimForm';
 import PaymentHistoryList from './Payment/PaymentHistoryList';
+import { useQuery } from '@tanstack/react-query';
 
-const BookingPaymentRegistry = () => {
-  const { bookingId } = useParams();
+const BookingPaymentRegistry = ({
+  bookingInfo = {},
+  bookingInfoLoading = false,
+  bookingInfoRefetch = () => {}
+}) => {
 
-  const {
-    data: { data: bookingInfo } = {},
-    // isLoading: bookingInfoLoading,
-    refetch: bookingInfoRefetch
-  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${bookingId}`], {
-    cacheTime: 0
-  });
-
+    const {
+      data: { data: paymentHistory } = [],
+      isLoading: paymentHistoryLoading,
+      refetch: paymentHistoryRefetch
+    } = useQuery(
+      [`/api/Booking/GetPaymentHistoryList?BookingId=${bookingInfo?.id}`],
+      {
+        cacheTime: 0,
+        enabled: Boolean(bookingInfo?.id)
+      }
+    );
   return (
     <div>
       <PaymentClaimForm
         bookingInfo={bookingInfo}
+        bookingInfoLoading={bookingInfoLoading}
         bookingInfoRefetch={bookingInfoRefetch}
+        paymentHistoryRefetch={paymentHistoryRefetch}
       />
 
-      <PaymentHistoryList />
+      <PaymentHistoryList
+        paymentHistory={paymentHistory}
+        paymentHistoryLoading={paymentHistoryLoading}
+      />
     </div>
   );
 };
 
 export default BookingPaymentRegistry;
+
+
+
+

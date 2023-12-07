@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
@@ -15,19 +15,45 @@ import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoadin
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../../flight/helpers/flightAPI';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import { scrollToForm } from '../../../utilities/helperUtils';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 
 const GroupFareInquiryRequestResponse = () => {
+  const [idForEmail, setIdForEmail] = useState(false);
   const { page, size } = useUrlPagination();
   const { inquiryId } = useParams();
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
     .object({
-      inquiryResponseAddDto: yup
+      address: yup.string().trim().required('Address is required'),
+      originCountryId: yup
+        .number('Origin country is required')
+        .transform((p, o) => (o === '' ? null : p))
+        .integer('Origin country must be a whole number')
+        .required('Origin country is required'),
+      destinationCountryId: yup
+        .number('Destination country is required')
+        .transform((p, o) => (o === '' ? null : p))
+        .integer('Destination country must be a whole number')
+        .required('Destination country is required'),
+      cabinClassId: yup
+        .number('Cabin Class is required')
+        .transform((p, o) => (o === '' ? null : p))
+        .integer('Cabin Class must be a whole number')
+        .required('Cabin Class is required'),
+      journeyDate: yup.date().required('Journey date is required'),
+      returnDate: yup.date().required('Return date is required'),
+      numberOfTravelers: yup
+        .number('Number of travellers is required')
+        .typeError('Number of travellers must be a number')
+        .integer('Number of travellers must be a whole number')
+        .min(1, 'Number of travellers must be greater than 0')
+        .required('Number of travellers is required'),
+      inquiryResponseDto: yup
         .object({
           inquiryStatus: yup
             .number('Common Supplier is required')
@@ -40,23 +66,28 @@ const GroupFareInquiryRequestResponse = () => {
             .max(200, 'Response message should be less than 200 characters'),
           nextReminderDate: yup
             .date()
-            .required('Next reminder date is required')
+            .required('Next reminder date is required'),
+          tripType: yup
+            .number('Trip type is required')
+            .transform((p, o) => (o === '' ? null : p))
         })
         .required()
     })
     .required();
 
-  const { control, handleSubmit, setFocus, setValue, reset } = useValidatedForm(
-    inquiryResponseSchema
-  );
+  const { control, handleSubmit, setValue, reset } = useForm({
+    resolver: yupResolver(inquiryResponseSchema),
+    mode: 'all',
+    defaultValues: { inquiryResponseDto: { id: 0 } }
+  });
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery(
-    ['/api/Country/DropdownForCountries'],
-    async () => {
-      const { data } = await flightAPI('/api/Country/DropdownForCountries');
-      return data;
-    }
-  );
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
+
+  const { data: { data: tripTypes = [] } = {} } = useQuery([
+    '/api/Inquiry/GetDropdownForTripType'
+  ]);
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
     ['/api/CommonDropdown/DropdownForCabinClasses'],
@@ -76,13 +107,15 @@ const GroupFareInquiryRequestResponse = () => {
     {
       name: 'requestCode',
       label: 'Inquiry Id',
+      required: true,
       inputProps: {
         readOnly: true
       }
     },
     {
-      name: 'returnDate',
+      name: 'requestDate',
       label: 'Inquiry Date',
+      required: true,
       controller: DatePickerController,
       inputProps: {
         readOnly: true
@@ -90,12 +123,14 @@ const GroupFareInquiryRequestResponse = () => {
     },
     {
       name: 'customerName',
+      required: true,
       inputProps: {
         readOnly: true
       }
     },
     {
       name: 'address',
+      required: true,
       inputProps: {
         readOnly: true
       }
@@ -103,6 +138,7 @@ const GroupFareInquiryRequestResponse = () => {
     {
       name: 'email',
       label: 'Customer Email',
+      required: true,
       inputProps: {
         readOnly: true
       }
@@ -110,6 +146,7 @@ const GroupFareInquiryRequestResponse = () => {
     {
       name: 'phone',
       label: 'Customer Phone',
+      required: true,
       controller: PhoneNumberInputController,
       inputProps: {
         countryCodeKey: 'phoneCountryCode',
@@ -117,13 +154,17 @@ const GroupFareInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'travelType',
+      name: 'tripType',
       label: 'Travel Type',
-      controller: SelectInputController
+      controller: SelectInputController,
+      inputProps: {
+        options: tripTypes
+      }
     },
     {
       name: 'originCountryId',
       label: 'Origin Country',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: countryOptions
@@ -132,6 +173,7 @@ const GroupFareInquiryRequestResponse = () => {
     {
       name: 'destinationCountryId',
       label: 'Destination Country',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: countryOptions
@@ -139,14 +181,23 @@ const GroupFareInquiryRequestResponse = () => {
     },
     {
       name: 'journeyDate',
-      controller: DatePickerController
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'returnDate',
-      controller: DatePickerController
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'numberOfTravelers',
+      required: true,
       inputProps: {
         type: 'number'
       }
@@ -155,37 +206,53 @@ const GroupFareInquiryRequestResponse = () => {
     {
       name: 'cabinClassId',
       label: 'Cabin Class',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: cabinClasses
       }
     },
     {
-      name: 'inquiryResponseAddDto.nextReminderDate',
+      name: 'inquiryResponseDto.nextReminderDate',
       label: 'Next Reminder Date',
+      required: true,
       controller: DatePickerController
     },
     {
-      name: 'inquiryResponseAddDto.inquiryStatus',
+      name: 'inquiryResponseDto.inquiryStatus',
       label: 'Status',
+      required: true,
       controller: SelectInputController,
       inputProps: {
         options: inquiryResponseStatus
       }
     },
     {
-      name: 'inquiryResponseAddDto.responseMessage',
+      name: 'inquiryResponseDto.responseMessage',
       label: 'Response Message',
+      required: true,
       controller: TextAreaInputController
     }
   ];
 
   const setFormValues = (data) => {
     formInputs.forEach((el) => {
-      setValue(el.name, data[el.name]);
+      if (data[el.name]) {
+        setValue(el.name, data[el.name]);
+      }
     });
+  };
 
-    setFocus(formInputs[0].name);
+  const setInquiryResponseFormValues = (data) => {
+    setValue('inquiryResponseDto.id', data?.id);
+    setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatusId);
+    setValue('inquiryResponseDto.responseMessage', data?.responseMessage);
+    setValue('inquiryResponseDto.nextReminderDate', data?.nextReminderDate);
+
+    window.scrollTo({
+      behavior: 'smooth',
+      top: 600
+    });
   };
   //#endregion
 
@@ -203,7 +270,6 @@ const GroupFareInquiryRequestResponse = () => {
       refetchOnWindowFocus: false,
       onSuccess: ({ data }) => {
         setFormValues(data);
-        scrollToForm();
       }
     }
   );
@@ -244,17 +310,19 @@ const GroupFareInquiryRequestResponse = () => {
       headerName: 'Actions',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
-      renderCell: ({ index }) => {
+      renderCell: ({ index, row }) => {
         return index === 0 ? (
           <div className="d-flex gap-1 justify-content-center">
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
-              title="Edit">
+              title="Edit"
+              onClick={() => setInquiryResponseFormValues(row)}>
               <i className="fas fa-edit"></i>
             </button>
             <button
               className="btn btn-warning shadow btn-xs sharp"
-              title="Send Email">
+              title="Send Email"
+              onClick={() => setIdForEmail(inquiryId)}>
               <i className="fas fa-envelope"></i>
             </button>
           </div>
@@ -287,7 +355,8 @@ const GroupFareInquiryRequestResponse = () => {
 
   const handleFormSubmit = (data) => {
     data['id'] = inquiryRequestDetails?.id;
-    data['inquiryResponseAddDto'].bookingId = inquiryRequestDetails?.id;
+    data['inquiryResponseDto'].bookingId = inquiryRequestDetails?.id;
+
     inquiryResponseMutation(data);
   };
 
@@ -344,6 +413,14 @@ const GroupFareInquiryRequestResponse = () => {
           />
         </div>
       </div>
+
+      {!!idForEmail && (
+        <SendInquiryResponseEmail
+          open={true}
+          handleClose={() => setIdForEmail(false)}
+          inquiryResponseId={idForEmail}
+        />
+      )}
     </div>
   );
 };

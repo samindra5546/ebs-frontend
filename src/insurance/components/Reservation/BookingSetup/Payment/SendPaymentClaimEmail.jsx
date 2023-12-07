@@ -37,7 +37,7 @@ const SendPaymentClaimEmail = ({
     isLoading: emailConfigsLoading
   } = useQuery(
     [
-      `/api/Booking/GetEmailReceiverInfoForInsurance?claimId=${paymentHistory?.claimId}&isClaim=${paymentHistory?.isClaim}`
+      `/api/Email/GetEmailInfoForPayment?claimId=${paymentHistory?.claimId}&isClaim=${paymentHistory?.isClaim}`
     ],
     {
       onSuccess: ({ data: emailConfigs = {} }) => {
@@ -77,6 +77,7 @@ const SendPaymentClaimEmail = ({
 
     setIsMailSending(false);
   };
+
   return (
     <Modal
       show={open}
@@ -84,7 +85,9 @@ const SendPaymentClaimEmail = ({
       aria-labelledby="download-eticker-preview-modal"
       centered
       size="xl">
-      <Modal.Header closeButton></Modal.Header>
+      <Modal.Header closeButton>
+        <h4 className="m-0 p-0">Payment claim email</h4>
+      </Modal.Header>
       <Modal.Body className="m-0 p-0 custom-tab-1 modal-ticket-container-body">
         {emailConfigsLoading ? (
           <CustomLoading />

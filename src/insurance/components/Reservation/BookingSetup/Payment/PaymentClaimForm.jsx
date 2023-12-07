@@ -1,26 +1,18 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
 import useValidatedForm from '../../../../../flight/hooks/useValidatedForm';
 import useInsuranceCreate from '../../../../hooks/useInsuranceCreate';
 
-const PaymentClaimForm = () => {
-  const { bookingId } = useParams();
-  const queryClient = useQueryClient();
-
-  const {
-    data: { data: bookingInfo } = {},
-    isLoading: bookingInfoLoading,
-    refetch: bookingInfoRefetch
-  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${bookingId}`], {
-    cacheTime: 0
-  });
-
-  const couponCreateSchema = yup
+const PaymentClaimForm = ({
+  bookingInfo = {},
+  bookingInfoLoading = false,
+  bookingInfoRefetch = () => {},
+  paymentHistoryRefetch = () => {}
+}) => {
+  const claimCreateSchema = yup
     .object({
       claimAmount: yup
         .number()
@@ -29,26 +21,21 @@ const PaymentClaimForm = () => {
     })
     .required();
 
-  const { control, handleSubmit, reset } = useValidatedForm(couponCreateSchema);
+  const { control, handleSubmit, reset } = useValidatedForm(claimCreateSchema);
 
   const { mutate: claimCreateMutation, isLoading: claimCreateMutationLoading } =
     useInsuranceCreate({
       endpoint: '/api/Booking/PaymentClaimAdd',
       onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: [
-            '/api/Booking/GetPaymentHistoryList?BookingId=' + bookingId
-          ]
-        });
-
         bookingInfoRefetch();
+        paymentHistoryRefetch();
         reset();
       }
     });
 
   const onFormSubmit = (data) => {
     const payload = {
-      bookingId,
+      bookingId: bookingInfo?.id,
       claimAmount: data.claimAmount
     };
 
@@ -125,3 +112,5 @@ const PaymentClaimForm = () => {
 };
 
 export default PaymentClaimForm;
+
+

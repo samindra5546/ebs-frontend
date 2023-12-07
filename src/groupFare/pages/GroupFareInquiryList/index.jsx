@@ -12,6 +12,8 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import groupFareAPI from '../../helpers/groupFareAPI';
+import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 
 const GroupFareInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
@@ -59,7 +61,8 @@ const GroupFareInquiryList = () => {
       field: 'address'
     },
     {
-      field: 'travelType'
+      field: 'tripTypeName',
+      headerName: 'Travel Type'
     },
     {
       field: 'originCountryName',
@@ -83,7 +86,8 @@ const GroupFareInquiryList = () => {
       renderCell: ({ value }) => `${value} Person`
     },
     {
-      field: 'cabinClass'
+      field: 'cabinClassName',
+      headerName: 'Cabin class'
     },
     {
       field: 'customerType'
@@ -121,7 +125,7 @@ const GroupFareInquiryList = () => {
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Decline"
-              onClick={() => handleSupplierDelete(row?.id)}>
+              onClick={() => handleInquiryDecline(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -208,31 +212,62 @@ const GroupFareInquiryList = () => {
   //#endregion
 
   //#region Inquiry List Mutations
-  const { mutate: inquiryDeclineMutation } = useGroupFareUpdate({
+  const { mutateAsync: inquiryDeclineMutationAsync } = useGroupFareUpdate({
     endpoint: `/api/Inquiry/UpdateGroupFareInqueryStatusForDeclined?bookingGroupFareId=${inquiryIdForDecline}`,
     onSuccess: () => {
       allInquiriesRefetch();
-      setInquiryIdForDecline(null);
     }
   });
 
-  const handleSupplierDelete = async (id) => {
+  const { mutateAsync: emailEticketMutationAsync } = useGroupFareCreate({
+    endpoint: '/api/Email/SendEmail',
+    isMultiPart: true,
+    onSuccess: () => {}
+  });
+
+  const handleInquiryDecline = async (id) => {
     if (!id) return;
-
-    const { isConfirmed } = await Swal.fire({
-      title: 'Are you sure?',
-      text: "You won't be able to revert this!",
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes, Decline it!'
-    });
-
-    if (!isConfirmed) return;
-
     setInquiryIdForDecline(id);
-    inquiryDeclineMutation();
+
+    try {
+      const { data } = await groupFareAPI(
+        `/api/Email/GetEmailInfoForInquiryDecline?bookingId=${id}`
+      );
+      const emailConfigs = data?.data;
+
+      const { isConfirmed } = await Swal.fire({
+        title: 'Do you want to cancel the request?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#9568FF',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No'
+      });
+
+      if (!isConfirmed) return;
+
+      await inquiryDeclineMutationAsync();
+
+      const payload = {};
+      payload['subject'] = emailConfigs?.subject;
+      payload['body'] = emailConfigs?.htmlBody;
+      payload['to'] = emailConfigs?.to;
+      payload['cc'] = emailConfigs?.cc;
+
+      await emailEticketMutationAsync(payload);
+    } catch (error) {
+      Swal.fire({
+        title: 'Something went wrong',
+        text:
+          error?.response?.data?.message ??
+          'Email template not found, Please set the template.',
+        icon: 'error'
+      });
+
+      return;
+    }
+    setInquiryIdForDecline(null);
   };
   //#endregion
 
@@ -285,3 +320,4 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
+
