@@ -1,0 +1,279 @@
+import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
+import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import useUrlPagination from '../../../flight/hooks/useUrlPagination';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import greetingsAPI from '../../helpers/greetingsAPI';
+import useGreetingsCreate from '../../hooks/useGreetingsCreate';
+import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
+
+const GreetingsBookings = () => {
+  const { page, size, searchParam } = useUrlPagination();
+  const [show, setShow] = useState(false);
+  const [queryFilters, setQueryFilters] = useState('');
+  const navigate = useNavigate();
+
+  //#region Greetings Booking Queries
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
+
+  const { data: { data: paymentStatusOptions = [] } = {} } = useQuery([
+    '/api/Booking/GetDropdownForPaymentStatus'
+  ]);
+
+  const searchFields = [
+    {
+      name: 'Name',
+      label: 'Customer Name'
+    },
+    {
+      name: 'DestinationCountryId',
+      label: 'Destination Country',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
+      }
+    },
+    {
+      name: 'FromDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'ToDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'PaymentStatus',
+      controller: SelectInputController,
+      inputProps: {
+        options: paymentStatusOptions
+      }
+    }
+  ];
+  const {
+    data: { data: allBookings = {} } = {},
+    isLoading: allBookingsLoading,
+    refetch: refetchAllBookings
+  } = useQuery([
+    `/api/Booking/GetAll?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
+  ]);
+
+  const toggleFilterMenu = () => {
+    setShow((prev) => {
+      if (!prev) {
+        return true;
+      }
+
+      setQueryFilters('');
+      return false;
+    });
+  };
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL No',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'requestCode',
+      headerName: 'Request Id'
+    },
+    {
+      field: 'destinationCountryName',
+      headerName: 'Destination Country'
+    },
+    {
+      field: 'journeyDate',
+      renderCell: ({ value }) => dateFormatter(value, true)
+    },
+    {
+      field: 'returnDate',
+      renderCell: ({ value }) => dateFormatter(value, true)
+    },
+    {
+      field: 'numberOfTravelers',
+      headerName: 'Traverlers Number',
+      bodyClasses: 'text-center'
+    },
+    {
+      field: 'supplierName'
+    },
+    {
+      field: 'customerName'
+    },
+    {
+      field: 'phone',
+      headerName: 'Customer Phone'
+    },
+    {
+      field: 'email',
+      headerName: 'Customer Email'
+    },
+    {
+      field: 'netInvoiceAmount',
+      headerName: 'Total Invoice Amount'
+    },
+    {
+      field: 'totalPaidAmount'
+    },
+    {
+      field: 'totalDueAmount'
+    },
+    {
+      field: 'bookingStatus'
+    },
+    {
+      field: 'action',
+      headerName: 'Action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              className="btn btn-info shadow btn-xs sharp me-1"
+              title="Edit"
+              onClick={() => navigate(`/greetings-booking-setup/${row?.id}`)}>
+              <i className="fas fa-edit"></i>
+            </button>
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              title="Cancel"
+              onClick={() => handleBookingCancel(row?.id)}>
+              <i className="fas fa-times"></i>
+            </button>
+          </div>
+        );
+      }
+    }
+  ];
+  //#endregion
+
+  const { mutateAsync: declineBookingMutationAsync } = useGreetingsUpdate({
+    endpoint: '/api/Booking/GreetingsBookingStatusUpdate',
+    onSuccess: () => refetchAllBookings()
+  });
+
+  const { mutateAsync: emailEticketMutationAsync } = useGreetingsCreate({
+    endpoint: '/api/Email/SendEmail',
+    isMultiPart: true,
+    onSuccess: () => {}
+  });
+
+  const handleBookingCancel = async (id) => {
+    if (!id) return;
+
+    try {
+      const { data } = await greetingsAPI(
+        `/api/Email/GetEmailInfoForBookingCancel?bookingId=${id}`
+      );
+      const emailConfigs = data?.data;
+
+      const { isConfirmed } = await Swal.fire({
+        title: 'Do you want to cancel the request?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#9568FF',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No'
+      });
+
+      if (!isConfirmed) return;
+
+      await declineBookingMutationAsync({
+        id
+      });
+
+      const payload = {};
+      payload['subject'] = emailConfigs?.subject;
+      payload['body'] = emailConfigs?.htmlBody;
+      payload['to'] = emailConfigs?.to;
+      payload['cc'] = emailConfigs?.cc;
+
+      await emailEticketMutationAsync(payload);
+    } catch (error) {
+      Swal.fire({
+        title: 'Something went wrong',
+        text:
+          error?.response?.data?.message ??
+          'Email template not found, Please set the template.',
+        icon: 'error'
+      });
+    }
+  };
+
+  return (
+    <div>
+      <PageTitle activeMenu="Booking List" motherMenu="Inquiry & Bookings" />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header d-block">
+              <div className="d-flex justify-content-between">
+                <h4 className="card-title">Booking List</h4>
+                <div className="d-flex gap-2 align-items-center">
+                  <TableSearchBar placeholderText="Enter Request ID" />
+                  <button
+                    className={`action-btn-rounded ${
+                      show ? 'bg-danger' : 'bg-primary'
+                    }`}
+                    onClick={toggleFilterMenu}>
+                    <i
+                      className={`fa ${
+                        show ? 'fa-times' : 'fa-filter'
+                      } text-white fs-5 d-block`}
+                    />
+                  </button>
+                </div>
+              </div>
+
+              <FilterFormBuilder
+                show={show}
+                searchFields={searchFields}
+                setQueryFilters={setQueryFilters}
+              />
+            </div>
+
+            <div className="card-body">
+              <div className="table-container">
+                <CustomTable
+                  columns={tableColumns}
+                  data={allBookings?.data ?? []}
+                  tableLoading={allBookingsLoading}
+                />
+              </div>
+
+              <TablePagination
+                totalPages={allBookings?.totalPages}
+                totalRecords={allBookings?.totalRecords}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default GreetingsBookings;

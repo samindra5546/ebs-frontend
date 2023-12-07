@@ -14,12 +14,14 @@ import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
 import AccountingRoutes from './accounting/AccountingRoutes';
 import CRMRoutes from './crm/CRMRoutes';
 import FlightRoutes from './flight/FlightRoutes';
+import GreetingsRoutes from './greetings/GreetingsRoutes';
+import GroupFareRoutes from './groupFare/GroupFareRoutes';
 import InsuranceRoutes from './insurance/InsuranceRoutes';
 import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
+import GreetingsAdminOutlet from './outlets/GreetingsAdminOutlet';
+import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
 import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
-import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
-import GroupFareRoutes from './groupFare/GroupFareRoutes';
 import TourRoutes from './tour/Routes';
 
 //#region Lazy imports
@@ -101,7 +103,7 @@ const MainApp = () => {
               children: GroupFareRoutes
             },
             {
-              path: "",
+              path: '',
               element: <AccountingAdminOutlet />,
               children: AccountingRoutes
             },
@@ -114,6 +116,11 @@ const MainApp = () => {
               path: '',
               element: <CRMOutlet />,
               children: CRMRoutes
+            },
+            {
+              path: '',
+              element: <GreetingsAdminOutlet />,
+              children: GreetingsRoutes
             }
           ]
         },
