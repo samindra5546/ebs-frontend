@@ -205,7 +205,7 @@ const EmailTemplate = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {!!emailTemplateUpdate?.id ? 'Update' : 'Create'} Email Template
+                {!!emailId ? 'Update' : 'Create'} Email Template
               </h4>
             </div>
             <div className="card-body">
@@ -321,7 +321,7 @@ const EmailTemplate = () => {
                           <div className="pb-3">
                             {' '}
                             Format:
-                            {notificationOptionData.length > 0 ? (
+                            {notificationOptionData?.length > 0 ? (
                               notificationOptionData?.map(
                                 ({ name = '', id = '' }) => (
                                   <span
