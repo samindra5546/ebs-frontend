@@ -1,9 +1,10 @@
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
+import { dateFormatter } from '../../tour-utils/dateFormatter';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
-  bookingDate: null,
+  bookingDate: dateFormatter(new Date()),
   mobileNumber: null,
   bookingEmail: null,
   bookingName: null,
@@ -393,7 +394,7 @@ export function setPackageBookingForm(data, setValue) {
   setValue('bookingName', data?.name);
   setValue('bookingEmail', data?.email);
   setValue('invoiceAddress', data?.address);
-  setValue('bookingDate', data?.bookingDate);
+  data?.bookingDate && setValue('bookingDate', data?.bookingDate);
   setValue('mobileNumber', data?.mobileNumber);
 
   setTourPackageFormSection(data, setValue);
