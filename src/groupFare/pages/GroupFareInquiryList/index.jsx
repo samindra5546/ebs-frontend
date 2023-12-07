@@ -2,6 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
@@ -9,7 +12,6 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
-import InquiryListFilters from '../../components/InquiryList/InquiryListFilters';
 
 const GroupFareInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
@@ -54,6 +56,16 @@ const GroupFareInquiryList = () => {
       headerName: 'Contact Number'
     },
     {
+      field: 'address'
+    },
+    {
+      field: 'travelType'
+    },
+    {
+      field: 'originCountryName',
+      headerName: 'Origin Country'
+    },
+    {
       field: 'destinationCountryName',
       headerName: 'Destination Country'
     },
@@ -69,6 +81,9 @@ const GroupFareInquiryList = () => {
       field: 'numberOfTravelers',
       headerName: 'Traverlers Number',
       renderCell: ({ value }) => `${value} Person`
+    },
+    {
+      field: 'cabinClass'
     },
     {
       field: 'customerType'
@@ -116,6 +131,62 @@ const GroupFareInquiryList = () => {
   ];
 
   //#region Inquiry List Queries
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
+
+  const searchFields = [
+    {
+      name: 'Name',
+      label: 'Customer Name'
+    },
+    {
+      name: 'PhoneNumber'
+    },
+    {
+      name: 'NumberOfTravelers',
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'DestinationCountryId',
+      label: 'Destination Country',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
+      }
+    },
+    {
+      name: 'JourneyFromDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'JourneyToDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'ReturnFromDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'ReturnToDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    }
+  ];
+
   const {
     data: { data: allInquiries = {} } = {},
     isLoading: allInquiriesLoading,
@@ -189,10 +260,11 @@ const GroupFareInquiryList = () => {
             </div>
           </div>
 
-          <div className={`collapsible ${show ? 'open' : ''}`}>
-            <hr />
-            <InquiryListFilters setFilters={setQueryFilters} />
-          </div>
+          <FilterFormBuilder
+            show={show}
+            searchFields={searchFields}
+            setQueryFilters={setQueryFilters}
+          />
         </div>
 
         <div className="card-body table-container">
@@ -213,5 +285,3 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
-
-

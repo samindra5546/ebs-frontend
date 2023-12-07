@@ -19,6 +19,7 @@ const InsuranceInquiryCreation = () => {
       customerName: yup.string().required('Customer name is required'),
       phone: yup.string().required('Customer phone number is required'),
       email: yup.string().required('Customer email is required'),
+      address: yup.string().required('Address is required'),
       destinationCountryId: yup
         .number('Destination country is required')
         .transform((p, o) => (o === '' ? null : p))
@@ -64,6 +65,10 @@ const InsuranceInquiryCreation = () => {
       inputProps: {
         type: 'email'
       }
+    },
+    {
+      name: 'address',
+      required: true
     },
     {
       name: 'destinationCountryId',

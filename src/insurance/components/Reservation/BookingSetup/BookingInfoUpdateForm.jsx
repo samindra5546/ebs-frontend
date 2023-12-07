@@ -1,8 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useQuery } from '@tanstack/react-query';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
 import useInsuranceUpdate from '../../../hooks/useInsuranceUpdate';
@@ -11,9 +9,11 @@ import BookingInfo from './Booking/BookingInfo';
 import PaymentDetails from './Booking/PaymentDetails';
 import TravellersInformation from './Booking/TravellersInformation';
 
-const BookingInfoUpdateForm = () => {
-  const { bookingId } = useParams();
-
+const BookingInfoUpdateForm = ({
+  bookingInfo = {},
+  bookingInfoLoading = false,
+  bookingInfoRefetch = () => {}
+}) => {
   const bookingInfoUpdateSchema = yup
     .object({
       numberOfTravelers: yup
@@ -42,54 +42,30 @@ const BookingInfoUpdateForm = () => {
     })
     .required();
 
-  const { control, reset } = useForm({
+  const { control, setValue, reset } = useForm({
     mode: 'all',
-    resolver: yupResolver(bookingInfoUpdateSchema),
-    defaultValues: {
-      requestCode: '',
-      requestDate: null,
-      destinationCountryId: '',
-      journeyDate: null,
-      returnDate: null,
-      commonSupplierId: '',
-      customerName: '',
-      phoneCountryCode: '880',
-      phone: '',
-      email: '',
-      totalSupplierCost: '',
-      totalSellingPrice: '',
-      totalDiscount: '',
-      numberOfTravelers: 1,
-      bookingPassengers: [
-        {
-          id: 0,
-          passengerName: '',
-          dateOfBirth: null,
-          nationalityId: '',
-          passportNumber: '',
-          passportExpireDate: null
-        }
-      ]
-    }
+    resolver: yupResolver(bookingInfoUpdateSchema)
   });
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
-    data['bookingPassengers'] = !bookingPassengers?.length
+    const bookingPassengersData = !bookingPassengers?.length
       ? [{ id: 0 }]
       : bookingPassengers;
 
-    reset(data);
+    Object.entries(data).forEach(([key, value]) => {
+      setValue(key, value);
+    });
+
+    setValue('bookingPassengers', bookingPassengersData);
   };
 
-  const {
-    data: { data: bookingInfo } = {},
-    isLoading: bookingInfoLoading,
-    refetch: bookingInfoRefetch
-  } = useQuery([`/api/Booking/GetBookingInfo?BookingId=${bookingId}`], {
-    refetchOnReconnect: false,
-    refetchOnWindowFocus: false,
-    onSuccess: ({ data }) => setFormValues(data)
-  });
+  useEffect(() => {
+    if (bookingInfo?.id) {
+      setFormValues(bookingInfo);
+    } else {
+      reset();
+    }
+  }, [bookingInfo?.id]);
 
   const { mutate: bookingInfoMutation, isLoading: bookingInfoMutationLoading } =
     useInsuranceUpdate({
@@ -104,6 +80,7 @@ const BookingInfoUpdateForm = () => {
       bookingId: bookingInfo?.id
     }));
 
+    console.log(payload);
     bookingInfoMutation(payload);
   };
 
@@ -140,7 +117,7 @@ const BookingInfoUpdateForm = () => {
                     type="submit"
                     className="btn btn-primary"
                     disabled={bookingInfoMutationLoading}>
-                    {bookingInfoMutationLoading ? 'Loading...' : 'Save Changes'}
+                    {bookingInfoMutationLoading ? 'Saving...' : 'Save Booking'}
                   </button>
                   <button
                     type="button"

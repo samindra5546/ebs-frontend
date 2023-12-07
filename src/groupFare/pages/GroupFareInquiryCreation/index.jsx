@@ -48,6 +48,9 @@ const GroupFareInquiryCreation = () => {
       }
     },
     {
+      name: 'address'
+    },
+    {
       name: 'cabinClassId',
       label: 'Cabin Class',
       controller: ReactSelectInputController,

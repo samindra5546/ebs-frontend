@@ -200,7 +200,7 @@ export const PackageTag = () => {
         }
       />
 
-      <CreateOrBackToList path={'/package-tag/list'} title={'Back To List'} />
+      <CreateOrBackToList path={'/package-tag-list'} title={'Back To List'} />
 
       <div className="row">
         <div className="col-lg-12">
@@ -434,7 +434,7 @@ export const PackageTag = () => {
                           type="button"
                           onClick={() => {
                             packageTagId
-                              ? navigate('/package-tag/list')
+                              ? navigate('/package-tag-list')
                               : reset();
                           }}
                           className="btn btn-danger">
@@ -452,4 +452,3 @@ export const PackageTag = () => {
     </Fragment>
   );
 };
-

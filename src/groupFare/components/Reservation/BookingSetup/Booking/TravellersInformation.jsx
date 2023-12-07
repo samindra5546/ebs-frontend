@@ -1,12 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { Controller, useFieldArray, useFormState } from 'react-hook-form';
+import { useFieldArray, useFormState } from 'react-hook-form';
 import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
 import PhoneNumberInputController from '../../../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
-import flightAPI from '../../../../../flight/helpers/flightAPI';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const TravellersInformation = ({ control }) => {
@@ -20,18 +19,15 @@ const TravellersInformation = ({ control }) => {
     exact: true
   });
 
-  const { data: { data: nationalityOptions = [] } = {} } = useQuery(
-    ['/api/Country/DropdownForNationalities'],
-    async () => {
-      const { data } = await flightAPI('/api/Country/DropdownForNationalities');
-      return data;
-    }
-  );
   const { errors: formErrors } = useFormState({
     control,
     name: 'bookingPassengers',
     exact: true
   });
+
+  const { data: { data: nationalityOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForNationalities'
+  ]);
 
   const formInputs = [
     {
@@ -76,13 +72,14 @@ const TravellersInformation = ({ control }) => {
           + Traveller
         </button>
       </div>
+
       {bookingPassengers?.map((_, index) => {
         return (
           <div key={index} className="row">
             {index !== 0 && <hr className="mt-3" />}
             <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
               <h6 className="m-0">
-                <u>Segment {index + 1}:</u>
+                <u>Traveller {index + 1}:</u>
               </h6>{' '}
               <button
                 className="btn btn-danger"
@@ -92,13 +89,6 @@ const TravellersInformation = ({ control }) => {
                 <i className="fa fa-trash"></i>
               </button>
             </div>
-
-            <Controller
-              control={control}
-              name={'id'}
-              defaultValue={0}
-              render={({ field }) => <input hidden {...field} />}
-            />
 
             {/* Form  */}
             {formInputs.map(
@@ -131,6 +121,7 @@ const TravellersInformation = ({ control }) => {
           </div>
         );
       })}
+
       <div>
         {formErrors?.bookingPassengers?.message && (
           <span role="alert" className="d-block text-danger">
