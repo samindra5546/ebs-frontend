@@ -265,7 +265,7 @@ const InsuranceInquiryRequestResponse = () => {
             <button
               className="btn btn-warning shadow btn-xs sharp"
               title="Send Email"
-              onClick={() => setIdForEmail(row?.id)}>
+              onClick={() => setIdForEmail(inquiryId)}>
               <i className="fas fa-envelope"></i>
             </button>
           </div>

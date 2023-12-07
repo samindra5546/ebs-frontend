@@ -195,7 +195,7 @@ const PaymentMethodCardInformation = () => {
 
   return (
     <Fragment>
-    <div ref={inputFormRef} />
+      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Payment Card information"
         motherMenu="Configuration"

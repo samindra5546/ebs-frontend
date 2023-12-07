@@ -117,4 +117,3 @@ const BookingListFilters = ({ setFilters = () => {} }) => {
 };
 
 export default BookingListFilters;
-

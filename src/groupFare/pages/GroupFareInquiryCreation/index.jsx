@@ -286,4 +286,3 @@ const GroupFareInquiryCreation = () => {
 };
 
 export default GroupFareInquiryCreation;
-

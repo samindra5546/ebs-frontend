@@ -21,7 +21,7 @@ export const BookedPackageList = () => {
   const {
     data: allBookedPackage = {},
     isLoading: allBookedPackageLoading,
-    refetch : bookedPackageRefetch
+    refetch: bookedPackageRefetch
   } = useTourQuery(
     ['booked_package_list' + isHajjUmrahPackage, page, size],
     `/tourBookings?pageNumber=${page}&pageSize=${size}&isHajjUmrahPackage=${isHajjUmrahPackage}`,

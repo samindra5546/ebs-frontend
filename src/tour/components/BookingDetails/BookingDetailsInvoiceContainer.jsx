@@ -133,4 +133,3 @@ const BookingInvoiceModal = ({
 };
 
 export default BookingInvoiceModal;
-

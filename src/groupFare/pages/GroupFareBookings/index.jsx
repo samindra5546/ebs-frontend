@@ -248,4 +248,3 @@ const GroupFareBookings = () => {
 };
 
 export default GroupFareBookings;
-

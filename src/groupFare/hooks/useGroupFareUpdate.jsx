@@ -31,4 +31,3 @@ const useGroupFareUpdate = ({
 };
 
 export default useGroupFareUpdate;
-

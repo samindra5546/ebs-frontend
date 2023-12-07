@@ -488,4 +488,3 @@ const B2CService = () => {
 };
 
 export default B2CService;
-

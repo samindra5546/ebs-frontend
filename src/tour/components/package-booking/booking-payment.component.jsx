@@ -93,4 +93,3 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
     </Fragment>
   );
 };
-

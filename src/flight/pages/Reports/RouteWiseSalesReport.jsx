@@ -400,4 +400,3 @@ const RouteWiseSalesReport = () => {
 };
 
 export default RouteWiseSalesReport;
-

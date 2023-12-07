@@ -229,7 +229,7 @@ const InsuranceInquiryList = () => {
       const emailConfigs = data?.data;
 
       const { isConfirmed } = await Swal.fire({
-        title: 'Do you want to cancel the request?',
+        title: 'Do you want to decline the request?',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#9568FF',

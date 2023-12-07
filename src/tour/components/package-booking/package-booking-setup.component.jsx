@@ -238,8 +238,8 @@ export const PackageBookingSetup = () => {
               bookingData?.id
                 ? '/booked-package'
                 : inquiryData?.inquiryType === 1
-                ? '/general-inquiry'
-                : '/tour-package-inquiry'
+                  ? '/general-inquiry'
+                  : '/tour-package-inquiry'
             }>
             Back to List View
           </Link>
