@@ -27,13 +27,17 @@ const GreetingsInquiryRequestResponse = () => {
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
     .object({
-      numberOfTravelers: yup
-        .number('Number of travellers is required')
-        .typeError('Number of travellers must be a number')
-        .integer('Number of travellers must be a whole number')
-        .min(1, 'Number of travellers must be greater than 0')
-        .required('Number of travellers is required'),
-      inquiryResponseDto: yup
+      inquiryRegistration: yup
+        .object({
+          numberOfTravelers: yup
+            .number('Number of travellers is required')
+            .typeError('Number of travellers must be a number')
+            .integer('Number of travellers must be a whole number')
+            .min(1, 'Number of travellers must be greater than 0')
+            .required('Number of travellers is required')
+        })
+        .required(),
+      inquiryResponse: yup
         .object({
           inquiryStatus: yup
             .number('Status is required')
@@ -55,7 +59,7 @@ const GreetingsInquiryRequestResponse = () => {
   const { control, handleSubmit, setValue, reset } = useForm({
     resolver: yupResolver(inquiryResponseSchema),
     mode: 'all',
-    defaultValues: { inquiryResponseDto: { id: 0 } }
+    defaultValues: { inquiryResponse: { id: 0 } }
   });
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
@@ -64,14 +68,16 @@ const GreetingsInquiryRequestResponse = () => {
 
   const formInputs = [
     {
-      name: 'requestId',
+      name: 'inquiryRegistration.requestCode',
+      label: 'Request Id',
       required: true,
       inputProps: {
         readOnly: true
       }
     },
     {
-      name: 'requestDate',
+      name: 'inquiryRegistration.requestDate',
+      label: 'Request Date',
       controller: DatePickerController,
       required: true,
       inputProps: {
@@ -79,14 +85,15 @@ const GreetingsInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'customerName',
+      name: 'inquiryRegistration.customerName',
+      label: 'Customer Name',
       required: true,
       inputProps: {
         readOnly: true
       }
     },
     {
-      name: 'email',
+      name: 'inquiryRegistration.email',
       label: 'Customer Email',
       required: true,
       inputProps: {
@@ -104,21 +111,16 @@ const GreetingsInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'address',
+      name: 'inquiryRegistration.flightNumber',
+      label: 'Flight Number',
       required: true,
       inputProps: {
         readOnly: true
       }
     },
     {
-      name: 'flightNumber',
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
-      name: 'flightDate',
+      name: 'inquiryRegistration.flightDate',
+      label: 'Flight Date',
       required: true,
       inputProps: {
         readOnly: true
@@ -126,20 +128,21 @@ const GreetingsInquiryRequestResponse = () => {
       controller: DatePickerController
     },
     {
-      name: 'numberOfTravelers',
+      name: 'inquiryRegistration.numberOfTravelers',
+      label: 'Number of Travellers',
       required: true,
       inputProps: {
         type: 'number'
       }
     },
     {
-      name: 'inquiryResponseDto.nextReminderDate',
+      name: 'inquiryResponse.nextReminderDate',
       label: 'Next Reminder Date',
       required: true,
       controller: DatePickerController
     },
     {
-      name: 'inquiryResponseDto.inquiryStatus',
+      name: 'inquiryResponse.inquiryStatus',
       label: 'Status',
       required: true,
       controller: SelectInputController,
@@ -148,26 +151,33 @@ const GreetingsInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'inquiryResponseDto.responseMessage',
+      name: 'inquiryResponse.responseMessage',
       label: 'Response Message',
       required: true,
       controller: TextAreaInputController
     }
   ];
 
-  const setFormValues = (data) => {
-    formInputs.forEach((el) => {
-      if (data[el.name]) {
-        setValue(el.name, data[el.name]);
-      }
+  const setFormValues = (data = {}) => {
+    [
+      'requestCode',
+      'requestDate',
+      'customerName',
+      'email',
+      'phone',
+      'flightNumber',
+      'flightDate',
+      'numberOfTravelers'
+    ].map((e) => {
+      setValue(`inquiryRegistration.${e}`, data[e]);
     });
   };
 
   const setInquiryResponseFormValues = (data) => {
-    setValue('inquiryResponseDto.id', data?.id);
-    setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatusId);
-    setValue('inquiryResponseDto.responseMessage', data?.responseMessage);
-    setValue('inquiryResponseDto.nextReminderDate', data?.nextReminderDate);
+    setValue('inquiryResponse.id', data?.id);
+    setValue('inquiryResponse.inquiryStatus', data?.inquiryStatusId);
+    setValue('inquiryResponse.responseMessage', data?.responseMessage);
+    setValue('inquiryResponse.nextReminderDate', data?.nextReminderDate);
 
     window.scrollTo({
       behavior: 'smooth',
@@ -183,7 +193,7 @@ const GreetingsInquiryRequestResponse = () => {
     refetch: refetchInquiryRequestDetails
   } = useQuery(
     [
-      `/api/Inquiry/GetGreetingsBookingInfoForInquiryResponse?GreetingsBookingId=${inquiryId}`
+      `/api/Inquiry/GetGreetingBookingInfoForInquiryResponse?GreetingBookingId=${inquiryId}`
     ],
     {
       refetchOnReconnect: false,
@@ -199,7 +209,7 @@ const GreetingsInquiryRequestResponse = () => {
     isLoading: allInquiryRequestResponseHistoryLoading,
     refetch: refetchAllInquiryRequestResponseHistory
   } = useQuery([
-    `/api/Inquiry/GetGreetingsBookingInquiryResponseList?GreetingsBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
+    `/api/Inquiry/GetGreetingInquiryResponseList?GreetingBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   const tableColumns = [
@@ -264,7 +274,7 @@ const GreetingsInquiryRequestResponse = () => {
     mutate: inquiryResponseMutation,
     isLoading: inquiryResponseMutationLoading
   } = useGreetingsUpdate({
-    endpoint: '/api/Inquiry/GreetingsBookingAndResponseUpdate',
+    endpoint: '/api/Inquiry/GreetingBookingAndResponseUpdate',
     onSuccess: async () => {
       await refetchInquiryRequestDetails();
       handleFormReset();
@@ -272,10 +282,11 @@ const GreetingsInquiryRequestResponse = () => {
     }
   });
 
-  const handleFormSubmit = (data) => {
-    data['id'] = inquiryRequestDetails?.greetingsBookingId;
-    data['inquiryResponseDto'].bookingId =
-      inquiryRequestDetails?.greetingsBookingId;
+  const handleFormSubmit = ({ phoneCountryCode, phone, ...data }) => {
+    data['inquiryRegistration'].id = inquiryRequestDetails?.id;
+    data['inquiryResponse'].greetingBookingId = inquiryRequestDetails?.id;
+    data['inquiryRegistration'].phone = phone;
+    data['inquiryRegistration'].phoneCountryCode = phoneCountryCode;
 
     inquiryResponseMutation(data);
   };
@@ -346,4 +357,3 @@ const GreetingsInquiryRequestResponse = () => {
 };
 
 export default GreetingsInquiryRequestResponse;
-
