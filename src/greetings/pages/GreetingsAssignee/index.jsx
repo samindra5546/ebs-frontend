@@ -106,16 +106,7 @@ const GreetingsAssignee = () => {
 
   const searchFields = [
     {
-      name: 'assigneeName'
-    },
-    {
-      name: 'designation'
-    },
-    {
-      name: 'ContactPerson'
-    },
-    {
-      name: 'organization'
+      name: 'assigneeCode'
     }
   ];
 
@@ -125,7 +116,7 @@ const GreetingsAssignee = () => {
     refetch: allGreetingsRefetch
   } = useQuery(
     [
-      `/api/Assignee/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}&${queryFilters}`
+      `/api/Assignee/GetAll?PageNumber=${page}&PageSize=${size}&AssigneeName=${searchParam}&${queryFilters}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -336,4 +327,6 @@ const GreetingsAssignee = () => {
 };
 
 export default GreetingsAssignee;
+
+
 

@@ -1,10 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -21,15 +19,10 @@ const GreetingsInquiryRegistration = () => {
   const inquiryCreationSchema = yup
     .object({
       customerName: yup.string().required('Customer name is required'),
+      flightNumber: yup.string().required('Flight number is required'),
       phone: yup.string().required('Customer phone number is required'),
       email: yup.string().required('Customer email is required'),
-      address: yup.string().required('Address is required'),
-      destinationCountryId: yup
-        .number('The field cannot be left blank.')
-        .typeError('The field cannot be left blank.')
-        .required('The field cannot be left blank.'),
-      journeyDate: yup.date().required('Journey date is required'),
-      returnDate: yup.date().required('Return date is required'),
+      flightDate: yup.date().required('Flight date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
@@ -42,10 +35,6 @@ const GreetingsInquiryRegistration = () => {
   const { control, handleSubmit, setValue, setFocus, reset } = useValidatedForm(
     inquiryCreationSchema
   );
-
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
-  ]);
 
   const formInputs = [
     {
@@ -70,40 +59,25 @@ const GreetingsInquiryRegistration = () => {
       }
     },
     {
-      name: 'address',
-      required: true
-    },
-    {
-      name: 'journeyDate',
-      required: true,
-      controller: DatePickerController,
-      inputProps: {
-        dateOnly: true
-      }
-    },
-    {
-      name: 'returnDate',
-      required: true,
-      controller: DatePickerController,
-      inputProps: {
-        dateOnly: true
-      }
-    },
-    {
-      name: 'destinationCountryId',
-      label: 'Destination Country',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: countryOptions
-      }
-    },
-    {
       name: 'numberOfTravelers',
       required: true,
       inputProps: {
         type: 'number'
       }
+    },
+    {
+      name: 'flightDate',
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
+    },
+    {
+      name: 'flightNumber'
+    },
+    {
+      name: 'address'
     }
   ];
 
@@ -117,7 +91,7 @@ const GreetingsInquiryRegistration = () => {
 
   const { mutate: inquiryCreateMutation, isLoading: inquiryCreateLoading } =
     useGreetingsCreate({
-      endpoint: '/api/Inquiry/GreetingsInquiryRegistraionAdd',
+      endpoint: '/api/Inquiry/GreetingInquiryRegistrationAdd',
       onSuccess: ({ data }) => {
         setInquiryForUpdate(data?.data);
         setFormValues(data?.data);
@@ -126,7 +100,7 @@ const GreetingsInquiryRegistration = () => {
 
   const { mutate: inquiryUpdateMutation, isLoading: inquiryUpdateLoading } =
     useGreetingsUpdate({
-      endpoint: '/api/Inquiry/GreetingsInquiryRegistraionUpdate',
+      endpoint: '/api/Inquiry/GreetingInquiryRegistrationUpdate',
       onSuccess: ({ data }) => {
         setInquiryForUpdate(data?.data);
         setFormValues(data?.data);
@@ -227,3 +201,4 @@ const GreetingsInquiryRegistration = () => {
 };
 
 export default GreetingsInquiryRegistration;
+

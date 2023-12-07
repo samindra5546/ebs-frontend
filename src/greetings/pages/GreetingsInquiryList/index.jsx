@@ -73,14 +73,16 @@ const GreetingsInquiryList = () => {
       bodyClasses: 'text-center'
     },
     {
-      field: 'customerType'
+      field: 'customerTypeName',
+      headerName: 'Customer Type'
     },
     {
       field: 'nextReminderDate',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'inquiryStatus'
+      field: 'inquiryStatusName',
+      headerName: 'Inquiry Status'
     },
     {
       field: 'action',
@@ -280,3 +282,4 @@ const GreetingsInquiryList = () => {
 };
 
 export default GreetingsInquiryList;
+
