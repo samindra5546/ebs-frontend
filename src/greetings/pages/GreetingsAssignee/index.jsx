@@ -18,11 +18,12 @@ import { scrollToForm } from '../../../utilities/helperUtils';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../../hooks/useGreetingsDelete';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
+import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
 
 const GreetingsAssignee = () => {
-  // const [show, setShow] = useState(false);
-  // const [queryFilters, setQueryFilters] = useState('');
-  const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
+  const [show, setShow] = useState(false);
+  const [queryFilters, setQueryFilters] = useState('');
+  const [greetingIdForUpdate, setGreetingsIdForUpdate] = useState(null);
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   //#region Greetings Forms
@@ -38,8 +39,7 @@ const GreetingsAssignee = () => {
         .required('Email is required'),
       designation: yup.string().required('Designation is required'),
       organization: yup.string().required('Organization is required'),
-      remarks: yup.string().required('Remarks is required'),
-      status: yup.boolean().required('Status is required')
+      remarks: yup.string().required('Remarks is required')
     })
     .required();
 
@@ -63,7 +63,7 @@ const GreetingsAssignee = () => {
     },
     {
       name: 'email',
-      label: 'Phone Address',
+      label: 'Email Address',
       required: true,
       inputProps: {
         type: 'email'
@@ -83,7 +83,7 @@ const GreetingsAssignee = () => {
       controller: TextAreaInputController
     },
     {
-      name: 'status',
+      name: 'isActive',
       required: true,
       controller: SwitchInputController,
       inputProps: {
@@ -104,37 +104,28 @@ const GreetingsAssignee = () => {
 
   //#region Greetings Queries
 
-  // const searchFields = [
-  //   {
-  //     name: 'SupplierCode'
-  //   },
-  //   {
-  //     name: 'SupplierType',
-  //     controller: SelectInputController,
-  //     inputProps: {
-  //       options: supplierTypeOptions
-  //     }
-  //   },
-  //   {
-  //     name: 'CountryId',
-  //     label: 'Country Name',
-  //     controller: ReactSelectInputController,
-  //     inputProps: {
-  //       options: countryOptions
-  //     }
-  //   },
-  //   {
-  //     name: 'ContactPerson'
-  //   }
-  // ];
+  const searchFields = [
+    {
+      name: 'assigneeName'
+    },
+    {
+      name: 'designation'
+    },
+    {
+      name: 'ContactPerson'
+    },
+    {
+      name: 'organization'
+    }
+  ];
 
   const {
     data: { data: allGreetings = {} } = {},
     isLoading: allGreetingsSupplierLoading,
-    refetch: allGreetingsSupplierRefetch
+    refetch: allGreetingsRefetch
   } = useQuery(
     [
-      `/api/Supplier/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+      `/api/Assignee/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}&${queryFilters}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -143,21 +134,21 @@ const GreetingsAssignee = () => {
     }
   );
 
-  // const toggleFilterMenu = () => {
-  //   setShow((prev) => {
-  //     if (!prev) {
-  //       return true;
-  //     }
+  const toggleFilterMenu = () => {
+    setShow((prev) => {
+      if (!prev) {
+        return true;
+      }
 
-  //     setQueryFilters('');
-  //     return false;
-  //   });
-  // };
+      setQueryFilters('');
+      return false;
+    });
+  };
 
-  const { data: { data: supplierForUpdate = {} } = {} } = useQuery(
-    [`/api/Supplier/Get/${supplierIdForUpdate}`],
+  const { data: { data: greetingForUpdate = {} } = {} } = useQuery(
+    [`/api/Assignee/Get/${greetingIdForUpdate}`],
     {
-      enabled: !!supplierIdForUpdate,
+      enabled: !!greetingIdForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
       }
@@ -197,7 +188,8 @@ const GreetingsAssignee = () => {
       field: 'remarks'
     },
     {
-      field: 'status',
+      field: 'isActive',
+      headerName: 'Status',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
@@ -210,7 +202,7 @@ const GreetingsAssignee = () => {
             <button
               className="btn btn-warning shadow btn-xs sharp me-1"
               title="Edit"
-              onClick={() => setSupplierIdForUpdate(row?.id)}>
+              onClick={() => setGreetingsIdForUpdate(row?.id)}>
               <i className="fas fa-edit"></i>
             </button>
             <button
@@ -227,43 +219,43 @@ const GreetingsAssignee = () => {
   //#endregion
 
   //#region Greetings Mutations
-  const { mutate: supplierCreateMutation, isLoading: supplierCreateLoading } =
+  const { mutate: greetingsCreateMutation, isLoading: greetingsCreateLoading } =
     useGreetingsCreate({
-      endpoint: '/api/Supplier/Add',
+      endpoint: '/api/Assignee/Add',
       onSuccess: () => {
-        allGreetingsSupplierRefetch();
+        allGreetingsRefetch();
         reset();
       }
     });
 
-  const { mutate: supplierUpdateMutation, isLoading: supplierUpdateLoading } =
+  const { mutate: greetingsUpdateMutation, isLoading: greetingsUpdateLoading } =
     useGreetingsUpdate({
-      endpoint: '/api/Supplier/Update',
+      endpoint: '/api/Assignee/Update',
       onSuccess: () => {
         reset();
-        setSupplierIdForUpdate(null);
-        allGreetingsSupplierRefetch();
+        setGreetingsIdForUpdate(null);
+        allGreetingsRefetch();
       }
     });
 
-  const { mutate: supplierDeleteMutation } = useGreetingsDelete({
-    endpoint: '/api/Supplier/Delete',
+  const { mutate: greetingDeleteMutation } = useGreetingsDelete({
+    endpoint: '/api/Assignee/Delete',
     onSuccess: () => {
-      allGreetingsSupplierRefetch();
+      allGreetingsRefetch();
     }
   });
 
   const handleFormSubmit = (data) => {
-    if (supplierIdForUpdate) {
-      data['id'] = supplierIdForUpdate;
-      supplierUpdateMutation(data);
+    if (greetingIdForUpdate) {
+      data['id'] = greetingIdForUpdate;
+      greetingsUpdateMutation(data);
     } else {
-      supplierCreateMutation(data);
+      greetingsCreateMutation(data);
     }
   };
 
   const handleFormReset = () => {
-    setSupplierIdForUpdate(null);
+    setGreetingsIdForUpdate(null);
     reset();
   };
 
@@ -273,7 +265,7 @@ const GreetingsAssignee = () => {
     const { isConfirmed } = await deleteConfirmation();
     if (!isConfirmed) return;
 
-    supplierDeleteMutation(id);
+    greetingDeleteMutation(id);
   };
 
   //#endregion
@@ -291,9 +283,9 @@ const GreetingsAssignee = () => {
             <SimpleFormBuilder control={control} formInputs={formInputs} />
             <SimpleFormActions
               onFormReset={handleFormReset}
-              onUpdateReset={() => setFormValues(supplierForUpdate)}
-              isUpdating={!!supplierForUpdate?.id}
-              isLoading={supplierCreateLoading || supplierUpdateLoading}
+              onUpdateReset={() => setFormValues(greetingForUpdate)}
+              isUpdating={!!greetingForUpdate?.id}
+              isLoading={greetingsCreateLoading || greetingsUpdateLoading}
             />
           </form>
         </div>
@@ -305,7 +297,7 @@ const GreetingsAssignee = () => {
             <h4 className="card-title">Assignee List</h4>
             <div className="d-flex gap-2 align-items-center">
               <TableSearchBar placeholderText="Name" />
-              {/* <button
+              <button
                 className={`action-btn-rounded ${
                   show ? 'bg-danger' : 'bg-primary'
                 }`}
@@ -315,15 +307,15 @@ const GreetingsAssignee = () => {
                     show ? 'fa-times' : 'fa-filter'
                   } text-white fs-5 d-block`}
                 />
-              </button> */}
+              </button>
             </div>
           </div>
 
-          {/* <FilterFormBuilder
+          <FilterFormBuilder
             show={show}
             searchFields={searchFields}
             setQueryFilters={setQueryFilters}
-          /> */}
+          />
         </div>
 
         <div className="card-body">
@@ -344,3 +336,4 @@ const GreetingsAssignee = () => {
 };
 
 export default GreetingsAssignee;
+
