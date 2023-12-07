@@ -4,14 +4,13 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
 import greetingsAPI from '../../helpers/greetingsAPI';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
@@ -23,10 +22,6 @@ const GreetingsBookings = () => {
   const navigate = useNavigate();
 
   //#region Greetings Booking Queries
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
-  ]);
-
   const { data: { data: paymentStatusOptions = [] } = {} } = useQuery([
     '/api/Booking/GetDropdownForPaymentStatus'
   ]);
@@ -37,12 +32,7 @@ const GreetingsBookings = () => {
       label: 'Customer Name'
     },
     {
-      name: 'DestinationCountryId',
-      label: 'Destination Country',
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: countryOptions
-      }
+      name: 'FlightNumber'
     },
     {
       name: 'FromDate',
@@ -98,24 +88,8 @@ const GreetingsBookings = () => {
       headerName: 'Request Id'
     },
     {
-      field: 'destinationCountryName',
-      headerName: 'Destination Country'
-    },
-    {
-      field: 'journeyDate',
-      renderCell: ({ value }) => dateFormatter(value, true)
-    },
-    {
-      field: 'returnDate',
-      renderCell: ({ value }) => dateFormatter(value, true)
-    },
-    {
-      field: 'numberOfTravelers',
-      headerName: 'Traverlers Number',
-      bodyClasses: 'text-center'
-    },
-    {
-      field: 'supplierName'
+      field: 'requestDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'customerName'
@@ -129,8 +103,23 @@ const GreetingsBookings = () => {
       headerName: 'Customer Email'
     },
     {
+      field: 'flightNumber'
+    },
+    {
+      field: 'flightDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'numberOfTravelers',
+      headerName: 'Traverlers Number',
+      bodyClasses: 'text-center'
+    },
+    {
+      field: 'asigneeName'
+    },
+    {
       field: 'netInvoiceAmount',
-      headerName: 'Total Invoice Amount'
+      headerName: 'Total Service Amount'
     },
     {
       field: 'totalPaidAmount'

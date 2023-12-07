@@ -29,6 +29,7 @@ const TravellersInformation = ({ control }) => {
     },
     {
       name: 'phone',
+      label: 'Phone Number',
       controller: PhoneNumberInputController,
       inputProps: {
         countryCodeKey: 'phoneCountryCode'
