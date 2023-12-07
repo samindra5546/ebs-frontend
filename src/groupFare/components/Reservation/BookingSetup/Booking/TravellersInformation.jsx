@@ -3,7 +3,6 @@ import React from 'react';
 import { useFieldArray, useFormState } from 'react-hook-form';
 import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
-import PhoneNumberInputController from '../../../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
@@ -35,20 +34,12 @@ const TravellersInformation = ({ control }) => {
       required: true
     },
     {
-      name: 'phone',
-      controller: PhoneNumberInputController,
-      inputProps: {
-        countryCodeKey: 'phoneCountryCode'
-      }
-    },
-    {
       name: 'dateOfBirth',
       controller: DatePickerController
     },
     {
       name: 'nationalityId',
       label: 'Nationality',
-      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: nationalityOptions
