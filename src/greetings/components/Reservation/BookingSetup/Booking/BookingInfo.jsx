@@ -45,7 +45,7 @@ const BookingInfo = ({ control }) => {
       }
     },
     {
-      name: 'commonSupplierId',
+      name: 'supplierId',
       label: 'Supplier',
       controller: SelectInputController,
       required: true,

@@ -58,7 +58,7 @@ const BookingInfo = ({ control }) => {
       controller: DatePickerController
     },
     {
-      name: 'commonSupplierId',
+      name: 'supplierId',
       label: 'Supplier',
       controller: SelectInputController,
       inputProps: {

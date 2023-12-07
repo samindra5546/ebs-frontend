@@ -17,7 +17,7 @@ import TravellersInformation from './Booking/TravellersInformation';
 //   "destinationCountryId": 228,
 //   "journeyDate": "2023-12-15T11:45:20",
 //   "returnDate": "2023-12-20T11:45:20",
-//   "commonSupplierId": 1,
+//   "supplierId": 1,
 //   "numberOfTravelers": 1,
 //   "serviceDescription": "fbdfbdf",
 //   "termsAndConditions": "",
@@ -62,7 +62,7 @@ const BookingInfoUpdateForm = ({
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
-      commonSupplierId: yup
+      supplierId: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
@@ -89,13 +89,9 @@ const BookingInfoUpdateForm = ({
       bookingPassengers: yup
         .array()
         .of(
-          yup.object({
+          yup.object().shape({
             passengerName: yup
               .string()
-              .required('The field cannot be left blank.'),
-            nationalityId: yup
-              .number()
-              .typeError('The field cannot be left blank.')
               .required('The field cannot be left blank.')
           })
         )

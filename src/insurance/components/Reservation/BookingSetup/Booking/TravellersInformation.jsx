@@ -1,10 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useFieldArray, useFormState } from 'react-hook-form';
-import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
 import PhoneNumberInputController from '../../../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
@@ -25,23 +22,10 @@ const TravellersInformation = ({ control }) => {
     exact: true
   });
 
-  const { data: { data: nationalityOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForNationalities'
-  ]);
-
   const formInputs = [
     {
       name: 'passengerName',
       required: true
-    },
-    {
-      name: 'nationalityId',
-      label: 'Nationality',
-      required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: nationalityOptions
-      }
     },
     {
       name: 'phone',
@@ -49,17 +33,6 @@ const TravellersInformation = ({ control }) => {
       inputProps: {
         countryCodeKey: 'phoneCountryCode'
       }
-    },
-    {
-      name: 'dateOfBirth',
-      controller: DatePickerController
-    },
-    {
-      name: 'passportNumber'
-    },
-    {
-      name: 'passportExpireDate',
-      controller: DatePickerController
     }
   ];
 
