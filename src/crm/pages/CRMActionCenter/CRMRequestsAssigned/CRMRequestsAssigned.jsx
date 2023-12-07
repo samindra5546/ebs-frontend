@@ -25,7 +25,7 @@ const CRMRequestsAssigned = () => {
     refetch: refetchAllAssignedRequest
   } = useQuery(
     [
-      `/api/Support/GetAllAssignedRequest?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      `/api/Support/GetAllAssignedRequest?CustomerId=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
     ],
     {
       onSuccess: ({ response = {} }) => {
@@ -41,7 +41,7 @@ const CRMRequestsAssigned = () => {
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">Requests Assigned List</h4>
           <div className="d-flex gap-2 align-items-center">
-            <TableSearchBar placeholderText={'Enter Support Id'} />
+            <TableSearchBar placeholderText={'Enter Customer Id'} />
             <CRMAdvanceFilterIcon
               show={show}
               handleShow={handleShow}

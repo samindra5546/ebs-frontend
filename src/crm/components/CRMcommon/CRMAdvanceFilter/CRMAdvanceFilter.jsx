@@ -19,10 +19,10 @@ const CRMAdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
   ]);
 
   const filterFileds = [
-    {
-      name: 'CustomerId',
-      controller: TextInputController
-    },
+    // {
+    //   name: 'CustomerId',
+    //   controller: TextInputController
+    // },
     {
       name: 'ServiceId',
       controller: SelectInputController,
