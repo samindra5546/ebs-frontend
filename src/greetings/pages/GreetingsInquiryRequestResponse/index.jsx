@@ -6,7 +6,6 @@ import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
@@ -28,13 +27,6 @@ const GreetingsInquiryRequestResponse = () => {
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
     .object({
-      destinationCountryId: yup
-        .number('Destination country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Destination country must be a whole number')
-        .required('Destination country is required'),
-      journeyDate: yup.date().required('Journey date is required'),
-      returnDate: yup.date().required('Return date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
@@ -66,10 +58,6 @@ const GreetingsInquiryRequestResponse = () => {
     defaultValues: { inquiryResponseDto: { id: 0 } }
   });
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
-  ]);
-
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
     '/api/Inquiry/DropdownForInquiryResponseStatus'
   ]);
@@ -77,7 +65,6 @@ const GreetingsInquiryRequestResponse = () => {
   const formInputs = [
     {
       name: 'requestId',
-      label: 'Inquiry Id',
       required: true,
       inputProps: {
         readOnly: true
@@ -85,7 +72,6 @@ const GreetingsInquiryRequestResponse = () => {
     },
     {
       name: 'requestDate',
-      label: 'Inquiry Date',
       controller: DatePickerController,
       required: true,
       inputProps: {
@@ -125,29 +111,19 @@ const GreetingsInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'destinationCountryId',
-      label: 'Destination Country',
+      name: 'flightNumber',
       required: true,
-      controller: ReactSelectInputController,
       inputProps: {
-        options: countryOptions
+        readOnly: true
       }
     },
     {
-      name: 'journeyDate',
+      name: 'flightDate',
       required: true,
-      controller: DatePickerController,
       inputProps: {
-        dateOnly: true
-      }
-    },
-    {
-      name: 'returnDate',
-      required: true,
-      controller: DatePickerController,
-      inputProps: {
-        dateOnly: true
-      }
+        readOnly: true
+      },
+      controller: DatePickerController
     },
     {
       name: 'numberOfTravelers',
@@ -164,7 +140,7 @@ const GreetingsInquiryRequestResponse = () => {
     },
     {
       name: 'inquiryResponseDto.inquiryStatus',
-      label: 'Inquiry Status',
+      label: 'Status',
       required: true,
       controller: SelectInputController,
       inputProps: {
@@ -370,3 +346,4 @@ const GreetingsInquiryRequestResponse = () => {
 };
 
 export default GreetingsInquiryRequestResponse;
+

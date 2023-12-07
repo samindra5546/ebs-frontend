@@ -10,10 +10,7 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import {
-  dateFormatter,
-  prettyDateTime
-} from '../../../utilities/dateFormatter';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
 import greetingsAPI from '../../helpers/greetingsAPI';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
@@ -60,16 +57,13 @@ const GreetingsInquiryList = () => {
       headerName: 'Contact Number'
     },
     {
-      field: 'destinationCountryName',
-      headerName: 'Destination Country'
+      field: 'address'
     },
     {
-      field: 'journeyDate',
-      renderCell: ({ value }) => dateFormatter(value, true)
+      field: 'flightNumber'
     },
     {
-      field: 'returnDate',
-      renderCell: ({ value }) => dateFormatter(value, true)
+      field: 'flightDate'
     },
     {
       field: 'numberOfTravelers',
@@ -82,9 +76,6 @@ const GreetingsInquiryList = () => {
     {
       field: 'nextReminderDate',
       renderCell: ({ value }) => prettyDateTime(value, true)
-    },
-    {
-      field: 'customerStatus'
     },
     {
       field: 'inquiryStatus'
@@ -313,3 +304,4 @@ const GreetingsInquiryList = () => {
 };
 
 export default GreetingsInquiryList;
+
