@@ -14,7 +14,7 @@ import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
 
-const GreetingsInquiryCreation = () => {
+const GreetingsInquiryRegistration = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
 
@@ -150,14 +150,14 @@ const GreetingsInquiryCreation = () => {
   return (
     <div>
       <PageTitle
-        activeMenu="Inquiry Creation"
+        activeMenu="Inquiry Registration"
         motherMenu="Inquiry & Bookings"
       />
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Inquiry Creation</h4>
+              <h4 className="card-title">Inquiry Registration</h4>
 
               {!!inquiryForUpdate?.id && (
                 <button
@@ -226,4 +226,4 @@ const GreetingsInquiryCreation = () => {
   );
 };
 
-export default GreetingsInquiryCreation;
+export default GreetingsInquiryRegistration;
