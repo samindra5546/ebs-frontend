@@ -10,6 +10,8 @@ import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetails
 import MailConfiguration from './MailConfiguration';
 
 const BookingInvoiceModal = ({
+  rowId = null,
+  notificationArea = 'TOUR_BOOKING',
   bookingId: bookingPackageID,
   show,
   setShow
@@ -22,8 +24,12 @@ const BookingInvoiceModal = ({
   );
 
   const { data: mailData, refetch } = useTourQuery(
-    ['mailData', bookingPackageID],
-    `/email/getEmailData?id=${bookingPackageID}&area=TOUR_BOOKING`
+    ['mailData', bookingPackageID, rowId],
+    `/email/getEmailData?id=${bookingPackageID}&area=${notificationArea}`,
+    {},
+    {
+      claimId: rowId
+    }
   );
 
   const [isDownloading, setIsDownloading] = useState(false);
@@ -133,4 +139,3 @@ const BookingInvoiceModal = ({
 };
 
 export default BookingInvoiceModal;
-

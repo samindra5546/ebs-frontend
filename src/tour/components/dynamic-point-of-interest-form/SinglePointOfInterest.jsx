@@ -79,7 +79,7 @@ function SinglePointOfInterest({
                             {...field}
                             type="text"
                             className="form-control"
-                            placeholder="Points of Interest Name Here"
+                            placeholder="Write Points of Interest Name Here"
                           />
 
                           {error && (

@@ -52,7 +52,10 @@ export function getPackageBookingFormSchema() {
   const adultSchema = yup.array().of(
     yup.object().shape({
       name: yup.string().notRequired(),
-      mobileNumber: yup.string().notRequired(),
+      mobileNumber: yup
+        .string()
+        .matches(/^[0-9\,\-\+\(\)\s]*$/gm, 'Invalid character used') //eslint-disable-line
+        .notRequired(),
       emailAddress: yup
         .string()
         .email('Email is not properly formatted')
@@ -71,7 +74,10 @@ export function getPackageBookingFormSchema() {
   const childSchema = yup.array().of(
     yup.object().shape({
       name: yup.string().notRequired(),
-      mobileNumber: yup.string().notRequired(),
+      mobileNumber: yup
+        .string()
+        .matches(/^[0-9\,\-\+\(\)\s]*$/gm, 'Invalid character used') //eslint-disable-line
+        .notRequired(),
       emailAddress: yup
         .string()
         .email('Email is not properly formatted')
@@ -91,7 +97,10 @@ export function getPackageBookingFormSchema() {
   const infantSchema = yup.array().of(
     yup.object().shape({
       name: yup.string().notRequired(),
-      mobileNumber: yup.string().notRequired(),
+      mobileNumber: yup
+        .string()
+        .matches(/^[0-9\,\-\+\(\)\s]*$/gm, 'Invalid character used') //eslint-disable-line
+        .notRequired(),
       emailAddress: yup
         .string()
         .email('Email is not properly formatted')
@@ -126,7 +135,10 @@ export function getPackageBookingFormSchema() {
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid date')
         .required('Booking date is required'),
-      mobileNumber: yup.string().required('Mobile number is required'),
+      mobileNumber: yup
+        .string()
+        .matches(/^[0-9\,\-\+\(\)\s]*$/gm, 'Invalid character used') //eslint-disable-line
+        .required('Mobile number is required'),
       bookingEmail: yup
         .string()
         .email('Email is not properly formatted')
