@@ -26,7 +26,7 @@ const CRMMyOnHoldRequests = () => {
     refetch: refetchAllAssignedRequest
   } = useQuery(
     [
-      `/api/Support/GetOnHoldMySupportTicket?PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      `/api/Support/GetOnHoldMySupportTicket?CustomerId=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
     ],
     {
       onSuccess: ({ response = {} }) => {
@@ -42,7 +42,7 @@ const CRMMyOnHoldRequests = () => {
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">My On-Hold Requests List</h4>
           <div className="d-flex gap-2 align-items-center">
-            <TableSearchBar placeholderText={'Enter Support Id'} />
+            <TableSearchBar placeholderText={'Enter Customer Id'} />
             <CRMAdvanceFilterIcon
               show={show}
               handleShow={handleShow}

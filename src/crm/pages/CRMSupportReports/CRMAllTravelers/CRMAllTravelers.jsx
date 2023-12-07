@@ -14,7 +14,9 @@ const CRMAllTravelers = () => {
     isLoading: allTravelersLoading,
     refetch: refetchallTravelers
   } = useQuery(
-    [`/api/Report/GetAllTraveler?PageNumber=${page}&PageSize=${size}`],
+    [
+      `/api/Report/GetAllTraveler?Email=${searchParam}&PageNumber=${page}&PageSize=${size}`
+    ],
     {
       onSuccess: ({ response = {} }) => {
         rollbackPageByRecords(response?.totalRecords);
@@ -27,7 +29,7 @@ const CRMAllTravelers = () => {
       <div className="card">
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">All Travelers List</h4>
-          <TableSearchBar placeholderText="Search" />
+          <TableSearchBar placeholderText="Enter Email" />
         </div>
         <div className="card-body table-container">
           <CRMAllTravelersTable
