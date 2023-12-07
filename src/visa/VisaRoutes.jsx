@@ -1,4 +1,6 @@
 import { lazy } from '@loadable/component';
+
+const VisaInquiry = lazy(() => import('./pages/VisaInquiry'));
 import { Fragment } from 'react';
 import InquiryResponseVisa from './pages/InquiryResponseVisa';
 import VisaServiceList from './components/visa-service-creation-setup/VisaServiceList';
@@ -10,6 +12,10 @@ import VisaSupplier from "./pages/VisaSupplier";
 const VisaServiceCreation = lazy(() => import('./pages/visa-service-creation'));
 
 const VisaRoutes = [
+	{
+		path: 'visa-inquiry',
+		element: <VisaInquiry/>
+	},
   {
     path: '',
     element: <Fragment />
@@ -37,11 +43,12 @@ const VisaRoutes = [
   {
     path: 'booking-list',
     element: <VisaBookingList />
-  },{
+  },
+	{
     path: 'service-wise-supplier',
     element: <VisaSupplier />,
   }
-  
+
 ];
 
 export default VisaRoutes;
