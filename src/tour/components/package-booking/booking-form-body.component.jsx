@@ -265,19 +265,47 @@ export const BookingFormBody = ({
   const [travelerInfoPanelOpenStatus, setTravelerInfoPanelOpenStatus] =
     useState(false);
 
+  // this uses client-side react-select component search
+  const [customLocation, setCustomLocation] = useState(null);
+  const { data: locations } = useTourQuery(
+    ['locations'],
+    `/locations/locationDropdown`,
+    {
+      select: (data) => {
+        const dropdownData = data?.map((location) => ({
+          label: location?.displayName,
+          value: location.id
+        }));
+
+        if (!fetchedFormData?.locationId && fetchedFormData?.inquiryLocation) {
+          dropdownData?.push({
+            label: fetchedFormData?.inquiryLocation,
+            value: fetchedFormData?.inquiryLocation
+          });
+        }
+        if (customLocation) {
+          dropdownData?.push(customLocation);
+        }
+
+        return dropdownData;
+      }
+    }
+  );
+
   // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
-    if (fetchedFormData?.id || fetchedFormData?.tourInquiryId) {
+    if ((fetchedFormData?.id || fetchedFormData?.tourInquiryId) && locations) {
       // commonReset();
       // setBookingFormState(fetchedFormData);
-      setPackageBookingForm(fetchedFormData, setValue);
-      setNonInputPaymentValues({
+      setPackageBookingForm(fetchedFormData, setValue, locations);
+      setNonInputPaymentValues((prev) => ({
+        ...prev,
         perPersonCostPrice: fetchedFormData?.perPersonCost,
-        defaultMarkup: fetchedFormData?.defaultMarkup,
+        // defaultMarkup: fetchedFormData?.defaultMarkup,
         totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice,
         totalDue: fetchedFormData?.totalDue,
         totalPaid: fetchedFormData?.totalPaid || 0
-      });
+      }));
       setNonInputVariables((prev) => ({
         ...prev,
         isPackageActivityBased: fetchedFormData?.activity === 1 ? true : false,
@@ -287,13 +315,13 @@ export const BookingFormBody = ({
         noOfInfants: fetchedFormData?.noOfInfants || 0
       }));
       setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
-      setValue(
-        'defaultMarkupType',
-        fetchedFormData?.isPackageDefaultMarkupInPercentage === true ||
-          fetchedFormData?.isPackageDefaultMarkupInPercentage === null
-          ? 2
-          : 1
-      );
+      // setValue(
+      //   'defaultMarkupType',
+      //   fetchedFormData?.isPackageDefaultMarkupInPercentage === true ||
+      //     fetchedFormData?.isPackageDefaultMarkupInPercentage === null
+      //     ? 2
+      //     : 1
+      // );
       setValue(
         'currentMarkupType',
         fetchedFormData?.isCurrentMarkUpBookingInPercentage === true ||
@@ -308,7 +336,7 @@ export const BookingFormBody = ({
       }
       appendChildAge(ageArray);
     }
-  }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId]);
+  }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId, locations]);
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
@@ -539,7 +567,11 @@ export const BookingFormBody = ({
         if (modifiedData.id) {
           delete modifiedData.id;
         }
-        setTourPackageFormSection(modifiedData, setValue, trigger);
+        setTourPackageFormSection(modifiedData, setValue, locations, trigger);
+        setNonInputPaymentValues((prev) => ({
+          ...prev,
+          perPersonCostPrice: data?.packageCostPricePerPerson
+        }));
         setNonInputVariables((prev) => ({
           ...prev,
           isPackageActivityBased: data?.activity === 1 ? true : false
@@ -572,33 +604,6 @@ export const BookingFormBody = ({
 
         if (customPackage?.value) {
           dropdownData?.push(customPackage);
-        }
-
-        return dropdownData;
-      }
-    }
-  );
-
-  // this uses client-side react-select component search
-  const [customLocation, setCustomLocation] = useState(null);
-  const { data: locations } = useTourQuery(
-    ['locations'],
-    `/locations/locationDropdown`,
-    {
-      select: (data) => {
-        const dropdownData = data?.map((location) => ({
-          label: location?.displayName,
-          value: location.id
-        }));
-
-        if (!fetchedFormData?.locationId && fetchedFormData?.inquiryLocation) {
-          dropdownData?.push({
-            label: fetchedFormData?.inquiryLocation,
-            value: fetchedFormData?.inquiryLocation
-          });
-        }
-        if (customLocation) {
-          dropdownData?.push(customLocation);
         }
 
         return dropdownData;
@@ -695,6 +700,28 @@ export const BookingFormBody = ({
         }))
     }
   );
+
+  const { data: dataGeneralPolicy } = useTourQuery(
+    ['general_policy'],
+    `/generalPolicies`
+  );
+
+  useEffect(() => {
+    if (dataGeneralPolicy?.defaultMarkup) {
+      setNonInputPaymentValues((prev) => ({
+        ...prev,
+        defaultMarkup: dataGeneralPolicy?.defaultMarkup
+      }));
+
+      setValue(
+        'defaultMarkupType',
+        dataGeneralPolicy?.isDefaultMarkupInPercentage === true ||
+          dataGeneralPolicy?.isDefaultMarkupInPercentage === null
+          ? 2
+          : 1
+      );
+    }
+  }, [dataGeneralPolicy?.defaultMarkup]);
 
   /**
    * Number of travelers
@@ -1648,7 +1675,7 @@ export const BookingFormBody = ({
                   <div className="form-group row mb-2">
                     <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
                       <label
-                        htmlFor="discount"
+                        htmlFor="currentMarkup"
                         className="mb-0 d-flex align-items-center gap-3">
                         Current Markup :
                         <Controller
