@@ -1,10 +1,10 @@
 import React, { Fragment, useEffect, useState } from 'react';
 
-import { DevTool } from '@hookform/devtools';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import Select from 'react-select';
+import { PACKAGE_BOOKING } from '../../constants/constants';
 import {
   useTourPost,
   useTourPut,
@@ -19,6 +19,7 @@ import { AppTextarea } from '../common/app-textarea.component';
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
 import { reactSelectStyles } from '../common/searchable-select.component';
+import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import {
   getAdultsArray,
@@ -35,10 +36,8 @@ import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
-import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
-import { PACKAGE_BOOKING_CREATE } from '../../constants/constants';
 
-export const BookingForm = ({
+export const BookingFormBody = ({
   inquiryId,
   bookingId,
   setSelectedPackage,
@@ -537,7 +536,7 @@ export const BookingForm = ({
     `/tourBookings`,
     {
       onSuccess: () => {
-        navigate(PACKAGE_BOOKING_CREATE);
+        navigate(PACKAGE_BOOKING);
       }
     }
   );
@@ -547,7 +546,7 @@ export const BookingForm = ({
     `/tourBookings`,
     {
       onSuccess: () => {
-        navigate(PACKAGE_BOOKING_CREATE);
+        navigate(PACKAGE_BOOKING);
       }
     }
   );
@@ -1962,7 +1961,7 @@ export const BookingForm = ({
                           </button>
                           <button
                             type="button"
-                            onClick={() => navigate(PACKAGE_BOOKING_CREATE)}
+                            onClick={() => navigate(PACKAGE_BOOKING)}
                             className="btn btn-danger">
                             Cancel
                           </button>
@@ -1970,7 +1969,7 @@ export const BookingForm = ({
                       ) : (
                         <button
                           type="button"
-                          onClick={() => navigate(PACKAGE_BOOKING_CREATE)}
+                          onClick={() => navigate(PACKAGE_BOOKING)}
                           className="btn btn-danger">
                           Reset
                         </button>
