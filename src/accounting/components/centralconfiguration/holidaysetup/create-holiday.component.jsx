@@ -1,32 +1,32 @@
 // Internal Imports ....
 
-import { API } from "../../../api/endpoints";
-import useGET from "../../../hooks/use-get.hook";
-import usePost from "../../../hooks/use-post.hook";
+import { API } from '../../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
+import usePost from '../../../hooks/use-post.hook';
 
-import LoadingButton from "../../common/LoadingButton";
-import Holiday_Array_validationSchema from "./holidayarray-validation-schema";
+import LoadingButton from '../../common/LoadingButton';
+import Holiday_Array_validationSchema from './holidayarray-validation-schema';
 
 // External Imports .....
-import { yupResolver } from "@hookform/resolvers/yup";
-import { differenceInDays } from "date-fns";
-import React, { useEffect, useState } from "react";
-import { Button, Form, Table } from "react-bootstrap";
-import DatePicker from "react-datepicker";
-import { Controller, useForm } from "react-hook-form";
-import Select from "react-select";
+import { yupResolver } from '@hookform/resolvers/yup';
+import { differenceInDays } from 'date-fns';
+import React, { useEffect, useState } from 'react';
+import { Button, Form, Table } from 'react-bootstrap';
+import DatePicker from 'react-datepicker';
+import { Controller, useForm } from 'react-hook-form';
+import Select from 'react-select';
 
 // Icon Imports ....
-import { MdRemoveCircle } from "react-icons/md";
-import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
-import accountingAxiosInstance from "../../../utils/accountingAxiosInstance";
-import CommonDataLoader from "../../common/CommonDataLoader";
-import { SearchLoader } from "../../../assets";
-import CommonInputFields from "../../common/CommonInputFields";
-import formatDate from "../../../utils/formatDate";
+import { MdRemoveCircle } from 'react-icons/md';
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
+import CommonDataLoader from '../../common/CommonDataLoader';
+import { SearchLoader } from '../../../assets';
+import CommonInputFields from '../../common/CommonInputFields';
+import formatDate from '../../../utils/formatDate';
 
 export const CreateHoliday = ({ closebtn, refetch }) => {
-  const [fiscalYearId, setFiscalId] = useState(""); // for fiscal year Id
+  const [fiscalYearId, setFiscalId] = useState(''); // for fiscal year Id
   const [validationErrors, setValidationErrors] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [date, setDate] = useState();
@@ -39,11 +39,11 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     try {
       setIsLoading(true);
       const response = await accountingAxiosInstance.get(
-        API.GetHolidayYearById + fid,
+        API.GetHolidayYearById + fid
       );
       setDate({
         startDate: response?.data?.data?.financialYearStartDate,
-        endDate: response?.data?.data?.financialYearEndDate,
+        endDate: response?.data?.data?.financialYearEndDate
       });
 
       const data = await response?.data?.data?.holidayList;
@@ -52,13 +52,13 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
           ...item,
           branchList: item?.branchList?.map((branch) => ({
             label: branch?.name,
-            value: branch?.id,
+            value: branch?.id
           })),
-          branchId: item?.branchList?.map((branch) => branch.id),
+          branchId: item?.branchList?.map((branch) => branch.id)
         };
       });
 
-      setFormData(data ? newData : ""); // Set the existing holiday data to the state
+      setFormData(data ? newData : ''); // Set the existing holiday data to the state
       setIsLoading(false);
     } catch (error) {
       console.error(error);
@@ -75,14 +75,14 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
       // Initialize with a single empty object for adding new holidays
       setFormData([
         {
-          holidayName: "",
+          holidayName: '',
           holidayStartDate: null,
           holidayEndDate: null,
           noOfDays: 1,
           branchId: [],
           branchList: [],
-          financialYearId: fiscalYearId,
-        },
+          financialYearId: fiscalYearId
+        }
       ]);
     }
   }, [fiscalYearId]);
@@ -95,12 +95,12 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
   // For Branch DropDown and Multi Select API
   const { data: branchData } = useGET(
-    API.Branchdropdownyear + "?isActive=true",
+    API.Branchdropdownyear + '?isActive=true'
   );
 
   let optionbranch = branchData?.data?.map((item) => ({
     label: item?.name,
-    value: item?.id,
+    value: item?.id
   }));
 
   // For Holiday Name Changes ...
@@ -114,13 +114,13 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
   // Get fetch dropdown for Financial Year.....
   const { data: fiscaldata, isLoading: fiscalLoading } = useGET(
-    API.fiscaldropdownyear + "?isActive=true",
+    API.fiscaldropdownyear + '?isActive=true'
   );
 
   // For Initial FIscalYear Id Set ...
   useEffect(() => {
     setFiscalId(fiscaldata && fiscaldata?.data[0]?.id);
-    setValue("financialYearName", fiscaldata && fiscaldata?.data[0]?.id);
+    setValue('financialYearName', fiscaldata && fiscaldata?.data[0]?.id);
   }, [fiscaldata]);
 
   // For handle Add Row...
@@ -129,15 +129,15 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
       const newData = [
         ...prevData,
         {
-          holidayName: "",
+          holidayName: '',
           holidayStartDate: null,
           holidayEndDate: null,
           noOfDays: 0,
           branchId: [],
           branchList: [],
           financialYearId: fiscalYearId,
-          isDeleted: false,
-        },
+          isDeleted: false
+        }
       ];
 
       return newData;
@@ -169,12 +169,12 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     control,
     formState: { errors },
     setValue,
-    reset,
+    reset
   } = useForm({
     resolver: yupResolver(Holiday_Array_validationSchema),
     defaultValues: {
-      holidays: formData, // Initialize form values with the current state of formData
-    },
+      holidays: formData // Initialize form values with the current state of formData
+    }
   });
 
   // financial create mutation
@@ -188,7 +188,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   const apiEndpoint = API.AddHolidayYear;
   const { mutate: submitHoliday, isLoading: holidayLoading } = usePost(
     apiEndpoint,
-    onSuccess,
+    onSuccess
   );
 
   // For manual Validation ....
@@ -197,26 +197,26 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
       holidayName: validateHolidayName(rowData.holidayName),
       holidayStartDate: validateDateField(
         rowData.holidayStartDate,
-        rowData.holidayEndDate,
+        rowData.holidayEndDate
       ),
       holidayEndDate: validateDateField(
         rowData.holidayStartDate,
-        rowData.holidayEndDate,
+        rowData.holidayEndDate
       ),
       noOfDays: validateNumberOfDays(rowData.noOfDays),
-      branchId: validateBranchId(rowData.branchId),
+      branchId: validateBranchId(rowData.branchId)
     };
     return errors;
   };
 
   const validateForm = () => {
     const newValidationErrors = formData.map((item) =>
-      validateHolidayRow(item),
+      validateHolidayRow(item)
     );
     setValidationErrors(newValidationErrors);
 
     return !newValidationErrors.some((errors) =>
-      Object.values(errors).some((error) => error),
+      Object.values(errors).some((error) => error)
     );
   };
 
@@ -225,7 +225,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
       return {
         ...item,
         holidayStartDate: formatDate(item.holidayStartDate),
-        holidayEndDate: formatDate(item.holidayEndDate),
+        holidayEndDate: formatDate(item.holidayEndDate)
       };
     });
   };
@@ -239,7 +239,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
         setValidationErrors([]);
       }
     } catch (validationError) {
-      console.error("Error submitting the form", validationError);
+      console.error('Error submitting the form', validationError);
     }
   };
 
@@ -250,33 +250,33 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   // For Manual Validation .....
   const validateDateField = (startDate, endDate) => {
     if (!startDate) {
-      return "Start Date is required";
+      return 'Start Date is required';
     }
     if (!endDate) {
-      return "End Date is required";
+      return 'End Date is required';
     }
     if (startDate > endDate) {
-      return "End Date must be later than Start Date";
+      return 'End Date must be later than Start Date';
     }
 
-    return "";
+    return '';
   };
 
   const validateHolidayName = (name) => {
     if (!name) {
-      return "Holiday Name is required";
+      return 'Holiday Name is required';
     }
     if (name.length < 4) {
-      return "Holiday Name must be at least 4 characters long";
+      return 'Holiday Name must be at least 4 characters long';
     }
-    return "";
+    return '';
   };
   const validateBranchId = () => {};
   const validateNumberOfDays = (days) => {
     if (!days) {
-      return "Number of Days is required";
+      return 'Number of Days is required';
     }
-    return "";
+    return '';
   };
 
   return (
@@ -286,17 +286,16 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
           <div className="d-flex justify-content-center ">
             <div
               className="d-flex align-items-center"
-              style={{ width: "100%", maxWidth: "550px", marginLeft: "15px" }}
-            >
+              style={{ width: '100%', maxWidth: '550px', marginLeft: '15px' }}>
               <CommonInputFields
                 label="Financial Year Name"
-                name={"financialYearName"}
+                name={'financialYearName'}
                 placeholder="Select Financial Year Name"
                 required={true}
                 dataLabel="name"
                 dataValue="id"
                 options={fiscaldata && fiscaldata?.data}
-                type={"dropdown"}
+                type={'dropdown'}
                 control={control}
                 errors={errors}
                 getSelectedValue={handleSelectChange}
@@ -305,18 +304,16 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
           </div>
           <div
             className="row justify-content-end px-4"
-            style={{ marginTop: "25px" }}
-          >
+            style={{ marginTop: '25px' }}>
             <Button
               variant="success"
               className="mb-3 "
-              style={{ width: "200px" }}
-              onClick={handleAddRow}
-            >
+              style={{ width: '200px' }}
+              onClick={handleAddRow}>
               Add
             </Button>
           </div>
-          <div className="row px-4" style={{ paddingBottom: "20px" }}>
+          <div className="row px-4" style={{ paddingBottom: '20px' }}>
             {isLoading && <CommonDataLoader />}
             {formData.length > 0 ? (
               <>
@@ -344,11 +341,11 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                   type="text"
                                   name={`holidays.${index}.holidayName`}
                                   placeholder="Holiday Name"
-                                  value={formData[index]?.holidayName || ""}
+                                  value={formData[index]?.holidayName || ''}
                                   onChange={(e) =>
                                     handleHolidayNameChange(
                                       index,
-                                      e.target.value,
+                                      e.target.value
                                     )
                                   }
                                 />
@@ -369,7 +366,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                       selected={
                                         formData[index]?.holidayStartDate
                                           ? new Date(
-                                              formData[index]?.holidayStartDate,
+                                              formData[index]?.holidayStartDate
                                             )
                                           : null
                                       }
@@ -382,7 +379,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                           if (date) {
                                             const startDate = new Date(date);
                                             const endDate = new Date(
-                                              newFormData[index].holidayEndDate,
+                                              newFormData[index].holidayEndDate
                                             );
 
                                             if (startDate > endDate) {
@@ -395,7 +392,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                               newFormData[index].noOfDays =
                                                 differenceInDays(
                                                   endDate,
-                                                  startDate,
+                                                  startDate
                                                 ) + 1;
                                             }
                                             newFormData[index].financialYearId =
@@ -434,7 +431,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                       selected={
                                         formData[index]?.holidayEndDate
                                           ? new Date(
-                                              formData[index]?.holidayEndDate,
+                                              formData[index]?.holidayEndDate
                                             )
                                           : null
                                       }
@@ -452,7 +449,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                             const startDate = new Date(
                                               newFormData[
                                                 index
-                                              ].holidayStartDate,
+                                              ].holidayStartDate
                                             );
                                             const endDate = new Date(date);
 
@@ -466,7 +463,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                               newFormData[index].noOfDays =
                                                 differenceInDays(
                                                   endDate,
-                                                  startDate,
+                                                  startDate
                                                 ) + 1;
                                             }
                                           }
@@ -480,7 +477,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                       autoComplete="off"
                                       minDate={
                                         new Date(
-                                          formData[index]?.holidayStartDate,
+                                          formData[index]?.holidayStartDate
                                         )
                                       }
                                       maxDate={new Date(date?.endDate)}
@@ -514,7 +511,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                 <Controller
                                   className="form-control"
                                   style={{
-                                    border: "1px solid #FFFFFF",
+                                    border: '1px solid #FFFFFF'
                                   }}
                                   name={`holidays.${index}.branchId`}
                                   control={control}
@@ -527,7 +524,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                       value={item?.branchList} // Use selectedBranchIds here
                                       onChange={(selectOption) => {
                                         const selectedIds = selectOption.map(
-                                          (option) => parseInt(option?.value),
+                                          (option) => parseInt(option?.value)
                                         );
 
                                         // You can also update the formData if needed
@@ -543,9 +540,9 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                       styles={{
                                         menuPortal: (provided) => ({
                                           ...provided,
-                                          zIndex: 9999, // Set a higher zIndex value if needed
+                                          zIndex: 9999 // Set a higher zIndex value if needed
                                         }),
-                                        menuPortalTarget: document.body, // Render the menu in the body
+                                        menuPortalTarget: document.body // Render the menu in the body
                                       }}
                                     />
                                   )}
@@ -562,28 +559,27 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                     }
                                   }}
                                   style={{
-                                    justifyContent: "center",
-                                    alignItems: "center",
-                                    display: "flex",
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    display: 'flex',
                                     color:
                                       formData.filter((item) => !item.isDeleted)
                                         .length === 1
-                                        ? "gray"
-                                        : "red",
+                                        ? 'gray'
+                                        : 'red',
                                     cursor:
                                       formData.filter((item) => !item.isDeleted)
                                         .length === 1
-                                        ? "default"
-                                        : "pointer",
-                                  }}
-                                >
+                                        ? 'default'
+                                        : 'pointer'
+                                  }}>
                                   <MdRemoveCircle
-                                    style={{ width: "30px", height: "30px" }}
+                                    style={{ width: '30px', height: '30px' }}
                                   />
                                 </div>
                               </td>
                             </tr>
-                          ),
+                          )
                       )}
                   </tbody>
                 </Table>
@@ -592,19 +588,17 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
               <>
                 <div
                   style={{
-                    width: "100%",
-                    display: "flex",
-                    justifyContent: "center",
-                  }}
-                >
+                    width: '100%',
+                    display: 'flex',
+                    justifyContent: 'center'
+                  }}>
                   <div>
                     <p
                       style={{
-                        textAlign: "center",
-                        fontSize: "30px",
-                        fontStyle: "bold",
-                      }}
-                    >
+                        textAlign: 'center',
+                        fontSize: '30px',
+                        fontStyle: 'bold'
+                      }}>
                       No Data Found !
                     </p>
                     <img
@@ -621,18 +615,17 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             {formData?.length < 1 ? (
               <LoadingButton disable={true}>
-                {holidayLoading ? "Loading..." : "Save"}
+                {holidayLoading ? 'Loading...' : 'Save'}
               </LoadingButton>
             ) : (
               <LoadingButton isLoading={holidayLoading} onClick={_handleSubmit}>
-                {holidayLoading ? "Loading..." : "Save"}
+                {holidayLoading ? 'Loading...' : 'Save'}
               </LoadingButton>
             )}
 
             <button
               className="btn btn-danger mt-2"
-              onClick={() => handleClear()}
-            >
+              onClick={() => handleClear()}>
               Clear
             </button>
           </div>

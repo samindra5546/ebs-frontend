@@ -15,6 +15,5 @@
   "tabWidth": 2,
   "trailingComma": "none",
   "useTabs": false,
-  "vueIndentScriptAndStyle": false,
-  "react/jsx-max-props-per-line": [2, { "when": "always" }]
+  "vueIndentScriptAndStyle": false
 }

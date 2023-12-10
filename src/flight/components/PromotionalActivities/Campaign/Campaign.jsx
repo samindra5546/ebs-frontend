@@ -223,7 +223,9 @@ const Campaign = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={'(Width: 250px X Height: 100px)'}
+                            lengthInfo={
+                              '(Recommended size: Width: 250px X Height: 100px)'
+                            }
                             aspectRatioInfo={'350/150'}
                             // widthInfo={"350px"}
                             registerName={'image'}

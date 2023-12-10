@@ -191,4 +191,3 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
 const SimpleTableHeader = ({ title = 'Header' }) => {
   return <span> {title}</span>;
 };
-

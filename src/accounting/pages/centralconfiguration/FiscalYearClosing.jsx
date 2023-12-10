@@ -1,8 +1,8 @@
-import React, { Fragment, useState } from "react";
-import { Form } from "react-bootstrap";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import React, { Fragment, useState } from 'react';
+import { Form } from 'react-bootstrap';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 
 function FiscalYearClosing() {
   const [startDate, setStartDate] = useState(null);
@@ -31,7 +31,7 @@ function FiscalYearClosing() {
           <div className="w-50">
             <div className="d-flex w-100">
               <div className="d-flex w-50">
-                <span style={{ color: "red", paddingRight: "2px" }}>*</span>
+                <span style={{ color: 'red', paddingRight: '2px' }}>*</span>
                 <span>Action</span>
               </div>
               <div className="d-flex flex-row gap-3 w-50">
@@ -55,7 +55,7 @@ function FiscalYearClosing() {
           <div className="w-50">
             <div className="d-flex w-100">
               <div className="d-flex w-50">
-                <span style={{ color: "red", paddingRight: "2px" }}>*</span>
+                <span style={{ color: 'red', paddingRight: '2px' }}>*</span>
                 <span>Start date</span>
               </div>
               <DatePicker
@@ -72,7 +72,7 @@ function FiscalYearClosing() {
           <div className="w-50 pt-3">
             <div className="d-flex w-100">
               <div className="d-flex w-50">
-                <span style={{ color: "red", paddingRight: "2px" }}>*</span>
+                <span style={{ color: 'red', paddingRight: '2px' }}>*</span>
                 <span>Fiscal Year</span>
               </div>
               <DatePicker
@@ -88,7 +88,7 @@ function FiscalYearClosing() {
           <div className="w-50 pt-3">
             <div className="d-flex w-100">
               <div className="d-flex w-50">
-                <span style={{ color: "red", paddingRight: "2px" }}>*</span>
+                <span style={{ color: 'red', paddingRight: '2px' }}>*</span>
                 <span>End Date</span>
               </div>
               <DatePicker

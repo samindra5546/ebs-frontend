@@ -180,7 +180,8 @@ const CommonSupplier = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'name'
+      field: 'name',
+      headerName: 'Supplier Name'
     },
     {
       field: 'supplierCode'
@@ -193,10 +194,12 @@ const CommonSupplier = () => {
       field: 'contactPerson'
     },
     {
-      field: 'phone'
+      field: 'phone',
+      headerName: 'Phone Number'
     },
     {
-      field: 'email'
+      field: 'email',
+      headerName: 'Email Address'
     },
     {
       field: 'address'

@@ -424,7 +424,7 @@ const Supplier = () => {
                             id="val-description"
                             name="val-description"
                             rows="3"
-                            placeholder="Message"
+                            placeholder="Add Description"
                             {...register('description')}></textarea>
                           {errors && (
                             <p className="text-danger m-0">
