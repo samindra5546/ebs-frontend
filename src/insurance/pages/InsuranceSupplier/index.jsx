@@ -40,18 +40,20 @@ const InsuranceSupplier = () => {
   const { control, handleSubmit, setValue, setFocus, reset } =
     useValidatedForm(supplierSchema);
 
-  const { data: { data: commonSuppliers = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCommonSuppliers'
-  ]);
+  const {
+    data: { data: commonSuppliers = [] } = {},
+    isLoading: commonSuppliersLoading
+  } = useQuery(['/api/Common/DropdownForCommonSuppliers']);
 
   const formInputs = [
     {
       name: 'commonSupplierId',
       label: 'Supplier Code & Name',
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        options: commonSuppliers
+        options: commonSuppliers,
+        isLoading: commonSuppliersLoading
       }
     },
     {
@@ -177,7 +179,9 @@ const InsuranceSupplier = () => {
     },
     {
       field: 'status',
-      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
+      renderCell: ({ value }) => (
+        <ActiveStatusTableCell isActive={value === 'Active'} />
+      )
     },
     {
       field: 'actions',

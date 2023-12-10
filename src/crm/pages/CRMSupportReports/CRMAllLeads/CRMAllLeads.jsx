@@ -1,9 +1,9 @@
-import { useNavigate } from 'react-router-dom';
-import React, { useState } from 'react';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
-import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
-import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
 import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
 import CRMAllLeadsTable from '../../../components/CRMAllLeads/CRMAllLeadsTable';
 
 const CRMAllLeads = () => {
@@ -12,12 +12,6 @@ const CRMAllLeads = () => {
     useUrlPagination();
 
   const navigate = useNavigate();
-
-  // advance filter helper state
-  const [show, setShow] = useState(false);
-  const handleClose = () => setShow(false);
-  const handleShow = () => setShow(true);
-  const [advanceSearchQuery, setAdvanceSearchQuery] = useState({});
 
   // GET All UnAssigned Requests data
   const {

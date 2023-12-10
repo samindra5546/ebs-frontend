@@ -2,21 +2,19 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import flightAPI from '../../../../flight/helpers/flightAPI';
+import mutationToaster from '../../../helpers/mutationToaster';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import useUrlPagination from '../../../hooks/useUrlPagination';
 import RichTextEditor from '../../Common/RichTextEditor';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import EmailTemplateTable from './EmailTemplateTable';
-import flightAPI from '../../../../flight/helpers/flightAPI';
-import useUrlPagination from '../../../hooks/useUrlPagination';
-import mutationToaster from '../../../helpers/mutationToaster';
-import { toast } from 'react-toastify';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
 
 const EmailTemplate = () => {
-  const searchRef = useRef(null);
   const inputFormRef = useRef(null);
-
   const [emailId, setEmailId] = useState('');
 
   // notification area id
@@ -108,7 +106,6 @@ const EmailTemplate = () => {
     setFocus,
     reset,
     clearErrors,
-    watch,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -205,7 +202,7 @@ const EmailTemplate = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {!!emailId ? 'Update' : 'Create'} Email Template
+                {emailId ? 'Update' : 'Create'} Email Template
               </h4>
             </div>
             <div className="card-body">

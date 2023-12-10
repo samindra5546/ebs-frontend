@@ -1,11 +1,10 @@
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import React, { Fragment } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { useQuery } from '@tanstack/react-query';
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-import DatePickerController from '../FormComponents/DatePickerController';
-import moment from 'moment';
 import { DatePicker } from 'rsuite';
+import * as yup from 'yup';
 
 const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
   //.........getting Flight Type data.........//
@@ -39,6 +38,7 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
   //onSubmit
   const onSubmit = (data) => {
     const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
     if (searchQuery) {
