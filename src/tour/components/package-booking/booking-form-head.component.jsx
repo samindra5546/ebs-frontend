@@ -1,17 +1,11 @@
-import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { Link, useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
+import * as yup from 'yup';
+import { PACKAGE_BOOKING } from '../../constants/constants';
 import { useDebounce } from '../../hooks/useDebounce';
-import { useState } from 'react';
-import {
-  PACKAGE_BOOKING_CREATE,
-  PACKAGE_BOOKING_CREATE_FROM_INQUIRY,
-  PACKAGE_BOOKING_UPDATE
-} from '../../constants/constants';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { SearchableSelect } from '../common/searchable-select.component';
 
 export const BookingFormHead = ({
@@ -79,7 +73,7 @@ export const BookingFormHead = ({
         });
       },
       onError: () => {
-        navigate(PACKAGE_BOOKING_CREATE);
+        navigate(PACKAGE_BOOKING);
       },
       enabled: !!inquiryId
     }
@@ -115,7 +109,7 @@ export const BookingFormHead = ({
         });
       },
       onError: () => {
-        navigate(PACKAGE_BOOKING_CREATE);
+        navigate(PACKAGE_BOOKING);
       },
       enabled: !!bookingId
     }
@@ -256,13 +250,13 @@ export const BookingFormHead = ({
                   items={inquiryDropdown}
                   onChange={(val) => {
                     if (val?.value) {
-                      navigate(PACKAGE_BOOKING_CREATE_FROM_INQUIRY, {
+                      navigate(PACKAGE_BOOKING, {
                         state: {
                           inquiryId: val?.value
                         }
                       });
                     } else {
-                      navigate(PACKAGE_BOOKING_CREATE);
+                      navigate(PACKAGE_BOOKING);
                     }
                   }}
                   onInputChange={(val) => {
@@ -280,13 +274,13 @@ export const BookingFormHead = ({
                   items={bookingDropdown}
                   onChange={(val) => {
                     if (val?.value) {
-                      navigate(PACKAGE_BOOKING_UPDATE, {
+                      navigate(PACKAGE_BOOKING, {
                         state: {
                           bookingId: val?.value
                         }
                       });
                     } else {
-                      navigate(PACKAGE_BOOKING_CREATE);
+                      navigate(PACKAGE_BOOKING);
                     }
                   }}
                   onInputChange={(val) => {

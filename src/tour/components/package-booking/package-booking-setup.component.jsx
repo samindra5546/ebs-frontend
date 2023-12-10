@@ -1,26 +1,19 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { BookingForm } from './booking-form.component';
+import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import TourPageTitle from '../common/TourPageTitle';
-import { BookingPayment } from './booking-payment.component';
-import { SearchableSelect } from '../common/searchable-select.component';
-import { useDebounce } from '../../hooks/useDebounce';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
-import {
-  PACKAGE_BOOKING_CREATE,
-  PACKAGE_BOOKING_CREATE_FROM_INQUIRY,
-  PACKAGE_BOOKING_UPDATE
-} from '../../constants/constants';
+import { BookingFormBody } from './booking-form-body.component';
 import { BookingFormHead } from './booking-form-head.component';
+import { BookingPayment } from './booking-payment.component';
 
 export const PackageBookingSetup = () => {
   const { state, key } = useLocation();
   const inquiryId = state?.inquiryId;
   const bookingId = state?.bookingId;
 
+  return <BookingForm key={key} inquiryId={inquiryId} bookingId={bookingId} />;
+};
+
+const BookingForm = ({ inquiryId, bookingId }) => {
   const [activeTab, setActiveTab] = useState('setup');
   const [fetchedFormData, setFetchedFormData] = useState({});
 
@@ -32,7 +25,6 @@ export const PackageBookingSetup = () => {
       <TourPageTitle motherMenu="Tour Package" activeMenu="Package Booking" />
 
       <BookingFormHead
-        key={key}
         inquiryId={inquiryId}
         bookingId={bookingId}
         selectedPackage={selectedPackage}
@@ -44,8 +36,7 @@ export const PackageBookingSetup = () => {
       />
 
       {activeTab === 'setup' ? (
-        <BookingForm
-          key={key}
+        <BookingFormBody
           inquiryId={inquiryId}
           bookingId={bookingId}
           setSelectedPackage={setSelectedPackage}
