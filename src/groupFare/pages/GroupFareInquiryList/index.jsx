@@ -59,9 +59,6 @@ const GroupFareInquiryList = () => {
       headerName: 'Contact Number'
     },
     {
-      field: 'address'
-    },
-    {
       field: 'tripTypeName',
       headerName: 'Travel Type'
     },
