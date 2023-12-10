@@ -31,6 +31,7 @@ const VisaInquiryList = () => {
   const [visaInquiryId, setVisaInquiryId] = useState(null);
   const [allContents, setAllContents] = useState([]);
   const [searchedResult, setSearchedResult] = useState([]);
+  const [isSearchOn, setIsSearchOn] = useState(false);
 
   const { mutate } = useVisaPost(
     `/visaInquiries/search?page=${1}&size=${1000}`,
@@ -113,12 +114,14 @@ const VisaInquiryList = () => {
       ? (searchParam.endDate = new Date(data?.toDate).toISOString())
       : (searchParam.endDate = null);
     mutate(searchParam);
+    setIsSearchOn(true);
   };
 
   const resetForm = () => {
     reset(advanceSearchDefault);
     setSearchedResult([]);
     setIsModalOpen(false);
+    setIsSearchOn(false);
   };
 
   const customerTypes = {
@@ -485,7 +488,7 @@ const VisaInquiryList = () => {
       </div>
       <CustomTourTableClient
         columns={VisaInquiryColumns}
-        data={searchedResult.length === 0 ? allContents : searchedResult}
+        data={isSearchOn ? searchedResult : allContents}
         title="Visa Inquiry List"
       />
     </Fragment>
