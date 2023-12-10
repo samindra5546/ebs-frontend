@@ -72,12 +72,12 @@ export const PackageInquirySetup = () => {
         .string()
         .trim()
         .required('Email is required')
-        .matches(emailAddressPattern, "Must be a valid email address"),
+        .matches(emailAddressPattern, 'Must be a valid email address'),
       customerMobile: yup
         .string()
         .trim()
         .required('Mobile number is required')
-        .matches(mobileNumberPattern, "Enter a valid Mobile Number"),
+        .matches(mobileNumberPattern, 'Enter a valid Mobile Number'),
       customerNeed: yup.string().trim().nullable(),
       isHajjUmrah: yup.boolean(),
       journeyDate: yup.string().required('Date is required'),

@@ -1,10 +1,10 @@
-import React, { Fragment } from "react";
-import { Table } from "react-bootstrap";
+import React, { Fragment } from 'react';
+import { Table } from 'react-bootstrap';
 
-import ReactPagination from "../../../flight/components/SharedLayouts/ReactPagination";
-import TableLoaderSkeleton from "../../../flight/components/SharedLayouts/TableLoaderSkeleton";
-import { scrollToTopOnAction } from "../../../utilities/helperUtils";
-import CommonTooltip from "./CommonTooltip";
+import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagination';
+import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton';
+import { scrollToTopOnAction } from '../../../utilities/helperUtils';
+import CommonTooltip from './CommonTooltip';
 
 const CommonTable = ({
   headings,
@@ -16,14 +16,13 @@ const CommonTable = ({
   page,
   setPage,
   disablePagination = false,
-  children,
+  children
 }) => {
   return (
     <Fragment>
       <Table
         responsive
-        className="primary-table-bordered table-bordered table-hover"
-      >
+        className="primary-table-bordered table-bordered table-hover">
         <thead className="thead-primary">
           <tr>
             <th>SL</th>
@@ -32,13 +31,12 @@ const CommonTable = ({
                 key={index}
                 scope="col"
                 className={heading?.className}
-                style={heading?.style}
-              >
+                style={heading?.style}>
                 {heading?.label}
               </th>
             ))}
             {actionIcons && (
-              <th scope="col" className="text-center" style={{ width: "5%" }}>
+              <th scope="col" className="text-center" style={{ width: '5%' }}>
                 Action
               </th>
             )}
@@ -53,8 +51,7 @@ const CommonTable = ({
               <tr>
                 <td
                   colSpan={headings?.length + 1}
-                  className="text-center text-danger"
-                >
+                  className="text-center text-danger">
                   No data found
                 </td>
               </tr>
@@ -108,8 +105,7 @@ const CommonTable = ({
               onChange={(e) => {
                 setSize(e.target.value);
                 setPage(1);
-              }}
-            >
+              }}>
               <option value={10}>10</option>
               <option value={20}>20</option>
               <option value={50}>50</option>

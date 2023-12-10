@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
-import { imageDimensionChecker } from '../../../helpers/utilities';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import useUrlPagination from '../../../hooks/useUrlPagination';
@@ -58,9 +57,22 @@ const PaymentMethod = () => {
         .required('Payment Gatway Channel is required'),
       paymentGatewayCardType: yup
         .string()
+        .required('Payment method card type is required')
         .test('channel', 'Channel number must be greater then 0 ', (value) => {
           return value ? parseInt(value) > 0 : true;
         }),
+      gatewayChargeRate: yup
+        .string()
+        .test(
+          'chargeRate',
+          'Gateway charge rate must be greater then 0 or Equal to 0 ',
+          (value) => {
+            console.log(typeof parseInt(value));
+            return parseInt(value) >= 0;
+          }
+        )
+        .matches(/^([0-9][0-9]?|100)$/, 'Maximum number limit 0 to 100')
+        .required('Gateway charge rate is required'),
       isCash: yup.string().trim().required('Is Card is required'),
       isBank: yup.string().trim().required('Is Bank is required'),
       logo: yup
@@ -68,16 +80,6 @@ const PaymentMethod = () => {
         .test('fileSize', 'Maximum file size 3MB', (value) => {
           return value?.size <= 3000000;
         })
-        .test(
-          'fileDimension',
-          `Image should be width ${PaymentMethodImageUrlWidth}px and height ${PaymentMethodImageUrlHeight}px`,
-          async (value) =>
-            await imageDimensionChecker(
-              PaymentMethodImageUrlWidth,
-              PaymentMethodImageUrlHeight,
-              value
-            )
-        )
         .required('Logo is required')
     })
     .required();
@@ -99,6 +101,23 @@ const PaymentMethod = () => {
           'Maximum number limit 3 digit and no decimal number'
         )
         .required('Channel number required'),
+      paymentGatewayCardType: yup
+        .string()
+        .required('Payment method card type is required')
+        .test('channel', 'Channel number must be greater then 0 ', (value) => {
+          return value ? parseInt(value) > 0 : true;
+        }),
+      gatewayChargeRate: yup
+        .string()
+        .test(
+          'chargeRate',
+          'Gateway charge rate must be greater then 0 or Equal to 0 ',
+          (value) => {
+            return parseInt(value) >= 0;
+          }
+        )
+        .matches(/^([0-9][0-9]?|100)$/, 'Maximum number limit 0 to 100')
+        .required('Gateway charge rate is required'),
       isCash: yup.string().trim().required('Is Card is required'),
       logo: yup.lazy((value) => {
         if (typeof value === 'object') {
@@ -107,16 +126,6 @@ const PaymentMethod = () => {
             .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
-            .test(
-              'fileDimension',
-              `Image should be width ${PaymentMethodImageUrlWidth}px and height ${PaymentMethodImageUrlHeight}px`,
-              async (value) =>
-                await imageDimensionChecker(
-                  PaymentMethodImageUrlWidth,
-                  PaymentMethodImageUrlHeight,
-                  value
-                )
-            )
             .required('Image is required');
         } else {
           return yup.string().notRequired();
@@ -177,6 +186,7 @@ const PaymentMethod = () => {
     formData.append('name', data.name);
     formData.append('paymentGatewayChannel', data.paymentGatewayChannel);
     formData.append('paymentGatewayCardType', data.paymentGatewayCardType);
+    formData.append('gatewayChargeRate', data.gatewayChargeRate);
     formData.append('isCash', data.isCash);
     formData.append('isActive', data.isActive);
     formData.append('isBank', data.isBank);
@@ -200,6 +210,7 @@ const PaymentMethod = () => {
     setValue('logo', data.logoUrl);
     setValue('paymentGatewayChannel', `${data.paymentGatewayChannel}`);
     setValue('paymentGatewayCardType', `${data.paymentGatewayCardType}`);
+    setValue('gatewayChargeRate', `${data.gatewayChargeRate}`);
     setValue('isCash', data.isCash);
     setValue('isActive', data.isActive);
     setValue('isBank', data.isBank);
@@ -291,6 +302,7 @@ const PaymentMethod = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-card-channel">
                           Payment Gatway Card Type
+                          <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
@@ -304,6 +316,29 @@ const PaymentMethod = () => {
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.paymentGatewayCardType?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-gatewayChargeRate">
+                          Gateway Charge Rate
+                          <span className="text-danger ps-1">*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="number"
+                            className="form-control"
+                            id="val-gatewayChargeRate"
+                            name="val-gatewayChargeRate"
+                            placeholder="Enter payment gateway charge rate"
+                            {...register('gatewayChargeRate')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.gatewayChargeRate?.message}
                             </p>
                           )}
                         </div>
@@ -403,7 +438,7 @@ const PaymentMethod = () => {
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`}
+                            lengthInfo={`(Recommended size: Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`}
                             aspectRatioInfo={
                               PaymentMethodImageUrlWidth /
                               PaymentMethodImageUrlHeight

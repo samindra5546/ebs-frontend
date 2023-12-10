@@ -1,50 +1,50 @@
-import { useState } from "react";
-import { Button, Form } from "react-bootstrap";
-import Tab from "react-bootstrap/Tab";
-import Tabs from "react-bootstrap/Tabs";
-import { BsEye } from "react-icons/bs";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import { useState } from 'react';
+import { Button, Form } from 'react-bootstrap';
+import Tab from 'react-bootstrap/Tab';
+import Tabs from 'react-bootstrap/Tabs';
+import { BsEye } from 'react-icons/bs';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   notifyError,
-  notifySuccess,
-} from "../../../flight/components/SharedLayouts/Toaster";
-import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
+  notifySuccess
+} from '../../../flight/components/SharedLayouts/Toaster';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
-import { formatDatewithMonth } from "../../../utilities/dateFormatter";
-import { API } from "../../api/endpoints";
-import CommonCardHeader from "../../components/common/CommonCardHeader";
-import CommonFilterFields from "../../components/common/CommonFilterFields";
-import CommonTable from "../../components/common/CommonTable";
-import CreateVoucherReviewPost from "../../components/voucher/voucherReview/CreateVoucherReviewPost";
-import useExcelDownload from "../../hooks/use-download-excel";
-import useGET from "../../hooks/use-get.hook";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { API } from '../../api/endpoints';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonTable from '../../components/common/CommonTable';
+import CreateVoucherReviewPost from '../../components/voucher/voucherReview/CreateVoucherReviewPost';
+import useExcelDownload from '../../hooks/use-download-excel';
+import useGET from '../../hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 const searchFields = [
   {
-    label: "Transaction Number",
-    name: "TransNo",
-    type: "text",
-    placeholder: "Enter Transaction Number",
+    label: 'Transaction Number',
+    name: 'TransNo',
+    type: 'text',
+    placeholder: 'Enter Transaction Number'
   },
   {
-    label: "Transaction Date",
-    name: "TransDate",
-    type: "date",
-    placeholder: "Enter Transaction Date",
+    label: 'Transaction Date',
+    name: 'TransDate',
+    type: 'date',
+    placeholder: 'Enter Transaction Date'
   },
   {
-    label: "Clearing  Date",
-    name: "ClearingDate",
-    type: "date",
-    placeholder: "Enter Clearing Date",
+    label: 'Clearing  Date',
+    name: 'ClearingDate',
+    type: 'date',
+    placeholder: 'Enter Clearing Date'
   },
   {
-    label: "General Particular",
-    name: "GenParticular",
-    type: "text",
-    placeholder: "Enter GenParticular ",
-  },
+    label: 'General Particular',
+    name: 'GenParticular',
+    type: 'text',
+    placeholder: 'Enter GenParticular '
+  }
 ];
 
 const { VOUCHER_TITLE_TXT, VOUCHER_REVIEW_TXT } = BREADCRUMB_TEXT.voucher;
@@ -59,7 +59,7 @@ function VoucherReview() {
   const [postData, setPostDate] = useState([]);
   const [voucherDetails, setVoucherDetails] = useState([]);
   const [voucherInfo, setVoucherInfo] = useState({});
-  const [tabKey, setTabKey] = useState("unpostedTab");
+  const [tabKey, setTabKey] = useState('unpostedTab');
 
   const handleAddBtn = () => {
     setAddBtn(true);
@@ -73,13 +73,13 @@ function VoucherReview() {
   };
 
   const { data, isLoading, isError, error, refetch } = useGET(
-    (tabKey === "unpostedTab"
+    (tabKey === 'unpostedTab'
       ? API.GetAllTransaction
-      : tabKey === "postedTab"
-      ? API.GetPostedList
-      : API.GetAllReviewTransaction) +
+      : tabKey === 'postedTab'
+        ? API.GetPostedList
+        : API.GetAllReviewTransaction) +
       `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=false`,
-    searchValues,
+    searchValues
   );
 
   const alltransaction = API.AllTransactionExport;
@@ -90,52 +90,52 @@ function VoucherReview() {
 
   const handleExport = () => {
     const apiEndpoint =
-      tabKey === "unpostedTab"
+      tabKey === 'unpostedTab'
         ? alltransaction
-        : tabKey === "postedTab"
-        ? postedexport
-        : allreview;
+        : tabKey === 'postedTab'
+          ? postedexport
+          : allreview;
     const fileName =
-      tabKey === "unpostedTab"
-        ? "UnpostedData"
-        : tabKey === "postedTab"
-        ? "PostedData"
-        : "ReviewedData";
+      tabKey === 'unpostedTab'
+        ? 'UnpostedData'
+        : tabKey === 'postedTab'
+          ? 'PostedData'
+          : 'ReviewedData';
 
     const searchValue = {
       ...searchValues,
       IsBranchWise: true,
-      IsUserWise: true,
+      IsUserWise: true
     };
     downloadExcel(apiEndpoint, searchValue, fileName);
   };
 
   //table heading
   const headings = [
-    { label: "TXN No", className: "w-25", key: "transNo" },
+    { label: 'TXN No', className: 'w-25', key: 'transNo' },
     {
-      label: "TXN Date",
-      className: "w-25",
-      key: "transDate",
-      render: (value) => formatDatewithMonth(value),
+      label: 'TXN Date',
+      className: 'w-25',
+      key: 'transDate',
+      render: (value) => formatDatewithMonth(value)
     },
     {
-      label: "Value Date",
-      className: "w-25",
-      key: "clearingDate",
-      render: (value) => formatDatewithMonth(value),
+      label: 'Value Date',
+      className: 'w-25',
+      key: 'clearingDate',
+      render: (value) => formatDatewithMonth(value)
     },
-    { label: "General Particular", className: "w-25", key: "genParticular" },
+    { label: 'General Particular', className: 'w-25', key: 'genParticular' },
     {
       label: (
         <Form.Check
-          label={"All"}
+          label={'All'}
           onChange={(e) => {
             if (e.target.checked) {
               setPostDate(
                 data?.data?.data?.map((item) => ({
-                  transNo: item?.transNo.trim(),
-                })),
+                  transNo: item?.transNo.trim()
+                }))
               );
             } else {
               setPostDate([]);
@@ -143,13 +143,13 @@ function VoucherReview() {
           }}
         />
       ),
-      className: "w-25",
-      key: "id",
+      className: 'w-25',
+      key: 'id',
       render: (value, item) => {
         return (
           <Form.Check
             checked={postData.some(
-              (post) => post?.transNo === item?.transNo.trim(),
+              (post) => post?.transNo === item?.transNo.trim()
             )}
             onChange={(e) => {
               if (e.target.checked) {
@@ -159,7 +159,7 @@ function VoucherReview() {
                 ) {
                   setPostDate((postData) => [
                     ...postData,
-                    { transNo: item?.transNo.trim() },
+                    { transNo: item?.transNo.trim() }
                   ]);
                 }
               } else {
@@ -167,53 +167,53 @@ function VoucherReview() {
                 setPostDate((postData) => {
                   const newPostData = [...postData];
                   return newPostData?.filter(
-                    (post) => post?.transNo !== item?.transNo.trim(),
+                    (post) => post?.transNo !== item?.transNo.trim()
                   );
                 });
               }
             }}
           />
         );
-      },
-    },
+      }
+    }
   ];
 
   const reviewHeadings = [
-    { label: "TXN No", className: "w-25", key: "transNo" },
+    { label: 'TXN No', className: 'w-25', key: 'transNo' },
     {
-      label: "TXN Date",
-      className: "w-25",
-      key: "transDate",
-      render: (value) => formatDatewithMonth(value),
+      label: 'TXN Date',
+      className: 'w-25',
+      key: 'transDate',
+      render: (value) => formatDatewithMonth(value)
     },
     {
-      label: "Clearing Date",
-      className: "w-25",
-      key: "clearingDate",
-      render: (value) => formatDatewithMonth(value),
+      label: 'Clearing Date',
+      className: 'w-25',
+      key: 'clearingDate',
+      render: (value) => formatDatewithMonth(value)
     },
-    { label: "General Particular", className: "w-25", key: "genParticular" },
-    { label: "Review Comment", className: "w-25", key: "reviewComment" },
+    { label: 'General Particular', className: 'w-25', key: 'genParticular' },
+    { label: 'Review Comment', className: 'w-25', key: 'reviewComment' }
   ];
 
   const fetchEditData = async (apiendpoint) => {
     try {
       const response = await accountingAxiosInstance.get(apiendpoint);
-      if (tabKey === "postedTab") {
+      if (tabKey === 'postedTab') {
         setVoucherDetails(
           response?.data?.data?.transactionDetails?.map((item) => ({
             ...item,
             drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
-            crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0,
-          })),
+            crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
+          }))
         );
       } else {
         setVoucherDetails(
           response?.data?.data?.transactionDetailsGlobals?.map((item) => ({
             ...item,
             drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
-            crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0,
-          })),
+            crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
+          }))
         );
       }
 
@@ -221,18 +221,18 @@ function VoucherReview() {
         transNo: response?.data?.data?.transNo,
         transDate: response?.data?.data?.transDate,
         clearingDate: response?.data?.data?.clearingDate,
-        prePostingTransactionId: response?.data?.data?.id,
+        prePostingTransactionId: response?.data?.data?.id
       });
     } catch (error) {
-      throw new Error("Error fetching data from API");
+      throw new Error('Error fetching data from API');
     }
   };
 
   const handleView = (item) => {
-    console.log("Item==== posted>", item);
+    console.log('Item==== posted>', item);
 
     setAddBtn(true);
-    if (tabKey === "postedTab") {
+    if (tabKey === 'postedTab') {
       const path2 = `${API.GetPostedTransactionById}/${item?.id}`;
       fetchEditData(path2);
     } else {
@@ -245,20 +245,20 @@ function VoucherReview() {
     {
       icon: <BsEye color="white" size={16} />,
       handler: handleView,
-      bgColor: "btn-primary",
-      tooltip: "view",
-    },
+      bgColor: 'btn-primary',
+      tooltip: 'view'
+    }
   ];
 
   const _handlePostTransaction = async () => {
     if (!postData?.length) {
-      notifyError("Must be select one transaction");
+      notifyError('Must be select one transaction');
       return;
     }
     try {
       const response = await accountingAxiosInstance.post(
         API.PostTransaction,
-        postData,
+        postData
       );
       notifySuccess(response?.data?.message);
       setPostDate([]);
@@ -281,7 +281,7 @@ function VoucherReview() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={"Voucher Review & Posting List"}
+              title={'Voucher Review & Posting List'}
               setSearchLayout={setSearchLayout}
               searchlayout={searchlayout}
               addbtn={addbtn}
@@ -312,13 +312,12 @@ function VoucherReview() {
             <div className="card-body">
               <div>
                 <div className="position-relative">
-                  {tabKey === "unpostedTab" && (
+                  {tabKey === 'unpostedTab' && (
                     <Button
                       variant="success"
-                      className={"position-absolute"}
+                      className={'position-absolute'}
                       style={{ right: 2, top: -3 }}
-                      onClick={_handlePostTransaction}
-                    >
+                      onClick={_handlePostTransaction}>
                       Post
                     </Button>
                   )}
@@ -327,13 +326,12 @@ function VoucherReview() {
                 <Tabs
                   defaultActiveKey="unpostedTab"
                   className="mb-3"
-                  style={{ fontWeight: "bold", fontSize: "15px" }}
-                  onSelect={(k) => { 
-                    setTabKey(k)
+                  style={{ fontWeight: 'bold', fontSize: '15px' }}
+                  onSelect={(k) => {
+                    setTabKey(k);
                     setAddBtn(false);
-                    setVoucherInfo("");
-                  }}
-                >
+                    setVoucherInfo('');
+                  }}>
                   <Tab eventKey="unpostedTab" title="Unposted List">
                     <CommonTable
                       headings={headings}

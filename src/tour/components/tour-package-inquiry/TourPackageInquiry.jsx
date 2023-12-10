@@ -1,5 +1,5 @@
 import React, { Fragment } from 'react';
-import TourPackageInquiryListComponent from  './TourPackageInquiryListComponent'
+import TourPackageInquiryListComponent from './TourPackageInquiryListComponent';
 
 export const TourPackageInquiry = () => {
   return (

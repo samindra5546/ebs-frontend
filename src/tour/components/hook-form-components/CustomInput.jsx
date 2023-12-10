@@ -13,16 +13,28 @@ const CustomInput = ({
   conditions = {},
   hideLabel = false,
   isMultiline = false,
-  inlineLabel = true
+  inlineLabel = true,
+  labelCls = '',
+  fieldCls = ''
 }) => {
   return (
     <div className="row align-items-center">
       {!hideLabel && (
-        <div className={inlineLabel ? 'col-lg-4' : 'col-lg-12'}>
+        <div
+          className={
+            labelCls ? labelCls : inlineLabel ? 'col-lg-4' : 'col-lg-12'
+          }>
           <FormLabel title={label} required={isRequired} />
         </div>
       )}
-      <div className={inlineLabel && !hideLabel ? 'col-lg-8' : 'col-lg-12'}>
+      <div
+        className={
+          fieldCls
+            ? fieldCls
+            : inlineLabel && !hideLabel
+              ? 'col-lg-8'
+              : 'col-lg-12'
+        }>
         <Controller
           name={name}
           control={control}
@@ -59,3 +71,4 @@ const CustomInput = ({
 };
 
 export default CustomInput;
+

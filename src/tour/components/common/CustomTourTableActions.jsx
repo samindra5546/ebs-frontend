@@ -49,7 +49,7 @@ export const MailAction = ({ onCLick }) => {
           </Tooltip>
         }>
         <button
-          onClick={() => handleClick(item?.id, item?.email)}
+          onClick={onCLick}
           className="btn btn-info shadow btn-xs sharp me-1">
           <i className="fas fa-envelope"></i>
         </button>
@@ -91,6 +91,8 @@ export const DeclineAction = ({ onCLick }) => {
     </div>
   );
 };
+
+
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
   const { mutate: deleteMutate, isLoading: deleteLoading } = useTourDelete(
@@ -191,4 +193,3 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
 const SimpleTableHeader = ({ title = 'Header' }) => {
   return <span> {title}</span>;
 };
-
