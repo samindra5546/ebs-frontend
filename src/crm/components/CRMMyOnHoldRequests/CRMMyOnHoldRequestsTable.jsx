@@ -3,6 +3,7 @@ import Swal from 'sweetalert2';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
 import { resolveConfirmation } from '../../utilities/helper/crmSwalConfirmations';
 
@@ -68,7 +69,8 @@ const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-primary me-1"></i> {row?.status}
+            <i className="fa fa-circle text-primary me-1"></i>{' '}
+            {convertToTitleCase(row?.status)}
           </div>
         );
       }
