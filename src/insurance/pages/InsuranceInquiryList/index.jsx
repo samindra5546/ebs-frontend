@@ -2,16 +2,26 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../../flight/hooks/useFlightCreate';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
+import insuranceAPI from '../../helpers/insuranceAPI';
+import useInsuranceCreate from '../../hooks/useInsuranceCreate';
+import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
+  const [queryFilters, setQueryFilters] = useState('');
+  const [show, setShow] = useState(false);
   const { page, size, searchParam } = useUrlPagination();
   const navigate = useNavigate();
 
@@ -22,6 +32,13 @@ const InsuranceInquiryList = () => {
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'dateofInquiry',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'requestId'
     },
     {
       field: 'customerName',
@@ -37,13 +54,6 @@ const InsuranceInquiryList = () => {
           )}
         </>
       )
-    },
-    {
-      field: 'dateofInquiry'
-    },
-    {
-      field: 'requestId',
-      headerName: 'Request Code'
     },
     {
       field: 'phone',
@@ -64,17 +74,20 @@ const InsuranceInquiryList = () => {
     {
       field: 'numberOfTravelers',
       headerName: 'Traverlers Number',
-      renderCell: ({ value }) => `${value} Person`
+      bodyClasses: 'text-center'
     },
     {
       field: 'customerType'
     },
     {
       field: 'nextReminderDate',
-      renderCell: ({ value }) => dateFormatter(value, true)
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'status'
+      field: 'customerStatus'
+    },
+    {
+      field: 'inquiryStatus'
     },
     {
       field: 'action',
@@ -98,16 +111,14 @@ const InsuranceInquiryList = () => {
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Booking"
               onClick={() =>
-                navigate(
-                  `/insurance-booking-setup?requestId=${row?.insuranceBookingId}`
-                )
+                navigate(`/insurance-booking-setup/${row?.insuranceBookingId}`)
               }>
               <i className="fas fa-calendar-plus"></i>
             </button>
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Decline"
-              onClick={() => handleSupplierDelete(row?.insuranceBookingId)}>
+              onClick={() => handleInquiryDecline(row?.insuranceBookingId)}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -117,41 +128,139 @@ const InsuranceInquiryList = () => {
   ];
 
   //#region Inquiry List Queries
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
+
+  const searchFields = [
+    {
+      name: 'Name',
+      label: 'Customer Name'
+    },
+    {
+      name: 'PhoneNumber'
+    },
+    {
+      name: 'NumberOfTravelers',
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'DestinationCountryId',
+      label: 'Destination Country',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
+      }
+    },
+    {
+      name: 'JourneyFromDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'JourneyToDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'ReturnFromDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'ReturnToDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    }
+  ];
+
   const {
     data: { data: allInquiries = {} } = {},
     isLoading: allInquiriesLoading,
     refetch: allInquiriesRefetch
   } = useQuery([
-    `/api/InsuranceInquiry/GetInsuranceInquiryList?PageNumber=${page}&PageSize=${size}&CustomerName=${searchParam}`
+    `/api/Inquiry/GetInsuranceInquiryList?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
   ]);
+
+  const toggleFilterMenu = () => {
+    setShow((prev) => {
+      if (!prev) {
+        return true;
+      }
+
+      setQueryFilters('');
+      return false;
+    });
+  };
   //#endregion
 
   //#region Inquiry List Mutations
-  const { mutate: inquiryDeclineMutation } = useFlightCreate({
-    endpoint: `/api/InsuranceInquiry/UpdateInsuranceInqueryStatusForDeclined?bookingInsuranceId=${inquiryIdForDecline}`,
+  const { mutateAsync: inquiryDeclineMutationAsync } = useInsuranceUpdate({
+    endpoint: `/api/Inquiry/UpdateInsuranceInqueryStatusForDeclined?bookingInsuranceId=${inquiryIdForDecline}`,
     onSuccess: () => {
       allInquiriesRefetch();
-      setInquiryIdForDecline(null);
     }
   });
 
-  const handleSupplierDelete = async (id) => {
+  const { mutateAsync: emailEticketMutationAsync } = useInsuranceCreate({
+    endpoint: '/api/Email/SendEmail',
+    isMultiPart: true,
+    onSuccess: () => {}
+  });
+
+  const handleInquiryDecline = async (id) => {
     if (!id) return;
-
-    const { isConfirmed } = await Swal.fire({
-      title: 'Are you sure?',
-      text: "You won't be able to revert this!",
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes, Decline it!'
-    });
-
-    if (!isConfirmed) return;
-
     setInquiryIdForDecline(id);
-    inquiryDeclineMutation();
+
+    try {
+      const { data } = await insuranceAPI(
+        `/api/Email/GetEmailInfoForInquiryDecline?bookingId=${id}`
+      );
+      const emailConfigs = data?.data;
+
+      const { isConfirmed } = await Swal.fire({
+        title: 'Do you want to decline the request?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#9568FF',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No'
+      });
+
+      if (!isConfirmed) return;
+
+      await inquiryDeclineMutationAsync();
+
+      const payload = {};
+      payload['subject'] = emailConfigs?.subject;
+      payload['body'] = emailConfigs?.htmlBody;
+      payload['to'] = emailConfigs?.to;
+      payload['cc'] = emailConfigs?.cc;
+
+      await emailEticketMutationAsync(payload);
+    } catch (error) {
+      Swal.fire({
+        title: 'Something went wrong',
+        text:
+          error?.response?.data?.message ??
+          'Email template not found, Please set the template.',
+        icon: 'error'
+      });
+
+      return;
+    }
+    setInquiryIdForDecline(null);
   };
   //#endregion
 
@@ -160,9 +269,30 @@ const InsuranceInquiryList = () => {
       <PageTitle activeMenu="Inquiry List" motherMenu="Inquiry & Bookings" />
 
       <div className="card">
-        <div className="card-header d-flex justify-content-between gap-2">
-          <h4 className="card-title">Inquiry List</h4>
-          <TableSearchBar placeholderText="Customer Name" />
+        <div className="card-header d-block">
+          <div className="d-flex justify-content-between gap-2">
+            <h4 className="card-title">Inquiry List</h4>
+            <div className="d-flex gap-2 align-items-center">
+              <TableSearchBar placeholderText="Enter Request ID" />
+              <button
+                className={`action-btn-rounded ${
+                  show ? 'bg-danger' : 'bg-primary'
+                }`}
+                onClick={toggleFilterMenu}>
+                <i
+                  className={`fa ${
+                    show ? 'fa-times' : 'fa-filter'
+                  } text-white fs-5 d-block`}
+                />
+              </button>
+            </div>
+          </div>
+
+          <FilterFormBuilder
+            show={show}
+            searchFields={searchFields}
+            setQueryFilters={setQueryFilters}
+          />
         </div>
 
         <div className="card-body table-container">

@@ -1,14 +1,14 @@
-import { useCallback } from "react";
-import { Badge, Button } from "react-bootstrap";
-import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
+import { useCallback } from 'react';
+import { Badge, Button } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 
-import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
-import { API } from "../../../api/endpoints";
-import CommonTable from "../../../components/common/CommonTable";
-import usePost from "../../../hooks/use-post.hook";
-import formatDate from "../../../utils/formatDate";
-import CommonInputFields from "../../common/CommonInputFields";
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { API } from '../../../api/endpoints';
+import CommonTable from '../../../components/common/CommonTable';
+import usePost from '../../../hooks/use-post.hook';
+import formatDate from '../../../utils/formatDate';
+import CommonInputFields from '../../common/CommonInputFields';
 function CreateVoucherReviewPost({
   closebtn,
   voucherInfo,
@@ -16,7 +16,7 @@ function CreateVoucherReviewPost({
   refetch,
   tabKey,
   postData,
-  setPost,
+  setPost
 }) {
   // add transaction success function
   const onSuccess = (message) => {
@@ -35,25 +35,25 @@ function CreateVoucherReviewPost({
     watch,
     setValue,
     formState: { errors },
-    setError,
+    setError
   } = useForm({
-    defaultValues: {},
+    defaultValues: {}
   });
 
   const headingsVoucherDetails = [
-    { label: "Account No", className: "w-25", key: "accountNo" },
-    { label: "Account Name", className: "w-25", key: "accName" },
+    { label: 'Account No', className: 'w-25', key: 'accountNo' },
+    { label: 'Account Name', className: 'w-25', key: 'accName' },
     {
-      label: "Dr. Amount",
-      className: "w-25 text-end",
-      key: "drAmount",
+      label: 'Dr. Amount',
+      className: 'w-25 text-end',
+      key: 'drAmount'
     },
     {
-      label: "Cr. Amount",
-      className: "w-25 text-end",
-      key: "crAmount",
+      label: 'Cr. Amount',
+      className: 'w-25 text-end',
+      key: 'crAmount'
     },
-    { label: "Particulars", className: "w-25", key: "accountParticular" },
+    { label: 'Particulars', className: 'w-25', key: 'accountParticular' }
   ];
 
   const totalDrCrAmount = useCallback(() => {
@@ -68,13 +68,13 @@ function CreateVoucherReviewPost({
     });
     return {
       totalDrAmount,
-      totalCrAmount,
+      totalCrAmount
     };
   }, [voucherDetails]);
 
   const _handlePostTransaction = () => {
     if (!postData?.length) {
-      toast.error("Must be select one transaction");
+      toast.error('Must be select one transaction');
       return;
     }
     mutate(postData);
@@ -84,7 +84,7 @@ function CreateVoucherReviewPost({
     const payload = {
       ...data,
       prePostingTransactionId: voucherInfo?.prePostingTransactionId,
-      transactionNo: voucherInfo?.transNo?.trim(),
+      transactionNo: voucherInfo?.transNo?.trim()
     };
     reviewMutate(payload);
   };
@@ -96,8 +96,7 @@ function CreateVoucherReviewPost({
           {Object.keys(voucherInfo).length > 0 && (
             <fieldset
               className="border rounded"
-              style={{ marginBottom: "2%", paddingLeft: "2%" }}
-            >
+              style={{ marginBottom: '2%', paddingLeft: '2%' }}>
               <legend className="float-none w-auto fs-4 fw-bold">
                 Viewed Info
               </legend>
@@ -117,8 +116,7 @@ function CreateVoucherReviewPost({
           )}
           <fieldset
             className="border rounded"
-            style={{ marginBottom: "2%", paddingLeft: "2%" }}
-          >
+            style={{ marginBottom: '2%', paddingLeft: '2%' }}>
             <legend className="float-none w-auto fs-4 fw-bold">
               Voucher Info
             </legend>
@@ -147,28 +145,27 @@ function CreateVoucherReviewPost({
               </CommonTable>
             </>
           </fieldset>
-          {tabKey === "unpostedTab" && (
+          {tabKey === 'unpostedTab' && (
             <form onSubmit={handleSubmit(_handleSubmit)}>
               <fieldset
                 className="border rounded"
-                style={{ marginBottom: "2%", paddingLeft: "2%" }}
-              >
+                style={{ marginBottom: '2%', paddingLeft: '2%' }}>
                 <legend className="float-none w-auto fs-4 fw-bold">
                   Review
                 </legend>
                 <div className="row">
                   <div className="col">
                     <label>
-                      {"Review Comment"} <span className="text-danger">*</span>
+                      {'Review Comment'} <span className="text-danger">*</span>
                     </label>
                     <CommonInputFields
                       // label={'Review Comment'}
                       errors={errors}
-                      type={"textarea"}
-                      style={{ minHeight: "200px" }}
-                      placeholder={"Write here!"}
+                      type={'textarea'}
+                      style={{ minHeight: '200px' }}
+                      placeholder={'Write here!'}
                       required={true}
-                      name={"reviewComment"}
+                      name={'reviewComment'}
                       control={control}
                       rules={{ required: true }}
                     />
@@ -202,8 +199,7 @@ function CreateVoucherReviewPost({
 
               <div
                 className="d-flex justify-content-center  gap-3"
-                style={{ padding: "10px" }}
-              >
+                style={{ padding: '10px' }}>
                 {/* <Button variant="info" onClick={_handlePostTransaction}>
                 Post
               </Button> */}
@@ -221,8 +217,7 @@ function CreateVoucherReviewPost({
                     // setPostDate([])
                     // setVoucherDetails([])
                     // setVoucherInfo({})
-                  }}
-                >
+                  }}>
                   Clear
                 </Button>
               </div>

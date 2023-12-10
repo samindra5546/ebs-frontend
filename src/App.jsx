@@ -5,22 +5,30 @@ import './scss/main.scss';
 //outlets
 import AppOutlet from './outlets/AppOutlet';
 import AuthorizedOutlet from './outlets/AuthorizedOutlet';
+import CRMOutlet from './outlets/CRMOutlet';
 import FlightAdminOutlet from './outlets/FlightAdminOutlet';
 import RequiredPassOutlet from './outlets/RequiredPassOutlet';
 import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
-import TourRoutes from './tour/Routes';
 
 // project routes
 import AccountingRoutes from './accounting/AccountingRoutes';
+import CRMRoutes from './crm/CRMRoutes';
 import FlightRoutes from './flight/FlightRoutes';
+import GreetingsRoutes from './greetings/GreetingsRoutes';
+import GroupFareRoutes from './groupFare/GroupFareRoutes';
 import InsuranceRoutes from './insurance/InsuranceRoutes';
 import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
+import GreetingsAdminOutlet from './outlets/GreetingsAdminOutlet';
+import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
 import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
+import VisaAdminOutlet from './outlets/VisaAdminOutlet';
+import TourRoutes from './tour/Routes';
+import VisaRoutes from './visa/VisaRoutes';
 
 //#region Lazy imports
-const ChangeDefaultPassword = lazy(() =>
-  import('./common/pages/Auth/ChangeDefaultPassword')
+const ChangeDefaultPassword = lazy(
+  () => import('./common/pages/Auth/ChangeDefaultPassword')
 );
 
 // auth
@@ -29,8 +37,8 @@ const ChangePassword = lazy(() => import('./common/pages/Auth/ChangePassword'));
 
 //not found page
 const Error404 = lazy(() => import('./common/pages/Error/Error404'));
-const ErrorComponent = lazy(() =>
-  import('./common/pages/Error/ErrorComponent')
+const ErrorComponent = lazy(
+  () => import('./common/pages/Error/ErrorComponent')
 );
 
 // dashboard
@@ -92,14 +100,33 @@ const MainApp = () => {
               children: InsuranceRoutes
             },
             {
-              path: "",
+              path: '',
+              element: <GroupFareAdminOutlet />,
+              children: GroupFareRoutes
+            },
+            {
+              path: '',
               element: <AccountingAdminOutlet />,
-              children: AccountingRoutes,
+              children: AccountingRoutes
             },
             {
               path: '',
               element: <TourAdminOutlet />,
               children: TourRoutes
+            },
+            {
+              path: '',
+              element: <VisaAdminOutlet />,
+              children: VisaRoutes
+            },{
+    
+              element: <CRMOutlet />,
+              children: CRMRoutes
+            },
+            {
+              path: '',
+              element: <GreetingsAdminOutlet />,
+              children: GreetingsRoutes
             }
           ]
         },

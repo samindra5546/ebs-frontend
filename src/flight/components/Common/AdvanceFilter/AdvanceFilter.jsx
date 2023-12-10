@@ -46,14 +46,12 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
     }
   };
 
-  const BookingStartDate = watch('BookingStartDate');
-  const BookingEndDate = watch('BookingEndDate');
   return (
     <>
       {' '}
       {show && (
-        <div className="card">
-          <div className="card-body">
+        <div className="card mb-3">
+          <div className="card-body py-3">
             <div className="form-validation">
               <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
                 <div className="row">

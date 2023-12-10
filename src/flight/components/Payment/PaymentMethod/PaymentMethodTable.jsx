@@ -115,6 +115,9 @@ const PaymentMethodTable = ({
               Payment Gateway Card Type
             </th>
             <th scope="col" className="">
+              Gateway Charge Rate
+            </th>
+            <th scope="col" className="">
               Priority
             </th>
             <th scope="col" className="">

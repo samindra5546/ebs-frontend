@@ -9,9 +9,13 @@ const SelectInputController = ({
   hideErrorMessage = false
 }) => {
   const SelectOptions = useCallback(
-    (field) => {
+    ({ value, ...field }) => {
       return (
-        <select className="form-select" id={`input-${name}`} {...field}>
+        <select
+          className="form-select"
+          id={`input-${name}`}
+          value={value ? value : ''}
+          {...field}>
           <option value="" hidden>
             -- Select --
           </option>

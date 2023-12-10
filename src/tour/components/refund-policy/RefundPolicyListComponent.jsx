@@ -21,7 +21,6 @@ const RefundPolicyListComponent = () => {
       <div className="d-flex gap-1 justify-content-center">
         <EditAction
           onCLick={() => {
-            console.log(row?.original);
             navigate('/refund-policy', {
               state: row?.original
             });
@@ -74,11 +73,6 @@ const RefundPolicyListComponent = () => {
   );
 
   const NestedCell = ({ props, type }) => {
-    console.log(
-      '🚀 ~ file: RefundPolicyListComponent.jsx:127 ~ NestedCell ~ props:',
-      props
-    );
-
     return (
       <>
         {props.getValue()?.map((policyMethod, idx) => (
@@ -113,4 +107,3 @@ const RefundPolicyListComponent = () => {
 };
 
 export default RefundPolicyListComponent;
-
