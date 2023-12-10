@@ -111,10 +111,7 @@ export const VisaTypeSetupComponent = () => {
       />
       <div className="d-flex justify-content-between mb-4">
         <h2>Visa Type Setup</h2>
-        <CreateOrBackToList
-          path={'/visa/visa-type/list'}
-          title={'Back To List'}
-        />
+        <CreateOrBackToList path={'/visa-type/list'} title={'Back To List'} />
       </div>
 
       <div>
@@ -197,7 +194,7 @@ export const VisaTypeSetupComponent = () => {
 
           <div>
             <button className="btn btn-secondary float-end">
-              Save Visa Type
+              {visaTypeId ? 'Update' : 'Save'} Visa Type
             </button>
           </div>
         </form>
