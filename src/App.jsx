@@ -105,7 +105,7 @@ const MainApp = () => {
               children: TourRoutes
             },
             {
-              path: 'visa',
+              path: '',
               element: <VisaAdminOutlet />,
               children: VisaRoutes
             },
