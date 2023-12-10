@@ -94,14 +94,11 @@ const BookingInfoUpdateForm = ({
 
   const onFormSubmit = ({ greetingBookingPassengers = [], ...payload }) => {
     payload['numberOfTravelers'] = greetingBookingPassengers?.length;
-    payload['greetingBookingPassengers'] = greetingBookingPassengers.map(
-      (pax) => ({
-        ...pax,
-        bookingId: bookingInfo?.id
-      })
-    );
+    payload['bookingPassengers'] = greetingBookingPassengers.map((pax) => ({
+      ...pax,
+      bookingId: bookingInfo?.id
+    }));
 
-    console.log(payload);
     bookingInfoMutation(payload);
   };
 
@@ -157,3 +154,4 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
+

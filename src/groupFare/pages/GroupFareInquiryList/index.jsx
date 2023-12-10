@@ -47,6 +47,7 @@ const GroupFareInquiryList = () => {
     },
     {
       field: 'dateofInquiry',
+      headerName: 'Date Of Inquiry',
       renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
@@ -87,7 +88,7 @@ const GroupFareInquiryList = () => {
     },
     {
       field: 'cabinClassName',
-      headerName: 'Cabin class'
+      headerName: 'Class'
     },
     {
       field: 'customerType'

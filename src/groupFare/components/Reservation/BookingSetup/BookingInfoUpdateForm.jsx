@@ -19,13 +19,22 @@ const BookingInfoUpdateForm = ({
       customerName: yup.string().required('The field cannot be left blank.'),
       phone: yup.string().required('The field cannot be left blank.'),
       email: yup.string().required('The field cannot be left blank.'),
+      address: yup.string().required('The field cannot be left blank.'),
       journeyDate: yup.date().required('The field cannot be left blank.'),
       returnDate: yup.date().required('The field cannot be left blank.'),
+      originCountryId: yup
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.'),
       destinationCountryId: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
       supplierId: yup
+        .number('The field cannot be left blank.')
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.'),
+      cabinClassId: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
@@ -129,7 +138,7 @@ const BookingInfoUpdateForm = ({
                 control={control}
                 onFormSubmit={onFormSubmit}
               />
-
+              <hr />
               <div className={'form-group my-2 row '}>
                 <div className={'col-lg-10 ps-1 ms-auto'}>
                   <button
