@@ -10,29 +10,123 @@ import {
 } from '../../../tour/components/common/CustomTourTableActions';
 import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
 import { dateFormatter } from '../../../tour/tour-utils/dateFormatter';
-import {useVisaPatch, useVisaQuery} from "../../visa-api/visaQueryClient";
+import {
+  useVisaPatch,
+  useVisaPost,
+  useVisaQuery
+} from '../../visa-api/visaQueryClient';
+import { Button, Modal } from 'react-bootstrap';
+import { IoIosCloseCircleOutline } from 'react-icons/io';
+import CustomSearchable from '../../../tour/components/hook-form-components/CustomSearchable';
+import { CustomInput } from '../../../tour/components/hook-form-components';
+import FormLabel from '../../../tour/components/common/FormLabel';
+import { Controller, useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
   const columnHelper = createColumnHelper();
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [visaInquiryId, setVisaInquiryId] = useState(null);
+  const [allContents, setAllContents] = useState([]);
+  const [searchedResult, setSearchedResult] = useState([]);
 
-  const {
-    data: visaInquiries,
-    isLoading: visaInquiriesLoading,
-    refetch: visaInquiryRefetch
-  } = useVisaQuery(
-      [`visa-inquiry`],
-      `/visaInquiries?page=${1}&size=${1000}`
-      // `/tourInquiries?page=${1}&size=${1000}`
+  const { mutate } = useVisaPost(
+    `/visaInquiries/search?page=${1}&size=${1000}`,
+    {
+      onSuccess: (data) => {
+        setIsModalOpen(false);
+        setSearchedResult(data?.data?.content);
+      }
+    }
   );
 
+  const { refetch: visaInquiryRefetch } = useVisaQuery(
+    [`visa-inquiry`],
+    `/visaInquiries?page=${1}&size=${1000}`,
+    {
+      onSuccess: (data) => {
+        setAllContents(data.content);
+      }
+    }
+    // `/tourInquiries?page=${1}&size=${1000}`
+  );
+
+  const { data: modes, isLoading: isModesLoading } = useVisaQuery(
+    ['modes'],
+    '/countryWiseVisaService/visaMode/dropDown',
+    {
+      enabled: isModalOpen
+    }
+  );
+  const { data: countries, isLoading: isCountriesLoading } = useVisaQuery(
+    ['countries'],
+    '/countryWiseVisaService/visaCountry/dropDown',
+    {
+      enabled: isModalOpen
+    }
+  );
+
+  const advanceSearchDefault = {
+    inquiryNumber: null,
+    country: null,
+    mode: null,
+    name: null,
+    status: null,
+    fromDate: null,
+    toDate: null
+  };
+  const advanceSearchSchema = yup.object();
+  const {
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors }
+  } = useForm({
+    mode: 'all',
+    resolver: yupResolver(advanceSearchSchema),
+    defaultValues: advanceSearchDefault
+  });
+
+  const onSubmit = (data) => {
+    const searchParam = {};
+    data?.inquiryNumber
+      ? (searchParam.requestId = data?.inquiryNumber?.inquiryNumber)
+      : (searchParam.requestId = null);
+    data?.country
+      ? (searchParam.countryId = data?.country?.id)
+      : (searchParam.countryId = null);
+    data?.mode
+      ? (searchParam.visaModeId = data?.mode?.id)
+      : (searchParam.visaModeId = null);
+    data?.name
+      ? (searchParam.customerName = data?.name?.name)
+      : (searchParam.customerName = null);
+    data?.status
+      ? (searchParam.status = data?.status)
+      : (searchParam.status = null);
+    data?.fromDate
+      ? (searchParam.startDate = new Date(data?.fromDate).toISOString())
+      : (searchParam.startDate = null);
+    data?.toDate
+      ? (searchParam.endDate = new Date(data?.toDate).toISOString())
+      : (searchParam.endDate = null);
+    mutate(searchParam);
+  };
+
+  const resetForm = () => {
+    reset(advanceSearchDefault);
+    setSearchedResult([]);
+    setIsModalOpen(false);
+  };
+
   const customerTypes = {
-    New: "Pending",
-    Reminder: "Lead",
-    Declined: "Declined",
-    Closed: "Closed",
-    Booked: "Booked"
+    New: 'Pending',
+    Reminder: 'Lead',
+    Declined: 'Declined',
+    Closed: 'Closed',
+    Booked: 'Booked'
   };
 
   //decline mutate
@@ -68,18 +162,18 @@ const VisaInquiryList = () => {
                 state: {
                   inquiryId: row?.original.tourInquiryId,
                   selectedinquiryNumber: row?.original.inquiryNumber,
-                  path: 'visaInquiry'
+                  path: 'visa-inquiry-list'
                 }
               })
             }
           />
           <ResponseAction
             onCLick={() =>
-              navigate('/inquiry-response', {
+              navigate('/inquiry-response-visa', {
                 state: {
                   selectedData: row?.original.tourInquiryId,
                   selectedinquiryNumber: row?.original.inquiryNumber,
-                  path: 'visaInquiry'
+                  path: 'visa-inquiry-list'
                 }
               })
             }
@@ -153,11 +247,11 @@ const VisaInquiryList = () => {
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
         return (
-            <div>
+          <div>
             <span className="class-for-name">
               {customerTypes[row.original.inquiryStatus]}
             </span>
-            </div>
+          </div>
         );
       }
     }),
@@ -182,9 +276,216 @@ const VisaInquiryList = () => {
   ];
   return (
     <Fragment>
+      <Modal
+        show={isModalOpen}
+        size="lg"
+        onEscapeKeyDown={() => setIsModalOpen(false)}>
+        <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
+          <Modal.Header>
+            <Modal.Title>Advance Search</Modal.Title>
+            <IoIosCloseCircleOutline
+              onClick={() => setIsModalOpen(false)}
+              style={{
+                width: '32px',
+                height: '32px',
+                color: 'red',
+                cursor: 'pointer'
+              }}
+            />
+          </Modal.Header>
+          <Modal.Body>
+            <div className="row g-4">
+              <div className="col-lg-6">
+                <CustomSearchable
+                  control={control}
+                  name="inquiryNumber"
+                  label="Request ID"
+                  options={allContents}
+                  inlineLabel={false}
+                  conditions={{
+                    getOptionLabel: (option) => option?.inquiryNumber,
+                    getOptionValue: (option) => option?.inquiryNumber,
+                    isClearable: true
+                  }}
+                />
+              </div>
+              <div className="col-lg-6">
+                <CustomSearchable
+                  control={control}
+                  name="mode"
+                  label="Visa Mode"
+                  options={modes}
+                  inlineLabel={false}
+                  conditions={{
+                    getOptionLabel: (option) => option?.displayName,
+                    getOptionValue: (option) => option?.id,
+                    isClearable: true
+                  }}
+                />
+              </div>
+              <div className="col-lg-6">
+                <CustomSearchable
+                  control={control}
+                  name="country"
+                  label="Country"
+                  options={countries}
+                  inlineLabel={false}
+                  conditions={{
+                    getOptionLabel: (option) => option?.displayName,
+                    getOptionValue: (option) => option?.id,
+                    isClearable: true
+                  }}
+                />
+              </div>
+              <div className="col-lg-6">
+                <CustomSearchable
+                  control={control}
+                  name="name"
+                  label="Booking Customer Name"
+                  options={allContents}
+                  inlineLabel={false}
+                  conditions={{
+                    getOptionLabel: (option) => option?.name,
+                    getOptionValue: (option) => option?.name,
+                    isClearable: true
+                  }}
+                />
+              </div>
+              <div className="col-lg-6">
+                <FormLabel title="Date Range" />
+                <div className="row">
+                  <div className="col-lg-6">
+                    <CustomInput
+                      control={control}
+                      name="fromDate"
+                      type="date"
+                      hideLabel
+                    />
+                  </div>
+                  <div className="col-lg-6">
+                    <CustomInput
+                      control={control}
+                      name="toDate"
+                      type="date"
+                      hideLabel
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="col-lg-6"></div>
+              <div className="col-lg-12">
+                <div>
+                  <FormLabel title="Inquiry Status" />
+                  <Controller
+                    name="status"
+                    control={control}
+                    render={({ field: { value, onChange } }) => (
+                      <div>
+                        <div className="form-check form-check-inline cursor-pointer">
+                          <input
+                            className="form-check-input me-0"
+                            type="radio"
+                            checked={value === 1}
+                            onChange={() => {
+                              onChange(1);
+                            }}
+                            id="status1"
+                          />
+                          <label className="form-check-label" htmlFor="status1">
+                            Pending
+                          </label>
+                        </div>
+                        <div className="form-check form-check-inline cursor-pointer">
+                          <input
+                            className="form-check-input me-0"
+                            type="radio"
+                            checked={value === 2}
+                            onChange={() => {
+                              onChange(2);
+                            }}
+                            id="status2"
+                          />
+                          <label className="form-check-label" htmlFor="status2">
+                            Lead
+                          </label>
+                        </div>
+                        <div className="form-check form-check-inline cursor-pointer">
+                          <input
+                            className="form-check-input me-0"
+                            type="radio"
+                            checked={value === 3}
+                            onChange={() => {
+                              onChange(3);
+                            }}
+                            id="status3"
+                          />
+                          <label className="form-check-label" htmlFor="status3">
+                            Booked
+                          </label>
+                        </div>
+                        <div className="form-check form-check-inline cursor-pointer">
+                          <input
+                            className="form-check-input me-0"
+                            type="radio"
+                            checked={value === 4}
+                            onChange={() => {
+                              onChange(4);
+                            }}
+                            id="status4"
+                          />
+                          <label className="form-check-label" htmlFor="status3">
+                            Declined
+                          </label>
+                        </div>
+                        <div className="form-check form-check-inline cursor-pointer">
+                          <input
+                            className="form-check-input me-0"
+                            type="radio"
+                            checked={value === 5}
+                            onChange={() => {
+                              onChange(5);
+                            }}
+                            id="status5"
+                          />
+                          <label className="form-check-label" htmlFor="status3">
+                            Closed
+                          </label>
+                        </div>
+                      </div>
+                    )}
+                  />
+                </div>
+              </div>
+            </div>
+          </Modal.Body>
+          <Modal.Footer>
+            <div className="w-100 d-flex justify-content-end align-items-center gap-2">
+              <Button variant="secondary" className="px-5" type="submit">
+                Search
+              </Button>
+              <Button
+                variant="outline-secondary"
+                className="px-5"
+                type="reset"
+                onClick={() => resetForm()}>
+                Reset
+              </Button>
+            </div>
+          </Modal.Footer>
+        </form>
+      </Modal>
+
+      <div className="d-flex justify-content-end mb-4">
+        <Button
+          variant="outline-secondary"
+          type="button"
+          onClick={() => setIsModalOpen(true)}>
+          <i className="fa fa-filter"></i>
+        </Button>
+      </div>
       <CustomTourTableClient
         columns={VisaInquiryColumns}
-        data={visaInquiries?.content}
+        data={searchedResult.length === 0 ? allContents : searchedResult}
         title="Visa Inquiry List"
       />
     </Fragment>
