@@ -25,10 +25,6 @@ const BookingCustomerInfo = ({ control }) => {
       inputProps: {
         type: 'email'
       }
-    },
-    {
-      name: 'address',
-      required: true
     }
   ];
   return (

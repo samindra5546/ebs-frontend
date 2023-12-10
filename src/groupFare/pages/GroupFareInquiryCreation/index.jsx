@@ -47,7 +47,6 @@ const GroupFareInquiryCreation = () => {
         .trim()
         .matches(/^[a-zA-Z0-9@.]+$/, 'Invalid email format')
         .required('Email is required'),
-      address: yup.string().required('Address is required'),
       originCountryId: yup
         .number('Origin country is required')
         .transform((p, o) => (o === '' ? null : p))
@@ -88,6 +87,7 @@ const GroupFareInquiryCreation = () => {
     },
     {
       name: 'phone',
+      label: 'Phone Number',
       required: true,
       controller: PhoneNumberInputController,
       inputProps: {
@@ -96,14 +96,21 @@ const GroupFareInquiryCreation = () => {
     },
     {
       name: 'email',
+      label: 'Email Address',
       required: true,
       inputProps: {
         type: 'email'
       }
     },
+
     {
-      name: 'address',
-      required: true
+      name: 'tripType',
+      label: 'Travel Type',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: tripTypes
+      }
     },
     {
       name: 'originCountryId',
@@ -153,15 +160,6 @@ const GroupFareInquiryCreation = () => {
       required: true,
       inputProps: {
         type: 'number'
-      }
-    },
-    {
-      name: 'tripType',
-      label: 'Travel Type',
-      required: true,
-      controller: SelectInputController,
-      inputProps: {
-        options: tripTypes
       }
     }
   ];
@@ -286,3 +284,4 @@ const GroupFareInquiryCreation = () => {
 };
 
 export default GroupFareInquiryCreation;
+
