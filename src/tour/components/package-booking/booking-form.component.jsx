@@ -266,12 +266,39 @@ export const BookingForm = ({
   const [travelerInfoPanelOpenStatus, setTravelerInfoPanelOpenStatus] =
     useState(false);
 
+  // this uses client-side react-select component search
+  const [customLocation, setCustomLocation] = useState(null);
+  const { data: locations } = useTourQuery(
+    ['locations'],
+    `/locations/locationDropdown`,
+    {
+      select: (data) => {
+        const dropdownData = data?.map((location) => ({
+          label: location?.displayName,
+          value: location.id
+        }));
+
+        if (!fetchedFormData?.locationId && fetchedFormData?.inquiryLocation) {
+          dropdownData?.push({
+            label: fetchedFormData?.inquiryLocation,
+            value: fetchedFormData?.inquiryLocation
+          });
+        }
+        if (customLocation) {
+          dropdownData?.push(customLocation);
+        }
+
+        return dropdownData;
+      }
+    }
+  );
+
   // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
-    if (fetchedFormData?.id || fetchedFormData?.tourInquiryId) {
+    if ((fetchedFormData?.id || fetchedFormData?.tourInquiryId) && locations) {
       // commonReset();
       // setBookingFormState(fetchedFormData);
-      setPackageBookingForm(fetchedFormData, setValue);
+      setPackageBookingForm(fetchedFormData, setValue, locations);
       setNonInputPaymentValues((prev) => ({
         ...prev,
         perPersonCostPrice: fetchedFormData?.perPersonCost,
@@ -310,7 +337,7 @@ export const BookingForm = ({
       }
       appendChildAge(ageArray);
     }
-  }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId]);
+  }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId, locations]);
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
@@ -541,7 +568,7 @@ export const BookingForm = ({
         if (modifiedData.id) {
           delete modifiedData.id;
         }
-        setTourPackageFormSection(modifiedData, setValue, trigger);
+        setTourPackageFormSection(modifiedData, setValue, locations, trigger);
         setNonInputPaymentValues((prev) => ({
           ...prev,
           perPersonCostPrice: data?.packageCostPricePerPerson
@@ -578,33 +605,6 @@ export const BookingForm = ({
 
         if (customPackage?.value) {
           dropdownData?.push(customPackage);
-        }
-
-        return dropdownData;
-      }
-    }
-  );
-
-  // this uses client-side react-select component search
-  const [customLocation, setCustomLocation] = useState(null);
-  const { data: locations } = useTourQuery(
-    ['locations'],
-    `/locations/locationDropdown`,
-    {
-      select: (data) => {
-        const dropdownData = data?.map((location) => ({
-          label: location?.displayName,
-          value: location.id
-        }));
-
-        if (!fetchedFormData?.locationId && fetchedFormData?.inquiryLocation) {
-          dropdownData?.push({
-            label: fetchedFormData?.inquiryLocation,
-            value: fetchedFormData?.inquiryLocation
-          });
-        }
-        if (customLocation) {
-          dropdownData?.push(customLocation);
         }
 
         return dropdownData;

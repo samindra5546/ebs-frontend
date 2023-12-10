@@ -333,7 +333,12 @@ export function resetTourPackageFormFields(resetField = () => {}) {
   });
 }
 
-export function setTourPackageFormSection(data, setValue, trigger) {
+export function setTourPackageFormSection(
+  data,
+  setValue = () => {},
+  locations = [],
+  trigger = () => {}
+) {
   setValue('isHajjUmrah', data?.isHajjUmrahPackage ? true : false);
 
   // booking information
@@ -358,6 +363,12 @@ export function setTourPackageFormSection(data, setValue, trigger) {
   } else if (data?.locationId && !data?.inquiryLocation) {
     // for single tour-package api response, where inquiryLocation is not present
     setValue('tourLocation', data?.locationId);
+    const selectedLocation = locations?.find(
+      (location) => location?.value === data?.locationId
+    );
+    if (selectedLocation?.value) {
+      setValue('inquiryLocation', selectedLocation?.label);
+    }
   }
   setValue('travelMode', data?.travelMode);
   setValue('packageFor', data?.tourAudienceId);
@@ -389,7 +400,11 @@ export function setTourPackageFormSection(data, setValue, trigger) {
   trigger && trigger(fieldsToReValidate);
 }
 
-export function setPackageBookingForm(data, setValue) {
+export function setPackageBookingForm(
+  data,
+  setValue = () => {},
+  locations = []
+) {
   // booking customer info
   setValue('bookingName', data?.name);
   setValue('bookingEmail', data?.email);
@@ -397,7 +412,7 @@ export function setPackageBookingForm(data, setValue) {
   data?.bookingDate && setValue('bookingDate', data?.bookingDate);
   setValue('mobileNumber', data?.mobileNumber);
 
-  setTourPackageFormSection(data, setValue);
+  setTourPackageFormSection(data, setValue, locations);
   setValue('journeyDate', data?.journeyDate);
 
   // traveler information
