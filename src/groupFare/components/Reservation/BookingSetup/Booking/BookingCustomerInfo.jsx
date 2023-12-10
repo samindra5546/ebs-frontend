@@ -27,7 +27,8 @@ const BookingCustomerInfo = ({ control }) => {
       }
     },
     {
-      name: 'address'
+      name: 'address',
+      required: true
     }
   ];
   return (

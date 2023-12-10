@@ -41,6 +41,7 @@ const BookingInfo = ({ control }) => {
     {
       name: 'journeyDate',
       controller: DatePickerController,
+      required: true,
       inputProps: {
         dateOnly: true
       }
@@ -48,6 +49,7 @@ const BookingInfo = ({ control }) => {
     {
       name: 'returnDate',
       controller: DatePickerController,
+      required: true,
       inputProps: {
         dateOnly: true
       }
@@ -55,6 +57,7 @@ const BookingInfo = ({ control }) => {
     {
       name: 'supplierId',
       label: 'Supplier',
+      required: true,
       controller: SelectInputController,
       inputProps: {
         options: supplierOptions
@@ -63,6 +66,7 @@ const BookingInfo = ({ control }) => {
     {
       name: 'originCountryId',
       label: 'Origin Country',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: countryOptions
@@ -71,6 +75,7 @@ const BookingInfo = ({ control }) => {
     {
       name: 'destinationCountryId',
       label: 'Destination Country',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: countryOptions
@@ -79,6 +84,7 @@ const BookingInfo = ({ control }) => {
     {
       name: 'cabinClassId',
       label: 'Class',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: cabinClasses
@@ -86,6 +92,7 @@ const BookingInfo = ({ control }) => {
     },
     {
       name: 'numberOfTravelers',
+      required: true,
       inputProps: {
         type: 'number'
       }
@@ -96,6 +103,7 @@ const BookingInfo = ({ control }) => {
     {
       name: 'serviceDescription',
       controller: TextAreaInputController,
+      required: true,
       inputProps: {
         rowNumber: 3
       }
@@ -151,4 +159,11 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
+
+
+
+
+
+
+
 
