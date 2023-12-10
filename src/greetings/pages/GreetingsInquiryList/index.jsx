@@ -58,9 +58,6 @@ const GreetingsInquiryList = () => {
       field: 'phone',
       headerName: 'Contact Number'
     },
-    // {
-    //   field: 'address'
-    // },
     {
       field: 'flightNumber'
     },
@@ -283,4 +280,3 @@ const GreetingsInquiryList = () => {
 };
 
 export default GreetingsInquiryList;
-

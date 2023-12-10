@@ -59,9 +59,6 @@ const GreetingsInquiryRegistration = () => {
       }
     },
     {
-      name: 'address'
-    },
-    {
       name: 'flightDate',
       required: true,
       controller: DatePickerController,
@@ -202,4 +199,3 @@ const GreetingsInquiryRegistration = () => {
 };
 
 export default GreetingsInquiryRegistration;
-

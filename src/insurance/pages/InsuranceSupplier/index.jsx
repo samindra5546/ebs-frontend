@@ -168,9 +168,6 @@ const InsuranceSupplier = () => {
       headerName: 'Email Address'
     },
     {
-      field: 'address'
-    },
-    {
       field: 'countryName',
       headerName: 'Country'
     },
