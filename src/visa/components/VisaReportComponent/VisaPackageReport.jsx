@@ -8,9 +8,14 @@ import {
   CustomInput,
   CustomSelect
 } from '../../../tour/components/hook-form-components';
-import { useVisaPost, useVisaPostFile, useVisaQuery } from '../../visa-api/visaQueryClient';
+import {
+  useVisaPost,
+  useVisaPostFile,
+  useVisaQuery
+} from '../../visa-api/visaQueryClient';
 import FormLabel from '../../../tour/components/common/FormLabel';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
+import moment from 'moment';
 
 const VisaPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -21,20 +26,30 @@ const VisaPackageReport = () => {
     .object({
       // packagesNameList: yup.mixed().required('Select a package type'),
       // reportCountryList: yup.mixed().required('Select a Country type'),
-      fromDate: yup.date().required('Select a start date'),
+      fromDate: yup
+        .date()
+        .required('Select a start date')
+        .typeError('Please provide a valid start date'),
       toDate: yup
         .date()
         .required('Select an end date')
         .min(yup.ref('fromDate'), 'End date must be after start date')
+        .typeError('Please provide a valid end date')
     })
     .required();
 
-  const { control, handleSubmit, reset, setValue, register, getValues } =
-    useForm({
-      mode: 'all',
-      resolver: yupResolver(visaReportSchema)
-    });
-
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    register,
+    getValues,
+    clearErrors
+  } = useForm({
+    mode: 'all',
+    resolver: yupResolver(visaReportSchema)
+  });
 
   // get all country name list
   const { refetch: packagesNameRefetch, data: reportCountryList } =
@@ -99,6 +114,10 @@ const VisaPackageReport = () => {
     mutate: summaryReportExcelMutate,
     isLoading: summaryReportExcelLoading
   } = useVisaPostFile(`/visaReport/visaBookingSummaryReportExcel`);
+
+  const formattedDate = (x) => {
+    return moment.utc(x).local().format('YYYY-MM-DDTHH:mm:ss.SSS');
+  };
   //
 
   const createRequestBody = (data) => {
@@ -108,11 +127,10 @@ const VisaPackageReport = () => {
     const reportCountryList = data?.reportCountryList
       ?.map((item) => item.id)
       .join();
-    
 
     const reqBody = {
-      fromDate: data?.fromDate,
-      toDate: data?.toDate,
+      fromDate: formattedDate(data?.fromDate),
+      toDate: formattedDate(data?.toDate),
       isBookingDate: data?.isBookingDate,
       countryId: reportCountryList,
       visaPackageId: packagesNameList
@@ -150,8 +168,8 @@ const VisaPackageReport = () => {
       'reportLocationList'
     ]; // Add your field names
     fieldsToReset.forEach((field) => setValue(field, ''));
+    clearErrors();
   };
-
 
   return (
     <div>
