@@ -22,7 +22,9 @@ import GreetingsAdminOutlet from './outlets/GreetingsAdminOutlet';
 import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
 import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
+import VisaAdminOutlet from './outlets/VisaAdminOutlet';
 import TourRoutes from './tour/Routes';
+import VisaRoutes from './visa/VisaRoutes';
 
 //#region Lazy imports
 const ChangeDefaultPassword = lazy(
@@ -114,6 +116,10 @@ const MainApp = () => {
             },
             {
               path: '',
+              element: <VisaAdminOutlet />,
+              children: VisaRoutes
+            },{
+    
               element: <CRMOutlet />,
               children: CRMRoutes
             },
