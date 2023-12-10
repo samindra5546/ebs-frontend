@@ -60,6 +60,9 @@ const PaymentMethodDraggableItem = ({
         {paymentMethod?.paymentGatewayCardType}
       </td>
       <td {...attributes} {...listeners}>
+        {paymentMethod?.gatewayChargeRate}
+      </td>
+      <td {...attributes} {...listeners}>
         {paymentMethod?.priority}
       </td>
 

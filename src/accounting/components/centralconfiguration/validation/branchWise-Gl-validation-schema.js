@@ -5,8 +5,8 @@ const BranchWiseGlValidationSchema = yup
     // .required('Gl code is requied'),
     branchName: yup.string(),
     // .required('Please give a branch name'),
-    accStatus: yup.boolean(),
+    accStatus: yup.boolean()
   })
-  .required()
-  
+  .required();
+
 export default BranchWiseGlValidationSchema;

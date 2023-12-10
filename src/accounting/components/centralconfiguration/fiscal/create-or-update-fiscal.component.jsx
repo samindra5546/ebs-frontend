@@ -1,25 +1,25 @@
 // External Import
-import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useCallback, useEffect, useState } from "react";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
-import { Controller, useForm } from "react-hook-form";
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useCallback, useEffect, useState } from 'react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { Controller, useForm } from 'react-hook-form';
 
 // Internal Import
-import { API } from "../../../api/endpoints";
-import FiscalValidationSchema from "../validation/fiscal-validation-schema";
+import { API } from '../../../api/endpoints';
+import FiscalValidationSchema from '../validation/fiscal-validation-schema';
 
-import { Button } from "react-bootstrap";
-import { BiSearch } from "react-icons/bi";
-import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
-import { formatDatewithMonth } from "../../../../utilities/dateFormatter";
-import useGET from "../../../hooks/use-get.hook";
-import usePost from "../../../hooks/use-post.hook";
-import usePut from "../../../hooks/use-put.hook";
-import CommonDataLoader from "../../common/CommonDataLoader";
-import { AutoComplete } from "../../common/CommonInputFields";
-import SearchModal from "../../common/SearchModal";
-import formatDate from "../../../utils/formatDate";
+import { Button } from 'react-bootstrap';
+import { BiSearch } from 'react-icons/bi';
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
+import useGET from '../../../hooks/use-get.hook';
+import usePost from '../../../hooks/use-post.hook';
+import usePut from '../../../hooks/use-put.hook';
+import CommonDataLoader from '../../common/CommonDataLoader';
+import { AutoComplete } from '../../common/CommonInputFields';
+import SearchModal from '../../common/SearchModal';
+import formatDate from '../../../utils/formatDate';
 
 export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // All Use State ...
@@ -51,14 +51,14 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       toDateWithOneYear.setFullYear(date.getFullYear() + 1);
       toDateWithOneYear.setDate(date.getDate()); // Set the same day
       toDateWithOneYear.setDate(toDateWithOneYear.getDate() - 1); // Subtract 1 day
-      setValue("toDate", toDateWithOneYear);
+      setValue('toDate', toDateWithOneYear);
       const StartDate = new Date(date);
       const formattedFromDate = formatDatewithMonth(StartDate);
       const formattedToDate = formatDatewithMonth(toDateWithOneYear);
-      setValue("name", `${formattedFromDate} to ${formattedToDate}`);
+      setValue('name', `${formattedFromDate} to ${formattedToDate}`);
     } else {
-      setValue("toDate", "");
-      setValue("name", "");
+      setValue('toDate', '');
+      setValue('name', '');
     }
   }, []);
 
@@ -78,12 +78,12 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
 
   // Initial form values
   const formInitialValues = {
-    retainedEarningGlcode: data?.retainedEarningGlcode || "",
+    retainedEarningGlcode: data?.retainedEarningGlcode || '',
     isEffective: data?.isEffective ? true : false,
-    fromDate: data ? new Date(data?.fromDate) : "",
-    toDate: data ? new Date(data?.toDate) : "",
-    retainedEarningGlcodeName: data ? data?.retainedEarningGlcodeName : "",
-    chartofAccountId: data?.setChartOfIdchartofAccountId || "",
+    fromDate: data ? new Date(data?.fromDate) : '',
+    toDate: data ? new Date(data?.toDate) : '',
+    retainedEarningGlcodeName: data ? data?.retainedEarningGlcodeName : '',
+    chartofAccountId: data?.setChartOfIdchartofAccountId || ''
   };
 
   // here use React.Hook.UseForm  *************
@@ -94,17 +94,17 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     setValue,
     setFocus,
     watch,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
     resolver: id ? null : yupResolver(FiscalValidationSchema),
-    values: formInitialValues,
+    values: formInitialValues
   });
   // API.GetLastYear
   const {
     data: lastYearData,
     isLoading: lastYearLoading,
     isError: lastYearError,
-    refetch: GetLastYearRefetch,
+    refetch: GetLastYearRefetch
   } = useGET(API.GetLastYear);
 
   const handleEndDateChange = useCallback((date) => {
@@ -113,16 +113,16 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
 
     if (data?.fromDate) {
       const formattedFromDate = formatDatewithMonth(data?.fromDate);
-      setValue("name", `${formattedFromDate} to ${formattedEndDate}`);
+      setValue('name', `${formattedFromDate} to ${formattedEndDate}`);
     } else if (lastYearData?.fromDate) {
       const formattedFromDate = formatDatewithMonth(lastYearData?.fromDate);
-      setValue("name", `${formattedFromDate} to ${formattedEndDate}`);
+      setValue('name', `${formattedFromDate} to ${formattedEndDate}`);
     } else {
-      const fromDate = watch("fromDate");
-      const endDate = watch("toDate");
+      const fromDate = watch('fromDate');
+      const endDate = watch('toDate');
       setValue(
-        "name",
-        `${formatDatewithMonth(fromDate)} to ${formatDatewithMonth(endDate)}`,
+        'name',
+        `${formatDatewithMonth(fromDate)} to ${formatDatewithMonth(endDate)}`
       );
     }
   }, []);
@@ -139,35 +139,35 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       newToDate.setDate(newToDate.getDate());
       newToDate.setDate(newToDate.getDate() - 1);
 
-      setValue("fromDate", lastYearToDate);
-      setValue("toDate", newToDate);
+      setValue('fromDate', lastYearToDate);
+      setValue('toDate', newToDate);
 
       const formattedFromDate = formatDatewithMonth(lastYearToDate);
       const formattedToDate = formatDatewithMonth(newToDate);
 
-      setValue("name", `${formattedFromDate} to ${formattedToDate}`);
+      setValue('name', `${formattedFromDate} to ${formattedToDate}`);
       setValue(
-        "retainedEarningGlcode",
-        lastYearData?.data?.retainedEarningGlcode,
+        'retainedEarningGlcode',
+        lastYearData?.data?.retainedEarningGlcode
       );
       setValue(
-        "retainedEarningGlcodeName",
-        lastYearData?.data?.retainedEarningGlcodeName,
+        'retainedEarningGlcodeName',
+        lastYearData?.data?.retainedEarningGlcodeName
       );
       setIsEffective(lastYearData?.data?.isEffective);
       setChartOfId(lastYearData?.data?.chartofAccountId);
     }
     if (data) {
-      setValue("fromDate", data?.fromDate);
-      setValue("toDate", data?.toDate);
+      setValue('fromDate', data?.fromDate);
+      setValue('toDate', data?.toDate);
       setValue(
-        "name",
+        'name',
         `${formatDatewithMonth(data?.fromDate)} to ${formatDatewithMonth(
-          data?.toDate,
-        )}`,
+          data?.toDate
+        )}`
       );
-      setValue("retainedEarningGlcode", data?.retainedEarningGlcode);
-      setValue("retainedEarningGlcodeName", data?.retainedEarningGlcodeName);
+      setValue('retainedEarningGlcode', data?.retainedEarningGlcode);
+      setValue('retainedEarningGlcodeName', data?.retainedEarningGlcodeName);
       setIsEffective(data?.isEffective);
       setChartOfId(data?.chartofAccountId);
     }
@@ -178,8 +178,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   }, [lastYearData, setValue, handleFromDateChange, data]);
 
   const handleAutoCompleteChange = (selectedOption) => {
-    const selectedGLName = selectedOption ? selectedOption["accName"] : "";
-    setValue("retainedEarningGlcodeName", selectedGLName); // Set the value of the input field
+    const selectedGLName = selectedOption ? selectedOption['accName'] : '';
+    setValue('retainedEarningGlcodeName', selectedGLName); // Set the value of the input field
     setChartOfId(selectedOption?.id);
   };
 
@@ -190,16 +190,16 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
         setValue(key, data[key]);
       });
     }
-    setFocus("name");
+    setFocus('name');
     window.scrollTo({
-      behavior: "smooth",
-      top: 75,
+      behavior: 'smooth',
+      top: 75
     });
   }, [id]);
 
   const getItemFromParentGlTable = (item) => {
-    setValue("retainedEarningGlcode", item?.accountNo);
-    setValue("retainedEarningGlcodeName", item?.accName);
+    setValue('retainedEarningGlcode', item?.accountNo);
+    setValue('retainedEarningGlcodeName', item?.accName);
   };
 
   const handleClear = () => {
@@ -237,7 +237,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
       isEffective: isEffective,
       retainedEarningGlcode: formData.retainedEarningGlcode,
       retainedEarningGlcodeName: formData.retainedEarningGlcodeName,
-      chartofAccountId: chartofid,
+      chartofAccountId: chartofid
     };
 
     if (id === true) {
@@ -361,7 +361,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                     checked={isEffective}
                     onChange={handleCheckboxChange}
                   />
-                  <span className="px-2">{"Active"}</span>
+                  <span className="px-2">{'Active'}</span>
                 </div>
                 {errors && (
                   <p className="text-danger m-0">
@@ -380,8 +380,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                 <div className="form-group  row">
                   <label
                     className="col-lg-4 col-form-label"
-                    htmlFor="fiscalyear"
-                  >
+                    htmlFor="fiscalyear">
                     GL Code
                   </label>
                   <div className="col-lg-6">
@@ -394,7 +393,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         placeholder="Enter GL Code"
                         control={control}
                         asyncOptionsUrl={
-                          API.GetByGLCodeForGLMapping + "?isActive=true&glCode="
+                          API.GetByGLCodeForGLMapping + '?isActive=true&glCode='
                         }
                         dataLabel="accountNo"
                         dataValue="accountNo"
@@ -408,7 +407,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         variant="outline-primary"
                         style={{
                           right: 0,
-                          visibility: "visible",
+                          visibility: 'visible'
                           // data?.totalRows > 1 ||
                           // lastYearData?.data?.totalRows > 1
                           //   ? "hidden"
@@ -423,8 +422,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                           // } else {
                           //   setShowModal(false);
                           // }
-                        }}
-                      >
+                        }}>
                         <BiSearch
                           size={25}
                           onClick={() => {
@@ -446,8 +444,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                 <div className="form-group mb-3 row">
                   <label
                     className="col-lg-4 col-form-label"
-                    htmlFor="retainedEarningGlcodeName"
-                  >
+                    htmlFor="retainedEarningGlcodeName">
                     GL Name
                   </label>
                   <div className="col-lg-6">
@@ -473,12 +470,11 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
           </div>
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <button type="submit" className="btn btn-primary mt-2">
-              {id ? "Update" : "Submit"}
+              {id ? 'Update' : 'Submit'}
             </button>
             <div
               className="btn btn-danger mt-2 align-items-center d-flex"
-              onClick={() => handleClear()}
-            >
+              onClick={() => handleClear()}>
               Clear
             </div>
           </div>
@@ -487,8 +483,8 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
         <SearchModal
           show={showModal}
           onClose={handleCloseModal}
-          size={"lg"}
-          criteria={"c"}
+          size={'lg'}
+          criteria={'c'}
           status={true}
           getItemFromParentGlTable={getItemFromParentGlTable}
         />

@@ -40,7 +40,8 @@ export const PackageInquirySetup = () => {
   );
   const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
   const mobileNumberPattern = /^(\+?\d{9,15})$/;
-  const emailAddressPattern = /^[a-zA-Z0-9]{1,30}@[a-zA-Z0-9]{1,10}\.[a-zA-Z]{1,5}$/;
+  const emailAddressPattern =
+    /^[a-zA-Z0-9]{1,30}@[a-zA-Z0-9]{1,10}\.[a-zA-Z]{1,5}$/;
 
   const customReactSelectStyles = {
     control: (defaultStyles) => ({
@@ -72,12 +73,12 @@ export const PackageInquirySetup = () => {
         .string()
         .trim()
         .required('Email is required')
-        .matches(emailAddressPattern, "Must be a valid email address"),
+        .matches(emailAddressPattern, 'Must be a valid email address'),
       customerMobile: yup
         .string()
         .trim()
         .required('Mobile number is required')
-        .matches(mobileNumberPattern, "Enter a valid Mobile Number"),
+        .matches(mobileNumberPattern, 'Enter a valid Mobile Number'),
       customerNeed: yup.string().trim().nullable(),
       isHajjUmrah: yup.boolean(),
       journeyDate: yup.string().required('Date is required'),
@@ -213,16 +214,18 @@ export const PackageInquirySetup = () => {
     `/tourPackages/packagesForInquiry`
   );
 
-  const tourPackageDropdownList = packageList?.filter((item) => item.isHajjUmrah === false)
+  const tourPackageDropdownList = packageList
+    ?.filter((item) => item.isHajjUmrah === false)
     .map((item) => ({
       label: item.packageNameCode,
-      value: item,
+      value: item
     }));
 
-  const hajjPackageDropdownList = packageList?.filter((item) => item.isHajjUmrah === true)
+  const hajjPackageDropdownList = packageList
+    ?.filter((item) => item.isHajjUmrah === true)
     .map((item) => ({
       label: item.packageNameCode,
-      value: item,
+      value: item
     }));
 
   const handleDropdownChange = (selectedPackage) => {
@@ -373,12 +376,15 @@ export const PackageInquirySetup = () => {
                             setTravelerAddPanelOpenStatus((prev) => !prev)
                           }>
                           <span>
-                            {`${nonInputVariables?.noOfAdults} Adult${nonInputVariables?.noOfAdults > 1 ? 's' : ''
-                              }`}
-                            {` ${nonInputVariables?.noOfChilds} Child${nonInputVariables?.noOfChilds > 1 ? 'ren ' : ' '
-                              }`}
-                            {`${nonInputVariables?.noOfInfants} Infant${nonInputVariables?.noOfInfants > 1 ? 's' : ''
-                              }`}
+                            {`${nonInputVariables?.noOfAdults} Adult${
+                              nonInputVariables?.noOfAdults > 1 ? 's' : ''
+                            }`}
+                            {` ${nonInputVariables?.noOfChilds} Child${
+                              nonInputVariables?.noOfChilds > 1 ? 'ren ' : ' '
+                            }`}
+                            {`${nonInputVariables?.noOfInfants} Infant${
+                              nonInputVariables?.noOfInfants > 1 ? 's' : ''
+                            }`}
                           </span>
                           <i className="fa-solid fa-chevron-down"></i>
                         </div>
@@ -461,10 +467,11 @@ export const PackageInquirySetup = () => {
                                               })
                                             )}
                                             placeholderFn={() => {
-                                              return `Child ${index + 1 > 0 && index + 1 < 10
-                                                ? `0${index + 1}`
-                                                : index + 1
-                                                }`;
+                                              return `Child ${
+                                                index + 1 > 0 && index + 1 < 10
+                                                  ? `0${index + 1}`
+                                                  : index + 1
+                                              }`;
                                             }}
                                             fieldName="childAges"
                                             indexNumber={index}
@@ -599,8 +606,13 @@ export const PackageInquirySetup = () => {
                             isClearable={true}
                             onChange={handleDropdownChange}
                             options={
-                              watch('isHajjUmrah') ? (hajjPackageDropdownList ? hajjPackageDropdownList : []) :
-                                (tourPackageDropdownList ? tourPackageDropdownList : [])
+                              watch('isHajjUmrah')
+                                ? hajjPackageDropdownList
+                                  ? hajjPackageDropdownList
+                                  : []
+                                : tourPackageDropdownList
+                                  ? tourPackageDropdownList
+                                  : []
                             }
                             placeholder="Search a package"
                             styles={customReactSelectStyles}
@@ -690,11 +702,17 @@ export const PackageInquirySetup = () => {
                             )}
                           />
 
-                          <span className=' position-absolute' style={{ top: '50%', transform: 'translateY(-50%)', right: '15px', color: '#c1c1c1' }}>
+                          <span
+                            className=" position-absolute"
+                            style={{
+                              top: '50%',
+                              transform: 'translateY(-50%)',
+                              right: '15px',
+                              color: '#c1c1c1'
+                            }}>
                             <i
                               className="fa-solid fa-calendar-days "
-                              style={{ color: '#c1c1c1' }}
-                            ></i>
+                              style={{ color: '#c1c1c1' }}></i>
                           </span>
                         </div>
                         {errors && (
@@ -819,4 +837,3 @@ export const PackageInquirySetup = () => {
     </Fragment>
   );
 };
-

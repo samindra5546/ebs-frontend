@@ -1,32 +1,32 @@
-import { useQuery } from '@tanstack/react-query'
-import accountingAxiosInstance from '../utils/accountingAxiosInstance'
+import { useQuery } from '@tanstack/react-query';
+import accountingAxiosInstance from '../utils/accountingAxiosInstance';
 
 const useGET = (apiEndpoint, queryParams, condition) => {
   // Define a unique query key based on the endpoint and query parameters
-  const queryKey = [apiEndpoint, queryParams]
-  const params = queryParams
+  const queryKey = [apiEndpoint, queryParams];
+  const params = queryParams;
 
   // Define your API fetching function
   const fetchApiData = async () => {
     try {
       const response = await accountingAxiosInstance.get(apiEndpoint, {
-        params,
+        params
       });
-      return response.data
+      return response.data;
     } catch (error) {
-      console.log("===////////>", error)
-      throw new Error('Error fetching data from API')
+      console.log('===////////>', error);
+      throw new Error('Error fetching data from API');
     }
-  }
+  };
 
   // Use the useQuery hook from React Query to handle the API call and caching
   const { data, isLoading, isError, error, isSuccess, refetch } = useQuery(
     queryKey,
     fetchApiData,
     {
-      enabled: condition ?? true,
+      enabled: condition ?? true
     }
-  )
+  );
 
   return {
     data,
@@ -34,8 +34,8 @@ const useGET = (apiEndpoint, queryParams, condition) => {
     isLoading,
     isError,
     error,
-    refetch,
-  }
-}
+    refetch
+  };
+};
 
-export default useGET
+export default useGET;

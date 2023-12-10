@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
+import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
@@ -10,14 +13,16 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import useFlightCreate from '../../../flight/hooks/useFlightCreate';
-import useFlightDelete from '../../../flight/hooks/useFlightDelete';
-import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
+import useInsuranceCreate from '../../hooks/useInsuranceCreate';
+import useInsuranceDelete from '../../hooks/useInsuranceDelete';
+import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceSupplier = () => {
+  const [show, setShow] = useState(false);
+  const [queryFilters, setQueryFilters] = useState('');
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
@@ -28,11 +33,7 @@ const InsuranceSupplier = () => {
         .number('Common Supplier is required')
         .required('Common Supplier is required')
         .transform((p, o) => (o === '' ? null : p)),
-      remarks: yup
-        .string()
-        .trim()
-        .required('Remarks required')
-        .max(200, 'Remarks should be less than 200 characters')
+      remarks: yup.string().notRequired()
     })
     .required();
 
@@ -40,14 +41,15 @@ const InsuranceSupplier = () => {
     useValidatedForm(supplierSchema);
 
   const { data: { data: commonSuppliers = [] } = {} } = useQuery([
-    '/api/CommonSupplier/DropdownForSuppliers'
+    '/api/Common/DropdownForCommonSuppliers'
   ]);
 
   const formInputs = [
     {
       name: 'commonSupplierId',
-      label: 'Common Supplier',
+      label: 'Supplier Code & Name',
       controller: SelectInputController,
+      required: true,
       inputProps: {
         options: commonSuppliers
       }
@@ -69,13 +71,45 @@ const InsuranceSupplier = () => {
   //#endregion
 
   //#region Insurance Supplier Queries
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
+
+  const { data: { data: supplierTypeOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForSupplierTypes'
+  ]);
+
+  const searchFields = [
+    {
+      name: 'SupplierCode'
+    },
+    {
+      name: 'SupplierType',
+      controller: SelectInputController,
+      inputProps: {
+        options: supplierTypeOptions
+      }
+    },
+    {
+      name: 'CountryId',
+      label: 'Country Name',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
+      }
+    },
+    {
+      name: 'ContactPerson'
+    }
+  ];
+
   const {
     data: { data: allInsuranceSupplier = {} } = {},
     isLoading: allInsuranceSupplierLoading,
     refetch: allInsuranceSupplierRefetch
   } = useQuery(
     [
-      `/api/InsuranceSupplier/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+      `/api/Supplier/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}&${queryFilters}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -84,8 +118,19 @@ const InsuranceSupplier = () => {
     }
   );
 
+  const toggleFilterMenu = () => {
+    setShow((prev) => {
+      if (!prev) {
+        return true;
+      }
+
+      setQueryFilters('');
+      return false;
+    });
+  };
+
   const { data: { data: supplierForUpdate = {} } = {} } = useQuery(
-    [`/api/InsuranceSupplier/Get/${supplierIdForUpdate}`],
+    [`/api/Supplier/Get/${supplierIdForUpdate}`],
     {
       enabled: !!supplierIdForUpdate,
       onSuccess: ({ data }) => {
@@ -103,11 +148,36 @@ const InsuranceSupplier = () => {
       renderCell: ({ index }) => index + 1
     },
     {
+      field: 'supplierCode'
+    },
+    {
       field: 'commonSupplierName',
       headerName: 'Supplier Name'
     },
     {
+      field: 'contactPerson'
+    },
+    {
+      field: 'phone',
+      headerName: 'Phone Number'
+    },
+    {
+      field: 'email',
+      headerName: 'Email Address'
+    },
+    {
+      field: 'address'
+    },
+    {
+      field: 'countryName',
+      headerName: 'Country'
+    },
+    {
       field: 'remarks'
+    },
+    {
+      field: 'status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
       field: 'actions',
@@ -137,8 +207,8 @@ const InsuranceSupplier = () => {
 
   //#region Insurance Supplier Mutations
   const { mutate: supplierCreateMutation, isLoading: supplierCreateLoading } =
-    useFlightCreate({
-      endpoint: '/api/InsuranceSupplier/Add',
+    useInsuranceCreate({
+      endpoint: '/api/Supplier/Add',
       onSuccess: () => {
         allInsuranceSupplierRefetch();
         reset();
@@ -146,8 +216,8 @@ const InsuranceSupplier = () => {
     });
 
   const { mutate: supplierUpdateMutation, isLoading: supplierUpdateLoading } =
-    useFlightUpdate({
-      endpoint: '/api/InsuranceSupplier/Update',
+    useInsuranceUpdate({
+      endpoint: '/api/Supplier/Update',
       onSuccess: () => {
         reset();
         setSupplierIdForUpdate(null);
@@ -155,8 +225,8 @@ const InsuranceSupplier = () => {
       }
     });
 
-  const { mutate: supplierDeleteMutation } = useFlightDelete({
-    endpoint: '/api/InsuranceSupplier/Delete',
+  const { mutate: supplierDeleteMutation } = useInsuranceDelete({
+    endpoint: '/api/Supplier/Delete',
     onSuccess: () => {
       allInsuranceSupplierRefetch();
     }
@@ -214,10 +284,32 @@ const InsuranceSupplier = () => {
       </div>
 
       <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Insurance Supplier List</h4>
-          <TableSearchBar placeholderText="Supplier Name" />
+        <div className="card-header d-block">
+          <div className="d-flex justify-content-between gap-2">
+            <h4 className="card-title">Insurance Supplier List</h4>
+            <div className="d-flex gap-2 align-items-center">
+              <TableSearchBar placeholderText="Supplier Name" />
+              <button
+                className={`action-btn-rounded ${
+                  show ? 'bg-danger' : 'bg-primary'
+                }`}
+                onClick={toggleFilterMenu}>
+                <i
+                  className={`fa ${
+                    show ? 'fa-times' : 'fa-filter'
+                  } text-white fs-5 d-block`}
+                />
+              </button>
+            </div>
+          </div>
+
+          <FilterFormBuilder
+            show={show}
+            searchFields={searchFields}
+            setQueryFilters={setQueryFilters}
+          />
         </div>
+
         <div className="card-body">
           <CustomTable
             columns={tableColumns}

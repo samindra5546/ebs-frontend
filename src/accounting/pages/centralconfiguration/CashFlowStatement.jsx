@@ -1,53 +1,53 @@
-import { Fragment, useState, useTransition } from "react";
-import "react-datepicker/dist/react-datepicker.css";
-import { MdDelete, MdModeEditOutline } from "react-icons/md";
+import { Fragment, useState, useTransition } from 'react';
+import 'react-datepicker/dist/react-datepicker.css';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
-import { RiCheckboxCircleFill, RiCloseCircleFill } from "react-icons/ri";
-import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
-import { API } from "../../api/endpoints";
-import { CreateorUpdateCashFlow } from "../../components/centralconfiguration/cashFlowStatement/create-or-update-cashFlow.component";
-import CommonCardHeader from "../../components/common/CommonCardHeader";
-import CommonFilterFields from "../../components/common/CommonFilterFields";
-import CommonTable from "../../components/common/CommonTable";
-import CommonTooltip from "../../components/common/CommonTooltip";
-import useDelete from "../../hooks/use-delete";
-import useExcelDownload from "../../hooks/use-download-excel";
-import useGET from "../../hooks/use-get.hook";
-import useIsSearching from "../../hooks/useIsSearching";
-import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
-import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
+import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { API } from '../../api/endpoints';
+import { CreateorUpdateCashFlow } from '../../components/centralconfiguration/cashFlowStatement/create-or-update-cashFlow.component';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonTable from '../../components/common/CommonTable';
+import CommonTooltip from '../../components/common/CommonTooltip';
+import useDelete from '../../hooks/use-delete';
+import useExcelDownload from '../../hooks/use-download-excel';
+import useGET from '../../hooks/use-get.hook';
+import useIsSearching from '../../hooks/useIsSearching';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
 
 const searchFields = [
   {
-    label: "Description",
-    name: "Description",
-    type: "text",
-    placeholder: "Enter Description",
+    label: 'Description',
+    name: 'Description',
+    type: 'text',
+    placeholder: 'Enter Description'
   },
 
   {
-    label: "Status",
-    name: "Status",
-    type: "dropdown",
-    placeholder: "All",
+    label: 'Status',
+    name: 'Status',
+    type: 'dropdown',
+    placeholder: 'All',
     required: true,
     options: [
       {
-        label: "Active",
-        value: true,
+        label: 'Active',
+        value: true
       },
       {
-        label: "Inactive",
-        value: false,
-      },
+        label: 'Inactive',
+        value: false
+      }
     ],
-    dataLabel: "label",
-    dataValue: "value",
-  },
+    dataLabel: 'label',
+    dataValue: 'value'
+  }
 ];
 
 const { CONFIG_TITLE_TXT, CASHFLOW_TXT } = BREADCRUMB_TEXT.config;
@@ -60,17 +60,17 @@ function CashFlowStatement() {
   const [size, setSize] = useState(20);
   // const [edititem, setEditItem] = useState(null)
   const [isPending, startTransition] = useTransition();
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState('');
   const [searchValues, setSearchValues] = useState({});
 
   //heding table
   const headings = [
-    { label: "Description", className: "w-25", key: "description" },
+    { label: 'Description', className: 'w-25', key: 'description' },
 
     {
-      label: "Status",
-      className: "text-center",
-      key: "dataStatusFlag",
+      label: 'Status',
+      className: 'text-center',
+      key: 'dataStatusFlag',
       render: (value) => {
         if (value === false) {
           return (
@@ -89,22 +89,22 @@ function CashFlowStatement() {
             </CommonTooltip>
           );
         }
-      },
-    },
+      }
+    }
   ];
 
   // All Functionality
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const cashflow = API.CashFlowExport;
   const handleExport = () => {
-    const fileName = "CashFLowData";
+    const fileName = 'CashFLowData';
     downloadExcel(cashflow, searchValues, fileName);
   };
 
   const handleCloseForm = () => {
     setAddBtn(false);
     setEditData(null);
-    setTitle("");
+    setTitle('');
   };
 
   // All Functionality
@@ -125,7 +125,7 @@ function CashFlowStatement() {
   const { data, isLoading, isError, error, refetch } = useGET(
     API.GetAllCSFParentDetails +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    { ...searchValues },
+    { ...searchValues }
   );
 
   // Edit Parent Details
@@ -133,11 +133,11 @@ function CashFlowStatement() {
     const cfsParentDetailEndpoint = `${API.GetOneCFSParentDetail}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(
-        cfsParentDetailEndpoint,
+        cfsParentDetailEndpoint
       );
       setEditData(response?.data?.data);
     } catch (error) {
-      throw new Error("Error fetching data from API");
+      throw new Error('Error fetching data from API');
     }
   };
 
@@ -159,7 +159,7 @@ function CashFlowStatement() {
   const DeleteCFSParentDetail = API.DeleteOneCFSParentDetail;
   const { mutate: DeleteDetail, isLoading: Loading } = useDelete(
     DeleteCFSParentDetail,
-    onSuccess,
+    onSuccess
   );
   // delete Parent Detail
   const handleDelete = (item) => {
@@ -178,15 +178,15 @@ function CashFlowStatement() {
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: "btn-primary",
-      tooltip: "Edit",
+      bgColor: 'btn-primary',
+      tooltip: 'Edit'
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
-      bgColor: "btn-danger",
-      tooltip: "Delete",
-    },
+      bgColor: 'btn-danger',
+      tooltip: 'Delete'
+    }
   ];
 
   return (
@@ -201,7 +201,7 @@ function CashFlowStatement() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={"Cash Flow Statement"}
+              title={'Cash Flow Statement'}
               handleAdd={handleAddBtn}
               handleClose={handleCloseForm}
               setSearchLayout={setSearchLayout}

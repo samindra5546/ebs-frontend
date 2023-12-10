@@ -1,7 +1,7 @@
-import React from "react";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import CreateLedgerReport from "../../components/reports/create-ledger-report";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
+import React from 'react';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import CreateLedgerReport from '../../components/reports/create-ledger-report';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 const { REPORT_TITLE_TXT, LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
@@ -29,87 +29,87 @@ const LedgerReport = () => {
 const fields = [
   {
     id: 1,
-    type: "radioGroup",
-    name: "dateFilter",
-    title: "Date Filter",
-    dataLabel: "label",
-    dataValue: "value",
+    type: 'radioGroup',
+    name: 'dateFilter',
+    title: 'Date Filter',
+    dataLabel: 'label',
+    dataValue: 'value',
     options: [
       {
-        value: "vd",
-        label: "Value Date",
+        value: 'vd',
+        label: 'Value Date'
       },
       {
-        value: "td",
-        label: "Transaction Date",
-      },
-    ],
+        value: 'td',
+        label: 'Transaction Date'
+      }
+    ]
   },
 
   {
     id: 2,
-    dataLabel: "label",
-    dataValue: "value",
-    type: "radioGroup",
-    name: "glType",
-    title: "GLType",
+    dataLabel: 'label',
+    dataValue: 'value',
+    type: 'radioGroup',
+    name: 'glType',
+    title: 'GLType',
     options: [
       {
-        value: "p",
-        label: "Parent Gl",
+        value: 'p',
+        label: 'Parent Gl'
       },
       {
-        value: "c",
-        label: "Subsidiary Gl",
-      },
-    ],
+        value: 'c',
+        label: 'Subsidiary Gl'
+      }
+    ]
   },
 
   {
     id: 3,
-    name: "GlDetails",
-    title: "GL Details",
+    name: 'GlDetails',
+    title: 'GL Details',
     options: [
       {
-        label: "Account Number",
-        name: "accountNumber",
-        placeholder: "Enter Account Number",
-        type: "autocomplete",
+        label: 'Account Number',
+        name: 'accountNumber',
+        placeholder: 'Enter Account Number',
+        type: 'autocomplete',
         inputDisable: true,
-        dataLabel: "accountNo",
-        dataValue: "accountNo",
-        required: true,
+        dataLabel: 'accountNo',
+        dataValue: 'accountNo',
+        required: true
       },
       {
-        label: "Account Name",
-        name: "accountName",
-        type: "text",
-        disabled: true,
+        label: 'Account Name',
+        name: 'accountName',
+        type: 'text',
+        disabled: true
         // placeholder: "Subsidary GL Name",
-      },
-    ],
+      }
+    ]
   },
 
   {
     id: 4,
-    name: "DateRange",
-    title: "Date Range",
+    name: 'DateRange',
+    title: 'Date Range',
     options: [
       {
-        label: "From Date",
-        name: "fromDate",
-        type: "date",
-        placeholder: "Select From Date",
+        label: 'From Date',
+        name: 'fromDate',
+        type: 'date',
+        placeholder: 'Select From Date'
         // required: true,
       },
       {
-        label: "To Date",
-        name: "toDate",
-        type: "date",
-        placeholder: "Select To Date",
-      },
-    ],
-  },
+        label: 'To Date',
+        name: 'toDate',
+        type: 'date',
+        placeholder: 'Select To Date'
+      }
+    ]
+  }
 ];
 
 export default LedgerReport;
