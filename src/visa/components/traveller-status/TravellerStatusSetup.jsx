@@ -27,6 +27,7 @@ export const TravellerStatusSetup = () => {
 	const [initialTravellerStatus, setInitialTravellerStatus] = useState(new Map());
 	const [currentTravellerStatus, setCurrentTravellerStatus] = useState(new Map());
 	const dashedPlaceholder = "---------------";
+	const mailData = {};
 
 	const customReactSelectStyles = {
 		control: (defaultStyles) => ({
@@ -67,6 +68,7 @@ export const TravellerStatusSetup = () => {
 	const { mutate: tsUpdateMutate } = useVisaPut(`/visaBooking/bookingTravellerStatus`, {
 		onSuccess: (response) => {
 			setInitialBookingStatus(selectedBookingStatus);
+			setInitialTravellerStatus(currentTravellerStatus);
 			refetchInquiryNumbers();
 		}
 	});
@@ -137,6 +139,13 @@ export const TravellerStatusSetup = () => {
 
 	const resetToInitialBookingStatus = () => {
 		setSelectedBookingStatus(initialBookingStatus);
+	}
+
+	const prepareMailData = () => {
+		mailData.toMail = [selectedInquiryNumber?.value?.customerEmail];
+		mailData.ccMail = [];
+		mailData.subject = 'subject';
+		mailData.body = '<p>body</p>';
 	}
 
 	return (
@@ -398,6 +407,8 @@ export const TravellerStatusSetup = () => {
 							ref={travelerTableRef}
 							bookingId={bookingId}
 							bookingStatusList={bookingStatusList}
+							mailData={mailData}
+							prepareMailData={prepareMailData}
 							travellerList={travellerList}
 							travellerListLoading={travellerListLoading}
 							initialTravellerStatus={initialTravellerStatus}

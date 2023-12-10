@@ -1,20 +1,24 @@
-import React, {createRef, forwardRef, useImperativeHandle, useRef} from 'react';
+import React, {createRef, forwardRef, useImperativeHandle, useRef, useState} from 'react';
 import { Table } from 'react-bootstrap';
 import {
   TableEmptyMessage,
   TableLoaderSkeleton
 } from '../../../tour/components/common/table';
+import TravellerStatusMailModal from "./TravellerStatusMailModal";
 
 export const TravellerStatusTable = forwardRef(({
 	bookingId,
   travellerList,
   travellerListLoading,
 	bookingStatusList,
+	mailData,
+	prepareMailData,
 	initialTravellerStatus,
 	currentTravellerStatus,
 	resetToInitialBookingStatus,
 	handleBookingStatusUpdateSubmit
 }, ref) => {
+	const [showMailModal, setShowMailModal] = useState(false);
 	const optionRefs = useRef({});
 	optionRefs.current = travellerList?.map(item => createRef());
 	const travellerWiseOptionRefs = [];
@@ -148,7 +152,11 @@ export const TravellerStatusTable = forwardRef(({
 							</button>
 							<button
 								type="button"
-								className="btn btn-lg py-4 disabled"
+								onClick={() => {
+									prepareMailData();
+									setShowMailModal(true);
+								}}
+								className="btn btn-lg py-4"
 								style={{ backgroundColor: '#9568FF', color: '#fff' }}>
 								Send Mail
 							</button>
@@ -156,6 +164,14 @@ export const TravellerStatusTable = forwardRef(({
 					</div>
 				</div>
 			</div>
+
+			{showMailModal && (
+				<TravellerStatusMailModal
+					mailData={mailData}
+					showModal={showMailModal}
+					setShowModal={setShowMailModal}
+				/>
+			)}
     </>
   );
 });
