@@ -24,19 +24,26 @@ const TourPackageReport = () => {
   const tourReportSchema = yup
     .object({
       packageModeList: yup.mixed().required('Select a package type'),
-      fromDate: yup.date().required('Select a start date'),
+      fromDate: yup.date().required('Select a start date').typeError("Please provide a valid start date"),
       toDate: yup
         .date()
         .required('Select an end date')
-        .min(yup.ref('fromDate'), 'End date must be after start date')
+        .min(yup.ref('fromDate'), 'End date must be after start date').typeError("Please provide a valid end date")
     })
     .required();
 
-  const { control, handleSubmit, reset, setValue, register, getValues } =
-    useForm({
-      mode: 'all',
-      resolver: yupResolver(tourReportSchema)
-    });
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    register,
+    getValues,
+    clearErrors
+  } = useForm({
+    mode: 'all',
+    resolver: yupResolver(tourReportSchema)
+  });
 
   // get all packge mode list
   const { refetch: packageModeListRefetch, data: packageModeList } =
@@ -186,9 +193,8 @@ const TourPackageReport = () => {
       'reportLocationList'
     ]; // Add your field names
     fieldsToReset.forEach((field) => setValue(field, ''));
+    clearErrors();
   };
-
-  console.log({ detailReportExcelLoading });
 
   return (
     <div>
