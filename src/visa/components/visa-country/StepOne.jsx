@@ -6,7 +6,8 @@ import Select from 'react-select';
 import PackageTourImageDropzone from '../../../tour/components/package/PackageTourImageDropzone';
 import { useVisaQuery } from '../../visa-api/visaQueryClient';
 
-export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
+export const StepOne = ({ nextStep, formData, setFormData }) => {
+  console.log('🚀 ~ file: StepOne.jsx:10 ~ StepOne ~ formData:', formData);
   const visaCountryStepOneSchema = yup
     .object({
       countryId: yup.object().required('Visa Country Name is required'),
@@ -68,6 +69,7 @@ export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
     setValue,
     clearErrors,
     setFocus,
+    getValues,
     control,
     reset,
     watch,
@@ -75,7 +77,9 @@ export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
   } = useForm({
     mode: 'all',
     resolver: yupResolver(
-      editMode ? visaCountryStepOneSchemaEditMode : visaCountryStepOneSchema
+      formData?.isEditMode
+        ? visaCountryStepOneSchemaEditMode
+        : visaCountryStepOneSchema
     ),
     defaultValues: formData?.stepOne
   });
@@ -84,17 +88,6 @@ export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
     name: 'tags',
     control
   });
-
-  useEffect(() => {
-    if (editMode) {
-      setFormData((prev) => ({
-        ...prev,
-        stepOne: {
-          countryId: 'SOme Country'
-        }
-      }));
-    }
-  }, []);
 
   const activeStatus = watch('isActive');
 
@@ -134,21 +127,27 @@ export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
                   </label>
 
                   <>
-                    <Controller
-                      control={control}
-                      defaultValue={formData?.stepOne?.countryId}
-                      name="countryId"
-                      render={({ field, fieldState: { error } }) => (
-                        <>
-                          {editMode ? (
-                            <>
-                              <input
-                                disabled
-                                {...field}
-                                className="form-control"
-                              />
-                            </>
-                          ) : (
+                    {formData?.isEditMode ? (
+                      <>
+                        <input
+                          type="text"
+                          className="form-control"
+                          disabled
+                          value={
+                            formData?.stepOne?.countryName +
+                            ' (' +
+                            formData?.stepOne?.countryCode +
+                            ')'
+                          }
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <Controller
+                          control={control}
+                          defaultValue={formData?.stepOne?.countryId}
+                          name="countryId"
+                          render={({ field, fieldState: { error } }) => (
                             <>
                               <Select
                                 {...field}
@@ -156,15 +155,17 @@ export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
                                 value={field?.value}
                                 options={dataCountryList}
                               />
+
+                              {error && (
+                                <p className="text-danger m-0">
+                                  {error?.message}
+                                </p>
+                              )}
                             </>
                           )}
-
-                          {error && (
-                            <p className="text-danger m-0">{error?.message}</p>
-                          )}
-                        </>
-                      )}
-                    />
+                        />
+                      </>
+                    )}
                   </>
                 </div>
 
@@ -238,7 +239,12 @@ export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
                         {...register(`tags.${index}.tagIdentifierId`)}>
                         <option value="">--Select--</option>
                         {dataTagList?.map((tag, index) => (
-                          <option key={index} value={tag.id}>
+                          <option
+                            key={index}
+                            value={tag.id}
+                            hidden={getValues(`tags`)?.find(
+                              (i) => i?.tagIdentifierId == tag.id
+                            )}>
                             {tag.name}
                           </option>
                         ))}
@@ -260,9 +266,14 @@ export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
                         defaultValue=""
                         {...register(`tags.${index}.displayPosition`)}>
                         <option value="">--Select--</option>
-                        {Array.apply(null, { length: 15 }).map(
+                        {Array.apply(null, { length: 6 }).map(
                           (value, index) => (
-                            <option key={index} value={index + 1}>
+                            <option
+                              key={index}
+                              value={index + 1}
+                              hidden={getValues(`tags`)?.find(
+                                (i) => i?.displayPosition == index + 1
+                              )}>
                               {index + 1}
                             </option>
                           )

@@ -54,6 +54,10 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
 
   const handleFormSubmit = (data) => {
     console.log('🚀 ~ file: StepTwo.jsx:56 ~ handleFormSubmit ~ data:', data);
+    console.log(
+      '🚀 ~ file: StepTwo.jsx:56 ~ handleFormSubmit ~ FormData:',
+      formData
+    );
     setFormData((prevState) => ({ ...prevState, stepTwo: data }));
 
     const requestForm = new FormData();
@@ -66,17 +70,22 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
     requestForm.append('bannerFile', formData?.stepOne?.bannerFile);
 
     const obj = {
-      countryId: formData?.stepOne?.countryId?.value,
+      countryId: formData?.isEditMode
+        ? formData?.stepOne?.countryId
+        : formData?.stepOne?.countryId?.value,
       isActive: formData?.stepOne?.isActive,
       tagIdentifierRequests: formData?.stepOne?.tags,
       countryWiseFAQRequests: data.faq
     };
+
+    console.log('OBJ----', obj);
 
     requestForm.append('request', JSON.stringify(obj));
 
     if (visaCountryId) {
       visaCountryUpdateMutate(requestForm);
     } else {
+      // return;
       visaCountryCreateMutate(requestForm);
     }
   };
