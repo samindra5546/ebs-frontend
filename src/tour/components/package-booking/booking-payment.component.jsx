@@ -28,7 +28,8 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
       }
     });
 
-  const [showModal, setShowModal] = useState(false);
+  const [rowId, setRowID] = useState(false);
+  console.log('📢[booking-payment.component.jsx:32]: rowId: ', rowId);
 
   return (
     <Fragment>
@@ -81,16 +82,17 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
       </div>
       <PaymentHistoryTable
         tableData={fetchedData?.claimGenerationListDataResponse}
-        setShowModal={setShowModal}
+        setRowID={setRowID}
       />
-      {showModal ? (
+      {rowId ? (
         <BookingInvoiceModal
+          rowId={rowId}
+          notificationArea="TOUR_BOOKING_PAYMENT"
           bookingId={bookingInfo?.id}
-          setShow={setShowModal}
-          show={showModal}
+          setShow={setRowID}
+          show={rowId}
         />
       ) : null}
     </Fragment>
   );
 };
-

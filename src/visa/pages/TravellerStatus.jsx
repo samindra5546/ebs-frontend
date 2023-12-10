@@ -1,7 +1,8 @@
 import React from 'react';
 import {TravellerStatusSetup} from "../components/traveller-status/TravellerStatusSetup";
-const VisaInquiry = () => {
+
+const TravellerStatus = () => {
 	return <TravellerStatusSetup />;
 };
 
-export default VisaInquiry;
+export default TravellerStatus;

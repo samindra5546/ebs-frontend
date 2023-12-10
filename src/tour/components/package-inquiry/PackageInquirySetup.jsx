@@ -12,9 +12,9 @@ import {
   useTourQuery
 } from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
-import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 import { childAgesList } from '../package-booking/staticData/staticData';
+import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
 
 export const PackageInquirySetup = () => {
   const inputFormRef = useRef(null);
@@ -39,6 +39,9 @@ export const PackageInquirySetup = () => {
     nonInputVariablesInitial
   );
   const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
+  const mobileNumberPattern = /^(\+?\d{9,15})$/;
+  const emailAddressPattern =
+    /^[a-zA-Z0-9]{1,30}@[a-zA-Z0-9]{1,10}\.[a-zA-Z]{1,5}$/;
 
   const customReactSelectStyles = {
     control: (defaultStyles) => ({
@@ -70,14 +73,12 @@ export const PackageInquirySetup = () => {
         .string()
         .trim()
         .required('Email is required')
-        .email('Must be a valid email address')
-        .max(100, 'Maximum email length can be 100 characters'),
+        .matches(emailAddressPattern, 'Must be a valid email address'),
       customerMobile: yup
         .string()
         .trim()
         .required('Mobile number is required')
-        .min(11, 'Minimum phone number length can be 11 characters')
-        .max(15, 'Maximum phone number length can be 15 characters'),
+        .matches(mobileNumberPattern, 'Enter a valid Mobile Number'),
       customerNeed: yup.string().trim().nullable(),
       isHajjUmrah: yup.boolean(),
       journeyDate: yup.string().required('Date is required'),
@@ -198,7 +199,7 @@ export const PackageInquirySetup = () => {
     data.journeyDate = moment(data.journeyDate).format(
       'YYYY-MM-DDTHH:mm:ss.SSS'
     );
-    data.childAges = data.childAges.map((item) => item.age);
+    data.childAges = data.childAges?.map((item) => item.age);
     data = { ...data, ...nonInputVariables };
 
     if (isCreate) {
@@ -213,10 +214,19 @@ export const PackageInquirySetup = () => {
     `/tourPackages/packagesForInquiry`
   );
 
-  const packageDropdownList = packageList?.map((item) => ({
-    label: item.packageNameCode,
-    value: item
-  }));
+  const tourPackageDropdownList = packageList
+    ?.filter((item) => item.isHajjUmrah === false)
+    .map((item) => ({
+      label: item.packageNameCode,
+      value: item
+    }));
+
+  const hajjPackageDropdownList = packageList
+    ?.filter((item) => item.isHajjUmrah === true)
+    .map((item) => ({
+      label: item.packageNameCode,
+      value: item
+    }));
 
   const handleDropdownChange = (selectedPackage) => {
     const selectedPackageItem = selectedPackage?.value;
@@ -553,7 +563,9 @@ export const PackageInquirySetup = () => {
                                 updateInquiryType('2');
                                 setIsTourSpecificInquiry(true);
                               }
-                              // setSelectedDropdownPackage([])
+                              setPackageId('');
+                              setValue('packageId', '');
+                              setSelectedDropdownPackage([]);
                             }
                           })}
                         />
@@ -591,16 +603,17 @@ export const PackageInquirySetup = () => {
                             ref={selectRef}
                             value={selectedDropdownPackage}
                             inputId="selectInputElement"
+                            isClearable={true}
                             onChange={handleDropdownChange}
                             options={
-                              packageDropdownList ? packageDropdownList : []
+                              watch('isHajjUmrah')
+                                ? hajjPackageDropdownList
+                                  ? hajjPackageDropdownList
+                                  : []
+                                : tourPackageDropdownList
+                                  ? tourPackageDropdownList
+                                  : []
                             }
-                            filterOption={(option) => {
-                              if (watch('isHajjUmrah')) {
-                                return option?.value?.isHajjUmrah === true;
-                              }
-                              return option?.value?.isHajjUmrah === false;
-                            }}
                             placeholder="Search a package"
                             styles={customReactSelectStyles}
                           />
@@ -671,11 +684,13 @@ export const PackageInquirySetup = () => {
                             render={({ field, fieldState: { error } }) => (
                               <DatePicker
                                 {...field}
+                                autoComplete="off"
                                 isClearable={false}
                                 showPopperArrow={false}
                                 selected={selectedJourneyDate}
                                 minDate={new Date()}
                                 onChange={(date) => {
+                                  clearErrors('journeyDate');
                                   setValue('journeyDate', date);
                                   setSelectedJourneyDate(date);
                                 }}
@@ -686,14 +701,19 @@ export const PackageInquirySetup = () => {
                               />
                             )}
                           />
-                          <img
-                            src="/src/images/svg/calenderLogo.svg"
-                            alt="Calender Icon"
-                            width={16}
-                            height={16}
-                            className="position-absolute"
-                            style={{ top: 'calc(50% - 8px)', right: '10px' }}
-                          />
+
+                          <span
+                            className=" position-absolute"
+                            style={{
+                              top: '50%',
+                              transform: 'translateY(-50%)',
+                              right: '15px',
+                              color: '#c1c1c1'
+                            }}>
+                            <i
+                              className="fa-solid fa-calendar-days "
+                              style={{ color: '#c1c1c1' }}></i>
+                          </span>
                         </div>
                         {errors && (
                           <p className="text-danger m-0">
@@ -817,4 +837,3 @@ export const PackageInquirySetup = () => {
     </Fragment>
   );
 };
-

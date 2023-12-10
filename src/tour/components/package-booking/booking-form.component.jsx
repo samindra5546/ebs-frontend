@@ -99,7 +99,7 @@ export const BookingForm = ({
     discount,
     tourCode,
     inquiryLocation,
-    otherPolicy,
+    // otherPolicy,
     discountType,
     adultInformation,
     childInformation,
@@ -115,7 +115,7 @@ export const BookingForm = ({
       'discount',
       'tourCode',
       'inquiryLocation',
-      'otherPolicy',
+      // 'otherPolicy',
       'discountType',
       'adultInformation',
       'childInformation',
@@ -125,6 +125,8 @@ export const BookingForm = ({
     ]
   });
 
+  const [otherPolicy, setOtherPolicy] = useState(null);
+
   useEffect(() => {
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
     const defaultMarkupNumeric = parseFloat(
@@ -132,9 +134,15 @@ export const BookingForm = ({
     );
 
     // package price after applying default markup
-    const calculatedPackagePriceAfterDefaultMarkup =
-      packageCostPriceNumeric +
-      packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+    let calculatedPackagePriceAfterDefaultMarkup = 0;
+    if (fetchedFormData?.isPackageDefaultMarkupInPercentage) {
+      calculatedPackagePriceAfterDefaultMarkup =
+        packageCostPriceNumeric +
+        packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+    } else {
+      calculatedPackagePriceAfterDefaultMarkup =
+        packageCostPriceNumeric + defaultMarkupNumeric;
+    }
     if (calculatedPackagePriceAfterDefaultMarkup) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
@@ -156,19 +164,21 @@ export const BookingForm = ({
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
     if (currentMarkupNumeric) {
       if (parseInt(currentMarkupType) === 1) {
-        calculatedTotalPackageSalesPrice = packageCostPriceNumeric + currentMarkupNumeric;
+        calculatedTotalPackageSalesPrice =
+          packageCostPriceNumeric + currentMarkupNumeric;
       } else if (parseInt(currentMarkupType) === 2) {
         calculatedTotalPackageSalesPrice =
-            packageCostPriceNumeric +
-            packageCostPriceNumeric * (currentMarkupNumeric / 100);
+          packageCostPriceNumeric +
+          packageCostPriceNumeric * (currentMarkupNumeric / 100);
       }
     } else {
       if (parseInt(defaultMarkupType) === 1) {
-        calculatedTotalPackageSalesPrice = packageCostPriceNumeric + defaultMarkupNumeric;
+        calculatedTotalPackageSalesPrice =
+          packageCostPriceNumeric + defaultMarkupNumeric;
       } else if (parseInt(defaultMarkupType) === 2) {
         calculatedTotalPackageSalesPrice =
-            packageCostPriceNumeric +
-            packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+          packageCostPriceNumeric +
+          packageCostPriceNumeric * (defaultMarkupNumeric / 100);
       }
     }
     if (calculatedTotalPackageSalesPrice) {
@@ -180,7 +190,13 @@ export const BookingForm = ({
         shouldValidate: true
       });
     }
-  }, [packageCostPrice, currentMarkup, nonInputPaymentValues.defaultMarkup,defaultMarkupType,currentMarkupType]);
+  }, [
+    packageCostPrice,
+    currentMarkup,
+    nonInputPaymentValues.defaultMarkup,
+    defaultMarkupType,
+    currentMarkupType
+  ]);
 
   useEffect(() => {
     // total package sales price after discount
@@ -250,19 +266,47 @@ export const BookingForm = ({
   const [travelerInfoPanelOpenStatus, setTravelerInfoPanelOpenStatus] =
     useState(false);
 
+  // this uses client-side react-select component search
+  const [customLocation, setCustomLocation] = useState(null);
+  const { data: locations } = useTourQuery(
+    ['locations'],
+    `/locations/locationDropdown`,
+    {
+      select: (data) => {
+        const dropdownData = data?.map((location) => ({
+          label: location?.displayName,
+          value: location.id
+        }));
+
+        if (!fetchedFormData?.locationId && fetchedFormData?.inquiryLocation) {
+          dropdownData?.push({
+            label: fetchedFormData?.inquiryLocation,
+            value: fetchedFormData?.inquiryLocation
+          });
+        }
+        if (customLocation) {
+          dropdownData?.push(customLocation);
+        }
+
+        return dropdownData;
+      }
+    }
+  );
+
   // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
-    if (fetchedFormData?.id || fetchedFormData?.tourInquiryId) {
+    if ((fetchedFormData?.id || fetchedFormData?.tourInquiryId) && locations) {
       // commonReset();
       // setBookingFormState(fetchedFormData);
-      setPackageBookingForm(fetchedFormData, setValue);
-      setNonInputPaymentValues({
+      setPackageBookingForm(fetchedFormData, setValue, locations);
+      setNonInputPaymentValues((prev) => ({
+        ...prev,
         perPersonCostPrice: fetchedFormData?.perPersonCost,
-        defaultMarkup: fetchedFormData?.defaultMarkup,
+        // defaultMarkup: fetchedFormData?.defaultMarkup,
         totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice,
         totalDue: fetchedFormData?.totalDue,
         totalPaid: fetchedFormData?.totalPaid || 0
-      });
+      }));
       setNonInputVariables((prev) => ({
         ...prev,
         isPackageActivityBased: fetchedFormData?.activity === 1 ? true : false,
@@ -272,23 +316,28 @@ export const BookingForm = ({
         noOfInfants: fetchedFormData?.noOfInfants || 0
       }));
       setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
-      setValue('defaultMarkupType', (fetchedFormData?.isPackageDefaultMarkupInPercentage === true || fetchedFormData?.isPackageDefaultMarkupInPercentage === null) ? 2 : 1);
-      setValue('currentMarkupType', (fetchedFormData?.isCurrentMarkUpBookingInPercentage === true || fetchedFormData?.isCurrentMarkUpBookingInPercentage === null) ? 2 : 1);
+      // setValue(
+      //   'defaultMarkupType',
+      //   fetchedFormData?.isPackageDefaultMarkupInPercentage === true ||
+      //     fetchedFormData?.isPackageDefaultMarkupInPercentage === null
+      //     ? 2
+      //     : 1
+      // );
+      setValue(
+        'currentMarkupType',
+        fetchedFormData?.isCurrentMarkUpBookingInPercentage === true ||
+          fetchedFormData?.isCurrentMarkUpBookingInPercentage === null
+          ? 2
+          : 1
+      );
 
       const ageArray = [];
       for (let i = 0; i < fetchedFormData?.noOfChilds; i++) {
         ageArray?.push({ age: fetchedFormData?.childAges?.[i]?.childAge });
       }
       appendChildAge(ageArray);
-
-      // if (fetchedFormData?.childAges.length > 0) {
-      //   const ageArray = fetchedFormData?.childAges?.map((age) => ({
-      //     age: age?.childAge
-      //   }));
-      //   appendChildAge(ageArray);
-      // }
     }
-  }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId]);
+  }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId, locations]);
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
@@ -407,8 +456,10 @@ export const BookingForm = ({
       currentMarkup: data?.currentMarkup,
       packageSalesPrice: data?.totalPackageSalesPrice,
       isDiscountInPercentage: discountType !== 1,
-      isPackageDefaultMarkupInPercentage: fetchedFormData?.isPackageDefaultMarkupInPercentage,
-      IsPackageCurrentMarkUpInPercentage: fetchedFormData?.isPackageCurrentMarkUpInPercentage,
+      isPackageDefaultMarkupInPercentage:
+        fetchedFormData?.isPackageDefaultMarkupInPercentage,
+      IsPackageCurrentMarkUpInPercentage:
+        fetchedFormData?.isPackageCurrentMarkUpInPercentage,
       isCurrentMarkUpBookingInPercentage: parseInt(currentMarkupType) !== 1,
       discount: data?.discount,
       packageNetPrice:
@@ -470,7 +521,12 @@ export const BookingForm = ({
   });
 
   const manualValidationCheck = () => {
-    if (nonInputVariables?.noOfTravelers <= 0) {
+    if (
+      nonInputVariables?.noOfTravelers < 1 ||
+      nonInputVariables?.noOfAdults < 1 ||
+      nonInputVariables?.noOfChilds < 0 ||
+      nonInputVariables?.noOfInfants < 0
+    ) {
       return false;
     }
     return true;
@@ -512,7 +568,11 @@ export const BookingForm = ({
         if (modifiedData.id) {
           delete modifiedData.id;
         }
-        setTourPackageFormSection(modifiedData, setValue, trigger);
+        setTourPackageFormSection(modifiedData, setValue, locations, trigger);
+        setNonInputPaymentValues((prev) => ({
+          ...prev,
+          perPersonCostPrice: data?.packageCostPricePerPerson
+        }));
         setNonInputVariables((prev) => ({
           ...prev,
           isPackageActivityBased: data?.activity === 1 ? true : false
@@ -552,115 +612,117 @@ export const BookingForm = ({
     }
   );
 
-  // this uses client-side react-select component search
-  const [customLocation, setCustomLocation] = useState(null);
-  const { data: locations } = useTourQuery(
-    ['locations'],
-    `/locations/locationDropdown`,
+  // data for tour directions
+  const { data: tourDirections } = useTourQuery(
+    ['tour-directions'],
+    `/tourPackages/tourDirections`,
     {
-      select: (data) => {
-        const dropdownData = data?.map((location) => ({
-          label: location?.displayName,
-          value: location.id
-        }));
-
-        if (!fetchedFormData?.locationId && fetchedFormData?.inquiryLocation) {
-          dropdownData?.push({
-            label: fetchedFormData?.inquiryLocation,
-            value: fetchedFormData?.inquiryLocation
-          });
-        }
-        if (customLocation) {
-          dropdownData?.push(customLocation);
-        }
-
-        return dropdownData;
-      }
+      select: (data) =>
+        data?.map((location) => ({
+          id: location.name,
+          name: location?.value
+        }))
     }
   );
 
-  // data for tour directions
-  const [tourDirections, setTourDirections] = useState([]);
-  useTourQuery(['tour-directions'], `/tourPackages/tourDirections`, {
-    onSuccess: (data) => {
-      const arr = data?.map((location) => ({
-        id: location.name,
-        name: location?.value
-      }));
-      setTourDirections(arr);
+  // data for travel modes
+  const { data: travelModes } = useTourQuery(
+    ['travel-modes'],
+    `/tourPackages/travelModes`,
+    {
+      select: (data) =>
+        data?.map((location) => ({
+          id: location.name,
+          name: location?.value
+        }))
     }
-  });
+  );
 
   // data for travel modes
-  const [travelModes, setTravelModes] = useState([]);
-  useTourQuery(['travel-modes'], `/tourPackages/travelModes`, {
-    onSuccess: (data) => {
-      const arr = data?.map((location) => ({
-        id: location.name,
-        name: location?.value
-      }));
-      setTravelModes(arr);
+  const { data: packageModes } = useTourQuery(
+    ['package-modes'],
+    `/tourPackages/packageModes`,
+    {
+      select: (data) =>
+        data?.map((packageMode) => ({
+          id: packageMode.name,
+          name: packageMode?.displayName
+        }))
     }
-  });
-
-  // data for travel modes
-  const [packageModes, setPackageModes] = useState([]);
-  useTourQuery(['package-modes'], `/tourPackages/packageModes`, {
-    onSuccess: (data) => {
-      const arr = data?.map((packageMode) => ({
-        id: packageMode.name,
-        name: packageMode?.displayName
-      }));
-      setPackageModes(arr);
-    }
-  });
+  );
 
   // data for audiences / 'Package For'
-  const [audiences, setAudiences] = useState([]);
-  useTourQuery(['package-for-audiences'], `/tourPackages/audience/active-all`, {
-    onSuccess: (data) => {
-      const arr = data?.map((audience) => ({
-        id: audience.id,
-        name: audience?.audienceName
-      }));
-      setAudiences(arr);
+  const { data: audiences } = useTourQuery(
+    ['package-for-audiences'],
+    `/tourPackages/audience/active-all`,
+    {
+      select: (data) =>
+        data?.map((audience) => ({
+          id: audience.id,
+          name: audience?.audienceName
+        }))
     }
-  });
+  );
 
-  const [genders, setGenders] = useState([]);
-  useTourQuery(['tour-genders'], `/tourBookings/gender/list`, {
-    onSuccess: (data) => {
-      const arr = data?.map((gender) => ({
-        id: gender.value,
-        name: gender?.type
-      }));
-      setGenders(arr);
+  const { data: genders } = useTourQuery(
+    ['tour-genders'],
+    `/tourBookings/gender/list`,
+    {
+      select: (data) =>
+        data?.map((gender) => ({
+          id: gender.value,
+          name: gender?.type
+        }))
     }
-  });
-
-  // data for child policy dropdown
-  const [refundPolicyDropdown, setRefundPolicyDropdown] = useState([]);
-  useTourQuery(['refund-policy'], '/refundPolicies/active-all', {
-    onSuccess: (data) => {
-      const refundPolicyFormatted = data?.map((policy) => ({
-        id: policy?.id,
-        name: policy?.policyTitle
-      }));
-      setRefundPolicyDropdown(refundPolicyFormatted);
-    }
-  });
+  );
 
   // data for child policy dropdown
-  const [childPolicyDropdown, setChildPolicyDropdown] = useState([]);
-  useTourQuery(['child-policies'], '/childPolicies/active-all', {
-    onSuccess: (data) => {
-      const childPoliciesFormatted = data?.map((policy) => ({
-        label: policy?.policyTitle,
-        value: policy?.id
-      }));
-      setChildPolicyDropdown(childPoliciesFormatted);
+  const { data: refundPolicyDropdown } = useTourQuery(
+    ['refund-policy'],
+    '/refundPolicies/active-all',
+    {
+      select: (data) =>
+        data?.map((policy) => ({
+          id: policy?.id,
+          name: policy?.policyTitle
+        }))
     }
-  });
+  );
+
+  // data for child policy dropdown
+  const { data: childPolicyDropdown } = useTourQuery(
+    ['child-policies'],
+    '/childPolicies/active-all',
+    {
+      select: (data) =>
+        data?.map((policy) => ({
+          label: policy?.policyTitle,
+          value: policy?.id
+        }))
+    }
+  );
+
+  const { data: dataGeneralPolicy } = useTourQuery(
+    ['general_policy'],
+    `/generalPolicies`
+  );
+
+  useEffect(() => {
+    if (dataGeneralPolicy?.defaultMarkup) {
+      setNonInputPaymentValues((prev) => ({
+        ...prev,
+        defaultMarkup: dataGeneralPolicy?.defaultMarkup
+      }));
+
+      setValue(
+        'defaultMarkupType',
+        dataGeneralPolicy?.isDefaultMarkupInPercentage === true ||
+          dataGeneralPolicy?.isDefaultMarkupInPercentage === null
+          ? 2
+          : 1
+      );
+    }
+  }, [dataGeneralPolicy?.defaultMarkup]);
 
   /**
    * Number of travelers
@@ -819,7 +881,9 @@ export const BookingForm = ({
                       setSelectedPackage && setSelectedPackage(e);
                       if (!e) {
                         // when clear (x) button clicked
-                        resetTourPackageFormFields(resetField);
+                        if (!inquiryId) {
+                          resetTourPackageFormFields(resetField);
+                        }
                         setValue('tourPackageId', null); // manually clear it
                       } else {
                         if (e?.__isNew__) {
@@ -827,7 +891,7 @@ export const BookingForm = ({
                           Object.assign(e, {
                             packageId: null,
                             packageName: e?.value,
-                            label: `${e?.value}, ${e?.value}`
+                            label: e?.value
                           });
 
                           // set the custom package in the dropdown
@@ -835,7 +899,9 @@ export const BookingForm = ({
                           setValue('tourCode', e?.value);
 
                           // clear the rest of the tour package related fields
-                          resetTourPackageFormFields(resetField);
+                          if (!inquiryId) {
+                            resetTourPackageFormFields(resetField);
+                          }
 
                           // this adds custom package to the package dropdown
                           setCustomPackage(e);
@@ -1062,6 +1128,16 @@ export const BookingForm = ({
                         }
                       </p>
                     )}
+
+                    {nonInputVariables?.noOfTravelers < 0 ||
+                      nonInputVariables?.noOfAdults < 0 ||
+                      nonInputVariables?.noOfChilds < 0 ||
+                      (nonInputVariables?.noOfInfants < 0 && (
+                        <p className="text-danger m-0">
+                          Incorrect Traveler Count
+                        </p>
+                      ))}
+
                     {travelerAddPanelOpenStatus && (
                       <div className="form-validation mt-4">
                         <div className="row fs-5">
@@ -1082,7 +1158,7 @@ export const BookingForm = ({
 
                           <div className="col-xl-12">
                             <div className="d-flex justify-content-between mt-2">
-                              <label>Child (Age below 12 years)</label>
+                              <label>Child (Age 2 to 12 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1156,7 +1232,7 @@ export const BookingForm = ({
 
                           <div className="col-xl-12">
                             <div className="d-flex justify-content-between mt-2">
-                              <label>Infant</label>
+                              <label>Infant (Age below 2 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1555,91 +1631,32 @@ export const BookingForm = ({
                   <div className="form-group row mb-2">
                     <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
                       <label
-                          htmlFor="defaultMarkup"
-                          className="mb-0 d-flex align-items-center gap-3">
+                        htmlFor="defaultMarkup"
+                        className="mb-0 d-flex align-items-center gap-3">
                         Default Markup :
-                        <Controller
-                            control={control}
-                            name="defaultMarkupType"
-                            render={({ field }) => {
-                              return (
-                                  <div className="d-flex flex-column flex-md-row gap-2">
-                                    <div className="d-flex gap-2 align-items-center">
-                                      <input
-                                          type="radio"
-                                          id="amount"
-                                          checked={parseInt(defaultMarkupType) === 1}
-                                          {...field}
-                                          disabled={true}
-                                          value={1}
-                                      />
-                                      <label
-                                          className={`mb-0 ${
-                                              parseInt(defaultMarkupType) === 1
-                                                  ? 'fw-bold'
-                                                  : ''
-                                          }`}
-                                          style={
-                                            parseInt(defaultMarkupType) === 1
-                                                ? { color: '#000' }
-                                                : { color: '#555' }
-                                          }
-                                          role="button"
-                                          htmlFor="amount">
-                                        Amount
-                                      </label>
-                                    </div>
-
-                                    <div className="d-flex gap-2 align-items-center">
-                                      <input
-                                          type="radio"
-                                          id="percentage"
-                                          checked={parseInt(defaultMarkupType) === 2}
-                                          {...field}
-                                          disabled={true}
-                                          value={2}
-                                      />
-                                      <label
-                                          className={`mb-0 ${
-                                              parseInt(defaultMarkupType) === 2
-                                                  ? 'fw-bold'
-                                                  : ''
-                                          }`}
-                                          style={
-                                            parseInt(defaultMarkupType) === 2
-                                                ? { color: '#000' }
-                                                : { color: '#555' }
-                                          }
-                                          role="button"
-                                          htmlFor="percentage">
-                                        Percentage
-                                      </label>
-                                    </div>
-                                  </div>
-                              );
-                            }}
-                        />
                       </label>
                     </div>
                     <div className="col-4" style={{ fontSize: '1rem' }}>
                       <div className="d-flex align-items-center">
                         <input
-                            type="text"
-                            className="form-control"
-                            value={nonInputPaymentValues.defaultMarkup?.toFixed(2)}
-                            id="defaultMarkup"
-                            {...register('defaultMarkup')}
-                            readOnly={true}
-                            style={{ textAlign: 'right' }}
+                          type="text"
+                          className="form-control"
+                          value={nonInputPaymentValues.defaultMarkup?.toFixed(
+                            2
+                          )}
+                          id="defaultMarkup"
+                          {...register('defaultMarkup')}
+                          readOnly={true}
+                          style={{ textAlign: 'right' }}
                         />
                         {parseInt(defaultMarkupType) === 1 ? (
-                            <strong className="text-end" style={{ width: '5ch' }}>
-                              BDT
-                            </strong>
+                          <strong className="text-end" style={{ width: '5ch' }}>
+                            BDT
+                          </strong>
                         ) : (
-                            <strong className="text-end" style={{ width: '5ch' }}>
-                              %
-                            </strong>
+                          <strong className="text-end" style={{ width: '5ch' }}>
+                            %
+                          </strong>
                         )}
                       </div>
                     </div>
@@ -1659,101 +1676,101 @@ export const BookingForm = ({
                   <div className="form-group row mb-2">
                     <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
                       <label
-                          htmlFor="discount"
-                          className="mb-0 d-flex align-items-center gap-3">
+                        htmlFor="currentMarkup"
+                        className="mb-0 d-flex align-items-center gap-3">
                         Current Markup :
                         <Controller
-                            control={control}
-                            name="currentMarkupType"
-                            render={({ field }) => {
-                              return (
-                                  <div className="d-flex flex-column flex-md-row gap-2">
-                                    <div className="d-flex gap-2 align-items-center">
-                                      <input
-                                          type="radio"
-                                          id="amount"
-                                          checked={parseInt(currentMarkupType) === 1}
-                                          {...field}
-                                          onChange={(e) => {
-                                            field.onChange(e);
-                                            trigger('currentMarkup');
-                                          }}
-                                          value={1}
-                                      />
-                                      <label
-                                          className={`mb-0 ${
-                                              parseInt(currentMarkupType) === 1
-                                                  ? 'fw-bold'
-                                                  : ''
-                                          }`}
-                                          style={
-                                            parseInt(currentMarkupType) === 1
-                                                ? { color: '#000' }
-                                                : { color: '#555' }
-                                          }
-                                          role="button"
-                                          htmlFor="amount">
-                                        Amount
-                                      </label>
-                                    </div>
+                          control={control}
+                          name="currentMarkupType"
+                          render={({ field }) => {
+                            return (
+                              <div className="d-flex flex-column flex-md-row gap-2">
+                                <div className="d-flex gap-2 align-items-center">
+                                  <input
+                                    type="radio"
+                                    id="currentMarkupAmount"
+                                    checked={parseInt(currentMarkupType) === 1}
+                                    {...field}
+                                    onChange={(e) => {
+                                      field.onChange(e);
+                                      trigger('currentMarkup');
+                                    }}
+                                    value={1}
+                                  />
+                                  <label
+                                    className={`mb-0 ${
+                                      parseInt(currentMarkupType) === 1
+                                        ? 'fw-bold'
+                                        : ''
+                                    }`}
+                                    style={
+                                      parseInt(currentMarkupType) === 1
+                                        ? { color: '#000' }
+                                        : { color: '#555' }
+                                    }
+                                    role="button"
+                                    htmlFor="currentMarkupAmount">
+                                    Amount
+                                  </label>
+                                </div>
 
-                                    <div className="d-flex gap-2 align-items-center">
-                                      <input
-                                          type="radio"
-                                          id="percentage"
-                                          checked={parseInt(currentMarkupType) === 2}
-                                          {...field}
-                                          onChange={(e) => {
-                                            field.onChange(e);
-                                            trigger('currentMarkup');
-                                          }}
-                                          value={2}
-                                      />
-                                      <label
-                                          className={`mb-0 ${
-                                              parseInt(currentMarkupType) === 2
-                                                  ? 'fw-bold'
-                                                  : ''
-                                          }`}
-                                          style={
-                                            parseInt(currentMarkupType) === 2
-                                                ? { color: '#000' }
-                                                : { color: '#555' }
-                                          }
-                                          role="button"
-                                          htmlFor="percentage">
-                                        Percentage
-                                      </label>
-                                    </div>
-                                  </div>
-                              );
-                            }}
+                                <div className="d-flex gap-2 align-items-center">
+                                  <input
+                                    type="radio"
+                                    id="currentMarkupPercentage"
+                                    checked={parseInt(currentMarkupType) === 2}
+                                    {...field}
+                                    onChange={(e) => {
+                                      field.onChange(e);
+                                      trigger('currentMarkup');
+                                    }}
+                                    value={2}
+                                  />
+                                  <label
+                                    className={`mb-0 ${
+                                      parseInt(currentMarkupType) === 2
+                                        ? 'fw-bold'
+                                        : ''
+                                    }`}
+                                    style={
+                                      parseInt(currentMarkupType) === 2
+                                        ? { color: '#000' }
+                                        : { color: '#555' }
+                                    }
+                                    role="button"
+                                    htmlFor="currentMarkupPercentage">
+                                    Percentage
+                                  </label>
+                                </div>
+                              </div>
+                            );
+                          }}
                         />
                       </label>
                     </div>
                     <div className="col-4" style={{ fontSize: '1rem' }}>
                       <div className="d-flex align-items-center">
                         <input
-                            type="text"
-                            className="form-control"
-                            id="currentMarkup"
-                            {...register('currentMarkup')}
-                            style={{ textAlign: 'right' }}
+                          type="text"
+                          className="form-control"
+                          id="currentMarkup"
+                          {...register('currentMarkup')}
+                          style={{ textAlign: 'right' }}
                         />
                         {parseInt(currentMarkupType) === 1 ? (
-                            <strong className="text-end" style={{ width: '5ch' }}>
-                              BDT
-                            </strong>
+                          <strong className="text-end" style={{ width: '5ch' }}>
+                            BDT
+                          </strong>
                         ) : (
-                            <strong className="text-end" style={{ width: '5ch' }}>
-                              %
-                            </strong>
+                          <strong className="text-end" style={{ width: '5ch' }}>
+                            %
+                          </strong>
                         )}
                       </div>
                       {errors && (
-                          <p className="text-danger m-0">
-                            {errors?.['currentMarkup']?.message}
-                          </p>
+                        <p className="text-danger m-0">
+                          {errors?.['currentMarkup']?.message}
+                        </p>
                       )}
                     </div>
                   </div>
@@ -1917,14 +1934,6 @@ export const BookingForm = ({
                           console.log(errors);
                         }}>
                         Test Status
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-warning me-5"
-                        onClick={() => {
-                          resetForm();
-                        }}>
-                        Test Reset
                       </button> */}
                       {/* <-- Buttons for testing */}
 
@@ -1939,8 +1948,8 @@ export const BookingForm = ({
                             ? 'Updating...'
                             : 'Update'
                           : tourPostLoading
-                          ? 'Saving...'
-                          : 'Save'}
+                            ? 'Saving...'
+                            : 'Save'}
                       </button>
 
                       {bookingId ? (
@@ -1978,4 +1987,3 @@ export const BookingForm = ({
     </form>
   );
 };
-

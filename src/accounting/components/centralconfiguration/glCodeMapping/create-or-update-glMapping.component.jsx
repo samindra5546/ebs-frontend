@@ -1,25 +1,25 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { API } from "../../../api/endpoints";
-import useGET from "../../../hooks/use-get.hook";
-import usePost from "../../../hooks/use-post.hook";
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { API } from '../../../api/endpoints';
+import useGET from '../../../hooks/use-get.hook';
+import usePost from '../../../hooks/use-post.hook';
 
-import { MdRemoveCircle } from "react-icons/md";
+import { MdRemoveCircle } from 'react-icons/md';
 
-import { format } from "date-fns";
-import { Button, Table } from "react-bootstrap";
-import { BiSearch } from "react-icons/bi";
-import { useUserContext } from "../../../../context/UserProvider";
-import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
-import { FORM_TEXTS } from "../../../utils/formText";
+import { format } from 'date-fns';
+import { Button, Table } from 'react-bootstrap';
+import { BiSearch } from 'react-icons/bi';
+import { useUserContext } from '../../../../context/UserProvider';
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { FORM_TEXTS } from '../../../utils/formText';
 import CommonInputFields, {
   AutoComplete,
   CustomBooleanRadio,
-  CustomCheckbox,
-} from "../../common/CommonInputFields";
-import SearchModal from "../../common/SearchModal";
-import BranchWiseGlValidationSchema from "../validation/branchWise-Gl-validation-schema";
+  CustomCheckbox
+} from '../../common/CommonInputFields';
+import SearchModal from '../../common/SearchModal';
+import BranchWiseGlValidationSchema from '../validation/branchWise-Gl-validation-schema';
 
 export const CreateorUpdateGlMapping = ({ refetch }) => {
   //STATES
@@ -27,7 +27,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   const [addSameData, setAddSameData] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const { userData } = useUserContext();
-  const [glCodeId, setGLCodeId] = useState("");
+  const [glCodeId, setGLCodeId] = useState('');
   //debouncing the search
   // const [debouncedSearchValue] = useDebounce(glcodeValue, 500)
   // const queryParams = { glCode: glcodeValue }
@@ -42,14 +42,14 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     clearErrors,
     getValues,
     control,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(BranchWiseGlValidationSchema),
     defaultValues: {
       accStatus: true,
       allowAutoTransaction: true,
-      allowManualTransaction: true,
-    },
+      allowManualTransaction: true
+    }
   });
 
   // custom drop-down-label maker
@@ -70,7 +70,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     isError: dateIsError,
     error: dateError,
 
-    refetch: dateGetRefetch,
+    refetch: dateGetRefetch
   } = useGET(validDate);
 
   const lastOpenedData = dateData?.data?.lastOpenDate;
@@ -90,22 +90,22 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   const { mutate, isLoading } = usePost(AddGlCodeMapping, onSuccess);
 
   const onSubmit = (data) => {
-    const cTableData = JSON.parse(localStorage.getItem("tableData")) ?? [];
+    const cTableData = JSON.parse(localStorage.getItem('tableData')) ?? [];
 
     if (
       cTableData &&
       cTableData.some(
         (submittedData) =>
           submittedData.virtualAccountNo === data.virtualAccountNo &&
-          submittedData.branchValue?.id === data.branchValue?.id,
+          submittedData.branchValue?.id === data.branchValue?.id
       )
     ) {
       setAddSameData(true);
     } else {
       if (data.glCode.length !== 0 && data.branchValue) {
         const newTableData = [...cTableData, data];
-        localStorage.setItem("tableData", JSON.stringify(newTableData));
-        const fTableData = JSON.parse(localStorage.getItem("tableData"));
+        localStorage.setItem('tableData', JSON.stringify(newTableData));
+        const fTableData = JSON.parse(localStorage.getItem('tableData'));
         setTableData(fTableData);
         setAddSameData(false);
       }
@@ -113,7 +113,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   };
 
   //checking if empty field is trying to push into the table
-  const isFieldEmpty = watch("virtualAccountNo") && watch("branchValue");
+  const isFieldEmpty = watch('virtualAccountNo') && watch('branchValue');
 
   const submitToServer = () => {
     const preparedData = tableData.map(
@@ -124,7 +124,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
         allowManualTransaction,
         branchValue,
         virtualAccountId,
-        virtualAccountNo,
+        virtualAccountNo
       }) => ({
         accLevel,
         accStatus,
@@ -133,35 +133,35 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
         branchCode: branchValue.code,
         branchId: branchValue.id,
         virtualAccountId,
-        virtualAccountNo,
-      }),
+        virtualAccountNo
+      })
     );
 
     mutate(preparedData);
     // clear storage data
-    localStorage.removeItem("tableData");
+    localStorage.removeItem('tableData');
     setTableData([]);
   };
 
   const handleAutoCompleteChange = (selectedOption, selectedValue) => {
-    const selectedGLName = selectedOption ? selectedOption["accName"] : "";
-    const selectedVirtualAccoundId = selectedOption ? selectedOption["id"] : "";
+    const selectedGLName = selectedOption ? selectedOption['accName'] : '';
+    const selectedVirtualAccoundId = selectedOption ? selectedOption['id'] : '';
     const selectedVirtualAccountNo = selectedOption
-      ? selectedOption["accountNo"]
-      : "";
-    const selectedAccLevel = selectedOption ? selectedOption["accLevel"] : "";
+      ? selectedOption['accountNo']
+      : '';
+    const selectedAccLevel = selectedOption ? selectedOption['accLevel'] : '';
     const selectedAccCurrCode = selectedOption
-      ? selectedOption["accCurrCode"]
-      : "";
+      ? selectedOption['accCurrCode']
+      : '';
 
     // Set the value of the input field
-    setValue("glName", selectedGLName);
-    setValue("virtualAccountId", selectedVirtualAccoundId);
-    setValue("virtualAccountNo", selectedVirtualAccountNo);
-    setValue("accLevel", selectedAccLevel);
-    setValue("accCurrCode", selectedAccCurrCode);
+    setValue('glName', selectedGLName);
+    setValue('virtualAccountId', selectedVirtualAccoundId);
+    setValue('virtualAccountNo', selectedVirtualAccountNo);
+    setValue('accLevel', selectedAccLevel);
+    setValue('accCurrCode', selectedAccCurrCode);
 
-    const selectedGLCodeID = selectedOption?.id ?? "";
+    const selectedGLCodeID = selectedOption?.id ?? '';
     setGLCodeId(selectedGLCodeID);
   };
 
@@ -171,40 +171,40 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   };
 
   const getItemFromParentGlTable = (item) => {
-    setValue("glCode", item?.accountNo);
-    setValue("virtualAccountNo", item?.accountNo);
-    setValue("virtualAccountId", item?.id);
-    setValue("glName", item?.accName);
-    setValue("accCurrCode", item?.currencyCode);
-    setValue("accLevel", item?.accLevel);
-    setValue("accStatus", item?.accStatus);
-    setValue("allowManualTransaction", item?.allowManualTransaction);
-    setValue("allowAutoTransaction", item?.allowAutoTransaction);
+    setValue('glCode', item?.accountNo);
+    setValue('virtualAccountNo', item?.accountNo);
+    setValue('virtualAccountId', item?.id);
+    setValue('glName', item?.accName);
+    setValue('accCurrCode', item?.currencyCode);
+    setValue('accLevel', item?.accLevel);
+    setValue('accStatus', item?.accStatus);
+    setValue('allowManualTransaction', item?.allowManualTransaction);
+    setValue('allowAutoTransaction', item?.allowAutoTransaction);
 
-    const selectedGLCodeID = item?.id ?? "";
+    const selectedGLCodeID = item?.id ?? '';
     setGLCodeId(selectedGLCodeID);
   };
 
   // Function to check if a date is weekend
   const isWeekend = (date, weekend) => {
-    const abbreviatedDayName = format(date, "EEE");
+    const abbreviatedDayName = format(date, 'EEE');
     return !weekend.includes(abbreviatedDayName);
   };
 
   const {
     data: transectiondate,
     isLoading: IsLoading,
-    isError: IsError,
+    isError: IsError
   } = useGET(API.FinancialDateTransection);
 
   const getSelectedValue = (obj) => {
-    setValue("branchValue", obj);
+    setValue('branchValue', obj);
     setAddSameData(false);
   };
 
   // side-effects
   useEffect(() => {
-    const cTableData = JSON.parse(localStorage.getItem("tableData")) ?? [];
+    const cTableData = JSON.parse(localStorage.getItem('tableData')) ?? [];
 
     setTableData(cTableData);
   }, []);
@@ -218,8 +218,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
             className="form-valide"
             action="#"
             method="post"
-            onSubmit={handleSubmit(onSubmit)}
-          >
+            onSubmit={handleSubmit(onSubmit)}>
             <div className="row">
               <div className="col-xl-6">
                 <div className="form-group mb-3 row">
@@ -236,7 +235,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                         placeholder="Enter GL Code"
                         control={control}
                         asyncOptionsUrl={
-                          API.GetByGLCodeForGLMapping + "?isActive=true&glCode="
+                          API.GetByGLCodeForGLMapping + '?isActive=true&glCode='
                         }
                         dataLabel="accountNo"
                         dataValue="accountNo"
@@ -246,8 +245,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                       <Button
                         className="position-absolute top-0 p-2"
                         variant="outline-primary"
-                        style={{ right: 0 }}
-                      >
+                        style={{ right: 0 }}>
                         <BiSearch
                           size={25}
                           onClick={() => {
@@ -270,7 +268,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                       id="glName"
                       name="glName"
                       placeholder="GL Name "
-                      {...register("glName")}
+                      {...register('glName')}
                     />
                   </div>
                 </div>
@@ -279,14 +277,13 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                   <div className="d-flex align-items-baseline gap-2">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="allowAutoTransaction"
-                    >
+                      htmlFor="allowAutoTransaction">
                       Auto Transaction
                     </label>
 
                     <CustomBooleanRadio
                       control={control}
-                      name={"allowAutoTransaction"}
+                      name={'allowAutoTransaction'}
                     />
                   </div>
                 </div>
@@ -295,13 +292,12 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                   <div className="d-flex align-items-baseline  gap-2">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="allowManualTransaction"
-                    >
+                      htmlFor="allowManualTransaction">
                       Manual Transaction
                     </label>
                     <CustomBooleanRadio
                       control={control}
-                      name={"allowManualTransaction"}
+                      name={'allowManualTransaction'}
                     />
                   </div>
                 </div>
@@ -310,10 +306,10 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
               <div className="col-xl-6">
                 <div className="form-group row">
                   <CommonInputFields
-                    label={"Branch"}
+                    label={'Branch'}
                     errors={errors}
-                    type={"dropdown"}
-                    name={"branchName"}
+                    type={'dropdown'}
+                    name={'branchName'}
                     control={control}
                     required={true}
                     asyncOptionsUrl={`${API.GetBranchesByGLId}?glId=${glCodeId}`}
@@ -321,7 +317,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     dataLabel="code"
                     dataValue="code"
                     fnCustomLabel={fnCustomLabel}
-                    placeholder={"Enter Branch"}
+                    placeholder={'Enter Branch'}
                   />
                   {/* <label
                     className="col-lg-4 col-form-label"
@@ -376,7 +372,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                       id="accLevel"
                       name="accLevel"
                       placeholder=""
-                      {...register("accLevel")}
+                      {...register('accLevel')}
                     />
                   </div>
                 </div>
@@ -384,8 +380,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                 <div className="form-group mb-3 row">
                   <label
                     className="col-lg-4 col-form-label"
-                    htmlFor="accCurrCode"
-                  >
+                    htmlFor="accCurrCode">
                     CUR
                   </label>
                   <div className="col-lg-8">
@@ -396,7 +391,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                       id="accCurrCode"
                       name="accCurrCode"
                       placeholder="Currency Code"
-                      {...register("accCurrCode")}
+                      {...register('accCurrCode')}
                     />
                   </div>
                 </div>
@@ -404,17 +399,15 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                 <div className="form-group mb-3 row">
                   <label
                     className="col-lg-4 col-form-label"
-                    htmlFor="accStatus"
-                  >
+                    htmlFor="accStatus">
                     Status
                     <span className="text-danger">&nbsp;*</span>
                   </label>
                   <div className="col-lg-8 d-flex align-items-center gap-2">
-                    <CustomCheckbox name={"accStatus"} control={control} />
+                    <CustomCheckbox name={'accStatus'} control={control} />
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="accStatus"
-                    >
+                      htmlFor="accStatus">
                       Active
                     </label>
                   </div>
@@ -426,8 +419,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                 <button
                   type="submit"
                   className="btn btn-primary mt-2"
-                  disabled={isFieldEmpty === undefined}
-                >
+                  disabled={isFieldEmpty === undefined}>
                   {ADD}
                 </button>
                 <button
@@ -438,12 +430,11 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     reset({
                       accStatus: true,
                       allowAutoTransaction: true,
-                      allowManualTransaction: true,
+                      allowManualTransaction: true
                     });
-                    localStorage.removeItem("tableData");
+                    localStorage.removeItem('tableData');
                     setTableData([]);
-                  }}
-                >
+                  }}>
                   {CLEAR}
                 </button>
               </div>
@@ -451,12 +442,11 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
               {addSameData && (
                 <p
                   style={{
-                    color: "red",
-                    display: "flex",
-                    justifyContent: "center",
-                    marginTop: "2rem",
-                  }}
-                >
+                    color: 'red',
+                    display: 'flex',
+                    justifyContent: 'center',
+                    marginTop: '2rem'
+                  }}>
                   Data is already in the table
                 </p>
               )}
@@ -466,8 +456,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
             <div className="row">
               <Table
                 responsive
-                className="primary-table-bordered table-bordered"
-              >
+                className="primary-table-bordered table-bordered">
                 <thead className="thead-primary">
                   <tr>
                     <th>Gl Code</th>
@@ -492,31 +481,30 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                           onClick={() => {
                             tableData.length !== 1 &&
                               setTableData((prevFormData) =>
-                                prevFormData.filter((_, i) => i !== index),
+                                prevFormData.filter((_, i) => i !== index)
                               );
 
                             tableData.length !== 1 &&
                               localStorage.setItem(
-                                "tableData",
+                                'tableData',
                                 JSON.stringify(
-                                  tableData.filter((_, i) => i !== index),
-                                ),
+                                  tableData.filter((_, i) => i !== index)
+                                )
                               );
                           }}
                           style={{
-                            justifyContent: "center",
-                            alignItems: "center",
-                            display: "flex",
-                            color: tableData.length === 1 ? "gray" : "red",
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            display: 'flex',
+                            color: tableData.length === 1 ? 'gray' : 'red',
                             cursor:
-                              tableData.length === 1 ? "default" : "pointer",
-                          }}
-                        >
+                              tableData.length === 1 ? 'default' : 'pointer'
+                          }}>
                           <MdRemoveCircle
                             style={{
-                              width: "30px",
-                              height: "30px",
-                              color: tableData.length === 1 ? "gray" : "red",
+                              width: '30px',
+                              height: '30px',
+                              color: tableData.length === 1 ? 'gray' : 'red'
                             }}
                           />
                         </div>
@@ -526,8 +514,8 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                 </tbody>
               </Table>
               {tableData.length > 0 && (
-                <div style={{ display: "flex", justifyContent: "center" }}>
-                  <Button style={{ width: "20%" }} onClick={submitToServer}>
+                <div style={{ display: 'flex', justifyContent: 'center' }}>
+                  <Button style={{ width: '20%' }} onClick={submitToServer}>
                     {SAVE}
                   </Button>
                 </div>
@@ -538,8 +526,8 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
         <SearchModal
           show={showModal}
           onClose={handleCloseModal}
-          size={"lg"}
-          criteria={"c"}
+          size={'lg'}
+          criteria={'c'}
           getItemFromParentGlTable={getItemFromParentGlTable}
           status={true}
         />

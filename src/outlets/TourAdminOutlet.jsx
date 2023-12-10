@@ -20,4 +20,3 @@ const TourAdminOutlet = () => {
 };
 
 export default TourAdminOutlet;
-

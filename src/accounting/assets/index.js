@@ -1,7 +1,4 @@
-import SearchLoader from "./SearchLoader.jpg"; 
-import DataLoader from "./loader.gif";
+import SearchLoader from './SearchLoader.jpg';
+import DataLoader from './loader.gif';
 
-export {
-    SearchLoader,
-    DataLoader,
-}
+export { SearchLoader, DataLoader };

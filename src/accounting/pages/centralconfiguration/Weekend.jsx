@@ -1,37 +1,37 @@
-import React, { Fragment, useState } from "react";
-import "react-datepicker/dist/react-datepicker.css";
+import React, { Fragment, useState } from 'react';
+import 'react-datepicker/dist/react-datepicker.css';
 
 // Inner Import
-import CommonTable from "../../components/common/CommonTable";
+import CommonTable from '../../components/common/CommonTable';
 
 // Icons Import
-import { MdDelete, MdModeEditOutline } from "react-icons/md";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
-import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
-import { API } from "../../api/endpoints";
-import { CreateorUpdateWeekend } from "../../components/centralconfiguration/weekend/create-or-update-weekend";
-import CommonCardHeader from "../../components/common/CommonCardHeader";
-import CommonFilterFields from "../../components/common/CommonFilterFields";
-import useDelete from "../../hooks/use-delete";
-import useExcelDownload from "../../hooks/use-download-excel";
-import useGET from "../../hooks/use-get.hook";
-import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
-import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { API } from '../../api/endpoints';
+import { CreateorUpdateWeekend } from '../../components/centralconfiguration/weekend/create-or-update-weekend';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import useDelete from '../../hooks/use-delete';
+import useExcelDownload from '../../hooks/use-download-excel';
+import useGET from '../../hooks/use-get.hook';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
 
-const dayList = ["Fri", "Sat", "Sun", "Mon", "Tus", "Wed", "Ths"];
+const dayList = ['Fri', 'Sat', 'Sun', 'Mon', 'Tus', 'Wed', 'Ths'];
 
 const searchFields = [
   {
-    label: "Fiscal Year Name",
-    name: "FinancialYearId",
-    type: "dropdown",
+    label: 'Fiscal Year Name',
+    name: 'FinancialYearId',
+    type: 'dropdown',
     asyncOptionsUrl: API.fiscaldropdownyear,
-    dataLabel: "name",
-    dataValue: "id",
-    placeholder: "Enter Financial Year Name",
-  },
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Enter Financial Year Name'
+  }
 ];
 
 const { CONFIG_TITLE_TXT, WEEKEND_TXT } = BREADCRUMB_TEXT.config;
@@ -49,16 +49,16 @@ const Weekend = () => {
   };
   const handleCloseBtn = () => {
     setAddBtn(false);
-    setTitle("");
+    setTitle('');
     setEdititem();
   };
 
   // Get fetch dropdownyear
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.fiscaldropdownyear + "?isActive=true",
+    API.fiscaldropdownyear + '?isActive=true'
   );
 
-  localStorage.setItem("bgcolor", "red");
+  localStorage.setItem('bgcolor', 'red');
 
   const [edititem, setEdititem] = useState();
   const fetchApiData = async (id) => {
@@ -67,7 +67,7 @@ const Weekend = () => {
       const response = await accountingAxiosInstance.get(WeekendByIdEndpoint);
       setEdititem(response?.data?.data);
     } catch (error) {
-      throw new Error("Error fetching data from API");
+      throw new Error('Error fetching data from API');
     }
   };
 
@@ -77,15 +77,15 @@ const Weekend = () => {
     isLoading: Isloading,
     isError: Iserror,
     error: Error,
-    refetch: Rfetech,
+    refetch: Rfetech
   } = useGET(
     API.getallWeekend + `PageNumber=${page}&PageSize=${size}`,
-    searchValues,
+    searchValues
   );
   //heading
   const headings = [
-    { label: "Fiscal Year", className: "w-30 ", key: "financialYearName" },
-    { label: " Weekend Per Week", className: "w-30", key: "weekEndDay" },
+    { label: 'Fiscal Year', className: 'w-30 ', key: 'financialYearName' },
+    { label: ' Weekend Per Week', className: 'w-30', key: 'weekEndDay' }
   ];
   // All Functionality
   const handleCloseForm = () => {
@@ -108,7 +108,7 @@ const Weekend = () => {
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const WeekendExport = API.WeekendExport;
   const handleExport = () => {
-    const fileName = "Weekend";
+    const fileName = 'Weekend';
     downloadExcel(WeekendExport, searchValues, fileName);
   };
 
@@ -116,7 +116,7 @@ const Weekend = () => {
   const weekenddeleteapiEndpoint = API.getupDeleteWeekend;
   const { mutate, isLoading: Loading } = useDelete(
     weekenddeleteapiEndpoint,
-    onSuccess,
+    onSuccess
   );
   const handleDelete = (item) => {
     let id = item?.financialYearId;
@@ -133,15 +133,15 @@ const Weekend = () => {
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: "btn-primary",
-      tooltip: "Edit",
+      bgColor: 'btn-primary',
+      tooltip: 'Edit'
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
-      bgColor: "btn-danger",
-      tooltip: "Delete",
-    },
+      bgColor: 'btn-danger',
+      tooltip: 'Delete'
+    }
   ];
 
   return (
@@ -156,7 +156,7 @@ const Weekend = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={"Weekend List"}
+              title={'Weekend List'}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

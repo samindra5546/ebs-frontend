@@ -98,7 +98,7 @@ const TicketImportByPNR = () => {
             <hr />
             {!!searchBody?.SupplierPnr && isError && (
               <div className="alert alert-warning" role="alert">
-                No ticket was found!
+                Failed to import ticket with provided PNR
               </div>
             )}
 

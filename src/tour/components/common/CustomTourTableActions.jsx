@@ -31,14 +31,32 @@ export const ResponseAction = ({ onCLick }) => {
             Response
           </Tooltip>
         }>
-        <button className="btn btn-primary shadow btn-xs sharp me-1">
+        <button className="btn btn-info shadow btn-xs sharp me-1">
           <i className="fa-solid fa-reply"></i>{' '}
         </button>
       </OverlayTrigger>
     </div>
   );
 };
-
+export const MailAction = ({ onCLick }) => {
+  return (
+    <div className="d-flex gap-1 justify-content-center " onClick={onCLick}>
+      <OverlayTrigger
+        placement="top"
+        overlay={
+          <Tooltip placement="top" className="in" id="tooltip-top">
+            Mail
+          </Tooltip>
+        }>
+        <button
+          onClick={onCLick}
+          className="btn btn-info shadow btn-xs sharp me-1">
+          <i className="fas fa-envelope"></i>
+        </button>
+      </OverlayTrigger>
+    </div>
+  );
+};
 export const BookingAction = ({ onCLick }) => {
   return (
     <div className="d-flex gap-1 justify-content-center " onClick={onCLick}>
@@ -56,7 +74,6 @@ export const BookingAction = ({ onCLick }) => {
     </div>
   );
 };
-
 export const DeclineAction = ({ onCLick }) => {
   return (
     <div className="d-flex gap-1 justify-content-center" onClick={onCLick}>
@@ -74,6 +91,8 @@ export const DeclineAction = ({ onCLick }) => {
     </div>
   );
 };
+
+
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
   const { mutate: deleteMutate, isLoading: deleteLoading } = useTourDelete(
