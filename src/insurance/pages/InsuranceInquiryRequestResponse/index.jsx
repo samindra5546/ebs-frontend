@@ -1,5 +1,7 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React from 'react';
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
@@ -13,23 +15,37 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
-import { scrollToForm } from '../../../utilities/helperUtils';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
+import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
+import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceInquiryRequestResponse = () => {
+  const [idForEmail, setIdForEmail] = useState(false);
   const { page, size } = useUrlPagination();
   const { inquiryId } = useParams();
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
     .object({
-      inquiryResponseAddDto: yup
+      destinationCountryId: yup
+        .number('Destination country is required')
+        .transform((p, o) => (o === '' ? null : p))
+        .integer('Destination country must be a whole number')
+        .required('Destination country is required'),
+      journeyDate: yup.date().required('Journey date is required'),
+      returnDate: yup.date().required('Return date is required'),
+      numberOfTravelers: yup
+        .number('Number of travellers is required')
+        .typeError('Number of travellers must be a number')
+        .integer('Number of travellers must be a whole number')
+        .min(1, 'Number of travellers must be greater than 0')
+        .required('Number of travellers is required'),
+      inquiryResponseDto: yup
         .object({
-          insuranceCustomerStatus: yup
-            .number('Common Supplier is required')
-            .required('Common Supplier is required')
+          inquiryStatus: yup
+            .number('Status is required')
+            .required('Status is required')
             .transform((p, o) => (o === '' ? null : p)),
           responseMessage: yup
             .string()
@@ -44,21 +60,41 @@ const InsuranceInquiryRequestResponse = () => {
     })
     .required();
 
-  const { control, handleSubmit, setFocus, setValue, reset } = useValidatedForm(
-    inquiryResponseSchema
-  );
+  const { control, handleSubmit, setValue, reset } = useForm({
+    resolver: yupResolver(inquiryResponseSchema),
+    mode: 'all',
+    defaultValues: { inquiryResponseDto: { id: 0 } }
+  });
 
   const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Country/DropdownForCountries'
+    '/api/Common/DropdownForCountries'
   ]);
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
-    '/api/InsuranceInquiry/DropdownForInquiryResponseStatus'
+    '/api/Inquiry/DropdownForInquiryResponseStatus'
   ]);
 
   const formInputs = [
     {
+      name: 'requestId',
+      label: 'Inquiry Id',
+      required: true,
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
+      name: 'requestDate',
+      label: 'Inquiry Date',
+      controller: DatePickerController,
+      required: true,
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
       name: 'customerName',
+      required: true,
       inputProps: {
         readOnly: true
       }
@@ -66,6 +102,7 @@ const InsuranceInquiryRequestResponse = () => {
     {
       name: 'email',
       label: 'Customer Email',
+      required: true,
       inputProps: {
         readOnly: true
       }
@@ -73,6 +110,7 @@ const InsuranceInquiryRequestResponse = () => {
     {
       name: 'phone',
       label: 'Customer Phone',
+      required: true,
       controller: PhoneNumberInputController,
       inputProps: {
         countryCodeKey: 'phoneCountryCode',
@@ -80,12 +118,16 @@ const InsuranceInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'dateofInquiry',
-      controller: DatePickerController
+      name: 'address',
+      required: true,
+      inputProps: {
+        readOnly: true
+      }
     },
     {
       name: 'destinationCountryId',
       label: 'Destination Country',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: countryOptions
@@ -93,69 +135,85 @@ const InsuranceInquiryRequestResponse = () => {
     },
     {
       name: 'journeyDate',
-      controller: DatePickerController
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'returnDate',
-      controller: DatePickerController
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'numberOfTravelers',
+      required: true,
       inputProps: {
-        // readOnly: true,
         type: 'number'
       }
     },
-    // {
-    //   name: "responseDate",
-    //   controller: DatePickerController,
-    //   inputProps: {
-    //     readOnly: true,
-    //   },
-    // },
     {
-      name: 'inquiryResponseAddDto.responseMessage',
-      label: 'Response Message',
-      controller: TextAreaInputController
-    },
-    {
-      name: 'inquiryResponseAddDto.nextReminderDate',
+      name: 'inquiryResponseDto.nextReminderDate',
       label: 'Next Reminder Date',
+      required: true,
       controller: DatePickerController
     },
     {
-      name: 'inquiryResponseAddDto.insuranceCustomerStatus',
-      label: 'Status',
+      name: 'inquiryResponseDto.inquiryStatus',
+      label: 'Inquiry Status',
+      required: true,
       controller: SelectInputController,
       inputProps: {
         options: inquiryResponseStatus
       }
+    },
+    {
+      name: 'inquiryResponseDto.responseMessage',
+      label: 'Response Message',
+      required: true,
+      controller: TextAreaInputController
     }
   ];
 
   const setFormValues = (data) => {
     formInputs.forEach((el) => {
-      setValue(el.name, data[el.name]);
+      if (data[el.name]) {
+        setValue(el.name, data[el.name]);
+      }
     });
+  };
 
-    setFocus(formInputs[0].name);
+  const setInquiryResponseFormValues = (data) => {
+    setValue('inquiryResponseDto.id', data?.id);
+    setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatusId);
+    setValue('inquiryResponseDto.responseMessage', data?.responseMessage);
+    setValue('inquiryResponseDto.nextReminderDate', data?.nextReminderDate);
+
+    window.scrollTo({
+      behavior: 'smooth',
+      top: 600
+    });
   };
   //#endregion
 
   //#region Insurance Inquiry Request Response Queries
   const {
     data: { data: inquiryRequestDetails = {} } = {},
-    isLoading: inquiryRequestDetailsLoading
+    isLoading: inquiryRequestDetailsLoading,
+    refetch: refetchInquiryRequestDetails
   } = useQuery(
     [
-      `/api/InsuranceInquiry/GetInsuranceBookingInfoForInquiryResponse?InsuranceBookingId=${inquiryId}`
+      `/api/Inquiry/GetInsuranceBookingInfoForInquiryResponse?InsuranceBookingId=${inquiryId}`
     ],
     {
       refetchOnReconnect: false,
       refetchOnWindowFocus: false,
       onSuccess: ({ data }) => {
         setFormValues(data);
-        scrollToForm();
       }
     }
   );
@@ -165,7 +223,7 @@ const InsuranceInquiryRequestResponse = () => {
     isLoading: allInquiryRequestResponseHistoryLoading,
     refetch: refetchAllInquiryRequestResponseHistory
   } = useQuery([
-    `/api/InsuranceInquiry/GetInsuranceBookingInquiryResponseList?InsuranceBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
+    `/api/Inquiry/GetInsuranceBookingInquiryResponseList?InsuranceBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   const tableColumns = [
@@ -177,16 +235,44 @@ const InsuranceInquiryRequestResponse = () => {
       renderCell: ({ index }) => index + 1
     },
     {
-      field: 'responseDate'
+      field: 'responseDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
       field: 'responseMessage'
     },
     {
-      field: 'nextReminderDate'
+      field: 'nextReminderDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'status'
+      field: 'inquiryStatus'
+    },
+    {
+      field: 'action',
+      headerName: 'Actions',
+      headerClasses: 'text-center sticky-col-right w-5',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ index, row }) => {
+        return index === 0 ? (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              className="btn btn-info shadow btn-xs sharp me-1"
+              title="Edit"
+              onClick={() => setInquiryResponseFormValues(row)}>
+              <i className="fas fa-edit"></i>
+            </button>
+            <button
+              className="btn btn-warning shadow btn-xs sharp"
+              title="Send Email"
+              onClick={() => setIdForEmail(inquiryId)}>
+              <i className="fas fa-envelope"></i>
+            </button>
+          </div>
+        ) : (
+          ''
+        );
+      }
     }
   ];
   //#endregion
@@ -201,9 +287,10 @@ const InsuranceInquiryRequestResponse = () => {
   const {
     mutate: inquiryResponseMutation,
     isLoading: inquiryResponseMutationLoading
-  } = useFlightUpdate({
-    endpoint: '/api/InsuranceInquiry/InsuranceBookingAndResponseUpdate',
-    onSuccess: () => {
+  } = useInsuranceUpdate({
+    endpoint: '/api/Inquiry/InsuranceBookingAndResponseUpdate',
+    onSuccess: async () => {
+      await refetchInquiryRequestDetails();
       handleFormReset();
       refetchAllInquiryRequestResponseHistory();
     }
@@ -211,6 +298,9 @@ const InsuranceInquiryRequestResponse = () => {
 
   const handleFormSubmit = (data) => {
     data['id'] = inquiryRequestDetails?.insuranceBookingId;
+    data['inquiryResponseDto'].bookingId =
+      inquiryRequestDetails?.insuranceBookingId;
+
     inquiryResponseMutation(data);
   };
 
@@ -267,6 +357,14 @@ const InsuranceInquiryRequestResponse = () => {
           />
         </div>
       </div>
+
+      {!!idForEmail && (
+        <SendInquiryResponseEmail
+          open={true}
+          handleClose={() => setIdForEmail(false)}
+          inquiryResponseId={idForEmail}
+        />
+      )}
     </div>
   );
 };

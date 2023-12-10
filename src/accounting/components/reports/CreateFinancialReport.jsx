@@ -1,12 +1,12 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useState } from "react";
-import { Button, Col, Row } from "react-bootstrap";
-import { useForm } from "react-hook-form";
-import { useUserContext } from "../../../context/UserProvider";
-import { dateFormatter } from "../../../utilities/dateFormatter";
-import { FORM_TEXTS } from "../../utils/formText";
-import FinancialReportValidationSchema from "../centralconfiguration/validation/financialReportValidationSchema";
-import CommonInputFields from "../common/CommonInputFields";
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useState } from 'react';
+import { Button, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { useUserContext } from '../../../context/UserProvider';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { FORM_TEXTS } from '../../utils/formText';
+import FinancialReportValidationSchema from '../centralconfiguration/validation/financialReportValidationSchema';
+import CommonInputFields from '../common/CommonInputFields';
 
 const { CLEAR, PREVIEW } = FORM_TEXTS;
 
@@ -23,36 +23,36 @@ const CreateFinancialReport = ({ fields }) => {
     reset,
     clearErrors,
     control,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(FinancialReportValidationSchema),
     defaultValues: {
-      dateFilter: "vd",
-      reportType: "BS",
+      dateFilter: 'vd',
+      reportType: 'BS',
       isIgnoreZero: true,
       isIgnorClosingYear: false,
-      branchId: userData?.branchId || "",
-      branchName: userData?.branchName || "",
+      branchId: userData?.branchId || '',
+      branchName: userData?.branchName || '',
       fromDate: new Date(),
-      toDate: new Date(),
-    },
+      toDate: new Date()
+    }
   });
 
   const _handleSubmit = (data) => {
     const searchParams = new URLSearchParams({
       ...data,
       fromDate: dateFormatter(data?.fromDate),
-      toDate: dateFormatter(data?.toDate),
+      toDate: dateFormatter(data?.toDate)
     });
     console.log(searchParams);
     window.open(
       `/financial-report-preview?${searchParams.toString()}`,
-      "_blank",
+      '_blank'
     );
   };
 
   const getSelectedValue = (obj) => {
-    setValue("branchName", obj?.name ?? "");
+    setValue('branchName', obj?.name ?? '');
 
     if (obj?.name) {
       setIsDisable(false);
@@ -76,21 +76,19 @@ const CreateFinancialReport = ({ fields }) => {
               <Col
                 key={index}
                 lg={
-                  item?.name === "BranchSelection" || item?.name === "dateRange"
+                  item?.name === 'BranchSelection' || item?.name === 'dateRange'
                     ? 12
                     : 6
-                }
-              >
+                }>
                 <fieldset
                   key={item?.index}
                   className="border border-2  rounded"
-                  style={{ marginBottom: "2%", paddingLeft: "2%" }}
-                >
+                  style={{ marginBottom: '2%', paddingLeft: '2%' }}>
                   <legend className="float-none w-auto fs-4 fw-bold">
                     {item?.title}
                   </legend>
 
-                  {item?.name === "BranchSelection" ? (
+                  {item?.name === 'BranchSelection' ? (
                     // Render content for 'BranchSelection'
                     <div className="row">
                       {item?.options?.map((field, index) => (
@@ -109,7 +107,7 @@ const CreateFinancialReport = ({ fields }) => {
                         </div>
                       ))}
                     </div>
-                  ) : item?.name === "dateRange" ? (
+                  ) : item?.name === 'dateRange' ? (
                     <div className="row">
                       {item?.options?.map((field, index) => (
                         <div key={index} className="col-md-6">
@@ -124,7 +122,7 @@ const CreateFinancialReport = ({ fields }) => {
                         </div>
                       ))}
                     </div>
-                  ) : item?.name === "Others" ? (
+                  ) : item?.name === 'Others' ? (
                     <div className="row">
                       {item?.options?.map((field, index) => (
                         <div key={index} className="col-md-6">
@@ -159,8 +157,7 @@ const CreateFinancialReport = ({ fields }) => {
               type="submit"
               variant="primary"
               className="mt-2"
-              disabled={isDisable}
-            >
+              disabled={isDisable}>
               {PREVIEW}
             </Button>
 
@@ -175,8 +172,7 @@ const CreateFinancialReport = ({ fields }) => {
                 } else {
                   setIsDisable(true);
                 }
-              }}
-            >
+              }}>
               {CLEAR}
             </button>
           </div>

@@ -1,26 +1,89 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import BookingListFilters from '../../components/Reservation/Bookings/BookingListFilters';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import insuranceAPI from '../../helpers/insuranceAPI';
+import useInsuranceCreate from '../../hooks/useInsuranceCreate';
+import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
 
 const InsuranceBookings = () => {
-  const { page, size } = useUrlPagination();
+  const { page, size, searchParam } = useUrlPagination();
   const [show, setShow] = useState(false);
+  const [queryFilters, setQueryFilters] = useState('');
   const navigate = useNavigate();
 
   //#region Insurance Booking Queries
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
+
+  const { data: { data: paymentStatusOptions = [] } = {} } = useQuery([
+    '/api/Booking/GetDropdownForPaymentStatus'
+  ]);
+
+  const searchFields = [
+    {
+      name: 'Name',
+      label: 'Customer Name'
+    },
+    {
+      name: 'DestinationCountryId',
+      label: 'Destination Country',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: countryOptions
+      }
+    },
+    {
+      name: 'FromDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'ToDate',
+      controller: DatePickerController,
+      inputProps: {
+        isQueryField: true
+      }
+    },
+    {
+      name: 'PaymentStatus',
+      controller: SelectInputController,
+      inputProps: {
+        options: paymentStatusOptions
+      }
+    }
+  ];
   const {
     data: { data: allBookings = {} } = {},
     isLoading: allBookingsLoading,
     refetch: refetchAllBookings
   } = useQuery([
-    `/api/InsuranceInquiry/GetInsuranceBookingInquiryResponseList?PageNumber=${page}&PageSize=${size}`
+    `/api/Booking/GetAll?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
   ]);
+
+  const toggleFilterMenu = () => {
+    setShow((prev) => {
+      if (!prev) {
+        return true;
+      }
+
+      setQueryFilters('');
+      return false;
+    });
+  };
 
   const tableColumns = [
     {
@@ -31,31 +94,52 @@ const InsuranceBookings = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'requestId'
+      field: 'requestCode',
+      headerName: 'Request Id'
     },
     {
-      field: 'countryName'
+      field: 'destinationCountryName',
+      headerName: 'Destination Country'
     },
     {
-      field: 'journeyDate'
+      field: 'journeyDate',
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'returnDate'
+      field: 'returnDate',
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'numberOfTravllers'
+      field: 'numberOfTravelers',
+      headerName: 'Traverlers Number',
+      bodyClasses: 'text-center'
     },
     {
       field: 'supplierName'
     },
     {
-      field: 'nameOfCustomer'
+      field: 'customerName'
     },
     {
-      field: 'contactInfo'
+      field: 'phone',
+      headerName: 'Customer Phone'
     },
     {
-      field: 'totalInvoiceAmount'
+      field: 'email',
+      headerName: 'Customer Email'
+    },
+    {
+      field: 'netInvoiceAmount',
+      headerName: 'Total Invoice Amount'
+    },
+    {
+      field: 'totalPaidAmount'
+    },
+    {
+      field: 'totalDueAmount'
+    },
+    {
+      field: 'bookingStatus'
     },
     {
       field: 'action',
@@ -66,26 +150,15 @@ const InsuranceBookings = () => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Invoices"
-              onClick={() =>
-                navigate(`/insurance-bookings/invoices/${row?.id}`)
-              }>
-              <i className="fas fa-file-alt"></i>
-            </button>
-            <button
               className="btn btn-info shadow btn-xs sharp me-1"
-              title="Edit">
+              title="Edit"
+              onClick={() => navigate(`/insurance-booking-setup/${row?.id}`)}>
               <i className="fas fa-edit"></i>
             </button>
             <button
-              className="btn btn-danger shadow btn-xs sharp me-1"
-              title="Delete">
-              <i className="fas fa-trash"></i>
-            </button>
-            <button
-              className="btn btn-secondary shadow btn-xs sharp"
-              title="Cancel">
+              className="btn btn-danger shadow btn-xs sharp"
+              title="Cancel"
+              onClick={() => handleBookingCancel(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -94,6 +167,60 @@ const InsuranceBookings = () => {
     }
   ];
   //#endregion
+
+  const { mutateAsync: declineBookingMutationAsync } = useInsuranceUpdate({
+    endpoint: '/api/Booking/InsuranceBookingStatusUpdate',
+    onSuccess: () => refetchAllBookings()
+  });
+
+  const { mutateAsync: emailEticketMutationAsync } = useInsuranceCreate({
+    endpoint: '/api/Email/SendEmail',
+    isMultiPart: true,
+    onSuccess: () => {}
+  });
+
+  const handleBookingCancel = async (id) => {
+    if (!id) return;
+
+    try {
+      const { data } = await insuranceAPI(
+        `/api/Email/GetEmailInfoForBookingCancel?bookingId=${id}`
+      );
+      const emailConfigs = data?.data;
+
+      const { isConfirmed } = await Swal.fire({
+        title: 'Do you want to cancel the request?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#9568FF',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No'
+      });
+
+      if (!isConfirmed) return;
+
+      await declineBookingMutationAsync({
+        id
+      });
+
+      const payload = {};
+      payload['subject'] = emailConfigs?.subject;
+      payload['body'] = emailConfigs?.htmlBody;
+      payload['to'] = emailConfigs?.to;
+      payload['cc'] = emailConfigs?.cc;
+
+      await emailEticketMutationAsync(payload);
+    } catch (error) {
+      Swal.fire({
+        title: 'Something went wrong',
+        text:
+          error?.response?.data?.message ??
+          'Email template not found, Please set the template.',
+        icon: 'error'
+      });
+    }
+  };
 
   return (
     <div>
@@ -106,12 +233,12 @@ const InsuranceBookings = () => {
               <div className="d-flex justify-content-between">
                 <h4 className="card-title">Travel Insurance Booking List</h4>
                 <div className="d-flex gap-2 align-items-center">
-                  <TableSearchBar placeholder="Enter Request ID" />
+                  <TableSearchBar placeholderText="Enter Request ID" />
                   <button
                     className={`action-btn-rounded ${
                       show ? 'bg-danger' : 'bg-primary'
                     }`}
-                    onClick={() => setShow((prev) => !prev)}>
+                    onClick={toggleFilterMenu}>
                     <i
                       className={`fa ${
                         show ? 'fa-times' : 'fa-filter'
@@ -120,10 +247,12 @@ const InsuranceBookings = () => {
                   </button>
                 </div>
               </div>
-              <div className={`collapsible ${show ? 'open' : ''}`}>
-                <hr />
-                <BookingListFilters />
-              </div>
+
+              <FilterFormBuilder
+                show={show}
+                searchFields={searchFields}
+                setQueryFilters={setQueryFilters}
+              />
             </div>
 
             <div className="card-body">

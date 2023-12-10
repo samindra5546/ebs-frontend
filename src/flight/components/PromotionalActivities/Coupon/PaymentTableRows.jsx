@@ -31,7 +31,6 @@ const PaymentTableRows = ({
   );
 
   useEffect(() => {
-    console.log(index);
     if (paymentMethodTypeDetails?.id) {
       setValue(
         `couponPaymentMethods.${index}.isCardType`,

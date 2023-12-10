@@ -1,14 +1,14 @@
-import * as yup from "yup";
+import * as yup from 'yup';
 
 const FiscalValidationSchema = yup
   .object({
-    name: yup.string().trim().required("Name of Fiscal Year is Required"),
-    fromDate: yup.date().required("Start Date is required"),
+    name: yup.string().trim().required('Name of Fiscal Year is Required'),
+    fromDate: yup.date().required('Start Date is required'),
     toDate: yup
       .date()
       .test(
-        "is-one-year-ahead",
-        "To Date must be within one year of From Date",
+        'is-one-year-ahead',
+        'To Date must be within one year of From Date',
         function (toDate) {
           const { fromDate } = this.parent;
 
@@ -22,9 +22,9 @@ const FiscalValidationSchema = yup
 
           // Check if the difference is within 365 days
           return differenceInDays <= 365;
-        },
+        }
       ),
-    isEffective: yup.boolean(),
+    isEffective: yup.boolean()
   })
   .required();
 

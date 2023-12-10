@@ -154,4 +154,3 @@ const PackageCategoryListComponent = () => {
 };
 
 export default PackageCategoryListComponent;
-

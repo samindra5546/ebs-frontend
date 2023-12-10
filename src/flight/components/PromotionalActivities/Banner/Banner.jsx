@@ -6,7 +6,6 @@ import * as yup from 'yup';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
-import { imageDimensionChecker } from '../../../helpers/utilities';
 import ImageDropzone from '../../Common/ImageDropzone';
 import CustomLoader from '../../SharedLayouts/CustomLoader';
 import PageTitle from '../../SharedLayouts/PageTitle';
@@ -72,16 +71,6 @@ const Banner = () => {
         .test('fileSize', 'Maximum file size 3MB', (value) => {
           return value?.size <= 3000000;
         })
-        .test(
-          'fileDimension',
-          `Image should be width ${BannerImageUrlWidth}px and height ${BannerImageUrlHeight}px`,
-          async (value) =>
-            await imageDimensionChecker(
-              BannerImageUrlWidth,
-              BannerImageUrlHeight,
-              value
-            )
-        )
         .required('Image is required')
     })
     .required();
@@ -101,16 +90,6 @@ const Banner = () => {
             .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
-            .test(
-              'fileDimension',
-              `Image should be width ${BannerImageUrlWidth}px and height ${BannerImageUrlHeight}px`,
-              async (value) =>
-                await imageDimensionChecker(
-                  BannerImageUrlWidth,
-                  BannerImageUrlHeight,
-                  value
-                )
-            )
             .required('Image is required');
         } else {
           return yup.string().notRequired();
@@ -336,7 +315,7 @@ const Banner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${BannerImageUrlWidth}px X Height: ${BannerImageUrlHeight}px)`}
+                            lengthInfo={`(Recommended size: Width: ${BannerImageUrlWidth}px X Height: ${BannerImageUrlHeight}px)`}
                             aspectRatioInfo={
                               BannerImageUrlWidth / BannerImageUrlHeight
                             }

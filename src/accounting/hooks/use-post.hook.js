@@ -2,22 +2,22 @@ import { useMutation } from '@tanstack/react-query';
 import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
 import accountingAxiosInstance from '../utils/accountingAxiosInstance';
 
-const usePost = (apiEndpoint, onSuccessCallback) =>{
-    const { mutate, isLoading } = useMutation(
-      (payload) => accountingAxiosInstance.post(apiEndpoint, payload),
-      {
-        onSuccess: (response) => {
-          onSuccessCallback(response.data.message);
-        },
-        onError: (errors) => {
-          notifyError(errors.response.data.message);
-          console.log(errors.response.data.message);
-        },
+const usePost = (apiEndpoint, onSuccessCallback) => {
+  const { mutate, isLoading } = useMutation(
+    (payload) => accountingAxiosInstance.post(apiEndpoint, payload),
+    {
+      onSuccess: (response) => {
+        onSuccessCallback(response.data.message);
       },
-    ); 
-    return {
-        mutate,
-        isLoading,
+      onError: (errors) => {
+        notifyError(errors.response.data.message);
+        console.log(errors.response.data.message);
+      }
     }
-}
-export default usePost; 
+  );
+  return {
+    mutate,
+    isLoading
+  };
+};
+export default usePost;

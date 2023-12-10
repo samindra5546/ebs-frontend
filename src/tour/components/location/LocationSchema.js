@@ -107,4 +107,3 @@ const locationSetupScheme = yup
   .required();
 
 export default locationSetupScheme;
-
