@@ -69,6 +69,59 @@ const VisaInquiryList = () => {
     }
   );
 
+  const advanceSearchSchema = yup.object({
+    inquiryNumber: yup.object().optional().nullable(),
+    country: yup.object().optional().nullable(),
+    mode: yup.object().optional().nullable(),
+    name: yup.object().optional().nullable(),
+    status: yup.number().optional().nullable(),
+    fromDate: yup
+      .string()
+      .test('isAcceptedDate', '', (value, scheme) => {
+        let toDate = scheme.parent.toDate;
+        if (value && !toDate) {
+          return scheme.createError({
+            message: 'End date cannot be empty when start date is selected'
+          });
+        } else if (value && toDate) {
+          clearErrors()
+          let fromDate = new Date(value);
+          toDate = new Date(toDate);
+          if (fromDate > toDate) {
+            scheme.createError({
+              message: 'StartDate cannot be larger than End date'
+            });
+          } else {
+            return value;
+          }
+        }
+      })
+      .optional()
+      .nullable(),
+    toDate: yup
+      .string()
+      .test('isAcceptedDate', '', (value, scheme) => {
+        let fromDate = scheme.parent.fromDate;
+        if (value && !fromDate) {
+          return scheme.createError({
+            message: 'Start date cannot be empty when empty date is selected'
+          });
+        } else if (value && fromDate) {
+          clearErrors()
+          let toDate = new Date(value);
+          fromDate = new Date(fromDate);
+          if (fromDate > toDate) {
+            scheme.createError({
+              message: 'StartDate cannot be larger than End date'
+            });
+          } else {
+            return value;
+          }
+        }
+      })
+      .optional()
+      .nullable()
+  });
   const advanceSearchDefault = {
     inquiryNumber: null,
     country: null,
@@ -78,11 +131,11 @@ const VisaInquiryList = () => {
     fromDate: null,
     toDate: null
   };
-  const advanceSearchSchema = yup.object();
   const {
     handleSubmit,
     control,
     reset,
+      clearErrors,
     formState: { errors }
   } = useForm({
     mode: 'all',
