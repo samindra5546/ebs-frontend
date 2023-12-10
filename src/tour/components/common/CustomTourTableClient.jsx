@@ -19,7 +19,7 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     state: {
-      globalFilter: filtering
+      globalFilter: filtering.trim()
     },
     onGlobalFilterChanged: setFiltering
   });
@@ -79,15 +79,14 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
                       ))}
                     </tbody>
                   ) : (
-                    <tbody style={{ width: '100%' }}>
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'center',
-                          width: '100%'
-                        }}>
-                        No Content Found
-                      </div>
+                    <tbody>
+                      <tr>
+                        <td colSpan={99} className="text-center py-4">
+                          <div className="text-primary fs-5">
+                            No data available.
+                          </div>
+                        </td>
+                      </tr>
                     </tbody>
                   )}
                 </Table>

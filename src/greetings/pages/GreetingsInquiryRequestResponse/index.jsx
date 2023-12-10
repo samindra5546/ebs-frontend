@@ -1,0 +1,360 @@
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
+import * as yup from 'yup';
+import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
+import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
+import TextAreaInputController from '../../../flight/components/Common/FormComponents/TextAreaInputController';
+import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import useUrlPagination from '../../../flight/hooks/useUrlPagination';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
+import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
+import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
+
+const GreetingsInquiryRequestResponse = () => {
+  const [idForEmail, setIdForEmail] = useState(false);
+  const { page, size } = useUrlPagination();
+  const { inquiryId } = useParams();
+
+  //#region Inquiry Response Forms
+  const inquiryResponseSchema = yup
+    .object({
+      inquiryRegistration: yup
+        .object({
+          numberOfTravelers: yup
+            .number('Number of travellers is required')
+            .typeError('Number of travellers must be a number')
+            .integer('Number of travellers must be a whole number')
+            .min(1, 'Number of travellers must be greater than 0')
+            .required('Number of travellers is required')
+        })
+        .required(),
+      inquiryResponse: yup
+        .object({
+          inquiryStatus: yup
+            .number('Status is required')
+            .required('Status is required')
+            .transform((p, o) => (o === '' ? null : p)),
+          responseMessage: yup
+            .string()
+            .trim()
+            .required('Response message is required')
+            .max(200, 'Response message should be less than 200 characters'),
+          nextReminderDate: yup
+            .date()
+            .required('Next reminder date is required')
+        })
+        .required()
+    })
+    .required();
+
+  const { control, handleSubmit, setValue, reset } = useForm({
+    resolver: yupResolver(inquiryResponseSchema),
+    mode: 'all',
+    defaultValues: { inquiryResponse: { id: 0 } }
+  });
+
+  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
+    '/api/Inquiry/DropdownForInquiryResponseStatus'
+  ]);
+
+  const formInputs = [
+    {
+      name: 'inquiryRegistration.requestCode',
+      label: 'Request Id',
+      required: true,
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
+      name: 'inquiryRegistration.requestDate',
+      label: 'Request Date',
+      controller: DatePickerController,
+      required: true,
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
+      name: 'inquiryRegistration.customerName',
+      label: 'Customer Name',
+      required: true,
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
+      name: 'inquiryRegistration.email',
+      label: 'Customer Email',
+      required: true,
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
+      name: 'phone',
+      label: 'Customer Phone',
+      required: true,
+      controller: PhoneNumberInputController,
+      inputProps: {
+        countryCodeKey: 'phoneCountryCode',
+        readOnly: true
+      }
+    },
+    {
+      name: 'inquiryRegistration.flightNumber',
+      label: 'Flight Number',
+      required: true,
+      inputProps: {
+        readOnly: true
+      }
+    },
+    {
+      name: 'inquiryRegistration.flightDate',
+      label: 'Flight Date',
+      required: true,
+      inputProps: {
+        readOnly: true
+      },
+      controller: DatePickerController
+    },
+    {
+      name: 'inquiryRegistration.numberOfTravelers',
+      label: 'Number of Travellers',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'inquiryResponse.nextReminderDate',
+      label: 'Next Reminder Date',
+      required: true,
+      controller: DatePickerController
+    },
+    {
+      name: 'inquiryResponse.inquiryStatus',
+      label: 'Status',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: inquiryResponseStatus
+      }
+    },
+    {
+      name: 'inquiryResponse.responseMessage',
+      label: 'Response Message',
+      required: true,
+      controller: TextAreaInputController
+    }
+  ];
+
+  const setFormValues = (data = {}) => {
+    [
+      'requestCode',
+      'requestDate',
+      'customerName',
+      'email',
+      'phone',
+      'flightNumber',
+      'flightDate',
+      'numberOfTravelers'
+    ].map((e) => {
+      setValue(`inquiryRegistration.${e}`, data[e]);
+    });
+  };
+
+  const setInquiryResponseFormValues = (data) => {
+    setValue('inquiryResponse.id', data?.id);
+    setValue('inquiryResponse.inquiryStatus', data?.inquiryStatusId);
+    setValue('inquiryResponse.responseMessage', data?.responseMessage);
+    setValue('inquiryResponse.nextReminderDate', data?.nextReminderDate);
+
+    window.scrollTo({
+      behavior: 'smooth',
+      top: 600
+    });
+  };
+  //#endregion
+
+  //#region Greetings Inquiry Request Response Queries
+  const {
+    data: { data: inquiryRequestDetails = {} } = {},
+    isLoading: inquiryRequestDetailsLoading,
+    refetch: refetchInquiryRequestDetails
+  } = useQuery(
+    [
+      `/api/Inquiry/GetGreetingBookingInfoForInquiryResponse?GreetingBookingId=${inquiryId}`
+    ],
+    {
+      refetchOnReconnect: false,
+      refetchOnWindowFocus: false,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      }
+    }
+  );
+
+  const {
+    data: { data: allInquiryRequestResponseHistory = {} } = {},
+    isLoading: allInquiryRequestResponseHistoryLoading,
+    refetch: refetchAllInquiryRequestResponseHistory
+  } = useQuery([
+    `/api/Inquiry/GetGreetingInquiryResponseList?GreetingBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
+  ]);
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => index + 1
+    },
+    {
+      field: 'responseDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'responseMessage'
+    },
+    {
+      field: 'nextReminderDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'inquiryStatus'
+    },
+    {
+      field: 'action',
+      headerName: 'Actions',
+      headerClasses: 'text-center sticky-col-right w-5',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ index, row }) => {
+        return index === 0 ? (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              className="btn btn-info shadow btn-xs sharp me-1"
+              title="Edit"
+              onClick={() => setInquiryResponseFormValues(row)}>
+              <i className="fas fa-edit"></i>
+            </button>
+            <button
+              className="btn btn-warning shadow btn-xs sharp"
+              title="Send Email"
+              onClick={() => setIdForEmail(inquiryId)}>
+              <i className="fas fa-envelope"></i>
+            </button>
+          </div>
+        ) : (
+          ''
+        );
+      }
+    }
+  ];
+  //#endregion
+
+  //#region Inquiry Response Mutations
+
+  const handleFormReset = () => {
+    reset();
+    setFormValues(inquiryRequestDetails);
+  };
+
+  const {
+    mutate: inquiryResponseMutation,
+    isLoading: inquiryResponseMutationLoading
+  } = useGreetingsUpdate({
+    endpoint: '/api/Inquiry/GreetingBookingAndResponseUpdate',
+    onSuccess: async () => {
+      await refetchInquiryRequestDetails();
+      handleFormReset();
+      refetchAllInquiryRequestResponseHistory();
+    }
+  });
+
+  const handleFormSubmit = ({ phoneCountryCode, phone, ...data }) => {
+    data['inquiryRegistration'].id = inquiryRequestDetails?.id;
+    data['inquiryResponse'].bookingId = inquiryRequestDetails?.id;
+    data['inquiryRegistration'].phone = phone;
+    data['inquiryRegistration'].phoneCountryCode = phoneCountryCode;
+
+    inquiryResponseMutation(data);
+  };
+
+  //#endregion
+
+  return (
+    <div>
+      <PageTitle
+        isBack
+        subMenus={['Inquiry Request Response']}
+        activeMenu="Inquiry List"
+        motherMenu="Inquiry & Bookings"
+      />
+
+      <div className="card">
+        <div className="card-header">
+          <h4 className="card-title">Package Inquiry Info</h4>
+        </div>
+        <div className="card-body">
+          {inquiryRequestDetailsLoading ? (
+            <CustomLoading fullscreen={false} />
+          ) : (
+            <form onSubmit={handleSubmit(handleFormSubmit)}>
+              <SimpleFormBuilder
+                isSingleColumn
+                control={control}
+                formInputs={formInputs}
+              />
+
+              <SimpleFormActions
+                isSingleColumn
+                onFormReset={handleFormReset}
+                isLoading={inquiryResponseMutationLoading}
+              />
+            </form>
+          )}
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-header">
+          <h4 className="card-title">Inquiry History List</h4>
+        </div>
+        <div className="card-body">
+          <CustomTable
+            columns={tableColumns}
+            data={allInquiryRequestResponseHistory?.data}
+            tableLoading={allInquiryRequestResponseHistoryLoading}
+          />
+
+          <TablePagination
+            totalPages={allInquiryRequestResponseHistory?.totalPages}
+            totalRecords={allInquiryRequestResponseHistory?.totalRecords}
+          />
+        </div>
+      </div>
+
+      {!!idForEmail && (
+        <SendInquiryResponseEmail
+          open={true}
+          handleClose={() => setIdForEmail(false)}
+          inquiryResponseId={idForEmail}
+        />
+      )}
+    </div>
+  );
+};
+
+export default GreetingsInquiryRequestResponse;
+

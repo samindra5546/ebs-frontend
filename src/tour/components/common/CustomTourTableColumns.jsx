@@ -52,19 +52,26 @@ const durationColumn = (row) => {
 
 export const PackageListColumns = [
   columnHelper.accessor('packageCode', {
-    header: () => <span>Package Code</span>
+    header: () => <span>Package Code</span>,
+    cell: (p) => <div>{p.getValue()}</div>
   }),
   columnHelper.accessor('location', {
     header: () => <span>Location</span>
   }),
   columnHelper.accessor('packageName', {
-    header: () => <span>Package Name</span>
+    header: () => <span>Package Name</span>,
+    cell: (p) => (
+      <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
+        {p.getValue()}
+      </div>
+    )
   }),
   columnHelper.accessor('tourDirection', {
     header: () => <span>Tour Direction</span>
   }),
   columnHelper.accessor('category', {
-    header: () => <span>Category</span>
+    header: () => <span>Category</span>,
+    cell: (p) => <div style={{ whiteSpace: 'pre-line' }}>{p.getValue()}</div>
   }),
   columnHelper.accessor('packageMode', {
     header: () => <span>Package Mode</span>

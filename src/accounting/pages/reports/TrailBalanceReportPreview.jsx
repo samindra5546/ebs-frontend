@@ -1,20 +1,20 @@
-import React, { useMemo, useRef, useState } from "react";
-import { Table } from "react-bootstrap";
-import { BsFiletypePdf } from "react-icons/bs";
-import { SiMicrosoftexcel } from "react-icons/si";
-import { useLocation } from "react-router-dom";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import { dateFormatter } from "../../../utilities/dateFormatter";
-import { exportPdfAndSaveAsync } from "../../../utilities/exportPdfUtils";
-import { API } from "../../api/endpoints";
-import CommonTooltip from "../../components/common/CommonTooltip";
-import useGET from "../../hooks/use-get.hook";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
-import { exportToExcel } from "../../utils/exportToExcel";
+import React, { useMemo, useRef, useState } from 'react';
+import { Table } from 'react-bootstrap';
+import { BsFiletypePdf } from 'react-icons/bs';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import { useLocation } from 'react-router-dom';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
+import { API } from '../../api/endpoints';
+import CommonTooltip from '../../components/common/CommonTooltip';
+import useGET from '../../hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { exportToExcel } from '../../utils/exportToExcel';
 
-const formatter = new Intl.NumberFormat("en-US", {
-  style: "decimal",
-  currency: "BDT",
+const formatter = new Intl.NumberFormat('en-US', {
+  style: 'decimal',
+  currency: 'BDT'
 });
 
 const { REPORT_TITLE_TXT, TRAILBALANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
@@ -35,11 +35,11 @@ const TrailBalanceReportPreview = () => {
     isLoading: ChartDataLoading,
     isError,
     error,
-    refetch,
+    refetch
   } = useGET(
     API.GetTrailBalance,
     queryParams,
-    Boolean(Object.values(queryParams).length),
+    Boolean(Object.values(queryParams).length)
   );
 
   const renderRows = (items, level = 0) => {
@@ -50,37 +50,32 @@ const TrailBalanceReportPreview = () => {
           <React.Fragment key={item.accountNo}>
             <tr
               style={{
-                background: `${level === 0 ? "#e1e1e3" : "none"} `,
-              }}
-            >
+                background: `${level === 0 ? '#e1e1e3' : 'none'} `
+              }}>
               <td
                 style={{
                   paddingLeft: `${level * 10}px`,
-                  margin: "8px",
-                }}
-              >
+                  margin: '8px'
+                }}>
                 <span
                   className={`p-2 ${
-                    item?.trailBalanceTrees?.length ? "fw-bold" : ""
-                  }`}
-                >
+                    item?.trailBalanceTrees?.length ? 'fw-bold' : ''
+                  }`}>
                   {item.accountName} ({item.accountNo})
                 </span>
               </td>
               <td
                 className={`p-2 text-end ${
-                  item?.trailBalanceTrees?.length ? "fw-bold" : ""
-                }`}
-              >
+                  item?.trailBalanceTrees?.length ? 'fw-bold' : ''
+                }`}>
                 {item?.parentAccountBalance > 0
                   ? formatter.format(item.parentAccountBalance)
                   : 0}
               </td>
               <td
                 className={`p-2 text-end ${
-                  item?.trailBalanceTrees?.length ? "fw-bold" : ""
-                }`}
-              >
+                  item?.trailBalanceTrees?.length ? 'fw-bold' : ''
+                }`}>
                 {item.parentAccountBalance < 0
                   ? formatter.format(Math.abs(item.parentAccountBalance))
                   : 0}
@@ -97,43 +92,43 @@ const TrailBalanceReportPreview = () => {
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
       return {
-        "Account No": obj?.accountNo,
-        "Account Name": obj?.accountName,
-        "Dr. Amount":
+        'Account No': obj?.accountNo,
+        'Account Name': obj?.accountName,
+        'Dr. Amount':
           obj?.parentAccountBalance > 0
             ? formatter.format(obj?.parentAccountBalance)
             : 0,
-        "Cr. Amount":
+        'Cr. Amount':
           obj?.parentAccountBalance < 0
             ? formatter.format(Math.abs(obj?.parentAccountBalance))
-            : 0,
+            : 0
       };
     };
     exportToExcel(
       data?.data?.chartofAccountTree,
-      "Trail Balance Report",
+      'Trail Balance Report',
       setIsLoading,
-      transformProperties,
+      transformProperties
     );
   };
 
   const filteredBySubGlList = useMemo(
     () =>
       data?.data?.chartofAccountTree?.reduce((acc, curr) => {
-        if (curr.isParent === "C") {
+        if (curr.isParent === 'C') {
           acc.push(curr);
         }
 
         if (curr.trailBalanceTrees && curr.trailBalanceTrees.length) {
           const childArray = curr.trailBalanceTrees.filter(
-            (child) => child.isParent === "C",
+            (child) => child.isParent === 'C'
           );
           acc.push(...childArray);
         }
 
         return acc;
       }, []),
-    [data?.data?.chartofAccountTree],
+    [data?.data?.chartofAccountTree]
   );
 
   return (
@@ -146,24 +141,22 @@ const TrailBalanceReportPreview = () => {
 
       <div className="p-5 bg-white rounded ">
         <div className="d-flex justify-content-end gap-2 mb-2 me-3">
-          <CommonTooltip text={"PDF"}>
+          <CommonTooltip text={'PDF'}>
             <button
               onClick={() =>
-                exportPdfAndSaveAsync(reportRef, "Trail Balance Preview")
+                exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
               }
               className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading}
-            >
+              disabled={isLoading}>
               <BsFiletypePdf className="fs-3" />
             </button>
           </CommonTooltip>
 
-          <CommonTooltip text={"Excel"}>
+          <CommonTooltip text={'Excel'}>
             <button
               onClick={handleExportExcel}
               className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading}
-            >
+              disabled={isLoading}>
               <SiMicrosoftexcel className="fs-3" />
             </button>
           </CommonTooltip>
@@ -171,8 +164,7 @@ const TrailBalanceReportPreview = () => {
         <div
           // style={{ width: "210mm" }}
           ref={reportRef}
-          className="bg-white rounded px-3 py-4"
-        >
+          className="bg-white rounded px-3 py-4">
           <Table className=" table-hover table-responsive">
             <thead className="thead-white "></thead>
             <thead className="thead-primary">
@@ -196,10 +188,10 @@ const TrailBalanceReportPreview = () => {
             </thead>
             <tbody>
               {renderRows(
-                queryParams?.accType === "c"
+                queryParams?.accType === 'c'
                   ? filteredBySubGlList
                   : data?.data?.chartofAccountTree,
-                queryParams?.accType === "c" ? 1 : 0,
+                queryParams?.accType === 'c' ? 1 : 0
               )}
               {data?.data?.chartofAccountTree &&
                 !data?.data?.chartofAccountTree.length && (

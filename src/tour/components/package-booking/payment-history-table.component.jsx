@@ -3,16 +3,20 @@ import React from 'react';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { dateFormatter } from '../../tour-utils/dateFormatter';
 
-export const PaymentHistoryTable = ({ tableData, setShowModal = () => {} }) => {
+export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
   const columnHelper = createColumnHelper();
 
-  const paymentHistoryActionFn = (tableInstance) => {
+  const paymentHistoryActionFn = (row) => {
+    // console.log(
+    //   '📢[payment-history-table.component.jsx:10]: row: ',
+    //   row.getValue()
+    // );
     return (
       <div className="text-center">
         <button
           className="btn btn-info shadow btn-xs sharp me-1"
           onClick={() => {
-            setShowModal(true);
+            setRowID(row.getValue());
           }}>
           <i className="fas fa-envelope"></i>
         </button>
@@ -58,4 +62,3 @@ export const PaymentHistoryTable = ({ tableData, setShowModal = () => {} }) => {
     />
   );
 };
-

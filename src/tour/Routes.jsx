@@ -5,19 +5,19 @@ import PackageCategoryList from './pages/PackageCategoryList';
 import PackageTagList from './pages/PackageTagList';
 import RefundPolicyList from './pages/RefundPolicyList';
 
-const TourPackageReport = lazy(() =>
-  import('./pages/Reports/TourPackageReport')
-);
+const TourReport = lazy(() => import('./pages/TourReport'));
 const PackageList = lazy(() => import('./pages/PackageList'));
-const BookedPackage = lazy(() => import('../tour/pages/BookedPackage'));
+const BookedPackageListComponent = lazy(
+  () => import('../tour/pages/BookedPackage')
+);
 const TourDashboard = lazy(() => import('../tour/pages/TourDashboard'));
-const TourPackageInquirySetup = lazy(() =>
-  import('../tour/pages/TourPackageInquirySetup')
+const TourPackageInquirySetup = lazy(
+  () => import('../tour/pages/TourPackageInquirySetup')
 );
 const Package = lazy(() => import('../tour/pages/Package'));
 const ChildPolicy = lazy(() => import('../tour/pages/ChildPolicy'));
-const GeneralPolicy = lazy(() =>
-  import('../tour/components/general-policy/GeneralPolicy')
+const GeneralPolicy = lazy(
+  () => import('../tour/components/general-policy/GeneralPolicy')
 );
 const PackageCategory = lazy(() => import('../tour/pages/PackageCategory'));
 const PackageTagSetup = lazy(() => import('../tour/pages/PackageTagSetup'));
@@ -25,15 +25,15 @@ const RefundPolicySetup = lazy(() => import('../tour/pages/RefundPolicySetup'));
 const PackageInquiry = lazy(() => import('../tour/pages/PackageInquiry'));
 const Location = lazy(() => import('../tour/pages/Location'));
 const InquiryResponse = lazy(() => import('../tour/pages/InquiryResponse'));
-const GeneralInquirySetup = lazy(() =>
-  import('../tour/pages/GeneralInquiriesSetup')
+const GeneralInquirySetup = lazy(
+  () => import('../tour/pages/GeneralInquiriesSetup')
 );
 const PackageBooking = lazy(() => import('../tour/pages/PackageBooking'));
 
 const MailSetup = lazy(() => import('./components/mail-setup/MailSetup'));
 
-const BookingPackageInvoicePage = lazy(() =>
-  import('./pages/bookingPackageInvoicePage')
+const BookingPackageInvoicePage = lazy(
+  () => import('./pages/bookingPackageInvoicePage')
 );
 
 const TourRoutes = [
@@ -42,7 +42,7 @@ const TourRoutes = [
     element: <Package />
   },
   {
-    path: 'package/list',
+    path: 'package-list',
     element: <PackageList />
   },
   {
@@ -50,7 +50,7 @@ const TourRoutes = [
     element: <ChildPolicy />
   },
   {
-    path: 'child-policy/list',
+    path: 'child-policy-list',
     element: <ChildPolicyList />
   },
   {
@@ -59,7 +59,7 @@ const TourRoutes = [
   },
   {
     path: 'booked-package',
-    element: <BookedPackage />
+    element: <BookedPackageListComponent />
   },
   {
     path: 'booking-package-invoice',
@@ -75,7 +75,7 @@ const TourRoutes = [
     element: <Location />
   },
   {
-    path: 'location/list',
+    path: 'location-list',
     element: <LocationList />
   },
   {
@@ -83,7 +83,7 @@ const TourRoutes = [
     element: <PackageTagSetup />
   },
   {
-    path: 'package-tag/list',
+    path: 'package-tag-list',
     element: <PackageTagList />
   },
   {
@@ -91,7 +91,7 @@ const TourRoutes = [
     element: <PackageCategory />
   },
   {
-    path: 'package-category/list',
+    path: 'package-category-list',
     element: <PackageCategoryList />
   },
   {
@@ -107,15 +107,15 @@ const TourRoutes = [
     element: <TourPackageInquirySetup />
   },
   {
-    path: 'package-booking/create',
+    path: 'package-booking-create',
     element: <PackageBooking />
   },
   {
-    path: 'package-booking/update',
+    path: 'package-booking-update',
     element: <PackageBooking />
   },
   {
-    path: 'package-booking/inquiry/create',
+    path: 'package-booking-inquiry-create',
     element: <PackageBooking />
   },
   {
@@ -123,7 +123,7 @@ const TourRoutes = [
     element: <RefundPolicySetup />
   },
   {
-    path: 'refund-policy/list',
+    path: 'refund-policy-list',
     element: <RefundPolicyList />
   },
   {
@@ -136,7 +136,7 @@ const TourRoutes = [
   },
   {
     path: 'tour-package-report',
-    element: <TourPackageReport />
+    element: <TourReport />
   }
 ];
 

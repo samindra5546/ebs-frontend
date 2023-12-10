@@ -107,4 +107,3 @@ const RefundPolicyListComponent = () => {
 };
 
 export default RefundPolicyListComponent;
-

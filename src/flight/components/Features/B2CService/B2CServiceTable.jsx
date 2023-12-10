@@ -31,7 +31,7 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
       headerName: 'Description'
     },
     {
-      field: 'platformType',
+      field: 'platformTypeName',
       headerName: 'Platform Type'
     },
     {

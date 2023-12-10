@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { Fragment, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import BookedPackageTable from './BookedPackageTable';
+import BookedPackageListComponent from './BookedPackageListComponent';
 
 export const BookedPackageList = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
@@ -20,7 +21,7 @@ export const BookedPackageList = () => {
   const {
     data: allBookedPackage = {},
     isLoading: allBookedPackageLoading,
-    refetch
+    refetch: bookedPackageRefetch
   } = useTourQuery(
     ['booked_package_list' + isHajjUmrahPackage, page, size],
     `/tourBookings?pageNumber=${page}&pageSize=${size}&isHajjUmrahPackage=${isHajjUmrahPackage}`,
@@ -37,7 +38,7 @@ export const BookedPackageList = () => {
   console.log(allBookedPackage);
   return (
     <div>
-      <TourPageTitle
+      {/* <TourPageTitle
         activeMenu={`Booked Package List`}
         motherMenu="Dashboard"
         pageContent={`Booked Package List`}
@@ -91,7 +92,17 @@ export const BookedPackageList = () => {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
+
+      <Fragment>
+        <div>
+          <BookedPackageListComponent
+            allBookedPackage={allBookedPackage}
+            allBookedPackageLoading={allBookedPackageLoading}
+            refetch={bookedPackageRefetch}
+          />
+        </div>
+      </Fragment>
     </div>
   );
 };
