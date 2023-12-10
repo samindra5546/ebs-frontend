@@ -47,6 +47,7 @@ const GroupFareInquiryList = () => {
     },
     {
       field: 'dateofInquiry',
+      headerName: 'Date Of Inquiry',
       renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
