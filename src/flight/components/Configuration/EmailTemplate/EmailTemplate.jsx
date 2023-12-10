@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import flightAPI from '../../../../flight/helpers/flightAPI';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import mutationToaster from '../../../helpers/mutationToaster';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import useUrlPagination from '../../../hooks/useUrlPagination';
@@ -18,12 +19,35 @@ const EmailTemplate = () => {
   const [emailId, setEmailId] = useState('');
 
   // notification area id
-  const [notificationAreaId, setNotificationAreaId] = useState('');
   const [editorData, setEditorData] = useState('');
   const [mailFormatVal, setMailFormatVal] = useState('');
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
   const [emailTemplateUpdate, setEmailTemplateUpdate] = useState('');
+
+  // validation schema
+  const validationSchema = yup
+    .object({
+      notificationAreaId: yup.mixed().required('Notification area is required'),
+      notificationReceiverId: yup.mixed().required('Select one receiver type'),
+      subject: yup.string().trim().required('Subject is required')
+    })
+    .required();
+
+  // Module submit form
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    setFocus,
+    reset,
+    clearErrors,
+    watch,
+    formState: { errors }
+  } = useForm({
+    mode: 'all',
+    resolver: yupResolver(validationSchema)
+  });
 
   //getting email template data
   const {
@@ -68,49 +92,15 @@ const EmailTemplate = () => {
   //getting notification option data
   const { data: { data: notificationOptionData = [] } = {} } = useQuery(
     [
-      `/api/CommonDropdown/DropdownForNotificationData/${notificationAreaId}`,
-      notificationAreaId
+      `/api/CommonDropdown/DropdownForNotificationData/${watch(
+        'notificationAreaId'
+      )}`,
+      watch('notificationAreaId')
     ],
     {
-      enabled: !!notificationAreaId,
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      }
+      enabled: !!watch('notificationAreaId')
     }
   );
-  const notificationAreaIds = notificationAreaData.map((item) => `${item.id}`);
-  const notificationReceiverAreaIds = notificationReceiverAreaData.map(
-    (item) => `${item.id}`
-  );
-  // validation schema
-  const validationSchema = yup
-    .object({
-      notificationAreaId: yup
-        .mixed()
-        .required('Notification area is required')
-        .oneOf(notificationAreaIds ?? [], 'Notification area is required'),
-      notificationReceiverId: yup
-        .mixed()
-        .required('Select one receiver type')
-        .oneOf(notificationReceiverAreaIds ?? [], 'Receiver is required'),
-      subject: yup.string().trim().required('Subject is required')
-      // body: yup.string().trim().required("Subject is required"),
-    })
-    .required();
-
-  // Module submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(validationSchema)
-  });
 
   // Add Mutation
   const {
@@ -192,6 +182,7 @@ const EmailTemplate = () => {
       console.error('Failed to copy text:', error);
     }
   };
+
   return (
     <Fragment>
       <PageTitle activeMenu="Email Template" motherMenu="Configuration" />
@@ -226,17 +217,14 @@ const EmailTemplate = () => {
                             className="form-select"
                             id="val-notificationAreaId"
                             name="notificationAreaId"
-                            {...register('notificationAreaId')}
-                            onChange={(e) =>
-                              setNotificationAreaId(e.target.value)
-                            }>
+                            {...register('notificationAreaId')}>
                             <option value={''} hidden>
                               Please select one
                             </option>
                             {notificationAreaData?.map(
                               ({ name = '', id = '' }) => (
                                 <option value={id} key={id}>
-                                  {name}
+                                  {convertToTitleCase(name)}
                                 </option>
                               )
                             )}
@@ -383,7 +371,6 @@ const EmailTemplate = () => {
                               setEmailTemplateUpdate({});
                               setEmailId('');
                               setEditorData('');
-                              setNotificationAreaId('');
                             }}
                             className="btn btn-danger">
                             {emailId ? 'Cancel' : 'Reset'}
