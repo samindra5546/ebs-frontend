@@ -177,7 +177,9 @@ const InsuranceSupplier = () => {
     },
     {
       field: 'status',
-      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
+      renderCell: ({ value }) => (
+        <ActiveStatusTableCell isActive={value === 'Active'} />
+      )
     },
     {
       field: 'actions',
