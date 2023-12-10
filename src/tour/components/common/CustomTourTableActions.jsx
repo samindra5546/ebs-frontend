@@ -49,7 +49,7 @@ export const MailAction = ({ onCLick }) => {
           </Tooltip>
         }>
         <button
-          onClick={() => handleClick(item?.id, item?.email)}
+          // onClick={onclick}
           className="btn btn-info shadow btn-xs sharp me-1">
           <i className="fas fa-envelope"></i>
         </button>
