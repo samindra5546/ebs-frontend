@@ -1,15 +1,10 @@
 import React, { useState } from 'react';
+import Swal from 'sweetalert2';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
-import {
-  handOverConfirmation,
-  onHoldConfirmation,
-  resolveConfirmation
-} from '../../utilities/helper/crmSwalConfirmations';
-import Swal from 'sweetalert2';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
-import { useQuery } from '@tanstack/react-query';
+import { resolveConfirmation } from '../../utilities/helper/crmSwalConfirmations';
 
 const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
   const [supportId, setSupportId] = useState('');
@@ -49,11 +44,12 @@ const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
       field: 'attachmentUrl',
       headerName: <>attachment</>,
       renderCell: ({ value }) => {
-        return Boolean(value) ? (
+        return value ? (
           <a
             href={value}
             target="_blank"
-            className="d-flex gap-2 align-items-center">
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
             View attachment
             <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
@@ -98,7 +94,7 @@ const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
   //Resolve Request Mutation
   const { mutate: resolveRequestMutate } = useCrmUpdate({
     endpoint: `/api/Support/ResolvedSupportTicket/${supportId}`,
-    onSuccess: ({ response }) => {
+    onSuccess: () => {
       setSupportId('');
       refetch();
       Swal.fire({
