@@ -47,16 +47,16 @@ const GroupFareInquiryCreation = () => {
         .trim()
         .matches(/^[a-zA-Z0-9@.]+$/, 'Invalid email format')
         .required('Email is required'),
-      originCountryId: yup
-        .number('Origin country is required')
+      originAirportCode: yup
+        .number('Origin airport is required')
         .transform((p, o) => (o === '' ? null : p))
-        .integer('Origin country must be a whole number')
-        .required('Origin country is required'),
-      destinationCountryId: yup
-        .number('Destination country is required')
+        .integer('Origin airport must be a whole number')
+        .required('Origin airport is required'),
+      destinationAirportCode: yup
+        .number('Destination airport is required')
         .transform((p, o) => (o === '' ? null : p))
-        .integer('Destination country must be a whole number')
-        .required('Destination country is required'),
+        .integer('Destination airport must be a whole number')
+        .required('Destination airport is required'),
       cabinClassId: yup
         .number('Class is required')
         .transform((p, o) => (o === '' ? null : p))
@@ -113,8 +113,8 @@ const GroupFareInquiryCreation = () => {
       }
     },
     {
-      name: 'originCountryId',
-      label: 'Origin Country',
+      name: 'originAirportCode',
+      label: 'From',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -122,8 +122,8 @@ const GroupFareInquiryCreation = () => {
       }
     },
     {
-      name: 'destinationCountryId',
-      label: 'Destination Country',
+      name: 'destinationAirportCode',
+      label: 'To',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {

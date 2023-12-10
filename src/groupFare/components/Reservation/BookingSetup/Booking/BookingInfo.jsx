@@ -64,8 +64,8 @@ const BookingInfo = ({ control }) => {
       }
     },
     {
-      name: 'originCountryId',
-      label: 'Origin Country',
+      name: 'originAirportCode',
+      label: 'From',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -73,8 +73,8 @@ const BookingInfo = ({ control }) => {
       }
     },
     {
-      name: 'destinationCountryId',
-      label: 'Destination Country',
+      name: 'destinationAirportCode',
+      label: 'To',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -159,6 +159,7 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
+
 
 
 

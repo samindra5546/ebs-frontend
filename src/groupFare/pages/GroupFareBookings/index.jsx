@@ -112,12 +112,12 @@ const GroupFareBookings = () => {
       headerName: 'Travel Type'
     },
     {
-      field: 'originCountryName',
-      headerName: 'Origin Country'
+      field: 'originAirportName',
+      headerName: 'From'
     },
     {
-      field: 'destinationCountryName',
-      headerName: 'Destination Country'
+      field: 'destinationAirportName',
+      headerName: 'To'
     },
     {
       field: 'journeyDate',

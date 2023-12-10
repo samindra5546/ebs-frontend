@@ -21,11 +21,11 @@ const BookingInfoUpdateForm = ({
       email: yup.string().required('The field cannot be left blank.'),
       journeyDate: yup.date().required('The field cannot be left blank.'),
       returnDate: yup.date().required('The field cannot be left blank.'),
-      originCountryId: yup
+      originAirportCode: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
-      destinationCountryId: yup
+      destinationAirportCode: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
