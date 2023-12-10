@@ -78,7 +78,7 @@ const BookingInfo = ({ control }) => {
     },
     {
       name: 'cabinClassId',
-      label: 'Cabin Class',
+      label: 'Class',
       controller: ReactSelectInputController,
       inputProps: {
         options: cabinClasses

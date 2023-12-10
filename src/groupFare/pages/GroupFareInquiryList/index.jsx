@@ -87,7 +87,7 @@ const GroupFareInquiryList = () => {
     },
     {
       field: 'cabinClassName',
-      headerName: 'Cabin class'
+      headerName: 'Class'
     },
     {
       field: 'customerType'
