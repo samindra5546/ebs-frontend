@@ -17,6 +17,10 @@ const PaymentClaimForm = ({
       claimAmount: yup
         .number()
         .typeError('The field cannot be left blank.')
+        .max(
+          bookingInfo?.totalDueAmount,
+          'The field cannot be more than total due amount.'
+        )
         .required('The field cannot be left blank.')
     })
     .required();
@@ -112,3 +116,4 @@ const PaymentClaimForm = ({
 };
 
 export default PaymentClaimForm;
+
