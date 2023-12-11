@@ -39,6 +39,7 @@ const CustomSelect = ({
               {isMultiSelect ? (
                 <Select
                   {...field}
+                  id={name}
                   onChange={
                     handleChange
                       ? (value) => handleChange(value, field.onChange)
@@ -59,6 +60,7 @@ const CustomSelect = ({
               ) : (
                 <select
                   {...field}
+                  id={name}
                   onChange={
                     handleChange
                       ? (event) => handleChange(event, field.onChange)
