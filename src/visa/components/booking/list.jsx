@@ -13,6 +13,7 @@ import CustomSearchable from '../../../tour/components/hook-form-components/Cust
 import { useVisaPost, useVisaQuery } from '../../visa-api/visaQueryClient';
 import { VisaBookingListColumns } from './list-table';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
+import { CiFilter } from 'react-icons/ci';
 
 const VisaBookingList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -40,13 +41,14 @@ const VisaBookingList = () => {
   });
 
   const navigate = useNavigate();
-  const { mutate, data, isLoading, refetch } = useVisaPost(
-    `/visaBooking/getAll`,
-    {
-      onSuccess: () => {
-        setIsModalOpen(false);
-      }
+  const { mutate, data, isLoading } = useVisaPost(`/visaBooking/getAll`, {
+    onSuccess: () => {
+      isModalOpen && setIsModalOpen(false);
     }
+  });
+  console.log(
+    '🚀 ~ file: list.jsx:45 ~ VisaBookingList ~ { mutate, data, isLoading }:',
+    { mutate, data, isLoading }
   );
 
   const { data: inquiryData, isLoading: isInquiryDataLoading } = useVisaQuery(
@@ -79,6 +81,7 @@ const VisaBookingList = () => {
   );
 
   const onSubmit = (data) => {
+    console.log('*********** call from advance search **************');
     if (data?.inquiryNumber?.inquiryNumber)
       queries.requestId = data?.inquiryNumber?.inquiryNumber;
     if (data?.service?.id) queries.visaServiceName = data?.service?.name;
@@ -91,8 +94,10 @@ const VisaBookingList = () => {
     mutate(queries);
   };
 
+  const refetchVisaBookingList = () => mutate(queries);
+
   useEffect(() => {
-    mutate(queries);
+    refetchVisaBookingList();
   }, []);
 
   return (
@@ -103,13 +108,22 @@ const VisaBookingList = () => {
         pageContent={'Visa Booking List : Visa Booking'}
       />
 
-      <CreateOrBackToList path="/visa/booking" title="Create" />
-
-      <button
-        className="btn btn-outline-primary mb-2"
-        onClick={() => setIsModalOpen(true)}>
-        Open Advance Search
-      </button>
+      {/* <CreateOrBackToList path="/visa-booking" title="Create" /> */}
+      <div className="d-flex justify-content-end gap-2 mb-4">
+        <button
+          className="btn btn-secondary"
+          style={{ backgroundColor: '#362465', color: 'white' }}
+          onClick={() => {
+            navigate('/visa-booking');
+          }}>
+          Create
+        </button>
+        <button
+          className="border border-secondary rounded px-3 py-1"
+          onClick={() => setIsModalOpen(true)}>
+          <CiFilter className="fs-3" />
+        </button>
+      </div>
 
       <Modal
         show={isModalOpen}
@@ -330,6 +344,10 @@ const VisaBookingList = () => {
               <Button
                 variant="outline-secondary"
                 className="px-5"
+                onClick={() => {
+                  reset();
+                  refetchVisaBookingList();
+                }}
                 disabled={isLoading}>
                 Reset
               </Button>

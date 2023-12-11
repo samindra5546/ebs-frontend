@@ -3,7 +3,9 @@ import * as yup from 'yup';
 export const visaBookingSchema = yup.object({
   inquiryNumber: yup.object().required('Request ID is required'),
   bookingDate: yup.string(),
-  preferredJourneyDate: yup.string().required(),
+  preferredJourneyDate: yup
+    .string()
+    .required('preferred date of journey is required'),
   visaModeId: yup
     .number()
     .typeError('Visa mode is required')

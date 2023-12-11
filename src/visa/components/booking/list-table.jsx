@@ -1,19 +1,61 @@
 import { createColumnHelper } from '@tanstack/react-table';
+import { useNavigate } from 'react-router-dom';
+import { useVisaPut } from '../../visa-api/visaQueryClient';
+import { visaBookingDateFormatter } from '../../visa-utils/dateFormatter';
 
 const columnHelper = createColumnHelper();
+
+const VisaBookingActionColumn = (props) => {
+  const navigate = useNavigate();
+  const { mutate: handleCancel } = useVisaPut(
+    `/visaBooking/cancleVisaBooking?id=${props?.getValue()}`
+  );
+  return (
+    <div className="d-flex gap-2">
+      <span
+        style={{ cursor: 'pointer' }}
+        onClick={() => {
+          navigate('/visa-booking', {
+            state: {
+              bookingId: props.getValue()
+            }
+          });
+        }}>
+        <u>Edit</u>
+      </span>
+      <span style={{ cursor: 'pointer' }} onClick={() => handleCancel({})}>
+        <u>Cancel</u>
+      </span>
+    </div>
+  );
+};
 
 export const VisaBookingListColumns = [
   columnHelper.accessor('inquiryNumber', {
     header: () => <span>Request ID</span>
   }),
   columnHelper.accessor('requestDate', {
-    header: () => <span>Request Date</span>
+    header: () => <span>Request Date</span>,
+    cell: (props) => (
+      <span>
+        {props?.getValue()
+          ? visaBookingDateFormatter(new Date(props.getValue()))
+          : null}
+      </span>
+    )
   }),
   columnHelper.accessor('countryName', {
     header: () => <span>Country Name</span>
   }),
   columnHelper.accessor('bookingDate', {
-    header: () => <span>Booking Date</span>
+    header: () => <span>Booking Date</span>,
+    cell: (props) => (
+      <span>
+        {props?.getValue()
+          ? visaBookingDateFormatter(new Date(props.getValue()))
+          : null}
+      </span>
+    )
   }),
   columnHelper.accessor('supplierName', {
     header: () => <span>Supplier Name</span>
@@ -41,7 +83,7 @@ export const VisaBookingListColumns = [
   }),
   columnHelper.accessor('visaBookingStatus', {
     header: () => <span>Status</span>
-  })
+  }),
 
   // columnHelper.accessor('activityDuration', {
   //   header: () => <span>Duration</span>,
@@ -61,9 +103,9 @@ export const VisaBookingListColumns = [
   //   header: () => <span>Status</span>,
   //   cell: (props) => <ActiveInactive props={props} />
   // }),
-  // columnHelper.accessor('id', {
-  //   header: () => <span>Action</span>,
-  //   cell: packageActionColumn
-  // })
+  columnHelper.accessor('id', {
+    header: () => <span>Action</span>,
+    cell: VisaBookingActionColumn
+  })
 ];
 
