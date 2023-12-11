@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
@@ -139,7 +138,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
           <tr>
             <td>Price Adjustment For Re-issue</td>
             <td colSpan={5}></td>
-            <td className="text-center">
+            <td colSpan={1} className="text-center">
               <Controller
                 control={control}
                 name="adjustmentPrice"
@@ -151,8 +150,10 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                         error ? 'border-danger' : ''
                       }`}
                       type="number"
-                      min={1}
-                      {...field}
+                      value={field.value}
+                      onChange={(e) =>
+                        field.onChange(e.target.value.slice(0, 15))
+                      }
                     />
                   );
                 }}
@@ -162,7 +163,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
           <tr>
             <td>Re-issue Penalty</td>
             <td colSpan={5}></td>
-            <td>
+            <td colSpan={1} className="text-center">
               <Controller
                 control={control}
                 name="airlineCharge"
@@ -174,8 +175,10 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                         error ? 'border-danger' : ''
                       }`}
                       type="number"
-                      min={0}
-                      {...field}
+                      value={field.value}
+                      onChange={(e) =>
+                        field.onChange(e.target.value.slice(0, 15))
+                      }
                     />
                   );
                 }}
@@ -185,7 +188,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
           <tr>
             <td>Service Charge</td>
             <td colSpan={5}></td>
-            <td>
+            <td colSpan={1} className="text-center">
               <Controller
                 control={control}
                 name="serviceCharge"
@@ -197,8 +200,10 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                         error ? 'border-danger' : ''
                       }`}
                       type="number"
-                      min={0}
-                      {...field}
+                      value={field.value}
+                      onChange={(e) =>
+                        field.onChange(e.target.value.slice(0, 15))
+                      }
                     />
                   );
                 }}
@@ -225,7 +230,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
               />
             </td>
             <td></td>
-            <td>
+            <td colSpan={1}>
               <Controller
                 control={control}
                 name="otherCharge"
@@ -237,8 +242,10 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                         error ? 'border-danger' : ''
                       }`}
                       type="number"
-                      min={0}
-                      {...field}
+                      value={field.value}
+                      onChange={(e) =>
+                        field.onChange(e.target.value.slice(0, 15))
+                      }
                     />
                   );
                 }}
@@ -246,10 +253,12 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
             </td>
           </tr>
           <tr>
-            <td colSpan={5}></td>
+            <td colSpan={4}></td>
             <td className="text-center fw-bolder">Grand Total:</td>
-            <td className="text-center fs-5">
-              {grandTotal?.toLocaleString('en-IN')}
+            <td colSpan={2}>
+              <p className="text-end fs-5 me-4">
+                {grandTotal?.toLocaleString('en-IN')}
+              </p>
             </td>
           </tr>
         </tbody>
