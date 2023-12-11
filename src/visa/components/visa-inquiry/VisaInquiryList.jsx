@@ -7,8 +7,8 @@ import {
   BookingAction,
   DeclineAction,
   ResponseAction
-} from '../../../tour/components/common/CustomTourTableActions';
-import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
+} from '../common/CustomVisaTableActions';
+import {CustomVisaTableClient} from "../common/CustomVisaTableClient";
 import { dateFormatter } from '../../../tour/tour-utils/dateFormatter';
 import {
   useVisaPatch,
@@ -23,7 +23,6 @@ import FormLabel from '../../../tour/components/common/FormLabel';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { schema } from '../visa-service-creation-setup/form-step-components/step-one-form-options';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
@@ -122,7 +121,6 @@ const VisaInquiryList = () => {
     handleSubmit,
     control,
     reset,
-    clearErrors,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -200,27 +198,26 @@ const VisaInquiryList = () => {
       <>
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
-            onCLick={() =>
-              navigate('/package-booking/inquiry/create', {
-                state: {
-                  inquiryId: row?.original.id,
-                  selectedinquiryNumber: row?.original.inquiryNumber,
-                  path: 'visa-inquiry-list'
-                }
-              })
-            }
+              onCLick={() =>
+                  navigate('/booking', {
+                    state: {
+                      inquiryId: row?.original?.id,
+                      selectedinquiryNumber: row?.original?.inquiryNumber,
+                      path: 'visa-inquiry-list'
+                    }
+                  })
+              }
           />
           <ResponseAction
-            onCLick={() => {
-              console.log(row?.original);
-              navigate('/inquiry-response-visa', {
-                state: {
-                  selectedData: row?.original.id,
-                  selectedinquiryNumber: row?.original.inquiryNumber,
-                  path: 'visa-inquiry-list'
-                }
-              });
-            }}
+              onCLick={() => {
+                navigate('/inquiry-response-visa', {
+                  state: {
+                    selectedData: row?.original.id,
+                    selectedinquiryNumber: row?.original.inquiryNumber,
+                    path: 'visa-inquiry-list'
+                  }
+                });
+              }}
           />
           <DeclineAction
             onCLick={() => {
@@ -530,7 +527,7 @@ const VisaInquiryList = () => {
           <i className="fa fa-filter"></i>
         </Button>
       </div>
-      <CustomTourTableClient
+      <CustomVisaTableClient
         columns={VisaInquiryColumns}
         data={isSearchOn ? searchedResult : allContents}
         title="Visa Inquiry List"
