@@ -69,7 +69,9 @@ const CustomSelect = ({
                   className={`form-select ${
                     error?.message && 'border-danger'
                   }`}>
-                  <option value="">{placeholder || `--Select--`}</option>
+                  <option value="" disabled>
+                    {placeholder || `--Select--`}
+                  </option>
                   {options?.length > 0 &&
                     options.map((item, index) => {
                       const value = 'value' in item ? item.value : item?.id;
