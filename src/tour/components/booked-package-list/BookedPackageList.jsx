@@ -21,7 +21,7 @@ export const BookedPackageList = () => {
   const {
     data: allBookedPackage = {},
     isLoading: allBookedPackageLoading,
-    refetch : bookedPackageRefetch
+    refetch: bookedPackageRefetch
   } = useTourQuery(
     ['booked_package_list' + isHajjUmrahPackage, page, size],
     `/tourBookings?pageNumber=${page}&pageSize=${size}&isHajjUmrahPackage=${isHajjUmrahPackage}`,
@@ -35,7 +35,6 @@ export const BookedPackageList = () => {
     url.searchParams.set('isHajjUmrahPackage', e.target.value);
     window.history.pushState({ path: url.href }, '', url.href);
   };
-  console.log(allBookedPackage);
   return (
     <div>
       {/* <TourPageTitle
