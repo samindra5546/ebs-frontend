@@ -64,10 +64,10 @@ const VisaInquiryList = () => {
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
               onCLick={() =>
-                  navigate('/package-booking/inquiry/create', {
+                  navigate('/booking', {
                     state: {
-                      inquiryId: row?.original.id,
-                      selectedinquiryNumber: row?.original.inquiryNumber,
+                      inquiryId: row?.original?.id,
+                      selectedinquiryNumber: row?.original?.inquiryNumber,
                       path: 'visa-inquiry-list'
                     }
                   })
@@ -75,7 +75,6 @@ const VisaInquiryList = () => {
           />
           <ResponseAction
               onCLick={() => {
-                console.log(row?.original);
                 navigate('/inquiry-response-visa', {
                   state: {
                     selectedData: row?.original.id,

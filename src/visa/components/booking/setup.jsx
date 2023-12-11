@@ -362,7 +362,7 @@ const VisaBookingSetup = () => {
       />
       <div className="d-flex justify-content-between align-items-center">
         <h2>Visa Service Booking</h2>
-        <CreateOrBackToList path="/visa/booking/list" title="Back to List" />
+        <CreateOrBackToList path="/visa-inquiry-list" title="Back to List" />
       </div>
 
       <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
