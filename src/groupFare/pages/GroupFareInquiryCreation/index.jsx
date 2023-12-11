@@ -16,16 +16,18 @@ import FormInputLabel from '../../../flight/components/Common/FormComponents/For
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
+import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
 
 const GroupFareInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
-  ]);
   const { data: { data: tripTypes = [] } = {} } = useQuery([
     '/api/Inquiry/GetDropdownForTripType'
+  ]);
+
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
@@ -47,15 +49,9 @@ const GroupFareInquiryCreation = () => {
         .trim()
         .matches(/^[a-zA-Z0-9@.]+$/, 'Invalid email format')
         .required('Email is required'),
-      originAirportCode: yup
-        .number('Origin airport is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Origin airport must be a whole number')
-        .required('Origin airport is required'),
+      originAirportCode: yup.string().required('Origin airport is required'),
       destinationAirportCode: yup
-        .number('Destination airport is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Destination airport must be a whole number')
+        .string()
         .required('Destination airport is required'),
       cabinClassId: yup
         .number('Class is required')
@@ -116,18 +112,18 @@ const GroupFareInquiryCreation = () => {
       name: 'originAirportCode',
       label: 'From',
       required: true,
-      controller: ReactSelectInputController,
+      controller: AirportSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports
       }
     },
     {
       name: 'destinationAirportCode',
       label: 'To',
       required: true,
-      controller: ReactSelectInputController,
+      controller: AirportSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports
       }
     },
     {
@@ -284,4 +280,5 @@ const GroupFareInquiryCreation = () => {
 };
 
 export default GroupFareInquiryCreation;
+
 
