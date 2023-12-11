@@ -3,6 +3,7 @@ import React from 'react';
 import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import AirportSelectInputController from '../../../../../flight/components/Common/FormComponents/AirportSelectInputController';
 import SelectInputController from '../../../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormBuilder from '../../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../../../../flight/components/Common/FormComponents/TextAreaInputController';
@@ -11,8 +12,8 @@ import flightAPI from '../../../../../flight/helpers/flightAPI';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const BookingInfo = ({ control }) => {
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
@@ -67,18 +68,18 @@ const BookingInfo = ({ control }) => {
       name: 'originAirportCode',
       label: 'From',
       required: true,
-      controller: ReactSelectInputController,
+      controller: AirportSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports
       }
     },
     {
       name: 'destinationAirportCode',
       label: 'To',
       required: true,
-      controller: ReactSelectInputController,
+      controller: AirportSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports
       }
     },
     {
@@ -159,11 +160,6 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
-
-
-
-
-
 
 
 
