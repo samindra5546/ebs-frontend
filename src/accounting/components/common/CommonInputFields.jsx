@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Controller } from "react-hook-form";
 
 //import component
@@ -595,9 +595,14 @@ export const AutoComplete = ({
           }
           setOnFocus(false);
         };
+
         const _handleInputChange = (e) => {
           const selectedValue = e.target.value;
           onChange(selectedValue);
+        };
+
+        useEffect(() => {
+          const selectedValue = inputRef?.current?.value?.toString()?.toLowerCase(); 
 
           if (inputDisable && selectedValue) {
             // Check if the selected value is in the available options
@@ -617,7 +622,8 @@ export const AutoComplete = ({
               selectedValue,
             );
           }
-        };
+        }, [data])
+
         return (
           <div style={{ position: "relative", width: "100%" }} ref={elementRef}>
             <Form.Control
