@@ -217,7 +217,7 @@ const VisaInquiryList = () => {
             onCLick={() =>
               navigate('/package-booking/inquiry/create', {
                 state: {
-                  inquiryId: row?.original.tourInquiryId,
+                  inquiryId: row?.original.id,
                   selectedinquiryNumber: row?.original.inquiryNumber,
                   path: 'visa-inquiry-list'
                 }
@@ -225,14 +225,15 @@ const VisaInquiryList = () => {
             }
           />
           <ResponseAction
-            onCLick={() =>
+            onCLick={() => {
+              console.log(row?.original)
               navigate('/inquiry-response-visa', {
                 state: {
-                  selectedData: row?.original.tourInquiryId,
+                  selectedData: row?.original.id,
                   selectedinquiryNumber: row?.original.inquiryNumber,
                   path: 'visa-inquiry-list'
                 }
-              })
+              })}
             }
           />
           <DeclineAction
