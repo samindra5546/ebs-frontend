@@ -11,7 +11,9 @@ const COLOR_CODE = '#362465';
 const defaultValue = {
   stepOne: {
     isActive: true,
-    tags: [{ tagIdentifierId: '', displayPosition: '' }]
+    // tags: [{ tagIdentifierId: '', displayPosition: '' }]
+    countryTagSorts: [{ tagIdentifierId: '', displayPosition: '' }]
+    // tags: [{ tagIdentifierId: '', sortOrder: '' }]
   },
   stepTwo: {
     faq: [{ serialNumber: '1', question: '', answer: '' }]
@@ -132,6 +134,8 @@ export const VisaCountrySetupComponent = () => {
     }
   );
 
+  console.log('visaCountryDetails ----', visaCountryDetails);
+
   useEffect(() => {
     if (!Object.hasOwn(visaCountryDetails, 'id') || !visaCountryId) return;
     handleFormDataSet();
@@ -163,7 +167,7 @@ export const VisaCountrySetupComponent = () => {
         countryCode: _data.countryCode,
         imageFile: imageExistingFile,
         bannerFile: bannerExistingFile,
-        tags: _data?.tagIdentifierResponse?.length
+        countryTagSorts: _data?.tagIdentifierResponse?.length
           ? _data?.tagIdentifierResponse?.map((item) => ({
               tagIdentifierId: item?.tagIdentifierId,
               displayPosition: item?.displayPosition

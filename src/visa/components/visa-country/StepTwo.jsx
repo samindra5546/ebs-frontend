@@ -74,7 +74,7 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
         ? formData?.stepOne?.countryId
         : formData?.stepOne?.countryId?.value,
       isActive: formData?.stepOne?.isActive,
-      tagIdentifierRequests: formData?.stepOne?.tags,
+      tagIdentifierRequests: formData?.stepOne?.countryTagSorts,
       countryWiseFAQRequests: data.faq
     };
 
