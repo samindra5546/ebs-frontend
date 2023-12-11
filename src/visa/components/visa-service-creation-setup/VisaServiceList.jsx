@@ -41,13 +41,12 @@ const VisaServiceList = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/visa/country-visa-service', {
+              navigate('/country-visa-service', {
                 state: {
                   // inquiryId: row?.original?.inquiryId,
                   inheritFromId: row?.original?.id
                 }
               });
-              console.log({ row });
             }}
           />
 
@@ -163,7 +162,7 @@ const VisaServiceList = () => {
       <div className="d-flex justify-content-end mb-4">
         <button
           className="btn btn-secondary"
-          onClick={() => navigate('/visa/country-visa-service')}>
+          onClick={() => navigate('/country-visa-service')}>
           {'Create'}
         </button>
       </div>
