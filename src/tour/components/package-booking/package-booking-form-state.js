@@ -42,6 +42,7 @@ export const packageBookingFormDefaultValues = {
       mobileNumber: '',
       emailAddress: '',
       nidCardNumber: '',
+      gender: null,
       age: null
     }
   ],
@@ -431,6 +432,8 @@ export function setPackageBookingForm(
       setValue('adultInformation[0]', travelerProcessed);
     } else if (data?.noOfChilds > 0) {
       setValue('childInformation[0]', travelerProcessed);
+    } else if (data?.noOfInfants > 0) {
+      setValue('infantInformation[0]', travelerProcessed);
     }
   }
 
