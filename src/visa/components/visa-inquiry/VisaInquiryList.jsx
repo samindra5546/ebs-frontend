@@ -8,8 +8,7 @@ import {
   DeclineAction,
   ResponseAction
 } from '../common/CustomVisaTableActions';
-import {CustomVisaTableClient} from "../common/CustomVisaTableClient";
-import { dateFormatter } from '../../../tour/tour-utils/dateFormatter';
+import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 import {
   useVisaPatch,
   useVisaPost,
@@ -54,14 +53,14 @@ const VisaInquiryList = () => {
     // `/tourInquiries?page=${1}&size=${1000}`
   );
 
-  const { data: modes, isLoading: isModesLoading } = useVisaQuery(
+  const { data: modes } = useVisaQuery(
     ['modes'],
     '/countryWiseVisaService/visaMode/dropDown',
     {
       enabled: isModalOpen
     }
   );
-  const { data: countries, isLoading: isCountriesLoading } = useVisaQuery(
+  const { data: countries } = useVisaQuery(
     ['countries'],
     '/countryWiseVisaService/visaCountry/dropDown',
     {
@@ -171,16 +170,16 @@ const VisaInquiryList = () => {
   };
 
   //decline mutate
-  const {
-    mutate: visaInquiryDeclineMutate,
-    isLoading: visaInquiryDeclineLoading
-  } = useVisaPatch(`visaInquiries/${visaInquiryId}/decline`, {
-    onSuccess: () => {
-      Swal.fire('Declined!', `Visa Inquiry has been declined.`, 'success');
-      visaInquiryRefetch();
-      setVisaInquiryId(null);
+  const { mutate: visaInquiryDeclineMutate } = useVisaPatch(
+    `visaInquiries/${visaInquiryId}/decline`,
+    {
+      onSuccess: () => {
+        Swal.fire('Declined!', `Visa Inquiry has been declined.`, 'success');
+        visaInquiryRefetch();
+        setVisaInquiryId(null);
+      }
     }
-  });
+  );
   const visaInquiryDeclineHandler = (visaInquiryId) => {
     if (visaInquiryId) {
       declineConfirmation().then((result) => {
@@ -198,26 +197,26 @@ const VisaInquiryList = () => {
       <>
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
-              onCLick={() =>
-                  navigate('/booking', {
-                    state: {
-                      inquiryId: row?.original?.id,
-                      selectedinquiryNumber: row?.original?.inquiryNumber,
-                      path: 'visa-inquiry-list'
-                    }
-                  })
-              }
+            onCLick={() =>
+              navigate('/booking', {
+                state: {
+                  inquiryId: row?.original?.id,
+                  selectedinquiryNumber: row?.original?.inquiryNumber,
+                  path: 'visa-inquiry-list'
+                }
+              })
+            }
           />
           <ResponseAction
-              onCLick={() => {
-                navigate('/inquiry-response-visa', {
-                  state: {
-                    selectedData: row?.original.id,
-                    selectedinquiryNumber: row?.original.inquiryNumber,
-                    path: 'visa-inquiry-list'
-                  }
-                });
-              }}
+            onCLick={() => {
+              navigate('/inquiry-response-visa', {
+                state: {
+                  selectedData: row?.original.id,
+                  selectedinquiryNumber: row?.original.inquiryNumber,
+                  path: 'visa-inquiry-list'
+                }
+              });
+            }}
           />
           <DeclineAction
             onCLick={() => {
@@ -250,7 +249,7 @@ const VisaInquiryList = () => {
       cell: (p) => (
         <>
           <span className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {dateFormatter(p.getValue())}
+            {p.getValue()}
           </span>
         </>
       )
@@ -268,7 +267,7 @@ const VisaInquiryList = () => {
       header: () => <span>Preferred Journey Date</span>,
       cell: (p) => (
         <>
-          <span className="text-break">{dateFormatter(p.getValue())}</span>
+          <span className="text-break">{p.getValue()}</span>
         </>
       )
     }),
@@ -300,9 +299,9 @@ const VisaInquiryList = () => {
       header: () => <span>Next Reminder Date</span>,
       cell: (p) => (
         <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {dateFormatter(p.getValue())}
-          </div>
+          <span className="text-break" style={{ whiteSpace: 'pre-line' }}>
+            {p.getValue()}
+          </span>
         </>
       )
     }),
@@ -502,7 +501,6 @@ const VisaInquiryList = () => {
             </div>
           </Modal.Body>
           <Modal.Footer>
-
             <div className="w-100 d-flex justify-content-end align-items-center gap-2">
               <Button variant="secondary" className="px-5" type="submit">
                 Search
