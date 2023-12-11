@@ -22,13 +22,13 @@ export const VisaTypeSetupComponent = () => {
       name: yup
         .string()
         .trim()
-        .required('Visa Type Name is required')
-        .max(20, "Visa Type Name shouldn't be larger than 20 characters"),
+        .required('Visa type name is required')
+        .max(100, "Visa type name shouldn't be larger than 100 characters"),
       description: yup
         .string()
         .trim()
         .nullable()
-        .max(255, 'Description should be less than 255 characters')
+        .max(200, "Description shouldn't be larger than 100 characters")
     })
     .required();
 
@@ -119,11 +119,14 @@ export const VisaTypeSetupComponent = () => {
           <div className="card">
             <div className="card-body">
               <div className="row">
-                <div className="col-md-12">
-                  <label className="form-label fw-bold">
+                <div className="col-md-3">
+                  <label className="col-form-label">
                     Visa Category Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>
+                </div>
+
+                <div className="col-md-9">
                   <input
                     type="text"
                     className="form-control"
@@ -137,23 +140,14 @@ export const VisaTypeSetupComponent = () => {
               </div>
 
               <div className="row mt-3">
-                <div className="col-md-12">
-                  <label className="form-label fw-bold">
+                <div className="col-md-3">
+                  <label className="col-form-label">
                     Description
                     <span className="text-danger">&nbsp;</span>
                   </label>
-                  {/* <div className="">
-                    <MyJoditEditor
-                      //   value={formData?.description ?? ''}
-                      control={control}
-                      name="description"
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.description?.message}
-                      </p>
-                    )}
-                  </div> */}
+                </div>
+
+                <div className="col-md-9">
                   <textarea
                     type="text"
                     className="form-control"
@@ -169,25 +163,23 @@ export const VisaTypeSetupComponent = () => {
               </div>
 
               <div className="row mt-3">
-                <div className="col-md-4">
-                  <label className="form-label fw-bold">Status</label>
-                  <div className="form-check form-switch">
-                    <input
-                      role="switch"
-                      className="form-check-input"
-                      type="checkbox"
-                      {...register('isActive')}
-                    />
-                    <label htmlFor="isActive" className="form-check-label">
-                      {activeStatus === true ? `Active` : `Inactive`}
-                    </label>
-                  </div>
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.isActive?.message}
-                    </p>
-                  )}
+                <div className="col-md-3">
+                  <label className="col-form-label">Status</label>
                 </div>
+                <div className="col-md-8 form-check form-switch mx-3">
+                  <input
+                    role="switch"
+                    className="form-check-input"
+                    type="checkbox"
+                    {...register('isActive')}
+                  />
+                  <label htmlFor="isActive" className="form-check-label">
+                    {activeStatus === true ? `Active` : `Inactive`}
+                  </label>
+                </div>
+                {errors && (
+                  <p className="text-danger m-0">{errors.isActive?.message}</p>
+                )}
               </div>
             </div>
           </div>

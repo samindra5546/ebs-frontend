@@ -8,14 +8,16 @@ import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import CountryTagSorts from './CountryTagSorts';
 
 export const StepOne = ({ nextStep, formData, setFormData }) => {
-  console.log('🚀 ~ file: StepOne.jsx:10 ~ StepOne ~ formData:', formData);
   const visaCountryStepOneSchema = yup
     .object({
       countryId: yup.object().required('Visa country name is required'),
 
-      tags: yup.array().of(
+      countryTagSorts: yup.array().of(
         yup.object().shape({
-          tagIdentifierId: yup.string(),
+          tagIdentifierId: yup
+            .string()
+            .trim()
+            .required('Tag Identifier is required'),
           displayPosition: yup.string()
         })
       ),
@@ -40,7 +42,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
     .object({
       countryId: yup.string().required('Visa country name is required'),
 
-      tags: yup.array().of(
+      countryTagSorts: yup.array().of(
         yup.object().shape({
           tagIdentifierId: yup.string(),
           displayPosition: yup.string()
@@ -59,7 +61,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
         .test('fileSize', 'Maximum file size 6MB', (value) => {
           return value?.size <= 6000000;
         })
-        .required('Country Banner Image is required')
+        .required('Country banner image is required')
     })
     .required();
 
@@ -73,6 +75,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
     getValues,
     control,
     reset,
+    resetField,
     watch,
     formState: { errors }
   } = useForm({
@@ -109,34 +112,21 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
     }
   );
 
-  // const { data: dataTagList, refetch: refetchTag } = useVisaQuery(
-  //   'tag_list',
-  //   `/visaCountries/tagIdentifiers`
-  // );
-
   const { data: tagIdentifierResponse, refetch } = useVisaQuery(
     ['country_tag_identifier'],
     `/visaCountries/tagIdentifiers`,
     {
-      onSuccess: (response) => {
-        // response.forEach(item => {
-        //   setTagIdentifierIds(prevState => [...prevState, item.id]);
-        // });
-      }
+      onSuccess: (response) => {}
     }
   );
-
-  console.log('tagIdentifierResponse', tagIdentifierResponse);
 
   const { data: usedSortOrders, refetch: refetchUsedSortOrders } = useVisaQuery(
     ['country_used_sort_orders'],
     `/visaCountries/usedIdentifiersSortOrder`
   );
 
-  console.log('usedSortOrders', usedSortOrders);
-
   const handleTagSortDelete = (index) => {
-    if (index > 0) {
+    if (index >= 0) {
       removeSortTag(index);
     } else {
       if (tagSortFields.length == 1) {
@@ -160,12 +150,14 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
           <div className="card">
             <div className="card-body">
               <div className="row">
-                <div className="col-md-6">
-                  <label className="form-label fw-bold">
+                <div className="col-md-3">
+                  <label className="col-form-label">
                     Country Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>
+                </div>
 
+                <div className="col-md-9">
                   <>
                     {formData?.isEditMode ? (
                       <>
@@ -208,34 +200,37 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                     )}
                   </>
                 </div>
-
-                <div className="col-md-6">
-                  <label className="form-label fw-bold">Status</label>
-                  <div className="form-check form-switch">
-                    <input
-                      role="switch"
-                      className="form-check-input"
-                      type="checkbox"
-                      {...register('isActive')}
-                    />
-                    <label htmlFor="isActive" className="form-check-label">
-                      {activeStatus === true ? `Active` : `Inactive`}
-                    </label>
-                  </div>
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.isActive?.message}
-                    </p>
-                  )}
-                </div>
               </div>
 
               <div className="row mt-3 mb-4">
-                <div className="col-md-6">
-                  <label className="form-label fw-bold">
+                <div className="col-md-3">
+                  <label className="col-form-label">Status</label>
+                </div>
+                <div className="col-md-8 form-check form-switch mx-3">
+                  <input
+                    role="switch"
+                    className="form-check-input"
+                    type="checkbox"
+                    {...register('isActive')}
+                  />
+                  <label htmlFor="isActive" className="form-check-label">
+                    {activeStatus === true ? `Active` : `Inactive`}
+                  </label>
+                </div>
+                {errors && (
+                  <p className="text-danger m-0">{errors.isActive?.message}</p>
+                )}
+              </div>
+
+              <div className="row mt-3 mb-4">
+                <div className="col-md-3">
+                  <label className="col-form-label">
                     Visa Service Image
                     <span className="text-danger">&nbsp;*</span>
                   </label>
+                </div>
+
+                <div className="col-md-6">
                   <PackageTourImageDropzone
                     control={control}
                     lengthInfo={`(Width: 800px X Height: 400px)`}
@@ -247,12 +242,17 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                     isDisableIndex
                   />
                 </div>
+              </div>
 
-                <div className="col-md-6">
-                  <label className="form-label fw-bold">
+              <div className="row mt-3 mb-4">
+                <div className="col-md-3">
+                  <label className="col-form-label">
                     Country Banner Image
                     <span className="text-danger">&nbsp;*</span>
                   </label>
+                </div>
+
+                <div className="col-md-6">
                   <PackageTourImageDropzone
                     control={control}
                     lengthInfo={`(Width: 800px X Height: 400px)`}
@@ -265,109 +265,37 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                 </div>
               </div>
 
-              {tagSortFields.map((field, index) => (
-                <CountryTagSorts
-                  key={index}
-                  index={index}
-                  errors={errors}
-                  register={register}
-                  getValues={getValues}
-                  watch={watch}
-                  handleTagSortDelete={handleTagSortDelete}
-                  usedSortOrders={usedSortOrders}
-                  sortOrderItems={sortOrderItems}
-                  tagIdentifierResponse={tagIdentifierResponse}
-                  appendSortTag={appendSortTag}
-                />
-                // <Fragment key={index}>
-                //   <div className="row">
-                //     <div className="col-md-6 mt-3">
-                //       <label className="form-label fw-bold">
-                //         Tag Identifier
-                //         <span className="text-danger">&nbsp;</span>
-                //       </label>
-                //       <select
-                //         className="form-select"
-                //         defaultValue=""
-                //         {...register(`tags.${index}.tagIdentifierId`)}>
-                //         <option value="">--Select--</option>
-                //         {dataTagList?.map((tag, index) => (
-                //           <option
-                //             key={index}
-                //             value={tag.id}
-                //             hidden={getValues(`tags`)?.find(
-                //               (i) => i?.tagIdentifierId == tag.id
-                //             )}>
-                //             {tag.name}
-                //           </option>
-                //         ))}
-                //       </select>
-                //       {errors && (
-                //         <p className="text-danger m-0">
-                //           {errors.tags?.[index]?.tagIdentifierId?.message}
-                //         </p>
-                //       )}
-                //     </div>
+              <div className="border py-4 px-2 ">
+                {tagSortFields.map((field, index) => (
+                  <CountryTagSorts
+                    key={index}
+                    index={index}
+                    errors={errors}
+                    register={register}
+                    getValues={getValues}
+                    watch={watch}
+                    handleTagSortDelete={handleTagSortDelete}
+                    usedSortOrders={usedSortOrders}
+                    sortOrderItems={sortOrderItems}
+                    tagIdentifierResponse={tagIdentifierResponse}
+                    appendSortTag={appendSortTag}
+                  />
+                ))}
 
-                //     <div className="col-md-4 mt-3">
-                //       <label className="form-label fw-bold">
-                //         Tag Position
-                //         <span className="text-danger">&nbsp;</span>
-                //       </label>
-                //       <select
-                //         className="form-select"
-                //         defaultValue=""
-                //         {...register(`tags.${index}.displayPosition`)}>
-                //         <option value="">--Select--</option>
-                //         {Array.apply(null, { length: 6 }).map(
-                //           (value, index) => (
-                //             <option
-                //               key={index}
-                //               value={index + 1}
-                //               hidden={getValues(`tags`)?.find(
-                //                 (i) => i?.displayPosition == index + 1
-                //               )}>
-                //               {index + 1}
-                //             </option>
-                //           )
-                //         )}
-                //       </select>
-                //       {errors && (
-                //         <p className="text-danger m-0">
-                //           {errors.tags?.[index]?.displayPosition?.message}
-                //         </p>
-                //       )}
-                //     </div>
-
-                //     <div className="col-md-2 mt-5 d-flex gap-2">
-                //       <button
-                //         type="button"
-                //         className="btn btn-success px-2 py-0"
-                //         onClick={() =>
-                //           append({ tagIdentifierId: '', displayPosition: '' })
-                //         }>
-                //         <i className="fa-solid fa-plus"></i>
-                //       </button>
-                //       {index > 0 ? (
-                //         <button
-                //           type="button"
-                //           className="btn btn-danger px-2 py-0"
-                //           onClick={() => remove(index)}>
-                //           <i className="bi bi-trash-fill"></i>
-                //         </button>
-                //       ) : (
-                //         <button
-                //           disabled
-                //           type="button"
-                //           className="btn btn-danger px-2 py-0"
-                //           onClick={() => remove(index)}>
-                //           <i className="bi bi-trash-fill"></i>
-                //         </button>
-                //       )}
-                //     </div>
-                //   </div>
-                // </Fragment>
-              ))}
+                <div className="mb-5">
+                  <button
+                    type="button"
+                    className="btn btn-lg btn-success shadow px-2 py-0 float-end"
+                    onClick={() =>
+                      appendSortTag({
+                        tagIdentifierId: '',
+                        displayPosition: ''
+                      })
+                    }>
+                    <i className="bi bi-plus-circle-fill"></i> Add Tag
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 

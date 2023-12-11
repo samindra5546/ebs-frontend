@@ -84,7 +84,7 @@ const CountryTagSorts = ({
       </div>
 
       <div className="col-lg-1 d-lg-flex justify-content-end mt-3 mt-lg-0">
-        <button
+        {/* <button
           type="button"
           className="btn btn-lg btn-success shadow px-2 py-0"
           onClick={() =>
@@ -94,7 +94,7 @@ const CountryTagSorts = ({
             })
           }>
           <i className="bi bi-plus-circle-fill"></i>
-        </button>
+        </button> */}
         <button
           type="button"
           className="btn btn-lg btn-danger shadow px-2 py-0 ms-2"

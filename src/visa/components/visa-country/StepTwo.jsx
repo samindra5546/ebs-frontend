@@ -5,15 +5,13 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { useVisaPost, useVisaPut } from '../../visa-api/visaQueryClient';
 
 const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
-  console.log('visaCountryId', visaCountryId);
   const visaCountryStepTwoSchema = yup
     .object({
       faq: yup.array().of(
         yup.object().shape({
           serialNumber: yup.string(),
-          question: yup.string(),
-          answer: yup.string()
-          // .number().transform((_, val) => (val === '' ? null : Number(val)))
+          question: yup.string().trim().required('Question is required'),
+          answer: yup.string().trim().required('Answer is required')
         })
       )
     })
@@ -53,11 +51,6 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
   });
 
   const handleFormSubmit = (data) => {
-    console.log('🚀 ~ file: StepTwo.jsx:56 ~ handleFormSubmit ~ data:', data);
-    console.log(
-      '🚀 ~ file: StepTwo.jsx:56 ~ handleFormSubmit ~ FormData:',
-      formData
-    );
     setFormData((prevState) => ({ ...prevState, stepTwo: data }));
 
     const requestForm = new FormData();
@@ -77,8 +70,6 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
       tagIdentifierRequests: formData?.stepOne?.countryTagSorts,
       countryWiseFAQRequests: data.faq
     };
-
-    console.log('OBJ----', obj);
 
     requestForm.append('request', JSON.stringify(obj));
 
@@ -114,12 +105,6 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
                         }}>
                         {('0' + Number(index + 1)).slice(-2)}
                       </span>
-
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.faq?.[index]?.question?.message}
-                        </p>
-                      )}
                     </div>
 
                     <input
@@ -206,7 +191,7 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
             <button
               className="btn"
               onClick={prevStep}
-              style={{ border: '2px solid black' }}>
+              style={{ border: '1px solid gray' }}>
               Previous
             </button>
           </div>
