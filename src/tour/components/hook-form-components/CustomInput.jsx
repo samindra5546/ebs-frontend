@@ -45,6 +45,7 @@ const CustomInput = ({
                 <input
                   {...field}
                   {...conditions}
+                  id={name}
                   type={type}
                   className={`form-control ${
                     error?.message && 'border-danger'
@@ -54,6 +55,7 @@ const CustomInput = ({
               ) : (
                 <textarea
                   {...field}
+                  id={name}
                   rows={5}
                   type="text"
                   className="form-txtarea form-control"
