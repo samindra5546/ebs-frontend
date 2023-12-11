@@ -24,7 +24,7 @@ const CustomSelect = ({
         className={
           labelCls ? labelCls : inlineLabel ? 'col-lg-4' : 'col-lg-12'
         }>
-        <FormLabel title={label} required={isRequired} />
+        <FormLabel title={label} id={name} required={isRequired} />
       </div>
       <div
         className={
@@ -77,8 +77,8 @@ const CustomSelect = ({
                         'label' in item
                           ? item.label
                           : 'displayName' in item
-                            ? item.displayName
-                            : item?.name;
+                          ? item.displayName
+                          : item?.name;
                       return (
                         <option key={`${index}-${value}`} value={value}>
                           {label}

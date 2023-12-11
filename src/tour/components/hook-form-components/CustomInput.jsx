@@ -24,7 +24,7 @@ const CustomInput = ({
           className={
             labelCls ? labelCls : inlineLabel ? 'col-lg-4' : 'col-lg-12'
           }>
-          <FormLabel title={label} required={isRequired} />
+          <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
       <div
@@ -32,8 +32,8 @@ const CustomInput = ({
           fieldCls
             ? fieldCls
             : inlineLabel && !hideLabel
-              ? 'col-lg-8'
-              : 'col-lg-12'
+            ? 'col-lg-8'
+            : 'col-lg-12'
         }>
         <Controller
           name={name}

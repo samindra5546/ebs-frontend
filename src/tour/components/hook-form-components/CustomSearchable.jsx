@@ -25,7 +25,7 @@ const CustomSearchable = ({
         className={
           labelCls ? labelCls : inlineLabel ? 'col-lg-4' : 'col-lg-12'
         }>
-        <FormLabel title={label} required={isRequired} />
+        <FormLabel id={name} title={label} required={isRequired} />
       </div>
       <div
         className={
