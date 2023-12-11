@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import { validateEmail } from '../../../../../utilities/validationUtils';
 import BookingDetailsForm from './BookingTicketSections/BookingDetailsForm';
 import FlightDetailsForm from './BookingTicketSections/FlightDetailsForm';
 import PassengerDetailsForm from './BookingTicketSections/PassengerDetailsForm';
@@ -18,10 +19,7 @@ const ticketImportSchema = yup.object().shape({
       yup.object().shape({
         passengerName: yup.string().required('Passenger Name is required'),
         passengerType: yup.string().required('Passenger Type is required'),
-        email: yup
-          .string()
-          .email('Invalid email')
-          .required('Email is required'),
+        email: validateEmail().required('Email is required'),
         phoneNumber: yup.string().required('Phone number is required'),
         countryCode: yup.string().required('Country code is required'),
         eTicketNumber: yup.string().required('E-Ticket Number is required'),

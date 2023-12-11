@@ -10,6 +10,7 @@ import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
+import { validateEmail } from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
@@ -22,7 +23,7 @@ const InsuranceInquiryCreation = () => {
     .object({
       customerName: yup.string().required('Customer name is required'),
       phone: yup.string().required('Customer phone number is required'),
-      email: yup.string().required('Customer email is required'),
+      email: validateEmail().required('Customer email is required'),
       destinationCountryId: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')

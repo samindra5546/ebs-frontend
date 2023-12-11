@@ -7,6 +7,7 @@ import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import { scrollToForm } from '../../../utilities/helperUtils';
+import { validateEmail } from '../../../utilities/validationUtils';
 import useCrmCreate from '../../hooks/useCrmCreate';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
 
@@ -61,7 +62,7 @@ const CRMLeadsCreateForm = () => {
       .typeError('Gender is required')
       .required('Gender is required'),
     phone: yup.string().required('Phone is required'),
-    email: yup.string().required('Email is required'),
+    email: validateEmail().required('Email is required'),
     serviceInterest: yup.string().required('This is required field'),
     details: yup.string()
   });
