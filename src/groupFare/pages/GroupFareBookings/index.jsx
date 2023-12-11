@@ -105,7 +105,8 @@ const GroupFareBookings = () => {
       field: 'phone'
     },
     {
-      field: 'email'
+      field: 'email',
+      headerName: 'Email Address'
     },
     {
       field: 'tripTypeName',
@@ -279,5 +280,4 @@ const GroupFareBookings = () => {
 };
 
 export default GroupFareBookings;
-
 
