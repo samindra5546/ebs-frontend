@@ -1,0 +1,124 @@
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
+import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../../../flight/components/Common/FormComponents/SelectInputController';
+import SimpleFormBuilder from '../../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
+import TextAreaInputController from '../../../../../flight/components/Common/FormComponents/TextAreaInputController';
+import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
+import { convertToTitleCase } from '../../../../../utilities/helperUtils';
+
+const BookingInfo = ({ control }) => {
+  const { data: { data: countryOptions = [] } = {} } = useQuery([
+    '/api/Common/DropdownForCountries'
+  ]);
+
+  const { data: { data: supplierOptions = [] } = {} } = useQuery([
+    '/api/Supplier/DropdownForInsuranceSuppliers'
+  ]);
+
+  const formInputs = [
+    {
+      name: 'journeyDate',
+      controller: DatePickerController,
+      required: true,
+      inputProps: {
+        dateOnly: true
+      }
+    },
+    {
+      name: 'returnDate',
+      controller: DatePickerController,
+      required: true,
+      inputProps: {
+        dateOnly: true
+      }
+    },
+    {
+      name: 'destinationCountryId',
+      label: 'Destination Country',
+      controller: ReactSelectInputController,
+      required: true,
+      inputProps: {
+        options: countryOptions
+      }
+    },
+    {
+      name: 'supplierId',
+      label: 'Supplier',
+      controller: SelectInputController,
+      required: true,
+      inputProps: {
+        options: supplierOptions
+      }
+    },
+    {
+      name: 'numberOfTravelers',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    }
+  ];
+
+  const formInputsSingle = [
+    {
+      name: 'serviceDescription',
+      controller: TextAreaInputController,
+      required: true,
+      inputProps: {
+        rowNumber: 3
+      }
+    },
+    {
+      name: 'termsAndConditions',
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 3
+      }
+    },
+    {
+      name: 'remarks'
+    }
+  ];
+
+  return (
+    <div className={'form-group row'}>
+      <h4>Booking Info</h4>
+
+      <SimpleFormBuilder control={control} formInputs={formInputs} />
+
+      <div className={`form-group row `}>
+        {formInputsSingle?.map(
+          ({
+            name = '',
+            label = '',
+            required = false,
+            controller: InputController = TextInputController,
+            inputProps = {}
+          }) => (
+            <div className={`col-xl-12 form-group mb-3 row`} key={name}>
+              <div className="col-lg-2">
+                <FormInputLabel
+                  label={label || convertToTitleCase(name)}
+                  inputName={name}
+                  required={required}
+                />
+              </div>
+              <div className="col-lg-9">
+                <InputController
+                  control={control}
+                  name={name}
+                  {...inputProps}
+                />
+              </div>
+            </div>
+          )
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default BookingInfo;

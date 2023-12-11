@@ -1,13 +1,13 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useEffect, useState } from "react";
-import { Button, Col, Row } from "react-bootstrap";
-import { useForm } from "react-hook-form";
-import { BiSearch } from "react-icons/bi";
-import { dateFormatter } from "../../../utilities/dateFormatter";
-import { API } from "../../api/endpoints";
-import LedgerReportSchema from "../centralconfiguration/validation/ledgerreport-validation-schema";
-import CommonInputFields from "../common/CommonInputFields";
-import SearchModal from "../common/SearchModal";
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useEffect, useState } from 'react';
+import { Button, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { BiSearch } from 'react-icons/bi';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { API } from '../../api/endpoints';
+import LedgerReportSchema from '../centralconfiguration/validation/ledgerreport-validation-schema';
+import CommonInputFields from '../common/CommonInputFields';
+import SearchModal from '../common/SearchModal';
 
 const CreateLedgerReport = ({ fields }) => {
   const [showModal, setShowModal] = useState(false);
@@ -17,8 +17,8 @@ const CreateLedgerReport = ({ fields }) => {
 
   const getItemFromParentGlTable = (obj) => {
     if (!obj) return;
-    setValue("accountNumber", obj?.accountNo);
-    setValue("accountName", obj?.accName);
+    setValue('accountNumber', obj?.accountNo);
+    setValue('accountName', obj?.accName);
   };
   const {
     handleSubmit,
@@ -26,33 +26,33 @@ const CreateLedgerReport = ({ fields }) => {
     reset,
     watch,
     control,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(LedgerReportSchema),
     defaultValues: {
-      dateFilter: "vd",
-      GLType: "c",
+      dateFilter: 'vd',
+      GLType: 'c',
       fromDate: new Date(),
-      toDate: new Date(),
-    },
+      toDate: new Date()
+    }
   });
 
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
-    setValue("accountName", obj?.accName);
+    setValue('accountName', obj?.accName);
   };
 
-  const GLType = watch("glType");
+  const GLType = watch('glType');
   useEffect(() => {
-    setValue("accountNumber", "");
+    setValue('accountNumber', '');
   }, [GLType]);
   const _handleSubmit = (data) => {
     const searchParams = new URLSearchParams({
       ...data,
       fromDate: dateFormatter(data?.fromDate),
-      toDate: dateFormatter(data?.toDate),
+      toDate: dateFormatter(data?.toDate)
     });
-    window.open(`/ledger-report-preview?${searchParams.toString()}`, "_blank");
+    window.open(`/ledger-report-preview?${searchParams.toString()}`, '_blank');
   };
 
   return (
@@ -65,21 +65,19 @@ const CreateLedgerReport = ({ fields }) => {
                 <Col
                   key={index}
                   sm={
-                    item?.name === "GlDetails" || item?.name === "DateRange"
+                    item?.name === 'GlDetails' || item?.name === 'DateRange'
                       ? 12
                       : 6
-                  }
-                >
+                  }>
                   <fieldset
                     key={item?.index}
                     className="border rounded"
-                    style={{ marginBottom: "2%", paddingLeft: "2%" }}
-                  >
+                    style={{ marginBottom: '2%', paddingLeft: '2%' }}>
                     <legend className="float-none w-auto fs-4 fw-bold">
                       {item?.title}
                     </legend>
 
-                    {item?.name === "GlDetails" ? (
+                    {item?.name === 'GlDetails' ? (
                       <div className="row">
                         {item?.options?.map((field) => (
                           <div key={index} className="col-md-6">
@@ -91,22 +89,21 @@ const CreateLedgerReport = ({ fields }) => {
                                 name={field?.name}
                                 control={control}
                                 {...field}
-                                {...(field?.name === "accountNumber" && {
+                                {...(field?.name === 'accountNumber' && {
                                   getSelectedValue:
                                     getSelectedValueParentGlName,
                                   asyncOptionsUrl:
-                                    GLType === "p"
+                                    GLType === 'p'
                                       ? `${API.ChartOfParentAccountGetByGLCodeAndTypeId}?isActive=true&glCode=`
-                                      : `${API.GlCode}?glCode=`,
+                                      : `${API.GlCode}?glCode=`
                                 })}
                               />
 
-                              {field?.name === "accountNumber" && (
+                              {field?.name === 'accountNumber' && (
                                 <Button
                                   className="position-absolute top-0 p-2"
                                   variant="outline-primary"
-                                  style={{ right: 0 }}
-                                >
+                                  style={{ right: 0 }}>
                                   <BiSearch
                                     size={25}
                                     onClick={() => {
@@ -119,7 +116,7 @@ const CreateLedgerReport = ({ fields }) => {
                           </div>
                         ))}
                       </div>
-                    ) : item?.name === "DateRange" ? (
+                    ) : item?.name === 'DateRange' ? (
                       <div className="row">
                         {item?.options?.map((field) => (
                           <div key={index} className="col-md-6">
@@ -160,10 +157,9 @@ const CreateLedgerReport = ({ fields }) => {
                 className="btn btn-danger mt-2"
                 onClick={() => {
                   reset({
-                    AccountNumber: "",
+                    AccountNumber: ''
                   });
-                }}
-              >
+                }}>
                 Clear
               </button>
             </div>
@@ -172,7 +168,7 @@ const CreateLedgerReport = ({ fields }) => {
           <SearchModal
             show={showModal}
             onClose={handleCloseModal}
-            size={"lg"}
+            size={'lg'}
             criteria={GLType}
             getItemFromParentGlTable={getItemFromParentGlTable}
           />

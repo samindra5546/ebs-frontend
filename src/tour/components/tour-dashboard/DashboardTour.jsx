@@ -22,11 +22,11 @@ export const DashboardTour = () => {
     tourInquiry: {
       name: 'Tour Package Inquiry',
       tourLink: {
-        url: '/tour-package-inquiry?isHajjUmrahPackage=false',
+        url: '/tour-package-inquiry',
         isActive: true
       },
       hajjLink: {
-        url: '/tour-package-inquiry?isHajjUmrahPackage=true',
+        url: '/tour-package-inquiry',
         isActive: true
       }
     },

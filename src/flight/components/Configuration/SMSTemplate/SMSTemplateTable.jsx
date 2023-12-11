@@ -12,10 +12,10 @@ import useFlightDelete from '../../../hooks/useFlightDelete';
 const SMSTemplateTable = ({
   data,
   dataLoading,
-  updateHandler,
   page,
   size,
-  refetch
+  refetch,
+  setId
 }) => {
   const [smsTemplateId, setSMSTemplateId] = useState('');
 
@@ -82,7 +82,9 @@ const SMSTemplateTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => updateHandler(item)}
+                          onClick={() => {
+                            setId(id);
+                          }}
                           className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>

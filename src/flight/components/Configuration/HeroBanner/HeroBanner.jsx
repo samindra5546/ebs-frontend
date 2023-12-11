@@ -6,7 +6,6 @@ import * as yup from 'yup';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
-import { imageDimensionChecker } from '../../../helpers/utilities';
 import useUrlPagination from '../../../hooks/useUrlPagination';
 import ImageDropzone from '../../Common/ImageDropzone';
 import CustomLoader from '../../SharedLayouts/CustomLoader';
@@ -71,13 +70,7 @@ const HeroBanner = () => {
   //hero banner create schema
   const heroBannerSchema = yup
     .object({
-      headerText: yup
-        .string()
-        .matches(
-          /^[a-zA-Z\s]+$/,
-          'Header Title must contain only letters and spaces'
-        )
-        .required('This field is required'),
+      headerText: yup.string().required('This field is required'),
       subText: yup.string().trim().required('This field is required'),
       platformTypes: yup
         .mixed()
@@ -88,32 +81,12 @@ const HeroBanner = () => {
         .test('fileSize', 'Maximum file size 3MB', (value) => {
           return value?.size <= 3000000;
         })
-        .test(
-          'fileDimension',
-          `Image should be width ${HeroBannerImageUrlWidthForWeb}px and height ${HeroBannerImageUrlHeightForWeb}px`,
-          async (value) =>
-            await imageDimensionChecker(
-              HeroBannerImageUrlWidthForWeb,
-              HeroBannerImageUrlHeightForWeb,
-              value
-            )
-        )
         .required('Image is required'),
       homeAdsImage: yup
         .mixed()
         .test('fileSize', 'Maximum file size 3MB', (value) => {
           return value?.size <= 3000000;
         })
-        .test(
-          'fileDimension',
-          `Image should be width ${HeroBannerAdsUrlWidth}px and height ${HeroBannerAdsUrlHeight}px`,
-          async (value) =>
-            await imageDimensionChecker(
-              HeroBannerAdsUrlWidth,
-              HeroBannerAdsUrlHeight,
-              value
-            )
-        )
         .required('Image is required')
     })
     .required();
@@ -121,13 +94,7 @@ const HeroBanner = () => {
   //hero banner update schema
   const heroBannerUpdateSchema = yup
     .object({
-      headerText: yup
-        .string()
-        .matches(
-          /^[a-zA-Z\s]+$/,
-          'Header Title must contain only letters and spaces'
-        )
-        .required('This field is required'),
+      headerText: yup.string().required('This field is required'),
       subText: yup.string().trim().required('This field is required'),
       image: yup.lazy((value) => {
         if (typeof value === 'object') {
@@ -136,16 +103,6 @@ const HeroBanner = () => {
             .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
-            .test(
-              'fileDimension',
-              `Image should be width ${HeroBannerImageUrlWidthForWeb}px and height ${HeroBannerImageUrlHeightForWeb}px`,
-              async (value) =>
-                await imageDimensionChecker(
-                  HeroBannerImageUrlWidthForWeb,
-                  HeroBannerImageUrlHeightForWeb,
-                  value
-                )
-            )
             .required('Image is required');
         } else {
           return yup.string().notRequired();
@@ -158,16 +115,6 @@ const HeroBanner = () => {
             .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
-            .test(
-              'fileDimension',
-              `Image should be width ${HeroBannerAdsUrlWidth}px and height ${HeroBannerAdsUrlHeight}px`,
-              async (value) =>
-                await imageDimensionChecker(
-                  HeroBannerAdsUrlWidth,
-                  HeroBannerAdsUrlHeight,
-                  value
-                )
-            )
             .required('Image is required');
         } else {
           return yup.string().notRequired();
@@ -434,7 +381,7 @@ const HeroBanner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`}
+                            lengthInfo={`(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`}
                             aspectRatioInfo={
                               HeroBannerImageUrlWidthForWeb /
                               HeroBannerImageUrlHeightForWeb
@@ -452,7 +399,7 @@ const HeroBanner = () => {
                         <div className="col-lg-8">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Width: ${HeroBannerAdsUrlWidth}px X Height: ${HeroBannerAdsUrlHeight}px)`}
+                            lengthInfo={`(Recommended size: Width: ${HeroBannerAdsUrlWidth}px X Height: ${HeroBannerAdsUrlHeight}px)`}
                             aspectRatioInfo={
                               HeroBannerAdsUrlWidth / HeroBannerAdsUrlHeight
                             }

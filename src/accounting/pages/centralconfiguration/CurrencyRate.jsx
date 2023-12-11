@@ -1,53 +1,53 @@
-import React, { Fragment, useState } from "react";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import React, { Fragment, useState } from 'react';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   formatDatewithMonth,
-  formatDatewithTime,
-} from "../../../utilities/dateFormatter";
-import { API } from "../../api/endpoints";
-import { CreateorUpdateCurrencyRate } from "../../components/centralconfiguration";
-import CommonCardHeader from "../../components/common/CommonCardHeader";
-import CommonFilterFields from "../../components/common/CommonFilterFields";
-import CommonTable from "../../components/common/CommonTable";
-import useExcelDownload from "../../hooks/use-download-excel";
-import useGET from "../../hooks/use-get.hook";
-import useIsSearching from "../../hooks/useIsSearching";
-import CurrencyList from "../../utils/CurrencyList.json";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
+  formatDatewithTime
+} from '../../../utilities/dateFormatter';
+import { API } from '../../api/endpoints';
+import { CreateorUpdateCurrencyRate } from '../../components/centralconfiguration';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonTable from '../../components/common/CommonTable';
+import useExcelDownload from '../../hooks/use-download-excel';
+import useGET from '../../hooks/use-get.hook';
+import useIsSearching from '../../hooks/useIsSearching';
+import CurrencyList from '../../utils/CurrencyList.json';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
   name: name,
-  code: code,
+  code: code
 }));
 
 const searchFields = [
   {
-    label: "Currency code",
-    name: "CurrencyInformationId",
-    type: "dropdown",
+    label: 'Currency code',
+    name: 'CurrencyInformationId',
+    type: 'dropdown',
     asyncOptionsUrl: API.currencydropdownyear,
-    dataLabel: "code",
-    dataValue: "id",
-    placeholder: "Enter Currency code",
+    dataLabel: 'code',
+    dataValue: 'id',
+    placeholder: 'Enter Currency code'
   },
   {
-    label: "Rate For Date",
-    name: "RateForDate",
-    type: "date",
-    placeholder: "Select Rate Date",
+    label: 'Rate For Date',
+    name: 'RateForDate',
+    type: 'date',
+    placeholder: 'Select Rate Date'
   },
   {
-    label: "Rate At Buy",
-    name: "RateAtBuy",
-    type: "text",
-    placeholder: "Select Buy Rate",
+    label: 'Rate At Buy',
+    name: 'RateAtBuy',
+    type: 'text',
+    placeholder: 'Select Buy Rate'
   },
   {
-    label: "Rate At Sale",
-    name: "RateAtSale",
-    type: "text",
-    placeholder: "Select Sale Rate",
-  },
+    label: 'Rate At Sale',
+    name: 'RateAtSale',
+    type: 'text',
+    placeholder: 'Select Sale Rate'
+  }
 ];
 
 const { CONFIG_TITLE_TXT, CURRENCY_RATE_TXT } = BREADCRUMB_TEXT.config;
@@ -63,25 +63,25 @@ const CurrencyRate = () => {
 
   //heding table
   const headings = [
-    { label: "Currency Code", className: "w-25", key: "currencyCode" },
-    { label: "Currency Name", className: "w-25", key: "currencyName" },
+    { label: 'Currency Code', className: 'w-25', key: 'currencyCode' },
+    { label: 'Currency Name', className: 'w-25', key: 'currencyName' },
     {
-      label: "Order",
-      className: "w-10",
-      key: "serialNo",
+      label: 'Order',
+      className: 'w-10',
+      key: 'serialNo'
     },
     {
-      label: "Date",
-      className: "w-25",
-      key: "rateForDate",
+      label: 'Date',
+      className: 'w-25',
+      key: 'rateForDate',
       render: (value) => {
         if (value) {
           return formatDatewithTime(value);
         }
-      },
+      }
     },
-    { label: "Buy Rate", className: "w-25", key: "rateAtBuy" },
-    { label: "Sale Rate", className: "w-25", key: "rateAtSale" },
+    { label: 'Buy Rate', className: 'w-25', key: 'rateAtBuy' },
+    { label: 'Sale Rate', className: 'w-25', key: 'rateAtSale' }
   ];
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const currencyexport = API.CurrencyRateExport;
@@ -89,7 +89,7 @@ const CurrencyRate = () => {
   // All Functionality
 
   const handleExport = () => {
-    const fileName = "CurrencyRateData";
+    const fileName = 'CurrencyRateData';
     downloadExcel(currencyexport, searchValues, fileName);
   };
 
@@ -98,14 +98,14 @@ const CurrencyRate = () => {
   };
   const handleCloseBtn = () => {
     setAddBtn(false);
-    setEdititem("");
-    setTitle("");
+    setEdititem('');
+    setTitle('');
   };
 
   const handleCloseForm = () => {
     setAddBtn(false);
   };
-  
+
   // check is searching or not
   const isSearching = useIsSearching(searchValues);
 
@@ -115,8 +115,8 @@ const CurrencyRate = () => {
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     {
       ...searchValues,
-      RateForDate: formatDatewithMonth(searchValues?.RateForDate),
-    },
+      RateForDate: formatDatewithMonth(searchValues?.RateForDate)
+    }
   );
 
   return (
@@ -131,7 +131,7 @@ const CurrencyRate = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={"Currency Rate"}
+              title={'Currency Rate'}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

@@ -1,9 +1,10 @@
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
+import { dateFormatter } from '../../tour-utils/dateFormatter';
 
 export const packageBookingFormDefaultValues = {
   invoiceAddress: null,
-  bookingDate: null,
+  bookingDate: dateFormatter(new Date()),
   mobileNumber: null,
   bookingEmail: null,
   bookingName: null,
@@ -12,10 +13,10 @@ export const packageBookingFormDefaultValues = {
   tourName: null,
   tourLocation: null,
   inquiryLocation: null,
-  tourDirection: 0,
-  travelMode: 0,
-  packageFor: 0,
-  packageMode: 0,
+  tourDirection: null,
+  travelMode: null,
+  packageFor: null,
+  packageMode: null,
   noOfNights: null,
   noOfDays: null,
   activityDuration: null,
@@ -24,7 +25,7 @@ export const packageBookingFormDefaultValues = {
   tourDescription: '',
   paymentInstruction: null,
   remarks: null,
-  refundPolicyId: 0,
+  refundPolicyId: null,
   childPolicies: [],
   otherPolicy: null,
   packageCostPrice: null,
@@ -52,47 +53,68 @@ export function getPackageBookingFormSchema() {
   const adultSchema = yup.array().of(
     yup.object().shape({
       name: yup.string().notRequired(),
-      mobileNumber: yup.string().notRequired(),
-      emailAddress: yup.string().email().notRequired(),
+      mobileNumber: yup
+        .string()
+        .matches(/^[0-9\,\-\+\(\)\s]*$/gm, 'Invalid character used') //eslint-disable-line
+        .notRequired(),
+      emailAddress: yup
+        .string()
+        .email('Email is not properly formatted')
+        .notRequired(),
       nidCardNumber: yup.string().notRequired(),
       age: yup
         .number()
         // .min(1, 'Minimum age is 1')
         .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Please enter a number')
         .notRequired(),
-      gender: yup.number().notOneOf([0]).typeError('').notRequired()
+      gender: yup.number().typeError('').notRequired()
     })
   );
 
   const childSchema = yup.array().of(
     yup.object().shape({
       name: yup.string().notRequired(),
-      mobileNumber: yup.string().notRequired(),
-      emailAddress: yup.string().email().notRequired(),
+      mobileNumber: yup
+        .string()
+        .matches(/^[0-9\,\-\+\(\)\s]*$/gm, 'Invalid character used') //eslint-disable-line
+        .notRequired(),
+      emailAddress: yup
+        .string()
+        .email('Email is not properly formatted')
+        .notRequired(),
       nidCardNumber: yup.string().notRequired(),
       age: yup
         .number()
         // .min(3, 'Minimum age is 3')
         // .max(12, 'Maximum age is 12')
         .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Please enter a number')
         .notRequired(),
-      gender: yup.number().notOneOf([0]).typeError('').notRequired()
+      gender: yup.number().typeError('').notRequired()
     })
   );
 
   const infantSchema = yup.array().of(
     yup.object().shape({
       name: yup.string().notRequired(),
-      mobileNumber: yup.string().notRequired(),
-      emailAddress: yup.string().email().notRequired(),
+      mobileNumber: yup
+        .string()
+        .matches(/^[0-9\,\-\+\(\)\s]*$/gm, 'Invalid character used') //eslint-disable-line
+        .notRequired(),
+      emailAddress: yup
+        .string()
+        .email('Email is not properly formatted')
+        .notRequired(),
       nidCardNumber: yup.string().notRequired(),
       age: yup
         .number()
         // .min(1, 'Minimum age is 1')
         // .max(2, 'Maximum age is 2')
         .transform((val, orig) => (orig == '' ? undefined : val))
+        .typeError('Please enter a number')
         .notRequired(),
-      gender: yup.number().notOneOf([0]).typeError('').notRequired()
+      gender: yup.number().typeError('').notRequired()
     })
   );
 
@@ -114,7 +136,10 @@ export function getPackageBookingFormSchema() {
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid date')
         .required('Booking date is required'),
-      mobileNumber: yup.string().required('Mobile number is required'),
+      mobileNumber: yup
+        .string()
+        .matches(/^[0-9\,\-\+\(\)\s]*$/gm, 'Invalid character used') //eslint-disable-line
+        .required('Mobile number is required'),
       bookingEmail: yup
         .string()
         .email('Email is not properly formatted')
@@ -122,30 +147,31 @@ export function getPackageBookingFormSchema() {
       bookingName: yup.string().required('Booking name is required'),
 
       // booking information
-      tourCode: yup.string().required('Tour code is required'),
+      tourCode: yup
+        .string()
+        .max(5, 'Tour code should be maximum 5 characters')
+        .required('Tour code is required'),
       tourPackageId: yup.number().notRequired(), // for payload use only
       tourName: yup.string().required('Tour name is required'),
       tourLocation: yup.mixed().required('Tour location is required'),
-      inquiryLocation: yup.mixed().required(), // for payload use only
+      inquiryLocation: yup.mixed().when(['tourLocation'], {
+        is: (tourLocation) => tourLocation,
+        then: (schema) => schema.notRequired(),
+        otherwise: (schema) => schema.required()
+      }), // for payload use only
       tourDirection: yup
         .string()
         .oneOf(['IN_BOUND', 'OUT_BOUND'], 'Select an option')
-        .notOneOf([0])
         .required('Tour direction is required'),
       travelMode: yup
         .string()
         .oneOf(['WITH_FLIGHT', 'WITHOUT_FLIGHT'], 'Select an option')
-        .notOneOf([0])
         .required('Travel mode is required'),
       packageMode: yup
         .string()
         .oneOf(['NIGHT_STAY', 'ACTIVITY_BASED'], 'Select an option')
-        .notOneOf([0])
         .required('Package mode is required'),
-      packageFor: yup
-        .number()
-        .notOneOf([0])
-        .required('Package for is required'),
+      packageFor: yup.number().required('Package for is required'),
       noOfNights: yup
         .number()
         .min(0, 'Minimum number of nights is 0')
@@ -307,7 +333,12 @@ export function resetTourPackageFormFields(resetField = () => {}) {
   });
 }
 
-export function setTourPackageFormSection(data, setValue, trigger) {
+export function setTourPackageFormSection(
+  data,
+  setValue = () => {},
+  locations = [],
+  trigger = () => {}
+) {
   setValue('isHajjUmrah', data?.isHajjUmrahPackage ? true : false);
 
   // booking information
@@ -332,6 +363,12 @@ export function setTourPackageFormSection(data, setValue, trigger) {
   } else if (data?.locationId && !data?.inquiryLocation) {
     // for single tour-package api response, where inquiryLocation is not present
     setValue('tourLocation', data?.locationId);
+    const selectedLocation = locations?.find(
+      (location) => location?.value === data?.locationId
+    );
+    if (selectedLocation?.value) {
+      setValue('inquiryLocation', selectedLocation?.label);
+    }
   }
   setValue('travelMode', data?.travelMode);
   setValue('packageFor', data?.tourAudienceId);
@@ -363,15 +400,19 @@ export function setTourPackageFormSection(data, setValue, trigger) {
   trigger && trigger(fieldsToReValidate);
 }
 
-export function setPackageBookingForm(data, setValue) {
+export function setPackageBookingForm(
+  data,
+  setValue = () => {},
+  locations = []
+) {
   // booking customer info
   setValue('bookingName', data?.name);
   setValue('bookingEmail', data?.email);
   setValue('invoiceAddress', data?.address);
-  setValue('bookingDate', data?.bookingDate);
+  data?.bookingDate && setValue('bookingDate', data?.bookingDate);
   setValue('mobileNumber', data?.mobileNumber);
 
-  setTourPackageFormSection(data, setValue);
+  setTourPackageFormSection(data, setValue, locations);
   setValue('journeyDate', data?.journeyDate);
 
   // traveler information
