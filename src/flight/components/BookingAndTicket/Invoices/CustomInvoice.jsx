@@ -102,8 +102,10 @@ const CustomInvoice = ({
                         error ? 'border-danger' : ''
                       }`}
                       type="number"
-                      min={0}
-                      {...field}
+                      value={field.value}
+                      onChange={(e) =>
+                        field.onChange(e.target.value.slice(0, 15))
+                      }
                     />
                   );
                 }}
