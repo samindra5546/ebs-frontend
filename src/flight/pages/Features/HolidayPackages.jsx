@@ -10,7 +10,6 @@ import useUrlPagination from '../../hooks/useUrlPagination';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import ImageDropzone from '../../components/Common/ImageDropzone';
-import { imageDimensionChecker } from '../../helpers/utilities';
 import HolidayPackagesTable from '../../components/Features/HolidayPackages/HolidayPackagesTable';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 
@@ -113,16 +112,6 @@ const HolidayPackages = () => {
             .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
-            .test(
-              'fileDimension',
-              `Image should be width ${HolidayPackageImageWidth}px and height ${HolidayPackageImageHeight}px`,
-              async (value) =>
-                await imageDimensionChecker(
-                  HolidayPackageImageWidth,
-                  HolidayPackageImageHeight,
-                  value
-                )
-            )
             .required('Image is required');
         } else {
           return yup.string().required();
@@ -365,7 +354,7 @@ const HolidayPackages = () => {
                         <div className="col-lg-7" id="val-image">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={'(Width: 24px X Height: 24px)'}
+                            lengthInfo={`(Recommended size: Width: ${HolidayPackageImageWidth} px X Height: ${HolidayPackageImageHeight} px)`}
                             aspectRatioInfo={
                               HolidayPackageImageWidth /
                               HolidayPackageImageHeight

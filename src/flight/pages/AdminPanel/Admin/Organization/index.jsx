@@ -10,6 +10,7 @@ import useFlightUpdate from '../../../../hooks/useFlightUpdate';
 import useUrlPagination from '../../../../hooks/useUrlPagination';
 import useValidatedForm from '../../../../hooks/useValidatedForm';
 import { organizationSchema } from './validation';
+import FormContainerAccordion from '../../../../components/Common/FormContainerAccordion';
 
 const Organization = () => {
   const [organizationId, setOrganizationId] = useState('');
@@ -37,7 +38,9 @@ const Organization = () => {
     {
       enabled: !!organizationId,
       cacheTime: 0,
-      onSuccess: ({ data }) => setFormData(data)
+      onSuccess: ({ data }) => {
+        setFormData(data);
+      }
     }
   );
 
@@ -57,6 +60,7 @@ const Organization = () => {
       onSuccess: () => {
         refetchAllOrganizations();
         clearFormData();
+        setActiveKey('');
       }
     });
   //#endregion
@@ -96,7 +100,17 @@ const Organization = () => {
   return (
     <Fragment>
       <PageTitle activeMenu="Organization" motherMenu="Configuration" />
-
+      {/* <FormContainerAccordion
+        title={`${organizationId ? 'Update' : '+ Create'} Organization`}
+        id={organizationId}>
+        <OrganizationForm
+          control={control}
+          isLoading={orgAddLoading || orgUpdateLoading}
+          isUpdating={!!organizationId}
+          handleFormSubmit={handleFormSubmit}
+          formReset={clearFormData}
+        />
+      </FormContainerAccordion> */}
       <div className="row">
         <div className="col-lg-12">
           <div className="card">

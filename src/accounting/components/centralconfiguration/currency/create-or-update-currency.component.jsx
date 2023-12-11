@@ -1,30 +1,30 @@
 // External Import
-import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useEffect, useState } from "react";
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useEffect, useState } from 'react';
 
-import { useForm } from "react-hook-form";
+import { useForm } from 'react-hook-form';
 
 // Internal Import
 
-import { notifySuccess } from "../../../../flight/components/SharedLayouts/Toaster";
-import { API } from "../../../api/endpoints";
-import usePost from "../../../hooks/use-post.hook";
-import usePut from "../../../hooks/use-put.hook";
-import { CRUD_ACTION_TYPE } from "../../../utils/crudActionTypes";
-import { FORM_TEXTS } from "../../../utils/formText";
-import CommonInputFields from "../../common/CommonInputFields";
-import CurrencyValidationSchema from "../validation/currency-validation-schema";
-import CurrencyList from "../../../utils/CurrencyList.json";
+import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
+import { API } from '../../../api/endpoints';
+import usePost from '../../../hooks/use-post.hook';
+import usePut from '../../../hooks/use-put.hook';
+import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
+import { FORM_TEXTS } from '../../../utils/formText';
+import CommonInputFields from '../../common/CommonInputFields';
+import CurrencyValidationSchema from '../validation/currency-validation-schema';
+import CurrencyList from '../../../utils/CurrencyList.json';
 
 export const CreateorUpdateCurrency = ({
   closebtn,
   edititem,
   title,
-  refetch,
+  refetch
 }) => {
   const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
     name: name,
-    code: code,
+    code: code
   }));
 
   const {
@@ -33,11 +33,11 @@ export const CreateorUpdateCurrency = ({
     reset,
     control,
     setValue,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(CurrencyValidationSchema),
     defaultValues: {
-      isActive: true,
+      isActive: true
     },
     values: {
       currencyCode: edititem?.currencyCode,
@@ -46,11 +46,9 @@ export const CreateorUpdateCurrency = ({
       currencyUnitName: edititem?.currencyUnitName,
       currencySubUnitName: edititem?.currencySubUnitName,
       baseCurrYn: edititem?.baseCurrYn,
-      isActive: edititem?.isActive,
-    },
+      isActive: edititem?.isActive
+    }
   });
-
-
 
   // const fetchApiData = async () => {
   //   const basecurrency = API.basecurrency;
@@ -65,16 +63,16 @@ export const CreateorUpdateCurrency = ({
   // clear form data
   const fnClear = () => {
     if (title === CRUD_ACTION_TYPE.UPDATE) {
-      setValue("currencyCode", edititem?.currencyCode);
-      setValue("currencyName", edititem?.currencyName);
-      setValue("currencySymbol", edititem?.currencySymbol);
-      setValue("currencyUnitName", edititem?.currencyUnitName);
-      setValue("currencySubUnitName", edititem?.currencySubUnitName);
-      setValue("baseCurrYn", edititem?.baseCurrYn);
-      setValue("isActive", edititem?.isActive);
+      setValue('currencyCode', edititem?.currencyCode);
+      setValue('currencyName', edititem?.currencyName);
+      setValue('currencySymbol', edititem?.currencySymbol);
+      setValue('currencyUnitName', edititem?.currencyUnitName);
+      setValue('currencySubUnitName', edititem?.currencySubUnitName);
+      setValue('baseCurrYn', edititem?.baseCurrYn);
+      setValue('isActive', edititem?.isActive);
     } else {
       reset();
-      setValue("isActive", true);
+      setValue('isActive', true);
     }
   };
 
@@ -86,7 +84,7 @@ export const CreateorUpdateCurrency = ({
     notifySuccess(message);
     closebtn();
     refetch();
-    fnClear()
+    fnClear();
   };
   //post weekend
   const CurrencyapiEndpoint = API.AddCurrency;
@@ -96,7 +94,7 @@ export const CreateorUpdateCurrency = ({
   const CurrencyUpdateEndpoint = API.getupdateCurrency;
   const { mutate: CurrencyUpdate, isLoading: Isloading } = usePut(
     CurrencyUpdateEndpoint,
-    onSuccess,
+    onSuccess
   );
 
   const onSubmit = (data) => {
@@ -110,10 +108,10 @@ export const CreateorUpdateCurrency = ({
 
   const getSelectedValue = (obj) => {
     console.log(obj);
-    setValue("currencyName", obj?.name);
-    const words = obj?.name.split(" ");
+    setValue('currencyName', obj?.name);
+    const words = obj?.name.split(' ');
     const lastWord = words[words.length - 1];
-    setValue("currencyUnitName", lastWord);
+    setValue('currencyUnitName', lastWord);
   };
 
   const handleKeyPress = (event) => {
@@ -135,13 +133,13 @@ export const CreateorUpdateCurrency = ({
                 {/* <div className="col-lg-8"> */}
                 <CommonInputFields
                   label="Currency Code"
-                  name={"currencyCode"}
+                  name={'currencyCode'}
                   placeholder=""
                   required={true}
                   dataLabel="code"
                   dataValue="code"
                   options={currencyData}
-                  type={"dropdown"}
+                  type={'dropdown'}
                   control={control}
                   errors={errors}
                   getSelectedValue={getSelectedValue}
@@ -151,8 +149,7 @@ export const CreateorUpdateCurrency = ({
               <div className="form-group mb-3 row">
                 <label
                   className="col-lg-4 col-form-label"
-                  htmlFor="val-currencyName"
-                >
+                  htmlFor="val-currencyName">
                   Currency Name
                   <span className="text-danger">&nbsp;*</span>
                 </label>
@@ -163,7 +160,7 @@ export const CreateorUpdateCurrency = ({
                     id="val-currencyName"
                     name="val-currencyName"
                     placeholder="Enter Currency Name"
-                    {...register("currencyName")}
+                    {...register('currencyName')}
                     onKeyPress={handleKeyPress}
                   />
                   {errors && (
@@ -177,8 +174,7 @@ export const CreateorUpdateCurrency = ({
               <div className="form-group mb-3 row">
                 <label
                   className="col-lg-4 col-form-label"
-                  htmlFor="val-currencySymbol"
-                >
+                  htmlFor="val-currencySymbol">
                   Symbol
                   <span className="text-danger">&nbsp;*</span>
                 </label>
@@ -189,7 +185,7 @@ export const CreateorUpdateCurrency = ({
                     id="val-currencySymbol"
                     name="val-currencySymbol"
                     placeholder="Enter currencySymbol"
-                    {...register("currencySymbol")}
+                    {...register('currencySymbol')}
                   />
                   {errors && (
                     <p className="text-danger m-0">
@@ -213,7 +209,7 @@ export const CreateorUpdateCurrency = ({
                     id="val-currencyUnitName"
                     name="val-currencyUnitName"
                     placeholder="Enter unit Name"
-                    {...register("currencyUnitName")}
+                    {...register('currencyUnitName')}
                     onKeyPress={handleKeyPress}
                   />
                   {errors && (
@@ -227,8 +223,7 @@ export const CreateorUpdateCurrency = ({
               <div className="form-group mb-3 row">
                 <label
                   className="col-lg-4 col-form-label"
-                  htmlFor="val-currencySubUnitName"
-                >
+                  htmlFor="val-currencySubUnitName">
                   Sub Unit
                   <span className="text-danger">&nbsp;*</span>
                 </label>
@@ -239,7 +234,7 @@ export const CreateorUpdateCurrency = ({
                     id="val-currencySubUnitName"
                     name="val-currencySubUnitName"
                     placeholder="Enter currencySubUnitName "
-                    {...register("currencySubUnitName")}
+                    {...register('currencySubUnitName')}
                     onKeyPress={handleKeyPress}
                   />
                   {errors && (
@@ -260,7 +255,7 @@ export const CreateorUpdateCurrency = ({
                     id="val-isActive"
                     name="val-isActive"
                     placeholder="Enter isActive "
-                    {...register("isActive")}
+                    {...register('isActive')}
                     // checked
                   />
 
@@ -273,7 +268,6 @@ export const CreateorUpdateCurrency = ({
                     </p>
                   )}
                 </div>
-
               </div>
             </div>
 
@@ -286,8 +280,7 @@ export const CreateorUpdateCurrency = ({
               <button
                 type="button"
                 className="btn btn-danger mt-2"
-                onClick={fnClear}
-              >
+                onClick={fnClear}>
                 {FORM_TEXTS.CLEAR}
               </button>
             </div>

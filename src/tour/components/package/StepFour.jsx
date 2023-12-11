@@ -107,7 +107,8 @@ const StepFour = ({
 
                 return result.discountPrice >= 0;
               },
-              message: 'At most discount price could be Package Sales Price (Web)'
+              message:
+                'At most discount price could be Package Sales Price (Web)'
             });
           }
         )
@@ -697,8 +698,8 @@ const StepFour = ({
                       {discount
                         ? calcValue.discountPrice.toFixed(2)
                         : currentMarkUp
-                        ? calcValue?.salePrice.toFixed(2)
-                        : calcValue.netPrice.toFixed(2)}{' '}
+                          ? calcValue?.salePrice.toFixed(2)
+                          : calcValue.netPrice.toFixed(2)}{' '}
                       BDT
                     </h4>
                   </div>

@@ -15,6 +15,7 @@ import {
   CustomSelect
 } from '../../components/hook-form-components';
 import TourPageTitle from '../../components/common/TourPageTitle';
+import moment from 'moment';
 
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -24,19 +25,30 @@ const TourPackageReport = () => {
   const tourReportSchema = yup
     .object({
       packageModeList: yup.mixed().required('Select a package type'),
-      fromDate: yup.date().required('Select a start date'),
+      fromDate: yup
+        .date()
+        .required('Select a start date')
+        .typeError('Please provide a valid start date'),
       toDate: yup
         .date()
         .required('Select an end date')
         .min(yup.ref('fromDate'), 'End date must be after start date')
+        .typeError('Please provide a valid end date')
     })
     .required();
 
-  const { control, handleSubmit, reset, setValue, register, getValues } =
-    useForm({
-      mode: 'all',
-      resolver: yupResolver(tourReportSchema)
-    });
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setValue,
+    register,
+    getValues,
+    clearErrors
+  } = useForm({
+    mode: 'all',
+    resolver: yupResolver(tourReportSchema)
+  });
 
   // get all packge mode list
   const { refetch: packageModeListRefetch, data: packageModeList } =
@@ -131,6 +143,10 @@ const TourPackageReport = () => {
     mutate: summaryReportExcelMutate,
     isLoading: summaryReportExcelLoading
   } = useTourPostFile(`/tourReports/summaryReport/exportExcel`);
+
+  const formattedDate = (x) => {
+    return moment.utc(x).local().format('YYYY-MM-DDTHH:mm:ss.SSS');
+  };
   //
 
   const createRequestBody = (data) => {
@@ -145,8 +161,8 @@ const TourPackageReport = () => {
       .join();
 
     const reqBody = {
-      fromDate: data?.fromDate,
-      toDate: data?.toDate,
+      fromDate: formattedDate(data?.fromDate),
+      toDate: formattedDate(data?.toDate),
       isBookingDate: data?.isBookingDate,
       tourPackageIds: reportPackageList,
       locationIds: reportLocationList,
@@ -186,9 +202,8 @@ const TourPackageReport = () => {
       'reportLocationList'
     ]; // Add your field names
     fieldsToReset.forEach((field) => setValue(field, ''));
+    clearErrors();
   };
-
-  console.log({ detailReportExcelLoading });
 
   return (
     <div>
@@ -429,4 +444,3 @@ const TourPackageReport = () => {
 };
 
 export default TourPackageReport;
-

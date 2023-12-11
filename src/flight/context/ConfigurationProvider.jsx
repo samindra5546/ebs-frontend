@@ -30,14 +30,23 @@ const ConfigurationProvider = ({ children }) => {
         CompanyImageWidthHeight: '200',
         SpecialOfferImageWidth: '294',
         SpecialOfferImageHeight: '180',
-        HolidayPackageImageWidth: '24',
-        HolidayPackageImageHeight: '24'
+        HolidayPackageImageWidth: '650',
+        HolidayPackageImageHeight: '200'
       }
     }
-  } = useQuery(['configuration'], async () => {
-    const { data } = await axios('/configuration.json');
-    return data;
-  });
+  } = useQuery(
+    ['configuration'],
+    async () => {
+      const { data } = await axios('/configuration.json');
+      return data;
+    },
+    {
+      retry: false,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false
+    }
+  );
 
   return (
     <ConfigurationContext.Provider value={configuration}>

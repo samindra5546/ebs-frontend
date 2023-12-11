@@ -1,16 +1,17 @@
-import React, { Fragment, useState } from 'react';
-import PageTitle from '../../components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../hooks/useUrlPagination';
-import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
-import { useQuery } from '@tanstack/react-query';
-import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import TablePagination from '../../components/Common/TableComponents/TablePagination';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useState } from 'react';
+import { Table } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
+import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
+import TablePagination from '../../components/Common/TableComponents/TablePagination';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
-import { Table } from 'react-bootstrap';
+import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
+import useUrlPagination from '../../hooks/useUrlPagination';
 
 const RefundReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -67,6 +68,7 @@ const RefundReport = () => {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -126,18 +128,11 @@ const RefundReport = () => {
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
-                          <input
-                            type="date"
-                            className="form-control"
-                            id="fromDate"
+                          <DatePickerController
                             name="fromDate"
-                            {...register('fromDate')}
+                            control={control}
+                            isQueryField
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.fromDate?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -151,18 +146,11 @@ const RefundReport = () => {
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
-                          <input
-                            type="Date"
-                            className="form-control"
-                            id="toDate"
+                          <DatePickerController
                             name="toDate"
-                            {...register('toDate')}
+                            control={control}
+                            isQueryField
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.toDate?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -398,7 +386,7 @@ const RefundReport = () => {
                           <React.Fragment key={i}>
                             <tr>
                               <td>{(page - 1) * size + (i + 1)}</td>
-                              <td>{data?.userId}</td>
+                              <td>{data?.userCode}</td>
                               <td className="frozen-column">
                                 {data?.userName}
                               </td>

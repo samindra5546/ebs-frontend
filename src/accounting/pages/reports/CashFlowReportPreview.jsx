@@ -1,24 +1,24 @@
-import React, { Fragment, useCallback, useRef, useState } from "react";
-import { Table } from "react-bootstrap";
-import { BsFiletypePdf } from "react-icons/bs";
-import { SiMicrosoftexcel } from "react-icons/si";
-import { useLocation } from "react-router-dom";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
+import React, { Fragment, useCallback, useRef, useState } from 'react';
+import { Table } from 'react-bootstrap';
+import { BsFiletypePdf } from 'react-icons/bs';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import { useLocation } from 'react-router-dom';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
   dateFormatter,
-  formatDatewithMonth,
-} from "../../../utilities/dateFormatter";
-import { exportPdfAndSaveAsync } from "../../../utilities/exportPdfUtils";
-import { API } from "../../api/endpoints";
-import CommonTooltip from "../../components/common/CommonTooltip";
-import useGET from "../../hooks/use-get.hook";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
-import { exportToExcel } from "../../utils/exportToExcel";
-import { FORM_TEXTS } from "../../utils/formText";
+  formatDatewithMonth
+} from '../../../utilities/dateFormatter';
+import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
+import { API } from '../../api/endpoints';
+import CommonTooltip from '../../components/common/CommonTooltip';
+import useGET from '../../hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { exportToExcel } from '../../utils/exportToExcel';
+import { FORM_TEXTS } from '../../utils/formText';
 
-const formatter = new Intl.NumberFormat("en-US", {
-  style: "decimal",
-  currency: "BDT",
+const formatter = new Intl.NumberFormat('en-US', {
+  style: 'decimal',
+  currency: 'BDT'
 });
 
 const { REPORT_TITLE_TXT, CASHFLOW_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
@@ -46,11 +46,11 @@ const CashFlowReportPreview = () => {
     isLoading: ChartDataLoading,
     isError,
     error,
-    refetch,
+    refetch
   } = useGET(
     API.GetCashFlowReport,
     queryParams,
-    Boolean(Object.values(queryParams).length),
+    Boolean(Object.values(queryParams).length)
   );
 
   const tableData = data?.data?.data ?? [];
@@ -61,7 +61,7 @@ const CashFlowReportPreview = () => {
 
   const fnRenderRows = (tData) => {
     const fnCheckIsHeading = (status) => {
-      if (status === "H") {
+      if (status === 'H') {
         return true;
       } else {
         return false;
@@ -69,20 +69,20 @@ const CashFlowReportPreview = () => {
     };
 
     const fnTextStyle = (status) => {
-      if (status === "T") {
-        return "fw-bold px-4";
-      } else if (status === "H") {
-        return "fw-bold";
-      } else if (status === "N") {
-        return "fw-normal px-4";
+      if (status === 'T') {
+        return 'fw-bold px-4';
+      } else if (status === 'H') {
+        return 'fw-bold';
+      } else if (status === 'N') {
+        return 'fw-normal px-4';
       }
     };
 
     const fnAmountTextStyle = (status) => {
-      if (status === "T") {
-        return "p-2 text-end fw-bold";
+      if (status === 'T') {
+        return 'p-2 text-end fw-bold';
       } else {
-        return "p-2 text-end";
+        return 'p-2 text-end';
       }
     };
 
@@ -92,31 +92,26 @@ const CashFlowReportPreview = () => {
           {/* description */}
           <td
             colSpan={fnCheckIsHeading(item?.status) ? 3 : 1}
-            className={fnTextStyle(item?.status || "N")}
+            className={fnTextStyle(item?.status || 'N')}
             style={{
-              background: fnCheckIsHeading(item?.status)
-                ? "#e1e1e3"
-                : "default",
-            }}
-          >
-            {item?.description || ""}
+              background: fnCheckIsHeading(item?.status) ? '#e1e1e3' : 'default'
+            }}>
+            {item?.description || ''}
           </td>
           {/* previous Year Amount */}
           <td
-            className={`${fnAmountTextStyle(item?.status || "N")} ${
-              fnCheckIsHeading(item?.status) ? "d-none" : "d-inline-bloc"
-            }`}
-          >
+            className={`${fnAmountTextStyle(item?.status || 'N')} ${
+              fnCheckIsHeading(item?.status) ? 'd-none' : 'd-inline-bloc'
+            }`}>
             {item?.previousYearAmt > 0
               ? formatter.format(item?.previousYearAmt)
               : `(${formatter.format(Math.abs(item?.previousYearAmt))})`}
           </td>
           {/* present year amount */}
           <td
-            className={`${fnAmountTextStyle(item?.status || "N")} ${
-              fnCheckIsHeading(item?.status) ? "d-none" : "d-inline-bloc"
-            }`}
-          >
+            className={`${fnAmountTextStyle(item?.status || 'N')} ${
+              fnCheckIsHeading(item?.status) ? 'd-none' : 'd-inline-bloc'
+            }`}>
             {item?.presentYearAmt > 0
               ? formatter.format(item?.presentYearAmt)
               : `(${formatter.format(Math.abs(item?.presentYearAmt))})`}
@@ -127,7 +122,7 @@ const CashFlowReportPreview = () => {
 
     if (tData && tData?.length > 0) {
       return tData.map((item, index) =>
-        item?.status === "T" ? (
+        item?.status === 'T' ? (
           <Fragment key={index}>
             {fnReturnTableData(item)}
             <tr>
@@ -138,7 +133,7 @@ const CashFlowReportPreview = () => {
           </Fragment>
         ) : (
           <Fragment key={index}>{fnReturnTableData(item)}</Fragment>
-        ),
+        )
       );
     } else {
       return (
@@ -155,10 +150,10 @@ const CashFlowReportPreview = () => {
     return (
       arr?.length > 0 &&
       arr?.filter((item) => {
-        if (item.isParent !== "C") {
+        if (item.isParent !== 'C') {
           if (item.trailBalanceTrees && item.trailBalanceTrees.length > 0) {
             item.trailBalanceTrees = filteredByParentGlList(
-              item.trailBalanceTrees,
+              item.trailBalanceTrees
             );
           }
           return true;
@@ -170,15 +165,15 @@ const CashFlowReportPreview = () => {
 
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
-      if (obj?.status === "H") {
+      if (obj?.status === 'H') {
         return {
-          Details: obj?.description,
+          Details: obj?.description
         };
       } else {
         return {
           Details: obj?.description,
-          "Previous Year Amount": obj?.previousYearAmt,
-          "Present Year Amount": obj?.presentYearAmt,
+          'Previous Year Amount': obj?.previousYearAmt,
+          'Present Year Amount': obj?.presentYearAmt
         };
       }
     };
@@ -188,7 +183,7 @@ const CashFlowReportPreview = () => {
       CASHFLOW_REPORT_TXT,
       setIsLoading,
       transformProperties,
-      true,
+      true
     );
   };
 
@@ -202,24 +197,22 @@ const CashFlowReportPreview = () => {
 
       <div className="p-5 bg-white rounded ">
         <div className="d-flex justify-content-end gap-2 mb-2 me-3">
-          <CommonTooltip text={"PDF"}>
+          <CommonTooltip text={'PDF'}>
             <button
               onClick={() =>
                 exportPdfAndSaveAsync(reportRef, CASHFLOW_REPORT_TXT)
               }
               className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading}
-            >
+              disabled={isLoading}>
               <BsFiletypePdf className="fs-3" />
             </button>
           </CommonTooltip>
 
-          <CommonTooltip text={"Excel"}>
+          <CommonTooltip text={'Excel'}>
             <button
               onClick={handleExportExcel}
               className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading}
-            >
+              disabled={isLoading}>
               <SiMicrosoftexcel className="fs-3" />
             </button>
           </CommonTooltip>

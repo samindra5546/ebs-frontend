@@ -11,16 +11,16 @@ const InsuranceSupplier = lazy(() => import('./pages/InsuranceSupplier'));
 
 // -- Reservation
 const InsuranceInquiryList = lazy(() => import('./pages/InsuranceInquiryList'));
-const InsuranceInquiryRequestResponse = lazy(() =>
-  import('./pages/InsuranceInquiryRequestResponse')
+const InsuranceInquiryRequestResponse = lazy(
+  () => import('./pages/InsuranceInquiryRequestResponse')
 );
-const InsuranceInquiryCreation = lazy(() =>
-  import('./pages/InsuranceInquiryCreation')
+const InsuranceInquiryCreation = lazy(
+  () => import('./pages/InsuranceInquiryCreation')
 );
 const InsuranceBookings = lazy(() => import('./pages/InsuranceBookings'));
-const InsuranceBookingInvoices = lazy(() =>
-  import('./pages/InsuranceBookings/InsuranceBookingInvoices')
-);
+// const InsuranceBookingInvoices = lazy(
+//   () => import('./pages/InsuranceBookingInvoices')
+// );
 
 //#endregion
 
@@ -41,16 +41,20 @@ const InsuranceRoutes = [
     path: 'insurance-inquiry-creation',
     element: <InsuranceInquiryCreation />
   },
-  {
-    path: 'insurance-bookings/invoices/:bookingId',
-    element: <InsuranceBookingInvoices />
-  },
+  // {
+  //   path: 'insurance-bookings/invoices/:bookingId',
+  //   element: <InsuranceBookingInvoices />
+  // },
   {
     path: 'insurance-bookings',
     element: <InsuranceBookings />
   },
   {
     path: 'insurance-booking-setup',
+    element: <InsuranceBookingSetup />
+  },
+  {
+    path: 'insurance-booking-setup/:bookingId',
     element: <InsuranceBookingSetup />
   }
 ];

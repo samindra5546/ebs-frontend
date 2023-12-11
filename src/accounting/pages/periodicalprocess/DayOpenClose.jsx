@@ -1,39 +1,39 @@
-import React, { Fragment, useState } from "react";
-import { RiCheckboxCircleFill, RiCloseCircleFill } from "react-icons/ri";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import { formatDatewithMonth } from "../../../utilities/dateFormatter";
-import { API } from "../../api/endpoints";
-import CommonCardHeader from "../../components/common/CommonCardHeader";
-import CommonFilterFields from "../../components/common/CommonFilterFields";
-import CommonTable from "../../components/common/CommonTable";
-import CommonTooltip from "../../components/common/CommonTooltip";
-import CreateDayOpenClose from "../../components/periodicalprocess/CreateDayOpenClose";
-import useGET from "../../hooks/use-get.hook";
-import useIsSearching from "../../hooks/useIsSearching";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
+import React, { Fragment, useState } from 'react';
+import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { API } from '../../api/endpoints';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonTable from '../../components/common/CommonTable';
+import CommonTooltip from '../../components/common/CommonTooltip';
+import CreateDayOpenClose from '../../components/periodicalprocess/CreateDayOpenClose';
+import useGET from '../../hooks/use-get.hook';
+import useIsSearching from '../../hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 const { PPROCESS_TITLE_TXT, DAYOC_TXT } = BREADCRUMB_TEXT.pprocess;
 
 const headings = [
   {
-    label: "Branch Name",
-    className: "w-25",
-    key: "branchName",
+    label: 'Branch Name',
+    className: 'w-25',
+    key: 'branchName'
   },
   {
-    label: "Transaction Date",
-    className: "w-25",
-    key: "transDate",
+    label: 'Transaction Date',
+    className: 'w-25',
+    key: 'transDate',
     render: (value) => {
       if (value) {
         return formatDatewithMonth(value);
       }
-    },
+    }
   },
   {
-    label: "Status",
-    className: "w-20 text-center",
-    key: "isDateOpened",
+    label: 'Status',
+    className: 'w-20 text-center',
+    key: 'isDateOpened',
     render: (value) => {
       if (value === false) {
         return (
@@ -52,20 +52,20 @@ const headings = [
           </CommonTooltip>
         );
       }
-    },
-  },
+    }
+  }
 ];
 
 const searchFields = [
   {
-    label: "Branch",
-    name: "branchId",
-    type: "dropdown",
-    asyncOptionsUrl: API.Branchdropdownyear + "?isActive=true ",
-    dataLabel: "name",
-    dataValue: "id",
-    placeholder: "Select Branch",
-  },
+    label: 'Branch',
+    name: 'branchId',
+    type: 'dropdown',
+    asyncOptionsUrl: API.Branchdropdownyear + '?isActive=true ',
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Select Branch'
+  }
 ];
 
 const DayOpenClose = () => {
@@ -85,8 +85,8 @@ const DayOpenClose = () => {
     fetchAllOpenandCloseDay +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     {
-      ...searchValues,
-    },
+      ...searchValues
+    }
   );
 
   const handleAddBtn = () => {

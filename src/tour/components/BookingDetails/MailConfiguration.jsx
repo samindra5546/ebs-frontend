@@ -266,4 +266,3 @@ const MailConfiguration = ({ mailData, invoice }) => {
 };
 
 export default MailConfiguration;
-

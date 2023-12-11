@@ -90,4 +90,3 @@ export const useTourPostFile = (apiEndPoint, options = {}, config) =>
       }
     }
   );
-
