@@ -19,6 +19,7 @@ export const TravellerStatusSetup = () => {
 	const customerMobileRef = useRef(null);
 	const customerEmailRef = useRef(null);
 	const customerRemarksRef = useRef(null);
+	const [remarksLengthError, setRemarksLengthError] = useState(false);
 	const [bookingId, setBookingId] = useState('');
 	const [initialBookingStatus, setInitialBookingStatus] = useState('');
 	const [selectedBookingStatus, setSelectedBookingStatus] = useState('');
@@ -65,11 +66,19 @@ export const TravellerStatusSetup = () => {
 		}
 	);
 
+	const { data: fetchedMailData, refetch: refetchMailData } = useVisaQuery(
+		['mail_data', bookingId],
+		`/email/getEmailData?id=${bookingId}&area=VISA_BOOKING_STATUS_UPDATE`, {
+			enabled: bookingId !== ''
+		}
+	);
+
 	const { mutate: tsUpdateMutate } = useVisaPut(`/visaBooking/bookingTravellerStatus`, {
 		onSuccess: (response) => {
 			setInitialBookingStatus(selectedBookingStatus);
 			setInitialTravellerStatus(currentTravellerStatus);
 			refetchInquiryNumbers();
+			refetchMailData();
 		}
 	});
 
@@ -142,10 +151,13 @@ export const TravellerStatusSetup = () => {
 	}
 
 	const prepareMailData = () => {
-		mailData.toMail = [selectedInquiryNumber?.value?.customerEmail];
-		mailData.ccMail = [];
-		mailData.subject = 'subject';
-		mailData.body = '<p>body</p>';
+		if (fetchedMailData) {
+			mailData.toMail = [fetchedMailData?.toEmail];
+			mailData.ccMail = [fetchedMailData?.ccEmail];
+			mailData.subject = fetchedMailData?.subject;
+			mailData.body = fetchedMailData?.body;
+			mailData.remarks = customerRemarksRef.current.value;
+		}
 	}
 
 	return (
@@ -372,7 +384,11 @@ export const TravellerStatusSetup = () => {
 											rows="2"
 											className="form-control"
 											placeholder="Enter Remarks"
+											onChange={() => setRemarksLengthError(customerRemarksRef.current.value.length > 300)}
 										></textarea>
+										{remarksLengthError && (
+											<p className="text-danger mt-2 mb-0 p-0">Remarks cannot exceed 300 characters</p>
+										)}
 									</div>
 								</div>
 							</div>
@@ -409,6 +425,7 @@ export const TravellerStatusSetup = () => {
 							bookingStatusList={bookingStatusList}
 							mailData={mailData}
 							prepareMailData={prepareMailData}
+							customerRemarksRef={customerRemarksRef}
 							travellerList={travellerList}
 							travellerListLoading={travellerListLoading}
 							initialTravellerStatus={initialTravellerStatus}

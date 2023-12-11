@@ -9,22 +9,21 @@ import {useVisaPost} from "../../visa-api/visaQueryClient";
 
 const schemaMail = yup.object().shape({
 	toMailAddress: yup.array().min(1, 'At least one receiver email address is required'),
-	ccMail: yup.array().notRequired(),
+	ccMail: yup.array().min(1, 'At least one CC email address is required'),
 	subject: yup.string().required('Subject is required'),
 	mailBody: yup.string().required('Body is required')
 });
 
 const TravellerStatusMailConfig = ({ mailData }) => {
 	const {
-		register,
 		control,
 		handleSubmit,
 		reset,
-		setValue,
-		formState: { errors }
+		setValue
 	} = useForm({
 		defaultValues: {
 			toMailAddress: mailData?.toEmail,
+			ccMail: mailData?.ccMail,
 			subject: mailData?.subject,
 			mailBody: mailData?.body
 		},
@@ -32,6 +31,12 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 	});
 
 	const formValueSet = (data) => {
+		let mailBody;
+		if (data?.remarks?.length > 0 && data?.remarks?.length <= 300) {
+			mailBody = data?.body?.replace("[Remarks]", data?.remarks);
+		} else {
+			mailBody = data?.body?.replace("[Remarks]", "");
+		}
 		setValue(
 			'toMailAddress',
 			data?.toMail?.map((mail) => ({ value: mail, label: mail }))
@@ -41,7 +46,7 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 			data?.ccMail?.map((mail) => ({ value: mail, label: mail }))
 		);
 		setValue('subject', data?.subject);
-		setValue('mailBody', data?.body);
+		setValue('mailBody', mailBody);
 	};
 
 	useEffect(() => {
@@ -49,20 +54,20 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 		formValueSet(mailData);
 	}, [mailData]);
 
-	const { mutate: sendMailMutate, isLoading: sendMailLoading } = useVisaPost(
+	const { mutate: tsSendMail, isLoading: sendMailLoading } = useVisaPost(
 		`/email/sendmail`,
 		{
 			onSuccess: (response) => {}
 		}
 	);
 
-	const handleEmailSend = async (data) => {
+	const handleEmailSend = (data) => {
 		const formData = new FormData();
 		const toMail = data?.toMailAddress?.map((m) => m.value).join();
-		const ccTo = data?.ccMail?.map((m) => m.value).join();
+		const ccMail = data?.ccMail?.map((m) => m.value).join();
 
 		formData.append('toMailAddress', toMail);
-		formData.append('ccMail', ccTo);
+		formData.append('ccMail', ccMail);
 		formData.append('subject', data.subject);
 		formData.append('mailBody', data.mailBody);
 
@@ -70,7 +75,7 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 			formData.append('attachmentList', data.file);
 		}
 
-		sendMailMutate(formData);
+		tsSendMail(formData);
 	};
 
 	return (
@@ -87,21 +92,18 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 									return (
 										<div className="form-group mb-3 row">
 											<label
-												className="col-lg-3 col-form-label"
-												htmlFor="val-receiverId">
+												className="col-lg-3 col-form-label">
 												To
 												<span className="text-danger">&nbsp;*</span>
 											</label>
 											<div className="col-lg-6">
 												<CreatableSelect
 													isMulti
-													inputId="val-countryId"
 													classNamePrefix="select"
-													placeholder="Select emails to send mail"
-													noOptionsMessage={() => 'Type to create new'}
+													placeholder="Select receiver email address"
+													noOptionsMessage={() => 'Type to add new email address'}
 													{...field}
 												/>
-
 												{!!error && (
 													<p className="text-danger m-0">{error?.message}</p>
 												)}
@@ -115,22 +117,24 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 								control={control}
 								name="ccMail"
 								defaultValue={[]}
-								render={({ field }) => {
+								render={({ field, fieldState: { error } }) => {
 									return (
 										<div className="form-group mb-3 row">
 											<label
-												className="col-lg-3 col-form-label"
-												htmlFor="val-receiverId">
+												className="col-lg-3 col-form-label">
 												CC
 											</label>
 											<div className="col-lg-6">
 												<CreatableSelect
 													isMulti
-													inputId="val-countryId"
 													classNamePrefix="select"
-													placeholder="Select emails to send mail"
+													placeholder="Select CC email address"
+													noOptionsMessage={() => 'Type to add new email address'}
 													{...field}
 												/>
+												{!!error && (
+													<p className="text-danger m-0">{error?.message}</p>
+												)}
 											</div>
 										</div>
 									);
@@ -145,8 +149,7 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 									return (
 										<div className="form-group mb-3 row">
 											<label
-												className="col-lg-3 col-form-label"
-												htmlFor="val-name">
+												className="col-lg-3 col-form-label">
 												Subject
 												<span className="text-danger">&nbsp;*</span>
 											</label>
@@ -154,7 +157,6 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 												<input
 													type="text"
 													className="form-control"
-													id="val-subject"
 													placeholder="Enter email subject"
 													maxLength={200}
 													{...field}
@@ -180,14 +182,12 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 									return (
 										<div className="form-group mb-3 row">
 											<label
-												className="col-lg-3 col-form-label"
-												htmlFor="val-body">
+												className="col-lg-3 col-form-label">
 												Body
 												<span className="text-danger">&nbsp;*</span>
 											</label>
 											<div className="col-lg-8">
 												<AppMarkDownEditor value={value} onChange={onChange} />
-
 												{!!error && (
 													<p className="text-danger m-0">{error?.message}</p>
 												)}
@@ -204,15 +204,13 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 									return (
 										<div className="form-group mb-3 row">
 											<label
-												className="col-lg-3 col-form-label"
-												htmlFor="val-attachment">
+												className="col-lg-3 col-form-label">
 												Attachment
 											</label>
 											<div className="col-lg-6">
 												<input
 													type="file"
 													className="form-control"
-													id="val-attachment"
 													placeholder="Enter email attachment"
 													onChange={(e) => onChange(e.target.files[0])}
 												/>

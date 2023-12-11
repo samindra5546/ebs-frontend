@@ -13,6 +13,7 @@ export const TravellerStatusTable = forwardRef(({
 	bookingStatusList,
 	mailData,
 	prepareMailData,
+	customerRemarksRef,
 	initialTravellerStatus,
 	currentTravellerStatus,
 	resetToInitialBookingStatus,
@@ -156,7 +157,7 @@ export const TravellerStatusTable = forwardRef(({
 									prepareMailData();
 									setShowMailModal(true);
 								}}
-								className="btn btn-lg py-4"
+								className={`btn btn-lg py-4 ${(!bookingId || customerRemarksRef.current.value.length > 300) ? 'disabled' : ''}`}
 								style={{ backgroundColor: '#9568FF', color: '#fff' }}>
 								Send Mail
 							</button>
@@ -165,13 +166,11 @@ export const TravellerStatusTable = forwardRef(({
 				</div>
 			</div>
 
-			{showMailModal && (
-				<TravellerStatusMailModal
-					mailData={mailData}
-					showModal={showMailModal}
-					setShowModal={setShowMailModal}
-				/>
-			)}
+			<TravellerStatusMailModal
+				mailData={mailData}
+				showModal={showMailModal}
+				setShowModal={setShowMailModal}
+			/>
     </>
   );
 });
