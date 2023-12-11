@@ -15,8 +15,6 @@ const schemaMail = yup.object().shape({
 });
 
 const VisaInquiryCreateMailConfig = ({ mailData }) => {
-	const initialMailData = mailData;
-
 	const {
 		control,
 		handleSubmit,
@@ -233,7 +231,7 @@ const VisaInquiryCreateMailConfig = ({ mailData }) => {
 									</button>
 									<button
 										type="button"
-										onClick={() => setFormValues(initialMailData)}
+										onClick={() => setFormValues(mailData)}
 										className="btn btn-lg py-4"
 										style={{ backgroundColor: '#fff', color: '#362465', border: '1px solid #362465' }}>
 										Reset
