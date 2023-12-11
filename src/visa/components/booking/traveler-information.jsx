@@ -1,5 +1,6 @@
 import React from 'react';
 import { CustomInput } from '../../../tour/components/hook-form-components';
+import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
 
 const TravelerInformation = ({ control, index, name }) => {
   return (
@@ -16,12 +17,17 @@ const TravelerInformation = ({ control, index, name }) => {
         />
       </div>
       <div className="col-lg-6">
-        <CustomInput
+        <CustomDatePicker
+          control={control}
+          name={`${name}.${index}.dateOfBirth`}
+          label="Date of Birth"
+        />
+        {/* <CustomInput
           control={control}
           name={`${name}.${index}.dateOfBirth`}
           label="Date of Birth"
           type="date"
-        />
+        /> */}
       </div>
       <div className="col-lg-4">
         <CustomInput
@@ -43,13 +49,18 @@ const TravelerInformation = ({ control, index, name }) => {
         />
       </div>
       <div className="col-lg-4">
-        <CustomInput
+        <CustomDatePicker
+          control={control}
+          name={`${name}.${index}.passportExpiryDate`}
+          label="Passport Expiry Date"
+        />
+        {/* <CustomInput
           control={control}
           name={`${name}.${index}.passportExpiryDate`}
           label="Passport Expiry Date"
           type="date"
           inlineLabel={false}
-        />
+        /> */}
       </div>
     </div>
   );
