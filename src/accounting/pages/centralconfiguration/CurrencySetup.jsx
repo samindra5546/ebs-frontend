@@ -1,24 +1,24 @@
-import React, { Fragment, useState } from "react";
-import "react-datepicker/dist/react-datepicker.css";
-import { MdDelete, MdModeEditOutline } from "react-icons/md";
+import React, { Fragment, useState } from 'react';
+import 'react-datepicker/dist/react-datepicker.css';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
-import { RiCheckboxCircleLine, RiCloseCircleFill } from "react-icons/ri";
-import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
-import { API } from "../../api/endpoints";
-import { CreateorUpdateCurrency } from "../../components/centralconfiguration";
-import CommonCardHeader from "../../components/common/CommonCardHeader";
-import CommonFilterFields from "../../components/common/CommonFilterFields";
-import CommonTable from "../../components/common/CommonTable";
-import CommonTooltip from "../../components/common/CommonTooltip";
-import useDelete from "../../hooks/use-delete";
-import useExcelDownload from "../../hooks/use-download-excel";
-import useGET from "../../hooks/use-get.hook";
-import useIsSearching from "../../hooks/useIsSearching";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
-import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
+import { RiCheckboxCircleLine, RiCloseCircleFill } from 'react-icons/ri';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { API } from '../../api/endpoints';
+import { CreateorUpdateCurrency } from '../../components/centralconfiguration';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonTable from '../../components/common/CommonTable';
+import CommonTooltip from '../../components/common/CommonTooltip';
+import useDelete from '../../hooks/use-delete';
+import useExcelDownload from '../../hooks/use-download-excel';
+import useGET from '../../hooks/use-get.hook';
+import useIsSearching from '../../hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
 
 const { CONFIG_TITLE_TXT, CURRENCY_TXT } = BREADCRUMB_TEXT.config;
 
@@ -33,19 +33,19 @@ const CurrencySetup = () => {
 
   //heding table
   const headings = [
-    { label: "Currency Code", className: "w-25", key: "currencyCode" },
-    { label: " Currency Name", className: "w-25", key: "currencyName" },
-    { label: "  Symbol", className: "w-25", key: "currencySymbol" },
-    { label: " Unit", className: "w-25", key: "currencyUnitName" },
-    { label: " SubUnit", className: "w-25", key: "currencySubUnitName" },
+    { label: 'Currency Code', className: 'w-25', key: 'currencyCode' },
+    { label: ' Currency Name', className: 'w-25', key: 'currencyName' },
+    { label: '  Symbol', className: 'w-25', key: 'currencySymbol' },
+    { label: ' Unit', className: 'w-25', key: 'currencyUnitName' },
+    { label: ' SubUnit', className: 'w-25', key: 'currencySubUnitName' },
     {
-      label: "Base CUR",
-      className: "text-center ",
-      key: "baseCurrYn",
+      label: 'Base CUR',
+      className: 'text-center ',
+      key: 'baseCurrYn',
       render: (value) => {
         if (value === false) {
           return (
-            <CommonTooltip text={"Inactive"}>
+            <CommonTooltip text={'Inactive'}>
               <span className="text-white p-2 rounded">
                 <RiCloseCircleFill className="text-danger fs-2  " />
               </span>
@@ -53,23 +53,23 @@ const CurrencySetup = () => {
           );
         } else {
           return (
-            <CommonTooltip text={"Active"}>
+            <CommonTooltip text={'Active'}>
               <span className="text-white p-2 rounded">
                 <RiCheckboxCircleLine className="text-success fs-2  " />
               </span>
             </CommonTooltip>
           );
         }
-      },
+      }
     },
     {
-      label: "Status",
-      className: "text-center ",
-      key: "isActive",
+      label: 'Status',
+      className: 'text-center ',
+      key: 'isActive',
       render: (value) => {
         if (value === false) {
           return (
-            <CommonTooltip text={"Inactive"}>
+            <CommonTooltip text={'Inactive'}>
               <span className="text-white p-2 rounded">
                 <RiCloseCircleFill className="text-danger fs-2  " />
               </span>
@@ -77,15 +77,15 @@ const CurrencySetup = () => {
           );
         } else {
           return (
-            <CommonTooltip text={"Active"}>
+            <CommonTooltip text={'Active'}>
               <span className="text-white p-2 rounded ">
                 <RiCheckboxCircleLine className="text-success fs-2  " />
               </span>
             </CommonTooltip>
           );
         }
-      },
-    },
+      }
+    }
   ];
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
@@ -93,18 +93,18 @@ const CurrencySetup = () => {
 
   // All Functionality
   const handleExport = () => {
-    const fileName = "Currency";
+    const fileName = 'Currency';
     downloadExcel(currencyexport, searchValues, fileName);
   };
   const handleAddBtn = () => {
     setAddBtn(true);
-    setTitle("");
-    setEdititem("");
+    setTitle('');
+    setEdititem('');
   };
   const handleCloseBtn = () => {
     setAddBtn(false);
-    setTitle("");
-    setEdititem("");
+    setTitle('');
+    setEdititem('');
   };
 
   const handleCloseForm = () => {
@@ -118,7 +118,7 @@ const CurrencySetup = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
     API.getallCurrency +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues,
+    searchValues
   );
 
   const onSuccess = (message) => {
@@ -144,7 +144,7 @@ const CurrencySetup = () => {
   const CurrencydeleteapiEndpoint = API.getDeleteCurrency;
   const { mutate, isLoading: Loading } = useDelete(
     CurrencydeleteapiEndpoint,
-    onSuccess,
+    onSuccess
   );
   // delete currency
   const handleDelete = (item) => {
@@ -169,69 +169,69 @@ const CurrencySetup = () => {
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: "btn-primary",
-      tooltip: "Edit",
+      bgColor: 'btn-primary',
+      tooltip: 'Edit'
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
-      bgColor: "btn-danger",
-      tooltip: "Delete",
-    },
+      bgColor: 'btn-danger',
+      tooltip: 'Delete'
+    }
   ];
 
   const searchFields = [
     {
-      label: "Currency code",
-      name: "CurrencyCode",
-      type: "text",
-      placeholder: "Enter Currency code",
+      label: 'Currency code',
+      name: 'CurrencyCode',
+      type: 'text',
+      placeholder: 'Enter Currency code'
     },
     {
-      label: "Currency name",
-      name: "currencyName",
-      type: "text",
-      placeholder: "Enter Currency name",
+      label: 'Currency name',
+      name: 'currencyName',
+      type: 'text',
+      placeholder: 'Enter Currency name'
     },
 
     {
-      label: "Base CUR",
-      name: "BaseCUR",
-      type: "dropdown",
-      placeholder: "All",
+      label: 'Base CUR',
+      name: 'BaseCUR',
+      type: 'dropdown',
+      placeholder: 'All',
       required: true,
       options: [
         {
-          label: "Active",
-          value: true,
+          label: 'Active',
+          value: true
         },
         {
-          label: "Inactive",
-          value: false,
-        },
+          label: 'Inactive',
+          value: false
+        }
       ],
-      dataLabel: "label",
-      dataValue: "value",
+      dataLabel: 'label',
+      dataValue: 'value'
     },
     {
-      label: "Status",
-      name: "Status",
-      type: "dropdown",
-      placeholder: "All",
+      label: 'Status',
+      name: 'Status',
+      type: 'dropdown',
+      placeholder: 'All',
       required: true,
       options: [
         {
-          label: "Active",
-          value: true,
+          label: 'Active',
+          value: true
         },
         {
-          label: "Inactive",
-          value: false,
-        },
+          label: 'Inactive',
+          value: false
+        }
       ],
-      dataLabel: "label",
-      dataValue: "value",
-    },
+      dataLabel: 'label',
+      dataValue: 'value'
+    }
   ];
 
   return (
@@ -246,7 +246,7 @@ const CurrencySetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={"Currency List"}
+              title={'Currency List'}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

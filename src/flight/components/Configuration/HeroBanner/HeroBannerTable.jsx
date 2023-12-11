@@ -60,8 +60,8 @@ const HeroBannerTable = ({
             </th>
             <th scope="col">Header Text</th>
             <th scope="col">Header Sub Text</th>
-            <th scope="col">Image</th>
-            <th scope="col">Home Ads Url</th>
+            <th scope="col">Banner Image</th>
+            <th scope="col">Home Ads Image</th>
             <th scope="col">platform Name</th>
             <th scope="col">Status</th>
             <th scope="col" className="text-center" style={{ width: '5%' }}>

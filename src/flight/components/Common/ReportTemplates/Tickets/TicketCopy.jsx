@@ -225,7 +225,7 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
         })}
 
         <div className="mt-4 break-avoid">
-          <p className="notice-header">Import ant Notice For Travelers</p>
+          <p className="notice-header">Important Notice For Travelers</p>
         </div>
 
         <div className="notice px-3 break-avoid">

@@ -6,4 +6,3 @@ const BookingPackageInvoicePage = () => {
 };
 
 export default BookingPackageInvoicePage;
-

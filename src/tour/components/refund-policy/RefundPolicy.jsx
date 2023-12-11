@@ -34,8 +34,13 @@ export const RefundPolicy = () => {
 
   //refund policy create schema
   const refundPolicy_schema = yup.object().shape({
-    name: yup.string().trim().required('Policy Name is required'),
-    description: yup.string().trim(),
+    name: yup
+      .string()
+      .trim()
+      .min(1)
+      .max(500)
+      .required('Policy Name is required'),
+    description: yup.string().trim().max(1200),
     status: yup.boolean(),
     policyMethods: yup
       .array()
@@ -244,7 +249,7 @@ export const RefundPolicy = () => {
         pageContent="Refund Policy"
       />
 
-      <CreateOrBackToList path={'/refund-policy/list'} title={'Back To List'} />
+      <CreateOrBackToList path={'/refund-policy-list'} title={'Back To List'} />
 
       <div className="row">
         <div className="col-lg-12">
@@ -381,7 +386,7 @@ export const RefundPolicy = () => {
                               setRefundPolicyId(null);
                               setFormValues(initialFormData);
                               reset();
-                              navigate('/refund-policy/list');
+                              navigate('/refund-policy-list');
                             }}
                             className="btn btn-danger">
                             Cancel
@@ -399,4 +404,3 @@ export const RefundPolicy = () => {
     </Fragment>
   );
 };
-

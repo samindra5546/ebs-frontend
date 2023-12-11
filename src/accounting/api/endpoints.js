@@ -1,4 +1,4 @@
-const ApiPrefix = "api";
+const ApiPrefix = 'api';
 
 export const API = {
   //User dropdown
@@ -152,5 +152,5 @@ export const API = {
   //Periodical Process
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get
   PostDayOpenClose: `${ApiPrefix}/ValidTransactionDate/DayOpenClose`,
-  GetAllOpenCloseDate: `${ApiPrefix}/ValidTransactionDate/GetAllTransactionDates`,
+  GetAllOpenCloseDate: `${ApiPrefix}/ValidTransactionDate/GetAllTransactionDates`
 };
