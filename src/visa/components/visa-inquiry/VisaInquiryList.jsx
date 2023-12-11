@@ -84,7 +84,7 @@ const VisaInquiryList = () => {
             message: 'End date cannot be empty when start date is selected'
           });
         } else if (value && toDate) {
-          clearErrors()
+          clearErrors();
           let fromDate = new Date(value);
           toDate = new Date(toDate);
           if (fromDate > toDate) {
@@ -107,7 +107,7 @@ const VisaInquiryList = () => {
             message: 'Start date cannot be empty when empty date is selected'
           });
         } else if (value && fromDate) {
-          clearErrors()
+          clearErrors();
           let toDate = new Date(value);
           fromDate = new Date(fromDate);
           if (fromDate > toDate) {
@@ -135,7 +135,7 @@ const VisaInquiryList = () => {
     handleSubmit,
     control,
     reset,
-      clearErrors,
+    clearErrors,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -144,6 +144,7 @@ const VisaInquiryList = () => {
   });
 
   const onSubmit = (data) => {
+    console.log(data)
     const searchParam = {};
     data?.inquiryNumber
       ? (searchParam.requestId = data?.inquiryNumber?.inquiryNumber)
@@ -264,9 +265,9 @@ const VisaInquiryList = () => {
       header: () => <span>Date of Inquiry</span>,
       cell: (p) => (
         <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
+          <span className="text-break" style={{ whiteSpace: 'pre-line' }}>
             {dateFormatter(p.getValue())}
-          </div>
+          </span>
         </>
       )
     }),
@@ -283,7 +284,7 @@ const VisaInquiryList = () => {
       header: () => <span>Preferred Journey Date</span>,
       cell: (p) => (
         <>
-          <div className="text-break">{dateFormatter(p.getValue())}</div>
+          <span className="text-break">{dateFormatter(p.getValue())}</span>
         </>
       )
     }),
