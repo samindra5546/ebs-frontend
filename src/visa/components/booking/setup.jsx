@@ -26,8 +26,6 @@ import CustomDatePicker from '../../../tour/components/hook-form-components/Cust
 const VisaBookingSetup = () => {
   const { state } = useLocation();
 
-  console.log({ state });
-
   const [bookingId, setBookingId] = useState(state?.bookingId);
   const [inquiryNum, setInquiryNum] = useState(null);
   const [inquirySearch, setInquirySearch] = useState(null);
@@ -119,10 +117,6 @@ const VisaBookingSetup = () => {
     resolver: yupResolver(visaBookingSchema),
     defaultValues: defaultState
   });
-  console.log(
-    '🚀 ~ file: setup.jsx:113 ~ VisaBookingSetup ~ getValues:',
-    getValues()
-  );
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -192,7 +186,6 @@ const VisaBookingSetup = () => {
   };
 
   const handleSearchInquiry = (newValue, action) => {
-    console.log({ newValue, action });
     // if (action?.action == 'input-change') {
     //   setInquirySearch(newValue);
     // }

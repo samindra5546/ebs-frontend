@@ -46,10 +46,6 @@ const VisaBookingList = () => {
       isModalOpen && setIsModalOpen(false);
     }
   });
-  console.log(
-    '🚀 ~ file: list.jsx:45 ~ VisaBookingList ~ { mutate, data, isLoading }:',
-    { mutate, data, isLoading }
-  );
 
   const { data: inquiryData, isLoading: isInquiryDataLoading } = useVisaQuery(
     ['inquiry-number'],
@@ -81,7 +77,6 @@ const VisaBookingList = () => {
   );
 
   const onSubmit = (data) => {
-    console.log('*********** call from advance search **************');
     if (data?.inquiryNumber?.inquiryNumber)
       queries.requestId = data?.inquiryNumber?.inquiryNumber;
     if (data?.service?.id) queries.visaServiceName = data?.service?.name;
