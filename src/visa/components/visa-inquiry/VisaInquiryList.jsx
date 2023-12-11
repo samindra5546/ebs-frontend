@@ -63,26 +63,26 @@ const VisaInquiryList = () => {
       <>
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
-            onCLick={() =>
-              navigate('/package-booking/inquiry/create', {
-                state: {
-                  inquiryId: row?.original.tourInquiryId,
-                  selectedinquiryNumber: row?.original.inquiryNumber,
-                  path: 'visaInquiry'
-                }
-              })
-            }
+              onCLick={() =>
+                  navigate('/booking', {
+                    state: {
+                      inquiryId: row?.original?.id,
+                      selectedinquiryNumber: row?.original?.inquiryNumber,
+                      path: 'visa-inquiry-list'
+                    }
+                  })
+              }
           />
           <ResponseAction
-            onCLick={() =>
-              navigate('/inquiry-response', {
-                state: {
-                  selectedData: row?.original.tourInquiryId,
-                  selectedinquiryNumber: row?.original.inquiryNumber,
-                  path: 'visaInquiry'
-                }
-              })
-            }
+              onCLick={() => {
+                navigate('/inquiry-response-visa', {
+                  state: {
+                    selectedData: row?.original.id,
+                    selectedinquiryNumber: row?.original.inquiryNumber,
+                    path: 'visa-inquiry-list'
+                  }
+                });
+              }}
           />
           <DeclineAction
             onCLick={() => {
