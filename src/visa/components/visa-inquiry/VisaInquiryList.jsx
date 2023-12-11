@@ -23,6 +23,7 @@ import FormLabel from '../../../tour/components/common/FormLabel';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { schema } from '../visa-service-creation-setup/form-step-components/step-one-form-options';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
@@ -69,59 +70,45 @@ const VisaInquiryList = () => {
     }
   );
 
-  const advanceSearchSchema = yup.object({
-    inquiryNumber: yup.object().optional().nullable(),
-    country: yup.object().optional().nullable(),
-    mode: yup.object().optional().nullable(),
-    name: yup.object().optional().nullable(),
-    status: yup.number().optional().nullable(),
-    fromDate: yup
-      .string()
-      .test('isAcceptedDate', '', (value, scheme) => {
-        let toDate = scheme.parent.toDate;
-        if (value && !toDate) {
-          return scheme.createError({
-            message: 'End date cannot be empty when start date is selected'
+  const advanceSearchSchema = yup
+    .object({
+      inquiryNumber: yup.object().optional().nullable(),
+      country: yup.object().optional().nullable(),
+      mode: yup.object().optional().nullable(),
+      name: yup.object().optional().nullable(),
+      status: yup.number().optional().nullable(),
+      fromDate: yup.string().nullable().optional(),
+      toDate: yup.string().optional().nullable()
+    })
+    .test({
+      test: function (values, schema) {
+        if (values.fromDate && !values.toDate) {
+          return schema.createError({
+            message: 'To Date cannot be blank when from Date is set'
           });
-        } else if (value && toDate) {
-          clearErrors();
-          let fromDate = new Date(value);
-          toDate = new Date(toDate);
-          if (fromDate > toDate) {
-            scheme.createError({
-              message: 'StartDate cannot be larger than End date'
+        } else if (values.toDate && !values.fromDate) {
+          if (!values.fromDate) {
+            return schema.createError({
+              message: 'From Date cannot be blank when To Date is set'
             });
-          } else {
-            return value;
+          }
+        } else if (values.fromDate && values.toDate) {
+          let fromDate = new Date(values.fromDate);
+          let toDate = new Date(values.toDate);
+          if (fromDate > toDate) {
+            return schema.createError({
+              message: 'From Date cannot be larger than To Date'
+            });
           }
         }
-      })
-      .optional()
-      .nullable(),
-    toDate: yup
-      .string()
-      .test('isAcceptedDate', '', (value, scheme) => {
-        let fromDate = scheme.parent.fromDate;
-        if (value && !fromDate) {
-          return scheme.createError({
-            message: 'Start date cannot be empty when empty date is selected'
-          });
-        } else if (value && fromDate) {
-          clearErrors();
-          let toDate = new Date(value);
-          fromDate = new Date(fromDate);
-          if (fromDate > toDate) {
-            scheme.createError({
-              message: 'StartDate cannot be larger than End date'
-            });
-          } else {
-            return value;
-          }
-        }
-      })
-      .optional()
-      .nullable()
-  });
+        const nonNullFields = Object.values(values).filter((value) => {
+          return value !== null && value !== undefined;
+        });
+        return nonNullFields.length > 0;
+      },
+      message: 'At least one field must be filled'
+    });
+
   const advanceSearchDefault = {
     inquiryNumber: null,
     country: null,
@@ -144,7 +131,6 @@ const VisaInquiryList = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data)
     const searchParam = {};
     data?.inquiryNumber
       ? (searchParam.requestId = data?.inquiryNumber?.inquiryNumber)
@@ -226,15 +212,15 @@ const VisaInquiryList = () => {
           />
           <ResponseAction
             onCLick={() => {
-              console.log(row?.original)
+              console.log(row?.original);
               navigate('/inquiry-response-visa', {
                 state: {
                   selectedData: row?.original.id,
                   selectedinquiryNumber: row?.original.inquiryNumber,
                   path: 'visa-inquiry-list'
                 }
-              })}
-            }
+              });
+            }}
           />
           <DeclineAction
             onCLick={() => {
@@ -413,6 +399,7 @@ const VisaInquiryList = () => {
                 <FormLabel title="Date Range" />
                 <div className="row">
                   <div className="col-lg-6">
+                    <FormLabel title="From Date" />
                     <CustomInput
                       control={control}
                       name="fromDate"
@@ -421,6 +408,7 @@ const VisaInquiryList = () => {
                     />
                   </div>
                   <div className="col-lg-6">
+                    <FormLabel title="To Date" />
                     <CustomInput
                       control={control}
                       name="toDate"
@@ -517,6 +505,7 @@ const VisaInquiryList = () => {
             </div>
           </Modal.Body>
           <Modal.Footer>
+
             <div className="w-100 d-flex justify-content-end align-items-center gap-2">
               <Button variant="secondary" className="px-5" type="submit">
                 Search
