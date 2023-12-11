@@ -1,22 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { scrollToForm } from '../../../utilities/helperUtils';
 import flightAPI from '../../../flight/helpers/flightAPI';
+import useValidatedForm from '../../../flight/hooks/useValidatedForm';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
+import { scrollToForm } from '../../../utilities/helperUtils';
+import { validateEmail } from '../../../utilities/validationUtils';
+import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
+import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
-import * as yup from 'yup';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
-import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
-import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
-import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
-import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
 
 const GroupFareInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
@@ -44,11 +45,7 @@ const GroupFareInquiryCreation = () => {
     .object({
       customerName: yup.string().required('Customer name is required'),
       phone: yup.string().required('Customer phone number is required'),
-      email: yup
-        .string()
-        .trim()
-        .matches(/^[a-zA-Z0-9@.]+$/, 'Invalid email format')
-        .required('Email is required'),
+      email: validateEmail().required('Email is required'),
       originAirportCode: yup.string().required('Origin airport is required'),
       destinationAirportCode: yup
         .string()
@@ -280,5 +277,3 @@ const GroupFareInquiryCreation = () => {
 };
 
 export default GroupFareInquiryCreation;
-
-

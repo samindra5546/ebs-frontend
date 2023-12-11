@@ -3,6 +3,7 @@ import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
+import { validateEmail } from '../../../../utilities/validationUtils';
 import useGreetingsUpdate from '../../../hooks/useGreetingsUpdate';
 import BookingCustomerInfo from './Booking/BookingCustomerInfo';
 import BookingInfo from './Booking/BookingInfo';
@@ -18,7 +19,7 @@ const BookingInfoUpdateForm = ({
     .object({
       customerName: yup.string().required('The field cannot be left blank.'),
       phone: yup.string().required('The field cannot be left blank.'),
-      email: yup.string().required('The field cannot be left blank.'),
+      email: validateEmail().required('Email is required'),
       assigneeId: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
@@ -154,4 +155,3 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
-
