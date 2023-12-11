@@ -2,7 +2,7 @@ import React from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 
-const ReportTable = ({ data, reportValue }) => {
+const ReportTable = ({ data, reportValue = '1' }) => {
   const columnHelper = createColumnHelper();
 
   const detailReportListColumns = [
@@ -100,17 +100,24 @@ const ReportTable = ({ data, reportValue }) => {
 
   return (
     <div>
-      <CustomVisaTableClient
-        columns={
-          reportValue == '1'
-            ? detailReportListColumns
-            : summaryReportListColumns
-        }
-        data={
-          reportValue == '1' ? data?.detailsReport : data?.summaryReportList
-        }
-        title="Visa Package Details Report"
-      />
+      {reportValue == '1' ? (
+        <>
+          <CustomVisaTableClient
+            columns={detailReportListColumns}
+            data={data?.detailsReport || []}
+            title="Visa Package Details Report"
+          />
+        </>
+      ) : (
+        <>
+          <CustomVisaTableClient
+            columns={summaryReportListColumns}
+            data={data?.summaryReportList || []}
+            title="Visa Package Summary Report"
+          />
+        </>
+      )}
+      <></>
     </div>
   );
 };

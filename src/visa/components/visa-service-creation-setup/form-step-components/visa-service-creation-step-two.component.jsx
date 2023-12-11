@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-// import { CustomSelect } from '../../../../tour/components/hook-form-components';
 import MyJoditEditor from '../../../../tour/components/hook-form-components/MyJoditEditor';
 import FormLabel from '../../../../tour/components/common/FormLabel';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -72,6 +71,8 @@ export const VisaServiceCreationStepTwo = ({
     setUpdatedServiceId(state?.inheritFromId);
   }, []);
 
+  
+
   const [cpEditorData, setCpEditorData] = useState('');
   return (
     <div className="card">
@@ -90,6 +91,7 @@ export const VisaServiceCreationStepTwo = ({
 
                 <div className="col-lg-12">
                   <MyJoditEditor
+                  
                     value={cpEditorData ?? ''}
                     control={control}
                     name="applicationGuideline"
