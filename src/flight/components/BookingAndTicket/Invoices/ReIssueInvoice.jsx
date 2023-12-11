@@ -163,7 +163,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
           <tr>
             <td>Re-issue Penalty</td>
             <td colSpan={5}></td>
-            <td colSpan={1} className="text-center">
+            <td className="text-center">
               <Controller
                 control={control}
                 name="airlineCharge"
@@ -254,7 +254,7 @@ const ReIssueInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
           </tr>
           <tr>
             <td colSpan={4}></td>
-            <td className="text-center fw-bolder">Grand Total:</td>
+            <td className="text-end fw-bolder">Grand Total:</td>
             <td colSpan={2}>
               <p className="text-end fs-5 me-4">
                 {grandTotal?.toLocaleString('en-IN')}
