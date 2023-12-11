@@ -347,8 +347,8 @@ const AirTicketingReport = () => {
                         <th>Time</th>
                         <th>Date</th>
                         <th>Time</th>
-                        <th>Departure City</th>
-                        <th>Arrival City</th>
+                        <th>Date</th>
+                        <th>Time</th>
                         <th>Route</th>
                         <th>Category</th>
                         <th>Supplier PNR</th>
