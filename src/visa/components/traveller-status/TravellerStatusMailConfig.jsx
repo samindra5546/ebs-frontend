@@ -30,7 +30,7 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 		resolver: yupResolver(schemaMail)
 	});
 
-	const formValueSet = (data) => {
+	const setFormValues = (data) => {
 		let mailBody;
 		if (data?.remarks?.length > 0 && data?.remarks?.length <= 300) {
 			mailBody = data?.body?.replace("[Remarks]", data?.remarks);
@@ -51,7 +51,7 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 
 	useEffect(() => {
 		if (!mailData) return;
-		formValueSet(mailData);
+		setFormValues(mailData);
 	}, [mailData]);
 
 	const { mutate: tsSendMail, isLoading: sendMailLoading } = useVisaPost(
@@ -123,6 +123,7 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 											<label
 												className="col-lg-3 col-form-label">
 												CC
+												<span className="text-danger">&nbsp;*</span>
 											</label>
 											<div className="col-lg-6">
 												<CreatableSelect
@@ -230,7 +231,7 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 									</button>
 									<button
 										type="button"
-										onClick={() => reset()}
+										onClick={() => setFormValues(mailData)}
 										className="btn btn-lg py-4"
 										style={{ backgroundColor: '#fff', color: '#362465', border: '1px solid #362465' }}>
 										Reset
