@@ -36,8 +36,7 @@ const GreetingsAssignee = () => {
       phone: yup.string().required('Phone Number is required'),
       email: validateEmail().required('Email is required'),
       designation: yup.string().required('Designation is required'),
-      organization: yup.string().required('Organization is required'),
-      remarks: yup.string().required('Remarks is required')
+      organization: yup.string().required('Organization is required')
     })
     .required();
 
@@ -77,7 +76,6 @@ const GreetingsAssignee = () => {
     },
     {
       name: 'remarks',
-      required: true,
       controller: TextAreaInputController
     },
     {
@@ -325,3 +323,4 @@ const GreetingsAssignee = () => {
 };
 
 export default GreetingsAssignee;
+
