@@ -145,8 +145,6 @@ const VisaServiceList = () => {
     })
   ];
 
-  console.log({ countryWiseVisaServiceList });
-
   useEffect(() => {
     countryWiseVisaServiceListRefetch();
   }, []);
@@ -163,7 +161,7 @@ const VisaServiceList = () => {
         <button
           className="btn btn-secondary"
           onClick={() => navigate('/country-visa-service')}>
-          {'Create'}
+          Create
         </button>
       </div>
 
@@ -171,7 +169,6 @@ const VisaServiceList = () => {
         columns={VisaServiceColumns}
         data={countryWiseVisaServiceList?.content}
         title="Country Wise Visa Service List"
-        
       />
     </Fragment>
   );
