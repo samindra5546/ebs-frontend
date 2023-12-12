@@ -68,10 +68,10 @@ export const visaBookingSchema = yup.object({
     .nullable(),
   visaBookingTravellerInfo: yup.array().of(
     yup.object().shape({
-      travellerName: yup.string().required('Traveller name is required'),
+      travellerName: yup.string().optional().nullable(),
       dateOfBirth: yup.string().optional().nullable(),
-      nationality: yup.object().optional().nullable(),
-      passportNumber: yup.string().required('Passport number is required'),
+      nationality: yup.string().optional().nullable(),
+      passportNumber: yup.string().optional().nullable(),
       passportExpiryDate: yup.string().optional().nullable()
     })
   ),

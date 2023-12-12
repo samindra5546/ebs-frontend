@@ -54,6 +54,7 @@ const CustomInput = ({
               ) : (
                 <textarea
                   {...field}
+                  value={field?.value}
                   rows={5}
                   type="text"
                   className="form-txtarea form-control"

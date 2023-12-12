@@ -113,7 +113,6 @@ const VisaBookingSetup = () => {
     {
       enabled: !!bookingId,
       onSuccess: (res) => {
-        console.log({ res });
         if (!res?.claimGenerationBookingResponse?.id) {
           setActiveTab('booking');
         }
@@ -207,7 +206,6 @@ const VisaBookingSetup = () => {
       setValue('totalServiceChargeBooking', '');
     }
     if (!data) return;
-    console.log({ request: data });
     reset();
     handleSetDataByInquiryNumber(data, (data) =>
       setValue('inquiryNumber', data)

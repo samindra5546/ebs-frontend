@@ -10,14 +10,11 @@ export const VisaBookingPaymentHistoryTable = ({
   const columnHelper = createColumnHelper();
 
   const paymentHistoryActionFn = (row) => {
-    // console.log(
-    //   '📢[payment-history-table.component.jsx:10]: row: ',
-    //   row.getValue()
-    // );
     return (
       <div className="text-center">
         <button
           className="btn btn-info shadow btn-xs sharp me-1"
+          type="button"
           onClick={() => {
             setRowID(row.getValue());
           }}>

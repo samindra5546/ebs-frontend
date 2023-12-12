@@ -16,7 +16,6 @@ export const VisaBookingPaymentClaimTable = ({
   setClaimAmount,
   clientPaymentFetchLoading
 }) => {
-  console.log('🚀 ~ file: payment-claim-table.jsx:19 ~ tableData:', tableData);
   const [filtering, setFiltering] = React.useState('');
 
   const columnHelper = createColumnHelper();
