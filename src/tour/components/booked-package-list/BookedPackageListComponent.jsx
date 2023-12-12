@@ -20,6 +20,7 @@ import TourPageTitle from '../common/TourPageTitle';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import cancelConfirmation from '../../tour-utils/swal/cancel-confirmation';
 import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
+import { PACKAGE_BOOKING } from '../../constants/constants';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -94,7 +95,7 @@ const BookedPackageListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() =>
-              navigate('/package-booking-update', {
+              navigate(PACKAGE_BOOKING, {
                 state: {
                   // inquiryId: row?.original?.inquiryId,
                   bookingId: row?.original?.id,

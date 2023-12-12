@@ -107,15 +107,7 @@ const TourRoutes = [
     element: <TourPackageInquirySetup />
   },
   {
-    path: 'package-booking-create',
-    element: <PackageBooking />
-  },
-  {
-    path: 'package-booking-update',
-    element: <PackageBooking />
-  },
-  {
-    path: 'package-booking-inquiry-create',
+    path: 'package-booking',
     element: <PackageBooking />
   },
   {

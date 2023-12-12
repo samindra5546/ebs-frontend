@@ -24,7 +24,7 @@ const CustomInput = ({
           className={
             labelCls ? labelCls : inlineLabel ? 'col-lg-4' : 'col-lg-12'
           }>
-          <FormLabel title={label} required={isRequired} />
+          <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
       <div
@@ -45,6 +45,7 @@ const CustomInput = ({
                 <input
                   {...field}
                   {...conditions}
+                  id={name}
                   type={type}
                   className={`form-control ${
                     error?.message && 'border-danger'
@@ -55,6 +56,7 @@ const CustomInput = ({
                 <textarea
                   {...field}
                   value={field?.value}
+                  id={name}
                   rows={5}
                   type="text"
                   className="form-txtarea form-control"

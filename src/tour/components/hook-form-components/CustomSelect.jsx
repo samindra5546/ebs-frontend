@@ -79,8 +79,8 @@ const CustomSelect = ({
                         'label' in item
                           ? item.label
                           : 'displayName' in item
-                            ? item.displayName
-                            : item?.name;
+                          ? item.displayName
+                          : item?.name;
                       return (
                         <option key={`${index}-${value}`} value={value}>
                           {label}
