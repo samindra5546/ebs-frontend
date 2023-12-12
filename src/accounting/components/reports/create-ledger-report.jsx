@@ -8,6 +8,7 @@ import { API } from "../../api/endpoints";
 import LedgerReportSchema from "../centralconfiguration/validation/ledgerreport-validation-schema";
 import CommonInputFields from "../common/CommonInputFields";
 import SearchModal from "../common/SearchModal";
+import { FORM_TEXTS } from './../../utils/formText';
 
 const CreateLedgerReport = ({ fields }) => {
   const [showModal, setShowModal] = useState(false);
@@ -56,6 +57,9 @@ const CreateLedgerReport = ({ fields }) => {
     window.open(`/ledger-report-preview?${searchParams.toString()}`, "_blank");
   };
 
+  // form texts
+  const { PREVIEW, CLEAR } = FORM_TEXTS;
+
   // side effects
   useEffect(() => {
     setValue("accountNumber", "");
@@ -79,7 +83,7 @@ const CreateLedgerReport = ({ fields }) => {
                 >
                   <fieldset
                     className="border rounded"
-                    style={{ marginBottom: "2%", paddingLeft: "2%" }}
+                    style={{ marginBottom: "2%", paddingLeft: item?.name === "GlDetails" || item?.name === "DateRange" ? "1%" : "2%" }}
                   >
                     <legend className="float-none w-auto fs-4 fw-bold">
                       {item?.title}
@@ -88,7 +92,7 @@ const CreateLedgerReport = ({ fields }) => {
                     {item?.name === "GlDetails" ? (
                       <div className="row">
                         {item?.options?.map((field) => (
-                          <div key={field.name} className="col-md-6">
+                          <div key={field.name} className="col-md-6"  >
                             <div className="position-relative">
                               <CommonInputFields
                                 label={field?.label}
@@ -158,7 +162,7 @@ const CreateLedgerReport = ({ fields }) => {
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <Button type="submit" variant="primary" className="mt-2">
-                preview
+                {PREVIEW}
               </Button>
 
               <button
@@ -170,7 +174,7 @@ const CreateLedgerReport = ({ fields }) => {
                   });
                 }}
               >
-                Clear
+                {CLEAR}
               </button>
             </div>
           </form>
@@ -184,7 +188,7 @@ const CreateLedgerReport = ({ fields }) => {
           />
         </div>
       </div>
-    </div>
+    </div >
   );
 };
 

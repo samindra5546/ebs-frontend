@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Controller } from "react-hook-form";
 
 //import component
@@ -217,6 +217,7 @@ export const CustomCheckbox = ({ name, control, text, ...props }) => {
           className="fw-none"
           label={text}
           checked={value}
+          style={{ fontSize: 16, fontWeight: 'normal', marginBottom: 0 }}
           {...props}
           {...rest}
         />
@@ -239,7 +240,7 @@ const CustomRadioGroup = ({
     value: option[dataValue] ?? "",
   }));
   return (
-    <div className=" d-flex gap-4 fs-4">
+    <div className=" d-flex gap-4 fs-5">
       {_options?.map((option, index) => (
         <label key={index}>
           <Controller
@@ -383,11 +384,20 @@ export const CustomDropdown = ({
     null,
     Boolean(asyncOptionsUrl),
   );
+
   const optionList = options ?? data?.data ?? [];
   const _options = optionList?.map((option) => ({
     label: (fnCustomLabel ? option : option[dataLabel]) ?? "",
     value: option[dataValue] ?? "",
   }));
+
+  const fnShowPlaceholderItem = () => {
+    if (asyncOptionsUrl) {
+      if (isLoading) return 'Loading...'
+      if (!_options?.length) return 'No Option Found'
+    }
+    return placeholder;
+  };
 
   return (
     <Controller
@@ -413,7 +423,7 @@ export const CustomDropdown = ({
             value={value ?? ""}
           >
             <option value="">
-              {isLoading && !_options.length ? "Loading..." : placeholder}
+              {fnShowPlaceholderItem()}
             </option>
             {_options?.length &&
               _options.map((option) => (
@@ -512,6 +522,7 @@ export const AutoComplete = ({
   asyncOptionsUrl,
   dataValue,
   getSelectedValue,
+  onUseMemo = true,
   inputDisable,
   ...props
 }) => {
@@ -535,21 +546,21 @@ export const AutoComplete = ({
         );
         const optionList = options
           ? options?.filter((option) =>
-              option[dataLabel]
-                ?.toString()
-                ?.toLowerCase()
-                .includes(
-                  inputRef?.current?.value?.toString()?.toLowerCase() ?? "",
-                ),
-            )
+            option[dataLabel]
+              ?.toString()
+              ?.toLowerCase()
+              .includes(
+                inputRef?.current?.value?.toString()?.toLowerCase() ?? "",
+              ),
+          )
           : data?.data?.filter((option) =>
-              option[dataLabel]
-                ?.toString()
-                ?.toLowerCase()
-                .includes(
-                  inputRef?.current?.value?.toString()?.toLowerCase() ?? "",
-                ),
-            );
+            option[dataLabel]
+              ?.toString()
+              ?.toLowerCase()
+              .includes(
+                inputRef?.current?.value?.toString()?.toLowerCase() ?? "",
+              ),
+          );
         // transform option data
         const _options = optionList?.map((option) => ({
           label: option[dataLabel] ?? "",
@@ -561,7 +572,7 @@ export const AutoComplete = ({
           if (!onFocus && data?.data?.length === 1 && value) {
             getSelectedValue && getSelectedValue(data?.data[0]);
           }
-        }, [value, data?.data?.length]);
+        }, [onUseMemo ? (value, data?.data?.length) : null]);
 
         const handleOnChange = (selected) => {
           onChange(selected?.value); // Update the form field value with the selected option
@@ -584,9 +595,14 @@ export const AutoComplete = ({
           }
           setOnFocus(false);
         };
+
         const _handleInputChange = (e) => {
           const selectedValue = e.target.value;
           onChange(selectedValue);
+        };
+
+        useEffect(() => {
+          const selectedValue = inputRef?.current?.value?.toString()?.toLowerCase(); 
 
           if (inputDisable && selectedValue) {
             // Check if the selected value is in the available options
@@ -606,7 +622,8 @@ export const AutoComplete = ({
               selectedValue,
             );
           }
-        };
+        }, [data])
+
         return (
           <div style={{ position: "relative", width: "100%" }} ref={elementRef}>
             <Form.Control
