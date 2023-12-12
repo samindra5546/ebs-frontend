@@ -353,22 +353,21 @@ const VisaInquiryList = () => {
         pageContent="Visa Inquiry List"
       />
       {!visaInquiryLoading && (
-          <>
-            <div className="d-flex justify-content-end mb-4">
-              <Button
-                  variant="outline-secondary"
-                  type="button"
-                  onClick={() => setIsModalOpen(true)}>
-                <i className="fa fa-filter"></i>
-              </Button>
-            </div>
-            <CustomVisaTableClient
-                columns={VisaInquiryColumns}
-                data={isSearchOn ? searchedResult : visaInquiries?.content}
-                title="Visa Inquiry List"
-            />
-          </>
-
+        <>
+          <div className="d-flex justify-content-end mb-4">
+            <Button
+              variant="outline-secondary"
+              type="button"
+              onClick={() => setIsModalOpen(true)}>
+              <i className="fa fa-filter"></i>
+            </Button>
+          </div>
+          <CustomVisaTableClient
+            columns={VisaInquiryColumns}
+            data={isSearchOn ? searchedResult : visaInquiries?.content}
+            title="Visa Inquiry List"
+          />
+        </>
       )}
     </Fragment>
   );
