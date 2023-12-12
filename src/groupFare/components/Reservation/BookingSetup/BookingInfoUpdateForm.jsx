@@ -47,14 +47,26 @@ const BookingInfoUpdateForm = ({
       totalSupplierCost: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
+        .max(
+          9999999999999999n,
+          'Total Supplier Cost can not more than 16 digit'
+        )
         .required('The field cannot be left blank.'),
       totalSellingPrice: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
+        .max(
+          9999999999999999n,
+          'Total Supplier Cost can not more than 16 digit'
+        )
         .required('The field cannot be left blank.'),
       totalDiscount: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
+        .max(
+          9999999999999999n,
+          'Total Supplier Cost can not more than 16 digit'
+        )
         .required('The field cannot be left blank.'),
       bookingPassengers: yup
         .array()
@@ -162,3 +174,6 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
+
+
+
