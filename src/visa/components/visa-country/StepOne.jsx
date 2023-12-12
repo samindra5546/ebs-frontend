@@ -1,17 +1,18 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect } from 'react';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import Select from 'react-select';
 import PackageTourImageDropzone from '../../../tour/components/package/PackageTourImageDropzone';
 import { useVisaQuery } from '../../visa-api/visaQueryClient';
+import CountryTagSorts from './CountryTagSorts';
 
-export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
+export const StepOne = ({ nextStep, formData, setFormData }) => {
   const visaCountryStepOneSchema = yup
     .object({
-      countryId: yup.object().required('Visa Country Name is required'),
+      countryId: yup.object().required('Visa country name is required'),
 
-      tags: yup.array().of(
+      countryTagSorts: yup.array().of(
         yup.object().shape({
           tagIdentifierId: yup.string(),
           displayPosition: yup.string()
@@ -23,22 +24,22 @@ export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
         .test('fileSize', 'Maximum file size 6MB', (value) => {
           return value?.size <= 6000000;
         })
-        .required('Visa Service Image is required'),
+        .required('Visa service image is required'),
 
       bannerFile: yup
         .mixed()
         .test('fileSize', 'Maximum file size 6MB', (value) => {
           return value?.size <= 6000000;
         })
-        .required('Country Banner Image is required')
+        .required('Country banner image is required')
     })
     .required();
 
   const visaCountryStepOneSchemaEditMode = yup
     .object({
-      countryId: yup.string().required('Visa Country Name is required'),
+      countryId: yup.string().required('Visa country name is required'),
 
-      tags: yup.array().of(
+      countryTagSorts: yup.array().of(
         yup.object().shape({
           tagIdentifierId: yup.string(),
           displayPosition: yup.string()
@@ -57,7 +58,7 @@ export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
         .test('fileSize', 'Maximum file size 6MB', (value) => {
           return value?.size <= 6000000;
         })
-        .required('Country Banner Image is required')
+        .required('Country banner image is required')
     })
     .required();
 
@@ -68,33 +69,30 @@ export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
     setValue,
     clearErrors,
     setFocus,
+    getValues,
     control,
     reset,
+    resetField,
     watch,
     formState: { errors }
   } = useForm({
     mode: 'all',
     resolver: yupResolver(
-      editMode ? visaCountryStepOneSchemaEditMode : visaCountryStepOneSchema
+      formData?.isEditMode
+        ? visaCountryStepOneSchemaEditMode
+        : visaCountryStepOneSchema
     ),
     defaultValues: formData?.stepOne
   });
 
-  const { fields, append, remove } = useFieldArray({
-    name: 'tags',
+  const {
+    fields: tagSortFields,
+    append: appendSortTag,
+    remove: removeSortTag
+  } = useFieldArray({
+    name: 'countryTagSorts',
     control
   });
-
-  useEffect(() => {
-    if (editMode) {
-      setFormData((prev) => ({
-        ...prev,
-        stepOne: {
-          countryId: 'SOme Country'
-        }
-      }));
-    }
-  }, []);
 
   const activeStatus = watch('isActive');
 
@@ -110,14 +108,128 @@ export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
     }
   );
 
-  const { data: dataTagList, refetch: refetchTag } = useVisaQuery(
-    'tag_list',
-    `/visaCountries/tagIdentifiers`
-  );
+  const { data: identifiersAndSortOrder, refetch: refetchUsedSortOrders } =
+    useVisaQuery(
+      ['country_used_sort_orders'],
+      `/visaCountries/identifiersAndSortOrder`
+    );
+
+  const handleTagSortDelete = (index) => {
+    if (index > 0) {
+      removeSortTag(index);
+    } else {
+      if (tagSortFields.length == 1) {
+        resetField(`countryTagSorts.${index}.tagIdentifierId`);
+        resetField(`countryTagSorts.${index}.displayPosition`);
+      } else {
+        removeSortTag(index);
+      }
+    }
+  };
 
   const handleFormSubmit = (data) => {
     setFormData((prevState) => ({ ...prevState, stepOne: data }));
     nextStep();
+  };
+
+  const RenderTagSorts = ({ index }) => {
+    const selectedTagIdentifier = watch(
+      `countryTagSorts.${index}.tagIdentifierId`
+    );
+
+    const unUsed = useMemo(() => {
+      return identifiersAndSortOrder?.find(
+        (item) => item.id == selectedTagIdentifier
+      );
+    }, [selectedTagIdentifier, identifiersAndSortOrder]);
+
+    const handleTagIdentifierChange = (index, v) => {
+      setValue(`countryTagSorts.${index}.displayPosition`, '');
+      setValue(`countryTagSorts.${index}.tagIdentifierId`, v?.target?.value);
+    };
+    return (
+      <div className="row  mb-4 mb-lg-3 mt-lg-1">
+        <div className="row col-12 col-lg-11 mb-lg-0">
+          <div className="form-group row col-lg-6">
+            <label
+              className="col-lg-5 col-form-label"
+              htmlFor={`countryTagSorts.${index}.tagIdentifierId`}>
+              Tag Identifier
+            </label>
+            <div className="col-lg-7">
+              <select
+                className="form-select"
+                defaultValue=""
+                {...register(`countryTagSorts.${index}.tagIdentifierId`)}
+                onChange={(v) => handleTagIdentifierChange(index, v)}
+                id={`countryTagSorts.${index}.tagIdentifierId`}>
+                <option value="">--Select--</option>
+                {identifiersAndSortOrder?.map((item) => (
+                  <option
+                    key={item.id}
+                    value={item.id}
+                    hidden={getValues(`countryTagSorts`)?.find(
+                      (i) => i?.tagIdentifierId == item.id
+                    )}>
+                    {item.displayName}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="form-group row col-lg-6">
+            <label
+              className="col-5 col-lg-4  offset-lg-1 offset-sm-0 col-form-label"
+              htmlFor={`countryTagSorts.${index}.displayPosition`}>
+              Sort Order
+            </label>
+
+            <div className="col-lg-7">
+              <select
+                className="form-select"
+                defaultValue=""
+                {...register(`countryTagSorts.${index}.displayPosition`)}
+                id={`countryTagSorts.${index}.displayPosition`}>
+                <option value="">--Select--</option>
+                {unUsed?.unUsedSortOrder.map((item) => {
+                  return (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  );
+                })}
+              </select>
+              {errors && (
+                <p className="text-danger m-0">
+                  {errors.countryTagSorts?.[index]?.displayPosition?.message}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="col-lg-1 d-lg-flex justify-content-end mt-3 mt-lg-0">
+          <button
+            type="button"
+            className="btn btn-lg btn-success shadow px-2 py-0"
+            onClick={() =>
+              appendSortTag({
+                tagIdentifierId: '',
+                displayPosition: ''
+              })
+            }>
+            <i className="bi bi-plus-circle-fill"></i>
+          </button>
+          <button
+            type="button"
+            className="btn btn-lg btn-danger shadow px-2 py-0 ms-2"
+            onClick={() => handleTagSortDelete(index)}>
+            <i className="bi bi-trash-fill"></i>
+          </button>
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -127,74 +239,92 @@ export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
           <div className="card">
             <div className="card-body">
               <div className="row">
-                <div className="col-md-6">
-                  <label className="form-label fw-bold">
+                <div className="col-md-3">
+                  <label className="col-form-label" htmlFor="countryId">
                     Country Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>
+                </div>
 
+                <div className="col-3" style={{ width: '380px' }}>
                   <>
-                    <Controller
-                      control={control}
-                      defaultValue={formData?.stepOne?.countryId}
-                      name="countryId"
-                      render={({ field, fieldState: { error } }) => (
-                        <>
-                          {editMode ? (
-                            <>
-                              <input
-                                disabled
-                                {...field}
-                                className="form-control"
-                              />
-                            </>
-                          ) : (
+                    {formData?.isEditMode ? (
+                      <>
+                        <input
+                          type="text"
+                          className="form-control"
+                          disabled
+                          value={
+                            formData?.stepOne?.countryName +
+                            ' (' +
+                            formData?.stepOne?.countryCode +
+                            ')'
+                          }
+                          id="countryId"
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <Controller
+                          control={control}
+                          defaultValue={formData?.stepOne?.countryId}
+                          name="countryId"
+                          render={({ field, fieldState: { error } }) => (
                             <>
                               <Select
                                 {...field}
                                 onChange={field.onChange}
                                 value={field?.value}
                                 options={dataCountryList}
+                                inputId="countryId"
                               />
+
+                              {error && (
+                                <p className="text-danger m-0">
+                                  {error?.message}
+                                </p>
+                              )}
                             </>
                           )}
-
-                          {error && (
-                            <p className="text-danger m-0">{error?.message}</p>
-                          )}
-                        </>
-                      )}
-                    />
+                        />
+                      </>
+                    )}
                   </>
-                </div>
-
-                <div className="col-md-6">
-                  <label className="form-label fw-bold">Status</label>
-                  <div className="form-check form-switch">
-                    <input
-                      role="switch"
-                      className="form-check-input"
-                      type="checkbox"
-                      {...register('isActive')}
-                    />
-                    <label htmlFor="isActive" className="form-check-label">
-                      {activeStatus === true ? `Active` : `Inactive`}
-                    </label>
-                  </div>
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.isActive?.message}
-                    </p>
-                  )}
                 </div>
               </div>
 
-              <div className="row mt-3">
-                <div className="col-md-6">
-                  <label className="form-label fw-bold">
+              <div className="row mt-3 mb-4">
+                <div className="col-md-3">
+                  <label className="col-form-label" htmlFor="isActive">
+                    Status
+                  </label>
+                </div>
+                <div className="col-md-8 form-check form-switch mx-3">
+                  <input
+                    role="switch"
+                    className="form-check-input"
+                    type="checkbox"
+                    {...register('isActive')}
+                    id="isActive"
+                  />
+                  <label htmlFor="isActive" className="form-check-label">
+                    {activeStatus === true ? `Active` : `Inactive`}
+                  </label>
+                </div>
+                {errors && (
+                  <p className="text-danger m-0">{errors.isActive?.message}</p>
+                )}
+              </div>
+
+              <div className="row mt-3 mb-4">
+                <div className="col-md-3">
+                  <label className="col-form-label" htmlFor="imageFile">
                     Visa Service Image
                     <span className="text-danger">&nbsp;*</span>
                   </label>
+                </div>
+
+                <div className="col-md-6">
                   <PackageTourImageDropzone
                     control={control}
                     lengthInfo={`(Width: 800px X Height: 400px)`}
@@ -206,12 +336,17 @@ export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
                     isDisableIndex
                   />
                 </div>
+              </div>
 
-                <div className="col-md-6">
-                  <label className="form-label fw-bold">
+              <div className="row mt-3 mb-4">
+                <div className="col-md-3">
+                  <label className="col-form-label" htmlFor="bannerFile">
                     Country Banner Image
                     <span className="text-danger">&nbsp;*</span>
                   </label>
+                </div>
+
+                <div className="col-md-6">
                   <PackageTourImageDropzone
                     control={control}
                     lengthInfo={`(Width: 800px X Height: 400px)`}
@@ -224,86 +359,11 @@ export const StepOne = ({ nextStep, formData, setFormData, editMode }) => {
                 </div>
               </div>
 
-              {fields.map((field, index) => (
-                <Fragment key={index}>
-                  <div className="row">
-                    <div className="col-md-6 mt-3">
-                      <label className="form-label fw-bold">
-                        Tag Identifier
-                        <span className="text-danger">&nbsp;</span>
-                      </label>
-                      <select
-                        className="form-select"
-                        defaultValue=""
-                        {...register(`tags.${index}.tagIdentifierId`)}>
-                        <option value="">--Select--</option>
-                        {dataTagList?.map((tag, index) => (
-                          <option key={index} value={tag.id}>
-                            {tag.name}
-                          </option>
-                        ))}
-                      </select>
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.tags?.[index]?.tagIdentifierId?.message}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="col-md-4 mt-3">
-                      <label className="form-label fw-bold">
-                        Tag Position
-                        <span className="text-danger">&nbsp;</span>
-                      </label>
-                      <select
-                        className="form-select"
-                        defaultValue=""
-                        {...register(`tags.${index}.displayPosition`)}>
-                        <option value="">--Select--</option>
-                        {Array.apply(null, { length: 15 }).map(
-                          (value, index) => (
-                            <option key={index} value={index + 1}>
-                              {index + 1}
-                            </option>
-                          )
-                        )}
-                      </select>
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.tags?.[index]?.displayPosition?.message}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="col-md-2 mt-5 d-flex gap-2">
-                      <button
-                        type="button"
-                        className="btn btn-success px-2 py-0"
-                        onClick={() =>
-                          append({ tagIdentifierId: '', displayPosition: '' })
-                        }>
-                        <i className="fa-solid fa-plus"></i>
-                      </button>
-                      {index > 0 ? (
-                        <button
-                          type="button"
-                          className="btn btn-danger px-2 py-0"
-                          onClick={() => remove(index)}>
-                          <i className="bi bi-trash-fill"></i>
-                        </button>
-                      ) : (
-                        <button
-                          disabled
-                          type="button"
-                          className="btn btn-danger px-2 py-0"
-                          onClick={() => remove(index)}>
-                          <i className="bi bi-trash-fill"></i>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </Fragment>
-              ))}
+              <div className="border py-4 px-2 ">
+                {tagSortFields.map((field, index) => (
+                  <RenderTagSorts key={index} index={index} />
+                ))}
+              </div>
             </div>
           </div>
 
