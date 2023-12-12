@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
@@ -14,6 +13,7 @@ import { dateFormatter } from '../../../utilities/dateFormatter';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 import groupFareAPI from '../../helpers/groupFareAPI';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
+import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
 
 const GroupFareInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
@@ -151,9 +151,9 @@ const GroupFareInquiryList = () => {
       }
     },
     {
-      name: 'DestinationCountryCode',
+      name: 'DestinationAirportCode',
       label: 'Destination Airport',
-      controller: ReactSelectInputController,
+      controller: AirportSelectInputController,
       inputProps: {
         options: airports
       }
