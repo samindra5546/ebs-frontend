@@ -39,6 +39,7 @@ const CustomSearchable = ({
             <Fragment>
               <Select
                 {...field}
+                id={name}
                 onChange={
                   handleChange
                     ? (selectedOption, triggeredAction) =>

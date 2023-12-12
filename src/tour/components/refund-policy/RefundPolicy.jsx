@@ -37,8 +37,8 @@ export const RefundPolicy = () => {
     name: yup
       .string()
       .trim()
-      .min(1)
-      .max(500)
+      .min(1, 'Name cannot be empty.')
+      .max(500, 'Name cannot exceed 500 characters')
       .required('Policy Name is required'),
     description: yup.string().trim().max(1200),
     status: yup.boolean(),
@@ -296,11 +296,15 @@ export const RefundPolicy = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-description">
+                          htmlFor="description">
                           Description
                         </label>
                         <div className="col-lg-6">
-                          <MyJoditEditor control={control} name="description" />
+                          <MyJoditEditor
+                            id="description"
+                            control={control}
+                            name="description"
+                          />
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.description?.message}
@@ -311,7 +315,7 @@ export const RefundPolicy = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-status">
+                          htmlFor="status">
                           Status
                         </label>
                         <div className="col-lg-6">

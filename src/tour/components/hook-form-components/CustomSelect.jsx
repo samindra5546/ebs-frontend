@@ -39,6 +39,7 @@ const CustomSelect = ({
               {isMultiSelect ? (
                 <Select
                   {...field}
+                  id={name}
                   onChange={
                     handleChange
                       ? (value) => handleChange(value, field.onChange)
@@ -59,6 +60,7 @@ const CustomSelect = ({
               ) : (
                 <select
                   {...field}
+                  id={name}
                   onChange={
                     handleChange
                       ? (event) => handleChange(event, field.onChange)
@@ -69,7 +71,9 @@ const CustomSelect = ({
                   className={`form-select ${
                     error?.message && 'border-danger'
                   }`}>
-                  <option value="">{placeholder || `--Select--`}</option>
+                  <option value="" disabled>
+                    {placeholder || `--Select--`}
+                  </option>
                   {options?.length > 0 &&
                     options.map((item, index) => {
                       const value = 'value' in item ? item.value : item?.id;
