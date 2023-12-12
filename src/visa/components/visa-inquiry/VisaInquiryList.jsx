@@ -158,7 +158,7 @@ const VisaInquiryList = () => {
 
   const customerTypes = {
     New: 'Pending',
-    Reminder: 'Lead',
+    Lead: 'Reminder',
     Declined: 'Declined',
     Closed: 'Closed',
     Booked: 'Booked'
