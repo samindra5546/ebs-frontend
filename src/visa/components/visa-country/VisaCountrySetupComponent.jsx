@@ -169,7 +169,7 @@ export const VisaCountrySetupComponent = () => {
               tagIdentifierId: item?.tagIdentifierId,
               displayPosition: item?.displayPosition
             }))
-          : []
+          : [{ tagIdentifierId: '', displayPosition: '' }]
       },
       stepTwo: {
         ...prevState.stepTwo,

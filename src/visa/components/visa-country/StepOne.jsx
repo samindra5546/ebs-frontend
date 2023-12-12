@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect, useMemo } from 'react';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import Select from 'react-select';
@@ -95,7 +95,6 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
   });
 
   const activeStatus = watch('isActive');
-  const sortOrderItems = [1, 2, 3, 4, 5, 6];
 
   const { data: dataCountryList, refetch: refetchCountry } = useVisaQuery(
     ['country_list'],
@@ -109,15 +108,11 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
     }
   );
 
-  const { data: tagIdentifierResponse, refetch } = useVisaQuery(
-    ['country_tag_identifier'],
-    `/visaCountries/tagIdentifiers`
-  );
-
-  const { data: usedSortOrders, refetch: refetchUsedSortOrders } = useVisaQuery(
-    ['country_used_sort_orders'],
-    `/visaCountries/usedIdentifiersSortOrder`
-  );
+  const { data: identifiersAndSortOrder, refetch: refetchUsedSortOrders } =
+    useVisaQuery(
+      ['country_used_sort_orders'],
+      `/visaCountries/identifiersAndSortOrder`
+    );
 
   const handleTagSortDelete = (index) => {
     if (index > 0) {
@@ -137,23 +132,18 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
     nextStep();
   };
 
-  console.log('errors', errors);
-
   const RenderTagSorts = ({ index }) => {
     const selectedTagIdentifier = watch(
       `countryTagSorts.${index}.tagIdentifierId`
     );
-    const used = useMemo(() => {
-      return usedSortOrders?.find(
-        (item) => item.tagIdentifierId === parseInt(selectedTagIdentifier)
+
+    const unUsed = useMemo(() => {
+      return identifiersAndSortOrder?.find(
+        (item) => item.id == selectedTagIdentifier
       );
-    }, [selectedTagIdentifier, usedSortOrders]);
+    }, [selectedTagIdentifier, identifiersAndSortOrder]);
 
     const handleTagIdentifierChange = (index, v) => {
-      console.log(
-        '🚀 ~ file: StepOne.jsx:153 ~ handleTagIdentifierChange ~ v:',
-        v?.target?.value
-      );
       setValue(`countryTagSorts.${index}.displayPosition`, '');
       setValue(`countryTagSorts.${index}.tagIdentifierId`, v?.target?.value);
     };
@@ -174,51 +164,48 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                 onChange={(v) => handleTagIdentifierChange(index, v)}
                 id={`countryTagSorts.${index}.tagIdentifierId`}>
                 <option value="">--Select--</option>
-                {tagIdentifierResponse?.map((item) => (
+                {identifiersAndSortOrder?.map((item) => (
                   <option
                     key={item.id}
                     value={item.id}
                     hidden={getValues(`countryTagSorts`)?.find(
                       (i) => i?.tagIdentifierId == item.id
                     )}>
-                    {item.name}
+                    {item.displayName}
                   </option>
                 ))}
               </select>
             </div>
           </div>
+
           <div className="form-group row col-lg-6">
             <label
               className="col-5 col-lg-4  offset-lg-1 offset-sm-0 col-form-label"
               htmlFor={`countryTagSorts.${index}.displayPosition`}>
               Sort Order
             </label>
-            {usedSortOrders && (
-              <div className="col-lg-7">
-                <select
-                  className="form-select"
-                  defaultValue=""
-                  {...register(`countryTagSorts.${index}.displayPosition`)}
-                  id={`countryTagSorts.${index}.displayPosition`}>
-                  <option value="">--Select--</option>
-                  {sortOrderItems.map((item) => {
-                    return (
-                      <option
-                        key={item}
-                        value={item}
-                        hidden={used?.usedSortOrder?.includes(item)}>
-                        {item}
-                      </option>
-                    );
-                  })}
-                </select>
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.countryTagSorts?.[index]?.displayPosition?.message}
-                  </p>
-                )}
-              </div>
-            )}
+
+            <div className="col-lg-7">
+              <select
+                className="form-select"
+                defaultValue=""
+                {...register(`countryTagSorts.${index}.displayPosition`)}
+                id={`countryTagSorts.${index}.displayPosition`}>
+                <option value="">--Select--</option>
+                {unUsed?.unUsedSortOrder.map((item) => {
+                  return (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  );
+                })}
+              </select>
+              {errors && (
+                <p className="text-danger m-0">
+                  {errors.countryTagSorts?.[index]?.displayPosition?.message}
+                </p>
+              )}
+            </div>
           </div>
         </div>
 
@@ -259,7 +246,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                   </label>
                 </div>
 
-                <div className="col-3">
+                <div className="col-3" style={{ width: '380px' }}>
                   <>
                     {formData?.isEditMode ? (
                       <>

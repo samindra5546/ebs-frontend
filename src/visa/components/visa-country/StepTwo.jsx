@@ -62,11 +62,6 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
     requestForm.append('imageFile', formData?.stepOne?.imageFile);
     requestForm.append('bannerFile', formData?.stepOne?.bannerFile);
 
-    console.log(
-      '🚀 ~ file: StepTwo.jsx:68 ~ handleFormSubmit ~ formData?.stepOne?.countryTagSorts:',
-      formData?.stepOne?.countryTagSorts
-    );
-
     const result = formData?.stepOne?.countryTagSorts.filter(
       (tag) => tag.tagIdentifierId != ''
     );
@@ -79,8 +74,6 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
       tagIdentifierRequests: result,
       countryWiseFAQRequests: data.faq
     };
-
-    console.log('OOOO', obj);
 
     requestForm.append('request', JSON.stringify(obj));
 

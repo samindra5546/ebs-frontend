@@ -22,7 +22,6 @@ const CountryTagSorts = ({
       (item) => item.tagIdentifierId === parseInt(selectedTagIdentifier)
     );
   }, [selectedTagIdentifier, usedSortOrders]);
-  console.log('🚀 ~ file: CountryTagSorts.jsx:25 ~ used ~ used:', used);
 
   const resetPosition = (index) => {
     setValue(`countryTagSorts.${index}.displayPosition`, '');
