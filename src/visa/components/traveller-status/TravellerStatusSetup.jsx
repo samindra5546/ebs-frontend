@@ -5,8 +5,11 @@ import Select from 'react-select';
 import TourPageTitle from "../../../tour/components/common/TourPageTitle";
 import {useVisaPut, useVisaQuery} from "../../visa-api/visaQueryClient";
 import {TravellerStatusTable} from "./TravellerStatusTable";
+import {useLocation} from "react-router-dom";
 
 export const TravellerStatusSetup = () => {
+	const { state } = useLocation();
+	const bookingInquiryNumber = state?.inquiryNumber;
 	const inputFormRef = useRef(null);
 	const travelerTableRef = useRef(null);
 	const inquiryNumberSearchRef = useRef(null);
@@ -44,20 +47,52 @@ export const TravellerStatusSetup = () => {
 		})
 	};
 
+	const formatDateForDisplay = (date) => {
+		return moment(date).format('DD-MMM-YYYY');
+	}
+
+	const handleInquiryNumberChange = (selectedItem) => {
+		const itemData = selectedItem?.value;
+		if (itemData) {
+			setSelectedInquiryNumber(selectedItem);
+			setBookingId(itemData.bookingId);
+			setInitialBookingStatus(itemData.bookingStatus);
+			setSelectedBookingStatus(itemData.bookingStatus);
+			visaCountryRef.current.value = itemData.country;
+			visaServiceRef.current.value = itemData.visaService;
+			visaTypeRef.current.value = itemData.visaType;
+			visaModeRef.current.value = itemData.visaMode;
+			customerNameRef.current.value = itemData.customerName;
+			customerMobileRef.current.value = itemData.customerMobile;
+			customerEmailRef.current.value = itemData.customerEmail;
+			requestDateRef.current.value = formatDateForDisplay(itemData.dateOfInquiry);
+			refetchTravellerList();
+		} else {
+			clearForm();
+		}
+	};
+
 	const { data: inquiryNumbers, refetch: refetchInquiryNumbers } = useVisaQuery(
 		['inquiry_number_search'],
-		`/visaBooking/travellerStatusInquiries`
+		`/visaBooking/travellerStatusInquiries`,
+		{
+			select : value => value?.map(item => ({
+					label: item.inquiryNumber,
+					value: item
+			})),
+			onSuccess : value => value?.map(item => {
+				if (item?.label === bookingInquiryNumber) {
+					setSelectedInquiryNumber(item);
+					handleInquiryNumberChange(item);
+				}
+			})
+		}
 	);
 
 	const { data: bookingStatusList } = useVisaQuery(
 		['booking_status'],
 		`/visaBooking/bookingStatusDropdown`
 	);
-
-	const inquiryNumberDropdownList = inquiryNumbers?.map((item) => ({
-		label: item.inquiryNumber,
-		value: item
-	}));
 
 	const { data: fetchedTravellers, refetch: refetchTravellerList, isLoading: travellerListLoading } = useVisaQuery(
 		['booking_traveller_list', bookingId],
@@ -89,31 +124,6 @@ export const TravellerStatusSetup = () => {
 			setCurrentTravellerStatus(new Map(fetchedTravellers?.map(item => [item.travellerId, item.visaStatus])));
 		}
 	}, [fetchedTravellers]);
-
-	const handleInquiryNumberChange = (selectedItem) => {
-		setSelectedInquiryNumber(selectedItem);
-		const itemData = selectedItem?.value;
-		if (itemData) {
-			setBookingId(itemData.bookingId);
-			setInitialBookingStatus(itemData.bookingStatus);
-			setSelectedBookingStatus(itemData.bookingStatus);
-			visaCountryRef.current.value = itemData.country;
-			visaServiceRef.current.value = itemData.visaService;
-			visaTypeRef.current.value = itemData.visaType;
-			visaModeRef.current.value = itemData.visaMode;
-			customerNameRef.current.value = itemData.customerName;
-			customerMobileRef.current.value = itemData.customerMobile;
-			customerEmailRef.current.value = itemData.customerEmail;
-			requestDateRef.current.value = formatDateForDisplay(itemData.dateOfInquiry);
-			refetchTravellerList();
-		} else {
-			clearForm();
-		}
-	};
-
-	const formatDateForDisplay = (date) => {
-		return moment(date).format('DD-MMM-YYYY');
-	}
 
 	const handleBookingStatusUpdateSubmit = () => {
 		if (bookingId) {
@@ -196,9 +206,7 @@ export const TravellerStatusSetup = () => {
 												value={selectedInquiryNumber}
 												inputId="selectInputElement"
 												onChange={handleInquiryNumberChange}
-												options={
-													inquiryNumberDropdownList ? inquiryNumberDropdownList : []
-												}
+												options={inquiryNumbers || []}
 												placeholder="Search an Inquiry Number"
 												styles={customReactSelectStyles}
 											/>
