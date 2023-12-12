@@ -134,7 +134,7 @@ const GroupFareBookings = () => {
     },
     {
       field: 'cabinClassName',
-      label: 'Cabin Class'
+      label: 'Class'
     },
     {
       field: 'supplierName'

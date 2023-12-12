@@ -1,11 +1,11 @@
+import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import DatePickerController from '../../../../flight/components/Common/FormComponents/DatePickerController';
+import ReactSelectInputController from '../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../flight/components/Common/FormComponents/SelectInputController';
 import TextInputController from '../../../../flight/components/Common/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
-import ReactSelectInputController from '../../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import { useQuery } from '@tanstack/react-query';
 
 const BookingListFilters = ({ setFilters = () => {} }) => {
   const { control, reset, handleSubmit } = useForm();
@@ -52,6 +52,7 @@ const BookingListFilters = ({ setFilters = () => {} }) => {
 
   const onFormSubmit = (data) => {
     const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
 

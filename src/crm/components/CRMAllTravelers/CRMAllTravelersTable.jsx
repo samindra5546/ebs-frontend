@@ -3,7 +3,7 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 
-const CRMAllTravelersTable = ({ data, dataLoading, refetch }) => {
+const CRMAllTravelersTable = ({ data, dataLoading }) => {
   const columns = [
     {
       field: 'firstName',
@@ -22,7 +22,6 @@ const CRMAllTravelersTable = ({ data, dataLoading, refetch }) => {
       field: 'gender',
       headerName: <>Gender</>
     },
-    ,
     {
       field: 'email',
       headerName: <>Email</>
@@ -48,11 +47,12 @@ const CRMAllTravelersTable = ({ data, dataLoading, refetch }) => {
       field: 'passportFileUrl',
       headerName: <>Passport Image</>,
       renderCell: ({ value }) => {
-        return Boolean(value) ? (
+        return value ? (
           <a
             href={value}
             target="_blank"
-            className="d-flex gap-2 align-items-center">
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
             View image
             <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
@@ -65,17 +65,18 @@ const CRMAllTravelersTable = ({ data, dataLoading, refetch }) => {
       field: 'customer',
       headerName: <>Customer?</>,
       renderCell: ({ value }) => {
-        return Boolean(value) ? <>{value}</> : 'N/A';
+        return value ? <>{value}</> : 'N/A';
       }
     },
     {
       field: 'associatedCustomers',
       headerName: <>Associated Customers?</>,
       renderCell: ({ value }) => {
-        return Boolean(value) ? <>{value}</> : 'N/A';
+        return value ? <>{value}</> : 'N/A';
       }
     }
   ];
+
   return (
     <div className="table-container">
       <CustomTable

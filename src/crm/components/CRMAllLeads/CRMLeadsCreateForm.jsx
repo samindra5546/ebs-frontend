@@ -1,26 +1,23 @@
-import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment } from 'react';
-import { Controller, useForm } from 'react-hook-form';
 import { useQuery } from '@tanstack/react-query';
-import Select from 'react-select';
+import React from 'react';
+import { useForm } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import useCrmUpdate from '../../hooks/useCrmUpdate';
 import { toast } from 'react-toastify';
-import useCrmCreate from '../../hooks/useCrmCreate';
-import Swal from 'sweetalert2';
+import * as yup from 'yup';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { scrollToForm } from '../../../utilities/helperUtils';
+import useCrmCreate from '../../hooks/useCrmCreate';
+import useCrmUpdate from '../../hooks/useCrmUpdate';
 
 const CRMLeadsCreateForm = () => {
-  const [queryParams, setQueryParams] = useSearchParams();
+  const [queryParams] = useSearchParams();
   const leadId = queryParams.get('leadsId') || '';
   const navigate = useNavigate();
 
   //getting Single Data
   const { refetch: singleDataRefetch } = useQuery(
     [`/api/Lead/GetLeadDetails?LeadId=${leadId}`],
-
     {
       enabled: !!leadId,
       cacheTime: 0,
@@ -38,14 +35,14 @@ const CRMLeadsCreateForm = () => {
   const { mutate: addMutate, isLoading: addMutateLoading } = useCrmCreate({
     endpoint: '/api/Lead/Add',
     onSuccess: () => {
-      reset();
+      navigate('/crm-all-leads');
     }
   });
 
   //Update Mutation
   const { mutate: updateMutate, isLoading: updateLoading } = useCrmUpdate({
     endpoint: `/api/Lead/Update`,
-    onSuccess: ({ response }) => {
+    onSuccess: () => {
       navigate('/crm-all-leads');
     }
   });
@@ -59,12 +56,16 @@ const CRMLeadsCreateForm = () => {
     firstName: yup.string().required('First name is required'),
     lastName: yup.string().required('Last name is required'),
     dateOfBirth: yup.string().required('Birth date is required'),
-    genderId: yup.string().required('Gender is required'),
+    genderId: yup
+      .number('Gender is required')
+      .typeError('Gender is required')
+      .required('Gender is required'),
     phone: yup.string().required('Phone is required'),
     email: yup.string().required('Email is required'),
     serviceInterest: yup.string().required('This is required field'),
     details: yup.string()
   });
+
   // Hook Form Initalize
   const {
     control,
@@ -72,7 +73,7 @@ const CRMLeadsCreateForm = () => {
     handleSubmit,
     setValue,
     reset,
-    clearErrors,
+    setFocus,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -80,7 +81,6 @@ const CRMLeadsCreateForm = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     const mutateFunction = leadId ? updateMutate : addMutate;
     mutateFunction(data);
   };
@@ -98,11 +98,10 @@ const CRMLeadsCreateForm = () => {
     setValue('serviceInterest', `${data?.serviceInterest}`);
     setValue('details', `${data?.details}`);
     setFocus('firstName');
-    window.scrollTo({
-      behavior: 'smooth',
-      top: inputFormRef.current?.offsetTop
-    });
+
+    scrollToForm();
   };
+
   return (
     <div className="card">
       <div className="card-header">

@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
-import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm } from 'react-hook-form';
 import { useQuery } from '@tanstack/react-query';
-import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { AiOutlineCloseCircle } from 'react-icons/ai';
+import * as yup from 'yup';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 import useCrmCreate from '../../../hooks/useCrmCreate';
 
 const CRMCreateSupportTicket = () => {
@@ -74,7 +74,6 @@ const CRMCreateSupportTicket = () => {
     setValue,
     watch,
     reset,
-    clearErrors,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -149,7 +148,7 @@ const CRMCreateSupportTicket = () => {
                 )}
               </div>
               <button type="submit" className="btn btn-primary">
-                {Boolean(userisFetching) ? 'Searching...' : 'Search'}
+                {userisFetching ? 'Searching...' : 'Search'}
               </button>
             </form>
           </div>
@@ -278,7 +277,7 @@ const CRMCreateSupportTicket = () => {
                       </div>
                     </div>
                   </div>
-                  {/* Support Type​ */}
+                  {/* Support Type */}
                   <div className="col-xl-12">
                     <div className="form-group mb-3 row">
                       <label
@@ -361,7 +360,7 @@ const CRMCreateSupportTicket = () => {
                     <button
                       type="submit"
                       className="btn btn-primary"
-                      disabled={!Boolean(b2cUserId) || supportTicketIsLoading}>
+                      disabled={!b2cUserId || supportTicketIsLoading}>
                       {supportTicketIsLoading ? 'Saving...' : 'Save'}
                     </button>
                     <button

@@ -35,6 +35,7 @@ const InsuranceInquiryList = () => {
     },
     {
       field: 'dateofInquiry',
+      headerName: 'Date Of Inquiry',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {

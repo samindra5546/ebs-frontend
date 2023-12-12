@@ -118,13 +118,6 @@ const InsuranceInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'address',
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
       name: 'destinationCountryId',
       label: 'Destination Country',
       required: true,

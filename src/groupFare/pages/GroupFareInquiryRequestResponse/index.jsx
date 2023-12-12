@@ -41,10 +41,10 @@ const GroupFareInquiryRequestResponse = () => {
         .integer('Destination country must be a whole number')
         .required('Destination country is required'),
       cabinClassId: yup
-        .number('Cabin Class is required')
+        .number('Class is required')
         .transform((p, o) => (o === '' ? null : p))
-        .integer('Cabin Class must be a whole number')
-        .required('Cabin Class is required'),
+        .integer('Class must be a whole number')
+        .required('Class is required'),
       journeyDate: yup.date().required('Journey date is required'),
       returnDate: yup.date().required('Return date is required'),
       numberOfTravelers: yup
@@ -205,7 +205,7 @@ const GroupFareInquiryRequestResponse = () => {
 
     {
       name: 'cabinClassId',
-      label: 'Cabin Class',
+      label: 'Class',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {

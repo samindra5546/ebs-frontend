@@ -64,7 +64,7 @@ const SideBar = () => {
           <li className={'mm-show ' + (pathname === '/' ? 'mm-active' : '')}>
             <NavLink to={'/'}>
               <i className="material-icons">grid_view</i>
-              <span className="nav-text">Dashboard</span>
+              <span className="nav-text">Homepage</span>
             </NavLink>
           </li>
           {menuData?.map((data, index) => {

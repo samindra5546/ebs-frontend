@@ -1,16 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
-import {
-  archiveConfirmation,
-  assignToMeConfirmation
-} from '../../utilities/helper/crmSwalConfirmations';
-import Swal from 'sweetalert2';
-import useCrmUpdate from '../../hooks/useCrmUpdate';
-import { useNavigate } from 'react-router-dom';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 
-const CRMAllLeadsTable = ({ data, dataLoading, refetch }) => {
+const CRMAllLeadsTable = ({ data, dataLoading }) => {
   const navigate = useNavigate();
   //table columns define
   const columns = [
@@ -31,7 +25,6 @@ const CRMAllLeadsTable = ({ data, dataLoading, refetch }) => {
       field: 'gender',
       headerName: <>Gender</>
     },
-    ,
     {
       field: 'email',
       headerName: <>Email</>

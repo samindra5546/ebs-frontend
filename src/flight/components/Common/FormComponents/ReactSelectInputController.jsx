@@ -9,6 +9,7 @@ const ReactSelectInputController = ({
   options = [],
   readOnly = false,
   isMulti = false,
+  isLoading = false,
   defaultValue = isMulti ? [] : '',
   hideErrorMessage = false
 }) => {
@@ -38,6 +39,7 @@ const ReactSelectInputController = ({
               isMulti={isMulti}
               menuShouldScrollIntoView
               inputId={name}
+              isLoading={isLoading}
               components={{ MenuList: VirtualizedReactSelectMenu }}
               isDisabled={readOnly}
               options={options}

@@ -23,7 +23,6 @@ const InsuranceInquiryCreation = () => {
       customerName: yup.string().required('Customer name is required'),
       phone: yup.string().required('Customer phone number is required'),
       email: yup.string().required('Customer email is required'),
-      address: yup.string().required('Address is required'),
       destinationCountryId: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
@@ -68,10 +67,6 @@ const InsuranceInquiryCreation = () => {
       inputProps: {
         type: 'email'
       }
-    },
-    {
-      name: 'address',
-      required: true
     },
     {
       name: 'journeyDate',
