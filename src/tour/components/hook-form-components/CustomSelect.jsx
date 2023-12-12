@@ -24,7 +24,7 @@ const CustomSelect = ({
         className={
           labelCls ? labelCls : inlineLabel ? 'col-lg-4' : 'col-lg-12'
         }>
-        <FormLabel title={label} required={isRequired} />
+        <FormLabel title={label} id={name} required={isRequired} />
       </div>
       <div
         className={
@@ -39,6 +39,7 @@ const CustomSelect = ({
               {isMultiSelect ? (
                 <Select
                   {...field}
+                  id={name}
                   onChange={
                     handleChange
                       ? (value) => handleChange(value, field.onChange)
@@ -59,6 +60,7 @@ const CustomSelect = ({
               ) : (
                 <select
                   {...field}
+                  id={name}
                   onChange={
                     handleChange
                       ? (event) => handleChange(event, field.onChange)
@@ -69,7 +71,9 @@ const CustomSelect = ({
                   className={`form-select ${
                     error?.message && 'border-danger'
                   }`}>
-                  <option value="">{placeholder || `--Select--`}</option>
+                  <option value="" disabled>
+                    {placeholder || `--Select--`}
+                  </option>
                   {options?.length > 0 &&
                     options.map((item, index) => {
                       const value = 'value' in item ? item.value : item?.id;
@@ -77,8 +81,8 @@ const CustomSelect = ({
                         'label' in item
                           ? item.label
                           : 'displayName' in item
-                            ? item.displayName
-                            : item?.name;
+                          ? item.displayName
+                          : item?.name;
                       return (
                         <option key={`${index}-${value}`} value={value}>
                           {label}
