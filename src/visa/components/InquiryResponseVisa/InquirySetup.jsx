@@ -186,8 +186,8 @@ const InquirySetup = () => {
   return (
     <>
       <TourPageTitle
-        activeMenu={'Package Inquiry Response'}
-        motherMenu="Package"
+        activeMenu={'Visa Inquiry Request Response'}
+        motherMenu="Visa Service"
         pageContent="Inquiry Setup"
       />
 
@@ -208,11 +208,9 @@ const InquirySetup = () => {
                     <button
                       className="btn"
                       onClick={() => {
-                        urlPath === 'generalInquiry'
-                          ? navigate('/general-inquiry')
-                          : urlPath === 'tourPackageInquiry'
-                            ? navigate('/tour-package-inquiry')
-                            : navigate('/inquiry-response');
+                        urlPath === 'visa-inquiry-list'
+                          ? navigate('/visa-inquiry-list')
+                          : navigate('/inquiry-response-visa');
                       }}
                       style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
                       Back To List

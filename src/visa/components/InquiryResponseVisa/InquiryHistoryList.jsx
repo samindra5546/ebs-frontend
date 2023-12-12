@@ -81,7 +81,7 @@ const InquiryHistoryList = ({
                         )}
                       </td>
 
-                      <td>
+                      {/* <td>
                         <div className="d-flex gap-1 justify-content-center">
                           <button
                             onClick={() => updateHandler(item)}
@@ -97,7 +97,7 @@ const InquiryHistoryList = ({
                             <i className="fa fa-trash"></i>
                           </button>
                         </div>
-                      </td>
+                      </td> */}
                     </tr>
                   );
                 })
