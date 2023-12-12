@@ -28,7 +28,6 @@ const VisaInquiryList = () => {
   const columnHelper = createColumnHelper();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [visaInquiryId, setVisaInquiryId] = useState(null);
-  const [allContents, setAllContents] = useState([]);
   const [searchedResult, setSearchedResult] = useState([]);
   const [isSearchOn, setIsSearchOn] = useState(false);
 
@@ -42,14 +41,13 @@ const VisaInquiryList = () => {
     }
   );
 
-  const { refetch: visaInquiryRefetch } = useVisaQuery(
+  const {
+    data: visaInquiries,
+    isLoading: visaInquiryLoading,
+    refetch: visaInquiryRefetch
+  } = useVisaQuery(
     [`visa-inquiry`],
-    `/visaInquiries?page=${1}&size=${1000}`,
-    {
-      onSuccess: (data) => {
-        setAllContents(data.content);
-      }
-    }
+    `/visaInquiries?page=${1}&size=${1000}`
     // `/tourInquiries?page=${1}&size=${1000}`
   );
 
@@ -340,7 +338,7 @@ const VisaInquiryList = () => {
                   control={control}
                   name="inquiryNumber"
                   label="Request ID"
-                  options={allContents}
+                  options={visaInquiries?.content}
                   inlineLabel={false}
                   conditions={{
                     getOptionLabel: (option) => option?.inquiryNumber,
@@ -382,7 +380,7 @@ const VisaInquiryList = () => {
                   control={control}
                   name="name"
                   label="Booking Customer Name"
-                  options={allContents}
+                  options={visaInquiries?.content}
                   inlineLabel={false}
                   conditions={{
                     getOptionLabel: (option) => option?.name,
@@ -525,11 +523,13 @@ const VisaInquiryList = () => {
           <i className="fa fa-filter"></i>
         </Button>
       </div>
-      <CustomVisaTableClient
-        columns={VisaInquiryColumns}
-        data={isSearchOn ? searchedResult : allContents}
-        title="Visa Inquiry List"
-      />
+      {!visaInquiryLoading && (
+        <CustomVisaTableClient
+          columns={VisaInquiryColumns}
+          data={isSearchOn ? searchedResult : visaInquiries?.content}
+          title="Visa Inquiry List"
+        />
+      )}
     </Fragment>
   );
 };
