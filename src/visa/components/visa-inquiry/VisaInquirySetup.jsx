@@ -305,9 +305,6 @@ export const VisaInquirySetup = () => {
   }
 
   const prepareMailData = () => {
-    // if (fetchedMailData) {
-    //
-    // }
     const mailData = {};
     mailData.toMail = [fetchedMailData?.toEmail];
     mailData.ccMail = [fetchedMailData?.ccEmail];
