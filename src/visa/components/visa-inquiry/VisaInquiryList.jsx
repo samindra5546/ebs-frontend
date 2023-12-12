@@ -19,6 +19,7 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
+import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
@@ -152,7 +153,6 @@ const VisaInquiryList = () => {
   const resetForm = () => {
     reset(advanceSearchDefault);
     setSearchedResult([]);
-    setIsModalOpen(false);
     setIsSearchOn(false);
   };
 
@@ -280,7 +280,14 @@ const VisaInquiryList = () => {
       header: () => <span>Remarks</span>
     }),
     columnHelper.accessor('visaType', {
-      header: () => <span>Service Type</span>
+      header: () => <span>Service Type</span>,
+      cell: ({row}) => {
+        return (
+            <div className="class-for-name d-flex gap-1 justify-content-center">
+              {row.original.visaType}
+            </div>
+        );
+      }
     }),
     columnHelper.accessor('visaModeName', {
       header: () => <span>Visa Mode</span>
@@ -289,10 +296,8 @@ const VisaInquiryList = () => {
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
         return (
-          <div>
-            <span className="class-for-name">
-              {customerTypes[row.original.inquiryStatus]}
-            </span>
+          <div className="class-for-name d-flex gap-1 justify-content-center">
+            {customerTypes[row.original.inquiryStatus]}
           </div>
         );
       }
@@ -300,7 +305,9 @@ const VisaInquiryList = () => {
     columnHelper.accessor('nextReminderDate', {
       header: () => <span>Next Reminder Date</span>,
       cell: (p) => (
-        <div className="text-break d-flex gap-1 justify-content-center" style={{ whiteSpace: 'pre-line' }}>
+        <div
+          className="text-break d-flex gap-1 justify-content-center"
+          style={{ whiteSpace: 'pre-line' }}>
           {p.getValue()}
         </div>
       )
@@ -336,6 +343,11 @@ const VisaInquiryList = () => {
           <i className="fa fa-filter"></i>
         </Button>
       </div>
+      <TourPageTitle
+        activeMenu="Visa Inquiry List"
+        motherMenu="Visa Service"
+        pageContent="Visa Inquiry List"
+      />
       {!visaInquiryLoading && (
         <CustomVisaTableClient
           columns={VisaInquiryColumns}

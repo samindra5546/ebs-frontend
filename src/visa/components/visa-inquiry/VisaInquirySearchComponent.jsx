@@ -84,7 +84,6 @@ export const VisaInquirySearchComponent = ({isModalOpen, setIsModalOpen, visaInq
                             />
                         </div>
                         <div className="col-lg-12">
-                            <FormLabel title="Date Range" />
                             <div className="row mt-1">
                                 <div className="col-lg-6">
                                     <FormLabel title="From Date" />
@@ -106,7 +105,6 @@ export const VisaInquirySearchComponent = ({isModalOpen, setIsModalOpen, visaInq
                                 </div>
                             </div>
                         </div>
-                        <div className="col-lg-6"></div>
                         <div className="col-lg-12">
                             <div>
                                 <FormLabel title="Inquiry Status" />
