@@ -119,7 +119,11 @@ const VisaBookingSetup = () => {
       }
     }
   );
-  const { mutate: claimPayment } = useVisaPost('/visaClaimGeneration');
+  const { mutate: claimPayment } = useVisaPost('/visaClaimGeneration', {
+    onSuccess: () => {
+      refetchPayments();
+    }
+  });
 
   const { mutate: submitVisaBooking } = useVisaPost('/visaBooking', {
     onSuccess: (data) => {
