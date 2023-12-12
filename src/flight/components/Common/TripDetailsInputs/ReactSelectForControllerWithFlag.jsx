@@ -28,11 +28,9 @@ const ReactSelectForControllerWithFlag = ({
     <div className="row">
       <div className="col-lg-4">
         <select
+          {...field}
           className="form-select text-capitalize"
-          id="val-roleId"
-          name="val-roleId"
-          disabled={disabledStatus}
-          {...field}>
+          disabled={disabledStatus}>
           {conditions?.map((item) => (
             <option value={item.value} key={item.value}>
               {item.title}
