@@ -6,7 +6,6 @@ import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
@@ -66,9 +65,9 @@ const CodInquiryRequestResponse = () => {
     defaultValues: { inquiryResponseDto: { id: 0 } }
   });
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
-  ]);
+  // const { data: { data: countryOptions = [] } = {} } = useQuery([
+  //   '/api/Common/DropdownForCountries'
+  // ]);
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
     '/api/Inquiry/DropdownForInquiryResponseStatus'
@@ -118,13 +117,19 @@ const CodInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'destinationCountryId',
-      label: 'Destination Country',
+      name: 'travellerType',
       required: true,
-      controller: ReactSelectInputController,
-      inputProps: {
-        options: countryOptions
-      }
+      controller: SelectInputController
+    },
+    {
+      name: 'from',
+      required: true,
+      controller: SelectInputController
+    },
+    {
+      name: 'to',
+      required: true,
+      controller: SelectInputController
     },
     {
       name: 'journeyDate',
@@ -148,6 +153,10 @@ const CodInquiryRequestResponse = () => {
       inputProps: {
         type: 'number'
       }
+    },
+    {
+      name: 'class',
+      controller: SelectInputController
     },
     {
       name: 'inquiryResponseDto.nextReminderDate',
