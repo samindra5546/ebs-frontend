@@ -27,7 +27,10 @@ export const VisaInquirySearchComponent = ({
         <Modal.Header>
           <Modal.Title>Advance Search</Modal.Title>
           <IoIosCloseCircleOutline
-            onClick={() => setIsModalOpen(false)}
+            onClick={() => {
+                setIsModalOpen(false);
+                resetForm();
+            }}
             style={{
               width: '32px',
               height: '32px',
@@ -116,11 +119,11 @@ export const VisaInquirySearchComponent = ({
                 </div>
               </div>
             </div>
-            <div className="col-lg-12">
-              {errors && (
+            {errors?.search && (
+              <div className="col-lg-12">
                 <p className="text-danger m-0">{errors?.search?.message}</p>
-              )}
-            </div>
+              </div>
+            )}
             <div className="col-lg-12">
               <div>
                 <FormLabel title="Inquiry Status" />

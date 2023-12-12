@@ -100,7 +100,7 @@ const VisaInquiryList = () => {
               message: 'From Date cannot be larger than To Date'
             });
           }
-        } else if (nonNullFields.length == 0) {
+        } else if (nonNullFields.length === 0) {
           return schema.createError({
             path: 'search',
             message: ' At least one field must be filled'
