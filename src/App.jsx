@@ -12,12 +12,14 @@ import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
 
 // project routes
 import AccountingRoutes from './accounting/AccountingRoutes';
+import CodRoutes from './cashOnDelivery/CodRoutes';
 import CRMRoutes from './crm/CRMRoutes';
 import FlightRoutes from './flight/FlightRoutes';
 import GreetingsRoutes from './greetings/GreetingsRoutes';
 import GroupFareRoutes from './groupFare/GroupFareRoutes';
 import InsuranceRoutes from './insurance/InsuranceRoutes';
 import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
+import CodAdminOutlet from './outlets/CodAdminOutlet';
 import GreetingsAdminOutlet from './outlets/GreetingsAdminOutlet';
 import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
 import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
@@ -121,6 +123,11 @@ const MainApp = () => {
               path: '',
               element: <GreetingsAdminOutlet />,
               children: GreetingsRoutes
+            },
+            {
+              path: '',
+              element: <CodAdminOutlet />,
+              children: CodRoutes
             }
           ]
         },
