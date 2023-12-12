@@ -21,11 +21,12 @@ const CustomAmountInput = ({
         <Fragment>
           <div className="d-flex justify-content-between align-items-center gap-5">
             <div className="flex-fill">
-              <FormLabel title={label} required={isRequired} />
+              <FormLabel title={label} id={name} required={isRequired} />
             </div>
             <div className="flex-fill d-flex align-items-center gap-2">
               <input
                 {...field}
+                id={name}
                 className={`form-control text-end ${
                   error?.message && 'border-danger'
                 }`}

@@ -186,13 +186,13 @@ const InquirySetup = () => {
   return (
     <>
       <TourPageTitle
-        activeMenu={'Package Inquiry Response'}
-        motherMenu="Package"
+        activeMenu={'Visa Inquiry Request Response'}
+        motherMenu="Visa Service"
         pageContent="Inquiry Setup"
       />
 
       <div className="px-2">
-        <h3 className="">Package Inquiry Response</h3>
+        <h3 className="">Visa Inquiry Request Response</h3>
       </div>
 
       <Fragment>
@@ -203,16 +203,14 @@ const InquirySetup = () => {
             <div className="col-lg-12">
               <div className="card">
                 <div className="card-header">
-                  <h4 className="card-title">Package Inquiry Info</h4>
+                  <h4 className="card-title">Visa Service Inquiry Info</h4>
                   {urlPath && (
                     <button
                       className="btn"
                       onClick={() => {
-                        urlPath === 'generalInquiry'
-                          ? navigate('/general-inquiry')
-                          : urlPath === 'tourPackageInquiry'
-                            ? navigate('/tour-package-inquiry')
-                            : navigate('/inquiry-response');
+                        urlPath === 'visa-inquiry-list'
+                          ? navigate('/visa-inquiry-list')
+                          : navigate('/inquiry-response-visa');
                       }}
                       style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
                       Back To List

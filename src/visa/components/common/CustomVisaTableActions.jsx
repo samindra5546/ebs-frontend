@@ -39,6 +39,62 @@ export const ResponseAction = ({ onCLick }) => {
     );
 };
 
+export const MailAction = ({ onCLick }) => {
+    return (
+        <div className="d-flex gap-1 justify-content-center " onClick={onCLick}>
+            <OverlayTrigger
+                placement="top"
+                overlay={
+                    <Tooltip placement="top" className="in" id="tooltip-top">
+                        Mail
+                    </Tooltip>
+                }>
+                <button
+                    onClick={onCLick}
+                    className="btn btn-info shadow btn-xs sharp me-1">
+                    <i className="fas fa-envelope"></i>
+                </button>
+            </OverlayTrigger>
+        </div>
+    );
+};
+export const BookingAction = ({ onCLick }) => {
+    return (
+        <div className="d-flex gap-1 justify-content-center " onClick={onCLick}>
+            <OverlayTrigger
+                placement="top"
+                overlay={
+                    <Tooltip placement="top" className="in" id="tooltip-top">
+                        Visa Booking
+                    </Tooltip>
+                }>
+                <button className="btn btn-success shadow btn-xs sharp me-1">
+                    <i className="fa-solid fa-ticket"></i>{' '}
+                </button>
+            </OverlayTrigger>
+        </div>
+    );
+};
+export const DeclineAction = ({ onCLick }) => {
+    return (
+        <div className="d-flex gap-1 justify-content-center" onClick={onCLick}>
+            <OverlayTrigger
+                placement="top"
+                overlay={
+                    <Tooltip placement="top" className="in" id="tooltip-top">
+                        Decline
+                    </Tooltip>
+                }>
+                <button className="btn btn-danger shadow btn-xs sharp">
+                    <i className="fa-solid fa-phone-slash"></i>
+                </button>
+            </OverlayTrigger>
+        </div>
+    );
+};
+
+
+
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
     const { mutate: deleteMutate, isLoading: deleteLoading } = useVisaDelete(
         apiEndpoint,
