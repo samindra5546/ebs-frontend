@@ -13,14 +13,14 @@ const usePut = (apiEndpoint, onSuccessCallback) => {
       onError: (errors) => {
         notifyError(errors.response.data.message);
         // onErrorCallback(errors.response.data.message);
-      },
-    },
+      }
+    }
   );
 
   return {
     mutate,
-    isLoading,
-  }
-}
+    isLoading
+  };
+};
 
-export default usePut
+export default usePut;

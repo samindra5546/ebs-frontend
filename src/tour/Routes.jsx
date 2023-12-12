@@ -7,17 +7,17 @@ import RefundPolicyList from './pages/RefundPolicyList';
 
 const TourReport = lazy(() => import('./pages/TourReport'));
 const PackageList = lazy(() => import('./pages/PackageList'));
-const BookedPackageListComponent = lazy(() =>
-  import('../tour/pages/BookedPackage')
+const BookedPackageListComponent = lazy(
+  () => import('../tour/pages/BookedPackage')
 );
 const TourDashboard = lazy(() => import('../tour/pages/TourDashboard'));
-const TourPackageInquirySetup = lazy(() =>
-  import('../tour/pages/TourPackageInquirySetup')
+const TourPackageInquirySetup = lazy(
+  () => import('../tour/pages/TourPackageInquirySetup')
 );
 const Package = lazy(() => import('../tour/pages/Package'));
 const ChildPolicy = lazy(() => import('../tour/pages/ChildPolicy'));
-const GeneralPolicy = lazy(() =>
-  import('../tour/components/general-policy/GeneralPolicy')
+const GeneralPolicy = lazy(
+  () => import('../tour/components/general-policy/GeneralPolicy')
 );
 const PackageCategory = lazy(() => import('../tour/pages/PackageCategory'));
 const PackageTagSetup = lazy(() => import('../tour/pages/PackageTagSetup'));
@@ -25,15 +25,15 @@ const RefundPolicySetup = lazy(() => import('../tour/pages/RefundPolicySetup'));
 const PackageInquiry = lazy(() => import('../tour/pages/PackageInquiry'));
 const Location = lazy(() => import('../tour/pages/Location'));
 const InquiryResponse = lazy(() => import('../tour/pages/InquiryResponse'));
-const GeneralInquirySetup = lazy(() =>
-  import('../tour/pages/GeneralInquiriesSetup')
+const GeneralInquirySetup = lazy(
+  () => import('../tour/pages/GeneralInquiriesSetup')
 );
 const PackageBooking = lazy(() => import('../tour/pages/PackageBooking'));
 
 const MailSetup = lazy(() => import('./components/mail-setup/MailSetup'));
 
-const BookingPackageInvoicePage = lazy(() =>
-  import('./pages/bookingPackageInvoicePage')
+const BookingPackageInvoicePage = lazy(
+  () => import('./pages/bookingPackageInvoicePage')
 );
 
 const TourRoutes = [
@@ -107,15 +107,7 @@ const TourRoutes = [
     element: <TourPackageInquirySetup />
   },
   {
-    path: 'package-booking-create',
-    element: <PackageBooking />
-  },
-  {
-    path: 'package-booking-update',
-    element: <PackageBooking />
-  },
-  {
-    path: 'package-booking-inquiry-create',
+    path: 'package-booking',
     element: <PackageBooking />
   },
   {

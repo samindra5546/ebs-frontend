@@ -98,7 +98,7 @@ export const PolicyTypeTableRows = ({
                 className={`form-select ${
                   !error && errors?.policyMethods?.[index] ? ' mb-4' : ''
                 }`}
-                id="val-policy-type-id"
+                id={`policyMethods.${index}.policyTypeId`}
                 name={`policyMethods.${index}.policyTypeId`}
                 {...field}>
                 <option value={0} hidden>
@@ -128,6 +128,7 @@ export const PolicyTypeTableRows = ({
               <input
                 {...field}
                 type="number"
+                id={`policyMethods.${index}.percentage`}
                 name={`policyMethods.${index}.percentage`}
                 disabled={percentageDisabled}
                 className={`form-control ${
@@ -152,6 +153,7 @@ export const PolicyTypeTableRows = ({
               <input
                 {...field}
                 type="number"
+                id={`policyMethods.${index}.priorDays`}
                 name={`policyMethods.${index}.priorDays`}
                 pattern="[0-9]"
                 disabled={priorDaysDisabled}
@@ -176,6 +178,7 @@ export const PolicyTypeTableRows = ({
             <>
               <input
                 {...field}
+                id={`policyMethods.${index}.adjustmentDays`}
                 name={`policyMethods.${index}.adjustmentDays`}
                 type="number"
                 pattern="[0-9]"
@@ -234,4 +237,3 @@ export const PolicyTypeTableRows = ({
     </tr>
   );
 };
-

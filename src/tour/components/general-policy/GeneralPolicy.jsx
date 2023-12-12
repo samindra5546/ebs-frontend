@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import {Controller, useForm, useWatch} from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import { useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
@@ -19,8 +19,7 @@ const GeneralPolicy = () => {
         .min(0.01, 'Cannot be less than 0')
         .when(['markupType'], {
           is: (markupType) => markupType === 2,
-          then: (schema) =>
-              schema.max(100, 'Maximum 100'),
+          then: (schema) => schema.max(100, 'Maximum 100')
         })
         .transform((val, orig) => (orig == '' ? undefined : val)),
       priceRange1: yup
@@ -91,11 +90,8 @@ const GeneralPolicy = () => {
 
   const markupType = useWatch({
     control,
-    name: [
-     'markupType'
-    ]
+    name: ['markupType']
   });
-
 
   const handleRevalidate = () => trigger();
 
@@ -106,9 +102,12 @@ const GeneralPolicy = () => {
     {
       // enabled: generalPolicyId == null
       onSuccess: (data) => {
-        setValue('markupType',data?.isDefaultMarkupInPercentage === true ? 2 : 1)
+        setValue(
+          'markupType',
+          data?.isDefaultMarkupInPercentage === true ? 2 : 1
+        );
       }
-    },
+    }
   );
 
   const setFormValues = (data) => {
@@ -133,7 +132,11 @@ const GeneralPolicy = () => {
   });
 
   const onSubmit = (data) => {
-    gpUpdateMutate({ id: generalPolicyId, isDefaultMarkupInPercentage: parseInt(markupType) === 2, ...data });
+    gpUpdateMutate({
+      id: generalPolicyId,
+      isDefaultMarkupInPercentage: parseInt(markupType) === 2,
+      ...data
+    });
   };
 
   return (
@@ -181,75 +184,75 @@ const GeneralPolicy = () => {
                         <td>1</td>
                         <td>
                           <label
-                              htmlFor="defaultMarkup"
-                              className="m-0 p-0 d-flex align-items-center gap-3">
+                            htmlFor="defaultMarkup"
+                            className="m-0 p-0 d-flex align-items-center gap-3">
                             Default Markup :
                             <Controller
-                                control={control}
-                                name="markupType"
-                                render={({ field }) => {
-                                  return (
-                                      <div className="d-flex flex-column flex-md-row gap-2">
-                                        <div className="d-flex gap-2 align-items-center">
-                                          <input
-                                              type="radio"
-                                              id="amount"
-                                              checked={parseInt(markupType) === 1}
-                                              {...field}
-                                              onChange={(e) => {
-                                                field.onChange(e);
-                                                trigger('defaultMarkup');
-                                              }}
-                                              value={1}
-                                          />
-                                          <label
-                                              className={`mb-0 ${
-                                                  parseInt(markupType) === 1
-                                                      ? 'fw-bold'
-                                                      : ''
-                                              }`}
-                                              style={
-                                                parseInt(markupType) === 1
-                                                    ? { color: '#000' }
-                                                    : { color: '#555' }
-                                              }
-                                              role="button"
-                                              htmlFor="amount">
-                                            Amount
-                                          </label>
-                                        </div>
+                              control={control}
+                              name="markupType"
+                              render={({ field }) => {
+                                return (
+                                  <div className="d-flex flex-column flex-md-row gap-2">
+                                    <div className="d-flex gap-2 align-items-center">
+                                      <input
+                                        type="radio"
+                                        id="amount"
+                                        checked={parseInt(markupType) === 1}
+                                        {...field}
+                                        onChange={(e) => {
+                                          field.onChange(e);
+                                          trigger('defaultMarkup');
+                                        }}
+                                        value={1}
+                                      />
+                                      <label
+                                        className={`mb-0 ${
+                                          parseInt(markupType) === 1
+                                            ? 'fw-bold'
+                                            : ''
+                                        }`}
+                                        style={
+                                          parseInt(markupType) === 1
+                                            ? { color: '#000' }
+                                            : { color: '#555' }
+                                        }
+                                        role="button"
+                                        htmlFor="amount">
+                                        Amount
+                                      </label>
+                                    </div>
 
-                                        <div className="d-flex gap-2 align-items-center">
-                                          <input
-                                              type="radio"
-                                              id="percentage"
-                                              checked={parseInt(markupType) === 2}
-                                              {...field}
-                                              onChange={(e) => {
-                                                field.onChange(e);
-                                                trigger('defaultMarkup');
-                                              }}
-                                              value={2}
-                                          />
-                                          <label
-                                              className={`mb-0 ${
-                                                  parseInt(markupType) === 2
-                                                      ? 'fw-bold'
-                                                      : ''
-                                              }`}
-                                              style={
-                                                parseInt(markupType) === 2
-                                                    ? { color: '#000' }
-                                                    : { color: '#555' }
-                                              }
-                                              role="button"
-                                              htmlFor="percentage">
-                                            Percentage
-                                          </label>
-                                        </div>
-                                      </div>
-                                  );
-                                }}
+                                    <div className="d-flex gap-2 align-items-center">
+                                      <input
+                                        type="radio"
+                                        id="percentage"
+                                        checked={parseInt(markupType) === 2}
+                                        {...field}
+                                        onChange={(e) => {
+                                          field.onChange(e);
+                                          trigger('defaultMarkup');
+                                        }}
+                                        value={2}
+                                      />
+                                      <label
+                                        className={`mb-0 ${
+                                          parseInt(markupType) === 2
+                                            ? 'fw-bold'
+                                            : ''
+                                        }`}
+                                        style={
+                                          parseInt(markupType) === 2
+                                            ? { color: '#000' }
+                                            : { color: '#555' }
+                                        }
+                                        role="button"
+                                        htmlFor="percentage">
+                                        Percentage
+                                      </label>
+                                    </div>
+                                  </div>
+                                );
+                              }}
                             />
                           </label>
                         </td>
@@ -270,13 +273,17 @@ const GeneralPolicy = () => {
                             </div>
                             <div className="col-lg-1 mt-2 p-0">
                               {parseInt(markupType) === 1 ? (
-                                  <strong className="text-end" style={{ width: '5ch' }}>
-                                    BDT
-                                  </strong>
+                                <strong
+                                  className="text-end"
+                                  style={{ width: '5ch' }}>
+                                  BDT
+                                </strong>
                               ) : (
-                                  <strong className="text-end" style={{ width: '5ch' }}>
-                                    %
-                                  </strong>
+                                <strong
+                                  className="text-end"
+                                  style={{ width: '5ch' }}>
+                                  %
+                                </strong>
                               )}
                             </div>
                           </div>

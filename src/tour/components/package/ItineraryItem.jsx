@@ -141,4 +141,3 @@ const ItineraryItem = ({
 };
 
 export default ItineraryItem;
-
