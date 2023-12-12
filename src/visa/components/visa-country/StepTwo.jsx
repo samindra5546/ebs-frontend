@@ -62,14 +62,25 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
     requestForm.append('imageFile', formData?.stepOne?.imageFile);
     requestForm.append('bannerFile', formData?.stepOne?.bannerFile);
 
+    console.log(
+      '🚀 ~ file: StepTwo.jsx:68 ~ handleFormSubmit ~ formData?.stepOne?.countryTagSorts:',
+      formData?.stepOne?.countryTagSorts
+    );
+
+    const result = formData?.stepOne?.countryTagSorts.filter(
+      (tag) => tag.tagIdentifierId != ''
+    );
+
     const obj = {
       countryId: formData?.isEditMode
         ? formData?.stepOne?.countryId
         : formData?.stepOne?.countryId?.value,
       isActive: formData?.stepOne?.isActive,
-      tagIdentifierRequests: formData?.stepOne?.countryTagSorts,
+      tagIdentifierRequests: result,
       countryWiseFAQRequests: data.faq
     };
+
+    console.log('OOOO', obj);
 
     requestForm.append('request', JSON.stringify(obj));
 
@@ -115,8 +126,10 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
                       type="hidden"
                     />
 
-                    <div className="col-md-4 mt-3">
-                      <label className="form-label fw-bold">
+                    <div className="col-md-5 mt-3">
+                      <label
+                        className="form-label fw-bold"
+                        htmlFor={`faq.${index}.question`}>
                         Question
                         <span className="text-danger">&nbsp;</span>
                       </label>
@@ -124,6 +137,7 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
                         className="form-control"
                         placeholder="Write Question Here"
                         {...register(`faq.${index}.question`)}
+                        id={`faq.${index}.question`}
                       />
 
                       {errors && (
@@ -134,7 +148,9 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
                     </div>
 
                     <div className="col-md-5 mt-3">
-                      <label className="form-label fw-bold">
+                      <label
+                        className="form-label fw-bold"
+                        htmlFor={`faq.${index}.answer`}>
                         Answer
                         <span className="text-danger">&nbsp;</span>
                       </label>
@@ -142,6 +158,7 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
                         className="form-control"
                         placeholder="Write Answer Here"
                         {...register(`faq.${index}.answer`)}
+                        id={`faq.${index}.answer`}
                       />
 
                       {errors && (

@@ -28,7 +28,7 @@ export const VisaTypeSetupComponent = () => {
         .string()
         .trim()
         .nullable()
-        .max(200, "Description shouldn't be larger than 100 characters")
+        .max(200, "Description shouldn't be larger than 200 characters")
     })
     .required();
 
@@ -120,7 +120,7 @@ export const VisaTypeSetupComponent = () => {
             <div className="card-body">
               <div className="row">
                 <div className="col-md-3">
-                  <label className="col-form-label">
+                  <label className="col-form-label" htmlFor="name">
                     Visa Category Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -132,6 +132,7 @@ export const VisaTypeSetupComponent = () => {
                     className="form-control"
                     placeholder="Visa Type Name"
                     {...register('name')}
+                    id="name"
                   />
                   {errors && (
                     <p className="text-danger m-0">{errors.name?.message}</p>
@@ -141,7 +142,7 @@ export const VisaTypeSetupComponent = () => {
 
               <div className="row mt-3">
                 <div className="col-md-3">
-                  <label className="col-form-label">
+                  <label className="col-form-label" htmlFor="description">
                     Description
                     <span className="text-danger">&nbsp;</span>
                   </label>
@@ -153,6 +154,7 @@ export const VisaTypeSetupComponent = () => {
                     className="form-control"
                     placeholder="Visa Type Description"
                     {...register('description')}
+                    id="description"
                   />
                   {errors && (
                     <p className="text-danger m-0">
@@ -164,7 +166,9 @@ export const VisaTypeSetupComponent = () => {
 
               <div className="row mt-3">
                 <div className="col-md-3">
-                  <label className="col-form-label">Status</label>
+                  <label className="col-form-label" htmlFor="isActive">
+                    Status
+                  </label>
                 </div>
                 <div className="col-md-8 form-check form-switch mx-3">
                   <input
@@ -172,6 +176,7 @@ export const VisaTypeSetupComponent = () => {
                     className="form-check-input"
                     type="checkbox"
                     {...register('isActive')}
+                    id="isActive"
                   />
                   <label htmlFor="isActive" className="form-check-label">
                     {activeStatus === true ? `Active` : `Inactive`}

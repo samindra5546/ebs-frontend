@@ -11,8 +11,7 @@ const COLOR_CODE = '#362465';
 const defaultValue = {
   stepOne: {
     isActive: true,
-    // countryTagSorts: [{ tagIdentifierId: '', displayPosition: '' }]
-    countryTagSorts: []
+    countryTagSorts: [{ tagIdentifierId: '', displayPosition: '' }]
   },
   stepTwo: {
     faq: [{ serialNumber: '1', question: '', answer: '' }]

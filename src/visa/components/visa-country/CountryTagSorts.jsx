@@ -10,7 +10,9 @@ const CountryTagSorts = ({
   sortOrderItems,
   errors,
   handleTagSortDelete,
-  appendSortTag
+  appendSortTag,
+  reset,
+  setValue
 }) => {
   const selectedTagIdentifier = watch(
     `countryTagSorts.${index}.tagIdentifierId`
@@ -20,6 +22,11 @@ const CountryTagSorts = ({
       (item) => item.tagIdentifierId === parseInt(selectedTagIdentifier)
     );
   }, [selectedTagIdentifier, usedSortOrders]);
+  console.log('🚀 ~ file: CountryTagSorts.jsx:25 ~ used ~ used:', used);
+
+  const resetPosition = (index) => {
+    setValue(`countryTagSorts.${index}.displayPosition`, '');
+  };
 
   return (
     <div className="row  mb-4 mb-lg-3 mt-lg-1">
@@ -34,7 +41,9 @@ const CountryTagSorts = ({
             <select
               className="form-select"
               defaultValue=""
-              {...register(`countryTagSorts.${index}.tagIdentifierId`)}>
+              {...register(`countryTagSorts.${index}.tagIdentifierId`)}
+              onChange={() => resetPosition(index)}
+              id={`countryTagSorts.${index}.tagIdentifierId`}>
               <option value="">--Select--</option>
               {tagIdentifierResponse?.map((item) => (
                 <option
@@ -60,7 +69,8 @@ const CountryTagSorts = ({
               <select
                 className="form-select"
                 defaultValue=""
-                {...register(`countryTagSorts.${index}.displayPosition`)}>
+                {...register(`countryTagSorts.${index}.displayPosition`)}
+                id={`countryTagSorts.${index}.displayPosition`}>
                 <option value="">--Select--</option>
                 {sortOrderItems.map((item) => {
                   return (
@@ -84,7 +94,7 @@ const CountryTagSorts = ({
       </div>
 
       <div className="col-lg-1 d-lg-flex justify-content-end mt-3 mt-lg-0">
-        {/* <button
+        <button
           type="button"
           className="btn btn-lg btn-success shadow px-2 py-0"
           onClick={() =>
@@ -94,7 +104,7 @@ const CountryTagSorts = ({
             })
           }>
           <i className="bi bi-plus-circle-fill"></i>
-        </button> */}
+        </button>
         <button
           type="button"
           className="btn btn-lg btn-danger shadow px-2 py-0 ms-2"

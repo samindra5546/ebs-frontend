@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect } from 'react';
+import React, { Fragment, useEffect, useMemo } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import Select from 'react-select';
@@ -14,10 +14,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
 
       countryTagSorts: yup.array().of(
         yup.object().shape({
-          tagIdentifierId: yup
-            .string()
-            .trim()
-            .required('Tag Identifier is required'),
+          tagIdentifierId: yup.string(),
           displayPosition: yup.string()
         })
       ),
@@ -114,10 +111,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
 
   const { data: tagIdentifierResponse, refetch } = useVisaQuery(
     ['country_tag_identifier'],
-    `/visaCountries/tagIdentifiers`,
-    {
-      onSuccess: (response) => {}
-    }
+    `/visaCountries/tagIdentifiers`
   );
 
   const { data: usedSortOrders, refetch: refetchUsedSortOrders } = useVisaQuery(
@@ -126,7 +120,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
   );
 
   const handleTagSortDelete = (index) => {
-    if (index >= 0) {
+    if (index > 0) {
       removeSortTag(index);
     } else {
       if (tagSortFields.length == 1) {
@@ -143,6 +137,114 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
     nextStep();
   };
 
+  console.log('errors', errors);
+
+  const RenderTagSorts = ({ index }) => {
+    const selectedTagIdentifier = watch(
+      `countryTagSorts.${index}.tagIdentifierId`
+    );
+    const used = useMemo(() => {
+      return usedSortOrders?.find(
+        (item) => item.tagIdentifierId === parseInt(selectedTagIdentifier)
+      );
+    }, [selectedTagIdentifier, usedSortOrders]);
+
+    const handleTagIdentifierChange = (index, v) => {
+      console.log(
+        '🚀 ~ file: StepOne.jsx:153 ~ handleTagIdentifierChange ~ v:',
+        v?.target?.value
+      );
+      setValue(`countryTagSorts.${index}.displayPosition`, '');
+      setValue(`countryTagSorts.${index}.tagIdentifierId`, v?.target?.value);
+    };
+    return (
+      <div className="row  mb-4 mb-lg-3 mt-lg-1">
+        <div className="row col-12 col-lg-11 mb-lg-0">
+          <div className="form-group row col-lg-6">
+            <label
+              className="col-lg-5 col-form-label"
+              htmlFor={`countryTagSorts.${index}.tagIdentifierId`}>
+              Tag Identifier
+            </label>
+            <div className="col-lg-7">
+              <select
+                className="form-select"
+                defaultValue=""
+                {...register(`countryTagSorts.${index}.tagIdentifierId`)}
+                onChange={(v) => handleTagIdentifierChange(index, v)}
+                id={`countryTagSorts.${index}.tagIdentifierId`}>
+                <option value="">--Select--</option>
+                {tagIdentifierResponse?.map((item) => (
+                  <option
+                    key={item.id}
+                    value={item.id}
+                    hidden={getValues(`countryTagSorts`)?.find(
+                      (i) => i?.tagIdentifierId == item.id
+                    )}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="form-group row col-lg-6">
+            <label
+              className="col-5 col-lg-4  offset-lg-1 offset-sm-0 col-form-label"
+              htmlFor={`countryTagSorts.${index}.displayPosition`}>
+              Sort Order
+            </label>
+            {usedSortOrders && (
+              <div className="col-lg-7">
+                <select
+                  className="form-select"
+                  defaultValue=""
+                  {...register(`countryTagSorts.${index}.displayPosition`)}
+                  id={`countryTagSorts.${index}.displayPosition`}>
+                  <option value="">--Select--</option>
+                  {sortOrderItems.map((item) => {
+                    return (
+                      <option
+                        key={item}
+                        value={item}
+                        hidden={used?.usedSortOrder?.includes(item)}>
+                        {item}
+                      </option>
+                    );
+                  })}
+                </select>
+                {errors && (
+                  <p className="text-danger m-0">
+                    {errors.countryTagSorts?.[index]?.displayPosition?.message}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="col-lg-1 d-lg-flex justify-content-end mt-3 mt-lg-0">
+          <button
+            type="button"
+            className="btn btn-lg btn-success shadow px-2 py-0"
+            onClick={() =>
+              appendSortTag({
+                tagIdentifierId: '',
+                displayPosition: ''
+              })
+            }>
+            <i className="bi bi-plus-circle-fill"></i>
+          </button>
+          <button
+            type="button"
+            className="btn btn-lg btn-danger shadow px-2 py-0 ms-2"
+            onClick={() => handleTagSortDelete(index)}>
+            <i className="bi bi-trash-fill"></i>
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <Fragment>
       <div>
@@ -151,13 +253,13 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
             <div className="card-body">
               <div className="row">
                 <div className="col-md-3">
-                  <label className="col-form-label">
+                  <label className="col-form-label" htmlFor="countryId">
                     Country Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>
                 </div>
 
-                <div className="col-md-9">
+                <div className="col-3">
                   <>
                     {formData?.isEditMode ? (
                       <>
@@ -171,6 +273,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                             formData?.stepOne?.countryCode +
                             ')'
                           }
+                          id="countryId"
                         />
                       </>
                     ) : (
@@ -186,6 +289,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                                 onChange={field.onChange}
                                 value={field?.value}
                                 options={dataCountryList}
+                                inputId="countryId"
                               />
 
                               {error && (
@@ -204,7 +308,9 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
 
               <div className="row mt-3 mb-4">
                 <div className="col-md-3">
-                  <label className="col-form-label">Status</label>
+                  <label className="col-form-label" htmlFor="isActive">
+                    Status
+                  </label>
                 </div>
                 <div className="col-md-8 form-check form-switch mx-3">
                   <input
@@ -212,6 +318,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                     className="form-check-input"
                     type="checkbox"
                     {...register('isActive')}
+                    id="isActive"
                   />
                   <label htmlFor="isActive" className="form-check-label">
                     {activeStatus === true ? `Active` : `Inactive`}
@@ -224,7 +331,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
 
               <div className="row mt-3 mb-4">
                 <div className="col-md-3">
-                  <label className="col-form-label">
+                  <label className="col-form-label" htmlFor="imageFile">
                     Visa Service Image
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -246,7 +353,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
 
               <div className="row mt-3 mb-4">
                 <div className="col-md-3">
-                  <label className="col-form-label">
+                  <label className="col-form-label" htmlFor="bannerFile">
                     Country Banner Image
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -267,34 +374,8 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
 
               <div className="border py-4 px-2 ">
                 {tagSortFields.map((field, index) => (
-                  <CountryTagSorts
-                    key={index}
-                    index={index}
-                    errors={errors}
-                    register={register}
-                    getValues={getValues}
-                    watch={watch}
-                    handleTagSortDelete={handleTagSortDelete}
-                    usedSortOrders={usedSortOrders}
-                    sortOrderItems={sortOrderItems}
-                    tagIdentifierResponse={tagIdentifierResponse}
-                    appendSortTag={appendSortTag}
-                  />
+                  <RenderTagSorts key={index} index={index} />
                 ))}
-
-                <div className="mb-5">
-                  <button
-                    type="button"
-                    className="btn btn-lg btn-success shadow px-2 py-0 float-end"
-                    onClick={() =>
-                      appendSortTag({
-                        tagIdentifierId: '',
-                        displayPosition: ''
-                      })
-                    }>
-                    <i className="bi bi-plus-circle-fill"></i> Add Tag
-                  </button>
-                </div>
               </div>
             </div>
           </div>
