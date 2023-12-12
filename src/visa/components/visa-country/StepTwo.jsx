@@ -5,15 +5,13 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { useVisaPost, useVisaPut } from '../../visa-api/visaQueryClient';
 
 const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
-  console.log('visaCountryId', visaCountryId);
   const visaCountryStepTwoSchema = yup
     .object({
       faq: yup.array().of(
         yup.object().shape({
           serialNumber: yup.string(),
-          question: yup.string(),
-          answer: yup.string()
-          // .number().transform((_, val) => (val === '' ? null : Number(val)))
+          question: yup.string().trim().required('Question is required'),
+          answer: yup.string().trim().required('Answer is required')
         })
       )
     })
@@ -53,7 +51,6 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
   });
 
   const handleFormSubmit = (data) => {
-    console.log('🚀 ~ file: StepTwo.jsx:56 ~ handleFormSubmit ~ data:', data);
     setFormData((prevState) => ({ ...prevState, stepTwo: data }));
 
     const requestForm = new FormData();
@@ -65,10 +62,16 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
     requestForm.append('imageFile', formData?.stepOne?.imageFile);
     requestForm.append('bannerFile', formData?.stepOne?.bannerFile);
 
+    const result = formData?.stepOne?.countryTagSorts.filter(
+      (tag) => tag.tagIdentifierId != ''
+    );
+
     const obj = {
-      countryId: formData?.stepOne?.countryId?.value,
+      countryId: formData?.isEditMode
+        ? formData?.stepOne?.countryId
+        : formData?.stepOne?.countryId?.value,
       isActive: formData?.stepOne?.isActive,
-      tagIdentifierRequests: formData?.stepOne?.tags,
+      tagIdentifierRequests: result,
       countryWiseFAQRequests: data.faq
     };
 
@@ -77,6 +80,7 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
     if (visaCountryId) {
       visaCountryUpdateMutate(requestForm);
     } else {
+      // return;
       visaCountryCreateMutate(requestForm);
     }
   };
@@ -105,12 +109,6 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
                         }}>
                         {('0' + Number(index + 1)).slice(-2)}
                       </span>
-
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.faq?.[index]?.question?.message}
-                        </p>
-                      )}
                     </div>
 
                     <input
@@ -121,8 +119,10 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
                       type="hidden"
                     />
 
-                    <div className="col-md-4 mt-3">
-                      <label className="form-label fw-bold">
+                    <div className="col-md-5 mt-3">
+                      <label
+                        className="form-label fw-bold"
+                        htmlFor={`faq.${index}.question`}>
                         Question
                         <span className="text-danger">&nbsp;</span>
                       </label>
@@ -130,6 +130,7 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
                         className="form-control"
                         placeholder="Write Question Here"
                         {...register(`faq.${index}.question`)}
+                        id={`faq.${index}.question`}
                       />
 
                       {errors && (
@@ -140,7 +141,9 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
                     </div>
 
                     <div className="col-md-5 mt-3">
-                      <label className="form-label fw-bold">
+                      <label
+                        className="form-label fw-bold"
+                        htmlFor={`faq.${index}.answer`}>
                         Answer
                         <span className="text-danger">&nbsp;</span>
                       </label>
@@ -148,6 +151,7 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
                         className="form-control"
                         placeholder="Write Answer Here"
                         {...register(`faq.${index}.answer`)}
+                        id={`faq.${index}.answer`}
                       />
 
                       {errors && (
@@ -197,7 +201,7 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
             <button
               className="btn"
               onClick={prevStep}
-              style={{ border: '2px solid black' }}>
+              style={{ border: '1px solid gray' }}>
               Previous
             </button>
           </div>

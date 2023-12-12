@@ -1,5 +1,5 @@
 import React from 'react';
-import {VisaInquirySetup} from "../components/create-inquiry/VisaInquirySetup";
+import {VisaInquirySetup} from "../components/visa-inquiry/VisaInquirySetup";
 
 const VisaInquiry = () => {
   return <VisaInquirySetup />;

@@ -12,7 +12,7 @@ export const DashboardVisa = () => {
           <h3>Visa Service Inquiry</h3>
           <div className="row">
             <div className="col-5 mt-2">
-              <Link to="/visa/visa-inquiry">
+              <Link to="/visa-inquiry-list">
                 <h2 className="p-0">
                   <u>{dataDashboard?.inquiryCount}</u>
                 </h2>
