@@ -35,7 +35,6 @@ export const BookedPackageList = () => {
     url.searchParams.set('isHajjUmrahPackage', e.target.value);
     window.history.pushState({ path: url.href }, '', url.href);
   };
-  console.log(allBookedPackage);
   return (
     <div>
       {/* <TourPageTitle

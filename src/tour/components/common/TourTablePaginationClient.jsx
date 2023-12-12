@@ -1,10 +1,26 @@
 import { Fragment } from 'react';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 
-const TourTablePaginationClient = ({ tableInstance, dataLength }) => {
-  const size = tableInstance?.options.state.pagination.pageSize;
-  const page = tableInstance?.options.state.pagination.pageIndex + 1;
+const TourTablePaginationClient = ({
+  tableInstance,
+  dataLength,
+  serverPagination
+}) => {
+  const {
+    page: serverPage,
+    size: serverSize,
+    setPage,
+    setSize
+  } = useTourUrlPagination();
+
+  const size = serverPagination
+    ? serverSize
+    : tableInstance?.options.state.pagination.pageSize;
+  const page = serverPagination
+    ? serverPage
+    : tableInstance?.options.state.pagination.pageIndex + 1;
 
   const totalRecords = dataLength;
   const totalPages = tableInstance?.getPageCount();
@@ -23,7 +39,13 @@ const TourTablePaginationClient = ({ tableInstance, dataLength }) => {
               name="page"
               id="page"
               className="form-select"
-              onChange={(e) => tableInstance?.setPageSize(e.target.value)}>
+              onChange={(e) => {
+                if (serverPagination) {
+                  setSize(e.currentTarget.value);
+                } else {
+                  tableInstance?.setPageSize(e.currentTarget.value);
+                }
+              }}>
               <option value={10}>10</option>
               <option value={20}>20</option>
               <option value={50}>50</option>
@@ -59,9 +81,13 @@ const TourTablePaginationClient = ({ tableInstance, dataLength }) => {
                 previousLabel={<MdNavigateBefore size={25} />}
                 pageClassName={'item pagination-page '}
                 pageCount={totalPages ?? 0}
-                onPageChange={({ selected }) =>
-                  tableInstance.setPageIndex(selected)
-                }
+                onPageChange={({ selected }) => {
+                  if (serverPagination) {
+                    setPage(selected);
+                  } else {
+                    tableInstance.setPageIndex(selected);
+                  }
+                }}
                 forcePage={page - 1}
               />
             )}
