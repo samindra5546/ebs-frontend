@@ -8,6 +8,7 @@ import * as yup from 'yup';
 import { VisaBookingPaymentClaimTable } from './payment-claim-table';
 import { VisaBookingPaymentHistoryTable } from './payment-history-table';
 import { useVisaPost } from '../../visa-api/visaQueryClient';
+import VisaBookingInvoiceModal from '../booking-details/VisaBookingDetailsInvoiceContainer';
 
 const VisaBookingPaymentTabBody = ({
   paymentData,
@@ -15,7 +16,7 @@ const VisaBookingPaymentTabBody = ({
   isPaymentsLoading,
   claimPayment
 }) => {
-  const [claimAmount, setClaimAmount] = useState(0);
+  const [claimAmount, setClaimAmount] = useState('');
   const [defaultState, setDefaultState] = useState({
     visaBookingId: paymentData?.claimGenerationBookingResponse?.id,
     inquiryNumber: paymentData?.claimGenerationBookingResponse?.inquiryNumber,
@@ -37,6 +38,8 @@ const VisaBookingPaymentTabBody = ({
     resolver: yupResolver(visaBookingPaymentSchema),
     defaultValues: defaultState
   });
+
+  const [rowId, setRowID] = useState(false);
 
   return (
     <Fragment>
@@ -85,10 +88,21 @@ const VisaBookingPaymentTabBody = ({
           </div>
         </div>
       </div>
-      <VisaBookingPaymentHistoryTable
-        tableData={paymentData?.claimGenerationListDataResponse}
-        setShowModal={() => {}}
-      />
+      {!!paymentData && (
+        <VisaBookingPaymentHistoryTable
+          paymentData={paymentData}
+          setRowID={setRowID}
+        />
+      )}
+      {rowId ? (
+        <VisaBookingInvoiceModal
+          rowId={rowId}
+          notificationArea="VISA_BOOKING_PAYMENT"
+          bookingId={paymentData?.claimGenerationBookingResponse?.id}
+          setShow={setRowID}
+          show={rowId}
+        />
+      ) : null}
       {/* {false ? (
                 <BookingInvoiceModal
                   bookingId={0}
@@ -101,4 +115,3 @@ const VisaBookingPaymentTabBody = ({
 };
 
 export default VisaBookingPaymentTabBody;
-

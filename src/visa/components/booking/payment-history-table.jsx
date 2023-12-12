@@ -4,10 +4,12 @@ import { dateFormatter } from '../../visa-utils/dateFormatter';
 import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
 
 export const VisaBookingPaymentHistoryTable = ({
-  tableData,
+  paymentData,
   setRowID = () => {}
 }) => {
   const columnHelper = createColumnHelper();
+  const { claimGenerationListDataResponse, claimGenerationBookingResponse } =
+    paymentData;
 
   const paymentHistoryActionFn = (row) => {
     return (
@@ -57,9 +59,8 @@ export const VisaBookingPaymentHistoryTable = ({
   return (
     <CustomTourTableClient
       columns={PaymentHistoryColumns}
-      data={tableData}
+      data={claimGenerationListDataResponse}
       title="Payment History List"
     />
   );
 };
-
