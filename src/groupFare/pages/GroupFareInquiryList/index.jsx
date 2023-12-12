@@ -63,12 +63,12 @@ const GroupFareInquiryList = () => {
       headerName: 'Travel Type'
     },
     {
-      field: 'originCountryName',
-      headerName: 'Origin Country'
+      field: 'originAirportName',
+      headerName: 'From'
     },
     {
-      field: 'destinationCountryName',
-      headerName: 'Destination Country'
+      field: 'destinationAirportName',
+      headerName: 'To'
     },
     {
       field: 'journeyDate',
@@ -139,8 +139,7 @@ const GroupFareInquiryList = () => {
 
   const searchFields = [
     {
-      name: 'Name',
-      label: 'Customer Name'
+      name: 'customerName'
     },
     {
       name: 'PhoneNumber'
@@ -318,4 +317,5 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
+
 

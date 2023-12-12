@@ -34,6 +34,7 @@ const BookingInfoUpdateForm = ({
       serviceDescription: yup
         .string()
         .required('The field cannot be left blank.'),
+      airportCode: yup.string().required('The field cannot be left blank.'),
       totalSupplierCost: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
@@ -155,3 +156,4 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
+

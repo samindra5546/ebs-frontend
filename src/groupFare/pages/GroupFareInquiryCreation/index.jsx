@@ -15,6 +15,7 @@ import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import { validateEmail } from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
+import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
@@ -22,11 +23,12 @@ const GroupFareInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
-  ]);
   const { data: { data: tripTypes = [] } = {} } = useQuery([
     '/api/Inquiry/GetDropdownForTripType'
+  ]);
+
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
@@ -44,16 +46,10 @@ const GroupFareInquiryCreation = () => {
       customerName: yup.string().required('Customer name is required'),
       phone: yup.string().required('Customer phone number is required'),
       email: validateEmail().required('Email is required'),
-      originCountryId: yup
-        .number('Origin country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Origin country must be a whole number')
-        .required('Origin country is required'),
-      destinationCountryId: yup
-        .number('Destination country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Destination country must be a whole number')
-        .required('Destination country is required'),
+      originAirportCode: yup.string().required('Origin airport is required'),
+      destinationAirportCode: yup
+        .string()
+        .required('Destination airport is required'),
       cabinClassId: yup
         .number('Class is required')
         .transform((p, o) => (o === '' ? null : p))
@@ -110,21 +106,21 @@ const GroupFareInquiryCreation = () => {
       }
     },
     {
-      name: 'originCountryId',
-      label: 'Origin Country',
+      name: 'originAirportCode',
+      label: 'From',
       required: true,
-      controller: ReactSelectInputController,
+      controller: AirportSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports
       }
     },
     {
-      name: 'destinationCountryId',
-      label: 'Destination Country',
+      name: 'destinationAirportCode',
+      label: 'To',
       required: true,
-      controller: ReactSelectInputController,
+      controller: AirportSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports
       }
     },
     {

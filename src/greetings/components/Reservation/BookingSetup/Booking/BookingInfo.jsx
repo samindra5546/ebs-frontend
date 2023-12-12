@@ -7,10 +7,14 @@ import SimpleFormBuilder from '../../../../../flight/components/Common/FormCompo
 import TextAreaInputController from '../../../../../flight/components/Common/FormComponents/TextAreaInputController';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
+import AirportSelectInputController from '../../../../../flight/components/Common/FormComponents/AirportSelectInputController';
 
 const BookingInfo = ({ control }) => {
   const { data: { data: assigneesOptions = [] } = {} } = useQuery([
     '/api/Assignee/DropdownForGreetingAssignees'
+  ]);
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const formInputs = [
@@ -37,6 +41,15 @@ const BookingInfo = ({ control }) => {
       controller: SelectInputController,
       inputProps: {
         options: assigneesOptions
+      }
+    },
+    {
+      name: 'airportCode',
+      label: 'Airport',
+      required: true,
+      controller: AirportSelectInputController,
+      inputProps: {
+        options: airports
       }
     }
   ];
@@ -101,3 +114,4 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
+

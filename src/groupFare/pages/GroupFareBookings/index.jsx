@@ -105,19 +105,20 @@ const GroupFareBookings = () => {
       field: 'phone'
     },
     {
-      field: 'email'
+      field: 'email',
+      headerName: 'Email Address'
     },
     {
       field: 'tripTypeName',
       headerName: 'Travel Type'
     },
     {
-      field: 'originCountryName',
-      headerName: 'Origin Country'
+      field: 'originAirportName',
+      headerName: 'From'
     },
     {
-      field: 'destinationCountryName',
-      headerName: 'Destination Country'
+      field: 'destinationAirportName',
+      headerName: 'To'
     },
     {
       field: 'journeyDate',
@@ -279,5 +280,4 @@ const GroupFareBookings = () => {
 };
 
 export default GroupFareBookings;
-
 
