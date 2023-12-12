@@ -65,11 +65,11 @@ const VisaRoutes = [
     element: <VisaReport />
   },
   {
-    path: 'booking',
+    path: 'visa-booking',
     element: <VisaBookingSetup />
   },
   {
-    path: 'booking/list',
+    path: 'visa-booking/list',
     element: <VisaBookingList />
   },
   {

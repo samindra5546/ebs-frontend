@@ -19,6 +19,7 @@ const FormInput = ({
           {!isMultiline ? (
             <input
               {...field}
+              id={name}
               type={type}
               className={`form-control ${error?.message && 'border-danger'}`}
               placeholder={placeholder}
@@ -26,6 +27,7 @@ const FormInput = ({
           ) : (
             <textarea
               {...field}
+              id={name}
               rows={5}
               type="text"
               className="form-txtarea form-control"
@@ -40,3 +42,4 @@ const FormInput = ({
 };
 
 export default FormInput;
+

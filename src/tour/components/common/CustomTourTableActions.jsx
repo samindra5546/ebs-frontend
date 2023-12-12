@@ -63,7 +63,7 @@ export const BookingAction = ({ onCLick }) => {
         placement="top"
         overlay={
           <Tooltip placement="top" className="in" id="tooltip-top">
-            Tour Booking
+            Inquiry Booking
           </Tooltip>
         }>
         <button className="btn btn-success shadow btn-xs sharp me-1">

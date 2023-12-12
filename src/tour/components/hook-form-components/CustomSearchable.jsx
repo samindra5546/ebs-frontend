@@ -25,7 +25,7 @@ const CustomSearchable = ({
         className={
           labelCls ? labelCls : inlineLabel ? 'col-lg-4' : 'col-lg-12'
         }>
-        <FormLabel title={label} required={isRequired} />
+        <FormLabel title={label} id={name} required={isRequired} />
       </div>
       <div
         className={
@@ -39,6 +39,7 @@ const CustomSearchable = ({
             <Fragment>
               <Select
                 {...field}
+                inputId={name}
                 onChange={
                   handleChange
                     ? (selectedOption, triggeredAction) =>

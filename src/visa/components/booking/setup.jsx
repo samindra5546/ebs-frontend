@@ -20,6 +20,8 @@ import {
 import CustomAmountInput from './custom-amount-input';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
+import { visaBookingDateFormatter } from '../../visa-utils/dateFormatter';
+import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -170,6 +172,8 @@ const VisaBookingSetup = () => {
       setValue('email', '');
       setValue('noOfTravellers', '');
       setValue('visaEntryType', '');
+      setValue('visaServiceName', '');
+      setValue('visaEntryTypeName', '');
       setValue('visaModeId', '');
       setValue('visaTypeId', '');
       setValue('totalChargePerPersonInWeb', '');
@@ -182,7 +186,6 @@ const VisaBookingSetup = () => {
   };
 
   const handleSearchInquiry = (newValue, action) => {
-    console.log({ newValue, action });
     // if (action?.action == 'input-change') {
     //   setInquirySearch(newValue);
     // }
@@ -197,10 +200,12 @@ const VisaBookingSetup = () => {
       visaType: [{ value: data?.visaTypeId, label: data?.visaTypeName }]
     });
 
-    setValue('dateOfInquiry', data?.dateOfInquiry?.split('T')?.[0]);
+    setBookingId(data?.visaBookingId);
+
+    setValue('dateOfInquiry', visaBookingDateFormatter(data?.dateOfInquiry));
     setValue(
       'preferredJourneyDate',
-      data?.preferredJourneyDate?.split('T')?.[0]
+      visaBookingDateFormatter(data?.preferredJourneyDate)
     );
     setValue('countryName', data?.countryName);
     setValue('contactName', data?.contactName);
@@ -210,6 +215,8 @@ const VisaBookingSetup = () => {
     setValue('visaEntryType', data?.visaEntryTypeId);
     setValue('visaModeId', data?.visaModeId);
     setValue('visaTypeId', data?.visaTypeId);
+    setValue('visaServiceName', data?.visaServiceName);
+    setValue('visaEntryTypeName', data?.visaEntryTypeName);
     setValue('totalChargePerPersonInWeb', data?.totalChargePerPersonInWeb);
     setValue(
       'totalVisaFeeBooking',
@@ -262,6 +269,7 @@ const VisaBookingSetup = () => {
   ]);
 
   const onSubmit = (data) => {
+    if (!inquiryNumber?.editable) return;
     const payload = {
       inquiryNumber: data.inquiryNumber?.inquiryNumber,
       visaInquiryId: data?.inquiryNumber?.id,
@@ -362,7 +370,7 @@ const VisaBookingSetup = () => {
       />
       <div className="d-flex justify-content-between align-items-center">
         <h2>Visa Service Booking</h2>
-        <CreateOrBackToList path="/visa/booking/list" title="Back to List" />
+        <CreateOrBackToList path="/visa-booking/list" title="Back to List" />
       </div>
 
       <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
@@ -378,7 +386,7 @@ const VisaBookingSetup = () => {
                     control={control}
                     name="inquiryNumber"
                     label="Request ID"
-                    placeholder="Select Request ID"
+                    placeholder="Select request ID"
                     options={inquiryData}
                     handleSearch={handleSearchInquiry}
                     conditions={{
@@ -391,14 +399,19 @@ const VisaBookingSetup = () => {
                   />
                 </div>
                 <div className="col-lg-6">
-                  <CustomInput
+                  <CustomDatePicker
+                    control={control}
+                    name="dateOfInquiry"
+                    label="Request Date"
+                    conditions={{ disabled: true }}
+                  />
+                  {/* <CustomInput
                     control={control}
                     name="dateOfInquiry"
                     type="date"
                     label="Request Date"
-                    placeholder={new Date()}
                     conditions={{ disabled: true, readOnly: true }}
-                  />
+                  /> */}
                 </div>
               </div>
             </div>
@@ -450,12 +463,39 @@ const VisaBookingSetup = () => {
                       />
                     </div>
                     <div className="col-lg-6">
-                      <CustomInput
+                      <CustomDatePicker
+                        control={control}
+                        name="preferredJourneyDate"
+                        label="Preferred Date of Journey"
+                        isRequired
+                      />
+                      {/* <CustomInput
                         control={control}
                         name="preferredJourneyDate"
                         label="Preferred Date of Journey"
                         type="date"
+                        handleChange={(e, handler) =>
+                          handler(
+                            visaBookingDateFormatter(new Date(e?.target?.value))
+                          )
+                        }
                         isRequired
+                      /> */}
+                    </div>
+                    <div className="col-lg-6">
+                      <CustomInput
+                        control={control}
+                        name="visaServiceName"
+                        label="Visa Service Name"
+                        conditions={{ disabled: true, readOnly: true }}
+                      />
+                    </div>
+                    <div className="col-lg-6">
+                      <CustomInput
+                        control={control}
+                        name="visaEntryTypeName"
+                        label="Entry Type"
+                        conditions={{ disabled: true, readOnly: true }}
                       />
                     </div>
                     <div className="col-lg-6">
@@ -813,7 +853,11 @@ const VisaBookingSetup = () => {
           )}
         </section>
         <section className="d-flex justify-content-end align-items-center">
-          <Button variant="secondary" className="px-5" type="submit">
+          <Button
+            variant="secondary"
+            className="px-5"
+            type="submit"
+            disabled={!inquiryNumber?.editable}>
             {!!bookingId ? 'Update' : 'Save'}
           </Button>
         </section>
