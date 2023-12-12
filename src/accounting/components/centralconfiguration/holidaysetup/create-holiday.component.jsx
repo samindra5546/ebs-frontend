@@ -173,6 +173,8 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     control,
     formState: { errors },
     setValue,
+    setError,
+    clearErrors,
     reset
   } = useForm({
     resolver: yupResolver(Holiday_Array_validationSchema),
@@ -196,33 +198,37 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   );
 
   // For manual Validation ....
-  const validateHolidayRow = (rowData) => {
-    const errors = {
-      holidayName: validateHolidayName(rowData.holidayName),
-      holidayStartDate: validateDateField(
-        rowData.holidayStartDate,
-        rowData.holidayEndDate
-      ),
-      holidayEndDate: validateDateField(
-        rowData.holidayStartDate,
-        rowData.holidayEndDate
-      ),
-      noOfDays: validateNumberOfDays(rowData.noOfDays),
-      branchId: validateBranchId(rowData.branchId)
-    };
-    return errors;
-  };
+  const fnValidateFormData = () => {
+    const checkErrList = [];
 
-  const validateForm = () => {
-    const newValidationErrors = formData.map((item) =>
-      validateHolidayRow(item)
-    );
-    setValidationErrors(newValidationErrors);
+    formData.map((data, index) => {
+      if (
+        validateHolidayName({value: data?.holidayName, name: `holidays.${index}.holidayName`})
+      ) {
+        checkErrList.push(true)
+      }
+      
+      if (
+        validateStartDateField({value: data?.holidayStartDate, name: `holidays.${index}.holidayStartDate`})
+      ) {
+        checkErrList.push(true)
+      }
+      
+      if (
+        validateEndDateField({value: data?.holidayEndDate, name: `holidays.${index}.holidayEndDate`})
+      ) {
+        checkErrList.push(true)
+      }
 
-    return !newValidationErrors.some((errors) =>
-      Object.values(errors).some((error) => error)
-    );
-  };
+      if (
+        validateNumberOfDays({value: data?.noOfDays, name: `holidays.${index}.noOfDays`})
+      ) {
+        checkErrList.push(true)
+      }
+    })
+
+    return checkErrList;
+  } 
 
   const modifyFormDate = (formData) => {
     return formData?.map((item) => {
@@ -234,54 +240,83 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     });
   };
 
-  const _handleSubmit = async () => {
-    try {
-      if (validateForm()) {
-        const modifiedFormData = modifyFormDate(formData);
+  const _handleSubmit = async () => {    
+    const errorChecker = fnValidateFormData();
 
-        submitHoliday(modifiedFormData);
-        setValidationErrors([]);
-      }
-    } catch (validationError) {
-      console.error('Error submitting the form', validationError);
+    if (!errorChecker?.includes(true)) {
+      const modifiedFormData = modifyFormDate(formData);
+      submitHoliday(modifiedFormData);
     }
   };
 
   const handleClear = () => {
+    clearErrors();
     fetchExistingHolidayData(fiscalYearId);
   };
 
   // For Manual Validation .....
-  const validateDateField = (startDate, endDate) => {
-    if (!startDate) {
-      return 'Start Date is required';
+  const setCustomErrMsg = (message) => {
+    return {
+      type: 'custom',
+      message
     }
-    if (!endDate) {
-      return 'End Date is required';
-    }
-    if (startDate > endDate) {
-      return 'End Date must be later than Start Date';
-    }
+  }
 
-    return '';
-  };
-
-  const validateHolidayName = (name) => {
-    if (!name) {
+  // -- holiday name validation
+  const validateHolidayName = ({value, name}) => {
+    if (!value) {
+      setError(name, setCustomErrMsg('Holiday Name is required'));
       return 'Holiday Name is required';
     }
-    if (name.length < 4) {
+
+    if (value.length < 4) {
+       setError(name, setCustomErrMsg('Holiday Name must be at least 4 characters long'));
       return 'Holiday Name must be at least 4 characters long';
     }
+
+    clearErrors(name)
     return '';
   };
-  const validateBranchId = () => {};
-  const validateNumberOfDays = (days) => {
-    if (!days) {
+  
+  // -- start date validation
+  const validateStartDateField = ({value, name}) => {
+    if (!value) {
+      setError(name, setCustomErrMsg('Start Date is required'));
+      return 'Start Date is required';
+    }
+    
+    // if (startDateValue > endDateValue) {
+    //   setError(endDateName, setCustomErrMsg('End Date must be later than Start Date'))
+    //   return 'End Date must be later than Start Date';
+    // }
+
+    clearErrors(name)
+    return '';
+  };
+
+  // -- end date validation
+  const validateEndDateField = ({value, name}) => {
+    if (!value) {
+      setError(name, setCustomErrMsg('End Date is required'))
+      return 'End Date is required';
+    }
+
+    clearErrors(name);
+    return '';
+  };
+
+  // -- days count
+  const validateNumberOfDays = ({value, name}) => {
+    if (!value) {
+      setError(name, setCustomErrMsg('Number of Days is required'))
       return 'Number of Days is required';
     }
+
+    clearErrors(name);
     return '';
   };
+
+  const validateBranchId = () => {};
 
   return (
     <div className="card-body">
@@ -339,6 +374,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                       (item, index) =>
                         !item?.isDeleted && (
                             <tr key={index}>
+                              {/* holiday name field */}
                               <td>
                                 <Form.Control
                                   type="text"
@@ -346,19 +382,25 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                   placeholder="Holiday Name"
                                   value={formData[index]?.holidayName || ''}
                                   onChange={(e) =>
-                                    handleHolidayNameChange(
+                                    {
+                                      const holidayName = e.target.value;
+                                      handleHolidayNameChange(
                                       index,
                                       e.target.value
-                                    )
+                                    );
+                                    validateHolidayName({value: holidayName, name: `holidays.${index}.holidayName`})
+                                  }
                                   }
                                 />
-
-                                {validationErrors[index]?.holidayName && (
+                                
+                                {errors && errors?.holidays?.[index]?.holidayName && (
                                   <p className="text-danger m-0">
-                                    {validationErrors[index]?.holidayName}
+                                    {errors?.holidays?.[index]?.holidayName?.message ?? ""}
                                   </p>
                                 )}
                               </td>
+
+                              {/* start date field */}
                               <td>
                                 <Controller
                                   control={control}
@@ -374,10 +416,19 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                           : null
                                       }
                                       onChange={(date) => {
+
                                         setFormData((prevFormData) => {
                                           const newFormData = [...prevFormData];
                                           newFormData[index].holidayStartDate =
                                             date;
+
+                                          validateStartDateField({ value: date ? new Date(date) : null, name: `holidays.${index}.holidayStartDate` })
+                                          
+                                          validateEndDateField({
+                                            value: (date || newFormData?.[index]?.holidayEndDate) ? new Date(
+                                              newFormData?.[index]?.holidayEndDate
+                                            ) : null, name: `holidays.${index}.holidayEndDate`
+                                          })
 
                                           if (date) {
                                             const startDate = new Date(date);
@@ -390,13 +441,33 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                               newFormData[
                                                 index
                                               ].holidayEndDate = date;
+
                                               newFormData[index].noOfDays = 1;
+
+                                              validateEndDateField({
+                                                value: date, name: `holidays.${index}.holidayEndDate`
+                                              })
+
+                                              validateNumberOfDays(
+                                                {
+                                                  value: 1,
+                                                  name: `holidays.${index}.noOfDays`
+                                                })
                                             } else {
                                               newFormData[index].noOfDays =
                                                 differenceInDays(
                                                   endDate,
                                                   startDate
                                                 ) + 1;
+
+                                              validateNumberOfDays(
+                                                {
+                                                  value: differenceInDays(
+                                                    endDate,
+                                                    startDate
+                                                  ) + 1,
+                                                  name: `holidays.${index}.noOfDays`
+                                                })
                                             }
                                             newFormData[index].financialYearId =
                                               fiscalYearId;
@@ -404,6 +475,12 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                             newFormData[index].holidayEndDate =
                                               null;
                                             newFormData[index].noOfDays = null;
+
+                                            validateEndDateField({
+                                              value: null, name: `holidays.${index}.holidayEndDate`
+                                            })
+
+                                            validateNumberOfDays({ value: null, name: `holidays.${index}.noOfDays` })
                                           }
 
                                           return newFormData;
@@ -422,12 +499,14 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                     />
                                   )}
                                 />
-                                {validationErrors[index]?.holidayStartDate && (
+                                {errors && errors?.holidays?.[index]?.holidayStartDate && (
                                   <p className="text-danger m-0">
-                                    {validationErrors[index]?.holidayStartDate}
+                                    {errors?.holidays?.[index]?.holidayStartDate?.message ?? ""}
                                   </p>
                                 )}
                               </td>
+
+                              {/* end date field */}
                               <td>
                                 <Controller
                                   control={control}
@@ -447,6 +526,8 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                           const newFormData = [...prevFormData];
                                           newFormData[index].holidayEndDate =
                                             date;
+
+                                            validateEndDateField({value: date ? date : null, name: `holidays.${index}.holidayEndDate`})
 
                                           if (
                                             newFormData[index]
@@ -472,6 +553,12 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                                   endDate,
                                                   startDate
                                                 ) + 1;
+
+                                                validateNumberOfDays({value: newFormData[index].noOfDays =
+                                                  differenceInDays(
+                                                    endDate,
+                                                    startDate
+                                                  ) + 1, name: `holidays.${index}.noOfDays`})
                                             }
                                           }
 
@@ -498,12 +585,14 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                     />
                                   )}
                                 />
-                                {validationErrors[index]?.holidayEndDate && (
+                                {errors && errors?.holidays?.[index]?.holidayEndDate && (
                                   <p className="text-danger m-0">
-                                    {validationErrors[index]?.holidayEndDate}
+                                    {errors?.holidays?.[index]?.holidayEndDate?.message ?? ""}
                                   </p>
                                 )}
                               </td>
+
+                              {/* number of days field */}
                               <td>
                                 <Form.Control
                                   type="number"
@@ -511,13 +600,14 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                   value={Math.max(0, formData[index]?.noOfDays)} // Ensure noOfDays is non-negative
                                   readOnly
                                 />
-                                {validationErrors[index]?.noOfDays && (
+                                {errors && errors?.holidays?.[index]?.noOfDays && (
                                   <p className="text-danger m-0">
-                                    {validationErrors[index]?.noOfDays}
+                                    {errors?.holidays?.[index]?.noOfDays?.message ?? ""}
                                   </p>
                                 )}
                               </td>
 
+                              {/* branches list field */}
                               <td>
                                 <Controller
                                   className="form-control"
