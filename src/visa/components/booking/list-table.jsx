@@ -28,11 +28,13 @@ const VisaBookingActionColumn = (props) => {
       </span>
       <span
         style={{ cursor: 'pointer' }}
-        onClick={navigate('/traveller-status', {
-          state: {
-            inquiryNumber: props?.row?.getValue('inquiryNumber')
-          }
-        })}>
+        onClick={() =>
+          navigate('/traveller-status', {
+            state: {
+              inquiryNumber: props?.row?.getValue('inquiryNumber')
+            }
+          })
+        }>
         <u>Status Update</u>
       </span>
     </div>
