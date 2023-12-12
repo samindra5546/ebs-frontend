@@ -113,7 +113,7 @@ const ReportTable = ({ data, reportValue = '1' }) => {
           <CustomTourTableClient
             columns={detailReportListColumns}
             data={data?.reportList || []}
-            title="Tor Package Details Report"
+            title="Tour Package Details Report"
           />
         </>
       ) : (
