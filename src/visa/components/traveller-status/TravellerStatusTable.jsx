@@ -52,26 +52,25 @@ export const TravellerStatusTable = forwardRef(({
     <>
       <Table
         responsive={true}
-        className="table-bordered primary-table-bordered"
-        style={{ borderCollapse: 'separate', borderSpacing: '0 10px'}}>
+        className="table-bordered primary-table-bordered">
         <thead className="thead-primary">
           <tr>
-            <th scope="col" className="text-center w-5 p-3">
+            <th scope="col" className="text-center w-5">
               SL
             </th>
-            <th scope="col" className="w-25 p-3">
+            <th scope="col" className="w-25">
               Full Name
             </th>
-            <th scope="col" className="w-25 p-3">
+            <th scope="col" className="w-25">
               Date of Birth
             </th>
-            <th scope="col" className="w-25 p-3">
+            <th scope="col" className="w-25">
               Passport No.
             </th>
-            <th scope="col" className="w-25 p-3">
+            <th scope="col" className="w-25">
               Passport Expiry Date
             </th>
-            <th scope="col" className="w-25 p-3">
+            <th scope="col" className="w-25">
               Status
             </th>
           </tr>
@@ -95,14 +94,14 @@ export const TravellerStatusTable = forwardRef(({
                 } = item;
                 return (
                   <tr key={travellerId} className="bg-white fs-16">
-                    <td className="text-center p-3">
+                    <td className="text-center">
                       {index + 1}
                     </td>
-                    <td className="p-3">{travellerName}</td>
-                    <td className="p-3">{dateOfBirth}</td>
-                    <td className="p-3">{passportNumber}</td>
-                    <td className="p-3">{passportExpiryDate}</td>
-                    <td className="p-3">
+                    <td>{travellerName}</td>
+                    <td>{dateOfBirth}</td>
+                    <td>{passportNumber}</td>
+                    <td>{passportExpiryDate}</td>
+                    <td>
 											<select
 												className="form-select"
 												style={{minWidth: '150px'}} ref={optionRefs.current[index]}

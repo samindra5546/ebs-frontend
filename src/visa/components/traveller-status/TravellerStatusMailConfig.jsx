@@ -18,14 +18,13 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 	const {
 		control,
 		handleSubmit,
-		reset,
 		setValue
 	} = useForm({
 		defaultValues: {
-			toMailAddress: mailData?.toEmail,
-			ccMail: mailData?.ccMail,
-			subject: mailData?.subject,
-			mailBody: mailData?.body
+			toMailAddress: [],
+			ccMail: [],
+			subject: '',
+			mailBody: ''
 		},
 		resolver: yupResolver(schemaMail)
 	});
@@ -54,12 +53,7 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 		setFormValues(mailData);
 	}, [mailData]);
 
-	const { mutate: tsSendMail, isLoading: sendMailLoading } = useVisaPost(
-		`/email/sendmail`,
-		{
-			onSuccess: (response) => {}
-		}
-	);
+	const { mutate: tsSendMailMutate, isLoading: sendMailLoading } = useVisaPost(`/email/sendmail`);
 
 	const handleEmailSend = (data) => {
 		const formData = new FormData();
@@ -71,11 +65,11 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 		formData.append('subject', data.subject);
 		formData.append('mailBody', data.mailBody);
 
-		if (data.file) {
+		if (data?.file && data?.file instanceof File) {
 			formData.append('attachmentList', data.file);
 		}
 
-		tsSendMail(formData);
+		tsSendMailMutate(formData);
 	};
 
 	return (
