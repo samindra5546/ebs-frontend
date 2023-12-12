@@ -26,6 +26,17 @@ const VisaBookingActionColumn = (props) => {
       <span style={{ cursor: 'pointer' }} onClick={() => handleCancel({})}>
         <u>Cancel</u>
       </span>
+      <span
+        style={{ cursor: 'pointer' }}
+        onClick={() =>
+          navigate('/traveller-status', {
+            state: {
+              inquiryNumber: props?.row?.getValue('inquiryNumber')
+            }
+          })
+        }>
+        <u>Status Update</u>
+      </span>
     </div>
   );
 };
@@ -84,25 +95,6 @@ export const VisaBookingListColumns = [
   columnHelper.accessor('visaBookingStatus', {
     header: () => <span>Status</span>
   }),
-
-  // columnHelper.accessor('activityDuration', {
-  //   header: () => <span>Duration</span>,
-  //   accessorFn: durationColumn
-  // }),
-  // columnHelper.accessor('salesChannel', {
-  //   header: () => <span>Sales Channel</span>,
-  //   accessorFn: salesChannelColumn
-  // }),
-  // columnHelper.accessor('isHajjUmrahPackage', {
-  //   header: () => <span>Is Hajj/Umrah</span>,
-  //   cell: (props) => (
-  //     <ActiveInactive props={props} active={'Yes'} inactive={'No'} />
-  //   )
-  // }),
-  // columnHelper.accessor('isActive', {
-  //   header: () => <span>Status</span>,
-  //   cell: (props) => <ActiveInactive props={props} />
-  // }),
   columnHelper.accessor('id', {
     header: () => <span>Action</span>,
     cell: VisaBookingActionColumn
