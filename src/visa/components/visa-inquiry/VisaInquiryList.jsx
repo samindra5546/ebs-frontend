@@ -14,11 +14,11 @@ import {
   useVisaPost,
   useVisaQuery
 } from '../../visa-api/visaQueryClient';
-import { Button} from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import {VisaInquirySearchComponent} from "./VisaInquirySearchComponent";
+import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
@@ -242,7 +242,9 @@ const VisaInquiryList = () => {
     columnHelper.accessor('dateOfInquiry', {
       header: () => <span>Date of Inquiry</span>,
       cell: (p) => (
-        <div className="text-break d-flex gap-1 justify-content-center" style={{ whiteSpace: 'pre-line' }}>
+        <div
+          className="text-break d-flex gap-1 justify-content-center"
+          style={{ whiteSpace: 'pre-line' }}>
           {p.getValue()}
         </div>
       )
@@ -298,11 +300,9 @@ const VisaInquiryList = () => {
     columnHelper.accessor('nextReminderDate', {
       header: () => <span>Next Reminder Date</span>,
       cell: (p) => (
-        <>
-          <span className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </span>
-        </>
+        <div className="text-break d-flex gap-1 justify-content-center" style={{ whiteSpace: 'pre-line' }}>
+          {p.getValue()}
+        </div>
       )
     }),
     columnHelper.accessor('inquiryStatus', {
