@@ -173,7 +173,7 @@ const VisaPackageReport = () => {
           <Fragment>
             <div className="card">
               <div className="card-header">
-                <h4 className="card-title">Package Inquiry Info</h4>
+                <h4 className="card-title">Visa Package Report</h4>
               </div>
 
               <div className="col-lg-12 d-flex justify-content-center align-items-center my-5">
