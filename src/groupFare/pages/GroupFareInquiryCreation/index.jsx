@@ -1,31 +1,34 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { scrollToForm } from '../../../utilities/helperUtils';
 import flightAPI from '../../../flight/helpers/flightAPI';
+import useValidatedForm from '../../../flight/hooks/useValidatedForm';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
+import { scrollToForm } from '../../../utilities/helperUtils';
+import { validateEmail } from '../../../utilities/validationUtils';
+import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
+import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
-import * as yup from 'yup';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
-import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
-import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
-import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 
 const GroupFareInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
-  ]);
   const { data: { data: tripTypes = [] } = {} } = useQuery([
     '/api/Inquiry/GetDropdownForTripType'
+  ]);
+
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
@@ -42,21 +45,11 @@ const GroupFareInquiryCreation = () => {
     .object({
       customerName: yup.string().required('Customer name is required'),
       phone: yup.string().required('Customer phone number is required'),
-      email: yup
+      email: validateEmail().required('Email is required'),
+      originAirportCode: yup.string().required('Origin airport is required'),
+      destinationAirportCode: yup
         .string()
-        .trim()
-        .matches(/^[a-zA-Z0-9@.]+$/, 'Invalid email format')
-        .required('Email is required'),
-      originCountryId: yup
-        .number('Origin country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Origin country must be a whole number')
-        .required('Origin country is required'),
-      destinationCountryId: yup
-        .number('Destination country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Destination country must be a whole number')
-        .required('Destination country is required'),
+        .required('Destination airport is required'),
       cabinClassId: yup
         .number('Class is required')
         .transform((p, o) => (o === '' ? null : p))
@@ -113,21 +106,21 @@ const GroupFareInquiryCreation = () => {
       }
     },
     {
-      name: 'originCountryId',
-      label: 'Origin Country',
+      name: 'originAirportCode',
+      label: 'From',
       required: true,
-      controller: ReactSelectInputController,
+      controller: AirportSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports
       }
     },
     {
-      name: 'destinationCountryId',
-      label: 'Destination Country',
+      name: 'destinationAirportCode',
+      label: 'To',
       required: true,
-      controller: ReactSelectInputController,
+      controller: AirportSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports
       }
     },
     {
@@ -284,4 +277,3 @@ const GroupFareInquiryCreation = () => {
 };
 
 export default GroupFareInquiryCreation;
-

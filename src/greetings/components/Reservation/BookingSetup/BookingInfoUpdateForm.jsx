@@ -3,6 +3,7 @@ import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
+import { validateEmail } from '../../../../utilities/validationUtils';
 import useGreetingsUpdate from '../../../hooks/useGreetingsUpdate';
 import BookingCustomerInfo from './Booking/BookingCustomerInfo';
 import BookingInfo from './Booking/BookingInfo';
@@ -18,7 +19,7 @@ const BookingInfoUpdateForm = ({
     .object({
       customerName: yup.string().required('The field cannot be left blank.'),
       phone: yup.string().required('The field cannot be left blank.'),
-      email: yup.string().required('The field cannot be left blank.'),
+      email: validateEmail().required('Email is required'),
       assigneeId: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
@@ -33,6 +34,7 @@ const BookingInfoUpdateForm = ({
       serviceDescription: yup
         .string()
         .required('The field cannot be left blank.'),
+      airportCode: yup.string().required('The field cannot be left blank.'),
       totalSupplierCost: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
@@ -45,7 +47,7 @@ const BookingInfoUpdateForm = ({
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
-      greetingBookingPassengers: yup
+      bookingPassengers: yup
         .array()
         .of(
           yup.object({
@@ -58,24 +60,20 @@ const BookingInfoUpdateForm = ({
     })
     .required();
 
-  const { control, setValue, reset } = useForm({
+  const { control, reset } = useForm({
     mode: 'all',
     resolver: yupResolver(bookingInfoUpdateSchema),
     defaultValues: {
-      greetingBookingPassengers: [{}]
+      bookingPassengers: [{}]
     }
   });
 
-  const setFormValues = ({ greetingBookingPassengers = [], ...data }) => {
-    const bookingPassengersData = !greetingBookingPassengers?.length
+  const setFormValues = ({ bookingPassengers = [], ...data }) => {
+    data['bookingPassengers'] = !bookingPassengers?.length
       ? [{ id: 0 }]
-      : greetingBookingPassengers;
+      : bookingPassengers;
 
-    Object.entries(data).forEach(([key, value]) => {
-      setValue(key, value);
-    });
-
-    setValue('greetingBookingPassengers', bookingPassengersData);
+    reset(data);
   };
 
   useEffect(() => {
@@ -92,9 +90,9 @@ const BookingInfoUpdateForm = ({
       onSuccess: () => bookingInfoRefetch()
     });
 
-  const onFormSubmit = ({ greetingBookingPassengers = [], ...payload }) => {
-    payload['numberOfTravelers'] = greetingBookingPassengers?.length;
-    payload['bookingPassengers'] = greetingBookingPassengers.map((pax) => ({
+  const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
+    payload['numberOfTravelers'] = bookingPassengers?.length;
+    payload['bookingPassengers'] = bookingPassengers.map((pax) => ({
       ...pax,
       bookingId: bookingInfo?.id
     }));
@@ -154,4 +152,3 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
-

@@ -1,8 +1,6 @@
-import { useMutation } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
-import flightAPI from '../../../helpers/flightAPI';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 import TablePagination from '../../Common/TableComponents/TablePagination';

@@ -9,12 +9,12 @@ import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 import Swal from 'sweetalert2';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import groupFareAPI from '../../helpers/groupFareAPI';
+import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
 
 const GroupFareBookings = () => {
   const { page, size, searchParam } = useUrlPagination();
@@ -23,8 +23,8 @@ const GroupFareBookings = () => {
   const [queryFilters, setQueryFilters] = useState('');
 
   //#region Group Fare Booking Queries
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
@@ -37,11 +37,11 @@ const GroupFareBookings = () => {
       label: 'Customer Name'
     },
     {
-      name: 'DestinationCountryId',
-      label: 'Destination Country',
-      controller: ReactSelectInputController,
+      name: 'DestinationAirportCode',
+      label: 'Destination Airport',
+      controller: AirportSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports
       }
     },
     {
@@ -105,19 +105,20 @@ const GroupFareBookings = () => {
       field: 'phone'
     },
     {
-      field: 'email'
+      field: 'email',
+      headerName: 'Email Address'
     },
     {
       field: 'tripTypeName',
       headerName: 'Travel Type'
     },
     {
-      field: 'originCountryName',
-      headerName: 'Origin Country'
+      field: 'originAirportName',
+      headerName: 'From'
     },
     {
-      field: 'destinationCountryName',
-      headerName: 'Destination Country'
+      field: 'destinationAirportName',
+      headerName: 'To'
     },
     {
       field: 'journeyDate',
@@ -279,5 +280,4 @@ const GroupFareBookings = () => {
 };
 
 export default GroupFareBookings;
-
 

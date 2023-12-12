@@ -7,18 +7,18 @@ import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const TravellersInformation = ({ control }) => {
   const {
-    fields: greetingBookingPassengers = [{}],
+    fields: bookingPassengers = [{}],
     append,
     remove
   } = useFieldArray({
     control,
-    name: 'greetingBookingPassengers',
+    name: 'bookingPassengers',
     exact: true
   });
 
   const { errors: formErrors } = useFormState({
     control,
-    name: 'greetingBookingPassengers',
+    name: 'bookingPassengers',
     exact: true
   });
 
@@ -48,7 +48,7 @@ const TravellersInformation = ({ control }) => {
         </button>
       </div>
 
-      {greetingBookingPassengers?.map((_, index) => {
+      {bookingPassengers?.map((_, index) => {
         return (
           <div key={index} className="row">
             {index !== 0 && <hr className="mt-3" />}
@@ -59,7 +59,7 @@ const TravellersInformation = ({ control }) => {
               <button
                 className="btn btn-danger"
                 type="button"
-                disabled={greetingBookingPassengers?.length <= 1}
+                disabled={bookingPassengers?.length <= 1}
                 onClick={() => remove(index)}>
                 <i className="fa fa-trash"></i>
               </button>
@@ -82,13 +82,13 @@ const TravellersInformation = ({ control }) => {
                     <FormInputLabel
                       required={required}
                       label={label || convertToTitleCase(name)}
-                      inputName={`greetingBookingPassengers[${index}].${name}`}
+                      inputName={`bookingPassengers[${index}].${name}`}
                     />
                   </div>
                   <div className="col-lg-6">
                     <InputController
                       control={control}
-                      name={`greetingBookingPassengers[${index}].${name}`}
+                      name={`bookingPassengers[${index}].${name}`}
                       {...inputProps}
                     />
                   </div>
@@ -100,9 +100,9 @@ const TravellersInformation = ({ control }) => {
       })}
 
       <div>
-        {formErrors?.greetingBookingPassengers?.message && (
+        {formErrors?.bookingPassengers?.message && (
           <span role="alert" className="d-block text-danger">
-            * {formErrors?.greetingBookingPassengers?.message}
+            * {formErrors?.bookingPassengers?.message}
           </span>
         )}
       </div>
