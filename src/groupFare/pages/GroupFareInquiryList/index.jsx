@@ -133,8 +133,8 @@ const GroupFareInquiryList = () => {
   ];
 
   //#region Inquiry List Queries
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const searchFields = [
@@ -151,11 +151,11 @@ const GroupFareInquiryList = () => {
       }
     },
     {
-      name: 'DestinationCountryId',
-      label: 'Destination Country',
+      name: 'DestinationCountryCode',
+      label: 'Destination Airport',
       controller: ReactSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports
       }
     },
     {
@@ -317,5 +317,4 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
-
 
