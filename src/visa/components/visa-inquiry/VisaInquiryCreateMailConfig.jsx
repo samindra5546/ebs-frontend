@@ -18,14 +18,13 @@ const VisaInquiryCreateMailConfig = ({ mailData }) => {
 	const {
 		control,
 		handleSubmit,
-		reset,
 		setValue
 	} = useForm({
 		defaultValues: {
-			toMailAddress: mailData?.toEmail,
-			ccMail: mailData?.ccMail,
-			subject: mailData?.subject,
-			mailBody: mailData?.body
+			toMailAddress: [],
+			ccMail: [],
+			subject: '',
+			mailBody: ''
 		},
 		resolver: yupResolver(schemaMail)
 	});
@@ -54,12 +53,7 @@ const VisaInquiryCreateMailConfig = ({ mailData }) => {
 		setFormValues(mailData);
 	}, [mailData]);
 
-	const { mutate: viSendMail, isLoading: sendMailLoading } = useVisaPost(
-		`/email/sendmail`,
-		{
-			onSuccess: (response) => {}
-		}
-	);
+	const { mutate: viSendMailMutate, isLoading: sendMailLoading } = useVisaPost(`/email/sendmail`);
 
 	const handleEmailSend = (data) => {
 		const formData = new FormData();
@@ -71,11 +65,11 @@ const VisaInquiryCreateMailConfig = ({ mailData }) => {
 		formData.append('subject', data.subject);
 		formData.append('mailBody', data.mailBody);
 
-		if (data.file) {
+		if (data?.file && data?.file instanceof File) {
 			formData.append('attachmentList', data.file);
 		}
 
-		viSendMail(formData);
+		viSendMailMutate(formData);
 	};
 
 	return (
