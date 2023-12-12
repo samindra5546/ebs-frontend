@@ -128,6 +128,12 @@ const MainApp = () => {
               path: '',
               element: <CodAdminOutlet />,
               children: CodRoutes
+            },
+
+            // not found page
+            {
+              path: '*',
+              element: <Error404 />
             }
           ]
         },
