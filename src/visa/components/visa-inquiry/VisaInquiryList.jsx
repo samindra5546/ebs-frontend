@@ -76,13 +76,18 @@ const VisaInquiryList = () => {
     })
     .test({
       test: function (values, schema) {
+        const nonNullFields = Object.values(values).filter((value) => {
+          return value !== null && value !== undefined;
+        });
         if (values.fromDate && !values.toDate) {
           return schema.createError({
+            path: 'toDate',
             message: 'To Date cannot be blank when from Date is set'
           });
         } else if (values.toDate && !values.fromDate) {
           if (!values.fromDate) {
             return schema.createError({
+              path: 'fromDate',
               message: 'From Date cannot be blank when To Date is set'
             });
           }
@@ -91,16 +96,18 @@ const VisaInquiryList = () => {
           let toDate = new Date(values.toDate);
           if (fromDate > toDate) {
             return schema.createError({
+              path: 'fromDate',
               message: 'From Date cannot be larger than To Date'
             });
           }
+        } else if (nonNullFields.length == 0) {
+          return schema.createError({
+            path: 'search',
+            message: ' At least one field must be filled'
+          });
         }
-        const nonNullFields = Object.values(values).filter((value) => {
-          return value !== null && value !== undefined;
-        });
-        return nonNullFields.length > 0;
-      },
-      message: 'At least one field must be filled'
+        return true;
+      }
     });
 
   const advanceSearchDefault = {
@@ -123,6 +130,10 @@ const VisaInquiryList = () => {
     defaultValues: advanceSearchDefault
   });
 
+  console.log(
+    '🚀 ~ file: VisaInquiryList.jsx:123 ~ VisaInquiryList ~ errors:',
+    errors
+  );
   const onSubmit = (data) => {
     const searchParam = {};
     data?.inquiryNumber
@@ -281,11 +292,11 @@ const VisaInquiryList = () => {
     }),
     columnHelper.accessor('visaType', {
       header: () => <span>Service Type</span>,
-      cell: ({row}) => {
+      cell: ({ row }) => {
         return (
-            <div className="class-for-name d-flex gap-1 justify-content-center">
-              {row.original.visaType}
-            </div>
+          <div className="class-for-name d-flex gap-1 justify-content-center">
+            {row.original.visaType}
+          </div>
         );
       }
     }),
@@ -333,6 +344,7 @@ const VisaInquiryList = () => {
         resetForm={resetForm}
         handleSubmit={handleSubmit}
         onSubmit={onSubmit}
+        errors={errors}
       />
 
       <div className="d-flex justify-content-end mb-4">
