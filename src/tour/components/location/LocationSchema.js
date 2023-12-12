@@ -8,7 +8,7 @@ const locationSetupScheme = yup
     description: yup
       .string()
       .trim()
-      .max(500, 'Location name must not exceed 500 characters'),
+      .max(500, 'Description must not exceed 500 characters'),
     localCurrency: yup.string().trim().nullable(),
     localLanguage: yup.string().trim().nullable(),
     latitude: yup.string().nullable(),

@@ -25,11 +25,11 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
     useTourPost(`/claimGeneration`, {
       onSuccess: () => {
         refetch();
+        setClaimAmount('');
       }
     });
 
   const [rowId, setRowID] = useState(false);
-  console.log('📢[booking-payment.component.jsx:32]: rowId: ', rowId);
 
   return (
     <Fragment>
@@ -70,11 +70,16 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
                   claimDate: new Date().toISOString(),
                   claimAmount: parseFloat(claimAmount)
                 };
-                claimPaymentPostMutate(payload);
+                if (
+                  payload.claimAmount <=
+                  fetchedData?.claimGenerationBookingResponse?.totalDue
+                ) {
+                  claimPaymentPostMutate(payload);
+                }
               }}
               className="btn btn-primary d-block"
               style={{ marginLeft: 'auto' }}
-              disabled={claimPaymentPostLoading}>
+              disabled={claimPaymentPostLoading || !claimAmount}>
               {claimPaymentPostLoading ? 'Saving...' : 'Save'}
             </button>
           </div>
