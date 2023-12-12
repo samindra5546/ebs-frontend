@@ -47,7 +47,7 @@ const BookingInfoUpdateForm = ({
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
-      greetingBookingPassengers: yup
+      bookingPassengers: yup
         .array()
         .of(
           yup.object({
@@ -60,24 +60,20 @@ const BookingInfoUpdateForm = ({
     })
     .required();
 
-  const { control, setValue, reset } = useForm({
+  const { control, reset } = useForm({
     mode: 'all',
     resolver: yupResolver(bookingInfoUpdateSchema),
     defaultValues: {
-      greetingBookingPassengers: [{}]
+      bookingPassengers: [{}]
     }
   });
 
-  const setFormValues = ({ greetingBookingPassengers = [], ...data }) => {
-    const bookingPassengersData = !greetingBookingPassengers?.length
+  const setFormValues = ({ bookingPassengers = [], ...data }) => {
+    data['bookingPassengers'] = !bookingPassengers?.length
       ? [{ id: 0 }]
-      : greetingBookingPassengers;
+      : bookingPassengers;
 
-    Object.entries(data).forEach(([key, value]) => {
-      setValue(key, value);
-    });
-
-    setValue('greetingBookingPassengers', bookingPassengersData);
+    reset(data);
   };
 
   useEffect(() => {
@@ -94,9 +90,9 @@ const BookingInfoUpdateForm = ({
       onSuccess: () => bookingInfoRefetch()
     });
 
-  const onFormSubmit = ({ greetingBookingPassengers = [], ...payload }) => {
-    payload['numberOfTravelers'] = greetingBookingPassengers?.length;
-    payload['bookingPassengers'] = greetingBookingPassengers.map((pax) => ({
+  const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
+    payload['numberOfTravelers'] = bookingPassengers?.length;
+    payload['bookingPassengers'] = bookingPassengers.map((pax) => ({
       ...pax,
       bookingId: bookingInfo?.id
     }));
@@ -156,4 +152,3 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
-
