@@ -2,7 +2,7 @@ import React from 'react';
 import { CustomTourTableClient } from '../../components/common/CustomTourTableClient';
 import { createColumnHelper } from '@tanstack/react-table';
 
-const ReportTable = ({ data, reportValue }) => {
+const ReportTable = ({ data, reportValue = '1' }) => {
   const columnHelper = createColumnHelper();
 
   const detailReportListColumns = [
@@ -128,7 +128,25 @@ const ReportTable = ({ data, reportValue }) => {
 
   return (
     <div>
-      <CustomTourTableClient
+      {reportValue == '1' ? (
+        <>
+          <CustomTourTableClient
+            columns={detailReportListColumns}
+            data={data?.reportList || []}
+            title="Tor Package Details Report"
+          />
+        </>
+      ) : (
+        <>
+          <CustomTourTableClient
+            columns={summaryReportListColumns}
+            data={data?.summaryReport || []}
+            title="Tour Package Summary Report"
+          />
+        </>
+      )}
+
+      {/* <CustomTourTableClient
         columns={
           reportValue == '1'
             ? detailReportListColumns
@@ -136,7 +154,7 @@ const ReportTable = ({ data, reportValue }) => {
         }
         data={reportValue == '1' ? data?.reportList : data?.summaryReport}
         title="Tour Package Details Report"
-      />
+      /> */}
     </div>
   );
 };
