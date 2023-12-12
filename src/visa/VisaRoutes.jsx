@@ -57,7 +57,7 @@ const VisaRoutes = [
     element: <VisaServiceCreation />
   },
   {
-    path: 'visa-service/list',
+    path: 'visa-service-list',
     element: <VisaServiceList />
   },
   {
