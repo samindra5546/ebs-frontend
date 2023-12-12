@@ -1,10 +1,10 @@
 import React, { Fragment, useEffect, useState } from 'react';
 
-import { DevTool } from '@hookform/devtools';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import Select from 'react-select';
+import { PACKAGE_BOOKING } from '../../constants/constants';
 import {
   useTourPost,
   useTourPut,
@@ -19,6 +19,7 @@ import { AppTextarea } from '../common/app-textarea.component';
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
 import { reactSelectStyles } from '../common/searchable-select.component';
+import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import {
   getAdultsArray,
@@ -35,10 +36,9 @@ import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
-import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
-import { PACKAGE_BOOKING_CREATE } from '../../constants/constants';
+import { DevTool } from '@hookform/devtools';
 
-export const BookingForm = ({
+export const BookingFormBody = ({
   inquiryId,
   bookingId,
   setSelectedPackage,
@@ -477,11 +477,6 @@ export const BookingForm = ({
         noOfNights: null,
         noOfDays: null
       };
-      // Object.assign(payload, {
-      //   activityDuration: data?.activityDuration,
-      //   noOfNights: null,
-      //   noOfDays: null
-      // });
     } else {
       payload = {
         ...payload,
@@ -489,11 +484,6 @@ export const BookingForm = ({
         noOfNights: data?.noOfNights,
         noOfDays: data?.noOfDays
       };
-      // Object.assign(payload, {
-      //   activityDuration: null,
-      //   noOfNights: data?.noOfNights,
-      //   noOfDays: data?.noOfDays
-      // });
     }
     if (manualValidationCheck()) {
       if (bookingId) {
@@ -502,17 +492,9 @@ export const BookingForm = ({
           tourInquiryId: inquiryId,
           bookingId: bookingId
         };
-        // Object.assign(payload, {
-        //   tourInquiryId: inquiryId,
-        //   bookingId: bookingId
-        // });
         tourPutMutate(payload);
       } else if (inquiryId) {
         payload = { ...payload, tourInquiryId: inquiryId, bookingId: null };
-        // Object.assign(payload, {
-        //   tourInquiryId: inquiryId,
-        //   bookingId: null
-        // });
         tourPostMutate(payload);
       } else {
         tourPostMutate(payload);
@@ -537,7 +519,7 @@ export const BookingForm = ({
     `/tourBookings`,
     {
       onSuccess: () => {
-        navigate(PACKAGE_BOOKING_CREATE);
+        navigate(PACKAGE_BOOKING);
       }
     }
   );
@@ -547,7 +529,7 @@ export const BookingForm = ({
     `/tourBookings`,
     {
       onSuccess: () => {
-        navigate(PACKAGE_BOOKING_CREATE);
+        navigate(PACKAGE_BOOKING);
       }
     }
   );
@@ -571,7 +553,7 @@ export const BookingForm = ({
         setTourPackageFormSection(modifiedData, setValue, locations, trigger);
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          perPersonCostPrice: data?.packageCostPricePerPerson
+          perPersonCostPrice: data?.perPersonCost
         }));
         setNonInputVariables((prev) => ({
           ...prev,
@@ -1353,7 +1335,7 @@ export const BookingForm = ({
             </div>
           </Fragment>
         ))}
-        {adultInformation?.length > 0 && childInformation?.length > 0 && <hr />}
+        {/* {adultInformation?.length > 0 && childInformation?.length > 0 && <hr />} */}
         {children.map((traveler, index) => (
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
@@ -1430,9 +1412,9 @@ export const BookingForm = ({
             </div>
           </Fragment>
         ))}
-        {childInformation?.length > 0 && infantInformation?.length > 0 && (
+        {/* {childInformation?.length > 0 && infantInformation?.length > 0 && (
           <hr />
-        )}
+        )} */}
         {infants.map((traveler, index) => (
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
@@ -1948,8 +1930,8 @@ export const BookingForm = ({
                             ? 'Updating...'
                             : 'Update'
                           : tourPostLoading
-                            ? 'Saving...'
-                            : 'Save'}
+                          ? 'Saving...'
+                          : 'Save'}
                       </button>
 
                       {bookingId ? (
@@ -1962,7 +1944,7 @@ export const BookingForm = ({
                           </button>
                           <button
                             type="button"
-                            onClick={() => navigate(PACKAGE_BOOKING_CREATE)}
+                            onClick={() => navigate(PACKAGE_BOOKING)}
                             className="btn btn-danger">
                             Cancel
                           </button>
@@ -1970,7 +1952,7 @@ export const BookingForm = ({
                       ) : (
                         <button
                           type="button"
-                          onClick={() => navigate(PACKAGE_BOOKING_CREATE)}
+                          onClick={() => navigate(PACKAGE_BOOKING)}
                           className="btn btn-danger">
                           Reset
                         </button>
