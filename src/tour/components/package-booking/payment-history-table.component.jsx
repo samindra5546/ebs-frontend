@@ -7,10 +7,6 @@ export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
   const columnHelper = createColumnHelper();
 
   const paymentHistoryActionFn = (row) => {
-    // console.log(
-    //   '📢[payment-history-table.component.jsx:10]: row: ',
-    //   row.getValue()
-    // );
     return (
       <div className="text-center">
         <button
