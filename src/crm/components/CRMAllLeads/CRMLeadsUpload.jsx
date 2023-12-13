@@ -3,37 +3,10 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useCrmCreate from '../../hooks/useCrmCreate';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import crmAPI from '../../utilities/crmAPI';
 import { crmExcelExporter } from '../../utilities/helper/crmExcelExporter';
-import FileSaver from 'file-saver';
 import { crmExcelResponseExporter } from '../../utilities/helper/crmExcelResponseExporter';
 
 const CRMLeadsUpload = () => {
-  const { mutate: dowloadFormatMutate, isLoading: dowloadFormatLoading } =
-    useMutation(() => crmAPI.get('/api/Lead/DowloadFormat'), {
-      onSuccess: (response) => {
-        console.log(response);
-      }
-    });
-
-  // POST mutate
-  const { mutate: uploadLeadsMutate, isLoading: uploadLeadsLoading } =
-    useCrmCreate({
-      endpoint: '/api/Lead/UploadLeads',
-      isMultiPart: true,
-      onSuccess: (data) => {
-        console.log(data.data);
-
-        var file = new File([data.data], 'leads.xlsx', {
-          type: 'Content-Type'
-        });
-        FileSaver.saveAs(file);
-        // reset();
-      }
-    });
-
   // upload schema
   const schema = yup.object().shape({
     file: yup
@@ -61,7 +34,8 @@ const CRMLeadsUpload = () => {
       crmExcelResponseExporter({
         apiEndoint: '/api/Lead/UploadLeads',
         fileName: 'leadsUploadErrors',
-        payload: { file: data?.file[0] }
+        payload: { file: data?.file[0] },
+        reset: reset
       });
     }
   };
@@ -83,9 +57,8 @@ const CRMLeadsUpload = () => {
                 apiEndoint: '/api/Lead/DowloadFormat',
                 fileName: 'leadsFileUploadFormat'
               })
-            }
-            disabled={dowloadFormatLoading}>
-            {dowloadFormatLoading ? 'Format Downloading...' : 'Format Download'}
+            }>
+            Format Download
           </button>
         </div>
         <div className="card-body">
@@ -112,7 +85,7 @@ const CRMLeadsUpload = () => {
               <div className="col-xl-12">
                 <div className="d-flex gap-2 align-items-center">
                   <button type="submit" className="btn btn-primary">
-                    {uploadLeadsLoading ? 'Uploading...' : 'Upload'}
+                    Upload
                   </button>
                   <button
                     type="button"
