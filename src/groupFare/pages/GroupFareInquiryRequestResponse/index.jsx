@@ -1,7 +1,10 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
+import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
@@ -16,10 +19,8 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../../flight/helpers/flightAPI';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
+import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
 const GroupFareInquiryRequestResponse = () => {
   const [idForEmail, setIdForEmail] = useState(false);
@@ -29,24 +30,17 @@ const GroupFareInquiryRequestResponse = () => {
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
     .object({
-      address: yup.string().trim().required('Address is required'),
-      originCountryId: yup
-        .number('Origin country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Origin country must be a whole number')
-        .required('Origin country is required'),
-      destinationCountryId: yup
-        .number('Destination country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Destination country must be a whole number')
-        .required('Destination country is required'),
+      originAirportCode: yup.string().required('Origin airport is required'),
+      destinationAirportCode: yup
+        .string()
+        .required('Destination airport is required'),
       cabinClassId: yup
         .number('Class is required')
         .transform((p, o) => (o === '' ? null : p))
         .integer('Class must be a whole number')
         .required('Class is required'),
-      journeyDate: yup.date().required('Journey date is required'),
-      returnDate: yup.date().required('Return date is required'),
+      journeyDate: yup.string().required('Journey date is required'),
+      returnDate: yup.string().required('Return date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
@@ -65,7 +59,7 @@ const GroupFareInquiryRequestResponse = () => {
             .required('Response message is required')
             .max(200, 'Response message should be less than 200 characters'),
           nextReminderDate: yup
-            .date()
+            .string()
             .required('Next reminder date is required'),
           tripType: yup
             .number('Trip type is required')
@@ -81,8 +75,8 @@ const GroupFareInquiryRequestResponse = () => {
     defaultValues: { inquiryResponseDto: { id: 0 } }
   });
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const { data: { data: tripTypes = [] } = {} } = useQuery([
@@ -129,13 +123,6 @@ const GroupFareInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'address',
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
       name: 'email',
       label: 'Customer Email',
       required: true,
@@ -162,21 +149,21 @@ const GroupFareInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'originCountryId',
-      label: 'Origin Country',
+      name: 'originAirportCode',
+      label: 'From',
       required: true,
-      controller: ReactSelectInputController,
+      controller: AirportSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports
       }
     },
     {
-      name: 'destinationCountryId',
-      label: 'Destination Country',
+      name: 'destinationAirportCode',
+      label: 'To',
       required: true,
-      controller: ReactSelectInputController,
+      controller: AirportSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports
       }
     },
     {
@@ -426,4 +413,3 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
-

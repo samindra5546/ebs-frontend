@@ -63,12 +63,12 @@ const GroupFareInquiryList = () => {
       headerName: 'Travel Type'
     },
     {
-      field: 'originCountryName',
-      headerName: 'Origin Country'
+      field: 'originAirportName',
+      headerName: 'From'
     },
     {
-      field: 'destinationCountryName',
-      headerName: 'Destination Country'
+      field: 'destinationAirportName',
+      headerName: 'To'
     },
     {
       field: 'journeyDate',
@@ -133,14 +133,13 @@ const GroupFareInquiryList = () => {
   ];
 
   //#region Inquiry List Queries
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const searchFields = [
     {
-      name: 'Name',
-      label: 'Customer Name'
+      name: 'customerName'
     },
     {
       name: 'PhoneNumber'
@@ -152,11 +151,11 @@ const GroupFareInquiryList = () => {
       }
     },
     {
-      name: 'DestinationCountryId',
-      label: 'Destination Country',
+      name: 'DestinationCountryCode',
+      label: 'Destination Airport',
       controller: ReactSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports
       }
     },
     {

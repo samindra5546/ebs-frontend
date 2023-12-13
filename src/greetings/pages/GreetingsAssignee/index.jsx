@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
 import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
+import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
@@ -15,10 +16,10 @@ import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
+import { validateEmail } from '../../../utilities/validationUtils';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../../hooks/useGreetingsDelete';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
-import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
 
 const GreetingsAssignee = () => {
   const [show, setShow] = useState(false);
@@ -33,13 +34,9 @@ const GreetingsAssignee = () => {
       assigneeCode: yup.string().required('Assignee Code is required'),
       assigneeName: yup.string().required('Assignee Name is required'),
       phone: yup.string().required('Phone Number is required'),
-      email: yup
-        .string()
-        .email('Invalid email format')
-        .required('Email is required'),
+      email: validateEmail().required('Email is required'),
       designation: yup.string().required('Designation is required'),
-      organization: yup.string().required('Organization is required'),
-      remarks: yup.string().required('Remarks is required')
+      organization: yup.string().required('Organization is required')
     })
     .required();
 
@@ -79,7 +76,6 @@ const GreetingsAssignee = () => {
     },
     {
       name: 'remarks',
-      required: true,
       controller: TextAreaInputController
     },
     {
@@ -327,6 +323,4 @@ const GreetingsAssignee = () => {
 };
 
 export default GreetingsAssignee;
-
-
 

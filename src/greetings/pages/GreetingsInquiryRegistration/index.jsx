@@ -8,6 +8,7 @@ import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
+import { validateEmail } from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
@@ -21,8 +22,8 @@ const GreetingsInquiryRegistration = () => {
       customerName: yup.string().required('Customer name is required'),
       flightNumber: yup.string().required('Flight number is required'),
       phone: yup.string().required('Customer phone number is required'),
-      email: yup.string().required('Customer email is required'),
-      flightDate: yup.date().required('Flight date is required'),
+      email: validateEmail().required('Customer email is required'),
+      flightDate: yup.string().required('Flight date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
