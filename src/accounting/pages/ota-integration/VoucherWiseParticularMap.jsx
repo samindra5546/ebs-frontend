@@ -1,0 +1,223 @@
+import React, { Fragment, useState } from 'react'
+
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import PageTitle from '$flight/components/SharedLayouts/PageTitle';
+import useExcelDownload from '../../hooks/use-download-excel';
+import { API } from '../../api/endpoints';
+import useIsSearching from '../../hooks/useIsSearching';
+import useGET from '../../hooks/use-get.hook';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonTable from '../../components/common/CommonTable';
+import { MdModeEditOutline } from 'react-icons/md';
+import { MdDelete } from 'react-icons/md';
+import CreateUpdateVoucherWiseParticularMap from './../../components/ota-integration/voucher-wise-particular-map/CreateUpdateVoucherWiseParticularMap';
+import CommonTooltip from './../../components/common/CommonTooltip';
+
+// objects
+const {VOUCHER_WISE_PARTICULAR_MAP_EXPORT_API, GET_VOUCHER_WISE_PARTICULAR_MAP_API} = API;
+
+const { INTEGRATION_TITLE_TXT, VOUCHER_WISE_PARTICULAR_MAP_TXT } = BREADCRUMB_TEXT.otaIntegration;
+
+// table headers
+const headings = [
+  {
+    label: "Operation Name",
+    className: "w-10",
+    key: "operationName"
+  },
+  {
+    label: "Voucher Type Code",
+    className: "w-10 text-end",
+    key: "voucherTypeCode"
+  },
+  {
+    label: "Voucher Type Name",
+    className: "w-20",
+    key: "voucherType"
+  },
+  {
+    label: "Particular Code",
+    className: "w-10 text-end",
+    key: "voucherParticularCode",
+  },
+  {
+    label: "Particular Name",
+    className: "w-20",
+    key: "voucherParticularName",
+  },
+  {
+    label: "Dr",
+    className: "w-10 text-center",
+    key: "isDebit",
+    render: (value) => {
+      if (value) {
+        return (
+          <CommonTooltip text={"Debit"}>
+        <span className="text-white p-2 rounded">
+          ✔️
+        </span>
+      </CommonTooltip>
+        )
+      }
+    }
+  },
+  {
+    label: "Cr",
+    className: "w-10 text-center",
+    key: "isDebit",
+    render: (value) => {
+      if (value === false) {
+        return (
+          <CommonTooltip text={"Credit"}>
+            <span className="text-white p-2 rounded">
+              ✔️
+            </span>
+          </CommonTooltip>
+        )
+      }
+    }
+  },
+  {
+    label: "Supplier Wise Map",
+    className: "w-10 text-center",
+    key: "isSupplierWise",
+    render: (value) => {
+      if (value) {
+        return ('🟢 Yes')
+      } else {
+        return ('🟤 No')
+      }
+    }
+  }
+];
+
+const VoucherWiseParticularMap = () => {
+  // local states
+  const [searchlayout, setSearchLayout] = useState(false);
+  const [addbtn, setAddBtn] = useState(false);
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(100);
+  const [editItem, setEditItem] = useState({});
+  const [title, setTitle] = useState("");
+  const [searchValues, setSearchValues] = useState({});
+
+  // hooks
+  const isSearching = useIsSearching(searchValues);
+
+  const { data, isLoading, isError, error, refetch } = useGET(
+    GET_VOUCHER_WISE_PARTICULAR_MAP_API +
+    `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    {
+      ...searchValues,
+    },
+  );
+
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+
+  // functions
+  const handleAddBtn = () => setAddBtn(true);
+
+  const handleCloseBtn = () => {
+    setAddBtn(false);
+    setEditItem("");
+    setTitle("");
+  };
+
+  const handleCloseForm = () => setAddBtn(false);
+
+  const handleExport = () => {
+    const fileName = "Vouche Wise Particular Map";
+    downloadExcel(VOUCHER_WISE_PARTICULAR_MAP_EXPORT_API, searchValues, fileName);
+  };
+
+// search fields
+const searchFields = [
+  {
+    label: "Operation Name",
+    name: "operationName",
+    type: "text",
+    placeholder: "Enter Operation Name",
+  },
+  {
+    label: "Voucher Type",
+    name: "voucherType",
+    type: "dropdown",
+    // asyncOptionsUrl: GET_VOUCHER_WISE_PARTICULAR_MAP_API,
+    placeholder: "Select Voucher Type",
+    dataLabel: "voucherType",
+    dataValue: "voucherTypeCode",
+  },
+  // {
+  //   label: "Operation Name",
+  //   name: "operationName",
+  //   type: "text",
+  //   placeholder: "Enter Operation Name",
+  // },
+  {
+    label: "Is Debit",
+    name: "isDebit",
+    type: "dropdown",
+    placeholder: "Select Debit Status",
+  },
+];
+
+  return (
+    <Fragment>
+      <PageTitle
+        motherMenu={INTEGRATION_TITLE_TXT}
+        activeMenu={VOUCHER_WISE_PARTICULAR_MAP_TXT}
+      />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <CommonCardHeader
+              title={VOUCHER_WISE_PARTICULAR_MAP_TXT}
+              handleAdd={handleAddBtn}
+              handleClose={handleCloseBtn}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchlayout}
+              showfilter
+              addbtn={addbtn}
+              handleExport={handleExport}
+              enableExport
+              excelIsLoading={excelLoading}
+            />
+            {addbtn && (
+              <CreateUpdateVoucherWiseParticularMap
+                closebtn={handleCloseForm}
+                editItem={editItem}
+                title={title}
+                refetch={refetch}
+              />
+            )}
+
+            {searchlayout && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={setSearchValues}
+                refetch={refetch}
+              />
+            )}
+
+            <div className="card-body">
+              <CommonTable
+                headings={headings}
+                data={data?.data}
+                isLoading={isLoading}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                refetch={refetch}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </Fragment>
+  )
+}
+
+export default VoucherWiseParticularMap

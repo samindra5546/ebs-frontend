@@ -153,4 +153,12 @@ export const API = {
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get
   PostDayOpenClose: `${ApiPrefix}/ValidTransactionDate/DayOpenClose`,
   GetAllOpenCloseDate: `${ApiPrefix}/ValidTransactionDate/GetAllTransactionDates`,
+
+  // ota integration
+  GET_COMMON_COA_MAP_API: `${ApiPrefix}/`, // get
+  COMMON_COA_MAP_EXPORT_API: `${ApiPrefix}/`, // get
+  GET_SUPPLIER_COA_MAP_API: `${ApiPrefix}/`, // get
+  SUPPLIER_COA_MAP_EXPORT_API: `${ApiPrefix}/`, // get
+  GET_VOUCHER_WISE_PARTICULAR_MAP_API: `${ApiPrefix}/Mapping/GetAllVoucherTypeandParticularMap?`, // get
+  VOUCHER_WISE_PARTICULAR_MAP_EXPORT_API: `${ApiPrefix}/`, // get
 };

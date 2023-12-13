@@ -16,6 +16,14 @@ export const BREADCRUMB_TEXT = {
     SUBGL_TXT: "Subsidiary GL Setup",
     WEEKEND_TXT: "Weekend List",
   },
+  // ota integration
+  otaIntegration: {
+    INTEGRATION_TITLE_TXT: 'OTA Integration',
+
+    COMMON_COA_MAP_TXT: 'Common COA Map',
+    SUPPLIER_COA_MAP_TXT: 'Supplier COA Map',
+    VOUCHER_WISE_PARTICULAR_MAP_TXT: 'Voucher Wise Particular Map'
+  },
 
   // voucher
   voucher: {
