@@ -72,30 +72,13 @@ const ReportTable = ({ data, reportValue = '1' }) => {
   ];
 
   const summaryReportListColumns = [
-    columnHelper.accessor('noOfVisaPackage', {
-      header: () => <span>Number Of Visa Package</span>
+    columnHelper.accessor('nameOfField', {
+      header: () => <span>Name of Field </span>
     }),
-    columnHelper.accessor('totalSupplierCost', {
-      header: () => <span>Total Supplier Cost</span>
+    columnHelper.accessor('amount', {
+      header: () => <span>Amount</span>
     }),
-    columnHelper.accessor('totalSellingPrice', {
-      header: () => <span>Total Selling Price</span>
-    }),
-    columnHelper.accessor('discountInAmount', {
-      header: () => <span>Discount In Amount</span>
-    }),
-    columnHelper.accessor('netInvoicedAmount', {
-      header: () => <span>Net Invoiced Amount</span>
-    }),
-    columnHelper.accessor('totalPaid', {
-      header: () => <span>Total Paid Amount</span>
-    }),
-    columnHelper.accessor('totalDue', {
-      header: () => <span>Total Due Amount</span>
-    }),
-    columnHelper.accessor('totalGrossMargin', {
-      header: () => <span>Gross Margin</span>
-    })
+   
   ];
 
   return (

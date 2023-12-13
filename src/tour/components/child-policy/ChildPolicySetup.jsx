@@ -174,7 +174,13 @@ export const ChildPolicySetup = () => {
         pageContent="Child Policy"
       />
 
-      <CreateOrBackToList path={'/child-policy-list'} title={'Back To List'} />
+      <div className="d-flex justify-content-between align-items-center p-1">
+        <h2>Child Policy Setup</h2>
+        <CreateOrBackToList
+          path={'/child-policy-list'}
+          title={'Back To List'}
+        />{' '}
+      </div>
 
       <div className="row">
         <form
@@ -184,13 +190,13 @@ export const ChildPolicySetup = () => {
           onSubmit={handleSubmit(onSubmit)}>
           <div className="col-lg-12">
             <div className="card">
-              <div className="card-header">
+              {/* <div className="card-header">
                 <h1
                   className="card-title fw-bold fs-24"
                   style={{ color: '#362465' }}>
                   Child Policy Setup
                 </h1>
-              </div>
+              </div> */}
               <div className="card-body">
                 <div className="form-validation">
                   <div className="row">

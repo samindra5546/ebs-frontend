@@ -171,11 +171,11 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
   const navigate = useNavigate();
 
   return (
-    <div className="d-flex justify-content-end mb-4">
+    <div className="d-flex justify-content-end mb-2">
       <button
         className="btn btn-secondary"
         style={
-          !!path && path.includes('/list')
+          !!path && path.includes('-list')
             ? { backgroundColor: '#EAE0FF', color: 'black' }
             : { backgroundColor: '#362465', color: 'white' }
         }
