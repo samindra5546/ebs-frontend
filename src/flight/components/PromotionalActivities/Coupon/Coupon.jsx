@@ -114,9 +114,9 @@ const Coupon = () => {
           return true;
         }
       ),
-    validFrom: yup.date().required('Valid From is required'),
+    validFrom: yup.string().required('Valid From is required'),
     validTo: yup
-      .date()
+      .string()
       .required('Valid To is required')
       .min(
         yup.ref('validFrom'),

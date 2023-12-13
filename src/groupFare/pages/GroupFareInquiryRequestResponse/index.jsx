@@ -1,7 +1,10 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
+import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
@@ -16,11 +19,8 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../../flight/helpers/flightAPI';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
-import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
+import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
 const GroupFareInquiryRequestResponse = () => {
   const [idForEmail, setIdForEmail] = useState(false);
@@ -39,8 +39,8 @@ const GroupFareInquiryRequestResponse = () => {
         .transform((p, o) => (o === '' ? null : p))
         .integer('Class must be a whole number')
         .required('Class is required'),
-      journeyDate: yup.date().required('Journey date is required'),
-      returnDate: yup.date().required('Return date is required'),
+      journeyDate: yup.string().required('Journey date is required'),
+      returnDate: yup.string().required('Return date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
@@ -59,7 +59,7 @@ const GroupFareInquiryRequestResponse = () => {
             .required('Response message is required')
             .max(200, 'Response message should be less than 200 characters'),
           nextReminderDate: yup
-            .date()
+            .string()
             .required('Next reminder date is required'),
           tripType: yup
             .number('Trip type is required')
@@ -413,5 +413,3 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
-
-

@@ -49,7 +49,7 @@ const GreetingsInquiryRequestResponse = () => {
             .required('Response message is required')
             .max(200, 'Response message should be less than 200 characters'),
           nextReminderDate: yup
-            .date()
+            .string()
             .required('Next reminder date is required')
         })
         .required()
@@ -357,4 +357,3 @@ const GreetingsInquiryRequestResponse = () => {
 };
 
 export default GreetingsInquiryRequestResponse;
-
