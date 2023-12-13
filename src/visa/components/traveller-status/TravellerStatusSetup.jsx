@@ -9,7 +9,7 @@ import {useLocation} from "react-router-dom";
 
 export const TravellerStatusSetup = () => {
 	const { state } = useLocation();
-	const bookingInquiryNumber = state?.inquiryNumber;
+	const [stateBookingInquiryNumber, setStateBookingInquiryNumber] = useState(state?.inquiryNumber);
 	const inputFormRef = useRef(null);
 	const travelerTableRef = useRef(null);
 	const inquiryNumberSearchRef = useRef(null);
@@ -73,7 +73,7 @@ export const TravellerStatusSetup = () => {
 	};
 
 	const { data: inquiryNumbers, refetch: refetchInquiryNumbers } = useVisaQuery(
-		['inquiry_number_search'],
+		['inquiry_number_search', stateBookingInquiryNumber],
 		`/visaBooking/travellerStatusInquiries`,
 		{
 			select : value => value?.map(item => ({
@@ -81,11 +81,13 @@ export const TravellerStatusSetup = () => {
 					value: item
 			})),
 			onSuccess : value => value?.map(item => {
-				if (item?.label === bookingInquiryNumber) {
+				if (item?.label === stateBookingInquiryNumber) {
 					setSelectedInquiryNumber(item);
 					handleInquiryNumberChange(item);
+					setStateBookingInquiryNumber(null);
 				}
-			})
+			}),
+			refetchOnMount: true
 		}
 	);
 

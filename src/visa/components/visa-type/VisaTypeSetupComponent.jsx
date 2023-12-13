@@ -8,11 +8,12 @@ import {
   useTourPost,
   useTourPut
 } from '../../../tour/tour-api/tourQueryClient';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
 import { useVisaPost, useVisaPut } from '../../visa-api/visaQueryClient';
 
 export const VisaTypeSetupComponent = () => {
+  const navigate = useNavigate();
   const { state } = useLocation();
   const [visaTypeId, setVisaTypeId] = useState('');
   const inputFormRef = useRef(null);
@@ -189,9 +190,18 @@ export const VisaTypeSetupComponent = () => {
             </div>
           </div>
 
-          <div>
-            <button className="btn btn-secondary float-end">
+          <div className="float-end">
+            <button className="btn btn-secondary btn-sm">
               {visaTypeId ? 'Update' : 'Save'} Visa Type
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                visaTypeId ? navigate('/visa-type/list') : reset();
+              }}
+              className="btn btn-danger btn-sm ms-2">
+              {visaTypeId ? 'Cancel' : 'Reset'}
             </button>
           </div>
         </form>

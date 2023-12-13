@@ -15,6 +15,7 @@ import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import { configs } from '../../tour-configs/config';
 
 const StepFour = ({
   prevStep,
@@ -68,16 +69,23 @@ const StepFour = ({
       netPrice: yup
         .number()
         .typeError('Package cost price will be number')
-        .required('Net price required!')
         .min(1, 'Net price must positive number!')
-        .max(999999999999999999.99, 'Net price cannot be so large value'),
+        .max(
+          configs.MAX_INPUT_DIGIT,
+          `Net price cannot be more than ${configs.MAX_INPUT_DIGIT}`
+        )
+        .required('Net price required!'),
       isCurrentMarkupInPercentage: yup
         .boolean()
         .required('Current Markup type is required'),
       currentMarkUp: yup
         .number()
         .typeError('Current Markup must be a number')
-        .min(0.00, 'Current Markup must be greater than 0')
+        .min(0.0, 'Current Markup must be greater than 0')
+        .max(
+          configs.MAX_INPUT_DIGIT,
+          `Current markup cannot be more than ${configs.MAX_INPUT_DIGIT}`
+        )
         .nullable(),
       isDiscountInPercentage: yup
         .boolean()
@@ -496,7 +504,7 @@ const StepFour = ({
                         {...register('netPrice')}
                         type="number"
                         min={0}
-                        max={999999999999999999.99}
+                        max={configs.MAX_INPUT_DIGIT}
                         id="netPrice"
                         className="form-control text-end"
                         defaultValue={stepFourDefaultData?.netPrice}
@@ -698,8 +706,8 @@ const StepFour = ({
                       {discount
                         ? calcValue.discountPrice.toFixed(2)
                         : currentMarkUp
-                          ? calcValue?.salePrice.toFixed(2)
-                          : calcValue.netPrice.toFixed(2)}{' '}
+                        ? calcValue?.salePrice.toFixed(2)
+                        : calcValue.netPrice.toFixed(2)}{' '}
                       BDT
                     </h4>
                   </div>
@@ -732,3 +740,4 @@ const StepFour = ({
 };
 
 export default StepFour;
+

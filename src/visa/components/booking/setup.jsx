@@ -26,7 +26,6 @@ import VisaBookingPaymentTabBody from './payment-tab-body';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
-
   const [bookingId, setBookingId] = useState(state?.bookingId);
   const [inquiryNum, setInquiryNum] = useState(null);
   const [inquirySearch, setInquirySearch] = useState(null);
@@ -146,6 +145,7 @@ const VisaBookingSetup = () => {
     resolver: yupResolver(visaBookingSchema),
     defaultValues: defaultState
   });
+  console.log('🚀 ~ file: setup.jsx:144 ~ VisaBookingSetup ~ errors:', errors);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -407,6 +407,12 @@ const VisaBookingSetup = () => {
 
     setInquiryNum(bookingDetails?.inquiryNumber);
   }, [bookingDetails]);
+
+  useEffect(() => {
+    if (state?.inquiryNumber) {
+      setInquiryNum(state?.inquiryNumber);
+    }
+  }, [state]);
 
   return (
     <Fragment>
@@ -864,4 +870,3 @@ const VisaBookingSetup = () => {
 };
 
 export default VisaBookingSetup;
-

@@ -6,6 +6,7 @@ import { Button } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import ItineraryItem from './ItineraryItem';
+import { configs } from '../../tour-configs/config';
 
 const StepThree = ({
   nextStep,
@@ -35,7 +36,13 @@ const StepThree = ({
     itineraries: yup.array().of(
       yup.object().shape({
         itineraryDay: yup.number().required('Select Day required'),
-        itineraryTitle: yup.string().required('Itinerary Title required'),
+        itineraryTitle: yup
+          .string()
+          .max(
+            configs.MAX_INPUT_TEXT,
+            `Maximum character should be ${configs.MAX_INPUT_TEXT}`
+          )
+          .required('Itinerary Title required'),
         itineraryElementId: yup
           .number()
           .typeError('Element required')
@@ -242,3 +249,4 @@ const StepThree = ({
 };
 
 export default StepThree;
+
