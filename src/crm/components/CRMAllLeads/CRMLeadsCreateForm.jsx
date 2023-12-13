@@ -10,6 +10,7 @@ import { scrollToForm } from '../../../utilities/helperUtils';
 import { validateEmail } from '../../../utilities/validationUtils';
 import useCrmCreate from '../../hooks/useCrmCreate';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
+import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 
 const CRMLeadsCreateForm = () => {
   const [queryParams] = useSearchParams();
@@ -17,7 +18,7 @@ const CRMLeadsCreateForm = () => {
   const navigate = useNavigate();
 
   //getting Single Data
-  const { refetch: singleDataRefetch } = useQuery(
+  const { refetch: singleDataRefetch, isLoading: singleDataLoading } = useQuery(
     [`/api/Lead/GetLeadDetails?LeadId=${leadId}`],
     {
       enabled: !!leadId,
@@ -148,18 +149,11 @@ const CRMLeadsCreateForm = () => {
                     <span className="text-danger">&nbsp;*</span>
                   </label>
                   <div className="col-lg-12">
-                    <input
-                      type="date"
-                      className="form-control"
-                      id="val-dateOfBirth"
-                      name="val-dateOfBirth"
-                      {...register('dateOfBirth')}
+                    <DatePickerController
+                      control={control}
+                      name="dateOfBirth"
+                      dateOnly
                     />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors.dateOfBirth?.message}
-                      </p>
-                    )}
                   </div>
                 </div>
               </div>
@@ -377,11 +371,14 @@ const CRMLeadsCreateForm = () => {
                     <button
                       type="submit"
                       className="btn btn-primary"
-                      disabled={addMutateLoading}>
+                      disabled={!!addMutateLoading}>
                       {addMutateLoading ? `Saving...` : 'Save'}
                     </button>
                   ) : (
-                    <button type="submit" className="btn btn-primary">
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={!!singleDataLoading}>
                       {updateLoading ? 'Updating...' : 'Update'}
                     </button>
                   )}
@@ -391,7 +388,8 @@ const CRMLeadsCreateForm = () => {
                       onClick={() => {
                         singleDataRefetch();
                       }}
-                      className="btn btn-info">
+                      className="btn btn-info"
+                      disabled={!!singleDataLoading}>
                       Reset
                     </button>
                   )}
