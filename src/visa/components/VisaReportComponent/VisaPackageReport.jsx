@@ -24,8 +24,6 @@ const VisaPackageReport = () => {
 
   const visaReportSchema = yup
     .object({
-      // packagesNameList: yup.mixed().required('Select a package type'),
-      // reportCountryList: yup.mixed().required('Select a Country type'),
       fromDate: yup
         .date()
         .required('Select a start date')
@@ -54,7 +52,6 @@ const VisaPackageReport = () => {
     setValue,
     register,
     getValues,
-    clearErrors
   } = useForm({
     mode: 'all',
     defaultValues: initialValues,
@@ -176,7 +173,7 @@ const VisaPackageReport = () => {
                 <h4 className="card-title">Visa Package Report</h4>
               </div>
 
-              <div className="col-lg-12 d-flex justify-content-center align-items-center my-5">
+              <div className="col-lg-12 d-flex justify-content-center align-items-center my-5 ps-5">
                 <div>
                   <div className="form-check form-check-inline cursor-pointer">
                     <input
@@ -213,9 +210,9 @@ const VisaPackageReport = () => {
                 <h4>Report Filtering Criteria</h4>
               </div>
 
-              <div className="row mb-3">
-                <div className="col-xl-6">
-                  <div className="form-group mb-3 mx-3 row">
+              <div className="row mb-4">
+                <div className="col-lg-6">
+                  <div className="form-group mx-3 row">
                     <div className="col-lg-10">
                       <CustomSelect
                         control={control}
@@ -235,8 +232,8 @@ const VisaPackageReport = () => {
                     </div>
                   </div>
                 </div>
-                <div className="col-xl-6">
-                  <div className="form-group mb-3 mx-3 row">
+                <div className="col-lg-6">
+                  <div className="form-group mx-3">
                     <div className="col-lg-10">
                       <CustomSelect
                         control={control}
@@ -262,11 +259,11 @@ const VisaPackageReport = () => {
                   <div className="form-group mx-3 row">
                     <label
                       htmlFor="inquiry_list"
-                      className="col-md-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
+                      className="col-lg-3 col-md-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
                       Date Range
                       <span className="text-danger ps-1">*</span>
                     </label>
-                    <div className="col-lg-6 d-flex align-items-center p-0 ms-sm-3">
+                    <div className="col-lg-8 d-flex align-items-center ms-sm-4">
                       <p className="d-inline-block mb-0 ">
                         <input
                           type="radio"
@@ -290,14 +287,14 @@ const VisaPackageReport = () => {
                   </div>
                 </div>
               </div>
-              <div className="row mb-3">
-                <div className="col-xl-6">
-                  <div className="form-group mx-3 row">
-                    <div className="col-xl-4">
+              <div className="row mb-4">
+                <div className="col-lg-6">
+                  <div className="form-group mx-3 row ">
+                    <div className="col-lg-3">
                       <FormLabel title="From" />
-                      <span className="text-danger fs-4 fw-bold ps-1">*</span>
+                      <span className="text-danger fs-4 fw-bold">*</span>
                     </div>
-                    <div className="col-xl-6">
+                    <div className="col-lg-7 ms-sm-3">
                       <CustomInput
                         control={control}
                         name="fromDate"
@@ -308,13 +305,13 @@ const VisaPackageReport = () => {
                     </div>
                   </div>
                 </div>
-                <div className="col-xl-6">
+                <div className="col-lg-6 row">
                   <div className="form-group mx-3 row">
-                    <div className="col-lg-4">
+                    <div className="col-lg-3">
                       <FormLabel title="To" />
-                      <span className="text-danger fs-4 fw-bold ps-1">*</span>
+                      <span className="text-danger fs-4 fw-bold">*</span>
                     </div>
-                    <div className="col-xl-6">
+                    <div className="col-lg-7 ms-sm-3">
                       {' '}
                       <CustomInput
                         control={control}

@@ -4,7 +4,7 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import formatDate from '../common/dateFormatter';
 import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
-import VisaInquiryCreateMailModal from '../../../visa/components/visa-inquiry/';
+import VisaInquiryCreateMailModal from '../../../visa/components/visa-inquiry/VisaInquiryCreateMailModal';
 
 const InquiryHistoryList = ({
   data,
@@ -33,7 +33,7 @@ const InquiryHistoryList = ({
     data: inquiryResponseEmailData
   } = useTourQuery(
     ['inquiryResponseById', emailbodycallingId],
-    `/email/getEmailData?id=${emailbodycallingId}&area=VISA_INQUIRY_RESPONSE`,
+    `/email/getEmailData?id=${emailbodycallingId}&area=TOUR_INQUIRY_RESPONSE`,
 
     {
       // enabled: !!selectedInquiryId,

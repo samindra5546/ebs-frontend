@@ -35,6 +35,7 @@ export const VisaServiceCreationStepOne = ({
     setValue('visaServiceName', item.visaServiceName);
     setValue('validity', item.validity);
     setValue('maxStay', item.maxStay);
+    setValue('disclaimer', item.disclaimer);
     setValue('processingTime', item.processingTime);
     setValue('salesChannel', item.salesChannel);
     setValue('visaFeePerPerson', item.visaFeePerPerson);
@@ -184,7 +185,6 @@ export const VisaServiceCreationStepOne = ({
   useEffect(() => {
     setInheritedFromId(state?.inheritFromId);
   }, []);
-
 
   return (
     <div>
@@ -351,7 +351,6 @@ export const VisaServiceCreationStepOne = ({
             <div className="row mb-3">
               <div className="col-xl-6">
                 <CustomInput
-                  isRequired
                   name="disclaimer"
                   control={control}
                   label="Disclaimer"
