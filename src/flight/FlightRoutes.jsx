@@ -1,7 +1,7 @@
 import { lazy } from '@loadable/component';
 import DynamicDiscount from './components/Markup/DynamicDiscount/DynamicDiscount';
-import TicketIssueReport from './pages/Reports/TicketIssueReport.jsx';
 import B2CService from './pages/Features/B2CService';
+import TicketIssueReport from './pages/Reports/TicketIssueReport.jsx';
 const RBDWiseSalesReport = lazy(
   () => import('./pages/Reports/RBDWiseSalesReport.jsx')
 );
@@ -38,6 +38,7 @@ const PaymentMethodBankInformation = lazy(
 );
 const HotDeals = lazy(() => import('./pages/Features/HotDeals'));
 const SpecialOffer = lazy(() => import('./pages/Features/SpecialOffer'));
+const CodUsers = lazy(() => import('./pages/AdminPanel/CodUsers'));
 const HolidayPackages = lazy(() => import('./pages/Features/HolidayPackages'));
 const FailedAutoTickets = lazy(
   () => import('./components/ActionCenter/FailedAutoTickets/FailedAutoTickets')
@@ -277,6 +278,10 @@ const FlightRoutes = [
   {
     path: 'airlines',
     element: <Airlines />
+  },
+  {
+    path: 'cod-users',
+    element: <CodUsers />
   },
   {
     path: 'supplier',
