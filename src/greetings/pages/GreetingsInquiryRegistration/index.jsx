@@ -75,7 +75,8 @@ const GreetingsInquiryRegistration = () => {
       }
     },
     {
-      name: 'flightNumber'
+      name: 'flightNumber',
+      required: true
     },
     {
       name: 'airportCode',
