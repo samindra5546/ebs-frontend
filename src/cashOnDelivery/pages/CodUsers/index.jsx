@@ -1,21 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
-import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
-import { scrollToForm } from '../../../../utilities/helperUtils';
-import SimpleFormActions from '../../../components/Common/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../components/Common/FormComponents/SimpleFormBuilder';
-import SwitchInputController from '../../../components/Common/FormComponents/SwitchInputController';
-import CustomTable from '../../../components/Common/TableComponents/CustomTable';
-import TablePagination from '../../../components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
-import PageTitle from '../../../components/SharedLayouts/PageTitle';
-import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import useFlightCreate from '../../../hooks/useFlightCreate';
-import useFlightDelete from '../../../hooks/useFlightDelete';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import useUrlPagination from '../../../hooks/useUrlPagination';
-import useValidatedForm from '../../../hooks/useValidatedForm';
+import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
+import { scrollToForm } from '../../../utilities/helperUtils';
+import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../flight/components/Common/FormComponents/SwitchInputController';
+import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import useFlightCreate from '../../../flight/hooks/useFlightCreate';
+import useFlightDelete from '../../../flight/hooks/useFlightDelete';
+import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
+import useUrlPagination from '../../../flight/hooks/useUrlPagination';
+import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 
 const CodUsers = () => {
   const [codUserIdForUpdate, setCodUserIdForUpdate] = useState(null);

@@ -38,7 +38,6 @@ const PaymentMethodBankInformation = lazy(
 );
 const HotDeals = lazy(() => import('./pages/Features/HotDeals'));
 const SpecialOffer = lazy(() => import('./pages/Features/SpecialOffer'));
-const CodUsers = lazy(() => import('./pages/AdminPanel/CodUsers'));
 const HolidayPackages = lazy(() => import('./pages/Features/HolidayPackages'));
 const FailedAutoTickets = lazy(
   () => import('./components/ActionCenter/FailedAutoTickets/FailedAutoTickets')
@@ -278,10 +277,6 @@ const FlightRoutes = [
   {
     path: 'airlines',
     element: <Airlines />
-  },
-  {
-    path: 'cod-users',
-    element: <CodUsers />
   },
   {
     path: 'supplier',
