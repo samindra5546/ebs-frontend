@@ -26,7 +26,6 @@ import VisaBookingPaymentTabBody from './payment-tab-body';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
-
   const [bookingId, setBookingId] = useState(state?.bookingId);
   const [inquiryNum, setInquiryNum] = useState(null);
   const [inquirySearch, setInquirySearch] = useState(null);
@@ -407,6 +406,12 @@ const VisaBookingSetup = () => {
 
     setInquiryNum(bookingDetails?.inquiryNumber);
   }, [bookingDetails]);
+
+  useEffect(() => {
+    if (state?.inquiryNumber) {
+      setInquiryNum(state?.inquiryNumber);
+    }
+  }, [state]);
 
   return (
     <Fragment>
@@ -864,4 +869,3 @@ const VisaBookingSetup = () => {
 };
 
 export default VisaBookingSetup;
-
