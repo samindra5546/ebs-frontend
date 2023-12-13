@@ -411,7 +411,6 @@ const VisaBookingSetup = () => {
 
   return (
     <Fragment>
-      <pre>{JSON.stringify(errors, null, 4)}</pre>
       <TourPageTitle
         activeMenu="Visa Service Booking"
         motherMenu="Visa Service"
