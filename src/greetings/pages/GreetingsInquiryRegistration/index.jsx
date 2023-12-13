@@ -12,10 +12,16 @@ import { validateEmail } from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
+import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
+import { useQuery } from '@tanstack/react-query';
 
 const GreetingsInquiryRegistration = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
+
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
+  ]);
 
   const inquiryCreationSchema = yup
     .object({
@@ -23,6 +29,7 @@ const GreetingsInquiryRegistration = () => {
       flightNumber: yup.string().required('Flight number is required'),
       phone: yup.string().required('Customer phone number is required'),
       email: validateEmail().required('Customer email is required'),
+      airportCode: yup.string().required('The field cannot be left blank.'),
       flightDate: yup.string().required('Flight date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
@@ -69,6 +76,15 @@ const GreetingsInquiryRegistration = () => {
     },
     {
       name: 'flightNumber'
+    },
+    {
+      name: 'airportCode',
+      label: 'Airport',
+      required: true,
+      controller: AirportSelectInputController,
+      inputProps: {
+        options: airports
+      }
     },
     {
       name: 'numberOfTravelers',
@@ -200,3 +216,4 @@ const GreetingsInquiryRegistration = () => {
 };
 
 export default GreetingsInquiryRegistration;
+
