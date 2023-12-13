@@ -32,8 +32,8 @@ const CustomInput = ({
           fieldCls
             ? fieldCls
             : inlineLabel && !hideLabel
-            ? 'col-lg-8'
-            : 'col-lg-12'
+              ? 'col-lg-8'
+              : 'col-lg-12'
         }>
         <Controller
           name={name}
@@ -55,6 +55,7 @@ const CustomInput = ({
               ) : (
                 <textarea
                   {...field}
+                  value={field?.value}
                   id={name}
                   rows={5}
                   type="text"

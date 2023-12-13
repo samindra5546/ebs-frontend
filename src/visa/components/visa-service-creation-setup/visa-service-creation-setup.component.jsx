@@ -63,7 +63,7 @@ export const VisaServiceCreationSetup = () => {
         }
         motherMenu="Visa Service"
       />
-      <CreateOrBackToList path="/visa/visa-service/list" title="Back to List" />
+      <CreateOrBackToList path="/visa-service-list" title="Back to List" />
 
       <div className="d-flex justify-content-between mb-3 gap-3">
         <div>
