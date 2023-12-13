@@ -55,8 +55,8 @@ const GroupFareInquiryCreation = () => {
         .transform((p, o) => (o === '' ? null : p))
         .integer('Class must be a whole number')
         .required('Class is required'),
-      journeyDate: yup.date().required('Journey date is required'),
-      returnDate: yup.date().required('Return date is required'),
+      journeyDate: yup.string().required('Journey date is required'),
+      returnDate: yup.string().required('Return date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')

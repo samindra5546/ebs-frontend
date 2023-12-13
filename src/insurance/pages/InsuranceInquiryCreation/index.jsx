@@ -28,8 +28,8 @@ const InsuranceInquiryCreation = () => {
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
-      journeyDate: yup.date().required('Journey date is required'),
-      returnDate: yup.date().required('Return date is required'),
+      journeyDate: yup.string().required('Journey date is required'),
+      returnDate: yup.string().required('Return date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')

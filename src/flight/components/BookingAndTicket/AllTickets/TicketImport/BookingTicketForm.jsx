@@ -23,10 +23,7 @@ const ticketImportSchema = yup.object().shape({
         phoneNumber: yup.string().required('Phone number is required'),
         countryCode: yup.string().required('Country code is required'),
         eTicketNumber: yup.string().required('E-Ticket Number is required'),
-        ticketIssueDate: yup
-          .date()
-          .nullable()
-          .required('Ticket Issue Date is required'),
+        ticketIssueDate: yup.string().required('Ticket Issue Date is required'),
         importBasePurchasePrice: yup
           .number()
           .required('Base Purchase Price is required'),
@@ -44,8 +41,8 @@ const ticketImportSchema = yup.object().shape({
         destinationAirportId: yup
           .number()
           .required('Destination Airport is required'),
-        depatureDate: yup.date().required('Departure Date is required'),
-        arivalDate: yup.date().required('Arrival Date is required'),
+        depatureDate: yup.string().required('Departure Date is required'),
+        arivalDate: yup.string().required('Arrival Date is required'),
         airlineId: yup.number().required('Airline is required'),
         flightNumber: yup.string().required('Flight Number is required'),
         cabinClassId: yup.number().required('Cabin Class is required'),
