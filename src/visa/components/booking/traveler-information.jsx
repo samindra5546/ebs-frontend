@@ -16,6 +16,7 @@ const TravelerInformation = ({ control, index, name, nationalities }) => {
           name={`${name}.${index}.travellerName`}
           label="Name"
           placeholder="Write name here"
+          isRequired
         />
       </div>
       <div className="col-lg-6">
@@ -24,12 +25,6 @@ const TravelerInformation = ({ control, index, name, nationalities }) => {
           name={`${name}.${index}.dateOfBirth`}
           label="Date of Birth"
         />
-        {/* <CustomInput
-          control={control}
-          name={`${name}.${index}.dateOfBirth`}
-          label="Date of Birth"
-          type="date"
-        /> */}
       </div>
       <div className="col-lg-4">
         <CustomSelect
@@ -49,6 +44,7 @@ const TravelerInformation = ({ control, index, name, nationalities }) => {
           label="Passport Number"
           placeholder="123456"
           inlineLabel={false}
+          isRequired
         />
       </div>
       <div className="col-lg-4">
@@ -58,13 +54,6 @@ const TravelerInformation = ({ control, index, name, nationalities }) => {
           label="Passport Expiry Date"
           inlineLabel={false}
         />
-        {/* <CustomInput
-          control={control}
-          name={`${name}.${index}.passportExpiryDate`}
-          label="Passport Expiry Date"
-          type="date"
-          inlineLabel={false}
-        /> */}
       </div>
     </div>
   );

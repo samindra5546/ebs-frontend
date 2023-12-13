@@ -56,6 +56,7 @@ const CustomSelect = ({
                       borderRadius: 10
                     })
                   }}
+                  {...conditions}
                 />
               ) : (
                 <select
