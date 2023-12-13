@@ -5,6 +5,7 @@ import React from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import { configs } from '../../tour-configs/config';
 
 const StepTwo = ({
   nextStep,
@@ -18,33 +19,61 @@ const StepTwo = ({
     .object({
       adultMin: yup
         .number()
-        .typeError('must be number field!')
+        .typeError('Adult minimum must be number field!')
+        .max(
+          configs.MAX_INPUT_DIGIT,
+          `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
+        )
         .required('Adult minimum age required'),
       adultMax: yup
         .number()
-        .typeError('must be number field!')
+        .typeError('Adult maximum must be number field!')
         .required('Adult maximum age required')
+        .max(
+          configs.MAX_INPUT_DIGIT,
+          `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
+        )
         .min(yup.ref('adultMin'), 'Max value greater than min value'),
       childMin: yup
         .number()
-        .typeError('must be number field!')
+        .typeError('Child minimum must be number field!')
+        .max(
+          configs.MAX_INPUT_DIGIT,
+          `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
+        )
         .required('Child minimum age required'),
       childMax: yup
         .number()
-        .typeError('must be number field!')
+        .typeError('Child maximum must be number field!')
         .required('Child maximum age required')
+        .max(
+          configs.MAX_INPUT_DIGIT,
+          `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
+        )
         .min(yup.ref('childMin'), 'Max value greater than min value'),
       infantMin: yup
         .number()
-        .typeError('must be number field!')
+        .typeError('Infant minimum must be number field!')
+        .max(
+          configs.MAX_INPUT_DIGIT,
+          `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
+        )
         .required('Infant minimum age required'),
       infantMax: yup
         .number()
-        .typeError('must be number field!')
+        .typeError('Infant maximum must be number field!')
         .required('Infant maximum age required')
+        .max(
+          configs.MAX_INPUT_DIGIT,
+          `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
+        )
         .min(yup.ref('infantMin'), 'Max value greater than min value'),
-      suitableCustomerNumber: yup
+      noOfPeopleForDisplay: yup
         .string()
+        .max(
+          configs.MAX_INPUT_TEXT,
+          `Maximum character should be ${configs.MAX_INPUT_TEXT}`
+        )
         .optional()
         .typeError('Must be a string'),
 
@@ -353,3 +382,4 @@ const StepTwo = ({
 };
 
 export default StepTwo;
+

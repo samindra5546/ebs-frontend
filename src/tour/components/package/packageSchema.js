@@ -1,28 +1,26 @@
 import * as yup from 'yup';
-import {
-  MAX_IMAGE_SIZE,
-  MAX_PDF_SIZE,
-  isValidFileType
-} from '../../tour-utils/validation';
+import { isValidFileType } from '../../tour-utils/validation';
+
+import { configs } from '../../tour-configs/config';
 
 export const packageStepOneSchema = yup
   .object({
     packageCode: yup
       .string()
       .trim()
-      .required('Tour Code required')
-      .max(5, 'Tour Code length must be less or equal to 5')
-      .matches(/^\S*$/, 'Tour Code cannot contain spaces'),
+      .required('Tour code is required')
+      .max(5, 'Tour code length must be less or equal to 5')
+      .matches(/^\S*$/, 'Tour code cannot contain spaces'),
     packageName: yup
       .string()
       .trim()
-      .required('Package Name required')
-      .max(200, 'Package Name should be less than 200 characters'),
+      .required('Package name is required')
+      .max(200, 'Package name should be less than 200 characters'),
     locationId: yup
       .number()
-      .typeError('Location required')
-      .required('Location required'),
-    tourDirection: yup.string().trim().required('Tour Direction required'),
+      .typeError('Location is required')
+      .required('Location is required'),
+    tourDirection: yup.string().trim().required('Tour direction is required'),
     countryId: yup
       .number()
       .transform((val, orig) => (orig == '' ? 0 : val))
@@ -37,32 +35,38 @@ export const packageStepOneSchema = yup
         yup.object().shape({
           value: yup
             .number()
-            .required('Package Category must have at least 1 item')
+            .required('Package category must have at least 1 item')
         })
       )
-      .required('Package Category required')
-      .min(1, 'Package Category must have at least 1 item'),
+      .required('Package category is required')
+      .min(1, 'Package category must have at least 1 item'),
     packageTag: yup
       .array()
       .of(
         yup.object().shape({
-          value: yup.number().required('Package Tag must have at least 1 item')
+          value: yup.number().required('Package tag must have at least 1 item')
         })
       )
-      .required('Package Tag required')
-      .min(1, 'Package Tag must have at least 1 item'),
-    suitableFor: yup.string().trim().required('Suitable For required'),
-    travelMode: yup.string().trim().required('Travel Mode required'),
-    packageMode: yup.string().trim().required('Package Mode required'),
+      .required('Package tag is required')
+      .min(1, 'Package tag must have at least 1 item'),
+    suitableFor: yup.string().trim().required('Suitable for is required'),
+    travelMode: yup.string().trim().required('Travel mode is required'),
+    packageMode: yup.string().trim().required('Package mode is required'),
     noOfNights: yup
-      .string()
+      .number()
+      .transform((val, orig) => (orig == '' ? 0 : val))
       .nullable()
+      .max(
+        configs.MAX_INPUT_DIGIT,
+        `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+      )
+      .typeError('No of night should be number')
       .when('packageMode', {
         is: (v) => v == 'NIGHT_STAY',
         then: (schema) =>
           schema
             .min(0, 'Minimum value should be 0 Night ')
-            .required('No Of Nights required')
+            .required('No of nights is required')
       }),
     noOfDays: yup
       .string()
@@ -72,7 +76,11 @@ export const packageStepOneSchema = yup
         then: (schema) =>
           schema
             .min(0, 'Minimum value should be 0 Night ')
-            .required('No Of Days required')
+            .max(
+              configs.MAX_INPUT_DIGIT,
+              `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+            )
+            .required('No of days is required')
       }),
     activityDuration: yup
       .number()
@@ -83,9 +91,9 @@ export const packageStepOneSchema = yup
         is: (v) => v != 'NIGHT_STAY',
         then: (schema) =>
           schema
-            .min(1, 'Activity Duration must be greater than or equal to 1')
-            .max(24, 'Activity Duration must be less than or equal to 24')
-            .required('Duration required')
+            .min(1, 'Activity duration must be greater than or equal to 1')
+            .max(24, 'Activity duration must be less than or equal to 24')
+            .required('Duration is required')
       }),
     packageStartDate: yup.string().nullable(),
     packageEndDate: yup
@@ -118,14 +126,14 @@ export const packageStepOneSchema = yup
         })
       )
       .min(1, 'Select at least one day')
-      .required('Tour Operation Days required'),
+      .required('Tour operation days is required'),
     salesChannel: yup
       .number()
-      .required('Sales Channel required')
+      .required('Sales channel is required')
       .typeError('Select a sales channel'),
     packageBookingMethod: yup
       .number()
-      .typeError('Package booking method required')
+      .typeError('Package booking method is required')
       .required(),
     image: yup
       .array()
@@ -142,10 +150,10 @@ export const packageStepOneSchema = yup
             })
             .test(
               'is-valid-size',
-              `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
+              `Max allowed size is ${configs.MAX_IMAGE_SIZE / 1024 / 1024} MB`,
               (value) => {
                 if (typeof value === 'string') return true;
-                return value && value.size <= MAX_IMAGE_SIZE;
+                return value && value.size <= configs.MAX_IMAGE_SIZE;
               }
             )
             .test(
@@ -171,7 +179,7 @@ export const packageStepOneSchema = yup
             )
             .required('Image required'),
           isActive: yup.boolean().nullable(),
-          position: yup.string().required('Image position required')
+          position: yup.string().required('Image position is required')
         })
       )
       .test(
@@ -187,18 +195,27 @@ export const packageStepOneSchema = yup
       .min(1, 'Image must have at least 1 item'),
     brochurePath: yup
       .mixed()
-      .nonNullable('Brochure required')
-      .test('brochureTest', 'Brochure required', (value) => {
+      .nonNullable('Brochure is required')
+      .test('brochureTest', 'Brochure is required', (value) => {
         if (!value) return false;
         return true;
       })
       .test(
         'is-valid-size',
-        `Max allowed size is ${MAX_PDF_SIZE / 1024 / 1024} MB`,
+        `Max allowed size is ${configs.MAX_PDF_SIZE / 1024 / 1024} MB`,
         (value) => {
           if (typeof value === 'string') return true;
-          return value && value.size <= MAX_PDF_SIZE;
+          return value && value.size <= configs.MAX_PDF_SIZE;
         }
+      ),
+    videoLink: yup
+      .string()
+      .optional()
+      .nullable()
+      .max(
+        configs.MAX_INPUT_TEXT,
+        `Maximum character should be ${configs.MAX_INPUT_TEXT}`
       )
   })
   .required();
+
