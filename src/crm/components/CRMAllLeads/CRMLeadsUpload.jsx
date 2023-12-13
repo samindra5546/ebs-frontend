@@ -6,7 +6,9 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useCrmCreate from '../../hooks/useCrmCreate';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import crmAPI from '../../utilities/crmAPI';
-import { excelFileDownloader } from '../../utilities/helper/excelFileDownloader';
+import { crmExcelExporter } from '../../utilities/helper/crmExcelExporter';
+import FileSaver from 'file-saver';
+import { crmExcelResponseExporter } from '../../utilities/helper/crmExcelResponseExporter';
 
 const CRMLeadsUpload = () => {
   const { mutate: dowloadFormatMutate, isLoading: dowloadFormatLoading } =
@@ -21,10 +23,17 @@ const CRMLeadsUpload = () => {
     useCrmCreate({
       endpoint: '/api/Lead/UploadLeads',
       isMultiPart: true,
-      onSuccess: (response) => {
-        reset();
+      onSuccess: (data) => {
+        console.log(data.data);
+
+        var file = new File([data.data], 'leads.xlsx', {
+          type: 'Content-Type'
+        });
+        FileSaver.saveAs(file);
+        // reset();
       }
     });
+
   // upload schema
   const schema = yup.object().shape({
     file: yup
@@ -48,7 +57,12 @@ const CRMLeadsUpload = () => {
 
   const onSubmit = (data) => {
     if (data.file.length > 0) {
-      uploadLeadsMutate({ file: data?.file[0] });
+      // uploadLeadsMutate({ file: data?.file[0] });
+      crmExcelResponseExporter({
+        apiEndoint: '/api/Lead/UploadLeads',
+        fileName: 'leadsUploadErrors',
+        payload: { file: data?.file[0] }
+      });
     }
   };
 
@@ -65,7 +79,7 @@ const CRMLeadsUpload = () => {
           <button
             className="btn btn-info"
             onClick={() =>
-              excelFileDownloader({
+              crmExcelExporter({
                 apiEndoint: '/api/Lead/DowloadFormat',
                 fileName: 'leadsFileUploadFormat'
               })
