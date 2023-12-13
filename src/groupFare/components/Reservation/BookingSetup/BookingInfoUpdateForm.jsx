@@ -24,8 +24,8 @@ const BookingInfoUpdateForm = ({
         .number('Trip type is required')
         .transform((p, o) => (o === '' ? null : p))
         .required('Trip Type is required'),
-      journeyDate: yup.date().required('The field cannot be left blank.'),
-      returnDate: yup.date().when('tripType', (value, schema) => {
+      journeyDate: yup.string().required('The field cannot be left blank.'),
+      returnDate: yup.string().when('tripType', (value, schema) => {
         return value[0] !== 1
           ? schema.required('Return date is required')
           : schema.notRequired();
@@ -192,4 +192,3 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
-

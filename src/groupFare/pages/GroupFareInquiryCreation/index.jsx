@@ -58,8 +58,8 @@ const GroupFareInquiryCreation = () => {
         .transform((p, o) => (o === '' ? null : p))
         .integer('Class must be a whole number')
         .required('Class is required'),
-      journeyDate: yup.date().required('Journey date is required'),
-      returnDate: yup.date().when('tripType', (value, schema) => {
+      journeyDate: yup.string().required('Journey date is required'),
+      returnDate: yup.string().when('tripType', (value, schema) => {
         return value[0] !== 1
           ? schema.required('Return date is required')
           : schema.notRequired();
@@ -293,4 +293,5 @@ const GroupFareInquiryCreation = () => {
 };
 
 export default GroupFareInquiryCreation;
+
 

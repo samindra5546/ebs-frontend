@@ -23,7 +23,7 @@ const GreetingsInquiryRegistration = () => {
       flightNumber: yup.string().required('Flight number is required'),
       phone: yup.string().required('Customer phone number is required'),
       email: validateEmail().required('Customer email is required'),
-      flightDate: yup.date().required('Flight date is required'),
+      flightDate: yup.string().required('Flight date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
