@@ -101,11 +101,14 @@ export const VisaCountrySetupComponent = () => {
 
   const stepForms = [
     <StepOne
+      key={1}
       nextStep={nextStep}
       formData={formData}
       setFormData={setFormData}
+      visaCountryId={visaCountryId}
     />,
     <StepTwo
+      key={2}
       prevStep={prevStep}
       formData={formData}
       setFormData={setFormData}
