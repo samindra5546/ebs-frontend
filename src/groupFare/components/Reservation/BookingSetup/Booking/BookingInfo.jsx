@@ -76,15 +76,6 @@ const BookingInfo = ({ control }) => {
       }
     },
     {
-      name: 'supplierId',
-      label: 'Supplier',
-      required: true,
-      controller: SelectInputController,
-      inputProps: {
-        options: supplierOptions
-      }
-    },
-    {
       name: 'originAirportCode',
       label: 'From',
       required: true,
@@ -109,6 +100,15 @@ const BookingInfo = ({ control }) => {
       controller: ReactSelectInputController,
       inputProps: {
         options: cabinClasses
+      }
+    },
+    {
+      name: 'supplierId',
+      label: 'Supplier',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: supplierOptions
       }
     },
     {
@@ -180,5 +180,4 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
-
 
