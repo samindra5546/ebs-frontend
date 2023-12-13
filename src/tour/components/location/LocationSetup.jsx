@@ -390,7 +390,13 @@ export const LocationSetup = () => {
         pageContent="Location Setup"
       />
 
+      <div className='d-flex justify-content-between align-items-center p-1'>
+
+        <h2>Location Setup</h2>
+
       <CreateOrBackToList path="/location-list" title="Back to List" />
+      </div>
+
 
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <Fragment>

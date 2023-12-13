@@ -3,7 +3,8 @@ import { Table } from 'react-bootstrap';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import formatDate from '../common/dateFormatter';
 import { TableEmptyMessage, TableLoaderSkeleton } from '../common/table';
-// import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
+import VisaInquiryCreateMailModal from '../../../visa/components/visa-inquiry/VisaInquiryCreateMailModal';
 
 const InquiryHistoryList = ({
   data,
@@ -12,15 +13,41 @@ const InquiryHistoryList = ({
   size
   //   reset,
 }) => {
-  // const [showModal, setShowModal] = useState(false);
-  // const [bookingId, setBookingId] = useState('');
-  // const [email, setEmail] = useState('');
+  const [showModal, setShowModal] = useState(false);
+  const [emailbodycallingId, setEmailbodycallingId] = useState('');
+  const [mailData, setMailData] = useState({});
 
-  // const handleClick = (id, email) => {
-  //   setShowModal((state) => !state);
-  //   setBookingId(id);
-  //   setEmail(email);
-  // };
+  const prepareMailData = (item) => {
+    const mailDataobj = {};
+    mailDataobj.toMail = [item?.toEmail];
+    mailDataobj.ccMail = [item?.ccEmail];
+    mailDataobj.subject = item?.subject;
+    mailDataobj.body = item?.body;
+    setMailData(mailDataobj);
+  };
+
+  // get inquiry response email body info
+  const {
+    isLoading: inquiryResponseEmailLoading,
+    refetch: inquiryResponseEmailDataRefetch,
+    data: inquiryResponseEmailData
+  } = useTourQuery(
+    ['inquiryResponseById', emailbodycallingId],
+    `/email/getEmailData?id=${emailbodycallingId}&area=TOUR_INQUIRY_RESPONSE`,
+
+    {
+      // enabled: !!selectedInquiryId,
+      onSuccess: (data) => {
+        prepareMailData(data);
+      }
+    }
+  );
+
+  const mailHandler = (item) => {
+    setEmailbodycallingId(item?.id);
+    setShowModal(true);
+  };
+
   return (
     <>
       <Fragment>
@@ -88,21 +115,15 @@ const InquiryHistoryList = ({
                         )}
                       </td>
 
-                      {/* <td>
+                      <td>
                         <div className="d-flex gap-1 justify-content-center">
                           <button
-                            onClick={() => updateHandler(item)}
+                            onClick={() => mailHandler(item)}
                             className="btn btn-primary shadow btn-xs sharp me-1">
-                            <i className="fas fa-pencil-alt"></i>
-                          </button>
-
-                          <button
-                            onClick={() => handleClick(item?.id, item?.email)}
-                            className="btn btn-info shadow btn-xs sharp me-1">
                             <i className="fas fa-envelope"></i>
                           </button>
                         </div>
-                      </td> */}
+                      </td>
                     </tr>
                   );
                 })
@@ -114,14 +135,13 @@ const InquiryHistoryList = ({
           totalPages={data?.totalPages}
           totalRecords={data?.totalElements}
         />
-        {/* {!!showModal && (
-          <BookingInvoiceModal
-            bookingId={bookingId}
-            email={email}
-            setShow={setShowModal}
-            show={showModal}
+        {!!showModal && (
+          <VisaInquiryCreateMailModal
+            mailData={mailData}
+            setShowModal={setShowModal}
+            showModal={showModal}
           />
-        )} */}
+        )}
       </Fragment>
     </>
   );
