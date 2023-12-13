@@ -20,7 +20,7 @@ const VisaBookingInvoiceModal = ({
 
   const { data: bookingData } = useVisaQuery(
     ['bookingData', bookingPackageID],
-    `/visaBooking/booking-invoice/${bookingPackageID}`
+    `/visaBooking/bookingInvoice/${bookingPackageID}`
   );
 
   const { data: mailData, refetch } = useVisaQuery(

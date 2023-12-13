@@ -7,7 +7,6 @@ import ListView from './ListView';
 import PaymentDetailsCard from './PaymentDetailsCard';
 
 const VisaBookingDetailsInvoice = ({ data }, ref) => {
-  console.log('VisaBookingDetailsInvoice', data);
   return (
     <div
       className="bg-white  container booking-invoice-container pt-4 mb-5"
