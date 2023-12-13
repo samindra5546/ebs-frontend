@@ -7,7 +7,10 @@ import PackageTourImageDropzone from '../../../tour/components/package/PackageTo
 import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import CountryTagSorts from './CountryTagSorts';
 
-export const StepOne = ({ nextStep, formData, setFormData }) => {
+export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
+  const [specialOffers, setSpecialOffers] = useState('');
+  const [hotDeals, setHotDeals] = useState('');
+
   const visaCountryStepOneSchema = yup
     .object({
       countryId: yup.object().required('Visa country name is required'),
@@ -147,6 +150,29 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
       setValue(`countryTagSorts.${index}.displayPosition`, '');
       setValue(`countryTagSorts.${index}.tagIdentifierId`, v?.target?.value);
     };
+
+    if (visaCountryId) {
+      if (formData?.stepOne?.countryTagSorts[0]?.tagIdentifierId == 1) {
+        setSpecialOffers(
+          formData?.stepOne?.countryTagSorts[0]?.displayPosition
+        );
+      }
+
+      if (formData?.stepOne?.countryTagSorts[1]?.tagIdentifierId == 1) {
+        setSpecialOffers(
+          formData?.stepOne?.countryTagSorts[1]?.displayPosition
+        );
+      }
+
+      if (formData?.stepOne?.countryTagSorts[0]?.tagIdentifierId == 2) {
+        setHotDeals(formData?.stepOne?.countryTagSorts[0]?.displayPosition);
+      }
+
+      if (formData?.stepOne?.countryTagSorts[1]?.tagIdentifierId == 2) {
+        setHotDeals(formData?.stepOne?.countryTagSorts[1]?.displayPosition);
+      }
+    }
+
     return (
       <div className="row  mb-4 mb-lg-3 mt-lg-1">
         <div className="row col-12 col-lg-11 mb-lg-0">
@@ -186,7 +212,52 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
             </label>
 
             <div className="col-lg-7">
-              <select
+              {visaCountryId ? (
+                <select
+                  className="form-select"
+                  // defaultValue={specialOffers}
+                  {...register(`countryTagSorts.${index}.displayPosition`)}
+                  id={`countryTagSorts.${index}.displayPosition`}>
+                  <option value="">--Select--</option>
+
+                  {formData?.stepOne?.countryTagSorts[0]?.tagIdentifierId ==
+                    1 && <option value={specialOffers}>{specialOffers}</option>}
+
+                  {formData?.stepOne?.countryTagSorts[1]?.tagIdentifierId ==
+                    1 && <option value={specialOffers}>{specialOffers}</option>}
+
+                  {formData?.stepOne?.countryTagSorts[0]?.tagIdentifierId ==
+                    2 && <option value={hotDeals}>{hotDeals}</option>}
+
+                  {formData?.stepOne?.countryTagSorts[1]?.tagIdentifierId ==
+                    2 && <option value={hotDeals}>{hotDeals}</option>}
+
+                  {unUsed?.unUsedSortOrder.map((item) => {
+                    return (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    );
+                  })}
+                </select>
+              ) : (
+                <select
+                  className="form-select"
+                  defaultValue=""
+                  {...register(`countryTagSorts.${index}.displayPosition`)}
+                  id={`countryTagSorts.${index}.displayPosition`}>
+                  <option value="">--Select--</option>
+                  {unUsed?.unUsedSortOrder.map((item) => {
+                    return (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    );
+                  })}
+                </select>
+              )}
+
+              {/* <select
                 className="form-select"
                 defaultValue=""
                 {...register(`countryTagSorts.${index}.displayPosition`)}
@@ -199,7 +270,8 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                     </option>
                   );
                 })}
-              </select>
+              </select> */}
+
               {errors && (
                 <p className="text-danger m-0">
                   {errors.countryTagSorts?.[index]?.displayPosition?.message}
