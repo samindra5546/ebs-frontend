@@ -10,6 +10,8 @@ import TextAreaInputController from '../../../../../flight/components/Common/For
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import flightAPI from '../../../../../flight/helpers/flightAPI';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
+import { getCurrentDate } from '../../../../../utilities/dateFormatter';
+import { useWatch } from 'react-hook-form';
 
 const BookingInfo = ({ control }) => {
   const { data: { data: airports = [] } = {} } = useQuery([
@@ -26,9 +28,16 @@ const BookingInfo = ({ control }) => {
     }
   );
 
+  const { data: { data: tripTypes = [] } = {} } = useQuery([
+    '/api/Inquiry/GetDropdownForTripType'
+  ]);
+
   const { data: { data: supplierOptions = [] } = {} } = useQuery([
     '/api/Supplier/DropdownForGroupFareSuppliers'
   ]);
+
+  const journeyDate = useWatch({ control, name: 'journeyDate', exact: true });
+  const tripType = useWatch({ control, name: 'tripType', exact: true });
 
   const formInputs = [
     {
@@ -40,19 +49,30 @@ const BookingInfo = ({ control }) => {
       }
     },
     {
+      name: 'tripType',
+      label: 'Travel Type',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: tripTypes
+      }
+    },
+    {
       name: 'journeyDate',
       controller: DatePickerController,
       required: true,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDate()
       }
     },
     {
       name: 'returnDate',
       controller: DatePickerController,
-      required: true,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: journeyDate,
+        readOnly: `${tripType}` === '1'
       }
     },
     {
@@ -160,7 +180,5 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
-
-
 
 

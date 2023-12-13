@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
@@ -11,7 +11,10 @@ import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../../flight/helpers/flightAPI';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
+import {
+  getCurrentDate,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import { validateEmail } from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
@@ -56,7 +59,11 @@ const GroupFareInquiryCreation = () => {
         .integer('Class must be a whole number')
         .required('Class is required'),
       journeyDate: yup.string().required('Journey date is required'),
-      returnDate: yup.string().required('Return date is required'),
+      returnDate: yup.string().when('tripType', (value, schema) => {
+        return value[0] !== 1
+          ? schema.required('Return date is required')
+          : schema.notRequired();
+      }),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
@@ -66,12 +73,20 @@ const GroupFareInquiryCreation = () => {
       tripType: yup
         .number('Trip type is required')
         .transform((p, o) => (o === '' ? null : p))
+        .required('Trip Type is required')
     })
     .required();
 
-  const { control, handleSubmit, setValue, setFocus, reset } = useValidatedForm(
-    groupFareCreationSchema
-  );
+  const { control, handleSubmit, setValue, setFocus, reset, watch } =
+    useValidatedForm(groupFareCreationSchema);
+
+  const tripType = watch('tripType');
+
+  useEffect(() => {
+    if (`${tripType}` === '1') {
+      setValue('returnDate', null);
+    }
+  }, [tripType]);
 
   const formInputs = [
     {
@@ -95,7 +110,6 @@ const GroupFareInquiryCreation = () => {
         type: 'email'
       }
     },
-
     {
       name: 'tripType',
       label: 'Travel Type',
@@ -128,15 +142,17 @@ const GroupFareInquiryCreation = () => {
       required: true,
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDate()
       }
     },
     {
       name: 'returnDate',
-      required: true,
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: watch('journeyDate'),
+        readOnly: `${tripType}` === '1'
       }
     },
     {
@@ -277,3 +293,5 @@ const GroupFareInquiryCreation = () => {
 };
 
 export default GroupFareInquiryCreation;
+
+
