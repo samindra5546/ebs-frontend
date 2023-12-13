@@ -5,8 +5,11 @@ import Select from 'react-select';
 import TourPageTitle from "../../../tour/components/common/TourPageTitle";
 import {useVisaPut, useVisaQuery} from "../../visa-api/visaQueryClient";
 import {TravellerStatusTable} from "./TravellerStatusTable";
+import {useLocation} from "react-router-dom";
 
 export const TravellerStatusSetup = () => {
+	const { state } = useLocation();
+	const bookingInquiryNumber = state?.inquiryNumber;
 	const inputFormRef = useRef(null);
 	const travelerTableRef = useRef(null);
 	const inquiryNumberSearchRef = useRef(null);
@@ -19,6 +22,7 @@ export const TravellerStatusSetup = () => {
 	const customerMobileRef = useRef(null);
 	const customerEmailRef = useRef(null);
 	const customerRemarksRef = useRef(null);
+	const [remarksLengthError, setRemarksLengthError] = useState(false);
 	const [bookingId, setBookingId] = useState('');
 	const [initialBookingStatus, setInitialBookingStatus] = useState('');
 	const [selectedBookingStatus, setSelectedBookingStatus] = useState('');
@@ -27,6 +31,7 @@ export const TravellerStatusSetup = () => {
 	const [initialTravellerStatus, setInitialTravellerStatus] = useState(new Map());
 	const [currentTravellerStatus, setCurrentTravellerStatus] = useState(new Map());
 	const dashedPlaceholder = "---------------";
+	const mailData = {};
 
 	const customReactSelectStyles = {
 		control: (defaultStyles) => ({
@@ -42,47 +47,14 @@ export const TravellerStatusSetup = () => {
 		})
 	};
 
-	const { data: inquiryNumbers, refetch: refetchInquiryNumbers } = useVisaQuery(
-		['inquiry_number_search'],
-		`/visaBooking/travellerStatusInquiries`
-	);
-
-	const { data: bookingStatusList } = useVisaQuery(
-		['booking_status'],
-		`/visaBooking/bookingStatusDropdown`
-	);
-
-	const inquiryNumberDropdownList = inquiryNumbers?.map((item) => ({
-		label: item.inquiryNumber,
-		value: item
-	}));
-
-	const { data: fetchedTravellers, refetch: refetchTravellerList, isLoading: travellerListLoading } = useVisaQuery(
-		['booking_traveller_list', bookingId],
-		`/visaBooking/travellerStatus/${bookingId}`, {
-			enabled: bookingId !== ''
-		}
-	);
-
-	const { mutate: tsUpdateMutate } = useVisaPut(`/visaBooking/bookingTravellerStatus`, {
-		onSuccess: (response) => {
-			setInitialBookingStatus(selectedBookingStatus);
-			refetchInquiryNumbers();
-		}
-	});
-
-	useEffect(() => {
-		if (fetchedTravellers) {
-			setTravellerList(fetchedTravellers);
-			setInitialTravellerStatus(new Map(fetchedTravellers?.map(item => [item.travellerId, item.visaStatus])));
-			setCurrentTravellerStatus(new Map(fetchedTravellers?.map(item => [item.travellerId, item.visaStatus])));
-		}
-	}, [fetchedTravellers]);
+	const formatDateForDisplay = (date) => {
+		return moment(date).format('DD-MMM-YYYY');
+	}
 
 	const handleInquiryNumberChange = (selectedItem) => {
-		setSelectedInquiryNumber(selectedItem);
 		const itemData = selectedItem?.value;
 		if (itemData) {
+			setSelectedInquiryNumber(selectedItem);
 			setBookingId(itemData.bookingId);
 			setInitialBookingStatus(itemData.bookingStatus);
 			setSelectedBookingStatus(itemData.bookingStatus);
@@ -100,9 +72,58 @@ export const TravellerStatusSetup = () => {
 		}
 	};
 
-	const formatDateForDisplay = (date) => {
-		return moment(date).format('DD-MMM-YYYY');
-	}
+	const { data: inquiryNumbers, refetch: refetchInquiryNumbers } = useVisaQuery(
+		['inquiry_number_search'],
+		`/visaBooking/travellerStatusInquiries`,
+		{
+			select : value => value?.map(item => ({
+					label: item.inquiryNumber,
+					value: item
+			})),
+			onSuccess : value => value?.map(item => {
+				if (item?.label === bookingInquiryNumber) {
+					setSelectedInquiryNumber(item);
+					handleInquiryNumberChange(item);
+				}
+			})
+		}
+	);
+
+	const { data: bookingStatusList } = useVisaQuery(
+		['booking_status'],
+		`/visaBooking/bookingStatusDropdown`
+	);
+
+	const { data: fetchedTravellers, refetch: refetchTravellerList, isLoading: travellerListLoading } = useVisaQuery(
+		['booking_traveller_list', bookingId],
+		`/visaBooking/travellerStatus/${bookingId}`, {
+			enabled: bookingId !== ''
+		}
+	);
+
+	const { data: fetchedMailData, refetch: refetchMailData } = useVisaQuery(
+		['mail_data', bookingId],
+		`/email/getEmailData?id=${bookingId}&area=VISA_BOOKING_STATUS_UPDATE`, {
+			enabled: bookingId !== ''
+		}
+	);
+
+	const { mutate: tsUpdateMutate } = useVisaPut(`/visaBooking/bookingTravellerStatus`, {
+		onSuccess: (response) => {
+			setInitialBookingStatus(selectedBookingStatus);
+			setInitialTravellerStatus(currentTravellerStatus);
+			refetchInquiryNumbers();
+			refetchMailData();
+		}
+	});
+
+	useEffect(() => {
+		if (fetchedTravellers) {
+			setTravellerList(fetchedTravellers);
+			setInitialTravellerStatus(new Map(fetchedTravellers?.map(item => [item.travellerId, item.visaStatus])));
+			setCurrentTravellerStatus(new Map(fetchedTravellers?.map(item => [item.travellerId, item.visaStatus])));
+		}
+	}, [fetchedTravellers]);
 
 	const handleBookingStatusUpdateSubmit = () => {
 		if (bookingId) {
@@ -137,6 +158,16 @@ export const TravellerStatusSetup = () => {
 
 	const resetToInitialBookingStatus = () => {
 		setSelectedBookingStatus(initialBookingStatus);
+	}
+
+	const prepareMailData = () => {
+		if (fetchedMailData) {
+			mailData.toMail = [fetchedMailData?.toEmail];
+			mailData.ccMail = [fetchedMailData?.ccEmail];
+			mailData.subject = fetchedMailData?.subject;
+			mailData.body = fetchedMailData?.body;
+			mailData.remarks = customerRemarksRef.current.value;
+		}
 	}
 
 	return (
@@ -175,9 +206,7 @@ export const TravellerStatusSetup = () => {
 												value={selectedInquiryNumber}
 												inputId="selectInputElement"
 												onChange={handleInquiryNumberChange}
-												options={
-													inquiryNumberDropdownList ? inquiryNumberDropdownList : []
-												}
+												options={inquiryNumbers || []}
 												placeholder="Search an Inquiry Number"
 												styles={customReactSelectStyles}
 											/>
@@ -363,7 +392,11 @@ export const TravellerStatusSetup = () => {
 											rows="2"
 											className="form-control"
 											placeholder="Enter Remarks"
+											onChange={() => setRemarksLengthError(customerRemarksRef.current.value.length > 300)}
 										></textarea>
+										{remarksLengthError && (
+											<p className="text-danger mt-2 mb-0 p-0">Remarks cannot exceed 300 characters</p>
+										)}
 									</div>
 								</div>
 							</div>
@@ -398,6 +431,9 @@ export const TravellerStatusSetup = () => {
 							ref={travelerTableRef}
 							bookingId={bookingId}
 							bookingStatusList={bookingStatusList}
+							mailData={mailData}
+							prepareMailData={prepareMailData}
+							customerRemarksRef={customerRemarksRef}
 							travellerList={travellerList}
 							travellerListLoading={travellerListLoading}
 							initialTravellerStatus={initialTravellerStatus}

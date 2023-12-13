@@ -2,12 +2,9 @@ import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createColumnHelper } from '@tanstack/react-table';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import {
-  DeleteAction,
-  EditAction
-} from '../../../tour/components/common/CustomTourTableActions';
 import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
 import { useVisaQuery } from '../../visa-api/visaQueryClient';
+import { DeleteAction, EditAction } from '../common/CustomVisaTableActions';
 
 export const VisaTypeListComponent = () => {
   const navigate = useNavigate();
@@ -26,7 +23,7 @@ export const VisaTypeListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/visa/visa-type-setup', {
+              navigate('/visa-type-setup', {
                 state: tableInstance?.row?.original
               });
             }}
@@ -91,7 +88,7 @@ export const VisaTypeListComponent = () => {
       <div className="d-flex justify-content-end mb-4">
         <button
           className="btn btn-secondary"
-          onClick={() => navigate('/visa/visa-type-setup')}>
+          onClick={() => navigate('/visa-type-setup')}>
           {'Create'}
         </button>
       </div>
