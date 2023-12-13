@@ -130,10 +130,6 @@ const VisaInquiryList = () => {
     defaultValues: advanceSearchDefault
   });
 
-  console.log(
-    '🚀 ~ file: VisaInquiryList.jsx:123 ~ VisaInquiryList ~ errors:',
-    errors
-  );
   const onSubmit = (data) => {
     const searchParam = {};
     data?.inquiryNumber
@@ -204,11 +200,10 @@ const VisaInquiryList = () => {
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
             onCLick={() =>
-              navigate('/booking', {
+              navigate('/visa-booking', {
                 state: {
                   inquiryId: row?.original?.id,
-                  selectedinquiryNumber: row?.original?.inquiryNumber,
-                  path: 'visa-inquiry-list'
+                  inquiryNumber: row?.original?.inquiryNumber
                 }
               })
             }
