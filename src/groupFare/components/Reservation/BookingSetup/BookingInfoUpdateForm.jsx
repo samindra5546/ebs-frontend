@@ -20,8 +20,16 @@ const BookingInfoUpdateForm = ({
       customerName: yup.string().required('The field cannot be left blank.'),
       phone: yup.string().required('The field cannot be left blank.'),
       email: validateEmail().required('The field cannot be left blank.'),
+      tripType: yup
+        .number('Trip type is required')
+        .transform((p, o) => (o === '' ? null : p))
+        .required('Trip Type is required'),
       journeyDate: yup.date().required('The field cannot be left blank.'),
-      returnDate: yup.date().required('The field cannot be left blank.'),
+      returnDate: yup.date().when('tripType', (value, schema) => {
+        return value[0] !== 1
+          ? schema.required('Return date is required')
+          : schema.notRequired();
+      }),
       originAirportCode: yup
         .string()
         .required('The field cannot be left blank.'),
@@ -74,17 +82,27 @@ const BookingInfoUpdateForm = ({
           yup.object({
             passengerName: yup
               .string()
-              .required('The field cannot be left blank.')
+              .required('The field cannot be left blank.'),
+            nationalityId: yup
+              .string()
+              .transform((p, o) => (o === '' ? null : p))
+              .notRequired()
           })
         )
         .min(1, 'Atleast one traveller information is required')
     })
     .required();
 
-  const { control, setValue, reset } = useForm({
+  const { control, setValue, reset, watch } = useForm({
     mode: 'all',
     resolver: yupResolver(bookingInfoUpdateSchema)
   });
+
+  useEffect(() => {
+    if (`${watch('tripType')}` === '1') {
+      setValue('returnDate', null);
+    }
+  }, [watch('tripType')]);
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
     const bookingPassengersData = !bookingPassengers?.length
@@ -174,6 +192,4 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
-
-
 
