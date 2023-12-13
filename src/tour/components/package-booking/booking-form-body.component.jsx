@@ -44,6 +44,10 @@ export const BookingFormBody = ({
   setSelectedPackage,
   fetchedFormData
 }) => {
+  console.log(
+    '🚀 ~ file: booking-form-body.component.jsx:47 ~ inquiryId:',
+    inquiryId
+  );
   const navigate = useNavigate();
 
   const [nonInputPaymentValues, setNonInputPaymentValues] = useState({
@@ -137,11 +141,11 @@ export const BookingFormBody = ({
     let calculatedPackagePriceAfterDefaultMarkup = 0;
     if (parseInt(defaultMarkupType) === 1) {
       calculatedPackagePriceAfterDefaultMarkup =
-          packageCostPriceNumeric + defaultMarkupNumeric;
-    } else if(parseInt(defaultMarkupType) === 2) {
+        packageCostPriceNumeric + defaultMarkupNumeric;
+    } else if (parseInt(defaultMarkupType) === 2) {
       calculatedPackagePriceAfterDefaultMarkup =
-          packageCostPriceNumeric +
-          packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+        packageCostPriceNumeric +
+        packageCostPriceNumeric * (defaultMarkupNumeric / 100);
     }
     if (calculatedPackagePriceAfterDefaultMarkup) {
       setNonInputPaymentValues((prev) => ({
@@ -489,9 +493,13 @@ export const BookingFormBody = ({
       if (bookingId) {
         payload = {
           ...payload,
-          tourInquiryId: inquiryId,
+          tourInquiryId: inquiryId || fetchedFormData?.tourInquiryId,
           bookingId: bookingId
         };
+        console.log(
+          '🚀 ~ file: booking-form-body.component.jsx:502 ~ onSubmit ~ tourPutMutate(payload);:',
+          payload
+        );
         tourPutMutate(payload);
       } else if (inquiryId) {
         payload = { ...payload, tourInquiryId: inquiryId, bookingId: null };
@@ -1969,3 +1977,4 @@ export const BookingFormBody = ({
     </form>
   );
 };
+
