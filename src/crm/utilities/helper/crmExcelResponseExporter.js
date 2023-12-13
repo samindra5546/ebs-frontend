@@ -20,7 +20,6 @@ export const crmExcelResponseExporter = async ({
     const response = await toast.promise(promise, {
       pending: 'Submitting...'
     });
-    console.log(response);
 
     if (response?.data?.type === 'application/octet-stream') {
       // File Saving

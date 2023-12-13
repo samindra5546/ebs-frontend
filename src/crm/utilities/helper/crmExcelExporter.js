@@ -12,7 +12,6 @@ export const crmExcelExporter = async ({ apiEndoint, fileName }) => {
         responseType: 'blob'
       })
     );
-    console.log(response);
     // file saving
     let file_name = fileName + '.' + 'xlsx';
     var file = new File([response?.data], file_name, {
