@@ -1,0 +1,305 @@
+import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import * as yup from 'yup';
+import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
+import { scrollToForm } from '../../../../utilities/helperUtils';
+import SimpleFormActions from '../../../components/Common/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../components/Common/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../components/Common/FormComponents/SwitchInputController';
+import CustomTable from '../../../components/Common/TableComponents/CustomTable';
+import TablePagination from '../../../components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import useUrlPagination from '../../../hooks/useUrlPagination';
+import useValidatedForm from '../../../hooks/useValidatedForm';
+
+const CodUsers = () => {
+  const [codUserIdForUpdate, setCodUserIdForUpdate] = useState(null);
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+
+  //#region Cash on Delivery User Forms
+  const codUserSchema = yup.object().shape({
+    userCode: yup.string().required('User code is required'),
+    userName: yup.string().required('User name is required'),
+    phone: yup.string().required('Phone number is required'),
+    email: yup
+      .string()
+      .email('Invalid email address')
+      .required('Email is required'),
+    currentBalance: yup
+      .number()
+      .typeError('Current balance must be a number')
+      .required('Current balance is required')
+      .min(0, 'Balance must be at least 0'),
+    maximumBalanceLimit: yup
+      .number()
+      .typeError('Maximum balance limit must be a number')
+      .required('Maximum balance limit is required')
+      .min(0, 'Limit must be at least 0'),
+    deviceID: yup.string().required('Device ID is required'),
+    macAddress: yup.string().required('MAC address is required'),
+    imeiNumber: yup.string().required('IMEI number is required'),
+    isActive: yup.boolean().required('isActive status is required')
+  });
+  const { control, handleSubmit, setValue, setFocus, reset } =
+    useValidatedForm(codUserSchema);
+
+  const formInputs = [
+    {
+      name: 'userCode'
+    },
+    {
+      name: 'userName'
+    },
+    {
+      name: 'phone'
+    },
+    {
+      name: 'email',
+      inputProps: {
+        type: 'email'
+      }
+    },
+    {
+      name: 'currentBalance',
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'maximumBalanceLimit',
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'macAddress'
+    },
+    {
+      name: 'deviceID'
+    },
+    {
+      name: 'imeiNumber'
+    },
+    {
+      name: 'isActive',
+      controller: SwitchInputController
+    }
+  ];
+
+  const setFormValues = (data) => {
+    formInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+
+    setFocus(formInputs[0].name);
+    scrollToForm();
+  };
+  //#endregion
+
+  //#region Cash on Delivery User Queries
+  const {
+    data: { data: allCodUser = {} } = {},
+    isLoading: allCodUserLoading,
+    refetch: allCodUserRefetch
+  } = useQuery(
+    [
+      `/api/CashOnDeliveryUser/GetAll?PageNumber=${page}&PageSize=${size}&UserCode=${searchParam}`
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      }
+    }
+  );
+
+  const { data: { data: codUserForUpdate = {} } = {} } = useQuery(
+    [`/api/CashOnDeliveryUser/Get/${codUserIdForUpdate}`],
+    {
+      enabled: !!codUserIdForUpdate,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      }
+    }
+  );
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => index + 1
+    },
+    {
+      field: 'userCode'
+    },
+    {
+      field: 'userName'
+    },
+    {
+      field: 'phone',
+      headerName: 'Phone Number'
+    },
+    {
+      field: 'email',
+      headerName: 'Email Address'
+    },
+    {
+      field: 'currentBalance',
+      headerName: 'Balance'
+    },
+    {
+      field: 'maximumBalanceLimit',
+      headerName: 'Limit'
+    },
+    {
+      field: 'deviceID'
+    },
+    {
+      field: 'macAddress'
+    },
+    {
+      field: 'imeiNumber'
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
+    },
+    {
+      field: 'actions',
+      headerClasses: 'text-center sticky-col-right w-10',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              className="btn btn-warning shadow btn-xs sharp me-1"
+              title="Edit"
+              onClick={() => setCodUserIdForUpdate(row?.id)}>
+              <i className="fas fa-edit"></i>
+            </button>
+            <button
+              onClick={() => handleCodUserDelete(row?.id)}
+              className="btn btn-danger shadow btn-xs sharp"
+              title="Delete">
+              <i className="fas fa-trash"></i>
+            </button>
+          </div>
+        );
+      }
+    }
+  ];
+  //#endregion
+
+  //#region Cash on Delivery User Mutations
+  const { mutate: codUserCreateMutation, isLoading: codUserCreateLoading } =
+    useFlightCreate({
+      endpoint: '/api/CashOnDeliveryUser/Add',
+      onSuccess: () => {
+        allCodUserRefetch();
+        reset();
+      }
+    });
+
+  const { mutate: codUserUpdateMutation, isLoading: codUserUpdateLoading } =
+    useFlightUpdate({
+      endpoint: '/api/CashOnDeliveryUser/Update',
+      onSuccess: () => {
+        reset();
+        setCodUserIdForUpdate(null);
+        allCodUserRefetch();
+      }
+    });
+
+  const { mutate: codUserDeleteMutation } = useFlightDelete({
+    endpoint: '/api/CashOnDeliveryUser/Delete',
+    onSuccess: () => {
+      allCodUserRefetch();
+    }
+  });
+
+  const handleFormSubmit = (data) => {
+    if (codUserIdForUpdate) {
+      data['id'] = codUserIdForUpdate;
+      codUserUpdateMutation(data);
+    } else {
+      codUserCreateMutation(data);
+    }
+  };
+
+  const handleFormReset = () => {
+    setCodUserIdForUpdate(null);
+    reset();
+  };
+
+  const handleCodUserDelete = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+
+    codUserDeleteMutation(id);
+  };
+
+  //#endregion
+
+  return (
+    <div>
+      <PageTitle
+        activeMenu="Cash on Delivery User"
+        motherMenu="Configuration"
+      />
+
+      <div className="card">
+        <div className="card-header">
+          <h4 className="card-title">
+            {!codUserForUpdate?.id ? 'Add' : 'Update'} Cash on Delivery User
+          </h4>
+        </div>
+        <div className="card-body">
+          <form onSubmit={handleSubmit(handleFormSubmit)}>
+            <SimpleFormBuilder control={control} formInputs={formInputs} />
+            <SimpleFormActions
+              onFormReset={handleFormReset}
+              onUpdateReset={() => setFormValues(codUserForUpdate)}
+              isUpdating={!!codUserForUpdate?.id}
+              isLoading={codUserCreateLoading || codUserUpdateLoading}
+            />
+          </form>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-header d-block">
+          <div className="d-flex justify-content-between gap-2">
+            <h4 className="card-title">Cash on Delivery User List</h4>
+            <div className="d-flex gap-2 align-items-center">
+              <TableSearchBar placeholderText="User Code" />
+            </div>
+          </div>
+        </div>
+
+        <div className="card-body">
+          <CustomTable
+            columns={tableColumns}
+            data={allCodUser?.data}
+            tableLoading={allCodUserLoading}
+          />
+
+          <TablePagination
+            totalPages={allCodUser?.totalPages}
+            totalRecords={allCodUser?.totalRecords}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CodUsers;
