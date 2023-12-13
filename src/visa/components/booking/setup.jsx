@@ -146,6 +146,7 @@ const VisaBookingSetup = () => {
     resolver: yupResolver(visaBookingSchema),
     defaultValues: defaultState
   });
+  console.log('🚀 ~ file: setup.jsx:144 ~ VisaBookingSetup ~ errors:', errors);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -410,6 +411,7 @@ const VisaBookingSetup = () => {
 
   return (
     <Fragment>
+      <pre>{JSON.stringify(errors, null, 4)}</pre>
       <TourPageTitle
         activeMenu="Visa Service Booking"
         motherMenu="Visa Service"
