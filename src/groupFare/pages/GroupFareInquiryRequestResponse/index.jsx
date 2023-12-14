@@ -254,6 +254,8 @@ const GroupFareInquiryRequestResponse = () => {
   ];
 
   const setFormValues = (data) => {
+    reset();
+
     formInputs.forEach((el) => {
       if (data[el.name]) {
         setValue(el.name, data[el.name]);

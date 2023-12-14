@@ -23,7 +23,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
 
       <div className="mt-3 fare-table-container">
         <div className="row">
-          <div className="col-md-4 border-right-dashed top-semicircle-border bottom-semicircle-border">
+          <div className="col-4 border-right-dashed top-semicircle-border bottom-semicircle-border">
             <Table borderless>
               <thead>
                 <tr>
@@ -83,7 +83,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
               </tbody>
             </Table>
           </div>
-          <div className="col-md-8">
+          <div className="col-8">
             <Table borderless>
               <thead>
                 <tr>

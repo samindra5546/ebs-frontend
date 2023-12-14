@@ -25,6 +25,14 @@ const CRMResolvedRequestsTable = ({ data, dataLoading }) => {
       )
     },
     {
+      field: 'email',
+      headerName: <>Email</>
+    },
+    {
+      field: 'phone',
+      headerName: <>Phone</>
+    },
+    {
       field: 'serviceName',
       headerName: <>service</>
     },
@@ -58,6 +66,8 @@ const CRMResolvedRequestsTable = ({ data, dataLoading }) => {
     {
       field: 'status',
       headerName: <>status</>,
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
         return (
           <div className="d-flex align-items-center">

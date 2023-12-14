@@ -100,6 +100,8 @@ const CodUsers = () => {
   const filteredFormInputs = formInputs.filter((el) => !el.hideField);
 
   const setFormValues = (data) => {
+    reset();
+
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });

@@ -6,6 +6,7 @@ import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
@@ -21,7 +22,6 @@ import {
 } from '../../../utilities/dateFormatter';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 
 const GreetingsInquiryRequestResponse = () => {
   const [idForEmail, setIdForEmail] = useState(false);
@@ -134,6 +134,9 @@ const GreetingsInquiryRequestResponse = () => {
       name: 'inquiryRegistration.flightDate',
       label: 'Flight Date',
       required: true,
+      inputProps: {
+        dateOnly: true
+      },
       controller: DatePickerController
     },
     {
@@ -182,6 +185,8 @@ const GreetingsInquiryRequestResponse = () => {
   ];
 
   const setFormValues = (data = {}) => {
+    reset();
+
     [
       'requestCode',
       'requestDate',
@@ -381,7 +386,3 @@ const GreetingsInquiryRequestResponse = () => {
 };
 
 export default GreetingsInquiryRequestResponse;
-
-
-
-

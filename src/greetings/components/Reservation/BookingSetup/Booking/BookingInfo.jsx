@@ -25,7 +25,10 @@ const BookingInfo = ({ control }) => {
     {
       name: 'flightDate',
       controller: DatePickerController,
-      required: true
+      required: true,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'numberOfTravelers',
