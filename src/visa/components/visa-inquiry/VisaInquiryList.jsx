@@ -233,6 +233,7 @@ const VisaInquiryList = () => {
   const VisaInquiryColumns = [
     columnHelper.accessor('tagIdentifier', {
       header: () => <span>Personal Info</span>,
+      accessorFn: (row) => `${row?.name} ${row?.email}`,
 
       cell: ({ row }) => {
         return (
