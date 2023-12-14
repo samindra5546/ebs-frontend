@@ -684,13 +684,13 @@ export const VisaInquirySetup = () => {
               <div className="col-lg-12 p-0 text-end">
                 <button
                   type="submit"
-                  className="btn btn-lg me-4 py-4"
+                  className="btn btn-lg me-4"
                   style={{ backgroundColor: buttonBgColorPrimary, color: '#fff' }}>
                   {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
                 </button>
                 <button
                   type="reset"
-                  className="btn btn-lg me-4 py-4"
+                  className="btn btn-lg me-4"
                   style={{
                     backgroundColor: '#fff',
                     border: `1px solid ${buttonBgColorPrimary}`
@@ -704,7 +704,7 @@ export const VisaInquirySetup = () => {
                 </button>
                 <button
                   type="button"
-                  className={`btn btn-lg py-4 ${isCreate ? 'disabled' : ''}`}
+                  className={`btn btn-lg ${isCreate ? 'disabled' : ''}`}
                   style={{ backgroundColor: '#9568FF', color: '#fff' }}
                   onClick={() => {
                     prepareMailData();
