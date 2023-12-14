@@ -96,7 +96,7 @@ const BookedPackageListComponent = () => {
             onCLick={() =>
               navigate(PACKAGE_BOOKING, {
                 state: {
-                  // inquiryId: row?.original?.inquiryId,
+                  inquiryId: row?.original?.inquiryId,
                   bookingId: row?.original?.id,
                   path: 'booked-package'
                 }
@@ -303,3 +303,4 @@ const BookedPackageListComponent = () => {
 };
 
 export default BookedPackageListComponent;
+
