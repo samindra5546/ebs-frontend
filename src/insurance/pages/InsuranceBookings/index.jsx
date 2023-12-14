@@ -46,17 +46,11 @@ const InsuranceBookings = () => {
     },
     {
       name: 'FromDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'ToDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'PaymentStatus',
@@ -277,3 +271,4 @@ const InsuranceBookings = () => {
 };
 
 export default InsuranceBookings;
+

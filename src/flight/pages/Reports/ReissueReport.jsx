@@ -34,7 +34,7 @@ const ReissueReport = () => {
   //getting report data
   const { isLoading: allDataLoading, data: allData } = useQuery(
     [
-      `/api/Report/GetReissueReport?PageNumber=${page}&PageSize=${size}${apiUrl}`
+      `/api/Report/GetReissueReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
     ],
     {
       enabled: !!apiUrl,
@@ -76,10 +76,16 @@ const ReissueReport = () => {
 
   //onSubmit
   const onSubmit = (data) => {
-    setApiUrl(
-      `&FromDate=${data.fromDate}&ToDate=${data.toDate}&BookingId=${data.bookingId}&UserId=${data.userId}&TicketNumber=${data.ticketNumber}&AirlinePNR=${data.airlinePNR}&SupplierPNR=${data.supplierPNR}&ReissueAirlinePNR=${data.reissueAirlinePNR}&ReissueSupplierPNR=${data.reissueSupplierPNR}`
-    );
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    if (searchQuery) {
+      setApiUrl(searchQuery);
+    }
   };
+
   return (
     <Fragment>
       <PageTitle activeMenu="Reissue Report" motherMenu="Reports" />
@@ -129,7 +135,6 @@ const ReissueReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -147,7 +152,6 @@ const ReissueReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
