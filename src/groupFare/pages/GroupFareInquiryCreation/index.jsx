@@ -21,7 +21,6 @@ import {
 } from '../../../utilities/helperUtils';
 import { validateEmail } from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
-import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
@@ -133,18 +132,20 @@ const GroupFareInquiryCreation = () => {
       name: 'originAirportCode',
       label: 'From',
       required: true,
-      controller: AirportSelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
-        options: airports
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
       name: 'destinationAirportCode',
       label: 'To',
       required: true,
-      controller: AirportSelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
-        options: airports
+        options: airports,
+        valueKey: 'code'
       }
     },
     {

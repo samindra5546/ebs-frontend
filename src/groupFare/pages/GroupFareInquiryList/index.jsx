@@ -13,7 +13,7 @@ import { dateFormatter } from '../../../utilities/dateFormatter';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 import groupFareAPI from '../../helpers/groupFareAPI';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
-import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 
 const GroupFareInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
@@ -153,9 +153,10 @@ const GroupFareInquiryList = () => {
     {
       name: 'DestinationAirportCode',
       label: 'Destination Airport',
-      controller: AirportSelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
-        options: airports
+        options: airports,
+        valueKey: 'code'
       }
     },
     {

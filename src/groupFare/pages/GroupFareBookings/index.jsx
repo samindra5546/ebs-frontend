@@ -14,8 +14,7 @@ import SelectInputController from '../../../flight/components/Common/FormCompone
 import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import groupFareAPI from '../../helpers/groupFareAPI';
-import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
-
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 const GroupFareBookings = () => {
   const { page, size, searchParam } = useUrlPagination();
   const [show, setShow] = useState(false);
@@ -39,9 +38,10 @@ const GroupFareBookings = () => {
     {
       name: 'DestinationAirportCode',
       label: 'Destination Airport',
-      controller: AirportSelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
-        options: airports
+        options: airports,
+        valueKey: 'code'
       }
     },
     {

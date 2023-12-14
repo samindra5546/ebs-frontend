@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
-import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
@@ -18,7 +17,7 @@ import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoadin
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../../flight/helpers/flightAPI';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import { dateFormatter } from '../../../utilities/dateFormatter';
+import { dateFormatter, getCurrentDate } from '../../../utilities/dateFormatter';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
@@ -84,12 +83,12 @@ const GroupFareInquiryRequestResponse = () => {
     '/api/Inquiry/GetDropdownForTripType'
   ]);
 
-    const tripTypesData = tripTypes.map((type) => {
-      return {
-        id: type.id,
-        name: convertToTitleCase(type.name)
-      };
-    });
+  const tripTypesData = tripTypes.map((type) => {
+    return {
+      id: type.id,
+      name: convertToTitleCase(type.name)
+    };
+  });
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
     ['/api/CommonDropdown/DropdownForCabinClasses'],
@@ -160,18 +159,20 @@ const GroupFareInquiryRequestResponse = () => {
       name: 'originAirportCode',
       label: 'From',
       required: true,
-      controller: AirportSelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
-        options: airports
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
       name: 'destinationAirportCode',
       label: 'To',
       required: true,
-      controller: AirportSelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
-        options: airports
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
@@ -211,7 +212,10 @@ const GroupFareInquiryRequestResponse = () => {
       name: 'inquiryResponseDto.nextReminderDate',
       label: 'Next Reminder Date',
       required: true,
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        min: getCurrentDate()
+      }
     },
     {
       name: 'inquiryResponseDto.inquiryStatus',
