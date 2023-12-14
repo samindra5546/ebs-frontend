@@ -16,7 +16,6 @@ import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
-import { validateEmail } from '../../../utilities/validationUtils';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../../hooks/useGreetingsDelete';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
@@ -31,10 +30,7 @@ const GreetingsAssignee = () => {
   const assigneeSchema = yup
     .object()
     .shape({
-      assigneeCode: yup.string().required('Assignee Code is required'),
       assigneeName: yup.string().required('Assignee Name is required'),
-      phone: yup.string().required('Phone Number is required'),
-      email: validateEmail().required('Email is required'),
       designation: yup.string().required('Designation is required'),
       organization: yup.string().required('Organization is required')
     })
@@ -45,23 +41,17 @@ const GreetingsAssignee = () => {
 
   const formInputs = [
     {
-      name: 'assigneeCode',
-      required: true
-    },
-    {
       name: 'assigneeName',
       required: true
     },
     {
       name: 'phone',
       label: 'Phone Number',
-      required: true,
       controller: PhoneNumberInputController
     },
     {
       name: 'email',
       label: 'Email Address',
-      required: true,
       inputProps: {
         type: 'email'
       }
@@ -75,16 +65,16 @@ const GreetingsAssignee = () => {
       required: true
     },
     {
-      name: 'remarks',
-      controller: TextAreaInputController
-    },
-    {
       name: 'isActive',
       required: true,
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Active'
       }
+    },
+    {
+      name: 'remarks',
+      controller: TextAreaInputController
     }
   ];
 
@@ -323,4 +313,3 @@ const GreetingsAssignee = () => {
 };
 
 export default GreetingsAssignee;
-
