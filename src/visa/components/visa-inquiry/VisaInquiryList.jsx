@@ -1,5 +1,5 @@
 import { createColumnHelper } from '@tanstack/react-table';
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { declineConfirmation } from '../../../tour/tour-utils/swal';
@@ -329,6 +329,10 @@ const VisaInquiryList = () => {
       cell: ({ row }) => visaInquiryActionFn(row)
     })
   ];
+  useEffect(() => {
+    visaInquiryRefetch();
+  }, []);
+
   return (
     <Fragment>
       <VisaInquirySearchComponent
