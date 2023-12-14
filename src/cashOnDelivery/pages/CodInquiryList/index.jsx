@@ -142,7 +142,7 @@ const CodInquiryList = () => {
 
   //#region Inquiry List Mutations
   const { mutateAsync: inquiryDeclineMutationAsync } = useCodUpdate({
-    endpoint: `/api/Inquiry/UpdateCodInqueryStatusForDeclined?bookingCodId=${inquiryIdForDecline}`,
+    endpoint: `/api/CashOnDeliveryInquiry/CODInqueryStatusUpdateForDeclined?RequestId=${inquiryIdForDecline}`,
     onSuccess: () => {
       allInquiriesRefetch();
     }
