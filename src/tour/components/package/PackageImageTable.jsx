@@ -9,6 +9,10 @@ function PackageImageTable({ isEditMode, control, setValue, name = 'image' }) {
     control,
     name
   });
+  console.log(
+    '🚀 ~ file: PackageImageTable.jsx:12 ~ PackageImageTable ~ fields:',
+    fields
+  );
 
   const handleRemove = (index) => {
     remove(index);
@@ -57,3 +61,4 @@ function PackageImageTable({ isEditMode, control, setValue, name = 'image' }) {
 }
 
 export default PackageImageTable;
+
