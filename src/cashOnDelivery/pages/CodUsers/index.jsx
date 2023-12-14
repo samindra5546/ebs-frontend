@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
 import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
-import { scrollToForm } from '../../../utilities/helperUtils';
+import PasswordInputController from '../../../flight/components/Common/FormComponents/PasswordInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../../flight/components/Common/FormComponents/SwitchInputController';
@@ -16,6 +16,7 @@ import useFlightDelete from '../../../flight/hooks/useFlightDelete';
 import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
+import { scrollToForm } from '../../../utilities/helperUtils';
 
 const CodUsers = () => {
   const [codUserIdForUpdate, setCodUserIdForUpdate] = useState(null);
@@ -56,13 +57,18 @@ const CodUsers = () => {
       name: 'userName'
     },
     {
-      name: 'phone'
-    },
-    {
       name: 'email',
       inputProps: {
         type: 'email'
       }
+    },
+    {
+      name: 'password',
+      controller: PasswordInputController,
+      hideField: !!codUserIdForUpdate
+    },
+    {
+      name: 'phone'
     },
     {
       name: 'currentBalance',
@@ -91,6 +97,8 @@ const CodUsers = () => {
     }
   ];
 
+  const filteredFormInputs = formInputs.filter((el) => !el.hideField);
+
   const setFormValues = (data) => {
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
@@ -108,7 +116,7 @@ const CodUsers = () => {
     refetch: allCodUserRefetch
   } = useQuery(
     [
-      `/api/CashOnDeliveryUser/GetAll?PageNumber=${page}&PageSize=${size}&UserCode=${searchParam}`
+      `/api/CashOnDeliveryUser/GetAll?PageNumber=${page}&PageSize=${size}&UserName=${searchParam}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -264,7 +272,10 @@ const CodUsers = () => {
         </div>
         <div className="card-body">
           <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <SimpleFormBuilder control={control} formInputs={formInputs} />
+            <SimpleFormBuilder
+              control={control}
+              formInputs={filteredFormInputs}
+            />
             <SimpleFormActions
               onFormReset={handleFormReset}
               onUpdateReset={() => setFormValues(codUserForUpdate)}
@@ -280,7 +291,7 @@ const CodUsers = () => {
           <div className="d-flex justify-content-between gap-2">
             <h4 className="card-title">Cash on Delivery User List</h4>
             <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="User Code" />
+              <TableSearchBar placeholderText="User Name" />
             </div>
           </div>
         </div>
