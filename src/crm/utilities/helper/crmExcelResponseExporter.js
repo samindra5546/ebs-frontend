@@ -10,17 +10,18 @@ export const crmExcelResponseExporter = async ({
 }) => {
   try {
     // API Calling
-    const promise = crmAPI.post(apiEndoint, payload, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
-      },
-      timeout: 3000,
-      responseType: 'blob'
-    });
-
-    const response = await toast.promise(promise, {
-      pending: 'Submitting...'
-    });
+    const response = await toast.promise(
+      crmAPI.post(apiEndoint, payload, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        },
+        timeout: 3000,
+        responseType: 'blob'
+      }),
+      {
+        pending: 'Submitting...'
+      }
+    );
 
     if (response?.data?.type === 'application/octet-stream') {
       // File Saving
