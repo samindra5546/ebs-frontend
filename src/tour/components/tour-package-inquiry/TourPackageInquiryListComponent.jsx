@@ -1,7 +1,6 @@
 import { useTourPatch, useTourQuery } from '../../tour-api/tourQueryClient';
 import moment from 'moment/moment';
 import declineConfirmation from '../../tour-utils/swal/decline-confirmation';
-import { dateFormatter } from '../../../utilities/dateFormatter';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -30,15 +29,12 @@ const TourPackageInquiryListComponent = () => {
     setHajjUmrahPackage((state) => !state);
   };
 
-  const status = {
-    NEW: 'Pending',
-    LEAD_GENERATED: 'Reminder',
-    BOOKED: 'Booked'
-  };
-
-  const formatDate = (date) => {
-    let formatStyle = 'DD-MMM-YYYY';
-    return date ? moment(date).format(formatStyle) : null;
+  const customerTypes = {
+    New: 'Pending',
+    Lead: 'Reminder',
+    Declined: 'Declined',
+    Closed: 'Closed',
+    Booked: 'Booked'
   };
 
   useEffect(() => {
@@ -142,11 +138,11 @@ const TourPackageInquiryListComponent = () => {
     columnHelper.accessor('dateOfInquiry', {
       header: () => <span>Date of Inquiry</span>,
       cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {dateFormatter(p.getValue())}
-          </div>
-        </>
+        <div
+          className="text-break d-flex gap-1 justify-content-center"
+          style={{ whiteSpace: 'pre-line' }}>
+          {p.getValue()}
+        </div>
       )
     }),
     columnHelper.accessor('mobileNumber', {
@@ -165,19 +161,21 @@ const TourPackageInquiryListComponent = () => {
     columnHelper.accessor('preferredJourneyDate', {
       header: () => <span>Preferred Date</span>,
       cell: (p) => (
-        <>
-          <div className="text-break">{formatDate(p.getValue())}</div>
-        </>
+        <div
+          className="text-break d-flex gap-1 justify-content-center"
+          style={{ whiteSpace: 'pre-line' }}>
+          {p.getValue()}
+        </div>
       )
     }),
     columnHelper.accessor('nextReminderDate', {
       header: () => <span>Next Reminder Date</span>,
       cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {formatDate(p.getValue())}
-          </div>
-        </>
+        <div
+          className="text-break d-flex gap-1 justify-content-center"
+          style={{ whiteSpace: 'pre-line' }}>
+          {p.getValue()}
+        </div>
       )
     }),
     columnHelper.accessor('requirement', {
@@ -187,10 +185,8 @@ const TourPackageInquiryListComponent = () => {
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
         return (
-          <div>
-            <span className="class-for-name">
-              {row.original.inquiryStatus === 'NEW' ? 'New' : 'Lead'}
-            </span>
+          <div className="class-for-name  d-flex gap-1 justify-content-center">
+            {customerTypes[row.original.inquiryStatus]}
           </div>
         );
       }
@@ -200,10 +196,8 @@ const TourPackageInquiryListComponent = () => {
       header: () => <span>Status</span>,
       cell: ({ row }) => {
         return (
-          <div>
-            <span className="class-for-name">
-              {status[row.original.inquiryStatus]}
-            </span>
+          <div className="class-for-name  d-flex gap-1 justify-content-center">
+            {row.original.inquiryStatus}
           </div>
         );
       }
