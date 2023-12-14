@@ -7,10 +7,6 @@ import { BookingPayment } from './booking-payment.component';
 
 export const PackageBookingSetup = () => {
   const { state, key } = useLocation();
-  console.log(
-    '🚀 ~ file: package-booking-setup.component.jsx:10 ~ PackageBookingSetup ~ state:',
-    state
-  );
   const inquiryId = state?.inquiryId;
   const bookingId = state?.bookingId;
 

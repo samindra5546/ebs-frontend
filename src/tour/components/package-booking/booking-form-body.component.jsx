@@ -44,10 +44,6 @@ export const BookingFormBody = ({
   setSelectedPackage,
   fetchedFormData
 }) => {
-  console.log(
-    '🚀 ~ file: booking-form-body.component.jsx:47 ~ inquiryId:',
-    inquiryId
-  );
   const navigate = useNavigate();
 
   const [nonInputPaymentValues, setNonInputPaymentValues] = useState({
@@ -496,10 +492,6 @@ export const BookingFormBody = ({
           tourInquiryId: inquiryId || fetchedFormData?.tourInquiryId,
           bookingId: bookingId
         };
-        console.log(
-          '🚀 ~ file: booking-form-body.component.jsx:502 ~ onSubmit ~ tourPutMutate(payload);:',
-          payload
-        );
         tourPutMutate(payload);
       } else if (inquiryId) {
         payload = { ...payload, tourInquiryId: inquiryId, bookingId: null };
