@@ -44,25 +44,29 @@ const CodInquiryList = () => {
       )
     },
     {
-      field: 'dateofInquiry',
+      field: 'requestDate',
       headerName: 'Date Of Inquiry',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'requestId'
+      field: 'requestCode',
+      headerName: 'Request Id'
     },
     {
       field: 'phone',
       headerName: 'Contact Number'
     },
     {
-      field: 'travelType'
+      field: 'deliveryAddress'
     },
     {
-      field: 'from'
+      field: 'flightType'
     },
     {
-      field: 'to'
+      field: 'cabinClassName'
+    },
+    {
+      field: 'tripTypeName'
     },
     {
       field: 'journeyDate',
@@ -81,17 +85,17 @@ const CodInquiryList = () => {
       field: 'ticketClass'
     },
     {
-      field: 'customerType'
+      field: 'customerTypeName'
     },
     {
       field: 'nextReminderDate',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'customerStatus'
+      field: 'customerStatusName'
     },
     {
-      field: 'inquiryStatus'
+      field: 'inquiryStatusName'
     },
     {
       field: 'action',
@@ -104,9 +108,7 @@ const CodInquiryList = () => {
             <button
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Response"
-              onClick={() =>
-                navigate(`/cod-inquiry-list/response/${row?.codBookingId}`)
-              }>
+              onClick={() => navigate(`/cod-inquiry-list/response/${row?.id}`)}>
               <i className="fas fa-reply"></i>
             </button>
             <button
@@ -136,7 +138,7 @@ const CodInquiryList = () => {
     isLoading: allInquiriesLoading,
     refetch: allInquiriesRefetch
   } = useQuery([
-    `/api/Inquiry/GetCodInquiryList?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}`
+    `/api/CashOnDeliveryInquiry/GetCashOnDeliveryInquiryList?PageNumber=${page}&PageSize=${size}&RequestCode=${searchParam}`
   ]);
   //#endregion
 

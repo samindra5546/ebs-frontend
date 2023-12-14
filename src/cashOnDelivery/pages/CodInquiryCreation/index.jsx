@@ -46,7 +46,7 @@ const CodInquiryCreation = () => {
   );
 
   const { data: { data: airportOptions = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForAirports'
+    '/api/CommonDropdown/GetDropdownForAirportsWithCode'
   ]);
 
   const { data: { data: cabinClassOptions = [] } = {} } = useQuery([
@@ -106,7 +106,8 @@ const CodInquiryCreation = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: airportOptions
+        options: airportOptions,
+        valueKey: 'code'
       }
     },
     {
@@ -115,7 +116,8 @@ const CodInquiryCreation = () => {
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: airportOptions
+        options: airportOptions,
+        valueKey: 'code'
       }
     },
     {

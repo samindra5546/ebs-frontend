@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
-import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../../flight/components/Common/FormComponents/TextAreaInputController';
@@ -32,28 +32,38 @@ const CodAssignInquiry = () => {
   const { control, handleSubmit, setValue, setFocus, reset } =
     useValidatedForm(codAssignSchema);
 
+  const { data: { data: cashOnDeliveryUserOptions = [] } = {} } = useQuery([
+    '/api/CashOnDeliveryUser/DropdownForCashOnDeliveryUsers'
+  ]);
+
   const formInputs = [
     {
       name: 'requestId',
       label: 'Inquiry Id',
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
+      required: true
     },
     {
       name: 'cashOnDelivery',
       required: true,
-      controller: SelectInputController
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: cashOnDeliveryUserOptions
+      }
     },
     {
-      name: 'area',
+      name: 'deliveryAddress',
       required: true,
-      controller: TextAreaInputController
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 2
+      }
     },
     {
       name: 'remarks',
-      controller: TextAreaInputController
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 2
+      }
     }
   ];
 
@@ -76,7 +86,7 @@ const CodAssignInquiry = () => {
     refetch: allCodAssignRefetch
   } = useQuery(
     [
-      `/api/CodAssign/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
+      `/api/CashOnDeliveryInquiry/GetAssignCODList?PageNumber=${page}&PageSize=${size}&RequestCode=${searchParam}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -104,15 +114,16 @@ const CodAssignInquiry = () => {
       renderCell: ({ index }) => index + 1
     },
     {
-      field: 'requestId'
+      field: 'requestCode',
+      headerName: 'Request Code'
     },
     {
-      field: 'dateofInquiry',
+      field: 'requestDate',
       headerName: 'Date Of Inquiry',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'contactPerson'
+      field: 'customerName'
     },
     {
       field: 'phone',
@@ -123,11 +134,11 @@ const CodAssignInquiry = () => {
       headerName: 'Email Address'
     },
     {
-      field: 'cod',
-      headerName: 'COD'
+      field: 'deliveryAddress'
     },
     {
-      field: 'area'
+      field: 'cod',
+      headerName: 'COD'
     },
     {
       field: 'remarks'
@@ -246,7 +257,7 @@ const CodAssignInquiry = () => {
           <div className="d-flex justify-content-between gap-2">
             <h4 className="card-title">Assign Inquiry to COD List</h4>
             <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="Inquiry ID" />
+              <TableSearchBar placeholderText="Request ID" />
             </div>
           </div>
         </div>
