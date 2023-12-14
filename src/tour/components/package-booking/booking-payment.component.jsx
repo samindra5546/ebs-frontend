@@ -25,10 +25,11 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
     useTourPost(`/claimGeneration`, {
       onSuccess: () => {
         refetch();
+        setClaimAmount('');
       }
     });
 
-  const [showModal, setShowModal] = useState(false);
+  const [rowId, setRowID] = useState(false);
 
   return (
     <Fragment>
@@ -69,11 +70,16 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
                   claimDate: new Date().toISOString(),
                   claimAmount: parseFloat(claimAmount)
                 };
-                claimPaymentPostMutate(payload);
+                if (
+                  payload.claimAmount <=
+                  fetchedData?.claimGenerationBookingResponse?.totalDue
+                ) {
+                  claimPaymentPostMutate(payload);
+                }
               }}
               className="btn btn-primary d-block"
               style={{ marginLeft: 'auto' }}
-              disabled={claimPaymentPostLoading}>
+              disabled={claimPaymentPostLoading || !claimAmount}>
               {claimPaymentPostLoading ? 'Saving...' : 'Save'}
             </button>
           </div>
@@ -81,13 +87,15 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
       </div>
       <PaymentHistoryTable
         tableData={fetchedData?.claimGenerationListDataResponse}
-        setShowModal={setShowModal}
+        setRowID={setRowID}
       />
-      {showModal ? (
+      {rowId ? (
         <BookingInvoiceModal
+          rowId={rowId}
+          notificationArea="TOUR_BOOKING_PAYMENT"
           bookingId={bookingInfo?.id}
-          setShow={setShowModal}
-          show={showModal}
+          setShow={setRowID}
+          show={rowId}
         />
       ) : null}
     </Fragment>

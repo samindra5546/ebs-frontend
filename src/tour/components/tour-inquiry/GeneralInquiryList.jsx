@@ -10,7 +10,7 @@ import {
   ResponseAction
 } from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import { dateFormatter } from '../../tour-utils/dateFormatter';
+import { PACKAGE_BOOKING } from '../../constants/constants';
 
 const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
   const navigate = useNavigate();
@@ -18,8 +18,8 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
   const [generalInquiryId, setGeneralInquiryId] = useState(null);
 
   const customerTypes = {
-    Reminder: 'Lead',
-    Pending: 'New',
+    New: 'Pending',
+    Lead: 'Reminder',
     Declined: 'Declined',
     Closed: 'Closed',
     Booked: 'Booked'
@@ -54,7 +54,7 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
             onCLick={() =>
-              navigate('/package-booking-inquiry-create', {
+              navigate(PACKAGE_BOOKING, {
                 state: {
                   inquiryId: row?.original.tourInquiryId,
                   selectedinquiryNumber: row?.original.inquiryNumber,
@@ -89,6 +89,7 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
     }),
     columnHelper.accessor('tagIdentifier', {
       header: () => <span>Personal Info</span>,
+      accessorFn: (row) => `${row?.name} ${row?.email}`,
 
       cell: ({ row }) => {
         return (
@@ -106,11 +107,11 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
     columnHelper.accessor('dateOfInquiry', {
       header: () => <span>Date of Inquiry</span>,
       cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {dateFormatter(p.getValue())}
-          </div>
-        </>
+        <div
+          className="text-break d-flex gap-1 justify-content-center"
+          style={{ whiteSpace: 'pre-line' }}>
+          {p.getValue()}
+        </div>
       )
     }),
     columnHelper.accessor('mobileNumber', {
@@ -126,39 +127,32 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
     columnHelper.accessor('preferredJourneyDate', {
       header: () => <span>Preferred Date</span>,
       cell: (p) => (
-        <>
-          <div className="text-break">{dateFormatter(p.getValue())}</div>
-        </>
+        <div
+          className="text-break d-flex gap-1 justify-content-center"
+          style={{ whiteSpace: 'pre-line' }}>
+          {p.getValue()}
+        </div>
       )
     }),
     columnHelper.accessor('nextReminderDate', {
       header: () => <span>Next Reminder Date</span>,
       cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {dateFormatter(p.getValue())}
-          </div>
-        </>
+        <div
+          className="text-break d-flex gap-1 justify-content-center"
+          style={{ whiteSpace: 'pre-line' }}>
+          {p.getValue()}
+        </div>
       )
     }),
     columnHelper.accessor('requirement', {
-      header: () => <span>Requirement</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
+      header: () => <span>Requirement</span>
     }),
     columnHelper.accessor('customerTypes', {
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
         return (
-          <div>
-            <span className="class-for-name">
-              {customerTypes[row.original.inquiryStatus]}
-            </span>
+          <div className="class-for-name d-flex gap-1 justify-content-center">
+            {customerTypes[row.original.inquiryStatus]}
           </div>
         );
       }

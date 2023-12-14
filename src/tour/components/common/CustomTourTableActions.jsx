@@ -49,7 +49,6 @@ export const MailAction = ({ onCLick }) => {
           </Tooltip>
         }>
         <button
-          onClick={() => handleClick(item?.id, item?.email)}
           className="btn btn-info shadow btn-xs sharp me-1">
           <i className="fas fa-envelope"></i>
         </button>
@@ -91,6 +90,8 @@ export const DeclineAction = ({ onCLick }) => {
     </div>
   );
 };
+
+
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
   const { mutate: deleteMutate, isLoading: deleteLoading } = useTourDelete(
@@ -170,11 +171,11 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
   const navigate = useNavigate();
 
   return (
-    <div className="d-flex justify-content-end mb-4">
+    <div className="d-flex justify-content-end mb-2">
       <button
         className="btn btn-secondary"
         style={
-          !!path && path.includes('/list')
+          !!path && path.includes('-list')
             ? { backgroundColor: '#EAE0FF', color: 'black' }
             : { backgroundColor: '#362465', color: 'white' }
         }

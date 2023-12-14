@@ -1,10 +1,10 @@
 import React, { Fragment, useEffect, useState } from 'react';
 
-import { DevTool } from '@hookform/devtools';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import Select from 'react-select';
+import { PACKAGE_BOOKING } from '../../constants/constants';
 import {
   useTourPost,
   useTourPut,
@@ -19,6 +19,7 @@ import { AppTextarea } from '../common/app-textarea.component';
 import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.component';
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
 import { reactSelectStyles } from '../common/searchable-select.component';
+import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import {
   getAdultsArray,
@@ -35,10 +36,9 @@ import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
-import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
-import { PACKAGE_BOOKING_CREATE } from '../../constants/constants';
+import { DevTool } from '@hookform/devtools';
 
-export const BookingForm = ({
+export const BookingFormBody = ({
   inquiryId,
   bookingId,
   setSelectedPackage,
@@ -99,7 +99,7 @@ export const BookingForm = ({
     discount,
     tourCode,
     inquiryLocation,
-    otherPolicy,
+    // otherPolicy,
     discountType,
     adultInformation,
     childInformation,
@@ -115,7 +115,7 @@ export const BookingForm = ({
       'discount',
       'tourCode',
       'inquiryLocation',
-      'otherPolicy',
+      // 'otherPolicy',
       'discountType',
       'adultInformation',
       'childInformation',
@@ -125,6 +125,8 @@ export const BookingForm = ({
     ]
   });
 
+  const [otherPolicy, setOtherPolicy] = useState(null);
+
   useEffect(() => {
     const packageCostPriceNumeric = parseFloat(packageCostPrice);
     const defaultMarkupNumeric = parseFloat(
@@ -132,9 +134,15 @@ export const BookingForm = ({
     );
 
     // package price after applying default markup
-    const calculatedPackagePriceAfterDefaultMarkup =
-      packageCostPriceNumeric +
-      packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+    let calculatedPackagePriceAfterDefaultMarkup = 0;
+    if (parseInt(defaultMarkupType) === 1) {
+      calculatedPackagePriceAfterDefaultMarkup =
+        packageCostPriceNumeric + defaultMarkupNumeric;
+    } else if (parseInt(defaultMarkupType) === 2) {
+      calculatedPackagePriceAfterDefaultMarkup =
+        packageCostPriceNumeric +
+        packageCostPriceNumeric * (defaultMarkupNumeric / 100);
+    }
     if (calculatedPackagePriceAfterDefaultMarkup) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
@@ -258,19 +266,47 @@ export const BookingForm = ({
   const [travelerInfoPanelOpenStatus, setTravelerInfoPanelOpenStatus] =
     useState(false);
 
+  // this uses client-side react-select component search
+  const [customLocation, setCustomLocation] = useState(null);
+  const { data: locations } = useTourQuery(
+    ['locations'],
+    `/locations/locationDropdown`,
+    {
+      select: (data) => {
+        const dropdownData = data?.map((location) => ({
+          label: location?.displayName,
+          value: location.id
+        }));
+
+        if (!fetchedFormData?.locationId && fetchedFormData?.inquiryLocation) {
+          dropdownData?.push({
+            label: fetchedFormData?.inquiryLocation,
+            value: fetchedFormData?.inquiryLocation
+          });
+        }
+        if (customLocation) {
+          dropdownData?.push(customLocation);
+        }
+
+        return dropdownData;
+      }
+    }
+  );
+
   // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
-    if (fetchedFormData?.id || fetchedFormData?.tourInquiryId) {
+    if ((fetchedFormData?.id || fetchedFormData?.tourInquiryId) && locations) {
       // commonReset();
       // setBookingFormState(fetchedFormData);
-      setPackageBookingForm(fetchedFormData, setValue);
-      setNonInputPaymentValues({
+      setPackageBookingForm(fetchedFormData, setValue, locations);
+      setNonInputPaymentValues((prev) => ({
+        ...prev,
         perPersonCostPrice: fetchedFormData?.perPersonCost,
-        defaultMarkup: fetchedFormData?.defaultMarkup,
+        // defaultMarkup: fetchedFormData?.defaultMarkup,
         totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice,
         totalDue: fetchedFormData?.totalDue,
         totalPaid: fetchedFormData?.totalPaid || 0
-      });
+      }));
       setNonInputVariables((prev) => ({
         ...prev,
         isPackageActivityBased: fetchedFormData?.activity === 1 ? true : false,
@@ -280,13 +316,13 @@ export const BookingForm = ({
         noOfInfants: fetchedFormData?.noOfInfants || 0
       }));
       setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
-      setValue(
-        'defaultMarkupType',
-        fetchedFormData?.isPackageDefaultMarkupInPercentage === true ||
-          fetchedFormData?.isPackageDefaultMarkupInPercentage === null
-          ? 2
-          : 1
-      );
+      // setValue(
+      //   'defaultMarkupType',
+      //   fetchedFormData?.isPackageDefaultMarkupInPercentage === true ||
+      //     fetchedFormData?.isPackageDefaultMarkupInPercentage === null
+      //     ? 2
+      //     : 1
+      // );
       setValue(
         'currentMarkupType',
         fetchedFormData?.isCurrentMarkUpBookingInPercentage === true ||
@@ -300,15 +336,8 @@ export const BookingForm = ({
         ageArray?.push({ age: fetchedFormData?.childAges?.[i]?.childAge });
       }
       appendChildAge(ageArray);
-
-      // if (fetchedFormData?.childAges.length > 0) {
-      //   const ageArray = fetchedFormData?.childAges?.map((age) => ({
-      //     age: age?.childAge
-      //   }));
-      //   appendChildAge(ageArray);
-      // }
     }
-  }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId]);
+  }, [fetchedFormData?.id, fetchedFormData?.tourInquiryId, locations]);
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
@@ -448,11 +477,6 @@ export const BookingForm = ({
         noOfNights: null,
         noOfDays: null
       };
-      // Object.assign(payload, {
-      //   activityDuration: data?.activityDuration,
-      //   noOfNights: null,
-      //   noOfDays: null
-      // });
     } else {
       payload = {
         ...payload,
@@ -460,30 +484,17 @@ export const BookingForm = ({
         noOfNights: data?.noOfNights,
         noOfDays: data?.noOfDays
       };
-      // Object.assign(payload, {
-      //   activityDuration: null,
-      //   noOfNights: data?.noOfNights,
-      //   noOfDays: data?.noOfDays
-      // });
     }
     if (manualValidationCheck()) {
       if (bookingId) {
         payload = {
           ...payload,
-          tourInquiryId: inquiryId,
+          tourInquiryId: inquiryId || fetchedFormData?.tourInquiryId,
           bookingId: bookingId
         };
-        // Object.assign(payload, {
-        //   tourInquiryId: inquiryId,
-        //   bookingId: bookingId
-        // });
         tourPutMutate(payload);
       } else if (inquiryId) {
         payload = { ...payload, tourInquiryId: inquiryId, bookingId: null };
-        // Object.assign(payload, {
-        //   tourInquiryId: inquiryId,
-        //   bookingId: null
-        // });
         tourPostMutate(payload);
       } else {
         tourPostMutate(payload);
@@ -508,7 +519,7 @@ export const BookingForm = ({
     `/tourBookings`,
     {
       onSuccess: () => {
-        navigate(PACKAGE_BOOKING_CREATE);
+        navigate(PACKAGE_BOOKING);
       }
     }
   );
@@ -518,7 +529,7 @@ export const BookingForm = ({
     `/tourBookings`,
     {
       onSuccess: () => {
-        navigate(PACKAGE_BOOKING_CREATE);
+        navigate(PACKAGE_BOOKING);
       }
     }
   );
@@ -539,7 +550,11 @@ export const BookingForm = ({
         if (modifiedData.id) {
           delete modifiedData.id;
         }
-        setTourPackageFormSection(modifiedData, setValue, trigger);
+        setTourPackageFormSection(modifiedData, setValue, locations, trigger);
+        setNonInputPaymentValues((prev) => ({
+          ...prev,
+          perPersonCostPrice: data?.perPersonCost
+        }));
         setNonInputVariables((prev) => ({
           ...prev,
           isPackageActivityBased: data?.activity === 1 ? true : false
@@ -572,33 +587,6 @@ export const BookingForm = ({
 
         if (customPackage?.value) {
           dropdownData?.push(customPackage);
-        }
-
-        return dropdownData;
-      }
-    }
-  );
-
-  // this uses client-side react-select component search
-  const [customLocation, setCustomLocation] = useState(null);
-  const { data: locations } = useTourQuery(
-    ['locations'],
-    `/locations/locationDropdown`,
-    {
-      select: (data) => {
-        const dropdownData = data?.map((location) => ({
-          label: location?.displayName,
-          value: location.id
-        }));
-
-        if (!fetchedFormData?.locationId && fetchedFormData?.inquiryLocation) {
-          dropdownData?.push({
-            label: fetchedFormData?.inquiryLocation,
-            value: fetchedFormData?.inquiryLocation
-          });
-        }
-        if (customLocation) {
-          dropdownData?.push(customLocation);
         }
 
         return dropdownData;
@@ -695,6 +683,28 @@ export const BookingForm = ({
         }))
     }
   );
+
+  const { data: dataGeneralPolicy } = useTourQuery(
+    ['general_policy'],
+    `/generalPolicies`
+  );
+
+  useEffect(() => {
+    if (dataGeneralPolicy?.defaultMarkup) {
+      setNonInputPaymentValues((prev) => ({
+        ...prev,
+        defaultMarkup: dataGeneralPolicy?.defaultMarkup
+      }));
+
+      setValue(
+        'defaultMarkupType',
+        dataGeneralPolicy?.isDefaultMarkupInPercentage === true ||
+          dataGeneralPolicy?.isDefaultMarkupInPercentage === null
+          ? 2
+          : 1
+      );
+    }
+  }, [dataGeneralPolicy?.defaultMarkup]);
 
   /**
    * Number of travelers
@@ -1130,7 +1140,7 @@ export const BookingForm = ({
 
                           <div className="col-xl-12">
                             <div className="d-flex justify-content-between mt-2">
-                              <label>Child (Age below 12 years)</label>
+                              <label>Child (Age 2 to 12 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1204,7 +1214,7 @@ export const BookingForm = ({
 
                           <div className="col-xl-12">
                             <div className="d-flex justify-content-between mt-2">
-                              <label>Infant</label>
+                              <label>Infant (Age below 2 years)</label>
                               <TourSmallCounter
                                 setNonInputVariables={setNonInputVariables}
                                 nonInputVariables={nonInputVariables}
@@ -1325,7 +1335,7 @@ export const BookingForm = ({
             </div>
           </Fragment>
         ))}
-        {adultInformation?.length > 0 && childInformation?.length > 0 && <hr />}
+        {/* {adultInformation?.length > 0 && childInformation?.length > 0 && <hr />} */}
         {children.map((traveler, index) => (
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
@@ -1402,9 +1412,9 @@ export const BookingForm = ({
             </div>
           </Fragment>
         ))}
-        {childInformation?.length > 0 && infantInformation?.length > 0 && (
+        {/* {childInformation?.length > 0 && infantInformation?.length > 0 && (
           <hr />
-        )}
+        )} */}
         {infants.map((traveler, index) => (
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
@@ -1648,7 +1658,7 @@ export const BookingForm = ({
                   <div className="form-group row mb-2">
                     <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
                       <label
-                        htmlFor="discount"
+                        htmlFor="currentMarkup"
                         className="mb-0 d-flex align-items-center gap-3">
                         Current Markup :
                         <Controller
@@ -1906,14 +1916,6 @@ export const BookingForm = ({
                           console.log(errors);
                         }}>
                         Test Status
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-warning me-5"
-                        onClick={() => {
-                          resetForm();
-                        }}>
-                        Test Reset
                       </button> */}
                       {/* <-- Buttons for testing */}
 
@@ -1928,8 +1930,8 @@ export const BookingForm = ({
                             ? 'Updating...'
                             : 'Update'
                           : tourPostLoading
-                            ? 'Saving...'
-                            : 'Save'}
+                          ? 'Saving...'
+                          : 'Save'}
                       </button>
 
                       {bookingId ? (
@@ -1942,7 +1944,7 @@ export const BookingForm = ({
                           </button>
                           <button
                             type="button"
-                            onClick={() => navigate(PACKAGE_BOOKING_CREATE)}
+                            onClick={() => navigate(PACKAGE_BOOKING)}
                             className="btn btn-danger">
                             Cancel
                           </button>
@@ -1950,7 +1952,7 @@ export const BookingForm = ({
                       ) : (
                         <button
                           type="button"
-                          onClick={() => navigate(PACKAGE_BOOKING_CREATE)}
+                          onClick={() => navigate(PACKAGE_BOOKING)}
                           className="btn btn-danger">
                           Reset
                         </button>
@@ -1967,3 +1969,4 @@ export const BookingForm = ({
     </form>
   );
 };
+

@@ -15,6 +15,7 @@ import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import { configs } from '../../tour-configs/config';
 
 const StepFour = ({
   prevStep,
@@ -67,24 +68,33 @@ const StepFour = ({
         .notRequired(),
       netPrice: yup
         .number()
-        .typeError('Package cost price will be number')
-        .required('Net price required!')
+        .transform((val, orig) => (orig === '' ? 0 : val))
         .min(1, 'Net price must positive number!')
-        .max(999999999999999999.99, 'Net price cannot be so large value'),
+        .max(
+          configs.MAX_INPUT_DIGIT,
+          `Net price cannot be more than ${configs.MAX_INPUT_DIGIT}`
+        )
+        .typeError('Package cost price will be number')
+        .required('Net price required!'),
       isCurrentMarkupInPercentage: yup
         .boolean()
         .required('Current Markup type is required'),
       currentMarkUp: yup
         .number()
+        .transform((val, orig) => (orig === '' ? 0 : val))
+        .min(0.0, 'Current Markup must be greater than 0')
+        .max(
+          configs.MAX_INPUT_DIGIT,
+          `Current markup cannot be more than ${configs.MAX_INPUT_DIGIT}`
+        )
         .typeError('Current Markup must be a number')
-        .min(0.01, 'Current Markup must be greater than 0')
         .nullable(),
       isDiscountInPercentage: yup
         .boolean()
         .required('Discount type is required!'),
       discount: yup
         .number()
-        .typeError('Discount must be a number')
+        .transform((val, orig) => (orig === '' ? 0 : val))
         .min(0, 'Discount must be greater than or equal to 0')
         .when(
           ['isDiscountInPercentage', 'netPrice', 'currentMarkUp'],
@@ -112,6 +122,7 @@ const StepFour = ({
             });
           }
         )
+        .typeError('Discount must be a number')
         .optional(),
       cancellationText: yup
         .string()
@@ -496,11 +507,10 @@ const StepFour = ({
                         {...register('netPrice')}
                         type="number"
                         min={0}
-                        max={999999999999999999.99}
+                        max={configs.MAX_INPUT_DIGIT}
                         id="netPrice"
                         className="form-control text-end"
                         defaultValue={stepFourDefaultData?.netPrice}
-                        placeholder="0"
                         onBlur={() => handleNumberFieldBlur('netPrice')}
                         onFocus={() => handleNumberFieldFocus('netPrice')}
                       />
@@ -590,7 +600,6 @@ const StepFour = ({
                         className="text-end form-control"
                         id="currentMarkupPer"
                         defaultValue={stepFourDefaultData?.currentMarkUp ?? 0}
-                        placeholder="0"
                         onBlur={() => handleNumberFieldBlur('currentMarkUp')}
                         onFocus={() => handleNumberFieldFocus('currentMarkUp')}
                       />
@@ -608,7 +617,7 @@ const StepFour = ({
                     </div>
                     <h4 className="col-4 text-end">
                       {/* <span id="packageSalesPriceWeb"></span> BDT */}
-                      {currentMarkUp
+                      {parseInt(currentMarkUp)
                         ? calcValue.salePrice.toFixed(2)
                         : calcValue.netPrice.toFixed(2)}{' '}
                       BDT
@@ -673,7 +682,6 @@ const StepFour = ({
                         min={0}
                         id="discountWeb"
                         className="text-end form-control"
-                        placeholder="0"
                         defaultValue={stepFourDefaultData?.discount ?? 0}
                         onBlur={() => handleNumberFieldBlur('discount')}
                         onFocus={() => handleNumberFieldFocus('discount')}
@@ -698,8 +706,8 @@ const StepFour = ({
                       {discount
                         ? calcValue.discountPrice.toFixed(2)
                         : currentMarkUp
-                          ? calcValue?.salePrice.toFixed(2)
-                          : calcValue.netPrice.toFixed(2)}{' '}
+                        ? calcValue?.salePrice.toFixed(2)
+                        : calcValue.netPrice.toFixed(2)}{' '}
                       BDT
                     </h4>
                   </div>
@@ -732,3 +740,4 @@ const StepFour = ({
 };
 
 export default StepFour;
+

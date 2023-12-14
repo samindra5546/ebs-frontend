@@ -132,7 +132,7 @@ const StepOne = ({
               <h3>Package Details</h3>
 
               <div className="form-group d-flex align-items-center gap-2 mb-3">
-                <FormLabel title="Is Hajj/Umrah ?" />
+                <FormLabel title="Hajj/Umrah" />
                 <div className="form-check form-switch mb-1">
                   <Controller
                     name="isHajjUmrahPackage"
@@ -170,7 +170,7 @@ const StepOne = ({
                 <CustomInput
                   label="Tour Code"
                   defaultValue={stepOneData.packageCode}
-                  placeholder="Enter Tour Code"
+                  placeholder="Enter tour code"
                   name="packageCode"
                   control={control}
                   isRequired
@@ -181,7 +181,7 @@ const StepOne = ({
                 <CustomInput
                   label="Package Name"
                   defaultValue={stepOneData.packageName}
-                  placeholder="Enter Package Name"
+                  placeholder="Enter package name"
                   name="packageName"
                   control={control}
                   isRequired
@@ -228,7 +228,7 @@ const StepOne = ({
                   defaultValue={stepOneData?.countryId}
                   name="countryId"
                   label="Country"
-                  placeholder="---Select Location---"
+                  placeholder="---Select location---"
                   options={
                     dataLocationList?.length
                       ? dataLocationList.map((item) => ({
@@ -247,7 +247,7 @@ const StepOne = ({
                   defaultValue={stepOneData?.cityId}
                   name="cityId"
                   label="City"
-                  placeholder="---Select Location---"
+                  placeholder="---Select location---"
                   options={
                     dataLocationList?.length
                       ? dataLocationList.map((item) => ({
@@ -516,6 +516,8 @@ const StepOne = ({
                           {...register('packageBookingMethod')}
                           id="inlineRadio2"
                           value={2}
+                          disabled
+                          readOnly
                           defaultChecked={
                             stepOneData?.packageBookingMethod == 2
                           }
@@ -595,7 +597,7 @@ const StepOne = ({
                 <CustomInput
                   label="Video Link"
                   defaultValue={stepOneData?.videoLink}
-                  placeholder="Enter Video Link"
+                  placeholder="Enter video link"
                   control={control}
                   name="videoLink"
                 />
@@ -639,3 +641,4 @@ const StepOne = ({
 };
 
 export default StepOne;
+

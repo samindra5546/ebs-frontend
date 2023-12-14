@@ -92,7 +92,8 @@ export const ImageItem = ({
                   className="btn btn-success w-100 ms-2"
                   onClick={() => {
                     append({
-                      isActive: true
+                      isActive: true,
+                      file: ''
                     });
                   }}>
                   {`+ Add Image`}
@@ -105,3 +106,4 @@ export const ImageItem = ({
     </div>
   );
 };
+

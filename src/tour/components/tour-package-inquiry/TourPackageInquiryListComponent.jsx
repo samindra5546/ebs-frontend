@@ -1,7 +1,6 @@
 import { useTourPatch, useTourQuery } from '../../tour-api/tourQueryClient';
 import moment from 'moment/moment';
 import declineConfirmation from '../../tour-utils/swal/decline-confirmation';
-import { dateFormatter } from '../../../utilities/dateFormatter';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -14,6 +13,7 @@ import {
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { PACKAGE_BOOKING } from '../../constants/constants';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -29,15 +29,12 @@ const TourPackageInquiryListComponent = () => {
     setHajjUmrahPackage((state) => !state);
   };
 
-  const status = {
-    NEW: 'Pending',
-    LEAD_GENERATED: 'Reminder',
-    BOOKED: 'Booked'
-  };
-
-  const formatDate = (date) => {
-    let formatStyle = 'DD-MMM-YYYY';
-    return date ? moment(date).format(formatStyle) : null;
+  const customerTypes = {
+    New: 'Pending',
+    Lead: 'Reminder',
+    Declined: 'Declined',
+    Closed: 'Closed',
+    Booked: 'Booked'
   };
 
   useEffect(() => {
@@ -89,7 +86,7 @@ const TourPackageInquiryListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
             onCLick={() =>
-              navigate('/package-booking-inquiry-create', {
+              navigate(PACKAGE_BOOKING, {
                 state: {
                   inquiryId: row?.original.tourInquiryId,
                   selectedinquiryNumber: row?.original.inquiryNumber,
@@ -124,7 +121,7 @@ const TourPackageInquiryListComponent = () => {
     }),
     columnHelper.accessor('personalInfo', {
       header: () => <span>Personal Info</span>,
-
+      accessorFn: (row) => `${row?.name} ${row?.email}`,
       cell: ({ row }) => {
         return (
           <div className="d-flex flex-column">
@@ -141,11 +138,11 @@ const TourPackageInquiryListComponent = () => {
     columnHelper.accessor('dateOfInquiry', {
       header: () => <span>Date of Inquiry</span>,
       cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {dateFormatter(p.getValue())}
-          </div>
-        </>
+        <div
+          className="text-break d-flex gap-1 justify-content-center"
+          style={{ whiteSpace: 'pre-line' }}>
+          {p.getValue()}
+        </div>
       )
     }),
     columnHelper.accessor('mobileNumber', {
@@ -164,19 +161,21 @@ const TourPackageInquiryListComponent = () => {
     columnHelper.accessor('preferredJourneyDate', {
       header: () => <span>Preferred Date</span>,
       cell: (p) => (
-        <>
-          <div className="text-break">{formatDate(p.getValue())}</div>
-        </>
+        <div
+          className="text-break d-flex gap-1 justify-content-center"
+          style={{ whiteSpace: 'pre-line' }}>
+          {p.getValue()}
+        </div>
       )
     }),
     columnHelper.accessor('nextReminderDate', {
       header: () => <span>Next Reminder Date</span>,
       cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {formatDate(p.getValue())}
-          </div>
-        </>
+        <div
+          className="text-break d-flex gap-1 justify-content-center"
+          style={{ whiteSpace: 'pre-line' }}>
+          {p.getValue()}
+        </div>
       )
     }),
     columnHelper.accessor('requirement', {
@@ -186,10 +185,8 @@ const TourPackageInquiryListComponent = () => {
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
         return (
-          <div>
-            <span className="class-for-name">
-              {row.original.inquiryStatus === 'NEW' ? 'New' : 'Lead'}
-            </span>
+          <div className="class-for-name  d-flex gap-1 justify-content-center">
+            {customerTypes[row.original.inquiryStatus]}
           </div>
         );
       }
@@ -199,10 +196,8 @@ const TourPackageInquiryListComponent = () => {
       header: () => <span>Status</span>,
       cell: ({ row }) => {
         return (
-          <div>
-            <span className="class-for-name">
-              {status[row.original.inquiryStatus]}
-            </span>
+          <div className="class-for-name  d-flex gap-1 justify-content-center">
+            {row.original.inquiryStatus}
           </div>
         );
       }
@@ -253,7 +248,7 @@ const TourPackageInquiryListComponent = () => {
                   onChange={handleRadioChange}
                   defaultChecked={!!state}
                   // checked={hajjUmrahPackage}
-                  style={{ height: '20px', width: '20px' }}
+                  style={{ height: '20px', width: '20px'  }}
                 />
                 <label htmlFor="hajj" className="ms-2">
                   <span style={{ fontSize: '18px' }}>Hajj Package</span>
@@ -264,11 +259,13 @@ const TourPackageInquiryListComponent = () => {
         </div>
       </div>
       <div>
-        <CustomTourTableClient
-          columns={PackageInquiryColumns}
-          data={packageInquiries?.content}
-          title="Tour Package Inquiry List"
-        />
+        {!allPackageInquiriesLoading && (
+          <CustomTourTableClient
+            columns={PackageInquiryColumns}
+            data={packageInquiries?.content}
+            title="Tour Package Inquiry List"
+          />
+        )}
       </div>
     </Fragment>
   );
