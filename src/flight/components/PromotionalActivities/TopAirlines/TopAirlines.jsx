@@ -298,14 +298,6 @@ const TopAirlines = () => {
                             }
                             registerName={'image'}
                           />
-                          {topAirlineUpdate?.imageUrl && (
-                            <a
-                              href={topAirlineUpdate?.imageUrl}
-                              target="_blank"
-                              rel="noopener noreferrer">
-                              Click to view
-                            </a>
-                          )}
                         </div>
                       </div>
                     </div>

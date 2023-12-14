@@ -13,6 +13,7 @@ import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 import TopAirlinesDraggableItem from './TopAirlinesDraggableItem';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 
 const TopAirlinesTable = ({
   topAirlinesData,
@@ -108,7 +109,7 @@ const TopAirlinesTable = ({
 
         {topAirlinesLoading || reorderLoading ? (
           <TableLoaderSkeleton rowCount={topAirlinesData?.length ?? 5} />
-        ) : (
+        ) : topAirlinesData?.length > 0 ? (
           <tbody>
             <DndContext
               collisionDetection={closestCenter}
@@ -127,6 +128,14 @@ const TopAirlinesTable = ({
                 ))}
               </SortableContext>
             </DndContext>
+          </tbody>
+        ) : (
+          <tbody>
+            <tr>
+              <td colSpan={99} className="text-center py-3">
+                <div className="text-primary fs-5">No data available.</div>
+              </td>
+            </tr>
           </tbody>
         )}
       </Table>

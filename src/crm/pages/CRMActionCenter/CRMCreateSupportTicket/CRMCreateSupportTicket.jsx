@@ -23,7 +23,7 @@ const CRMCreateSupportTicket = () => {
   ]);
 
   //.........getting user data loading.........//
-  const { data, isFetching: userisFetching } = useQuery(
+  const { isFetching: userisFetching } = useQuery(
     [`/api/Support/GetB2CUserByPhoneOrEmail?item=${searchTxt}`, searchTxt],
 
     {
