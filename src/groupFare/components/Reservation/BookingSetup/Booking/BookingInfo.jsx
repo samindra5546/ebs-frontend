@@ -1,17 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+import { useWatch } from 'react-hook-form';
 import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import AirportSelectInputController from '../../../../../flight/components/Common/FormComponents/AirportSelectInputController';
 import SelectInputController from '../../../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormBuilder from '../../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../../../../flight/components/Common/FormComponents/TextAreaInputController';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import flightAPI from '../../../../../flight/helpers/flightAPI';
-import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 import { getCurrentDate } from '../../../../../utilities/dateFormatter';
-import { useWatch } from 'react-hook-form';
+import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const BookingInfo = ({ control }) => {
   const { data: { data: airports = [] } = {} } = useQuery([
@@ -79,18 +78,20 @@ const BookingInfo = ({ control }) => {
       name: 'originAirportCode',
       label: 'From',
       required: true,
-      controller: AirportSelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
-        options: airports
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
       name: 'destinationAirportCode',
       label: 'To',
       required: true,
-      controller: AirportSelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
-        options: airports
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
@@ -180,4 +181,3 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
-
