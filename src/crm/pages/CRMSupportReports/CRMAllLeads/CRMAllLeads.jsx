@@ -42,6 +42,11 @@ const CRMAllLeads = () => {
               onClick={() => navigate('/crm-create-lead')}>
               +Create
             </button>
+            <button
+              className="btn btn-warning"
+              onClick={() => navigate('/crm-leads-upload')}>
+              Upload
+            </button>
           </div>
         </div>
         <div></div>

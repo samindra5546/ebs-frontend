@@ -123,7 +123,6 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
       onSuccess: (response) => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
-        reset();
         setB2cDeleteServiceId('');
       }
     });
