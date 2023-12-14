@@ -67,12 +67,18 @@ const TopAirlines = () => {
         .mixed()
         .oneOf(airlineDataId ?? [], 'Airline is required')
         .required('Airline is required'),
-      image: yup
-        .mixed()
-        .test('fileSize', 'Maximum file size 3MB', (value) => {
-          return value?.size <= 3000000;
-        })
-        .required('Image is required')
+      image: yup.lazy((value) => {
+        if (typeof value === 'object') {
+          return yup
+            .mixed()
+            .test('fileSize', 'Maximum file size 3MB', (value) => {
+              return value?.size <= 3000000;
+            })
+            .required('Image is required');
+        } else {
+          return yup.string().required();
+        }
+      })
     })
     .required();
 
