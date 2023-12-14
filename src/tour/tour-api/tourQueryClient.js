@@ -22,7 +22,9 @@ export const useTourQuery = (
   queryParam = {}
 ) => {
   return useQuery(
-    [queryKey],
+    Array.isArray(queryKey)
+      ? [...queryKey, apiEndPoint]
+      : [queryKey, apiEndPoint],
     async () => {
       const { data } = await tourBackEnd.get(apiEndPoint, {
         params: queryParam
@@ -47,7 +49,13 @@ export const useTourPost = (apiEndPoint, options = {}, config) =>
   useMutation(
     (payload) =>
       mutationToaster(tourBackEnd.post(apiEndPoint, payload, config)),
-    { ...options }
+    {
+      ...options,
+      onSuccess: (res) => {
+        tourQueryClient.invalidateQueries(apiEndPoint);
+        return options?.onSuccess(res);
+      }
+    }
   );
 
 export const useTourPut = (apiEndPoint, options, config = {}) =>
@@ -90,3 +98,4 @@ export const useTourPostFile = (apiEndPoint, options = {}, config) =>
       }
     }
   );
+
