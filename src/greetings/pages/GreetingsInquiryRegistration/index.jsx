@@ -9,7 +9,10 @@ import SimpleFormActions from '../../../flight/components/Common/FormComponents/
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
+import {
+  getCurrentDate,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
 import { validateEmail } from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
@@ -72,7 +75,8 @@ const GreetingsInquiryRegistration = () => {
       required: true,
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDate()
       }
     },
     {
