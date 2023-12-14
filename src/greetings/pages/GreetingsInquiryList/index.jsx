@@ -11,6 +11,7 @@ import TableSearchBar from '../../../flight/components/Common/TableComponents/Ta
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 import greetingsAPI from '../../helpers/greetingsAPI';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
@@ -31,15 +32,6 @@ const GreetingsInquiryList = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'requestDate',
-      headerName: 'Date of Inquiry',
-      renderCell: ({ value }) => prettyDateTime(value, true)
-    },
-    {
-      field: 'requestCode',
-      headerName: 'Request Id'
-    },
-    {
       field: 'customerName',
       headerName: 'Personal Info',
       renderCell: ({ value, row }) => (
@@ -53,6 +45,15 @@ const GreetingsInquiryList = () => {
           )}
         </>
       )
+    },
+    {
+      field: 'requestDate',
+      headerName: 'Date of Inquiry',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'requestCode',
+      headerName: 'Request Id'
     },
     {
       field: 'phone',
@@ -121,6 +122,11 @@ const GreetingsInquiryList = () => {
     '/api/Booking/GetDropdownForPaymentStatus'
   ]);
 
+  const mappedPaymentStatus = paymentStatusOptions?.map((item) => ({
+    id: item?.id,
+    name: convertToTitleCase(item?.name)
+  }));
+
   const searchFields = [
     {
       name: 'CustomerName'
@@ -146,7 +152,7 @@ const GreetingsInquiryList = () => {
       name: 'PaymentStatus',
       controller: SelectInputController,
       inputProps: {
-        options: paymentStatusOptions
+        options: mappedPaymentStatus
       }
     }
   ];
