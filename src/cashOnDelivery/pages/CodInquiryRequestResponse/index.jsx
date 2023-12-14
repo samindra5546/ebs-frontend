@@ -28,19 +28,24 @@ const CodInquiryRequestResponse = () => {
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
     .object({
-      destinationCountryId: yup
-        .number('Destination country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Destination country must be a whole number')
-        .required('Destination country is required'),
-      journeyDate: yup.string().required('Journey date is required'),
-      returnDate: yup.string().required('Return date is required'),
-      numberOfTravelers: yup
-        .number('Number of travellers is required')
-        .typeError('Number of travellers must be a number')
-        .integer('Number of travellers must be a whole number')
-        .min(1, 'Number of travellers must be greater than 0')
-        .required('Number of travellers is required'),
+      flightType: yup
+        .number()
+        .typeError('Flight type is required')
+        .required('Flight type is required'),
+      cabinClassId: yup
+        .number()
+        .typeError('Cabin class is required')
+        .required('Cabin class is required'),
+      // originAirportCode: yup.string().required('From airport is required'),
+      // destinationAirportCode: yup.string().required('To airport is required'),
+      // journeyDate: yup.string().required('Journey date is required'),
+      // returnDate: yup.string().required('Journey date is required'),
+      // numberOfTravelers: yup
+      //   .number('Number of travellers is required')
+      //   .typeError('Number of travellers must be a number')
+      //   .integer('Number of travellers must be a whole number')
+      //   .min(1, 'Number of travellers must be greater than 0')
+      //   .required('Number of travellers is required'),
       cashOnDeliveryInquiryResponses: yup
         .object({
           inquiryStatus: yup
@@ -71,7 +76,7 @@ const CodInquiryRequestResponse = () => {
   // ]);
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
-    '/api/Inquiry/DropdownForInquiryResponseStatus'
+    '/api/CashOnDeliveryInquiry/GetDropdownForInquiryResponseStatus'
   ]);
 
   const { data: { data: airportOptions = [] } = {} } = useQuery([
@@ -233,7 +238,7 @@ const CodInquiryRequestResponse = () => {
     setValue('cashOnDeliveryInquiryResponses.id', data?.id);
     setValue(
       'cashOnDeliveryInquiryResponses.inquiryStatus',
-      data?.inquiryStatusId
+      data?.inquiryStatus
     );
     setValue(
       'cashOnDeliveryInquiryResponses.responseMessage',
@@ -246,7 +251,7 @@ const CodInquiryRequestResponse = () => {
 
     window.scrollTo({
       behavior: 'smooth',
-      top: 600
+      top: 800
     });
   };
   //#endregion
@@ -348,9 +353,9 @@ const CodInquiryRequestResponse = () => {
   });
 
   const handleFormSubmit = (data) => {
-    data['id'] = inquiryRequestDetails?.codBookingId;
-    data['cashOnDeliveryInquiryResponses'].bookingId =
-      inquiryRequestDetails?.codBookingId;
+    data['id'] = inquiryRequestDetails?.id;
+    data['cashOnDeliveryInquiryResponses'].cashonDeliveryInquiryId =
+      inquiryRequestDetails?.id;
 
     inquiryResponseMutation(data);
   };

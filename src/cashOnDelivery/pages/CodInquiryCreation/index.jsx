@@ -26,8 +26,14 @@ const CodInquiryCreation = () => {
       phone: yup.string().required('Phone is required'),
       email: validateEmail().required('Email is required'),
       deliveryAddress: yup.string().required('Delivery address is required'),
-      flightType: yup.number().required('Flight type is required'),
-      cabinClassId: yup.number().required('Cabin class is required'),
+      flightType: yup
+        .number()
+        .typeError('Flight type is required')
+        .required('Flight type is required'),
+      cabinClassId: yup
+        .number()
+        .typeError('Cabin class is required')
+        .required('Cabin class is required'),
       originAirportCode: yup.string().required('From airport is required'),
       destinationAirportCode: yup.string().required('To airport is required'),
       journeyDate: yup.string().required('Journey date is required'),
