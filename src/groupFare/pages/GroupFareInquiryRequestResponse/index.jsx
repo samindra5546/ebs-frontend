@@ -21,6 +21,7 @@ import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 
 const GroupFareInquiryRequestResponse = () => {
   const [idForEmail, setIdForEmail] = useState(false);
@@ -82,6 +83,13 @@ const GroupFareInquiryRequestResponse = () => {
   const { data: { data: tripTypes = [] } = {} } = useQuery([
     '/api/Inquiry/GetDropdownForTripType'
   ]);
+
+    const tripTypesData = tripTypes.map((type) => {
+      return {
+        id: type.id,
+        name: convertToTitleCase(type.name)
+      };
+    });
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
     ['/api/CommonDropdown/DropdownForCabinClasses'],
@@ -145,7 +153,7 @@ const GroupFareInquiryRequestResponse = () => {
       label: 'Travel Type',
       controller: SelectInputController,
       inputProps: {
-        options: tripTypes
+        options: tripTypesData
       }
     },
     {
@@ -413,3 +421,5 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
+
+
