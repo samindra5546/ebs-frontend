@@ -13,7 +13,6 @@ import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 import TopAirlinesDraggableItem from './TopAirlinesDraggableItem';
-import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 
 const TopAirlinesTable = ({
   topAirlinesData,
