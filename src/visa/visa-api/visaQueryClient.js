@@ -7,7 +7,7 @@ export const visaQueryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
-      refetchOnMount: false,
+      refetchOnMount: true,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       queryFn: visaBackEnd
@@ -57,14 +57,32 @@ export const useVisaPut = (apiEndPoint, options, config = {}) =>
   useMutation(
     (payload) =>
       visaMutationToaster(visaBackEnd.put(apiEndPoint, payload, config)),
-    { ...options }
+    {
+      ...options,
+      onSuccess: (res) => {
+        visaQueryClient.invalidateQueries({
+          queryKey: apiEndPoint,
+          exact: false
+        });
+        return options?.onSuccess(res);
+      }
+    }
   );
 
 export const useVisaPatch = (apiEndPoint, options, config = {}) =>
   useMutation(
     (payload) =>
       visaMutationToaster(visaBackEnd.patch(apiEndPoint, payload, config)),
-    { ...options }
+    {
+      ...options,
+      onSuccess: (res) => {
+        visaQueryClient.invalidateQueries({
+          queryKey: apiEndPoint,
+          exact: false
+        });
+        return options?.onSuccess(res);
+      }
+    }
   );
 
 export const useVisaDelete = (apiEndPoint, options, config = {}) =>
@@ -72,7 +90,14 @@ export const useVisaDelete = (apiEndPoint, options, config = {}) =>
     (id) =>
       visaMutationToaster(visaBackEnd.delete(`${apiEndPoint}/${id}`, config)),
     {
-      ...options
+      ...options,
+      onSuccess: (res) => {
+        visaQueryClient.invalidateQueries({
+          queryKey: apiEndPoint,
+          exact: false
+        });
+        return options?.onSuccess(res);
+      }
     }
   );
 
