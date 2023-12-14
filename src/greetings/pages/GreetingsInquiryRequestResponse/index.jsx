@@ -16,7 +16,7 @@ import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoadin
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import {
-  getCurrentDate,
+  getCurrentDateTime,
   prettyDateTime
 } from '../../../utilities/dateFormatter';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
@@ -38,7 +38,14 @@ const GreetingsInquiryRequestResponse = () => {
             .typeError('Number of travellers must be a number')
             .integer('Number of travellers must be a whole number')
             .min(1, 'Number of travellers must be greater than 0')
-            .required('Number of travellers is required')
+            .max(999, 'Number of travellers must not more than 3 digits')
+            .required('Number of travellers is required'),
+          flightNumber: yup
+            .string()
+            .trim()
+            .required('Flight number is required'),
+          flightDate: yup.string().required('Flight date is required'),
+          airportCode: yup.string().required('Airport is required')
         })
         .required(),
       inquiryResponse: yup
@@ -60,7 +67,7 @@ const GreetingsInquiryRequestResponse = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, reset } = useForm({
+  const { control, handleSubmit, setValue, reset, watch } = useForm({
     resolver: yupResolver(inquiryResponseSchema),
     mode: 'all',
     defaultValues: { inquiryResponse: { id: 0 } }
@@ -109,7 +116,7 @@ const GreetingsInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'phone',
+      name: 'inquiryRegistration.phone',
       label: 'Customer Phone',
       required: true,
       controller: PhoneNumberInputController,
@@ -121,18 +128,12 @@ const GreetingsInquiryRequestResponse = () => {
     {
       name: 'inquiryRegistration.flightNumber',
       label: 'Flight Number',
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
+      required: true
     },
     {
       name: 'inquiryRegistration.flightDate',
       label: 'Flight Date',
       required: true,
-      inputProps: {
-        readOnly: true
-      },
       controller: DatePickerController
     },
     {
@@ -159,7 +160,8 @@ const GreetingsInquiryRequestResponse = () => {
       required: true,
       controller: DatePickerController,
       inputProps: {
-        min: getCurrentDate()
+        min: getCurrentDateTime(),
+        max: watch('inquiryRegistration.flightDate')
       }
     },
     {
@@ -379,4 +381,7 @@ const GreetingsInquiryRequestResponse = () => {
 };
 
 export default GreetingsInquiryRequestResponse;
+
+
+
 
