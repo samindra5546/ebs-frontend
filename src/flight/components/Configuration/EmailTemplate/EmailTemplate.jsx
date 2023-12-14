@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import flightAPI from '../../../../flight/helpers/flightAPI';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import mutationToaster from '../../../helpers/mutationToaster';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import useUrlPagination from '../../../hooks/useUrlPagination';
@@ -13,6 +12,7 @@ import RichTextEditor from '../../Common/RichTextEditor';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import EmailTemplateTable from './EmailTemplateTable';
+import ReactSelectInputController from '../../Common/FormComponents/ReactSelectInputController';
 
 const EmailTemplate = () => {
   const inputFormRef = useRef(null);
@@ -28,14 +28,21 @@ const EmailTemplate = () => {
   // validation schema
   const validationSchema = yup
     .object({
-      notificationAreaId: yup.mixed().required('Notification area is required'),
-      notificationReceiverId: yup.mixed().required('Select one receiver type'),
+      notificationAreaId: yup
+        .string()
+        .min(1, 'Notification area is required')
+        .required('Notification area is required'),
+      notificationReceiverId: yup
+        .string()
+        .min(1, 'Receiver is required')
+        .required('Receiver area is required'),
       subject: yup.string().trim().required('Subject is required')
     })
     .required();
 
   // Module submit form
   const {
+    control,
     register,
     handleSubmit,
     setValue,
@@ -146,7 +153,7 @@ const EmailTemplate = () => {
   };
 
   const setFormData = (data) => {
-    setValue('notificationAreaId', `${data?.notificationAreaId}`);
+    setValue('notificationAreaId', data?.notificationAreaId);
     setValue('notificationReceiverId', `${data?.notificationReceiverId}`);
     setValue('subject', data?.subject);
     setValue('body', data?.body);
@@ -168,7 +175,6 @@ const EmailTemplate = () => {
   const handleCopy = async (text) => {
     try {
       const textToCopy = text;
-      await navigator.clipboard.writeText(textToCopy);
       setMailFormatVal(textToCopy);
       let insertIndex = editorData.length - 4;
       let modifiedString =
@@ -177,7 +183,6 @@ const EmailTemplate = () => {
         editorData.slice(insertIndex);
 
       setEditorData(modifiedString);
-      console.log(modifiedString);
     } catch (error) {
       console.error('Failed to copy text:', error);
     }
@@ -213,27 +218,11 @@ const EmailTemplate = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-notificationAreaId"
-                            name="notificationAreaId"
-                            {...register('notificationAreaId')}>
-                            <option value={''} hidden>
-                              Please select one
-                            </option>
-                            {notificationAreaData?.map(
-                              ({ name = '', id = '' }) => (
-                                <option value={id} key={id}>
-                                  {convertToTitleCase(name)}
-                                </option>
-                              )
-                            )}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors?.notificationAreaId?.message}
-                            </p>
-                          )}
+                          <ReactSelectInputController
+                            control={control}
+                            name={'notificationAreaId'}
+                            options={notificationAreaData ?? []}
+                          />
                         </div>
                       </div>
                       {/* Receiver  input */}
