@@ -159,6 +159,8 @@ const GreetingsInquiryRequestResponse = () => {
   ];
 
   const setFormValues = (data = {}) => {
+    reset();
+
     [
       'requestCode',
       'requestDate',

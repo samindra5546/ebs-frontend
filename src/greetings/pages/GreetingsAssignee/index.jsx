@@ -79,6 +79,8 @@ const GreetingsAssignee = () => {
   ];
 
   const setFormValues = (data) => {
+    reset();
+
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
@@ -179,6 +181,7 @@ const GreetingsAssignee = () => {
             <button
               className="btn btn-warning shadow btn-xs sharp me-1"
               title="Edit"
+              disabled={greetingIdForUpdate === row?.id}
               onClick={() => setGreetingsIdForUpdate(row?.id)}>
               <i className="fas fa-edit"></i>
             </button>
