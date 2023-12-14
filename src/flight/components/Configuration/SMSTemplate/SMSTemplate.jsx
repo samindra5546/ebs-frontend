@@ -166,7 +166,6 @@ const SMSTemplate = () => {
   const handleCopy = async (text) => {
     try {
       const textToCopy = text;
-      // await navigator.clipboard.writeText(textToCopy);
       let messageVal = getValues('message');
       let modiString = messageVal + textToCopy;
       setValue('message', modiString);
