@@ -7,11 +7,7 @@ const FormLabel = ({ title = '', id, required = false, xl = false }) => {
       htmlFor={id}
       style={{ fontSize: 19 }}>
       {title}
-      {required ? (
-        <span className="text-danger ps-1">*</span>
-      ) : (
-        <span> &nbsp; &nbsp;</span>
-      )}
+      {required && <span className="text-danger ps-1">*</span>}
     </label>
   );
 };

@@ -125,7 +125,7 @@ const TourPackageInquiryListComponent = () => {
     }),
     columnHelper.accessor('personalInfo', {
       header: () => <span>Personal Info</span>,
-
+      accessorFn: (row) => `${row?.name} ${row?.email}`,
       cell: ({ row }) => {
         return (
           <div className="d-flex flex-column">

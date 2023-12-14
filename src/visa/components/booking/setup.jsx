@@ -26,7 +26,6 @@ import VisaBookingPaymentTabBody from './payment-tab-body';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
-
   const [bookingId, setBookingId] = useState(state?.bookingId);
   const [inquiryNum, setInquiryNum] = useState(null);
   const [inquirySearch, setInquirySearch] = useState(null);
@@ -146,6 +145,7 @@ const VisaBookingSetup = () => {
     resolver: yupResolver(visaBookingSchema),
     defaultValues: defaultState
   });
+  console.log('🚀 ~ file: setup.jsx:144 ~ VisaBookingSetup ~ errors:', errors);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -408,6 +408,12 @@ const VisaBookingSetup = () => {
     setInquiryNum(bookingDetails?.inquiryNumber);
   }, [bookingDetails]);
 
+  useEffect(() => {
+    if (state?.inquiryNumber) {
+      setInquiryNum(state?.inquiryNumber);
+    }
+  }, [state]);
+
   return (
     <Fragment>
       <TourPageTitle
@@ -416,7 +422,7 @@ const VisaBookingSetup = () => {
       />
       <div className="d-flex justify-content-between align-items-center">
         <h2>Visa Service Booking</h2>
-        <CreateOrBackToList path="/visa-booking/list" title="Back to List" />
+        <CreateOrBackToList path="/visa-booking-list" title="Back to List" />
       </div>
 
       <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
@@ -818,6 +824,8 @@ const VisaBookingSetup = () => {
                           index={index}
                           name="visaBookingTravellerInfo"
                           nationalities={nationalities}
+                          remove={remove}
+                          totalItems={fields?.length}
                         />
                       ))
                     : null}
