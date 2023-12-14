@@ -192,7 +192,7 @@ const InquirySetup = () => {
       />
 
       <div className="px-2">
-        <h3 className="">Package Inquiry Response</h3>
+        <h2 className="">Package Inquiry Response</h2>
       </div>
 
       <Fragment>

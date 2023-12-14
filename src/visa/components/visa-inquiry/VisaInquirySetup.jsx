@@ -31,7 +31,7 @@ export const VisaInquirySetup = () => {
   const [mailData, setMailData] = useState({});
   const dashedPlaceholder = "---------------";
   const noErrorValueForSelect = "_";
-  const mobileNumberPattern = /^(\+?\d{9,15})$/;
+  const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
   const emailAddressPattern = /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
   const buttonBgColorPrimary = '#362465';
 

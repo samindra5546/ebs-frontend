@@ -390,13 +390,11 @@ export const LocationSetup = () => {
         pageContent="Location Setup"
       />
 
-      <div className='d-flex justify-content-between align-items-center p-1'>
-
+      <div className="d-flex justify-content-between align-items-center p-1">
         <h2>Location Setup</h2>
 
-      <CreateOrBackToList path="/location-list" title="Back to List" />
+        <CreateOrBackToList path="/location-list" title="Back to List" />
       </div>
-
 
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <Fragment>
@@ -652,7 +650,7 @@ export const LocationSetup = () => {
                                   className="form-select"
                                   // defaultValue={''}
                                   {...register('cityId')}>
-                                  <option>--Select--</option>
+                                  <option value="">--Select--</option>
                                   {cityResponse?.map((item) => (
                                     <option key={item?.id} value={item?.id}>
                                       {item?.cityName}
