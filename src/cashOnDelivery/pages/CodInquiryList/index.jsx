@@ -114,16 +114,13 @@ const CodInquiryList = () => {
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Booking"
-              // onClick={() =>
-              //   navigate(`/cod-booking-setup/${row?.codBookingId}`)
-              // }
-            >
+              onClick={() => navigate(`/cod-assign?inquiryId=${row?.id}`)}>
               <i className="fas fa-calendar-plus"></i>
             </button>
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Decline"
-              onClick={() => handleInquiryDecline(row?.codBookingId)}>
+              onClick={() => handleInquiryDecline(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
           </div>

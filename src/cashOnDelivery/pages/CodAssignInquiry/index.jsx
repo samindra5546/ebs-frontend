@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import * as yup from 'yup';
 import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
@@ -9,18 +10,23 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { scrollToForm } from '../../../utilities/helperUtils';
-import useCodCreate from '../../hooks/useCodCreate';
-import useCodDelete from '../../hooks/useCodDelete';
+import InquirySearchForm from '../../components/Assignee/InquirySearchForm';
 import useCodUpdate from '../../hooks/useCodUpdate';
 
 const CodAssignInquiry = () => {
-  const [codAssignIdForUpdate, setCodAssignIdForUpdate] = useState(null);
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
+  const [queryParam, setQueryParam] = useSearchParams();
+  const [inquiryId, setInquiryId] = useState(queryParam.get('inquiryId') || 0);
+  const [inquiryCode, setInquiryCode] = useState('');
+
+  const handleBookingCodeChange = (code = '') => {
+    setInquiryCode(code);
+    setInquiryId(0);
+  };
 
   //#region Assign Inquiry to COD Forms
   const codAssignSchema = yup
@@ -38,12 +44,7 @@ const CodAssignInquiry = () => {
 
   const formInputs = [
     {
-      name: 'requestId',
-      label: 'Inquiry Id',
-      required: true
-    },
-    {
-      name: 'cashOnDelivery',
+      name: 'assignedUserId',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -96,9 +97,11 @@ const CodAssignInquiry = () => {
   );
 
   const { data: { data: codAssignForUpdate = {} } = {} } = useQuery(
-    [`/api/CodAssign/Get/${codAssignIdForUpdate}`],
+    [
+      `/api/CashOnDeliveryInquiry/GetInquiryRegistrationById?RequestId=${inquiryId}&RequestCode=${inquiryCode}`
+    ],
     {
-      enabled: !!codAssignIdForUpdate,
+      // enabled: !!codAssignIdForUpdate,
       onSuccess: ({ data }) => {
         setFormValues(data);
       }
@@ -137,8 +140,7 @@ const CodAssignInquiry = () => {
       field: 'deliveryAddress'
     },
     {
-      field: 'cod',
-      headerName: 'COD'
+      field: 'assignedUserName'
     },
     {
       field: 'remarks'
@@ -151,16 +153,13 @@ const CodAssignInquiry = () => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <button
-              className="btn btn-warning shadow btn-xs sharp me-1"
-              title="Edit"
-              onClick={() => setCodAssignIdForUpdate(row?.id)}>
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="Response"
+              onClick={() => {
+                setInquiryId(row?.id);
+                setInquiryCode('');
+              }}>
               <i className="fas fa-edit"></i>
-            </button>
-            <button
-              onClick={() => handleCodAssignDelete(row?.id)}
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Delete">
-              <i className="fas fa-trash"></i>
             </button>
           </div>
         );
@@ -170,53 +169,23 @@ const CodAssignInquiry = () => {
   //#endregion
 
   //#region Assign Inquiry to COD Mutations
-  const { mutate: codAssignCreateMutation, isLoading: codAssignCreateLoading } =
-    useCodCreate({
-      endpoint: '/api/CodAssign/Add',
-      onSuccess: () => {
-        allCodAssignRefetch();
-        reset();
-      }
-    });
-
   const { mutate: codAssignUpdateMutation, isLoading: codAssignUpdateLoading } =
     useCodUpdate({
-      endpoint: '/api/CodAssign/Update',
+      endpoint: '/api/CashOnDeliveryInquiry/AssignCODUpdate',
       onSuccess: () => {
         reset();
-        setCodAssignIdForUpdate(null);
         allCodAssignRefetch();
       }
     });
 
-  const { mutate: codAssignDeleteMutation } = useCodDelete({
-    endpoint: '/api/CodAssign/Delete',
-    onSuccess: () => {
-      allCodAssignRefetch();
-    }
-  });
-
   const handleFormSubmit = (data) => {
-    if (codAssignIdForUpdate) {
-      data['id'] = codAssignIdForUpdate;
-      codAssignUpdateMutation(data);
-    } else {
-      codAssignCreateMutation(data);
-    }
+    data['id'] = codAssignForUpdate?.id;
+    codAssignUpdateMutation(data);
   };
 
   const handleFormReset = () => {
-    setCodAssignIdForUpdate(null);
     reset();
-  };
-
-  const handleCodAssignDelete = async (id) => {
-    if (!id) return;
-
-    const { isConfirmed } = await deleteConfirmation();
-    if (!isConfirmed) return;
-
-    codAssignDeleteMutation(id);
+    setQueryParam(() => ({}));
   };
 
   //#endregion
@@ -231,11 +200,16 @@ const CodAssignInquiry = () => {
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">
-            {!codAssignForUpdate?.id ? 'Add' : 'Update'} Assign
+            {!codAssignForUpdate?.assignedUserId ? 'Add' : 'Update'} Assign User
           </h4>
         </div>
         <div className="card-body">
           <form onSubmit={handleSubmit(handleFormSubmit)}>
+            <InquirySearchForm
+              bookingCodeQuery={codAssignForUpdate?.requestCode}
+              handleBookingCodeChange={handleBookingCodeChange}
+            />
+
             <SimpleFormBuilder
               isSingleColumn
               control={control}
@@ -245,8 +219,8 @@ const CodAssignInquiry = () => {
               isSingleColumn
               onFormReset={handleFormReset}
               onUpdateReset={() => setFormValues(codAssignForUpdate)}
-              isUpdating={!!codAssignForUpdate?.id}
-              isLoading={codAssignCreateLoading || codAssignUpdateLoading}
+              isUpdating={!!codAssignForUpdate?.assignedUserId}
+              isLoading={codAssignUpdateLoading}
             />
           </form>
         </div>
