@@ -98,7 +98,7 @@ export const ServiceWiseVisaSupplier = () => {
             />
 
             <div className="px-2">
-                <h3 className="">Service Wise Supplier</h3>
+                <h2 className="">Service Wise Supplier</h2>
             </div>
 
             <Fragment>

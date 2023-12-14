@@ -192,32 +192,6 @@ export const VisaServiceCreationStepOne = ({
         <div className="card">
           <div className="card-header">
             <h4 className="fw-bold">Visa Service Setup</h4>
-            <div className="text-nowrap d-flex align-items-center">
-              <label
-                role="button"
-                className="col-form-label user-select-none text-dark fw-bold"
-                htmlFor="isActive">
-                Status
-              </label>
-              <div className="form-check form-switch">
-                <input
-                  {...register('isActive')}
-                  style={{ marginLeft: '-20px' }}
-                  className="form-check-input"
-                  type="checkbox"
-                  role="switch"
-                  id="isActive"
-                />
-                {errors && (
-                  <p className="text-danger m-0">{errors?.isActive?.message}</p>
-                )}
-              </div>
-              <div
-                className="ms-2 fs-6 user-select-none fw-bold"
-                style={{ width: '4rem' }}>
-                {isActive ? 'Active' : 'Inactive'}
-              </div>
-            </div>
           </div>
           <div className="card-body">
             <div className="row mb-3">
@@ -356,6 +330,37 @@ export const VisaServiceCreationStepOne = ({
                   label="Disclaimer"
                   placeholder="Write Disclaimer"
                 />
+              </div>
+              <div className="col-xl-6">
+                <div className="text-nowrap d-flex align-items-center">
+                  <label
+                    role="button"
+                    className="col-lg-4 col-form-label user-select-none text-dark fw-bold"
+                    htmlFor="isActive">
+                    Status
+                  </label>
+                  <div className="form-check form-switch">
+                    <input
+                      {...register('isActive')}
+                     defaultChecked
+                      style={{ marginLeft: '-20px' }}
+                      className="form-check-input"
+                      type="checkbox"
+                      role="switch"
+                      id="isActive"
+                    />
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {errors?.isActive?.message}
+                      </p>
+                    )}
+                  </div>
+                  <div
+                    className="ms-2 fs-6 user-select-none fw-bold"
+                    style={{ width: '4rem' }}>
+                    {isActive ? 'Active' : 'Inactive'}
+                  </div>
+                </div>
               </div>
             </div>
             <Button
