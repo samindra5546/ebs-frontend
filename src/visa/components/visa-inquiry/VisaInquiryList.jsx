@@ -135,9 +135,7 @@ const VisaInquiryList = () => {
     console.log(data);
     const searchParam = {};
     data?.inquiryNumber
-      ? (searchParam.requestId = data?.inquiryNumber?.map(
-          (item) => item?.inquiryNumber
-        ))
+      ? (searchParam.requestId = data?.inquiryNumber?.map((item) => item?.id))
       : (searchParam.requestId = null);
     data?.country
       ? (searchParam.countryId = data?.country?.map((item) => item?.id))
