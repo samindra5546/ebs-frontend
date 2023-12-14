@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import flightAPI from '../../../../flight/helpers/flightAPI';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import mutationToaster from '../../../helpers/mutationToaster';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import useUrlPagination from '../../../hooks/useUrlPagination';
@@ -219,27 +218,6 @@ const EmailTemplate = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          {/* <select
-                            className="form-select"
-                            id="val-notificationAreaId"
-                            name="notificationAreaId"
-                            {...register('notificationAreaId')}>
-                            <option value={''} hidden>
-                              Please select one
-                            </option>
-                            {notificationAreaData?.map(
-                              ({ name = '', id = '' }) => (
-                                <option value={id} key={id}>
-                                  {convertToTitleCase(name)}
-                                </option>
-                              )
-                            )}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors?.notificationAreaId?.message}
-                            </p>
-                          )} */}
                           <ReactSelectInputController
                             control={control}
                             name={'notificationAreaId'}
