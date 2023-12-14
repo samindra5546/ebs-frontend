@@ -11,6 +11,7 @@ import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import formatDate from '../common/dateFormatter';
 import InquiryHistoryList from './InquiryHistoryList';
+import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -63,6 +64,12 @@ const InquirySetup = () => {
       nextReminderDate: yup
         .date()
         .min(new Date(), 'Next Reminder Date has to be upcoming days')
+        .when('inquiryStatus', {
+          is: 2, // matches the value for "Reminder" status
+          then: yup.date().required(
+            'Next Reminder Date is required for Reminder status'
+          )
+        })
     })
     .required();
 
@@ -426,31 +433,14 @@ const InquirySetup = () => {
                                     </label>
 
                                     <div className="col-lg-4">
-                                      <Controller
+                                      <CustomDatePicker
                                         control={control}
-                                        name="nextReminderDate"
-                                        // defaultValue={getCurrentDate}
-                                        render={({
-                                          field,
-                                          fieldState: { error }
-                                        }) => (
-                                          <>
-                                            <input
-                                              id="val-validFrom"
-                                              type="date"
-                                              // min={getCurrentDateTime}
-                                              className="form-control"
-                                              {...field}
-                                            />
-                                          </>
-                                        )}
+                                        name={`nextReminderDate`}
+                                        hideLabel
+                                        min={new Date()}
+                                        inlineLabel={false}
+                                        dateOnly
                                       />
-
-                                      {errors && (
-                                        <p className="text-danger m-0">
-                                          {errors?.nextReminderDate?.message}
-                                        </p>
-                                      )}
                                     </div>
                                   </div>
                                 </div>

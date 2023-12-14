@@ -11,7 +11,7 @@ import useTourUrlPagination from '../../../tour/hooks/useTourUrlPagination';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import formatDate from '../../../tour/components/common/dateFormatter';
 import { useVisaPost, useVisaQuery } from '../../visa-api/visaQueryClient';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -509,44 +509,15 @@ const InquirySetup = () => {
                                     </label>
 
                                     <div className="col-lg-4">
+                                      <CustomDatePicker
                                       
-
-                                     {/* <DatePickerController
-              id="nextReminderDate"
-              name={'nextReminderDate'}
-              control={control}
-              // min={
-              //   !updateHanderData?.id
-              //     ? getCurrentDateTime()
-              //     : updateHanderData?.validFrom
-              // }
-            />                                    */}
-                                   
-                                      <Controller
                                         control={control}
-                                        name="nextReminderDate"
-                                        // defaultValue={getCurrentDate}
-                                        render={({
-                                          field,
-                                          fieldState: { error }
-                                        }) => (
-                                          <>
-                                            <input
-                                              id="val-validFrom"
-                                              type="date"
-                                              // min={getCurrentDateTime}
-                                              className="form-control"
-                                              {...field}
-                                            />
-                                          </>
-                                        )}
+                                        name={`nextReminderDate`}
+                                        hideLabel
+                                        min={new Date()}
+                                        inlineLabel={false}
+                                        dateOnly
                                       />
-
-                                      {errors && (
-                                        <p className="text-danger m-0">
-                                          {errors?.nextReminderDate?.message}
-                                        </p>
-                                      )}
                                     </div>
                                   </div>
                                 </div>
