@@ -167,17 +167,6 @@ const CRMLeadsCreateForm = () => {
                     <span className="text-danger">&nbsp;*</span>
                   </label>
                   <div className="col-lg-12">
-                    {/* <input
-                      type="text"
-                      className="form-control"
-                      id="val-phone"
-                      name="val-phone"
-                      placeholder="Phone number"
-                      {...register('phone')}
-                    />
-                    {errors && (
-                      <p className="text-danger m-0">{errors.phone?.message}</p>
-                    )} */}
                     <PhoneNumberInputController
                       control={control}
                       name={`phone`}
