@@ -192,8 +192,10 @@ const InquirySetup = () => {
         pageContent="Inquiry Setup"
       />
 
-      <div className="px-2 my-4">
-        <h2 className="">Visa Inquiry Request Response</h2>
+      <div className="mt-2 mb-4">
+        <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
+          Visa Inquiry Request Response
+        </h1>
       </div>
 
       <Fragment>
@@ -509,9 +511,7 @@ const InquirySetup = () => {
                                     </label>
 
                                     <div className="col-lg-4">
-                                      
-
-                                     {/* <DatePickerController
+                                      {/* <DatePickerController
               id="nextReminderDate"
               name={'nextReminderDate'}
               control={control}
@@ -521,7 +521,7 @@ const InquirySetup = () => {
               //     : updateHanderData?.validFrom
               // }
             />                                    */}
-                                   
+
                                       <Controller
                                         control={control}
                                         name="nextReminderDate"
