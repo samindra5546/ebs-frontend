@@ -367,29 +367,6 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
 
               <div className="row mt-3 mb-4">
                 <div className="col-md-3">
-                  <label className="col-form-label" htmlFor="isActive">
-                    Status
-                  </label>
-                </div>
-                <div className="col-md-8 form-check form-switch mx-3">
-                  <input
-                    role="switch"
-                    className="form-check-input"
-                    type="checkbox"
-                    {...register('isActive')}
-                    id="isActive"
-                  />
-                  <label htmlFor="isActive" className="form-check-label">
-                    {activeStatus === true ? `Active` : `Inactive`}
-                  </label>
-                </div>
-                {errors && (
-                  <p className="text-danger m-0">{errors.isActive?.message}</p>
-                )}
-              </div>
-
-              <div className="row mt-3 mb-4">
-                <div className="col-md-3">
                   <label className="col-form-label" htmlFor="imageFile">
                     Visa Service Image
                     <span className="text-danger">&nbsp;*</span>
@@ -429,6 +406,29 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                     // registerpath={(v) => setValue(`image.path`, v?.path)}
                   />
                 </div>
+              </div>
+
+              <div className="row mt-3 mb-4">
+                <div className="col-md-3">
+                  <label className="col-form-label" htmlFor="isActive">
+                    Status
+                  </label>
+                </div>
+                <div className="col-md-8 form-check form-switch mx-3">
+                  <input
+                    role="switch"
+                    className="form-check-input"
+                    type="checkbox"
+                    {...register('isActive')}
+                    id="isActive"
+                  />
+                  <label htmlFor="isActive" className="form-check-label">
+                    {activeStatus === true ? `Active` : `Inactive`}
+                  </label>
+                </div>
+                {errors && (
+                  <p className="text-danger m-0">{errors.isActive?.message}</p>
+                )}
               </div>
 
               <div className="border py-4 px-2 ">
