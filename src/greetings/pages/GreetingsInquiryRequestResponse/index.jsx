@@ -123,7 +123,8 @@ const GreetingsInquiryRequestResponse = () => {
       label: 'Flight Date',
       required: true,
       inputProps: {
-        readOnly: true
+        readOnly: true,
+        dateOnly: true
       },
       controller: DatePickerController
     },
