@@ -29,13 +29,17 @@ const GreetingsBookings = () => {
     '/api/Booking/GetDropdownForPaymentStatus'
   ]);
 
+  const { data: { data: assigneesOptions = [] } = {} } = useQuery([
+    '/api/Assignee/DropdownForGreetingAssignees'
+  ]);
+
   const searchFields = [
     {
-      name: 'Name',
-      label: 'Customer Name'
-    },
-    {
-      name: 'FlightNumber'
+      name: 'AssigneeId',
+      controller: SelectInputController,
+      inputProps: {
+        options: assigneesOptions
+      }
     },
     {
       name: 'FromDate',
@@ -263,3 +267,4 @@ const GreetingsBookings = () => {
 };
 
 export default GreetingsBookings;
+
