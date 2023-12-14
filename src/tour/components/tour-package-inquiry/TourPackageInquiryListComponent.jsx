@@ -248,7 +248,7 @@ const TourPackageInquiryListComponent = () => {
                   onChange={handleRadioChange}
                   defaultChecked={!!state}
                   // checked={hajjUmrahPackage}
-                  style={{ height: '20px', width: '20px' }}
+                  style={{ height: '20px', width: '20px'  }}
                 />
                 <label htmlFor="hajj" className="ms-2">
                   <span style={{ fontSize: '18px' }}>Hajj Package</span>
@@ -259,11 +259,13 @@ const TourPackageInquiryListComponent = () => {
         </div>
       </div>
       <div>
-        <CustomTourTableClient
-          columns={PackageInquiryColumns}
-          data={packageInquiries?.content}
-          title="Tour Package Inquiry List"
-        />
+        {!allPackageInquiriesLoading && (
+          <CustomTourTableClient
+            columns={PackageInquiryColumns}
+            data={packageInquiries?.content}
+            title="Tour Package Inquiry List"
+          />
+        )}
       </div>
     </Fragment>
   );
