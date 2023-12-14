@@ -192,7 +192,7 @@ const InquirySetup = () => {
         pageContent="Inquiry Setup"
       />
 
-      <div className="px-2">
+      <div className="px-2 my-4">
         <h2 className="">Visa Inquiry Request Response</h2>
       </div>
 
