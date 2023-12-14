@@ -77,16 +77,16 @@ const AirTicketingReport = () => {
   });
 
   //onSubmit
-   const onSubmit = (data) => {
-     const searchQuery = Object.entries(data)
-       .filter((query = []) => Boolean(query[1]))
-       .map(([key, value]) => `${key}=${value}`)
-       .join('&');
+  const onSubmit = (data) => {
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
 
-     if (searchQuery) {
-       setApiUrl(searchQuery);
-     }
-   };
+    if (searchQuery) {
+      setApiUrl(searchQuery);
+    }
+  };
 
   return (
     <Fragment>

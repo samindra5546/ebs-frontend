@@ -37,4 +37,3 @@ const BookingCustomerInfo = ({ control }) => {
 };
 
 export default BookingCustomerInfo;
-

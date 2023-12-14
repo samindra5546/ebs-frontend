@@ -287,4 +287,3 @@ const GreetingsInquiryList = () => {
 };
 
 export default GreetingsInquiryList;
-
