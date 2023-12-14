@@ -70,7 +70,9 @@ const TravelerInformation = ({
             control={control}
             name={`${name}.${index}.dateOfBirth`}
             label="Date of Birth"
+            max={new Date()}
             inlineLabel={false}
+            dateOnly
           />
         </div>
         <div className="col-lg-4">
@@ -78,9 +80,11 @@ const TravelerInformation = ({
             control={control}
             name={`${name}.${index}.passportExpiryDate`}
             label="Passport Expiry Date"
+            min={new Date()}
             // labelCls="col-lg-5"
             // fieldCls="col-lg-7"
             inlineLabel={false}
+            dateOnly
           />
           {/* <CustomInput
           control={control}

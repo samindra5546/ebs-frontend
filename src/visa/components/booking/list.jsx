@@ -42,13 +42,10 @@ const VisaBookingList = () => {
     resolver: yupResolver(advanceSearchSchema),
     defaultValues: advanceSearchDefault
   });
-  console.log(
-    '🚀 ~ file: list.jsx:45 ~ VisaBookingList ~ getValues:',
-    getValues()
-  );
 
   const navigate = useNavigate();
   const { mutate, data, isLoading } = useVisaPost(`/visaBooking/getAll`, {
+    isDisableToaster: true,
     onSuccess: () => {
       isModalOpen && setIsModalOpen(false);
     }
@@ -89,7 +86,7 @@ const VisaBookingList = () => {
 
   const onSubmit = (data) => {
     console.log({ data });
-    if (data?.inquiryNumber?.inquiryNumber)
+    if (data?.inquiryNumber)
       queries.requestId = data?.inquiryNumber?.map((item) => item?.id);
     if (data?.service?.id)
       queries.visaServiceName = data?.service?.map((item) => item?.id);
