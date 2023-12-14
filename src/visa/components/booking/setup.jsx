@@ -824,6 +824,8 @@ const VisaBookingSetup = () => {
                           index={index}
                           name="visaBookingTravellerInfo"
                           nationalities={nationalities}
+                          remove={remove}
+                          totalItems={fields?.length}
                         />
                       ))
                     : null}
