@@ -11,6 +11,7 @@ import useTourUrlPagination from '../../../tour/hooks/useTourUrlPagination';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import formatDate from '../../../tour/components/common/dateFormatter';
 import { useVisaPost, useVisaQuery } from '../../visa-api/visaQueryClient';
+import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -191,8 +192,10 @@ const InquirySetup = () => {
         pageContent="Inquiry Setup"
       />
 
-      <div className="px-2">
-        <h3 className="">Visa Inquiry Request Response</h3>
+      <div className="mt-2 mb-4">
+        <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
+          Visa Inquiry Request Response
+        </h1>
       </div>
 
       <Fragment>
@@ -508,6 +511,17 @@ const InquirySetup = () => {
                                     </label>
 
                                     <div className="col-lg-4">
+                                      {/* <DatePickerController
+              id="nextReminderDate"
+              name={'nextReminderDate'}
+              control={control}
+              // min={
+              //   !updateHanderData?.id
+              //     ? getCurrentDateTime()
+              //     : updateHanderData?.validFrom
+              // }
+            />                                    */}
+
                                       <Controller
                                         control={control}
                                         name="nextReminderDate"

@@ -68,31 +68,33 @@ const StepFour = ({
         .notRequired(),
       netPrice: yup
         .number()
-        .typeError('Package cost price will be number')
+        .transform((val, orig) => (orig === '' ? 0 : val))
         .min(1, 'Net price must positive number!')
         .max(
           configs.MAX_INPUT_DIGIT,
           `Net price cannot be more than ${configs.MAX_INPUT_DIGIT}`
         )
+        .typeError('Package cost price will be number')
         .required('Net price required!'),
       isCurrentMarkupInPercentage: yup
         .boolean()
         .required('Current Markup type is required'),
       currentMarkUp: yup
         .number()
-        .typeError('Current Markup must be a number')
+        .transform((val, orig) => (orig === '' ? 0 : val))
         .min(0.0, 'Current Markup must be greater than 0')
         .max(
           configs.MAX_INPUT_DIGIT,
           `Current markup cannot be more than ${configs.MAX_INPUT_DIGIT}`
         )
+        .typeError('Current Markup must be a number')
         .nullable(),
       isDiscountInPercentage: yup
         .boolean()
         .required('Discount type is required!'),
       discount: yup
         .number()
-        .typeError('Discount must be a number')
+        .transform((val, orig) => (orig === '' ? 0 : val))
         .min(0, 'Discount must be greater than or equal to 0')
         .when(
           ['isDiscountInPercentage', 'netPrice', 'currentMarkUp'],
@@ -120,6 +122,7 @@ const StepFour = ({
             });
           }
         )
+        .typeError('Discount must be a number')
         .optional(),
       cancellationText: yup
         .string()
@@ -508,7 +511,6 @@ const StepFour = ({
                         id="netPrice"
                         className="form-control text-end"
                         defaultValue={stepFourDefaultData?.netPrice}
-                        placeholder="0"
                         onBlur={() => handleNumberFieldBlur('netPrice')}
                         onFocus={() => handleNumberFieldFocus('netPrice')}
                       />
@@ -598,7 +600,6 @@ const StepFour = ({
                         className="text-end form-control"
                         id="currentMarkupPer"
                         defaultValue={stepFourDefaultData?.currentMarkUp ?? 0}
-                        placeholder="0"
                         onBlur={() => handleNumberFieldBlur('currentMarkUp')}
                         onFocus={() => handleNumberFieldFocus('currentMarkUp')}
                       />
@@ -681,7 +682,6 @@ const StepFour = ({
                         min={0}
                         id="discountWeb"
                         className="text-end form-control"
-                        placeholder="0"
                         defaultValue={stepFourDefaultData?.discount ?? 0}
                         onBlur={() => handleNumberFieldBlur('discount')}
                         onFocus={() => handleNumberFieldFocus('discount')}

@@ -147,15 +147,12 @@ const GeneralPolicy = () => {
         pageContent="General Policy"
       />
 
+      <div className="d-flex justify-content-between align-items-center p-1">
+        <h2>General Policy Setup</h2>
+      </div>
+
       <div className="col-lg-12">
         <div className="card">
-          <div className="card-header">
-            <h1
-              className="card-title fw-bold fs-24"
-              style={{ color: '#362465' }}>
-              General Policy Setup
-            </h1>
-          </div>
           <div className="card-body">
             <div className="form-validation">
               <form
