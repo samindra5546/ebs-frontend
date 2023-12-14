@@ -67,24 +67,26 @@ export const visaBookingSchema = yup.object({
     .string()
     .max(300, 'Remarks not more than 300 character')
     .nullable(),
-  visaBookingTravellerInfo: yup.array().of(
-    yup.object().shape({
-      travellerName: yup
-        .string()
-        .max(350, 'Traveller name should be maximum 350 character')
-        .required('Traveller name is required')
-        .nullable(),
-      dateOfBirth: yup.string().optional().nullable(),
-      nationality: yup.string().optional().nullable(),
-      passportNumber: yup
-        .string()
-        .max(50, 'Passport number should be maximum 50 character')
-        .required('Passport number is required')
-        .nullable(),
-      passportExpiryDate: yup.string().optional().nullable()
-    })
-  ),
-  // .length(yup.ref('noOfTravellers')),
+  visaBookingTravellerInfo: yup
+    .array()
+    .of(
+      yup.object().shape({
+        travellerName: yup
+          .string()
+          .max(350, 'Traveller name should be maximum 350 character')
+          .required('Traveller name is required')
+          .nullable(),
+        dateOfBirth: yup.string().optional().nullable(),
+        nationality: yup.string().optional().nullable(),
+        passportNumber: yup
+          .string()
+          .max(50, 'Passport number should be maximum 50 character')
+          .required('Passport number is required')
+          .nullable(),
+        passportExpiryDate: yup.string().optional().nullable()
+      })
+    )
+    .length(yup.ref('noOfTravellers')),
   perPersonPrice: yup
     .number()
     .typeError('Per person price must be number')
