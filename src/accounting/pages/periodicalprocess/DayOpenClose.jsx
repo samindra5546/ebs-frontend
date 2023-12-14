@@ -121,7 +121,7 @@ const DayOpenClose = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title="Day Open and Closing"
+              title={DAYOC_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

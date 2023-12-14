@@ -53,7 +53,7 @@ export const BREADCRUMB_TEXT = {
   pprocess: {
     PPROCESS_TITLE_TXT: "Periodical Process",
 
-    DAYOC_TXT: "Day Open & Closing",
-    FISCAL_TXT: "Fiscal year closing",
+    DAYOC_TXT: "Day Open Closing",
+    FISCAL_TXT: "Fiscal Year Closing",
   },
 };

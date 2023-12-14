@@ -11,6 +11,8 @@ import usePost from '../../hooks/use-post.hook';
 import formatDate from '../../utils/formatDate';
 import CommonInputFields from '../common/CommonInputFields';
 import DayOpenCloseSchema from './validation/DayOpenSchema';
+import { BREADCRUMB_TEXT } from './../../utils/breadcrumbText';
+import { FORM_TEXTS } from './../../utils/formText';
 
 const CreateDayOpenClose = ({ refetch }) => {
   const [id, setId] = useState();
@@ -115,12 +117,13 @@ const CreateDayOpenClose = ({ refetch }) => {
               <Col>
                 <fieldset
                   className="border  rounded"
-                  style={{ marginBottom: '2%', paddingLeft: '2%' }}>
+                  style={{ marginBottom: '2%', paddingLeft: '1%' }}>
                   <legend className="float-none w-auto fs-4 fw-bold">
-                    {'Day Open / Closing'}
+                    {BREADCRUMB_TEXT.pprocess.DAYOC_TXT}
                   </legend>
-                  <div className="  pt-3">
-                    <div className="col-lg-6">
+
+                  <div className="row pt-3">
+                    <div className="col-xl-4">
                       <CommonInputFields
                         label="Branch "
                         errors={errors}
@@ -140,7 +143,7 @@ const CreateDayOpenClose = ({ refetch }) => {
                       />
                     </div>
 
-                    <div className="col-lg-6">
+                    <div className="col-xl-4">
                       <CommonInputFields
                         label="Day To Close"
                         errors={errors}
@@ -153,9 +156,9 @@ const CreateDayOpenClose = ({ refetch }) => {
                       />
                     </div>
 
-                    <div className="col-lg-6">
+                    <div className="col-xl-4">
                       <CommonInputFields
-                        label="Day To Be Open "
+                        label="Day To Open "
                         errors={errors}
                         type="date"
                         placeholder="Open Date"
@@ -171,7 +174,7 @@ const CreateDayOpenClose = ({ refetch }) => {
             </Row>
             <div className="d-flex align-items-center justify-content-center pt-1 gap-3">
               <Button type="submit" variant="primary" className="mt-2">
-                Confirm
+                {FORM_TEXTS.SUBMIT}
               </Button>
 
               <button
@@ -181,7 +184,7 @@ const CreateDayOpenClose = ({ refetch }) => {
                   reset();
                   setId(null);
                 }}>
-                Clear
+                {FORM_TEXTS.CLEAR}
               </button>
             </div>
           </form>
