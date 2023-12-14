@@ -13,6 +13,7 @@ export const TravellerStatusTable = forwardRef(({
 	bookingStatusList,
 	mailData,
 	prepareMailData,
+	selectedInquiryNumber,
 	customerRemarksRef,
 	initialTravellerStatus,
 	currentTravellerStatus,
@@ -76,7 +77,7 @@ export const TravellerStatusTable = forwardRef(({
           </tr>
         </thead>
 
-        {(travellerListLoading && bookingId) ? (
+        {(travellerListLoading && !selectedInquiryNumber) ? (
           <TableLoaderSkeleton />
         ) : (
           <tbody>
@@ -133,21 +134,19 @@ export const TravellerStatusTable = forwardRef(({
 						<div className="col-lg-12 p-0 text-end">
 							<button
 								type="submit"
-								className={`btn btn-lg me-4 py-4 ${!bookingId ? 'disabled' : ''}`}
+								className={`btn btn-lg me-4 ${!selectedInquiryNumber ? 'disabled' : ''}`}
 								style={{ backgroundColor: '#362465', color: '#fff' }}
-								onClick={() => {
-									handleBookingStatusUpdateSubmit();
-								}}>
+								onClick={() => handleBookingStatusUpdateSubmit()}>
 								Save
 							</button>
 							<button
 								type="button"
-								className={`btn btn-lg me-4 py-4 ${!bookingId ? 'disabled' : ''}`}
+								className={`btn btn-lg me-4 ${!selectedInquiryNumber ? 'disabled' : ''}`}
 								style={{
 									backgroundColor: '#fff',
 									border: '1px solid #362465'
 								}}
-								onClick={resetTravellerStatusDropdown}>
+								onClick={() => resetTravellerStatusDropdown()}>
 								Reset
 							</button>
 							<button
@@ -156,7 +155,7 @@ export const TravellerStatusTable = forwardRef(({
 									prepareMailData();
 									setShowMailModal(true);
 								}}
-								className={`btn btn-lg py-4 ${(!bookingId || customerRemarksRef.current.value.length > 300) ? 'disabled' : ''}`}
+								className={`btn btn-lg ${(!selectedInquiryNumber || customerRemarksRef?.current?.value?.length > 300) ? 'disabled' : ''}`}
 								style={{ backgroundColor: '#9568FF', color: '#fff' }}>
 								Send Mail
 							</button>
