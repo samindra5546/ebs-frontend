@@ -40,7 +40,7 @@ export const RefundPolicy = () => {
       .min(1, 'Name cannot be empty.')
       .max(500, 'Name cannot exceed 500 characters')
       .required('Policy Name is required'),
-    description: yup.string().trim().max(1200),
+    description: yup.string().trim(),
     status: yup.boolean(),
     policyMethods: yup
       .array()
@@ -249,18 +249,19 @@ export const RefundPolicy = () => {
         pageContent="Refund Policy"
       />
 
-      <CreateOrBackToList path={'/refund-policy-list'} title={'Back To List'} />
+      <div className="d-flex justify-content-between align-items-center p-1">
+        <h2>Refund Policy Setup</h2>
+
+        <CreateOrBackToList
+          path={'/refund-policy-list'}
+          title={'Back To List'}
+        />
+      </div>
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header">
-              <h1
-                className="card-title fw-bold fs-24"
-                style={{ color: '#362465' }}>
-                {refundPolicyId ? 'Update' : 'Add'} Refund Policy
-              </h1>
-            </div>
+            
             <div className="card-body">
               <div className="form-validation">
                 <form

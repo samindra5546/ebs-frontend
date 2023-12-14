@@ -89,6 +89,7 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
     }),
     columnHelper.accessor('tagIdentifier', {
       header: () => <span>Personal Info</span>,
+      accessorFn: (row) => `${row?.name} ${row?.email}`,
 
       cell: ({ row }) => {
         return (

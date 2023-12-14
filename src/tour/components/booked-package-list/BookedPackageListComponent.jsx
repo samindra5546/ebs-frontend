@@ -28,7 +28,6 @@ const BookedPackageListComponent = () => {
 
   const columnHelper = createColumnHelper();
 
-  const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null);
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
   const [queryState, setQueryState] = useState(0);
   const [showModal, setShowModal] = useState(false);
@@ -123,7 +122,7 @@ const BookedPackageListComponent = () => {
     }),
     columnHelper.accessor('personalInfo', {
       header: () => <span>Personal Info</span>,
-
+      accessorFn: (row) => `${row?.name} ${row?.email}`,
       cell: ({ row }) => {
         return (
           <div className="d-flex flex-column">

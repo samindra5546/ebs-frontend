@@ -35,6 +35,7 @@ export const VisaServiceCreationStepOne = ({
     setValue('visaServiceName', item.visaServiceName);
     setValue('validity', item.validity);
     setValue('maxStay', item.maxStay);
+    setValue('disclaimer', item.disclaimer);
     setValue('processingTime', item.processingTime);
     setValue('salesChannel', item.salesChannel);
     setValue('visaFeePerPerson', item.visaFeePerPerson);
@@ -185,7 +186,6 @@ export const VisaServiceCreationStepOne = ({
     setInheritedFromId(state?.inheritFromId);
   }, []);
 
-
   return (
     <div>
       <form id="stepOneForm" onSubmit={handleSubmit(onSubmit)}>
@@ -238,6 +238,7 @@ export const VisaServiceCreationStepOne = ({
                 <CustomSelect
                   name="inheritFrom"
                   control={control}
+                  placeholder="Write Inherit From - Visa Service Name"
                   label="Inherit From - Visa Service Name"
                   options={inheritFromVisaNameList?.map((item) => ({
                     label: item?.name,
@@ -255,12 +256,13 @@ export const VisaServiceCreationStepOne = ({
                   name="visaServiceName"
                   control={control}
                   label="Visa Service Name"
-                  placeholder="Visa Service Name"
+                  placeholder="Write Visa Service Name"
                 />
               </div>
               <div className="col-xl-6">
                 <CustomSelect
                   isRequired
+                  placeholder="Select Mode"
                   name="visaModeId"
                   control={control}
                   label="Visa Mode"
@@ -276,6 +278,7 @@ export const VisaServiceCreationStepOne = ({
               <div className="col-xl-6">
                 <CustomSelect
                   isRequired
+                  placeholder="Select Visa Type"
                   name="visaTypeId"
                   control={control}
                   label="Visa Type"
@@ -288,6 +291,7 @@ export const VisaServiceCreationStepOne = ({
               <div className="col-xl-6">
                 <CustomSelect
                   isRequired
+                  placeholder="Select Entry Type"
                   name="visaEntryTypeId"
                   control={control}
                   label="Entry Type"
@@ -336,6 +340,7 @@ export const VisaServiceCreationStepOne = ({
                   name="salesChannel"
                   control={control}
                   label="Sales Channel"
+                  placeholder="Select Sales Channel"
                   options={salesChannelList?.map((item) => ({
                     label: item?.name,
                     value: item?.id
@@ -343,11 +348,20 @@ export const VisaServiceCreationStepOne = ({
                 />
               </div>
             </div>
+            <div className="row mb-3">
+              <div className="col-xl-6">
+                <CustomInput
+                  name="disclaimer"
+                  control={control}
+                  label="Disclaimer"
+                  placeholder="Write Disclaimer"
+                />
+              </div>
+            </div>
             <Button
               style={{ display: 'none' }}
               ref={buttonstep1Ref}
-              onClick={() => {
-              }}
+              onClick={() => {}}
               type="submit">
               {' '}
               Submit
