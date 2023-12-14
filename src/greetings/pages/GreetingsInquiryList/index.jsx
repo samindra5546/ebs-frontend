@@ -66,6 +66,10 @@ const GreetingsInquiryList = () => {
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
+      field: 'airportName',
+      headerName: 'Airport'
+    },
+    {
       field: 'numberOfTravelers',
       headerName: 'Traverlers Number',
       bodyClasses: 'text-center'
