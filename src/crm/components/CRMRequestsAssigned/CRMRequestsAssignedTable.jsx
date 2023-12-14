@@ -35,7 +35,14 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
         </>
       )
     },
-
+    {
+      field: 'email',
+      headerName: <>Email</>
+    },
+    {
+      field: 'phone',
+      headerName: <>Phone</>
+    },
     {
       field: 'serviceName',
       headerName: <>service</>
@@ -56,7 +63,8 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
           <a
             href={value}
             target="_blank"
-            className="d-flex gap-2 align-items-center" rel="noreferrer">
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
             View attachment
             <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>

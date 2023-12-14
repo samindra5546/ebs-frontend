@@ -28,7 +28,14 @@ const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
         </>
       )
     },
-
+    {
+      field: 'email',
+      headerName: <>Email</>
+    },
+    {
+      field: 'phone',
+      headerName: <>Phone</>
+    },
     {
       field: 'serviceName',
       headerName: <>service</>
