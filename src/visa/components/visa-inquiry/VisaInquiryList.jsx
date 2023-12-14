@@ -8,7 +8,6 @@ import {
   DeclineAction,
   ResponseAction
 } from '../common/CustomVisaTableActions';
-import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 import {
   useVisaPatch,
   useVisaPost,
@@ -20,6 +19,7 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
+import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
@@ -34,6 +34,7 @@ const VisaInquiryList = () => {
     {
       onSuccess: (data) => {
         setIsModalOpen(false);
+        console.log(data?.data?.content);
         setSearchedResult(data?.data?.content);
       }
     }
@@ -66,10 +67,10 @@ const VisaInquiryList = () => {
 
   const advanceSearchSchema = yup
     .object({
-      inquiryNumber: yup.object().optional().nullable(),
-      country: yup.object().optional().nullable(),
+      inquiryNumber: yup.array().of(yup.object()).optional().nullable(),
+      country: yup.array().of(yup.object()).optional().nullable(),
       mode: yup.object().optional().nullable(),
-      name: yup.object().optional().nullable(),
+      name: yup.array().of(yup.object()).optional().nullable(),
       status: yup.number().optional().nullable(),
       fromDate: yup.string().nullable().optional(),
       toDate: yup.string().optional().nullable()
@@ -131,18 +132,19 @@ const VisaInquiryList = () => {
   });
 
   const onSubmit = (data) => {
+    console.log(data);
     const searchParam = {};
     data?.inquiryNumber
-      ? (searchParam.requestId = data?.inquiryNumber?.inquiryNumber)
+      ? (searchParam.requestId = data?.inquiryNumber?.map((item) => item?.id))
       : (searchParam.requestId = null);
     data?.country
-      ? (searchParam.countryId = data?.country?.id)
+      ? (searchParam.countryId = data?.country?.map((item) => item?.id))
       : (searchParam.countryId = null);
     data?.mode
       ? (searchParam.visaModeId = data?.mode?.id)
       : (searchParam.visaModeId = null);
     data?.name
-      ? (searchParam.customerName = data?.name?.name)
+      ? (searchParam.customerName = data?.name?.map((item) => item?.name))
       : (searchParam.customerName = null);
     data?.status
       ? (searchParam.status = data?.status)
@@ -357,7 +359,7 @@ const VisaInquiryList = () => {
               <i className="fa fa-filter"></i>
             </Button>
           </div>
-          <CustomVisaTableClient
+          <CustomTourTableClient
             columns={VisaInquiryColumns}
             data={isSearchOn ? searchedResult : visaInquiries?.content}
             title="Visa Inquiry List"

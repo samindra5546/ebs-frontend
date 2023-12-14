@@ -456,8 +456,8 @@ const VisaBookingSetup = () => {
                       control={control}
                       name="dateOfInquiry"
                       label="Request Date"
-                      conditions={{ disabled: true }}
                       isRequired
+                      readOnly
                     />
                   </div>
                 </div>

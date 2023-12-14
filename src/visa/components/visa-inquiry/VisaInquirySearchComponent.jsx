@@ -1,8 +1,10 @@
 import { Button, Modal } from 'react-bootstrap';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
-import CustomSearchable from '../../../tour/components/hook-form-components/CustomSearchable';
 import FormLabel from '../../../tour/components/common/FormLabel';
-import { CustomInput } from '../../../tour/components/hook-form-components';
+import {
+  CustomInput,
+  CustomSelect
+} from '../../../tour/components/hook-form-components';
 import { Controller } from 'react-hook-form';
 import React from 'react';
 
@@ -28,8 +30,8 @@ export const VisaInquirySearchComponent = ({
           <Modal.Title>Advance Search</Modal.Title>
           <IoIosCloseCircleOutline
             onClick={() => {
-                setIsModalOpen(false);
-                resetForm();
+              setIsModalOpen(false);
+              resetForm();
             }}
             style={{
               width: '32px',
@@ -42,12 +44,13 @@ export const VisaInquirySearchComponent = ({
         <Modal.Body>
           <div className="row g-4">
             <div className="col-lg-6">
-              <CustomSearchable
+              <CustomSelect
                 control={control}
                 name="inquiryNumber"
                 label="Request ID"
                 options={visaInquiries?.content}
                 inlineLabel={false}
+                isMultiSelect
                 conditions={{
                   getOptionLabel: (option) => option?.inquiryNumber,
                   getOptionValue: (option) => option?.inquiryNumber,
@@ -56,7 +59,7 @@ export const VisaInquirySearchComponent = ({
               />
             </div>
             <div className="col-lg-6">
-              <CustomSearchable
+              <CustomSelect
                 control={control}
                 name="mode"
                 label="Visa Mode"
@@ -70,12 +73,13 @@ export const VisaInquirySearchComponent = ({
               />
             </div>
             <div className="col-lg-6">
-              <CustomSearchable
+              <CustomSelect
                 control={control}
                 name="country"
                 label="Country"
                 options={countries}
                 inlineLabel={false}
+                isMultiSelect
                 conditions={{
                   getOptionLabel: (option) => option?.displayName,
                   getOptionValue: (option) => option?.id,
@@ -84,12 +88,13 @@ export const VisaInquirySearchComponent = ({
               />
             </div>
             <div className="col-lg-6">
-              <CustomSearchable
+              <CustomSelect
                 control={control}
                 name="name"
                 label="Booking Customer Name"
                 options={visaInquiries?.content}
                 inlineLabel={false}
+                isMultiSelect
                 conditions={{
                   getOptionLabel: (option) => option?.name,
                   getOptionValue: (option) => option?.name,
