@@ -11,7 +11,9 @@ const ReactSelectInputController = ({
   isMulti = false,
   isLoading = false,
   defaultValue = isMulti ? [] : '',
-  hideErrorMessage = false
+  hideErrorMessage = false,
+  labelKey = 'name',
+  valueKey = 'id'
 }) => {
   return (
     <Controller
@@ -24,12 +26,12 @@ const ReactSelectInputController = ({
             ? value
             : {
                 id: value,
-                name: options.find((o) => o.id === value)?.name
+                name: options.find((o) => o?.[valueKey] === value)?.name
               };
         }, [isMulti, value, options]);
 
         const handleSelectChange = (option) => {
-          const newValue = isMulti ? option : option?.id;
+          const newValue = isMulti ? option : option?.[valueKey];
           onChange(newValue);
         };
 
@@ -43,8 +45,8 @@ const ReactSelectInputController = ({
               components={{ MenuList: VirtualizedReactSelectMenu }}
               isDisabled={readOnly}
               options={options}
-              getOptionLabel={(option) => option?.name}
-              getOptionValue={(option) => option?.id}
+              getOptionLabel={(option) => option?.[labelKey]}
+              getOptionValue={(option) => option?.[valueKey]}
               classNamePrefix="select"
               placeholder={isMulti ? 'Select one or more' : '--- Select ---'}
               onChange={handleSelectChange}
