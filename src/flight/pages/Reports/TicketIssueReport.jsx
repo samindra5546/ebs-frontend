@@ -36,7 +36,7 @@ const TicketIssueReport = () => {
   //getting report data
   const { isLoading: allDataLoading, data: allData } = useQuery(
     [
-      `/api/Report/GetTicketIssueReport?PageNumber=${page}&PageSize=${size}${apiUrl}`
+      `/api/Report/GetTicketIssueReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
     ],
     {
       enabled: !!apiUrl,
@@ -78,9 +78,14 @@ const TicketIssueReport = () => {
 
   //onSubmit
   const onSubmit = (data) => {
-    setApiUrl(
-      `&FromDate=${data.fromDate}&ToDate=${data.toDate}&BookingId=${data.bookingId}&UserId=${data.userId}&TicketNumber=${data.ticketNumber}&AirlinePNR=${data.airlinePNR}&SupplierPNR=${data.supplierPNR}`
-    );
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    if (searchQuery) {
+      setApiUrl(searchQuery);
+    }
   };
 
   const paxLength = allData?.data?.data?.map((data) => data.paxInfoList.length);
@@ -134,7 +139,6 @@ const TicketIssueReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -152,7 +156,6 @@ const TicketIssueReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>

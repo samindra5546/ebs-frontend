@@ -6,6 +6,7 @@ import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
@@ -15,7 +16,10 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
+import {
+  getCurrentDateTime,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
 
@@ -34,7 +38,14 @@ const GreetingsInquiryRequestResponse = () => {
             .typeError('Number of travellers must be a number')
             .integer('Number of travellers must be a whole number')
             .min(1, 'Number of travellers must be greater than 0')
-            .required('Number of travellers is required')
+            .max(999, 'Number of travellers must not more than 3 digits')
+            .required('Number of travellers is required'),
+          flightNumber: yup
+            .string()
+            .trim()
+            .required('Flight number is required'),
+          flightDate: yup.string().required('Flight date is required'),
+          airportCode: yup.string().required('Airport is required')
         })
         .required(),
       inquiryResponse: yup
@@ -56,7 +67,7 @@ const GreetingsInquiryRequestResponse = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, reset } = useForm({
+  const { control, handleSubmit, setValue, reset, watch } = useForm({
     resolver: yupResolver(inquiryResponseSchema),
     mode: 'all',
     defaultValues: { inquiryResponse: { id: 0 } }
@@ -64,6 +75,10 @@ const GreetingsInquiryRequestResponse = () => {
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
     '/api/Inquiry/DropdownForInquiryResponseStatus'
+  ]);
+
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const formInputs = [
@@ -101,7 +116,7 @@ const GreetingsInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'phone',
+      name: 'inquiryRegistration.phone',
       label: 'Customer Phone',
       required: true,
       controller: PhoneNumberInputController,
@@ -113,20 +128,26 @@ const GreetingsInquiryRequestResponse = () => {
     {
       name: 'inquiryRegistration.flightNumber',
       label: 'Flight Number',
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
+      required: true
     },
     {
       name: 'inquiryRegistration.flightDate',
       label: 'Flight Date',
       required: true,
       inputProps: {
-        readOnly: true,
         dateOnly: true
       },
       controller: DatePickerController
+    },
+    {
+      name: 'inquiryRegistration.airportCode',
+      label: 'Airport',
+      required: true,
+      inputProps: {
+        options: airports,
+        valueKey: 'code'
+      },
+      controller: ReactSelectInputController
     },
     {
       name: 'inquiryRegistration.numberOfTravelers',
@@ -140,7 +161,11 @@ const GreetingsInquiryRequestResponse = () => {
       name: 'inquiryResponse.nextReminderDate',
       label: 'Next Reminder Date',
       required: true,
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        min: getCurrentDateTime(),
+        max: watch('inquiryRegistration.flightDate')
+      }
     },
     {
       name: 'inquiryResponse.inquiryStatus',
@@ -170,7 +195,8 @@ const GreetingsInquiryRequestResponse = () => {
       'phone',
       'flightNumber',
       'flightDate',
-      'numberOfTravelers'
+      'numberOfTravelers',
+      'airportCode'
     ].map((e) => {
       setValue(`inquiryRegistration.${e}`, data[e]);
     });

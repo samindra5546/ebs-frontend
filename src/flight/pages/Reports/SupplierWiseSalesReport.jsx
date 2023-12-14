@@ -190,7 +190,6 @@ const SupplierWiseSalesReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -208,7 +207,6 @@ const SupplierWiseSalesReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>

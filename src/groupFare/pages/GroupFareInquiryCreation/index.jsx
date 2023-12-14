@@ -15,10 +15,12 @@ import {
   getCurrentDate,
   prettyDateTime
 } from '../../../utilities/dateFormatter';
-import { scrollToForm } from '../../../utilities/helperUtils';
+import {
+  convertToTitleCase,
+  scrollToForm
+} from '../../../utilities/helperUtils';
 import { validateEmail } from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
-import AirportSelectInputController from '../../../flight/components/Common/FormComponents/AirportSelectInputController';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
@@ -29,6 +31,13 @@ const GroupFareInquiryCreation = () => {
   const { data: { data: tripTypes = [] } = {} } = useQuery([
     '/api/Inquiry/GetDropdownForTripType'
   ]);
+
+  const tripTypesData = tripTypes.map((type) => {
+    return {
+      id: type.id,
+      name: convertToTitleCase(type.name)
+    };
+  });
 
   const { data: { data: airports = [] } = {} } = useQuery([
     '/api/Common/DropdownForAirports'
@@ -116,25 +125,27 @@ const GroupFareInquiryCreation = () => {
       required: true,
       controller: SelectInputController,
       inputProps: {
-        options: tripTypes
+        options: tripTypesData
       }
     },
     {
       name: 'originAirportCode',
       label: 'From',
       required: true,
-      controller: AirportSelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
-        options: airports
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
       name: 'destinationAirportCode',
       label: 'To',
       required: true,
-      controller: AirportSelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
-        options: airports
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
@@ -149,6 +160,7 @@ const GroupFareInquiryCreation = () => {
     {
       name: 'returnDate',
       controller: DatePickerController,
+      required: Boolean(`${tripType}` !== '1'),
       inputProps: {
         dateOnly: true,
         min: watch('journeyDate'),

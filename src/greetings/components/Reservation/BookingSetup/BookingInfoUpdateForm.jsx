@@ -30,7 +30,8 @@ const BookingInfoUpdateForm = ({
         .number()
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.')
-        .min(1, 'Cannot be less than 1.'),
+        .min(1, 'Cannot be less than 1.')
+        .max(999, 'Number of travellers must not more than 3 digits'),
       serviceDescription: yup
         .string()
         .required('The field cannot be left blank.'),
@@ -152,3 +153,4 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
+

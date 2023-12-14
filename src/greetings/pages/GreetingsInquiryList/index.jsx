@@ -70,6 +70,10 @@ const GreetingsInquiryList = () => {
       renderCell: ({ value }) => dateFormatter(value)
     },
     {
+      field: 'airportName',
+      headerName: 'Airport'
+    },
+    {
       field: 'numberOfTravelers',
       headerName: 'Traverlers Number',
       bodyClasses: 'text-center'
@@ -139,17 +143,11 @@ const GreetingsInquiryList = () => {
     },
     {
       name: 'FromDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'ToDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'PaymentStatus',
@@ -289,3 +287,4 @@ const GreetingsInquiryList = () => {
 };
 
 export default GreetingsInquiryList;
+

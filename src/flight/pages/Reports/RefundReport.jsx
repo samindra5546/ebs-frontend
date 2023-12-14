@@ -35,7 +35,7 @@ const RefundReport = () => {
   //getting report data
   const { isLoading: allDataLoading, data: allData } = useQuery(
     [
-      `/api/Report/GetRefundReport?PageNumber=${page}&PageSize=${size}${apiUrl}`
+      `/api/Report/GetRefundReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
     ],
     {
       enabled: !!apiUrl,
@@ -77,9 +77,14 @@ const RefundReport = () => {
 
   //onSubmit
   const onSubmit = (data) => {
-    setApiUrl(
-      `&FromDate=${data.fromDate}&ToDate=${data.toDate}&BookingId=${data.bookingId}&UserId=${data.userId}&TicketNumber=${data.ticketNumber}&AirlinePNR=${data.airlinePNR}&SupplierPNR=${data.supplierPNR}`
-    );
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    if (searchQuery) {
+      setApiUrl(searchQuery);
+    }
   };
 
   return (
@@ -131,7 +136,6 @@ const RefundReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -149,7 +153,6 @@ const RefundReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>

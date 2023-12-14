@@ -31,6 +31,13 @@ const BookingInfo = ({ control }) => {
     '/api/Inquiry/GetDropdownForTripType'
   ]);
 
+  const tripTypesData = tripTypes.map((type) => {
+    return {
+      id: type.id,
+      name: convertToTitleCase(type.name)
+    };
+  });
+
   const { data: { data: supplierOptions = [] } = {} } = useQuery([
     '/api/Supplier/DropdownForGroupFareSuppliers'
   ]);
@@ -53,7 +60,7 @@ const BookingInfo = ({ control }) => {
       required: true,
       controller: SelectInputController,
       inputProps: {
-        options: tripTypes
+        options: tripTypesData
       }
     },
     {
