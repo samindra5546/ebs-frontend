@@ -98,7 +98,7 @@ const CodAssignInquiry = () => {
 
   const { data: { data: codAssignForUpdate = {} } = {} } = useQuery(
     [
-      `/api/CashOnDeliveryInquiry/GetInquiryRegistrationById?RequestId=${inquiryId}&RequestCode=${inquiryCode}`
+      `/api/CashOnDeliveryInquiry/GetAssignUserInfo?RequestId=${inquiryId}&RequestCode=${inquiryCode}`
     ],
     {
       // enabled: !!codAssignIdForUpdate,
@@ -204,12 +204,12 @@ const CodAssignInquiry = () => {
           </h4>
         </div>
         <div className="card-body">
-          <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <InquirySearchForm
-              bookingCodeQuery={codAssignForUpdate?.requestCode}
-              handleBookingCodeChange={handleBookingCodeChange}
-            />
+          <InquirySearchForm
+            bookingCodeQuery={codAssignForUpdate?.requestCode}
+            handleBookingCodeChange={handleBookingCodeChange}
+          />
 
+          <form onSubmit={handleSubmit(handleFormSubmit)}>
             <SimpleFormBuilder
               isSingleColumn
               control={control}

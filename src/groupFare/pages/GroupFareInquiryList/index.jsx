@@ -4,16 +4,16 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 import groupFareAPI from '../../helpers/groupFareAPI';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
 const GroupFareInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
@@ -306,4 +306,3 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
-

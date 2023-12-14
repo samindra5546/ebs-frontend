@@ -25,11 +25,11 @@ const InquirySearchForm = ({
         <div className="col-lg-2 me-4">
           <FormInputLabel required inputName="requestCode" label="Request ID" />
         </div>
-        <div className="col-lg-4 ms-5">
+        <div className="col-lg-3 ms-5">
           <TextInputController control={control} name="requestCode" />
         </div>
-        <div className={'col-lg-2'}>
-          <button type="submit" className="btn btn-primary w-100">
+        <div className={'col-lg-1'}>
+          <button type="submit" className="btn btn-primary w-100 p-0">
             Search
           </button>
         </div>

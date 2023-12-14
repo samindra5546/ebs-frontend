@@ -113,13 +113,14 @@ const CodInquiryList = () => {
             </button>
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
-              title="Booking"
+              title="Assign"
               onClick={() => navigate(`/cod-assign?inquiryId=${row?.id}`)}>
-              <i className="fas fa-calendar-plus"></i>
+              <i className="fas fa-user-plus"></i>
             </button>
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Decline"
+              disabled={inquiryIdForDecline === row?.id}
               onClick={() => handleInquiryDecline(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
@@ -157,25 +158,30 @@ const CodInquiryList = () => {
     if (!id) return;
     setInquiryIdForDecline(id);
 
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to decline the request?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    if (isConfirmed) {
+      await inquiryDeclineMutationAsync();
+      await handleDeclineMailSend(id);
+    }
+
+    setInquiryIdForDecline(null);
+  };
+
+  const handleDeclineMailSend = async (id) => {
     try {
       const { data } = await codAPI(
         `/api/Email/GetEmailInfoForInquiryDecline?bookingId=${id}`
       );
       const emailConfigs = data?.data;
-
-      const { isConfirmed } = await Swal.fire({
-        title: 'Do you want to decline the request?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#9568FF',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes',
-        cancelButtonText: 'No'
-      });
-
-      if (!isConfirmed) return;
-
-      await inquiryDeclineMutationAsync();
 
       const payload = {};
       payload['subject'] = emailConfigs?.subject;
@@ -192,10 +198,7 @@ const CodInquiryList = () => {
           'Email template not found, Please set the template.',
         icon: 'error'
       });
-
-      return;
     }
-    setInquiryIdForDecline(null);
   };
   //#endregion
 
