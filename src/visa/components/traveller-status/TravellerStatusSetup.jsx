@@ -23,7 +23,7 @@ export const TravellerStatusSetup = () => {
 	const customerEmailRef = useRef(null);
 	const customerRemarksRef = useRef(null);
 	const [remarksLengthError, setRemarksLengthError] = useState(false);
-	const [bookingId, setBookingId] = useState('');
+	const [bookingId, setBookingId] = useState(null);
 	const [initialBookingStatus, setInitialBookingStatus] = useState('');
 	const [selectedBookingStatus, setSelectedBookingStatus] = useState('');
 	const [travellerList, setTravellerList] = useState([]);
@@ -59,7 +59,7 @@ export const TravellerStatusSetup = () => {
 		setMenuIsOpen(false);
 		setIsManualSearch(false);
 		if (selectedItem) {
-			setBookingId(selectedItem?.value?.bookingId);
+			setBookingId(parseInt(selectedItem?.value?.bookingId));
 			bookingIdInquirySearchRefetch();
 			setSelectedInquiryNumber(selectedItem);
 			setMenuIsOpen(false);
@@ -121,7 +121,7 @@ export const TravellerStatusSetup = () => {
 						setMenuIsOpen(true);
 					} else {
 						if (response[0]?.value?.bookingId) {
-							setBookingId(response[0]?.value?.bookingId);
+							setBookingId(parseInt(response[0]?.value?.bookingId));
 						}
 						setSelectedInquiryNumber(response[0]);
 					}
@@ -159,14 +159,14 @@ export const TravellerStatusSetup = () => {
 	const { data: fetchedMailData, refetch: refetchMailData } = useVisaQuery(
 		['mail_data', bookingId],
 		`/email/getEmailData?id=${bookingId}&area=VISA_BOOKING_STATUS_UPDATE`, {
-			enabled: bookingId !== ''
+			enabled: !!bookingId
 		}
 	);
 
 	const { mutate: tsUpdateMutate } = useVisaPut(`/visaBooking/bookingTravellerStatus`, {
 		onSuccess: (response) => {
-			setInitialBookingStatus(selectedBookingStatus);
-			setInitialTravellerStatus(currentTravellerStatus);
+			setInitialBookingStatus(parseInt(selectedBookingStatus));
+			setInitialTravellerStatus(new Map(currentTravellerStatus));
 			refetchInquiryNumbers();
 			refetchMailData();
 		}
@@ -201,7 +201,7 @@ export const TravellerStatusSetup = () => {
 	const clearForm = () => {
 		setUseCustomSearchResult(false);
 		setSelectedInquiryNumber(null);
-		setBookingId('');
+		setBookingId(null);
 		setInitialBookingStatus('');
 		setSelectedBookingStatus('');
 		visaCountryRef.current.value = dashedPlaceholder;
@@ -211,7 +211,7 @@ export const TravellerStatusSetup = () => {
 		customerNameRef.current.value = dashedPlaceholder;
 		customerMobileRef.current.value = dashedPlaceholder;
 		customerEmailRef.current.value = dashedPlaceholder;
-		customerRemarksRef.current.value = "";
+		customerRemarksRef.current.value = '';
 		requestDateRef.current.value = dashedPlaceholder;
 		setTravellerList([]);
 	}
