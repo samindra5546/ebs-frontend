@@ -342,6 +342,7 @@ export const VisaServiceCreationStepOne = ({
                   <div className="form-check form-switch">
                     <input
                       {...register('isActive')}
+                     defaultChecked
                       style={{ marginLeft: '-20px' }}
                       className="form-check-input"
                       type="checkbox"
