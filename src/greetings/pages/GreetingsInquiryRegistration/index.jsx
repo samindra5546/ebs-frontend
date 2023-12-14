@@ -225,4 +225,3 @@ const GreetingsInquiryRegistration = () => {
 };
 
 export default GreetingsInquiryRegistration;
-

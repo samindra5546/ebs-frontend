@@ -267,4 +267,3 @@ const GreetingsBookings = () => {
 };
 
 export default GreetingsBookings;
-

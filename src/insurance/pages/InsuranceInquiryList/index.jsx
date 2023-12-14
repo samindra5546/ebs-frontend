@@ -302,4 +302,3 @@ const InsuranceInquiryList = () => {
 };
 
 export default InsuranceInquiryList;
-

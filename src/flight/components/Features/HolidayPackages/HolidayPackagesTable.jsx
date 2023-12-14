@@ -143,4 +143,3 @@ const HolidayPackagesTable = ({
 };
 
 export default HolidayPackagesTable;
-

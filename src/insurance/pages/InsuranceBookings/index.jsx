@@ -271,4 +271,3 @@ const InsuranceBookings = () => {
 };
 
 export default InsuranceBookings;
-
