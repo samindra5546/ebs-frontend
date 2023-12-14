@@ -186,7 +186,7 @@ const VisaBookingSetup = () => {
     ) {
       return true;
     } else {
-      setValue('courierFeeBooking', '');
+      setValue('courierFeeBooking', 0);
       return false;
     }
   }, [passportDeliveryMode, deliveryModes]);
@@ -456,8 +456,8 @@ const VisaBookingSetup = () => {
                       control={control}
                       name="dateOfInquiry"
                       label="Request Date"
-                      conditions={{ disabled: true }}
                       isRequired
+                      readOnly
                     />
                   </div>
                 </div>
@@ -523,7 +523,9 @@ const VisaBookingSetup = () => {
                         control={control}
                         name="preferredJourneyDate"
                         label="Preferred Date of Journey"
+                        min={new Date()}
                         isRequired
+                        dateOnly
                       />
                     </div>
                     <div className="col-lg-6">
@@ -569,22 +571,21 @@ const VisaBookingSetup = () => {
                     <div className="col-lg-6">
                       <CustomSelect
                         control={control}
-                        name="visaEntryType"
-                        label="Visa Entry Type"
-                        placeholder="Select visa entry type"
-                        options={selectedBookingDropdowns.visaEntryType}
-                        isRequired
-                        conditions={{ disabled: true, readOnly: true }}
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <CustomSelect
-                        control={control}
                         name="supplierId"
                         label="Supplier Name"
                         placeholder="Select Supplier Name"
                         options={suppliers}
                         isRequired
+                      />
+                    </div>
+                    <div className="col-lg-6">
+                      <CustomInput
+                        control={control}
+                        name="noOfTravellers"
+                        label="Number of travelers"
+                        placeholder="Number of travelers"
+                        isRequired
+                        conditions={{ disabled: true, readOnly: true }}
                       />
                     </div>
                   </div>
@@ -668,18 +669,6 @@ const VisaBookingSetup = () => {
                     <div className="col-lg-12">
                       <CustomInput
                         control={control}
-                        name="noOfTravellers"
-                        label="Number of travelers"
-                        placeholder="Number of travelers"
-                        labelCls="col-lg-2"
-                        fieldCls="col-lg-10"
-                        isRequired
-                        conditions={{ disabled: true, readOnly: true }}
-                      />
-                    </div>
-                    <div className="col-lg-12">
-                      <CustomInput
-                        control={control}
                         name="termsAndCondition"
                         label="Terms and Conditions"
                         placeholder="Write terms and conditions here"
@@ -750,7 +739,7 @@ const VisaBookingSetup = () => {
                       <CustomAmountInput
                         control={control}
                         name="courierFeeBooking"
-                        defaultValue=""
+                        defaultValue={0}
                         label="Courier Fee  :"
                       />
                     )}
@@ -824,6 +813,8 @@ const VisaBookingSetup = () => {
                           index={index}
                           name="visaBookingTravellerInfo"
                           nationalities={nationalities}
+                          remove={remove}
+                          totalItems={fields?.length}
                         />
                       ))
                     : null}
