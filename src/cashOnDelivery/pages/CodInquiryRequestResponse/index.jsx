@@ -36,16 +36,16 @@ const CodInquiryRequestResponse = () => {
         .number()
         .typeError('Cabin class is required')
         .required('Cabin class is required'),
-      // originAirportCode: yup.string().required('From airport is required'),
-      // destinationAirportCode: yup.string().required('To airport is required'),
-      // journeyDate: yup.string().required('Journey date is required'),
-      // returnDate: yup.string().required('Journey date is required'),
-      // numberOfTravelers: yup
-      //   .number('Number of travellers is required')
-      //   .typeError('Number of travellers must be a number')
-      //   .integer('Number of travellers must be a whole number')
-      //   .min(1, 'Number of travellers must be greater than 0')
-      //   .required('Number of travellers is required'),
+      originAirportCode: yup.string().required('From airport is required'),
+      destinationAirportCode: yup.string().required('To airport is required'),
+      journeyDate: yup.string().required('Journey date is required'),
+      returnDate: yup.string().required('Journey date is required'),
+      numberOfTravelers: yup
+        .number('Number of travellers is required')
+        .typeError('Number of travellers must be a number')
+        .integer('Number of travellers must be a whole number')
+        .min(1, 'Number of travellers must be greater than 0')
+        .required('Number of travellers is required'),
       cashOnDeliveryInquiryResponses: yup
         .object({
           inquiryStatus: yup
