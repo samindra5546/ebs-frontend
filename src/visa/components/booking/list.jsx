@@ -88,11 +88,10 @@ const VisaBookingList = () => {
     console.log({ data });
     if (data?.inquiryNumber)
       queries.requestId = data?.inquiryNumber?.map((item) => item?.id);
-    if (data?.service?.id)
+    if (data?.service)
       queries.visaServiceName = data?.service?.map((item) => item?.id);
-    if (data?.mode?.id)
-      queries.visaModeId = data?.mode?.map((item) => item?.id);
-    if (data?.country?.id)
+    if (data?.mode) queries.visaModeId = data?.mode?.map((item) => item?.id);
+    if (data?.country)
       queries.countryId = data?.country?.map((item) => item?.id);
     if (data?.customerName) queries.customerName = data?.customerName;
     if (data?.fromDate)
