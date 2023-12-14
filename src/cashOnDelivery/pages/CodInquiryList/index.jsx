@@ -44,25 +44,29 @@ const CodInquiryList = () => {
       )
     },
     {
-      field: 'dateofInquiry',
+      field: 'requestDate',
       headerName: 'Date Of Inquiry',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'requestId'
+      field: 'requestCode',
+      headerName: 'Request Id'
     },
     {
       field: 'phone',
       headerName: 'Contact Number'
     },
     {
-      field: 'travelType'
+      field: 'deliveryAddress'
     },
     {
-      field: 'from'
+      field: 'flightType'
     },
     {
-      field: 'to'
+      field: 'cabinClassName'
+    },
+    {
+      field: 'tripTypeName'
     },
     {
       field: 'journeyDate',
@@ -81,17 +85,17 @@ const CodInquiryList = () => {
       field: 'ticketClass'
     },
     {
-      field: 'customerType'
+      field: 'customerTypeName'
     },
     {
       field: 'nextReminderDate',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'customerStatus'
+      field: 'customerStatusName'
     },
     {
-      field: 'inquiryStatus'
+      field: 'inquiryStatusName'
     },
     {
       field: 'action',
@@ -104,24 +108,20 @@ const CodInquiryList = () => {
             <button
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Response"
-              onClick={() =>
-                navigate(`/cod-inquiry-list/response/${row?.codBookingId}`)
-              }>
+              onClick={() => navigate(`/cod-inquiry-list/response/${row?.id}`)}>
               <i className="fas fa-reply"></i>
             </button>
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
-              title="Booking"
-              // onClick={() =>
-              //   navigate(`/cod-booking-setup/${row?.codBookingId}`)
-              // }
-            >
-              <i className="fas fa-calendar-plus"></i>
+              title="Assign"
+              onClick={() => navigate(`/cod-assign?inquiryId=${row?.id}`)}>
+              <i className="fas fa-user-plus"></i>
             </button>
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Decline"
-              onClick={() => handleInquiryDecline(row?.codBookingId)}>
+              disabled={inquiryIdForDecline === row?.id}
+              onClick={() => handleInquiryDecline(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -136,13 +136,13 @@ const CodInquiryList = () => {
     isLoading: allInquiriesLoading,
     refetch: allInquiriesRefetch
   } = useQuery([
-    `/api/Inquiry/GetCodInquiryList?RequestCode=${searchParam}&PageNumber=${page}&PageSize=${size}`
+    `/api/CashOnDeliveryInquiry/GetCashOnDeliveryInquiryList?PageNumber=${page}&PageSize=${size}&RequestCode=${searchParam}`
   ]);
   //#endregion
 
   //#region Inquiry List Mutations
   const { mutateAsync: inquiryDeclineMutationAsync } = useCodUpdate({
-    endpoint: `/api/Inquiry/UpdateCodInqueryStatusForDeclined?bookingCodId=${inquiryIdForDecline}`,
+    endpoint: `/api/CashOnDeliveryInquiry/CODInqueryStatusUpdateForDeclined?RequestId=${inquiryIdForDecline}`,
     onSuccess: () => {
       allInquiriesRefetch();
     }
@@ -158,25 +158,30 @@ const CodInquiryList = () => {
     if (!id) return;
     setInquiryIdForDecline(id);
 
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to decline the request?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    if (isConfirmed) {
+      await inquiryDeclineMutationAsync();
+      await handleDeclineMailSend(id);
+    }
+
+    setInquiryIdForDecline(null);
+  };
+
+  const handleDeclineMailSend = async (id) => {
     try {
       const { data } = await codAPI(
         `/api/Email/GetEmailInfoForInquiryDecline?bookingId=${id}`
       );
       const emailConfigs = data?.data;
-
-      const { isConfirmed } = await Swal.fire({
-        title: 'Do you want to decline the request?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#9568FF',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes',
-        cancelButtonText: 'No'
-      });
-
-      if (!isConfirmed) return;
-
-      await inquiryDeclineMutationAsync();
 
       const payload = {};
       payload['subject'] = emailConfigs?.subject;
@@ -193,10 +198,7 @@ const CodInquiryList = () => {
           'Email template not found, Please set the template.',
         icon: 'error'
       });
-
-      return;
     }
-    setInquiryIdForDecline(null);
   };
   //#endregion
 

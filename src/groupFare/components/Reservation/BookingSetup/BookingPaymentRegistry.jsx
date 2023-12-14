@@ -8,18 +8,17 @@ const BookingPaymentRegistry = ({
   bookingInfoLoading = false,
   bookingInfoRefetch = () => {}
 }) => {
-
-    const {
-      data: { data: paymentHistory } = [],
-      isLoading: paymentHistoryLoading,
-      refetch: paymentHistoryRefetch
-    } = useQuery(
-      [`/api/Booking/GetPaymentHistoryList?BookingId=${bookingInfo?.id}`],
-      {
-        cacheTime: 0,
-        enabled: Boolean(bookingInfo?.id)
-      }
-    );
+  const {
+    data: { data: paymentHistory } = [],
+    isLoading: paymentHistoryLoading,
+    refetch: paymentHistoryRefetch
+  } = useQuery(
+    [`/api/Booking/GetPaymentHistoryList?BookingId=${bookingInfo?.id}`],
+    {
+      cacheTime: 0,
+      enabled: Boolean(bookingInfo?.id)
+    }
+  );
   return (
     <div>
       <PaymentClaimForm
@@ -38,7 +37,3 @@ const BookingPaymentRegistry = ({
 };
 
 export default BookingPaymentRegistry;
-
-
-
-

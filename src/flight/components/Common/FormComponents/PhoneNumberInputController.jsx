@@ -6,7 +6,7 @@ const PhoneNumberInputController = ({
   control = {},
   name = '',
   defaultValue = '',
-  defaultCountryCode = '880',
+  defaultCountryCode = '+880',
   countryCodeKey = 'countryCode',
   hideErrorMessage = false,
   readOnly = false
@@ -41,7 +41,7 @@ const PhoneNumberInputController = ({
                     value?.slice(data?.dialCode?.length || 0)
                   );
                   if (countryCodeValue !== data?.dialCode) {
-                    countryCodeOnChange(data?.dialCode);
+                    countryCodeOnChange('+' + data?.dialCode);
                   }
                 }}
               />

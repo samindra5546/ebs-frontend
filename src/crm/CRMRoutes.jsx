@@ -62,6 +62,9 @@ const CRMAllLeads = lazy(
 const CRMCustomerProfile = lazy(
   () => import('./pages/CRMSupportReports/CRMAllCustomers/CRMCustomerProfile')
 );
+const CRMLeadsUpload = lazy(
+  () => import('./components/CRMAllLeads/CRMLeadsUpload')
+);
 
 const CRMRoutes = [
   {
@@ -123,6 +126,10 @@ const CRMRoutes = [
   {
     path: 'crm-support-type',
     element: <CRMSupportType />
+  },
+  {
+    path: 'crm-leads-upload',
+    element: <CRMLeadsUpload />
   }
 ];
 

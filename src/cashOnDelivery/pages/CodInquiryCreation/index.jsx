@@ -1,8 +1,10 @@
+import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
@@ -21,14 +23,21 @@ const CodInquiryCreation = () => {
   const inquiryCreationSchema = yup
     .object({
       customerName: yup.string().required('Customer name is required'),
-      phone: yup.string().required('Customer phone number is required'),
-      email: validateEmail().required('Customer email is required'),
-      destinationCountryId: yup
-        .number('The field cannot be left blank.')
-        .typeError('The field cannot be left blank.')
-        .required('The field cannot be left blank.'),
+      phone: yup.string().required('Phone is required'),
+      email: validateEmail().required('Email is required'),
+      deliveryAddress: yup.string().required('Delivery address is required'),
+      flightType: yup
+        .number()
+        .typeError('Flight type is required')
+        .required('Flight type is required'),
+      cabinClassId: yup
+        .number()
+        .typeError('Cabin class is required')
+        .required('Cabin class is required'),
+      originAirportCode: yup.string().required('From airport is required'),
+      destinationAirportCode: yup.string().required('To airport is required'),
       journeyDate: yup.string().required('Journey date is required'),
-      returnDate: yup.string().required('Return date is required'),
+      returnDate: yup.string().required('Journey date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
@@ -42,9 +51,17 @@ const CodInquiryCreation = () => {
     inquiryCreationSchema
   );
 
-  // const { data: { data: countryOptions = [] } = {} } = useQuery([
-  //   '/api/Common/DropdownForCountries'
-  // ]);
+  const { data: { data: airportOptions = [] } = {} } = useQuery([
+    '/api/CommonDropdown/GetDropdownForAirportsWithCode'
+  ]);
+
+  const { data: { data: cabinClassOptions = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForCabinClasses'
+  ]);
+
+  const { data: { data: flightTypeOptions = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForFlightTypes'
+  ]);
 
   const formInputs = [
     {
@@ -69,19 +86,45 @@ const CodInquiryCreation = () => {
       }
     },
     {
-      name: 'travellerType',
-      required: true,
-      controller: SelectInputController
+      name: 'deliveryAddress',
+      required: true
     },
     {
-      name: 'from',
+      name: 'flightType',
       required: true,
-      controller: SelectInputController
+      controller: SelectInputController,
+      inputProps: {
+        options: flightTypeOptions
+      }
     },
     {
-      name: 'to',
+      name: 'cabinClassId',
+      label: 'Cabin Class',
       required: true,
-      controller: SelectInputController
+      controller: SelectInputController,
+      inputProps: {
+        options: cabinClassOptions
+      }
+    },
+    {
+      name: 'originAirportCode',
+      label: 'From',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: airportOptions,
+        valueKey: 'code'
+      }
+    },
+    {
+      name: 'destinationAirportCode',
+      label: 'To',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: airportOptions,
+        valueKey: 'code'
+      }
     },
     {
       name: 'journeyDate',
@@ -99,10 +142,6 @@ const CodInquiryCreation = () => {
       }
     },
     {
-      name: 'class',
-      controller: SelectInputController
-    },
-    {
       name: 'numberOfTravelers',
       required: true,
       inputProps: {
@@ -112,6 +151,8 @@ const CodInquiryCreation = () => {
   ];
 
   const setFormValues = (data) => {
+    reset();
+
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
@@ -121,7 +162,7 @@ const CodInquiryCreation = () => {
 
   const { mutate: inquiryCreateMutation, isLoading: inquiryCreateLoading } =
     useCodCreate({
-      endpoint: '/api/Inquiry/CodInquiryRegistraionAdd',
+      endpoint: '/api/CashOnDeliveryInquiry/InquiryRegistrationAdd',
       onSuccess: ({ data }) => {
         setInquiryForUpdate(data?.data);
         setFormValues(data?.data);

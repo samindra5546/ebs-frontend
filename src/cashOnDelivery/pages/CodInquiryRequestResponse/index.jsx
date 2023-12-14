@@ -6,6 +6,7 @@ import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
@@ -27,20 +28,25 @@ const CodInquiryRequestResponse = () => {
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
     .object({
-      destinationCountryId: yup
-        .number('Destination country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Destination country must be a whole number')
-        .required('Destination country is required'),
+      flightType: yup
+        .number()
+        .typeError('Flight type is required')
+        .required('Flight type is required'),
+      cabinClassId: yup
+        .number()
+        .typeError('Cabin class is required')
+        .required('Cabin class is required'),
+      originAirportCode: yup.string().required('From airport is required'),
+      destinationAirportCode: yup.string().required('To airport is required'),
       journeyDate: yup.string().required('Journey date is required'),
-      returnDate: yup.string().required('Return date is required'),
+      returnDate: yup.string().required('Journey date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
         .integer('Number of travellers must be a whole number')
         .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required'),
-      inquiryResponseDto: yup
+      cashOnDeliveryInquiryResponses: yup
         .object({
           inquiryStatus: yup
             .number('Status is required')
@@ -62,7 +68,7 @@ const CodInquiryRequestResponse = () => {
   const { control, handleSubmit, setValue, reset } = useForm({
     resolver: yupResolver(inquiryResponseSchema),
     mode: 'all',
-    defaultValues: { inquiryResponseDto: { id: 0 } }
+    defaultValues: { cashOnDeliveryInquiryResponses: { id: 0 } }
   });
 
   // const { data: { data: countryOptions = [] } = {} } = useQuery([
@@ -70,12 +76,24 @@ const CodInquiryRequestResponse = () => {
   // ]);
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
-    '/api/Inquiry/DropdownForInquiryResponseStatus'
+    '/api/CashOnDeliveryInquiry/GetDropdownForInquiryResponseStatus'
+  ]);
+
+  const { data: { data: airportOptions = [] } = {} } = useQuery([
+    '/api/CommonDropdown/GetDropdownForAirportsWithCode'
+  ]);
+
+  const { data: { data: cabinClassOptions = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForCabinClasses'
+  ]);
+
+  const { data: { data: flightTypeOptions = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForFlightTypes'
   ]);
 
   const formInputs = [
     {
-      name: 'requestId',
+      name: 'requestCode',
       label: 'Inquiry Id',
       required: true,
       inputProps: {
@@ -99,14 +117,6 @@ const CodInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'email',
-      label: 'Customer Email',
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
       name: 'phone',
       label: 'Customer Phone',
       required: true,
@@ -117,19 +127,57 @@ const CodInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'travellerType',
+      name: 'email',
+      label: 'Customer Email',
       required: true,
-      controller: SelectInputController
+      inputProps: {
+        type: 'email',
+        readOnly: true
+      }
     },
     {
-      name: 'from',
+      name: 'deliveryAddress',
       required: true,
-      controller: SelectInputController
+      inputProps: {
+        readOnly: true
+      }
     },
     {
-      name: 'to',
+      name: 'flightType',
       required: true,
-      controller: SelectInputController
+      controller: SelectInputController,
+      inputProps: {
+        options: flightTypeOptions
+      }
+    },
+    {
+      name: 'cabinClassId',
+      label: 'Cabin Class',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: cabinClassOptions
+      }
+    },
+    {
+      name: 'originAirportCode',
+      label: 'From',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: airportOptions,
+        valueKey: 'code'
+      }
+    },
+    {
+      name: 'destinationAirportCode',
+      label: 'To',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: airportOptions,
+        valueKey: 'code'
+      }
     },
     {
       name: 'journeyDate',
@@ -141,7 +189,6 @@ const CodInquiryRequestResponse = () => {
     },
     {
       name: 'returnDate',
-      required: true,
       controller: DatePickerController,
       inputProps: {
         dateOnly: true
@@ -155,17 +202,13 @@ const CodInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'class',
-      controller: SelectInputController
-    },
-    {
-      name: 'inquiryResponseDto.nextReminderDate',
+      name: 'cashOnDeliveryInquiryResponses.nextReminderDate',
       label: 'Next Reminder Date',
       required: true,
       controller: DatePickerController
     },
     {
-      name: 'inquiryResponseDto.inquiryStatus',
+      name: 'cashOnDeliveryInquiryResponses.inquiryStatus',
       label: 'Inquiry Status',
       required: true,
       controller: SelectInputController,
@@ -174,7 +217,7 @@ const CodInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'inquiryResponseDto.responseMessage',
+      name: 'cashOnDeliveryInquiryResponses.responseMessage',
       label: 'Response Message',
       required: true,
       controller: TextAreaInputController
@@ -182,6 +225,8 @@ const CodInquiryRequestResponse = () => {
   ];
 
   const setFormValues = (data) => {
+    reset();
+
     formInputs.forEach((el) => {
       if (data[el.name]) {
         setValue(el.name, data[el.name]);
@@ -190,14 +235,23 @@ const CodInquiryRequestResponse = () => {
   };
 
   const setInquiryResponseFormValues = (data) => {
-    setValue('inquiryResponseDto.id', data?.id);
-    setValue('inquiryResponseDto.inquiryStatus', data?.inquiryStatusId);
-    setValue('inquiryResponseDto.responseMessage', data?.responseMessage);
-    setValue('inquiryResponseDto.nextReminderDate', data?.nextReminderDate);
+    setValue('cashOnDeliveryInquiryResponses.id', data?.id);
+    setValue(
+      'cashOnDeliveryInquiryResponses.inquiryStatus',
+      data?.inquiryStatus
+    );
+    setValue(
+      'cashOnDeliveryInquiryResponses.responseMessage',
+      data?.responseMessage
+    );
+    setValue(
+      'cashOnDeliveryInquiryResponses.nextReminderDate',
+      data?.nextReminderDate
+    );
 
     window.scrollTo({
       behavior: 'smooth',
-      top: 600
+      top: 800
     });
   };
   //#endregion
@@ -209,7 +263,7 @@ const CodInquiryRequestResponse = () => {
     refetch: refetchInquiryRequestDetails
   } = useQuery(
     [
-      `/api/Inquiry/GetCodBookingInfoForInquiryResponse?CodBookingId=${inquiryId}`
+      `/api/CashOnDeliveryInquiry/GetInquiryRegistrationById?RequestId=${inquiryId}`
     ],
     {
       refetchOnReconnect: false,
@@ -225,7 +279,7 @@ const CodInquiryRequestResponse = () => {
     isLoading: allInquiryRequestResponseHistoryLoading,
     refetch: refetchAllInquiryRequestResponseHistory
   } = useQuery([
-    `/api/Inquiry/GetCodBookingInquiryResponseList?CodBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
+    `/api/CashOnDeliveryInquiry/GetInquiryResponseList?RequestId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   const tableColumns = [
@@ -290,7 +344,7 @@ const CodInquiryRequestResponse = () => {
     mutate: inquiryResponseMutation,
     isLoading: inquiryResponseMutationLoading
   } = useCodUpdate({
-    endpoint: '/api/Inquiry/CodBookingAndResponseUpdate',
+    endpoint: '/api/CashOnDeliveryInquiry/InquiryRegistrationAndResponseUpdate',
     onSuccess: async () => {
       await refetchInquiryRequestDetails();
       handleFormReset();
@@ -299,8 +353,9 @@ const CodInquiryRequestResponse = () => {
   });
 
   const handleFormSubmit = (data) => {
-    data['id'] = inquiryRequestDetails?.codBookingId;
-    data['inquiryResponseDto'].bookingId = inquiryRequestDetails?.codBookingId;
+    data['id'] = inquiryRequestDetails?.id;
+    data['cashOnDeliveryInquiryResponses'].cashonDeliveryInquiryId =
+      inquiryRequestDetails?.id;
 
     inquiryResponseMutation(data);
   };

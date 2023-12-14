@@ -34,7 +34,7 @@ const VoidReport = () => {
 
   //getting report data
   const { isLoading: allDataLoading, data: allData } = useQuery(
-    [`/api/Report/GetVoidReport?PageNumber=${page}&PageSize=${size}${apiUrl}`],
+    [`/api/Report/GetVoidReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`],
     {
       enabled: !!apiUrl,
       onSuccess: ({ data = {} }) => {
@@ -75,9 +75,14 @@ const VoidReport = () => {
 
   //onSubmit
   const onSubmit = (data) => {
-    setApiUrl(
-      `&FromDate=${data.fromDate}&ToDate=${data.toDate}&BookingId=${data.bookingId}&UserId=${data.userId}&TicketNumber=${data.ticketNumber}&AirlinePNR=${data.airlinePNR}&SupplierPNR=${data.supplierPNR}`
-    );
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    if (searchQuery) {
+      setApiUrl(searchQuery);
+    }
   };
 
   return (
@@ -129,7 +134,6 @@ const VoidReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -147,7 +151,6 @@ const VoidReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
