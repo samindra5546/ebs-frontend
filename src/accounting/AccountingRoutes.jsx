@@ -2,6 +2,7 @@ import { lazy } from '@loadable/component';
 import {
   CASH_FLOW_REPORT_PATH,
   CASH_FLOW_REPORT_PREVIEW_PATH,
+  CHART_OF_PARENT_ACCOUNT_MAP_PATH,
   COMMON_COA_MAP_PATH,
   SUPPLIER_COA_MAP_PATH,VOUCHER_WISE_PARTICULAR_MAP_PATH
 } from '../utilities/pathName';
@@ -55,6 +56,7 @@ const CashFlowStatement = lazy(
 const CommonCOAMap = lazy(() => import('./pages/ota-integration/CommonCOAMap'))
 const SupplierCOAMap = lazy(() => import('./pages/ota-integration/SupplierCOAMap'));
 const VoucherWiseParticularMap = lazy(() => import('./pages/ota-integration/VoucherWiseParticularMap'));
+const ChartOfParentAccountMap = lazy(() => import('./pages/ota-integration/ChartOfParentAccountMap'));
 
 // reports
 const FinancialReport = lazy(() => import('./pages/reports/FinancialReport'));
@@ -164,6 +166,10 @@ const AccountingRoutes = [
   {
     path: COMMON_COA_MAP_PATH,
     element: <CommonCOAMap />
+  },
+  {
+    path: CHART_OF_PARENT_ACCOUNT_MAP_PATH,
+    element: <ChartOfParentAccountMap />
   },
   {
     path: SUPPLIER_COA_MAP_PATH,

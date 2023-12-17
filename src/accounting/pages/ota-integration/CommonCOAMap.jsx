@@ -14,7 +14,7 @@ import { MdModeEditOutline } from 'react-icons/md';
 import { MdDelete } from 'react-icons/md';
 
 // objects
-const commonCOAMapExportApi = API.CommonCOAMapExport;
+const {GET_ALL_MAPPING_API, COMMON_COA_MAP_EXPORT_API} = API;
 
 const { INTEGRATION_TITLE_TXT, COMMON_COA_MAP_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
@@ -23,22 +23,22 @@ const headings = [
   {
     label: "GL Code",
     className: "w-25",
-    key: ""
+    key: "accountNo"
   },
   {
     label: "GL Name",
     className: "w-25",
-    key: ""
+    key: "accName"
   },
   {
     label: "GL Type",
     className: "w-25",
-    key: "",
+    key: "accType",
   },
   {
     label: "GL Set For",
     className: "w-25",
-    key: "",
+    key: "particularName",
   }
 ];
 
@@ -84,8 +84,8 @@ const CommonCOAMap = () => {
   const isSearching = useIsSearching(searchValues);
 
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.getallCurrencyRate +
-    `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    GET_ALL_MAPPING_API +
+    `IsSupplierWise=false&PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     {
       ...searchValues,
     },
@@ -106,7 +106,7 @@ const CommonCOAMap = () => {
 
   const handleExport = () => {
     const fileName = "Common COA Map";
-    downloadExcel(commonCOAMapExportApi, searchValues, fileName);
+    downloadExcel(COMMON_COA_MAP_EXPORT_API, searchValues, fileName);
   };
 
   const handleEdit = () => {}

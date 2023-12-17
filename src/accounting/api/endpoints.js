@@ -155,10 +155,13 @@ export const API = {
   GetAllOpenCloseDate: `${ApiPrefix}/ValidTransactionDate/GetAllTransactionDates`,
 
   // ota integration
-  GET_COMMON_COA_MAP_API: `${ApiPrefix}/`, // get
+  GET_ALL_MAPPING_API: `${ApiPrefix}/Mapping/GetAll?`, // get api for [common, supplier, chart-of-parent-account]
   COMMON_COA_MAP_EXPORT_API: `${ApiPrefix}/`, // get
-  GET_SUPPLIER_COA_MAP_API: `${ApiPrefix}/`, // get
   SUPPLIER_COA_MAP_EXPORT_API: `${ApiPrefix}/`, // get
   GET_VOUCHER_WISE_PARTICULAR_MAP_API: `${ApiPrefix}/Mapping/GetAllVoucherTypeandParticularMap?`, // get
   VOUCHER_WISE_PARTICULAR_MAP_EXPORT_API: `${ApiPrefix}/`, // get
+  VWPM_DROPDOWN_FOR_OPERATIONS: `${ApiPrefix}/Mapping/DropdownForOperations`,
+  VWPM_DROPDOWN_FOR_VOUCHER_PARTICULARS: `${ApiPrefix}/Mapping/DropdownForVoucherParticulars`,
+  VWPM_DROPDOWN_FOR_VOUCHER_TYPES: `${ApiPrefix}/Mapping/DropdownForVoucherTypes`,
+  CHART_OF_PARENT_ACCOUNT_MAP_EXPORT_API: `${ApiPrefix}/`, // get
 };

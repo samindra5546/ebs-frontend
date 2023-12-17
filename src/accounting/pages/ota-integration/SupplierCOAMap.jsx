@@ -10,9 +10,10 @@ import useGET from '../../hooks/use-get.hook';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonTable from '../../components/common/CommonTable';
 import CreateUpdateSupplierCOAMap from '../../components/ota-integration/supplier-coa-map/CreateUpdateSupplierCOAMap';
+import { MdModeEditOutline, MdDelete } from 'react-icons/md';
 
 // objects
-const supplierCOAMapExportApi = API.SupplierCOAMapExport;
+const {GET_ALL_MAPPING_API, SUPPLIER_COA_MAP_EXPORT_API} = API;
 
 const { INTEGRATION_TITLE_TXT, SUPPLIER_COA_MAP_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
@@ -20,33 +21,29 @@ const { INTEGRATION_TITLE_TXT, SUPPLIER_COA_MAP_TXT } = BREADCRUMB_TEXT.otaInteg
 const headings = [
   {
     label: "GL Code",
-    className: "w-25",
-    key: ""
+    key: "accountNo",
   },
   {
     label: "GL Name",
-    className: "w-25",
-    key: ""
+    key: "accName"
   },
   {
     label: "GL Type",
     className: "w-10",
-    key: "",
+    key: "accType",
   },
   {
     label: "Parent GL",
     className: "w-10",
-    key: "",
+    key: "parentAccName",
   },
   {
     label: "GL Set For",
-    className: "w-25",
-    key: "",
+    key: "particularName",
   },
   {
     label: "Supplier Name",
-    className: "w-25",
-    key: "",
+    key: "supplierName",
   }
 ];
 
@@ -103,9 +100,9 @@ const SupplierCOAMap = () => {
   // hooks
   const isSearching = useIsSearching(searchValues);
 
-  const { data, isLoading, isError, error, refetch } = useGET(
-    API.getallCurrencyRate +
-    `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+  const { data, isLoading, isError, refetch } = useGET(
+    GET_ALL_MAPPING_API +
+    `IsSupplierWise=true&isParent=false&PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     {
       ...searchValues,
     },
@@ -126,8 +123,30 @@ const SupplierCOAMap = () => {
 
   const handleExport = () => {
     const fileName = "Supplier COA Map";
-    downloadExcel(supplierCOAMapExportApi, searchValues, fileName);
+    downloadExcel(SUPPLIER_COA_MAP_EXPORT_API, searchValues, fileName);
   };
+
+  
+const handleEdit = () => {}
+
+const handleDelete = () => {}
+
+  // -- table actions
+  const actionIcons = [
+    {
+      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      handler: handleEdit,
+      bgColor: "btn-primary",
+      tooltip: "Edit",
+    },
+    {
+      icon: <MdDelete color="white" size={16} />, // Delete icon
+      handler: handleDelete,
+      bgColor: "btn-danger",
+      tooltip: "Delete",
+    },
+];
+
 
   return (
     <Fragment>
@@ -173,7 +192,7 @@ const SupplierCOAMap = () => {
                 headings={headings}
                 data={data?.data}
                 isLoading={isLoading}
-                // actionIcons={actionIcons}
+                actionIcons={actionIcons}
                 page={page}
                 setPage={setPage}
                 size={size}

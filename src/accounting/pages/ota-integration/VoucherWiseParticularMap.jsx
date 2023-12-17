@@ -15,7 +15,13 @@ import CreateUpdateVoucherWiseParticularMap from './../../components/ota-integra
 import CommonTooltip from './../../components/common/CommonTooltip';
 
 // objects
-const {VOUCHER_WISE_PARTICULAR_MAP_EXPORT_API, GET_VOUCHER_WISE_PARTICULAR_MAP_API} = API;
+const { 
+  VOUCHER_WISE_PARTICULAR_MAP_EXPORT_API,
+  GET_VOUCHER_WISE_PARTICULAR_MAP_API, 
+  VWPM_DROPDOWN_FOR_OPERATIONS, 
+  VWPM_DROPDOWN_FOR_VOUCHER_PARTICULARS, 
+  VWPM_DROPDOWN_FOR_VOUCHER_TYPES 
+} = API;
 
 const { INTEGRATION_TITLE_TXT, VOUCHER_WISE_PARTICULAR_MAP_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
@@ -108,9 +114,7 @@ const VoucherWiseParticularMap = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
     GET_VOUCHER_WISE_PARTICULAR_MAP_API +
     `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    {
-      ...searchValues,
-    },
+    searchValues
   );
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
@@ -135,30 +139,66 @@ const VoucherWiseParticularMap = () => {
 const searchFields = [
   {
     label: "Operation Name",
-    name: "operationName",
-    type: "text",
-    placeholder: "Enter Operation Name",
+    name: "OperationId",
+    type: "dropdown",
+    asyncOptionsUrl: VWPM_DROPDOWN_FOR_OPERATIONS,
+    placeholder: "Select Operation Name",
+    dataLabel: "name",
+    dataValue: "id",
   },
   {
     label: "Voucher Type",
-    name: "voucherType",
+    name: "VoucherTypeId",
     type: "dropdown",
-    // asyncOptionsUrl: GET_VOUCHER_WISE_PARTICULAR_MAP_API,
+    asyncOptionsUrl: VWPM_DROPDOWN_FOR_VOUCHER_TYPES,
     placeholder: "Select Voucher Type",
-    dataLabel: "voucherType",
-    dataValue: "voucherTypeCode",
+    dataLabel: "name",
+    dataValue: "id",
   },
-  // {
-  //   label: "Operation Name",
-  //   name: "operationName",
-  //   type: "text",
-  //   placeholder: "Enter Operation Name",
-  // },
   {
-    label: "Is Debit",
+    label: "Particular Name",
+    name: "VoucherParticularId",
+    type: "dropdown",
+    asyncOptionsUrl: VWPM_DROPDOWN_FOR_VOUCHER_PARTICULARS,
+    placeholder: "Select Particular Name",
+    dataLabel: "name",
+    dataValue: "id",
+  },
+  {
+    label: "Transaction Type",
     name: "isDebit",
     type: "dropdown",
-    placeholder: "Select Debit Status",
+    options: [
+      {
+        label: 'Debit',
+        value: true,
+      },
+      {
+        label: 'Credit',
+        value: false,
+      },
+    ],
+    placeholder: "Select Transaction Type",
+    dataLabel: "label",
+    dataValue: "value",
+  },
+  {
+    label: "Supplier Map",
+    name: "IsSupplierWise",
+    type: "dropdown",
+    options: [
+      {
+        label: 'Yes',
+        value: true,
+      },
+      {
+        label: 'No',
+        value: false,
+      },
+    ],
+    placeholder: "Select Supplier Map",
+    dataLabel: "label",
+    dataValue: "value",
   },
 ];
 
@@ -198,6 +238,7 @@ const searchFields = [
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
+                searchValues={searchValues}
               />
             )}
 
