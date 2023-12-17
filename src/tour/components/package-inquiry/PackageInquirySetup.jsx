@@ -41,10 +41,6 @@ export const PackageInquirySetup = () => {
   const [showZeroTravelerError, setShowZeroTravelerError] = useState(false);
   const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
   const emailAddressPattern = /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
-  const primaryColor = '#362465';
-  const secondaryColor = '#9568FF';
-  const warningColor = '#EE7070';
-  const whiteColor = '#FFFFFF';
 
   const customReactSelectStyles = {
     control: (defaultStyles) => ({
@@ -264,12 +260,6 @@ export const PackageInquirySetup = () => {
       appendChildAge({ age: age });
     });
     inquiryNumberRef.current.value = data.inquiryNumber;
-  };
-
-  const handleButtonHover = (e, bgColor, color) => {
-    e.target.style.color = color;
-    e.target.style.backgroundColor = bgColor;
-    e.target.style.borderColor = color;
   };
 
   return (
@@ -795,20 +785,12 @@ export const PackageInquirySetup = () => {
               <div className="col-lg-12 p-0 text-end">
                 <button
                   type="submit"
-                  className="btn btn-lg me-4"
-                  style={{ backgroundColor: primaryColor, color: whiteColor }}
-                  onMouseEnter={(e) => handleButtonHover(e, whiteColor, primaryColor)}
-                  onMouseLeave={(e) => handleButtonHover(e, primaryColor, whiteColor)}>
+                  className="btn btn-secondary me-3">
                   {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
                 </button>
                 <button
                   type="reset"
-                  className="btn btn-lg"
-                  style={{
-                    backgroundColor: whiteColor, color: primaryColor, border: '1px solid'
-                  }}
-                  onMouseEnter={(e) => handleButtonHover(e, primaryColor, whiteColor)}
-                  onMouseLeave={(e) => handleButtonHover(e, whiteColor, primaryColor)}
+                  className="btn btn-outline-secondary"
                   onClick={() => {
                     reset();
                     setSelectedDropdownPackage([]);
