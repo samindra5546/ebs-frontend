@@ -62,15 +62,15 @@ const InquirySetup = () => {
         .string('Please enter a valid response text')
         .trim()
         .required('Response Text is required.'),
-      nextReminderDate: yup
-        .date()
-        .min(new Date(), 'Next Reminder Date has to be upcoming days')
-        // .when('inquiryStatus', {
-        //   is: 2, // matches the value for "Reminder" status
-        //   then: yup
-        //     .date()
-        //     .required('Next Reminder Date is required for Reminder status')
-        // })
+      nextReminderDate: yup.date().when('inquiryStatus', {
+        is: 2 || '2', // Assuming 2 represents the 'Reminder' status
+        then: () =>
+          yup
+            .date()
+            .min(new Date(), 'Next Reminder Date has to be upcoming days')
+            .required('Date is required for Reminder status'),
+        otherwise: () => yup.date().notRequired() // No validation for other status
+      })
     })
     .required();
 
@@ -160,7 +160,7 @@ const InquirySetup = () => {
 
   const onSubmit = (data) => {
     const formattedNextReminderDate = moment
-      .utc(data.nextReminderDate)
+      .utc(data?.nextReminderDate || new Date())
       .local()
       .format('YYYY-MM-DDTHH:mm:ss.SSS');
     data.nextReminderDate = formattedNextReminderDate;
@@ -425,24 +425,12 @@ const InquirySetup = () => {
                                     </label>
 
                                     <div className="col-lg-4">
-                                      <Controller
+                                      <CustomDatePicker
+                                        hideLabel
+                                        id="nextReminderDate"
+                                        name={'nextReminderDate'}
                                         control={control}
-                                        name="nextReminderDate"
-                                        // defaultValue={getCurrentDate}
-                                        render={({
-                                          field,
-                                          fieldState: { error }
-                                        }) => (
-                                          <>
-                                            <input
-                                              id="val-validFrom"
-                                              type="date"
-                                              // min={getCurrentDateTime}
-                                              className="form-control"
-                                              {...field}
-                                            />
-                                          </>
-                                        )}
+                                        // min={new Date()}
                                       />
                                     </div>
                                   </div>
