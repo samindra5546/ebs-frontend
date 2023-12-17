@@ -160,8 +160,8 @@ export const API = {
   SUPPLIER_COA_MAP_EXPORT_API: `${ApiPrefix}/`, // get
   GET_VOUCHER_WISE_PARTICULAR_MAP_API: `${ApiPrefix}/Mapping/GetAllVoucherTypeandParticularMap?`, // get
   VOUCHER_WISE_PARTICULAR_MAP_EXPORT_API: `${ApiPrefix}/`, // get
-  VWPM_DROPDOWN_FOR_OPERATIONS: `${ApiPrefix}/Mapping/DropdownForOperations`,
-  VWPM_DROPDOWN_FOR_VOUCHER_PARTICULARS: `${ApiPrefix}/Mapping/DropdownForVoucherParticulars`,
-  VWPM_DROPDOWN_FOR_VOUCHER_TYPES: `${ApiPrefix}/Mapping/DropdownForVoucherTypes`,
+  DROPDOWN_FOR_OPERATIONS_MAP_API: `${ApiPrefix}/Mapping/DropdownForOperations`,
+  DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API: `${ApiPrefix}/Mapping/DropdownForVoucherParticulars`,
+  DROPDOWN_FOR_VOUCHER_TYPES_MAP_API: `${ApiPrefix}/Mapping/DropdownForVoucherTypes`,
   CHART_OF_PARENT_ACCOUNT_MAP_EXPORT_API: `${ApiPrefix}/`, // get
 };

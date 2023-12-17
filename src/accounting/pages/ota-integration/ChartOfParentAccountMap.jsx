@@ -15,7 +15,7 @@ import CreateUpdateVoucherWiseParticularMap from './../../components/ota-integra
 import CommonTooltip from './../../components/common/CommonTooltip';
 
 // objects
-const {GET_ALL_MAPPING_API, CHART_OF_PARENT_ACCOUNT_MAP_EXPORT_API} = API;
+const {GET_ALL_MAPPING_API, CHART_OF_PARENT_ACCOUNT_MAP_EXPORT_API, GetDropdownForAccTypes, DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API} = API;
 
 const { INTEGRATION_TITLE_TXT, CHART_OF_PARENT_ACCOUNT_MAP_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
@@ -86,30 +86,33 @@ const ChartOfParentAccountMap = () => {
 const searchFields = [
   {
     label: "GL Code",
-    name: "accNo",
+    name: "accountNo",
     type: "text",
     placeholder: "Enter GL Code",
   },
   {
-    label: "Gl Name",
+    label: "GL Name",
     name: "accName",
-    type: "dropdown",
-    // asyncOptionsUrl: GET_VOUCHER_WISE_PARTICULAR_MAP_API,
-    placeholder: "Select Voucher Type",
-    dataLabel: "voucherType",
-    dataValue: "voucherTypeCode",
+    type: "text",
+    placeholder: "Enter GL Name",
   },
   {
     label: "GL Type",
-    name: "accTypeName",
-    type: "text",
-    placeholder: "Enter Operation Name",
+    name: "accTypeId",
+    type: "dropdown",
+    asyncOptionsUrl: GetDropdownForAccTypes,
+    placeholder: "Select GL Type",
+    dataLabel: 'name',
+    dataValue: 'id'
   },
   {
-    label: "GL Set",
-    name: "particularName",
-    type: "text",
-    placeholder: "Enter Operation Name",
+    label: "GL Set For",
+    name: "VoucherParticularId",
+    type: "dropdown",
+    asyncOptionsUrl: DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API,
+    placeholder: "Select GL Set",
+    dataLabel: "name",
+    dataValue: "id",
   },
 ];
 

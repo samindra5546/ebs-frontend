@@ -14,7 +14,7 @@ import { MdModeEditOutline } from 'react-icons/md';
 import { MdDelete } from 'react-icons/md';
 
 // objects
-const {GET_ALL_MAPPING_API, COMMON_COA_MAP_EXPORT_API} = API;
+const {GET_ALL_MAPPING_API, COMMON_COA_MAP_EXPORT_API, DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API, GetDropdownForAccTypes} = API;
 
 const { INTEGRATION_TITLE_TXT, COMMON_COA_MAP_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
@@ -46,27 +46,33 @@ const headings = [
 const searchFields = [
   {
     label: "GL Code",
-    name: "d",
+    name: "accountNo",
     type: "text",
     placeholder: "Enter GL Code",
   },
   {
     label: "GL Name",
-    name: "",
+    name: "accName",
     type: "text",
     placeholder: "Enter GL Name",
   },
   {
     label: "GL Type",
-    name: "",
-    type: "text",
-    placeholder: "Enter GL Type",
+    name: "accTypeId",
+    type: "dropdown",
+    asyncOptionsUrl: GetDropdownForAccTypes,
+    placeholder: "Select GL Type",
+    dataLabel: 'name',
+    dataValue: 'id'
   },
   {
-    label: "Gl Set For",
-    name: "",
-    type: "text",
-    placeholder: "Enter GL Set For",
+    label: "GL Set For",
+    name: "VoucherParticularId",
+    type: "dropdown",
+    asyncOptionsUrl: DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API,
+    placeholder: "Select GL Set",
+    dataLabel: "name",
+    dataValue: "id",
   },
 ];
 
@@ -86,9 +92,7 @@ const CommonCOAMap = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
     GET_ALL_MAPPING_API +
     `IsSupplierWise=false&PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    {
-      ...searchValues,
-    },
+    searchValues,
   );
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();

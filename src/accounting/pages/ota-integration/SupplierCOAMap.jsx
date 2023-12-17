@@ -13,7 +13,7 @@ import CreateUpdateSupplierCOAMap from '../../components/ota-integration/supplie
 import { MdModeEditOutline, MdDelete } from 'react-icons/md';
 
 // objects
-const {GET_ALL_MAPPING_API, SUPPLIER_COA_MAP_EXPORT_API} = API;
+const {GET_ALL_MAPPING_API, SUPPLIER_COA_MAP_EXPORT_API, GetDropdownForAccTypes, DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API} = API;
 
 const { INTEGRATION_TITLE_TXT, SUPPLIER_COA_MAP_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
@@ -51,37 +51,43 @@ const headings = [
 const searchFields = [
   {
     label: "GL Code",
-    name: "",
+    name: "accountNo",
     type: "text",
     placeholder: "Enter GL Code",
   },
   {
     label: "GL Name",
-    name: "",
+    name: "accName",
     type: "text",
     placeholder: "Enter GL Name",
   },
   {
     label: "GL Type",
-    name: "",
-    type: "text",
-    placeholder: "Enter GL Type",
+    name: "accTypeId",
+    type: "dropdown",
+    asyncOptionsUrl: GetDropdownForAccTypes,
+    placeholder: "Select GL Type",
+    dataLabel: 'name',
+    dataValue: 'id'
   },
   {
     label: "Parent GL",
-    name: "",
+    name: "parentAccName",
     type: "text",
     placeholder: "Enter GL Type",
   },
   {
-    label: "Gl Set For",
-    name: "",
-    type: "text",
-    placeholder: "Enter GL Set For",
+    label: "GL Set For",
+    name: "VoucherParticularId",
+    type: "dropdown",
+    asyncOptionsUrl: DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API,
+    placeholder: "Select GL Set",
+    dataLabel: "name",
+    dataValue: "id",
   },
   {
     label: "Supplier Name",
-    name: "",
+    name: "supplierName",
     type: "text",
     placeholder: "Enter GL Set For",
   },

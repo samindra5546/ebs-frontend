@@ -18,9 +18,9 @@ import CommonTooltip from './../../components/common/CommonTooltip';
 const { 
   VOUCHER_WISE_PARTICULAR_MAP_EXPORT_API,
   GET_VOUCHER_WISE_PARTICULAR_MAP_API, 
-  VWPM_DROPDOWN_FOR_OPERATIONS, 
-  VWPM_DROPDOWN_FOR_VOUCHER_PARTICULARS, 
-  VWPM_DROPDOWN_FOR_VOUCHER_TYPES 
+  DROPDOWN_FOR_OPERATIONS_MAP_API, 
+  DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API, 
+  DROPDOWN_FOR_VOUCHER_TYPES_MAP_API 
 } = API;
 
 const { INTEGRATION_TITLE_TXT, VOUCHER_WISE_PARTICULAR_MAP_TXT } = BREADCRUMB_TEXT.otaIntegration;
@@ -141,7 +141,7 @@ const searchFields = [
     label: "Operation Name",
     name: "OperationId",
     type: "dropdown",
-    asyncOptionsUrl: VWPM_DROPDOWN_FOR_OPERATIONS,
+    asyncOptionsUrl: DROPDOWN_FOR_OPERATIONS_MAP_API,
     placeholder: "Select Operation Name",
     dataLabel: "name",
     dataValue: "id",
@@ -150,7 +150,7 @@ const searchFields = [
     label: "Voucher Type",
     name: "VoucherTypeId",
     type: "dropdown",
-    asyncOptionsUrl: VWPM_DROPDOWN_FOR_VOUCHER_TYPES,
+    asyncOptionsUrl: DROPDOWN_FOR_VOUCHER_TYPES_MAP_API,
     placeholder: "Select Voucher Type",
     dataLabel: "name",
     dataValue: "id",
@@ -159,7 +159,7 @@ const searchFields = [
     label: "Particular Name",
     name: "VoucherParticularId",
     type: "dropdown",
-    asyncOptionsUrl: VWPM_DROPDOWN_FOR_VOUCHER_PARTICULARS,
+    asyncOptionsUrl: DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API,
     placeholder: "Select Particular Name",
     dataLabel: "name",
     dataValue: "id",
