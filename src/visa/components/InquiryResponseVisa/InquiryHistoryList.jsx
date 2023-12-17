@@ -33,7 +33,7 @@ const InquiryHistoryList = ({ data, dataLoading, page, size }) => {
     `/email/getEmailData?id=${emailbodycallingId}&area=VISA_INQUIRY_RESPONSE`,
 
     {
-      // enabled: !!selectedInquiryId,
+      enabled: !!emailbodycallingId,
       onSuccess: (data) => {
         prepareMailData(data);
       }
