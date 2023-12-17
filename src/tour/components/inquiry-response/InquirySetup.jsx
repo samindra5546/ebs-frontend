@@ -24,14 +24,15 @@ const InquirySetup = () => {
 
   //getting the state value from general inquiry list
   const location = useLocation();
-  const stateData = location?.state;
-  const serializedFunction = stateData?.function;
 
   useEffect(() => {
-    setSelectedInquiryId(stateData?.selectedData);
-    setSelectedInquiryNumber(stateData?.selectedinquiryNumber);
-    setValue('tourInquiryId', stateData?.selectedData);
-    setUrlPath(stateData?.path);
+    const stateData = location?.state;
+    if (stateData) {
+      setSelectedInquiryId(stateData?.selectedData);
+      setSelectedInquiryNumber(stateData?.selectedinquiryNumber);
+      setValue('tourInquiryId', stateData?.selectedData);
+      setUrlPath(stateData?.path);
+    }
   }, []);
 
   //STYLE
@@ -118,8 +119,6 @@ const InquirySetup = () => {
         data?.inquiryStatus != 5
           ? setValue('inquiryStatus', 2)
           : setValue('inquiryStatus', 5);
-
-        setIsClosed(false);
       }
     }
   );
@@ -133,10 +132,7 @@ const InquirySetup = () => {
     ['inquiryHistoryListById', selectedInquiryId, page, size],
     `/tourInquiryResponses/inquiryId?inquiryId=${selectedInquiryId}&pageNumber=${page}&pageSize=${size}`,
     {
-      enabled: !!selectedInquiryId,
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalElements);
-      }
+      enabled: !!selectedInquiryId
     }
   );
 
@@ -146,8 +142,12 @@ const InquirySetup = () => {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');
-        setInquiryNumber(' ');
-        // reset()
+        // If 'Close Inquiry' is selected, update the state variable
+        if (watch('inquiryStatus') == 5) {
+          setIsClosed(true);
+        } else {
+          setIsClosed(false);
+        }
       }
     });
 
@@ -172,15 +172,6 @@ const InquirySetup = () => {
       tourInquiryId
     };
     inquiryResponseAdd(newObject);
-
-    // If 'Close Inquiry' is selected, update the state variable
-    if (data.inquiryStatus == '5') {
-      setIsClosed(true);
-    } else {
-      setIsClosed(false);
-    }
-
-    serializedFunction();
   };
 
   return (
@@ -192,7 +183,7 @@ const InquirySetup = () => {
       />
 
       <div className="px-2">
-        <h3 className="">Package Inquiry Response</h3>
+        <h2 className="">Package Inquiry Response</h2>
       </div>
 
       <Fragment>
@@ -246,6 +237,7 @@ const InquirySetup = () => {
                               onChange={(e) => {
                                 setSelectedInquiryId(e.value);
                                 setValue('tourInquiryId', e.value);
+                                setIsClosed(false);
                               }}
                               onInputChange={handleInputChange}
                               styles={customReactSelectStyles}
