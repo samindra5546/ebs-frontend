@@ -11,7 +11,6 @@ import {
 } from '../../tour-api/tourQueryClient';
 import { PackageImageDropZone } from './PackageImageDropZone';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useLayoutEffect } from 'react';
 import { CreateOrBackToList } from '../common/CustomTourTableActions';
 
 export const PackageCategorySetup = () => {
@@ -72,7 +71,7 @@ export const PackageCategorySetup = () => {
   //package category create schema
   const PackageCategorySchema = yup
     .object({
-      categoryName: yup.string().trim().required('Category Name is required'),
+      categoryName: yup.string().trim().required('Category name is required'),
       description: yup
         .string()
         .max(255, 'Category description must be less than 255 characters'),
@@ -93,7 +92,7 @@ export const PackageCategorySetup = () => {
   const packageCategoryUpdateSchema = yup
     .object()
     .shape({
-      categoryName: yup.string().trim().required('Category Name is required'),
+      categoryName: yup.string().trim().required('Category name is required'),
       description: yup
         .string()
         .max(255, 'Category description must be less than 255 characters'),
@@ -237,36 +236,6 @@ export const PackageCategorySetup = () => {
             : `Package Category List / Package Category Setup`
         }
       />
-      {/* <div className="d-flex justify-content-end">
-        <button
-          type="button"
-          style={
-            showCategoryList
-              ? {
-                  backgroundColor: '#362465',
-                  marginRight: '5px',
-                  color: '#ffffff'
-                }
-              : {
-                  backgroundColor: '#EAE0FF',
-                  marginRight: '5px',
-                  color: '#362465',
-                  borderWidth: '2px',
-                  borderColor: '#362465'
-                }
-          }
-          className="btn mb-3"
-          onClick={() => {
-            setShowCategoryList(!showCategoryList);
-            setPackageCategoryId('');
-            reset();
-            refetch();
-            setPage(1);
-            setSize(10);
-          }}>
-          {showCategoryList ? 'Create' : 'Back to List View'}
-        </button>
-      </div> */}
 
       <CreateOrBackToList
         path={'/package-category-list'}
@@ -275,29 +244,6 @@ export const PackageCategorySetup = () => {
       />
 
       <div className="row">
-        {/* {showCategoryList ? (
-          <div className="col-lg-12">
-            <div className="card">
-              <div className="card-header d-flex justify-content-between gap-2">
-                <h1 className="fw-bold fs-24" style={{color: '#362465'}}>Category List</h1>
-              </div>
-              <div className="card-body">
-                <PackageCategoryTable
-                  allPackageCategory={allPackageCategory}
-                  allPackageCategoryLoading={packageCategoryLoading}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  packageCategoryUpdateHandler={packageCategoryUpdateHandler}
-                  refetch={refetch}
-                  reset={reset}
-                  packageCategoryId={packageCategoryId}
-                />
-              </div>
-            </div>
-          </div>
-        ) : ( */}
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
