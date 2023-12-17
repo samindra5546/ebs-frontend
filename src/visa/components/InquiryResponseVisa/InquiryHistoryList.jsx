@@ -98,8 +98,8 @@ const InquiryHistoryList = ({ data, dataLoading, page, size }) => {
 
                       <td>
                         {item?.inquiryStatus === 5 ? (
-                          <div className="d-flex align-items-center">
-                            <i className="fa  me-1"></i> Closed
+                          <div className="d-flex text-danger align-items-center">
+                             Closed
                           </div>
                         ) : item?.inquiryStatus === 4 ? (
                           <div className="d-flex align-items-center">

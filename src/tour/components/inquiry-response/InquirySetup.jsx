@@ -26,7 +26,6 @@ const InquirySetup = () => {
   //getting the state value from general inquiry list
   const location = useLocation();
   const stateData = location?.state;
-  const serializedFunction = stateData?.function;
 
   useEffect(() => {
     setSelectedInquiryId(stateData?.selectedData);
@@ -64,12 +63,12 @@ const InquirySetup = () => {
       nextReminderDate: yup
         .date()
         .min(new Date(), 'Next Reminder Date has to be upcoming days')
-        .when('inquiryStatus', {
-          is: 2, // matches the value for "Reminder" status
-          then: yup.date().required(
-            'Next Reminder Date is required for Reminder status'
-          )
-        })
+        // .when('inquiryStatus', {
+        //   is: 2, // matches the value for "Reminder" status
+        //   then: yup
+        //     .date()
+        //     .required('Next Reminder Date is required for Reminder status')
+        // })
     })
     .required();
 
@@ -181,13 +180,11 @@ const InquirySetup = () => {
     inquiryResponseAdd(newObject);
 
     // If 'Close Inquiry' is selected, update the state variable
-    if (data.inquiryStatus == '5') {
+    if (data.inquiryStatus == ('5' || 5)) {
       setIsClosed(true);
     } else {
       setIsClosed(false);
     }
-
-    serializedFunction();
   };
 
   return (
@@ -433,13 +430,24 @@ const InquirySetup = () => {
                                     </label>
 
                                     <div className="col-lg-4">
-                                      <CustomDatePicker
+                                      <Controller
                                         control={control}
-                                        name={`nextReminderDate`}
-                                        hideLabel
-                                        min={new Date()}
-                                        inlineLabel={false}
-                                        dateOnly
+                                        name="nextReminderDate"
+                                        // defaultValue={getCurrentDate}
+                                        render={({
+                                          field,
+                                          fieldState: { error }
+                                        }) => (
+                                          <>
+                                            <input
+                                              id="val-validFrom"
+                                              type="date"
+                                              // min={getCurrentDateTime}
+                                              className="form-control"
+                                              {...field}
+                                            />
+                                          </>
+                                        )}
                                       />
                                     </div>
                                   </div>

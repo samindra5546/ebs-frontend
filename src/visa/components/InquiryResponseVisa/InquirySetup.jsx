@@ -26,7 +26,7 @@ const InquirySetup = () => {
   //getting the state value from general inquiry list
   const location = useLocation();
   const stateData = location?.state;
-  const serializedFunction = stateData?.function;
+  // const serializedFunction = stateData?.function;
 
   useEffect(() => {
     setSelectedInquiryId(stateData?.selectedData);
@@ -62,7 +62,7 @@ const InquirySetup = () => {
         .trim()
         .required('Response Text is required.'),
       nextReminderDate: yup.date().when('inquiryStatus', {
-        is: (2 || '2'), // Assuming 2 represents the 'Reminder' status
+        is: 2 || '2', // Assuming 2 represents the 'Reminder' status
         then: () =>
           yup
             .date()
@@ -160,7 +160,7 @@ const InquirySetup = () => {
 
   const onSubmit = (data) => {
     const formattedNextReminderDate = moment
-      .utc(data.nextReminderDate)
+      .utc(data?.nextReminderDate || new Date())
       .local()
       .format('YYYY-MM-DDTHH:mm:ss.SSS');
     data.nextReminderDate = formattedNextReminderDate;
@@ -187,7 +187,7 @@ const InquirySetup = () => {
       setIsClosed(false);
     }
 
-    serializedFunction();
+    // serializedFunction();
   };
 
   return (
