@@ -354,6 +354,7 @@ const B2CService = () => {
                             control={control}
                             lengthInfo={`(Recommended size: Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`}
                             registerName={'iconImage'}
+                            aspectRatioInfo={6 / 2}
                           />
                         </div>
                       </div>
@@ -368,6 +369,7 @@ const B2CService = () => {
                             control={control}
                             lengthInfo={`(Recommended size: Width: ${B2CServiceBackgroundUrlImageUrlWidth}px X Height: ${B2CServiceBackgroundUrlImageUrlHeight}px)`}
                             registerName={'backgroundImage'}
+                            aspectRatioInfo={6 / 2}
                           />
                         </div>
                       </div>
