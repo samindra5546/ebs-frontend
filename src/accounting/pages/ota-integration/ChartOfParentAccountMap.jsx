@@ -86,13 +86,13 @@ const ChartOfParentAccountMap = () => {
 const searchFields = [
   {
     label: "GL Code",
-    name: "accountNo",
+    name: "ChartOfAccountNo",
     type: "text",
     placeholder: "Enter GL Code",
   },
   {
     label: "GL Name",
-    name: "accName",
+    name: "ChartOfAccountName",
     type: "text",
     placeholder: "Enter GL Name",
   },

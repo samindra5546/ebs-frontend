@@ -232,6 +232,7 @@ function VoucherEntry() {
                   refetch={refetch}
                   tabKey={key}
                 />
+                
               ) : (
                 <CreateVoucherEntry
                   closebtn={handleCloseForm}
