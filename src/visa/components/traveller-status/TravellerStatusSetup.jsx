@@ -293,7 +293,6 @@ export const TravellerStatusSetup = () => {
 										<label
 											className="col-form-label">
 											Request Date
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -320,7 +319,6 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Visa Country
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -336,7 +334,6 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Visa Service
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -352,7 +349,6 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Visa Type
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -368,7 +364,6 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Visa Mode
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -395,7 +390,6 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Customer Name
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -411,7 +405,6 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Phone Number
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -427,7 +420,6 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Email Address
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -442,7 +434,7 @@ export const TravellerStatusSetup = () => {
 
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
-											Booking Status
+											Status Update
 											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
