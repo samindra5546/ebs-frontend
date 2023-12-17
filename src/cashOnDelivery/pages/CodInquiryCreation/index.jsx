@@ -37,7 +37,7 @@ const CodInquiryCreation = () => {
       originAirportCode: yup.string().required('From airport is required'),
       destinationAirportCode: yup.string().required('To airport is required'),
       journeyDate: yup.string().required('Journey date is required'),
-      returnDate: yup.string().required('Journey date is required'),
+      returnDate: yup.string().notRequired(),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
@@ -171,7 +171,7 @@ const CodInquiryCreation = () => {
 
   const { mutate: inquiryUpdateMutation, isLoading: inquiryUpdateLoading } =
     useCodUpdate({
-      endpoint: '/api/Inquiry/CodInquiryRegistraionUpdate',
+      endpoint: '/api/CashOnDeliveryInquiry/InquiryRegistrationUpdate',
       onSuccess: ({ data }) => {
         setInquiryForUpdate(data?.data);
         setFormValues(data?.data);
