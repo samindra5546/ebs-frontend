@@ -18,6 +18,7 @@ import VisaSupplier from './pages/VisaSupplier';
 const VisaServiceCreation = lazy(() => import('./pages/visa-service-creation'));
 
 const VisaInquiryPage = lazy(() => import('../visa/pages/VisaInquiryPage'));
+const VisaCountryDnd = lazy(() => import('./pages/VisaCountryDnd'));
 
 const VisaRoutes = [
   {
@@ -79,8 +80,11 @@ const VisaRoutes = [
   {
     path: 'visa-inquiry-list',
     element: <VisaInquiryPage />
+  },
+  {
+    path: 'visa-country-dnd',
+    element: <VisaCountryDnd />
   }
 ];
 
 export default VisaRoutes;
-
