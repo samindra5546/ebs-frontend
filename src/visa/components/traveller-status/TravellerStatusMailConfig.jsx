@@ -215,19 +215,17 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 								}}
 							/>
 
-							<div className="form-group mt-4 mb-2 row gap-2">
+							<div className="form-group mt-5 mb-2 row gap-2">
 								<div className="col-lg-9 ms-auto d-flex gap-1">
 									<button
 										type="submit"
-										className="btn btn-lg py-4 me-3"
-										style={{ backgroundColor: '#362465', color: '#fff' }}>
+										className="btn btn-secondary me-3">
 										Send Mail
 									</button>
 									<button
 										type="button"
 										onClick={() => setFormValues(mailData)}
-										className="btn btn-lg py-4"
-										style={{ backgroundColor: '#fff', color: '#362465', border: '1px solid #362465' }}>
+										className="btn btn-outline-secondary">
 										Reset
 									</button>
 								</div>

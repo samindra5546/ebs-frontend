@@ -26,7 +26,7 @@ export const TravellerStatusTable = forwardRef(({
 	const travellerWiseOptionRefs = [];
 
 	useImperativeHandle(ref, () => ({
-		updateAllTravellerStatus(status) {
+		applyToAllTravellerStatus(status) {
 			if (status) {
 				optionRefs?.current?.map(optionRef => {
 					optionRef.current.value = status;
@@ -77,7 +77,7 @@ export const TravellerStatusTable = forwardRef(({
           </tr>
         </thead>
 
-        {(travellerListLoading && !selectedInquiryNumber) ? (
+        {(travellerListLoading && bookingId) ? (
           <TableLoaderSkeleton />
         ) : (
           <tbody>
@@ -134,18 +134,13 @@ export const TravellerStatusTable = forwardRef(({
 						<div className="col-lg-12 p-0 text-end">
 							<button
 								type="submit"
-								className={`btn btn-lg me-4 ${!selectedInquiryNumber ? 'disabled' : ''}`}
-								style={{ backgroundColor: '#362465', color: '#fff' }}
+								className={`btn btn-secondary me-3 ${!bookingId ? 'disabled' : ''}`}
 								onClick={() => handleBookingStatusUpdateSubmit()}>
 								Save
 							</button>
 							<button
 								type="button"
-								className={`btn btn-lg me-4 ${!selectedInquiryNumber ? 'disabled' : ''}`}
-								style={{
-									backgroundColor: '#fff',
-									border: '1px solid #362465'
-								}}
+								className={`btn btn-outline-secondary me-3 ${!bookingId ? 'disabled' : ''}`}
 								onClick={() => resetTravellerStatusDropdown()}>
 								Reset
 							</button>
@@ -155,8 +150,7 @@ export const TravellerStatusTable = forwardRef(({
 									prepareMailData();
 									setShowMailModal(true);
 								}}
-								className={`btn btn-lg ${(!selectedInquiryNumber || customerRemarksRef?.current?.value?.length > 300) ? 'disabled' : ''}`}
-								style={{ backgroundColor: '#9568FF', color: '#fff' }}>
+								className={`btn btn-primary ${(!bookingId || customerRemarksRef?.current?.value?.length > 300) ? 'disabled' : ''}`}>
 								Send Mail
 							</button>
 						</div>
