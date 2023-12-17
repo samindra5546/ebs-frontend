@@ -24,6 +24,10 @@ export const ChildPolicySetup = () => {
   const [isStatusActive, setIsStatusActive] = useState(true);
   const [cpEditorData, setCpEditorData] = useState('');
   const [isFeeApplicable, setIsFeeApplicable] = useState(true);
+  const primaryColor = '#362465';
+  const secondaryColor = '#9568FF';
+  const warningColor = '#EE7070';
+  const whiteColor = '#FFFFFF';
 
   const { data: policyTypes } = useTourQuery(
     'policyTypes',
@@ -164,17 +168,29 @@ export const ChildPolicySetup = () => {
     }
   }, [state]);
 
+  const handleButtonHover = (e, bgColor, color) => {
+    e.target.style.color = color;
+    e.target.style.backgroundColor = bgColor;
+    e.target.style.borderColor = color;
+  };
+
   return (
     <Fragment>
       <div ref={inputFormRef} />
 
       <TourPageTitle
         activeMenu="Child Policy Setup"
-        motherMenu="Child Policy/Child Policy List"
+        motherMenu="Child Policy / Child Policy List"
         pageContent="Child Policy"
       />
 
-      <CreateOrBackToList path={'/child-policy-list'} title={'Back To List'} />
+      <div className="d-flex justify-content-between align-items-center p-1">
+        <h2>Child Policy Setup</h2>
+        <CreateOrBackToList
+          path={'/child-policy-list'}
+          title={'Back To List'}
+        />{' '}
+      </div>
 
       <div className="row">
         <form
@@ -184,13 +200,13 @@ export const ChildPolicySetup = () => {
           onSubmit={handleSubmit(onSubmit)}>
           <div className="col-lg-12">
             <div className="card">
-              <div className="card-header">
+              {/* <div className="card-header">
                 <h1
                   className="card-title fw-bold fs-24"
                   style={{ color: '#362465' }}>
                   Child Policy Setup
                 </h1>
-              </div>
+              </div> */}
               <div className="card-body">
                 <div className="form-validation">
                   <div className="row">
@@ -305,33 +321,41 @@ export const ChildPolicySetup = () => {
               </div>
             </div>
           </div>
-          <div className="col-lg-12">
-            <div className="form-group mb-3 row gap-2">
-              <div className="col-lg-12 text-end">
-                {!childPolicyId ? (
+          <div className="col-lg-12 mt-3 mb-4">
+            <div className="form-group row gap-2">
+              <div className="col-lg-12 text-end">\
+                {!childPolicyId && (
                   <button
-                    type="submit"
-                    className="btn me-3"
-                    style={{ backgroundColor: '#362465', color: '#fff' }}
-                    disabled={cpLoading}>
+                    type='submit'
+                    className='btn btn-lg me-3'
+                    style={{ backgroundColor: primaryColor, color: whiteColor }}
+                    disabled={cpLoading}
+                    onMouseEnter={(e) => handleButtonHover(e, whiteColor, primaryColor)}
+                    onMouseLeave={(e) => handleButtonHover(e, primaryColor, whiteColor)}>
                     {cpLoading ? `Saving...` : 'Save Policy'}
                   </button>
-                ) : (
+                )}
+                {childPolicyId && (
                   <button
-                    type="submit"
-                    className="btn me-3"
-                    style={{ backgroundColor: '#362465', color: '#fff' }}
-                    disabled={cpUpdateLoading}>
-                    {cpUpdateLoading ? 'Updating...' : 'Update'}
+                    type='submit'
+                    className='btn btn-lg me-3'
+                    style={{ backgroundColor: primaryColor, color: whiteColor }}
+                    disabled={cpUpdateLoading}
+                    onMouseEnter={(e) => handleButtonHover(e, whiteColor, primaryColor)}
+                    onMouseLeave={(e) => handleButtonHover(e, primaryColor, whiteColor)}>
+                    {cpUpdateLoading ? 'Updating...' : 'Update Policy'}
                   </button>
                 )}
                 {childPolicyId && (
                   <button
                     type="button"
-                    className="btn btn-info me-3"
+                    className="btn btn-lg me-3"
                     onClick={() => {
                       setFormValues(singleChildPolicy);
-                    }}>
+                    }}
+                    style={{ backgroundColor: secondaryColor, color: whiteColor }}
+                    onMouseEnter={(e) => handleButtonHover(e, whiteColor, secondaryColor)}
+                    onMouseLeave={(e) => handleButtonHover(e, secondaryColor, whiteColor)}>
                     Reset
                   </button>
                 )}
@@ -346,7 +370,10 @@ export const ChildPolicySetup = () => {
                         setSingleChildPolicy({}),
                         setIsStatusActive(true));
                   }}
-                  className="btn btn-danger">
+                  className="btn btn-lg"
+                  style={{ backgroundColor: warningColor, color: whiteColor }}
+                  onMouseEnter={(e) => handleButtonHover(e, whiteColor, warningColor)}
+                  onMouseLeave={(e) => handleButtonHover(e, warningColor, whiteColor)}>
                   {childPolicyId ? 'Cancel' : 'Reset'}
                 </button>
               </div>

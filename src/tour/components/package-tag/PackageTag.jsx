@@ -200,16 +200,16 @@ export const PackageTag = () => {
         }
       />
 
-      <CreateOrBackToList path={'/package-tag-list'} title={'Back To List'} />
+      <div className="d-flex justify-content-between align-items-center p-1">
+        <h2>Package Tag Setup</h2>
+
+        <CreateOrBackToList path={'/package-tag-list'} title={'Back To List'} />
+      </div>
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header">
-              <h1 className="fw-bold fs-24" style={{ color: '#362465' }}>
-                Package Tag Setup
-              </h1>
-            </div>
+            
             <div className="card-body">
               <div className="form-validation">
                 <form

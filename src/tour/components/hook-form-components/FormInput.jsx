@@ -27,6 +27,7 @@ const FormInput = ({
           ) : (
             <textarea
               {...field}
+              id={name}
               rows={5}
               type="text"
               className="form-txtarea form-control"

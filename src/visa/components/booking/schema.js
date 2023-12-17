@@ -1,9 +1,18 @@
 import * as yup from 'yup';
+import { configs } from '../../../tour/tour-configs/config';
 
 export const visaBookingSchema = yup.object({
   inquiryNumber: yup.object().required('Request ID is required'),
+  dateOfInquiry: yup.string().required('Request date is required'),
   bookingDate: yup.string(),
-  preferredJourneyDate: yup.string().required(),
+  preferredJourneyDate: yup
+    .string()
+    .required('preferred date of journey is required'),
+  visaServiceName: yup
+    .string()
+    .trim()
+    .required('Visa service name is required'),
+  visaEntryTypeName: yup.string().trim().required('Entry type is required'),
   visaModeId: yup
     .number()
     .typeError('Visa mode is required')
@@ -22,18 +31,24 @@ export const visaBookingSchema = yup.object({
     .transform((val, orig) => (orig == '' ? 0 : val))
     .min(0, 'Supplier name is required')
     .required('Supplier name is required'),
-  contactName: yup.string().optional(),
-  phoneNumber: yup.string().optional(),
-  email: yup.string().optional(),
+  countryName: yup.string().trim().required('Country is required'),
+  contactName: yup.string().required('Customer name is required'),
+  phoneNumber: yup.string().required('Phone number is required'),
+  email: yup.string().trim().required('Email is required'),
   passportDeliveryMode: yup
     .number()
     .typeError('Passport delivery mode is required')
     .transform((val, orig) => (orig == '' ? 0 : val))
     .min(0, 'Passport delivery mode is required')
     .required('Passport delivery mode is required'),
-  courierAddress: yup.string().optional().nullable(),
+  courierAddress: yup.string().when('passportDeliveryMode', {
+    is: (val) => val == 2,
+    then: (schema) => schema.required('Courier address is required'),
+    otherwise: (schema) => schema.optional().nullable()
+  }),
   visaServiceShortDescription: yup
     .string()
+    .max(200, 'Visa service short description not more than 200 character')
     .required('Visa service short description is required'),
   noOfTravellers: yup
     .number()
@@ -44,16 +59,30 @@ export const visaBookingSchema = yup.object({
       'Please enter a valid number of travellers. The minimum allowed is 1.'
     )
     .required('No of travellers is required'),
-  termsAndCondition: yup.string().nullable(),
-  remarks: yup.string().nullable(),
+  termsAndCondition: yup
+    .string()
+    .max(300, 'Terms and conditions not more than 300 character')
+    .nullable(),
+  remarks: yup
+    .string()
+    .max(300, 'Remarks not more than 300 character')
+    .nullable(),
   visaBookingTravellerInfo: yup
     .array()
     .of(
       yup.object().shape({
-        travellerName: yup.string().required('Traveller name is required'),
+        travellerName: yup
+          .string()
+          .max(350, 'Traveller name should be maximum 350 character')
+          .required('Traveller name is required')
+          .nullable(),
         dateOfBirth: yup.string().optional().nullable(),
         nationality: yup.string().optional().nullable(),
-        passportNumber: yup.string().required('Passport number is required'),
+        passportNumber: yup
+          .string()
+          .max(50, 'Passport number should be maximum 50 character')
+          .required('Passport number is required')
+          .nullable(),
         passportExpiryDate: yup.string().optional().nullable()
       })
     )
@@ -67,31 +96,55 @@ export const visaBookingSchema = yup.object({
     .number()
     .typeError('Total supplier cost must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+    )
     .required('Total supplier cost is required'),
   totalVisaFeeBooking: yup
     .number()
     .typeError('Visa fee must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+    )
     .required('Visa fee is required'),
   totalServiceChargeBooking: yup
     .number()
     .typeError('Service charge must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+    )
     .required('Service charge is required'),
   convinienceFeeBooking: yup
     .number()
     .typeError('Convenience fee must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+    )
     .optional(),
   courierFeeBooking: yup
     .number()
     .typeError('Courier fee must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+    )
     .optional(),
   otherFeeBooking: yup
     .number()
     .typeError('Other fee must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+    )
     .optional(),
   totalSellingPriceWithoutDiscBooking: yup
     .number()
@@ -103,6 +156,10 @@ export const visaBookingSchema = yup.object({
     .typeError('Discount in amount must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
     .min(0, 'Discount in amount must be greater than or equal to 0')
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+    )
     .optional(),
   netServiceAmountAfterDiscBooking: yup
     .number()

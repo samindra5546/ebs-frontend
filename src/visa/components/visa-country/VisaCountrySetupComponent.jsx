@@ -11,7 +11,7 @@ const COLOR_CODE = '#362465';
 const defaultValue = {
   stepOne: {
     isActive: true,
-    tags: [{ tagIdentifierId: '', displayPosition: '' }]
+    countryTagSorts: [{ tagIdentifierId: '', displayPosition: '' }]
   },
   stepTwo: {
     faq: [{ serialNumber: '1', question: '', answer: '' }]
@@ -20,10 +20,6 @@ const defaultValue = {
 
 export const VisaCountrySetupComponent = () => {
   const { state } = useLocation();
-  console.log(
-    '🚀 ~ file: VisaCountrySetupComponent.jsx:23 ~ VisaCountrySetupComponent ~ state:',
-    state
-  );
   const [visaCountryId, setVisaCountryId] = useState('');
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState(defaultValue);
@@ -105,12 +101,14 @@ export const VisaCountrySetupComponent = () => {
 
   const stepForms = [
     <StepOne
+      key={1}
       nextStep={nextStep}
       formData={formData}
       setFormData={setFormData}
-      editMode={visaCountryId}
+      visaCountryId={visaCountryId}
     />,
     <StepTwo
+      key={2}
       prevStep={prevStep}
       formData={formData}
       setFormData={setFormData}
@@ -164,9 +162,12 @@ export const VisaCountrySetupComponent = () => {
         ...prevState.stepOne,
 
         countryId: _data?.countryId,
+        countryName: _data?.countryName,
+        countryCode: _data.countryCode,
+        isActive: _data.isActive,
         imageFile: imageExistingFile,
         bannerFile: bannerExistingFile,
-        tags: _data?.tagIdentifierResponse?.length
+        countryTagSorts: _data?.tagIdentifierResponse?.length
           ? _data?.tagIdentifierResponse?.map((item) => ({
               tagIdentifierId: item?.tagIdentifierId,
               displayPosition: item?.displayPosition
@@ -199,7 +200,7 @@ export const VisaCountrySetupComponent = () => {
       />
       <div>
         <CreateOrBackToList
-          path={'/visa/visa-country/list'}
+          path={'/visa-country/list'}
           title={'Back To List'}
         />
       </div>

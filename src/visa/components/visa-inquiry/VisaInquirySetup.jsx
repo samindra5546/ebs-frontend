@@ -8,6 +8,7 @@ import Select from 'react-select';
 import * as yup from 'yup';
 import TourPageTitle from "../../../tour/components/common/TourPageTitle";
 import {useVisaPost, useVisaPut, useVisaQuery} from "../../visa-api/visaQueryClient";
+import VisaInquiryCreateMailModal from "./VisaInquiryCreateMailModal";
 
 export const VisaInquirySetup = () => {
   const inputFormRef = useRef(null);
@@ -26,10 +27,12 @@ export const VisaInquirySetup = () => {
   const [selectedVisaService, setSelectedVisaService] = useState([]);
   const [visaServices, setVisaServices] = useState([]);
   const [visaServiceId, setVisaServiceId] = useState('');
+  const [showMailModal, setShowMailModal] = useState(false);
+  const [mailData, setMailData] = useState({});
   const dashedPlaceholder = "---------------";
-  const dummyValueForSelect = "_";
-  const mobileNumberPattern = /^(\+?\d{9,15})$/;
-  const emailAddressPattern = /^[a-zA-Z0-9!*#$%&_]{1,40}@[a-zA-Z0-9!*#$%&_]{1,20}(\.[a-zA-Z]{1,10})+$/;
+  const noErrorValueForSelect = "_";
+  const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
+  const emailAddressPattern = /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
   const buttonBgColorPrimary = '#362465';
 
   const customReactSelectStyles = {
@@ -62,13 +65,13 @@ export const VisaInquirySetup = () => {
         .string()
         .trim()
         .required('Name is required')
-        .max(250, 'Customer name cannot exceed 250 characters'),
+        .max(100, 'Customer name cannot exceed 100 characters'),
       customerEmail: yup
         .string()
         .trim()
         .required('Email is required')
         .matches(emailAddressPattern, "Must be a valid email address")
-        .max(250, "Email address cannot exceed 250 characters"),
+        .max(100, "Email address cannot exceed 100 characters"),
       customerMobile: yup
         .string()
         .trim()
@@ -147,12 +150,20 @@ export const VisaInquirySetup = () => {
     }
   }
 
+  const { data: fetchedMailData, refetch: refetchMailData } = useVisaQuery(
+    ['mail_data', savedInquiryId],
+    `/email/getEmailData?id=${savedInquiryId}&area=VISA_INQUIRY_SUBMITTED`, {
+     enabled: savedInquiryId !== ''
+   }
+  );
+
   const { mutate: viCreateMutation } = useVisaPost(`/visaInquiries`, {
     onSuccess: (response) => {
       setFormValues(response.data);
       setIsCreate(false);
       setSavedInquiryId(response.data.id);
       refetchInquiryNumbers();
+      refetchMailData();
     }
   });
 
@@ -184,7 +195,7 @@ export const VisaInquirySetup = () => {
     if (itemData) {
       clearErrors();
       setSavedInquiryId(itemData.inquiryId);
-      setValue('previousInquiryNumber', dummyValueForSelect);
+      setValue('previousInquiryNumber', noErrorValueForSelect);
       const inquiryCountry = countryList?.filter(item => item.label === itemData.visaCountryName);
       setSelectedCountry(inquiryCountry);
       const visaServices = inquiryCountry[0]?.value?.map(item => ({
@@ -200,7 +211,7 @@ export const VisaInquirySetup = () => {
       setValue("customerMobile", itemData.customerMobile);
       setValue("noOfTravellers", itemData.noOfTravellers);
       setValue("inquiryMessage", itemData.inquiryMessage);
-      setValue("visaCountry", dummyValueForSelect);
+      setValue("visaCountry", noErrorValueForSelect);
       setValue("visaService", itemData.visaServiceId);
       setValue("journeyDate", formatDateForDisplay(itemData.journeyDate));
       inquiryNumberRef.current.value = dashedPlaceholder;
@@ -216,7 +227,7 @@ export const VisaInquirySetup = () => {
   const handleCountryChange = (selectedItem) => {
     if (selectedItem) {
       clearErrors('visaCountry');
-      setValue('visaCountry', dummyValueForSelect);
+      setValue('visaCountry', noErrorValueForSelect);
       setSelectedCountry(selectedItem);
       const visaServices = selectedItem?.value?.map(item => ({
         label: item.visaServiceName,
@@ -264,7 +275,7 @@ export const VisaInquirySetup = () => {
     setValue('inquiryMessage', data.inquiryMessage);
     setValue("noOfTravellers", data.noOfTravellers);
     setValue("visaService", data.visaServiceId);
-    setValue("visaCountry", dummyValueForSelect);
+    setValue("visaCountry", noErrorValueForSelect);
     if (data.journeyDate) {
       setValue("journeyDate", formatDateForDisplay(data.journeyDate));
     }
@@ -272,7 +283,7 @@ export const VisaInquirySetup = () => {
     visaTypeRef.current.value = data.visaType;
     requestDateRef.current.value = formatDateForDisplay(data.dateOfInquiry);
     if (isReRequest) {
-      setValue('previousInquiryNumber', dummyValueForSelect);
+      setValue('previousInquiryNumber', noErrorValueForSelect);
     }
   };
 
@@ -293,8 +304,17 @@ export const VisaInquirySetup = () => {
     setIsReRequest(false);
   }
 
+  const prepareMailData = () => {
+    const mailData = {};
+    mailData.toMail = [fetchedMailData?.toEmail];
+    mailData.ccMail = [fetchedMailData?.ccEmail];
+    mailData.subject = fetchedMailData?.subject;
+    mailData.body = fetchedMailData?.body;
+    setMailData(mailData);
+  }
+
   return (
-    <Fragment>
+    <>
       <div ref={inputFormRef} />
 
       <TourPageTitle
@@ -664,13 +684,13 @@ export const VisaInquirySetup = () => {
               <div className="col-lg-12 p-0 text-end">
                 <button
                   type="submit"
-                  className="btn btn-lg me-4 py-4"
+                  className="btn btn-lg me-4"
                   style={{ backgroundColor: buttonBgColorPrimary, color: '#fff' }}>
                   {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
                 </button>
                 <button
                   type="reset"
-                  className="btn btn-lg me-4 py-4"
+                  className="btn btn-lg me-4"
                   style={{
                     backgroundColor: '#fff',
                     border: `1px solid ${buttonBgColorPrimary}`
@@ -683,10 +703,13 @@ export const VisaInquirySetup = () => {
                   Reset
                 </button>
                 <button
-                  disabled={isCreate}
                   type="button"
-                  className="btn btn-lg py-4"
-                  style={{ backgroundColor: '#9568FF', color: '#fff' }}>
+                  className={`btn btn-lg ${isCreate ? 'disabled' : ''}`}
+                  style={{ backgroundColor: '#9568FF', color: '#fff' }}
+                  onClick={() => {
+                    prepareMailData();
+                    setShowMailModal(true);
+                  }}>
                   Send Mail
                 </button>
               </div>
@@ -694,7 +717,13 @@ export const VisaInquirySetup = () => {
           </div>
         </div>
       </form>
-    </Fragment>
+
+      <VisaInquiryCreateMailModal
+        mailData={mailData}
+        showModal={showMailModal}
+        setShowModal={setShowMailModal}
+      />
+    </>
   );
 };
 

@@ -212,27 +212,27 @@ export const BookingFormHead = ({
     <div>
       <div className="d-flex justify-content-between my-4">
         <h4 className="fs-2">Package Booking</h4>
-        {inquiryData?.tourInquiryId || bookingData?.id ? (
-          <Link
-            style={{
-              backgroundColor: '#EAE0FF',
-              height: '2.5rem',
-              width: '8rem',
-              fontSize: '0.8rem',
-              border: '2px solid #362465',
-              borderRadius: '5px'
-            }}
-            className="d-flex justify-content-center align-items-center"
-            to={
-              bookingData?.id
-                ? '/booked-package'
-                : inquiryData?.inquiryType === 1
-                ? '/general-inquiry'
-                : '/tour-package-inquiry'
-            }>
-            Back to List View
-          </Link>
-        ) : null}
+        <Link
+          style={{
+            backgroundColor: '#EAE0FF',
+            height: '2.5rem',
+            width: '8rem',
+            fontSize: '0.8rem',
+            border: '2px solid #362465',
+            borderRadius: '5px'
+          }}
+          className="d-flex justify-content-center align-items-center"
+          to={
+            bookingData?.id
+              ? '/booked-package'
+              : inquiryData?.inquiryType === 1
+              ? '/general-inquiry'
+              : '/tour-package-inquiry'
+          }>
+          Back to List View
+        </Link>
+        {/* {inquiryData?.tourInquiryId || bookingData?.id ? (
+        ) : null} */}
       </div>
 
       {/* Search Info Section */}
@@ -332,3 +332,4 @@ export const BookingFormHead = ({
     </div>
   );
 };
+

@@ -2,7 +2,7 @@ import React from 'react';
 import { CustomTourTableClient } from '../../components/common/CustomTourTableClient';
 import { createColumnHelper } from '@tanstack/react-table';
 
-const ReportTable = ({ data, reportValue }) => {
+const ReportTable = ({ data, reportValue = '1' }) => {
   const columnHelper = createColumnHelper();
 
   const detailReportListColumns = [
@@ -97,38 +97,36 @@ const ReportTable = ({ data, reportValue }) => {
   ];
 
   const summaryReportListColumns = [
-    columnHelper.accessor('numberOfPackage', {
-      header: () => <span>Number Of Package</span>
+    columnHelper.accessor('nameOfField', {
+      header: () => <span>Name of Field</span>
     }),
-    columnHelper.accessor('totalBuyingPrice', {
-      header: () => <span>Total Buying Price</span>
+    columnHelper.accessor('amount', {
+      header: () => <span>Amount</span>
     }),
-    columnHelper.accessor('appliedMarkupValue', {
-      header: () => <span>Applied Markup Value</span>
-    }),
-    columnHelper.accessor('totalSellingPrice', {
-      header: () => <span>Total Selling Price</span>
-    }),
-    columnHelper.accessor('discountAmount', {
-      header: () => <span>Discount In Amount</span>
-    }),
-    columnHelper.accessor('netInvoiceAmount', {
-      header: () => <span>Net Invoiced Amount</span>
-    }),
-    columnHelper.accessor('totalPaid', {
-      header: () => <span>Total Paid Amount</span>
-    }),
-    columnHelper.accessor('totalDueAmount', {
-      header: () => <span>Total Due Amount</span>
-    }),
-    columnHelper.accessor('grossMargin', {
-      header: () => <span>Gross Margin</span>
-    })
+   
   ];
 
   return (
     <div>
-      <CustomTourTableClient
+      {reportValue == '1' ? (
+        <>
+          <CustomTourTableClient
+            columns={detailReportListColumns}
+            data={data?.reportList || []}
+            title="Tour Package Details Report"
+          />
+        </>
+      ) : (
+        <>
+          <CustomTourTableClient
+            columns={summaryReportListColumns}
+            data={data?.summaryReport || []}
+            title="Tour Package Summary Report"
+          />
+        </>
+      )}
+
+      {/* <CustomTourTableClient
         columns={
           reportValue == '1'
             ? detailReportListColumns
@@ -136,7 +134,7 @@ const ReportTable = ({ data, reportValue }) => {
         }
         data={reportValue == '1' ? data?.reportList : data?.summaryReport}
         title="Tour Package Details Report"
-      />
+      /> */}
     </div>
   );
 };

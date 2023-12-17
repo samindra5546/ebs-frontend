@@ -28,29 +28,26 @@ const BookedPackageListComponent = () => {
 
   const columnHelper = createColumnHelper();
 
-  const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null);
-  const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
+  const [hajjUmrahPackage, setHajjUmrahPackage] = useState(
+    !!state ? 'true' : 'false'
+  );
   const [queryState, setQueryState] = useState(0);
   const [showModal, setShowModal] = useState(false);
   const [bookingId, setBookingId] = useState('');
   const [email, setEmail] = useState('');
-
-  const handleRadioChange = () => {
-    setHajjUmrahPackage((state) => !state);
-  };
-
-  useEffect(() => {
-    setQueryState((state) => state + 1);
-  }, [hajjUmrahPackage]);
 
   const {
     data: bookedPackages,
     isLoading: bookedPackagesLoading,
     refetch: bookedPackageRefetch
   } = useTourQuery(
-    ['packageQueryManual', queryState],
+    ['packageQueryManual', hajjUmrahPackage],
     `/tourBookings?pageNumber=${1}&pageSize=${1000}&isHajjUmrahPackage=${hajjUmrahPackage}`
   );
+  const handleRadioChange = () => {
+    console.log('first');
+    setHajjUmrahPackage((prev) => (prev === 'true' ? 'false' : 'true'));
+  };
 
   // decline mutate
   const {
@@ -97,7 +94,7 @@ const BookedPackageListComponent = () => {
             onCLick={() =>
               navigate(PACKAGE_BOOKING, {
                 state: {
-                  // inquiryId: row?.original?.inquiryId,
+                  inquiryId: row?.original?.inquiryId,
                   bookingId: row?.original?.id,
                   path: 'booked-package'
                 }
@@ -123,7 +120,7 @@ const BookedPackageListComponent = () => {
     }),
     columnHelper.accessor('personalInfo', {
       header: () => <span>Personal Info</span>,
-
+      accessorFn: (row) => `${row?.name} ${row?.email}`,
       cell: ({ row }) => {
         return (
           <div className="d-flex flex-column">
@@ -213,24 +210,6 @@ const BookedPackageListComponent = () => {
       header: () => <span>Status</span>
     }),
 
-    // columnHelper.accessor('tagDescription', {
-    //   header: () => <span>Description</span>,
-    //   cell: (p) => (
-    //     <>
-    //       <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-    //         {p.getValue()}
-    //       </div>
-    //     </>
-    //   )
-    // }),
-    // cell: (row) => (
-    //   <td>
-    //     <span>{row.name}</span> <br />
-    //     <span style={{ color: '#999999' }}>{row.email}</span>
-    //   </td>
-    // )
-    // accessorFn: durationColumn
-
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
       cell: ({ row }) => tourPackageInquiryActionFn(row)
@@ -248,17 +227,17 @@ const BookedPackageListComponent = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-body">
-              <div className="mb-2">
+              <div className="mb-2 ">
+                <div></div>
                 <input
                   id="tour"
                   className="mt-2"
                   type="radio"
                   name="isHajjOrUmrah"
                   value={false}
-                  onChange={handleRadioChange}
+                  onClick={handleRadioChange}
                   defaultChecked={!state}
-                  // checked={!hajjUmrahPackage}
-                  style={{ height: '20px', width: '20px' }}
+                  style={{ height: '20px', width: '20px', cursor: 'pointer' }}
                 />
                 <label htmlFor="tour" className="ms-2 me-3">
                   <span style={{ fontSize: '18px' }}>Tour Package</span>
@@ -270,12 +249,11 @@ const BookedPackageListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={true}
-                  onChange={handleRadioChange}
+                  onClick={handleRadioChange}
                   defaultChecked={!!state}
-                  // checked={hajjUmrahPackage}
-                  style={{ height: '20px', width: '20px' }}
+                  style={{ height: '20px', width: '20px', cursor: 'pointer' }}
                 />
-                <label htmlFor="hajj" className="ms-2">
+                <label htmlFor="hajj" className="ms-2 ">
                   <span style={{ fontSize: '18px' }}>Hajj Package</span>
                 </label>
               </div>
@@ -284,11 +262,13 @@ const BookedPackageListComponent = () => {
         </div>
       </div>
       <div>
-        <CustomTourTableClient
-          columns={BookedPackageColumns}
-          data={bookedPackages?.content}
-          title="Booked Package List"
-        />
+        {!bookedPackagesLoading && (
+          <CustomTourTableClient
+            columns={BookedPackageColumns}
+            data={bookedPackages?.content}
+            title="Booked Package List"
+          />
+        )}
       </div>
 
       {!!showModal && (
