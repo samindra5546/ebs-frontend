@@ -11,7 +11,7 @@ import useTourUrlPagination from '../../../tour/hooks/useTourUrlPagination';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import formatDate from '../../../tour/components/common/dateFormatter';
 import { useVisaPost, useVisaQuery } from '../../visa-api/visaQueryClient';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -25,14 +25,15 @@ const InquirySetup = () => {
 
   //getting the state value from general inquiry list
   const location = useLocation();
-  const stateData = location?.state;
-  const serializedFunction = stateData?.function;
 
   useEffect(() => {
-    setSelectedInquiryId(stateData?.selectedData);
-    setSelectedInquiryNumber(stateData?.selectedinquiryNumber);
-    setValue('visaServiceInquiryId', stateData?.selectedData);
-    setUrlPath(stateData?.path);
+    const stateData = location?.state;
+    if (stateData) {
+      setSelectedInquiryId(stateData?.selectedData);
+      setSelectedInquiryNumber(stateData?.selectedinquiryNumber);
+      setValue('visaServiceInquiryId', stateData?.selectedData);
+      setUrlPath(stateData?.path);
+    }
   }, []);
 
   //STYLE
@@ -61,9 +62,15 @@ const InquirySetup = () => {
         .string('Please enter a valid response text')
         .trim()
         .required('Response Text is required.'),
-      nextReminderDate: yup
-        .date()
-        .min(new Date(), 'Next Reminder Date has to be upcoming days')
+      nextReminderDate: yup.date().when('inquiryStatus', {
+        is: 2 || '2', // Assuming 2 represents the 'Reminder' status
+        then: () =>
+          yup
+            .date()
+            .min(new Date(), 'Next Reminder Date has to be upcoming days')
+            .required('Date is required for Reminder status'),
+        otherwise: () => yup.date().notRequired() // No validation for other status
+      })
     })
     .required();
 
@@ -119,13 +126,11 @@ const InquirySetup = () => {
         data?.inquiryStatus != 5
           ? setValue('inquiryStatus', 2)
           : setValue('inquiryStatus', 5);
-
-        setIsClosed(false);
       }
     }
   );
 
-  // TourinquiryResponseHistoryListById
+  // visainquiryResponseHistoryListById
   const {
     isLoading: tourInquiryResponseLoading,
     refetch: responseHistoryRefetch,
@@ -134,10 +139,7 @@ const InquirySetup = () => {
     ['inquiryHistoryListById', selectedInquiryId, page, size],
     `/visaInquiryResponse/inquiryId?inquiryId=${selectedInquiryId}&pageNumber=${page}&pageSize=${size}`,
     {
-      enabled: !!selectedInquiryId,
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalElements);
-      }
+      enabled: !!selectedInquiryId
     }
   );
 
@@ -147,14 +149,18 @@ const InquirySetup = () => {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');
-        setInquiryNumber(' ');
-        // reset()
+        // If 'Close Inquiry' is selected, update the state variable
+        if (watch('inquiryStatus') == 5) {
+          setIsClosed(true);
+        } else {
+          setIsClosed(false);
+        }
       }
     });
 
   const onSubmit = (data) => {
     const formattedNextReminderDate = moment
-      .utc(data.nextReminderDate)
+      .utc(data?.nextReminderDate || new Date())
       .local()
       .format('YYYY-MM-DDTHH:mm:ss.SSS');
     data.nextReminderDate = formattedNextReminderDate;
@@ -173,15 +179,6 @@ const InquirySetup = () => {
       visaServiceInquiryId
     };
     inquiryResponseAdd(newObject);
-
-    // If 'Close Inquiry' is selected, update the state variable
-    if (data.inquiryStatus == '5') {
-      setIsClosed(true);
-    } else {
-      setIsClosed(false);
-    }
-
-    serializedFunction();
   };
 
   return (
@@ -247,6 +244,7 @@ const InquirySetup = () => {
                               onChange={(e) => {
                                 setSelectedInquiryId(e.value);
                                 setValue('visaServiceInquiryId', e.value);
+                                setIsClosed(false);
                               }}
                               onInputChange={handleInputChange}
                               styles={customReactSelectStyles}
@@ -511,42 +509,26 @@ const InquirySetup = () => {
                                     </label>
 
                                     <div className="col-lg-4">
-                                      {/* <DatePickerController
-              id="nextReminderDate"
-              name={'nextReminderDate'}
-              control={control}
-              // min={
-              //   !updateHanderData?.id
-              //     ? getCurrentDateTime()
-              //     : updateHanderData?.validFrom
-              // }
-            />                                    */}
-
-                                      <Controller
+                                      <CustomDatePicker
+                                        hideLabel
+                                        id="nextReminderDate"
+                                        name={'nextReminderDate'}
                                         control={control}
-                                        name="nextReminderDate"
-                                        // defaultValue={getCurrentDate}
-                                        render={({
-                                          field,
-                                          fieldState: { error }
-                                        }) => (
-                                          <>
-                                            <input
-                                              id="val-validFrom"
-                                              type="date"
-                                              // min={getCurrentDateTime}
-                                              className="form-control"
-                                              {...field}
-                                            />
-                                          </>
-                                        )}
+                                        // min={
+                                        //   !updateHanderData?.id
+                                        //     ? getCurrentDateTime()
+                                        //     : updateHanderData?.validFrom
+                                        // }
                                       />
 
-                                      {errors && (
-                                        <p className="text-danger m-0">
-                                          {errors?.nextReminderDate?.message}
-                                        </p>
-                                      )}
+                                      {/* <Controller
+                                        control={control}
+                                        name={`nextReminderDate`}
+                                        hideLabel
+                                        min={new Date()}
+                                        inlineLabel={false}
+                                        dateOnly
+                                      /> */}
                                     </div>
                                   </div>
                                 </div>
