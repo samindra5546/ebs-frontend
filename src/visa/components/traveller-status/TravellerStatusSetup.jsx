@@ -62,7 +62,9 @@ export const TravellerStatusSetup = () => {
 			await setBookingId(parseInt(selectedItem?.value?.bookingId));
 			setSelectedInquiryNumber(selectedItem);
 			setMenuIsOpen(false);
-			bookingIdInquirySearchRefetch();
+			if (bookingId) {
+				bookingIdInquirySearchRefetch();
+			}
 		} else {
 			clearForm();
 		}
@@ -103,7 +105,9 @@ export const TravellerStatusSetup = () => {
 		});
 		if (!found) {
 			setInquiryNumberForSearch(stateBookingInquiryNumber);
-			requestIdInquirySearchRefetch();
+			if (inquiryNumberForSearch) {
+				requestIdInquirySearchRefetch();
+			}
 		}
 	}, [stateBookingInquiryNumber]);
 
@@ -230,7 +234,9 @@ export const TravellerStatusSetup = () => {
 			setIsManualSearch(true);
 			setInquiryNumberForSearch(value);
 			setUseCustomSearchResult(true);
-			requestIdInquirySearchRefetch();
+			if (inquiryNumberForSearch) {
+				requestIdInquirySearchRefetch();
+			}
 		}
 	}
 
