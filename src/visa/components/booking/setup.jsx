@@ -5,30 +5,27 @@ import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
+import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
 import CustomSearchable from '../../../tour/components/hook-form-components/CustomSearchable';
 import {
   CustomInput,
   CustomSelect
 } from '../../../tour/components/hook-form-components/index';
-import { ClaimTable } from '../../../tour/components/package-booking/claim-table.component';
-import { PaymentHistoryTable } from '../../../tour/components/package-booking/payment-history-table.component';
 import {
   useVisaPost,
   useVisaPut,
   useVisaQuery
 } from '../../visa-api/visaQueryClient';
+import { visaBookingDateFormatter } from '../../visa-utils/dateFormatter';
 import CustomAmountInput from './custom-amount-input';
+import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
-import { visaBookingDateFormatter } from '../../visa-utils/dateFormatter';
-import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
-import VisaBookingPaymentTabBody from './payment-tab-body';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
   const [bookingId, setBookingId] = useState(state?.bookingId);
   const [inquiryNum, setInquiryNum] = useState(null);
-  const [inquirySearch, setInquirySearch] = useState(null);
   const [defaultState, setDefaultState] = useState({
     noOfTravellers: 1,
     totalSupplierCost: 0,
@@ -145,7 +142,6 @@ const VisaBookingSetup = () => {
     resolver: yupResolver(visaBookingSchema),
     defaultValues: defaultState
   });
-  console.log('🚀 ~ file: setup.jsx:144 ~ VisaBookingSetup ~ errors:', errors);
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -456,8 +452,8 @@ const VisaBookingSetup = () => {
                       control={control}
                       name="dateOfInquiry"
                       label="Request Date"
-                      conditions={{ disabled: true }}
                       isRequired
+                      readOnly
                     />
                   </div>
                 </div>

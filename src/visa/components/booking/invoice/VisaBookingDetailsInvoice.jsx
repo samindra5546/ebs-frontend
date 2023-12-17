@@ -20,7 +20,7 @@ const VisaBookingDetailsInvoice = ({ data }, ref) => {
         <PaymentDetailsCard props={data} />
       </div>
       <ListView
-        htmlContent={data?.body?.termsAndCondition}
+        data={data?.body?.termsAndCondition}
         title={'Terms & Conditions'}
       />
     </div>

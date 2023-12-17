@@ -61,9 +61,15 @@ const InquirySetup = () => {
         .string('Please enter a valid response text')
         .trim()
         .required('Response Text is required.'),
-      nextReminderDate: yup
-        .date()
-        .min(new Date(), 'Next Reminder Date has to be upcoming days')
+      nextReminderDate: yup.date().when('inquiryStatus', {
+        is: (2 || '2'), // Assuming 2 represents the 'Reminder' status
+        then: () =>
+          yup
+            .date()
+            .min(new Date(), 'Next Reminder Date has to be upcoming days')
+            .required('Date is required for Reminder status'),
+        otherwise: () => yup.date().notRequired() // No validation for other status
+      })
     })
     .required();
 
@@ -192,8 +198,10 @@ const InquirySetup = () => {
         pageContent="Inquiry Setup"
       />
 
-      <div className="px-2">
-        <h2 className="">Visa Inquiry Request Response</h2>
+      <div className="mt-2 mb-4">
+        <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
+          Visa Inquiry Request Response
+        </h1>
       </div>
 
       <Fragment>
@@ -510,14 +518,25 @@ const InquirySetup = () => {
 
                                     <div className="col-lg-4">
                                       <CustomDatePicker
-                                      
+                                        hideLabel
+                                        id="nextReminderDate"
+                                        name={'nextReminderDate'}
+                                        control={control}
+                                        // min={
+                                        //   !updateHanderData?.id
+                                        //     ? getCurrentDateTime()
+                                        //     : updateHanderData?.validFrom
+                                        // }
+                                      />
+
+                                      {/* <Controller
                                         control={control}
                                         name={`nextReminderDate`}
                                         hideLabel
                                         min={new Date()}
                                         inlineLabel={false}
                                         dateOnly
-                                      />
+                                      /> */}
                                     </div>
                                   </div>
                                 </div>

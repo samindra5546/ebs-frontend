@@ -21,7 +21,10 @@ const PaymentDetailsCard = ({ props = {} }) => {
           <tr>
             <td
               className="border-right-dashed bottom-semicircle-border"
-              style={{ verticalAlign: 'top' }}>
+              style={{
+                verticalAlign: 'top',
+                whiteSpace: 'pre-line'
+              }}>
               {props?.body?.itemOverview}
             </td>
             <td
@@ -29,11 +32,12 @@ const PaymentDetailsCard = ({ props = {} }) => {
               style={{
                 verticalAlign: 'top',
                 padding: '1rem 2rem',
-                height: 'auto'
+                height: 'auto',
+                whiteSpace: 'pre-line'
               }}>
               <div className="w-100 h-100">
                 <div className="fw-bold">
-                  <p className="fw-bold" style={{ lineHeight: 0 }}>
+                  <p className="fw-bold mb-0">
                     Request ID: {props?.body?.requestId}
                   </p>
                 </div>
