@@ -12,6 +12,7 @@ import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage'
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import useUrlPagination from '../../hooks/useUrlPagination';
+import { commaText } from '../../helpers/utilities';
 
 const RefundReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -403,11 +404,21 @@ const RefundReport = () => {
                               <td>{timeFormatter(data?.issueDate)}</td>
                               <td>{data?.departureCity}</td>
                               <td>{data?.arrivalCity}</td>
-                              <td>{data?.route}</td>
-                              <td>{dateFormatter(data?.departureDate)}</td>
-                              <td>{timeFormatter(data?.departureDate)}</td>
-                              <td>{dateFormatter(data?.arrivalDate)}</td>
-                              <td>{timeFormatter(data?.arrivalDate)}</td>
+                              <td className="text-pre">
+                                {commaText(data?.route)}
+                              </td>
+                              <td className="text-pre">
+                                {dateFormatter(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {timeFormatter(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {dateFormatter(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {timeFormatter(data?.arrivalDate)}
+                              </td>
                               <td>{dateFormatter(data?.refundPostingDate)}</td>
                               <td>{timeFormatter(data?.refundPostingDate)}</td>
                               <td>{data?.adminUser}</td>

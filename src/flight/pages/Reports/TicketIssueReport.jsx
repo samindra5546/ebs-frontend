@@ -12,6 +12,7 @@ import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkele
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import { Table } from 'react-bootstrap';
 import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
+import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 
 const TicketIssueReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -463,8 +464,10 @@ const TicketIssueReport = () => {
                                     <td>{pax.paxEmail}</td>
                                     <td>{pax.paxType}</td>
                                     <td>{pax.paxPassport}</td>
-                                    <td rowSpan={paxLength[i] + 1}>
-                                      {data?.routeDetails}
+                                    <td
+                                      rowSpan={paxLength[i] + 1}
+                                      className="text-pre">
+                                      {commaText(data?.routeDetails)}
                                     </td>
                                     <td rowSpan={paxLength[i] + 1}>
                                       {data?.category}
@@ -478,17 +481,21 @@ const TicketIssueReport = () => {
                                     <td rowSpan={paxLength[i] + 1}>
                                       {data?.totalSegment}
                                     </td>
-                                    <td rowSpan={paxLength[i] + 1}>
-                                      {dateFormatter(data?.departureDate)}
+                                    <td
+                                      rowSpan={paxLength[i] + 1}
+                                      className="text-pre">
+                                      {commaDate(data?.departureDate)}
                                     </td>
-                                    <td rowSpan={paxLength[i] + 1}>
-                                      {timeFormatter(data?.departureDate)}
+                                    <td
+                                      rowSpan={paxLength[i] + 1}
+                                      className="text-pre">
+                                      {commaTime(data?.departureDate)}
                                     </td>
-                                    <td rowSpan={paxLength[i] + 1}>
-                                      {dateFormatter(data?.arrivalDate)}
+                                    <td rowSpan={paxLength[i] + 1} className='text-pre'>
+                                      {commaDate(data?.arrivalDate)}
                                     </td>
-                                    <td rowSpan={paxLength[i] + 1}>
-                                      {timeFormatter(data?.arrivalDate)}
+                                    <td rowSpan={paxLength[i] + 1} className='text-pre'>
+                                      {commaTime(data?.arrivalDate)}
                                     </td>
                                     <td rowSpan={paxLength[i] + 1}>
                                       {data?.carrier}
@@ -540,3 +547,4 @@ const TicketIssueReport = () => {
 };
 
 export default TicketIssueReport;
+

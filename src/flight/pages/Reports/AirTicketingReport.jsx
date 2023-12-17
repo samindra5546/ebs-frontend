@@ -12,6 +12,7 @@ import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage'
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
+import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 
 const AirTicketingReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -388,11 +389,21 @@ const AirTicketingReport = () => {
                               <td>{timeFormatter(data?.reissueDate)}</td>
                               <td>{dateFormatter(data?.refundDate)}</td>
                               <td>{timeFormatter(data?.refundDate)}</td>
-                              <td>{dateFormatter(data?.departureDate)}</td>
-                              <td>{timeFormatter(data?.departureDate)}</td>
-                              <td>{dateFormatter(data?.arrivalDate)}</td>
-                              <td>{timeFormatter(data?.arrivalDate)}</td>
-                              <td>{data?.route}</td>
+                              <td className="text-pre">
+                                {commaDate(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaDate(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaText(data?.route)}
+                              </td>
                               <td>{data?.category}</td>
                               <td>{data?.supplierPNR}</td>
                               <td>{data?.airLinePNR}</td>
