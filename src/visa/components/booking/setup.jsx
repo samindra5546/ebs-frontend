@@ -151,7 +151,6 @@ const VisaBookingSetup = () => {
     resolver: yupResolver(visaBookingSchema),
     defaultValues: defaultState
   });
-  console.log('🚀 ~ file: setup.jsx:140 ~ VisaBookingSetup ~ errors:', errors);
 
   const { fields, append, remove } = useFieldArray({
     control,
