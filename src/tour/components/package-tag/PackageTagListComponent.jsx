@@ -12,7 +12,7 @@ const PackageTagListComponent = () => {
   const columnHelper = createColumnHelper();
 
   const { data, isLoading, refetch } = useTourQuery(
-    ['package_tag_list'],
+    ['packageTags'],
     `/packageTags?PageNumber=1&PageSize=1111`
   );
 
