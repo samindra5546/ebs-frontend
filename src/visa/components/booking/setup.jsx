@@ -9,7 +9,8 @@ import CustomDatePicker from '../../../tour/components/hook-form-components/Cust
 import CustomSearchable from '../../../tour/components/hook-form-components/CustomSearchable';
 import {
   CustomInput,
-  CustomSelect
+  CustomSelect,
+  CustomAmountInput
 } from '../../../tour/components/hook-form-components/index';
 import {
   useVisaPost,
@@ -17,7 +18,6 @@ import {
   useVisaQuery
 } from '../../visa-api/visaQueryClient';
 import { visaBookingDateFormatter } from '../../visa-utils/dateFormatter';
-import CustomAmountInput from './custom-amount-input';
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
