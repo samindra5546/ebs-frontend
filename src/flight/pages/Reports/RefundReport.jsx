@@ -27,7 +27,7 @@ const RefundReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetRefundReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetRefundReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'RefundReport',
       type: downloadType
     });
@@ -387,7 +387,7 @@ const RefundReport = () => {
                           <TableEmptyMessage />
                         )}
                         {allData?.data?.data?.map((data, i) => (
-                          <React.Fragment key={i}>
+                          <Fragment key={i}>
                             <tr>
                               <td>{(page - 1) * size + (i + 1)}</td>
                               <td>{data?.userCode}</td>
@@ -445,7 +445,7 @@ const RefundReport = () => {
                               <td>{data?.totalRefundValue}</td>
                               <td>{data?.refundType}</td>
                             </tr>
-                          </React.Fragment>
+                          </Fragment>
                         ))}
                       </tbody>
                     )}

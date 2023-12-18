@@ -26,7 +26,7 @@ const ReissueReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetReissueReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetReissueReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'ReIssueReport',
       type: downloadType
     });
@@ -453,7 +453,7 @@ const ReissueReport = () => {
                           <TableEmptyMessage />
                         )}
                         {allData?.data?.data?.map((data, i) => (
-                          <React.Fragment key={i}>
+                          <Fragment key={i}>
                             <tr>
                               <td>{(page - 1) * size + (i + 1)}</td>
                               <td>{data?.userCode}</td>
@@ -518,7 +518,7 @@ const ReissueReport = () => {
                               <td>{data?.reIssueInvoiceAmount}</td>
                               <td>{data?.ticketStatus}</td>
                             </tr>
-                          </React.Fragment>
+                          </Fragment>
                         ))}
                       </tbody>
                     )}

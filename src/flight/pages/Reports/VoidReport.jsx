@@ -27,7 +27,7 @@ const VoidReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetVoidReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetVoidReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'VoidReport',
       type: downloadType
     });

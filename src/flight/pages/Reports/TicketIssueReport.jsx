@@ -28,7 +28,7 @@ const TicketIssueReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetTicketIssueReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetTicketIssueReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'TicketIssueReport',
       type: downloadType
     });

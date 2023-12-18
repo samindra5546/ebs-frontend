@@ -28,7 +28,7 @@ const AirTicketingReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetAirTicketingReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetAirTicketingReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'AirTicketingReport',
       type: downloadType
     });
