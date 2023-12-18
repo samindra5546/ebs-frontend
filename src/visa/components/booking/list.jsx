@@ -62,7 +62,6 @@ const VisaBookingList = () => {
       isModalOpen && setIsModalOpen(false);
       if (!res) return;
       const { content, ...rest } = res.data;
-      console.log({ rest });
       setPagination(rest);
     }
   });
@@ -112,7 +111,6 @@ const VisaBookingList = () => {
   };
 
   const onSubmit = (data) => {
-    console.log({ data });
     if (data?.inquiryNumber)
       queries.requestId = data?.inquiryNumber?.map((item) => item?.id);
     if (data?.service)
