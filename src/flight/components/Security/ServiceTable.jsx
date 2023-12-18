@@ -24,7 +24,7 @@ const ServiceTable = ({
 
   // service Delete mutation
   const { mutate: serviceDeleteMutate, isLoading: serviceDeleteLoading } =
-    useMutation(() => flightAPI.delete(`/api/Service/Delete/${serviceId}`), {
+    useMutation(() => flightAPI.delete(`/api/Submodule/Delete/${serviceId}`), {
       enabled: !!serviceId,
       onSuccess: (response) => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
@@ -88,9 +88,7 @@ const ServiceTable = ({
                           className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(
-                          serviceDeleteLoading && serviceId === service_id
-                        ) ? (
+                        {serviceDeleteLoading && serviceId === service_id ? (
                           <Loader roleDeleteLoading />
                         ) : (
                           <button

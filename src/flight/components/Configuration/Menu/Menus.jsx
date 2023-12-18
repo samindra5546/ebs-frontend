@@ -51,7 +51,7 @@ const Menus = () => {
 
   //getting Services
   const { data: { data: services = [] } = {} } = useQuery(
-    [`/api/Service/DropdownForServicesByModuleId/${moduleId}`, moduleId],
+    [`/api/Submodule/DropdownForSubmodulesByModuleId/${moduleId}`, moduleId],
 
     {
       enabled: !!moduleId,
@@ -63,7 +63,7 @@ const Menus = () => {
 
   // service wise menu
   const { data: { data: menuData = [] } = {}, refetch: menuDataRefetch } =
-    useQuery([`/api/Menu/GetAll?serviceId=${serviceId}`], {
+    useQuery([`/api/Menu/GetAll?SubmoduleId =${serviceId}`], {
       enabled: !!serviceId
     });
 
