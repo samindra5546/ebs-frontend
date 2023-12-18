@@ -21,6 +21,7 @@ import { visaBookingDateFormatter } from '../../visa-utils/dateFormatter';
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
+import { useDebounce } from '../../../tour/hooks/useDebounce';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -46,9 +47,17 @@ const VisaBookingSetup = () => {
     visaEntryType: []
   });
 
+  const [inquirySearch, setInquirySearch] = useState('');
+  // const [inquiryDebounceSearch, setInquiryDebounceSearch] = useState();
+  const debouncedInquirySearchTerm = useDebounce(inquirySearch, 500);
+
   const { data: inquiryData, isLoading: isInquiryDataLoading } = useVisaQuery(
-    ['inquiry-number'],
-    '/visaBooking/inquiryNumber/dropDown'
+    ['inquiry-number', debouncedInquirySearchTerm],
+    `/visaBooking/inquiryNumber/dropDown`,
+    {},
+    {
+      searchText: debouncedInquirySearchTerm
+    }
   );
   const { data: selectedInquiry, isLoading: isSelectedInquiry } = useVisaQuery(
     ['inquiry-number', inquiryNum],
@@ -228,9 +237,13 @@ const VisaBookingSetup = () => {
   };
 
   const handleSearchInquiry = (newValue, action) => {
-    // if (action?.action == 'input-change') {
-    //   setInquirySearch(newValue);
-    // }
+    if (action?.action == 'input-change') {
+      setInquirySearch(newValue);
+    }
+  };
+
+  const handleInquiryBlur = () => {
+    setInquirySearch('');
   };
 
   const handleSetDataByInquiryNumber = (data, handler) => {
@@ -438,6 +451,7 @@ const VisaBookingSetup = () => {
                       placeholder="Select request ID"
                       options={inquiryData}
                       handleSearch={handleSearchInquiry}
+                      handleBlur={handleInquiryBlur}
                       conditions={{
                         getOptionLabel: (option) => option?.inquiryNumber,
                         getOptionValue: (option) => option?.inquiryNumber,
