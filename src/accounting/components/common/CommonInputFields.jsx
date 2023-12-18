@@ -580,7 +580,7 @@ export const AutoComplete = ({
           if (inputDisable) {
             // Check if the selected value is in the available options
             if (
-              !_options.some((option) => option.value.includes(selected?.value))
+              !_options?.some((option) => option?.value?.includes(selected?.value))
             ) {
               // If not, reset the field value
               onChange("");
@@ -608,7 +608,7 @@ export const AutoComplete = ({
             // Check if the selected value is in the available options
             if (
               value &&
-              !_options.some((option) => option.value.includes(selectedValue))
+              !_options?.some((option) => option?.value?.includes(selectedValue))
             ) {
               // If not, reset the field value
               onChange("");
