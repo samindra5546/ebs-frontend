@@ -33,7 +33,7 @@ const VisaRoutes = [
     element: <VisaTypeSetup />
   },
   {
-    path: 'visa-type/list',
+    path: 'visa-type-list',
     element: <VisaTypeList />
   },
   {
@@ -41,7 +41,7 @@ const VisaRoutes = [
     element: <VisaCountrySetup />
   },
   {
-    path: 'visa-country/list',
+    path: 'visa-country-list',
     element: <VisaCountryList />
   },
   {
@@ -83,4 +83,3 @@ const VisaRoutes = [
 ];
 
 export default VisaRoutes;
-

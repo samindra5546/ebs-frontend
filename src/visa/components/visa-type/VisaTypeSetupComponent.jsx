@@ -3,11 +3,6 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-// import MyJoditEditor from '../../../tour/components/hook-form-components/MyJoditEditor';
-import {
-  useTourPost,
-  useTourPut
-} from '../../../tour/tour-api/tourQueryClient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
 import { useVisaPost, useVisaPut } from '../../visa-api/visaQueryClient';
@@ -112,7 +107,7 @@ export const VisaTypeSetupComponent = () => {
       />
       <div className="d-flex justify-content-between mb-4">
         <h2>Visa Type Setup</h2>
-        <CreateOrBackToList path={'/visa-type/list'} title={'Back To List'} />
+        <CreateOrBackToList path={'/visa-type-list'} title={'Back To List'} />
       </div>
 
       <div>
