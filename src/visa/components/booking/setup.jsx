@@ -37,7 +37,15 @@ const VisaBookingSetup = () => {
     otherFeeBooking: 0,
     totalPaid: 0,
     totalDue: 0,
-    visaBookingTravellerInfo: [{}]
+    visaBookingTravellerInfo: [
+      {
+        travellerName: '',
+        passportNumber: '',
+        nationality: '',
+        dateOfBirth: null,
+        passportExpiryDate: null
+      }
+    ]
   });
 
   const [activeTab, setActiveTab] = useState('booking');
@@ -145,6 +153,7 @@ const VisaBookingSetup = () => {
     control,
     getValues,
     reset,
+    trigger,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -433,6 +442,9 @@ const VisaBookingSetup = () => {
         <h2>Visa Service Booking</h2>
         <CreateOrBackToList path="/visa-booking-list" title="Back to List" />
       </div>
+
+      <pre>{JSON.stringify(errors, null, 4)}</pre>
+      <pre>{JSON.stringify(getValues(), null, 4)}</pre>
 
       <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
         {activeTab === 'booking' && (
@@ -815,25 +827,28 @@ const VisaBookingSetup = () => {
                   <h4 className="card-title">Travelers Information</h4>
                 </div>
                 <div className="card-body">
-                  {fields?.length
-                    ? fields.map((item, index) => (
-                        <TravelerInformation
-                          key={item.id}
-                          control={control}
-                          index={index}
-                          name="visaBookingTravellerInfo"
-                          nationalities={nationalities}
-                          remove={remove}
-                          totalItems={fields?.length}
-                        />
-                      ))
-                    : null}
+                  {fields?.length > 0 &&
+                    fields.map((item, index) => (
+                      <TravelerInformation
+                        key={item.id}
+                        id={item.id}
+                        control={control}
+                        index={index}
+                        name="visaBookingTravellerInfo"
+                        nationalities={nationalities}
+                        remove={remove}
+                        totalItems={fields?.length}
+                      />
+                    ))}
 
                   {parseInt(noOfTravellers) > fields?.length && (
                     <div className="d-flex justify-content-end my-3">
                       <button
                         className="btn btn-primary"
-                        onClick={() => append({})}>
+                        type="button"
+                        onClick={() => {
+                          append();
+                        }}>
                         Add Traveler
                       </button>
                     </div>
