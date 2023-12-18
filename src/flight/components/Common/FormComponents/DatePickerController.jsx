@@ -13,19 +13,93 @@ const DatePickerController = ({
   ...otherProps
 }) => {
   const handleDateDisable = (date) => {
-    const isMinValid = min ? moment(min).isValid() : true;
-    const isMaxValid = max ? moment(max).isValid() : true;
-
-    if (!isMinValid || !isMaxValid) {
+    if (!min && !max) {
       return false;
     }
 
-    if (min && max) {
-      return moment(date).isBefore(min) || moment(date).isAfter(max);
-    } else if (min) {
-      return moment(date).isBefore(min);
-    } else if (max) {
-      return moment(date).isAfter(max);
+    let minWithTime, maxWithTime;
+    if (min) {
+      minWithTime = moment(min).startOf('day');
+    }
+    if (max) {
+      maxWithTime = moment(max).endOf('day');
+    }
+
+    const selectedDate = moment(date);
+    const isMinValid = minWithTime ? minWithTime.isValid() : false;
+    const isMaxValid = maxWithTime ? maxWithTime.isValid() : false;
+
+    if (!isMinValid && !isMaxValid) {
+      return false;
+    }
+
+    if (isMinValid && isMaxValid) {
+      return (
+        selectedDate.isBefore(minWithTime) || selectedDate.isAfter(maxWithTime)
+      );
+    } else if (isMinValid) {
+      return selectedDate.isBefore(minWithTime);
+    } else if (isMaxValid) {
+      return selectedDate.isAfter(maxWithTime);
+    }
+
+    return false;
+  };
+
+  const handleHourDisable = (hour, date) => {
+    if (!min && !max) {
+      return false;
+    }
+
+    const selectedDate = moment(date);
+    const minWithTime = min ? moment(min) : null;
+    const maxWithTime = max ? moment(max) : null;
+
+    if (minWithTime && maxWithTime) {
+      return (
+        (selectedDate.isSame(minWithTime, 'day') &&
+          hour < minWithTime.hours()) ||
+        (selectedDate.isSame(maxWithTime, 'day') && hour > maxWithTime.hours())
+      );
+    } else if (minWithTime && selectedDate.isSame(minWithTime, 'day')) {
+      return hour < minWithTime.hours();
+    } else if (maxWithTime && selectedDate.isSame(maxWithTime, 'day')) {
+      return hour > maxWithTime.hours();
+    }
+
+    return false;
+  };
+
+  const handleMinuteDisable = (minute, date) => {
+    if (!min && !max) {
+      return false;
+    }
+
+    const selectedDate = moment(date);
+    const minWithTime = min ? moment(min) : null;
+    const maxWithTime = max ? moment(max) : null;
+
+    if (minWithTime && maxWithTime) {
+      return (
+        (selectedDate.isSame(minWithTime, 'day') &&
+          selectedDate.isSame(minWithTime, 'hour') &&
+          minute < minWithTime.minutes()) ||
+        (selectedDate.isSame(maxWithTime, 'day') &&
+          selectedDate.isSame(maxWithTime, 'hour') &&
+          minute > maxWithTime.minutes())
+      );
+    } else if (
+      minWithTime &&
+      selectedDate.isSame(minWithTime, 'day') &&
+      selectedDate.isSame(minWithTime, 'hour')
+    ) {
+      return minute < minWithTime.minutes();
+    } else if (
+      maxWithTime &&
+      selectedDate.isSame(maxWithTime, 'day') &&
+      selectedDate.isSame(maxWithTime, 'hour')
+    ) {
+      return minute > maxWithTime.minutes();
     }
 
     return false;
@@ -47,10 +121,13 @@ const DatePickerController = ({
               size="lg"
               editable={false}
               disabled={readOnly}
+              // placement="autoVerticalEnd"
               placeholder={dateOnly ? 'DD MMM, YYYY' : 'DD MMM, YYYY - HH:MM'}
               classPrefix="date-picker"
               format={dateOnly ? 'dd MMM, yyyy' : 'dd MMM, yyyy - HH:mm'}
               shouldDisableDate={handleDateDisable}
+              shouldDisableHour={handleHourDisable}
+              shouldDisableMinute={handleMinuteDisable}
               value={isValidDate ? dateValue.toDate() : null}
               onChange={(value) =>
                 onChange(
