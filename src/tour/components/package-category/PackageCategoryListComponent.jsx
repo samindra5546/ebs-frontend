@@ -13,7 +13,7 @@ const PackageCategoryListComponent = () => {
   const columnHelper = createColumnHelper();
 
   const { data, refetch } = useTourQuery(
-    ['package-category-list'],
+    ['package_category_list'],
     `/packageCategories/getAll?PageNumber=${1}&PageSize=${1000}`
   );
 

@@ -11,7 +11,6 @@ const VisaBookingDetailsHeader = ({ data = {} }) => {
       reader.onload = () => resolve(reader.result);
       reader.readAsDataURL(blob);
     });
-    console.log('dataUrl', dataUrl);
     setLogo(dataUrl);
   };
 
