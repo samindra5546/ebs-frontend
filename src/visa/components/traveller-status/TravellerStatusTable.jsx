@@ -141,7 +141,10 @@ export const TravellerStatusTable = forwardRef(({
 							<button
 								type="button"
 								className={`btn btn-outline-secondary me-3 ${!bookingId ? 'disabled' : ''}`}
-								onClick={() => resetTravellerStatusDropdown()}>
+								onClick={() => {
+									resetTravellerStatusDropdown();
+									customerRemarksRef.current.value = '';
+								}}>
 								Reset
 							</button>
 							<button
