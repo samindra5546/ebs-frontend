@@ -36,7 +36,7 @@ const InquiryHistoryList = ({
     `/email/getEmailData?id=${emailbodycallingId}&area=TOUR_INQUIRY_RESPONSE`,
 
     {
-      // enabled: !!selectedInquiryId,
+      enabled: !!emailbodycallingId,
       onSuccess: (data) => {
         prepareMailData(data);
       }

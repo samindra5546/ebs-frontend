@@ -16,6 +16,7 @@ import { Button } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { configs } from '../../tour-configs/config';
+import CustomAmountInput from '../hook-form-components/CustomAmountInput';
 
 const StepFour = ({
   prevStep,
@@ -485,255 +486,228 @@ const StepFour = ({
           </div>
         </div>
 
-        <div className="card">
+        {/* <div className="card">
           <div className="card-body">
             <h4 className="mt-3 fw-bold fs-3">Package Price</h4>
             <hr />
 
             <div>
-              <div className="row">
-                <div className="offset-lg-6 col-lg-6 card border p-3">
-                  <div className="row">
-                    <div className="col-8">
-                      <FormLabel title="Package Cost Price :" required xl />
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.netPrice?.message}
-                        </p>
-                      )}
-                    </div>
-                    <div className="col-4">
-                      <input
-                        {...register('netPrice')}
-                        type="number"
-                        min={0}
-                        max={configs.MAX_INPUT_DIGIT}
-                        id="netPrice"
-                        className="form-control text-end"
-                        defaultValue={stepFourDefaultData?.netPrice}
-                        onBlur={() => handleNumberFieldBlur('netPrice')}
-                        onFocus={() => handleNumberFieldFocus('netPrice')}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="row mt-3">
-                    <div className="col-8">
-                      <FormLabel title="Default Mark Up :" xl />
-                    </div>
-                    <h4 className="col-4 text-end">
-                      <span id="defaultMarkupPer">
-                        {dataGeneralPolicy?.defaultMarkup}
-                      </span>{' '}
-                      {dataGeneralPolicy?.isDefaultMarkupInPercentage
-                        ? '%'
-                        : 'BDT'}
-                    </h4>
-                  </div>
-
-                  <div className="row mt-2">
-                    <div className="col-8">
-                      <FormLabel title="Package Price (Default Markup) :" xl />
-                    </div>
-                    <h4 className="col-4 text-end">
-                      {/* <span id="priceDefaultMarkup"></span> BDT */}
-                      {calcValue.netPrice.toFixed(2)} BDT
-                    </h4>
-                  </div>
-
-                  <div className="row mt-3">
-                    <div className="col-8">
-                      <div className="d-flex align-items-center gap-3">
-                        <FormLabel title="Current Markup :" xl />
-                        <Controller
-                          name="isCurrentMarkupInPercentage"
-                          control={control}
-                          defaultValue={
-                            stepFourDefaultData?.isCurrentMarkupInPercentage
-                          }
-                          render={({ field: { value, onChange } }) => (
-                            <div>
-                              <div className="form-check form-check-inline cursor-pointer">
-                                <input
-                                  className="form-check-input me-0"
-                                  type="radio"
-                                  checked={value === false}
-                                  onChange={() => {
-                                    onChange(false);
-                                    trigger();
-                                  }}
-                                  id="inlineRadio1"
-                                />
-                                <label
-                                  className="form-check-label"
-                                  htmlFor="inlineRadio1">
-                                  Amount
-                                </label>
-                              </div>
-                              <div className="form-check form-check-inline cursor-pointer">
-                                <input
-                                  className="form-check-input me-0"
-                                  type="radio"
-                                  checked={value === true}
-                                  onChange={() => {
-                                    onChange(true);
-                                    trigger();
-                                  }}
-                                  id="inlineRadio2"
-                                />
-                                <label
-                                  className="form-check-label"
-                                  htmlFor="inlineRadio2">
-                                  Percentage
-                                </label>
-                              </div>
-                            </div>
-                          )}
+              <div className="row justify-content-end">
+                <div className="offset-lg-5 col-lg-5 card border p-3"> */}
+        <div className="card">
+          <div className="card-header">
+            <h4 className="card-title">Payment Details</h4>
+          </div>
+          <div className="card-body">
+            <div
+              className="d-flex flex-column justify-content-end align-items-end gap-2 w-lg-50"
+              style={{ marginLeft: 'auto' }}>
+              <CustomAmountInput
+                control={control}
+                defaultValue={stepFourDefaultData?.netPrice}
+                label="Package Cost Price :"
+                isRequired
+                name="netPrice"
+              />
+              <CustomAmountInput
+                control={control}
+                value={dataGeneralPolicy?.defaultMarkup}
+                label="Default Mark Up :"
+                name="defaultMarkup"
+                currency={
+                  dataGeneralPolicy?.isDefaultMarkupInPercentage ? (
+                    <span>% &nbsp;&nbsp;&nbsp;</span>
+                  ) : (
+                    'BDT'
+                  )
+                }
+                conditions={{
+                  disabled: true,
+                  readOnly: true
+                }}
+              />
+              <CustomAmountInput
+                control={control}
+                value={calcValue.netPrice.toFixed(2)}
+                label="Package Price (Default Markup) :"
+                name="defaultMarkupVal"
+                conditions={{
+                  disabled: true,
+                  readOnly: true
+                }}
+              />
+              <CustomAmountInput
+                control={control}
+                defaultValue={stepFourDefaultData?.currentMarkUp ?? 0}
+                label="Current Markup :"
+                name="currentMarkUp"
+                currency={
+                  watch('isCurrentMarkupInPercentage') ? (
+                    <span>% &nbsp;&nbsp;&nbsp;</span>
+                  ) : (
+                    'BDT'
+                  )
+                }>
+                <Controller
+                  name="isCurrentMarkupInPercentage"
+                  control={control}
+                  defaultValue={
+                    stepFourDefaultData?.isCurrentMarkupInPercentage
+                  }
+                  render={({ field: { value, onChange } }) => (
+                    <div>
+                      <div className="form-check form-check-inline cursor-pointer">
+                        <input
+                          className="form-check-input me-0"
+                          type="radio"
+                          value={false}
+                          checked={value === false}
+                          onChange={() => {
+                            onChange(false);
+                            trigger();
+                          }}
+                          id="isCurrentMarkupInPercentageFalse"
                         />
+                        <label
+                          className="form-check-label mb-0"
+                          htmlFor="isCurrentMarkupInPercentageFalse">
+                          Amount
+                        </label>
+                      </div>
+                      <div className="form-check form-check-inline cursor-pointer">
+                        <input
+                          className="form-check-input me-0"
+                          type="radio"
+                          value={true}
+                          checked={value === true}
+                          onChange={() => {
+                            onChange(true);
+                            trigger();
+                          }}
+                          id="isCurrentMarkupInPercentageTrue"
+                        />
+                        <label
+                          className="form-check-label mb-0"
+                          htmlFor="isCurrentMarkupInPercentageTrue">
+                          Percentage
+                        </label>
                       </div>
                     </div>
-                    <div className="col-4">
-                      <input
-                        {...register('currentMarkUp')}
-                        type="number"
-                        min={0}
-                        className="text-end form-control"
-                        id="currentMarkupPer"
-                        defaultValue={stepFourDefaultData?.currentMarkUp ?? 0}
-                        onBlur={() => handleNumberFieldBlur('currentMarkUp')}
-                        onFocus={() => handleNumberFieldFocus('currentMarkUp')}
-                      />
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.currentMarkUp?.message}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="row mt-2">
-                    <div className="col-8">
-                      <FormLabel title="Package Sales Price (Web) :" xl />
-                    </div>
-                    <h4 className="col-4 text-end">
-                      {/* <span id="packageSalesPriceWeb"></span> BDT */}
-                      {parseInt(currentMarkUp)
-                        ? calcValue.salePrice.toFixed(2)
-                        : calcValue.netPrice.toFixed(2)}{' '}
-                      BDT
-                    </h4>
-                  </div>
-
-                  <div className="row mt-3">
-                    <div className="col-8">
-                      <div className="d-flex align-items-center gap-3">
-                        <FormLabel title="Discount in Web :" xl />
-                        <Controller
-                          name="isDiscountInPercentage"
-                          control={control}
-                          defaultValue={
-                            stepFourDefaultData?.isDiscountInPercentage
-                          }
-                          render={({ field: { value, onChange } }) => (
-                            <div>
-                              <div className="form-check form-check-inline cursor-pointer">
-                                <input
-                                  className="form-check-input me-0"
-                                  type="radio"
-                                  checked={value === false}
-                                  onChange={() => {
-                                    onChange(false);
-                                    trigger();
-                                  }}
-                                  id="inlineRadio1"
-                                />
-                                <label
-                                  className="form-check-label"
-                                  htmlFor="inlineRadio1">
-                                  Amount
-                                </label>
-                              </div>
-                              <div className="form-check form-check-inline cursor-pointer">
-                                <input
-                                  className="form-check-input me-0"
-                                  type="radio"
-                                  checked={value === true}
-                                  onChange={() => {
-                                    onChange(true);
-                                    trigger();
-                                  }}
-                                  id="inlineRadio2"
-                                />
-                                <label
-                                  className="form-check-label"
-                                  htmlFor="inlineRadio2">
-                                  Percentage
-                                </label>
-                              </div>
-                            </div>
-                          )}
+                  )}
+                />
+              </CustomAmountInput>
+              <CustomAmountInput
+                control={control}
+                value={
+                  parseInt(currentMarkUp)
+                    ? calcValue.salePrice.toFixed(2)
+                    : calcValue.netPrice.toFixed(2)
+                }
+                label="Package Sales Price (Web) :"
+                name="defaultMarkupVal"
+                conditions={{
+                  disabled: true,
+                  readOnly: true
+                }}
+              />
+              <CustomAmountInput
+                control={control}
+                defaultValue={stepFourDefaultData?.discount ?? 0}
+                label="Discount in Web :"
+                name="discount"
+                currency={
+                  watch('isDiscountInPercentage') ? (
+                    <span>% &nbsp;&nbsp;&nbsp;</span>
+                  ) : (
+                    'BDT'
+                  )
+                }>
+                <Controller
+                  name="isDiscountInPercentage"
+                  control={control}
+                  defaultValue={stepFourDefaultData?.isDiscountInPercentage}
+                  render={({ field: { value, onChange } }) => (
+                    <div>
+                      <div className="form-check form-check-inline cursor-pointer">
+                        <input
+                          className="form-check-input me-0"
+                          type="radio"
+                          value={false}
+                          checked={value === false}
+                          onChange={() => {
+                            onChange(false);
+                            trigger();
+                          }}
+                          id="isDiscountInPercentageAmount"
                         />
+                        <label
+                          className="form-check-label"
+                          htmlFor="isDiscountInPercentageAmount">
+                          Amount
+                        </label>
+                      </div>
+                      <div className="form-check form-check-inline cursor-pointer">
+                        <input
+                          className="form-check-input me-0"
+                          type="radio"
+                          value={true}
+                          checked={value === true}
+                          onChange={() => {
+                            onChange(true);
+                            trigger();
+                          }}
+                          id="isDiscountInPercentagePercentage"
+                        />
+                        <label
+                          className="form-check-label"
+                          htmlFor="isDiscountInPercentagePercentage">
+                          Percentage
+                        </label>
                       </div>
                     </div>
-                    <div className="col-4">
-                      <input
-                        {...register('discount')}
-                        type="number"
-                        min={0}
-                        id="discountWeb"
-                        className="text-end form-control"
-                        defaultValue={stepFourDefaultData?.discount ?? 0}
-                        onBlur={() => handleNumberFieldBlur('discount')}
-                        onFocus={() => handleNumberFieldFocus('discount')}
-                      />
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {errors.discount?.message}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <hr />
-
-                  <div className="d-flex justify-content-between">
-                    <FormLabel
-                      title="Discounted Package Sales Price (Web) :"
-                      xl
-                    />
-
-                    <h4 className="text-end">
-                      {discount
-                        ? calcValue.discountPrice.toFixed(2)
-                        : currentMarkUp
-                        ? calcValue?.salePrice.toFixed(2)
-                        : calcValue.netPrice.toFixed(2)}{' '}
-                      BDT
-                    </h4>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="d-flex justify-content-end align-items-center gap-2">
-              <Button
-                variant="outline-secondary"
-                className="px-5"
-                onClick={handlePrevious}
-                disabled={isLoading}>
-                Previous
-              </Button>
-
-              <Button
-                variant="secondary"
-                className="px-5"
-                type="submit"
-                disabled={isLoading}>
-                {packageId ? 'Update' : 'Confirm'}
-              </Button>
+                  )}
+                />
+              </CustomAmountInput>
+              <hr className="w-100 w-lg-50" />
+              <CustomAmountInput
+                control={control}
+                value={
+                  discount
+                    ? calcValue.discountPrice.toFixed(2)
+                    : currentMarkUp
+                    ? calcValue?.salePrice.toFixed(2)
+                    : calcValue.netPrice.toFixed(2)
+                }
+                label="Discounted Package Sales Price (Web) :"
+                name="salePrice"
+                conditions={{
+                  disabled: true,
+                  readOnly: true
+                }}
+              />
             </div>
           </div>
         </div>
+
+        <div className="d-flex justify-content-end align-items-center gap-2">
+          <Button
+            variant="outline-secondary"
+            className="px-5"
+            onClick={handlePrevious}
+            disabled={isLoading}>
+            Previous
+          </Button>
+
+          <Button
+            variant="secondary"
+            className="px-5"
+            type="submit"
+            disabled={isLoading}>
+            {packageId ? 'Update' : 'Confirm'}
+          </Button>
+        </div>
+        {/* </div>
+        </div> */}
       </form>
     </>
   );
