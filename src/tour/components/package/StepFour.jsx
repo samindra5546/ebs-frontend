@@ -505,7 +505,14 @@ const StepFour = ({
               <CustomAmountInput
                 control={control}
                 defaultValue={stepFourDefaultData?.netPrice}
-                label="Package Cost Price :"
+                label="Package Cost Price (Per Person):"
+                isRequired
+                name="netPrice"
+              />
+              <CustomAmountInput
+                control={control}
+                defaultValue={stepFourDefaultData?.netPrice}
+                label="Discounted Package Sales Price (Per person in Web):"
                 isRequired
                 name="netPrice"
               />
@@ -603,7 +610,7 @@ const StepFour = ({
                     ? calcValue.salePrice.toFixed(2)
                     : calcValue.netPrice.toFixed(2)
                 }
-                label="Package Sales Price (Web) :"
+                label="Package Sales Price (Per Person in Web) :"
                 name="defaultMarkupVal"
                 conditions={{
                   disabled: true,
@@ -671,14 +678,14 @@ const StepFour = ({
               <hr className="w-100 w-lg-50" />
               <CustomAmountInput
                 control={control}
-                value={
+                value={Math.ceil(
                   discount
                     ? calcValue.discountPrice.toFixed(2)
                     : currentMarkUp
                     ? calcValue?.salePrice.toFixed(2)
                     : calcValue.netPrice.toFixed(2)
-                }
-                label="Discounted Package Sales Price (Web) :"
+                )?.toFixed(2)}
+                label="Discounted Package Sales Price (Per Person in Web) :"
                 name="salePrice"
                 conditions={{
                   disabled: true,
