@@ -122,7 +122,7 @@ export const VisaTypeSetupComponent = () => {
               <div className="row">
                 <div className="col-md-3">
                   <label className="col-form-label" htmlFor="name">
-                    Visa Category Name
+                    Visa Type Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>
                 </div>
