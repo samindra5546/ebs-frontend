@@ -524,6 +524,7 @@ export const AutoComplete = ({
   getSelectedValue,
   onUseMemo = true,
   inputDisable,
+  onPasteAutoFill = false,
   ...props
 }) => {
   const elementRef = useRef(null);
@@ -544,6 +545,7 @@ export const AutoComplete = ({
           null,
           options ? false : Boolean(inputRef?.current?.value),
         );
+        
         const optionList = options
           ? options?.filter((option) =>
             option[dataLabel]
@@ -622,7 +624,7 @@ export const AutoComplete = ({
               selectedValue,
             );
           }
-        }, [data])
+        }, [onPasteAutoFill ? data : null])
 
         return (
           <div style={{ position: "relative", width: "100%" }} ref={elementRef}>

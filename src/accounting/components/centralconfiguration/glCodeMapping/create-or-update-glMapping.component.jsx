@@ -242,6 +242,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                         dataValue="accountNo"
                         required={true}
                         getSelectedValue={handleAutoCompleteChange}
+                        onPasteAutoFill={true}
                       />
                       <Button
                         className="position-absolute top-0 p-2"
