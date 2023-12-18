@@ -34,7 +34,6 @@ const VisaInquiryList = () => {
     {
       onSuccess: (data) => {
         setIsModalOpen(false);
-        console.log(data?.data?.content);
         setSearchedResult(data?.data?.content);
       }
     }
@@ -69,7 +68,7 @@ const VisaInquiryList = () => {
     .object({
       inquiryNumber: yup.array().of(yup.object()).optional().nullable(),
       country: yup.array().of(yup.object()).optional().nullable(),
-      mode: yup.object().optional().nullable(),
+      mode: yup.number().optional().nullable(),
       name: yup.array().of(yup.object()).optional().nullable(),
       status: yup.number().optional().nullable(),
       fromDate: yup.string().nullable().optional(),
@@ -132,7 +131,6 @@ const VisaInquiryList = () => {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
     const searchParam = {};
     data?.inquiryNumber
       ? (searchParam.requestId = data?.inquiryNumber?.map((item) => item?.id))
@@ -141,7 +139,7 @@ const VisaInquiryList = () => {
       ? (searchParam.countryId = data?.country?.map((item) => item?.id))
       : (searchParam.countryId = null);
     data?.mode
-      ? (searchParam.visaModeId = data?.mode?.id)
+      ? (searchParam.visaModeId = data?.mode)
       : (searchParam.visaModeId = null);
     data?.name
       ? (searchParam.customerName = data?.name?.map((item) => item?.name))
