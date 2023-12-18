@@ -2,6 +2,7 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import TextInputController from './TextInputController';
+import useUrlPagination from '../../../hooks/useUrlPagination';
 
 const FilterFormBuilder = ({
   searchFields = [],
@@ -13,6 +14,7 @@ const FilterFormBuilder = ({
   }
 
   const { control, handleSubmit, reset } = useForm();
+  const { setPage } = useUrlPagination();
 
   const onFormSubmit = (data) => {
     const searchQuery = Object.entries(data)
@@ -22,6 +24,7 @@ const FilterFormBuilder = ({
 
     if (searchQuery) {
       setQueryFilters(searchQuery);
+      setPage(1);
     }
   };
 
@@ -83,3 +86,4 @@ const FilterFormBuilder = ({
 };
 
 export default FilterFormBuilder;
+
