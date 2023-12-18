@@ -15,6 +15,7 @@ const CustomSelect = ({
   isMultiSelect = false,
   inlineLabel = true,
   handleChange,
+  handleSearch = (newValue, action) => {},
   labelCls = '',
   fieldCls = ''
 }) => {
@@ -45,6 +46,7 @@ const CustomSelect = ({
                       ? (value) => handleChange(value, field.onChange)
                       : field.onChange
                   }
+                  onInputChange={handleSearch}
                   value={field.value ? field.value : []}
                   isMulti
                   options={options}
