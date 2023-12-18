@@ -78,7 +78,7 @@ const ReportTable = ({ data, reportValue = '1' }) => {
       header: () => <span>Discount In Amount</span>
     }),
     columnHelper.accessor('netInvoiceAmount', {
-      header: () => <span>Net Invoiced Amount</span>
+      header: () => <span>Net Service Amount</span>
     }),
     columnHelper.accessor('totalPaid', {
       header: () => <span>Total Paid Amount</span>

@@ -63,13 +63,13 @@ const InquirySetup = () => {
         .trim()
         .required('Response Text is required.'),
       nextReminderDate: yup.date().when('inquiryStatus', {
-        is: 2 || '2', // Assuming 2 represents the 'Reminder' status
+        is: 2 || '2',
         then: () =>
           yup
             .date()
             .min(new Date(), 'Next Reminder Date has to be upcoming days')
             .required('Date is required for Reminder status'),
-        otherwise: () => yup.date().notRequired() // No validation for other status
+        otherwise: () => yup.date().notRequired()
       })
     })
     .required();
@@ -514,11 +514,9 @@ const InquirySetup = () => {
                                         id="nextReminderDate"
                                         name={'nextReminderDate'}
                                         control={control}
-                                        // min={
-                                        //   !updateHanderData?.id
-                                        //     ? getCurrentDateTime()
-                                        //     : updateHanderData?.validFrom
-                                        // }
+                                        min={moment(new Date())
+                                          .add(1, 'days')
+                                          .toDate()}
                                       />
 
                                       {/* <Controller
