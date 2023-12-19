@@ -200,7 +200,7 @@ const Campaign = lazy(
 const Roles = lazy(() => import('./components/Security/Roles'));
 const Users = lazy(() => import('./components/Security/Users/Users'));
 const Modules = lazy(() => import('./components/Security/Modules'));
-const Services = lazy(() => import('./components/Security/Services'));
+const Submodule = lazy(() => import('./components/Security/Submodule.jsx'));
 
 // configuration module
 const Company = lazy(
@@ -251,8 +251,8 @@ const FlightRoutes = [
     element: <Modules />
   },
   {
-    path: 'service',
-    element: <Services />
+    path: 'submodule',
+    element: <Submodule />
   },
   {
     path: 'users',

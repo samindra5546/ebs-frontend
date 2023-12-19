@@ -4,14 +4,15 @@ import { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
-import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import useUrlPagination from '../../hooks/useUrlPagination';
+import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 
 const VoidReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -26,7 +27,7 @@ const VoidReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetVoidReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetVoidReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'VoidReport',
       type: downloadType
     });
@@ -397,11 +398,21 @@ const VoidReport = () => {
                               <td>{timeFormatter(data?.bookingDate)}</td>
                               <td>{dateFormatter(data?.issueDate)}</td>
                               <td>{timeFormatter(data?.issueDate)}</td>
-                              <td>{data?.route}</td>
-                              <td>{dateFormatter(data?.departureDate)}</td>
-                              <td>{timeFormatter(data?.departureDate)}</td>
-                              <td>{dateFormatter(data?.arrivalDate)}</td>
-                              <td>{timeFormatter(data?.arrivalDate)}</td>
+                              <td className="text-pre">
+                                {commaText(data?.route)}
+                              </td>
+                              <td className="text-pre">
+                                {commaDate(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaDate(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.arrivalDate)}
+                              </td>
                               <td>{dateFormatter(data?.refundPostingDate)}</td>
                               <td>{timeFormatter(data?.refundPostingDate)}</td>
                               <td>{data?.adminUser}</td>

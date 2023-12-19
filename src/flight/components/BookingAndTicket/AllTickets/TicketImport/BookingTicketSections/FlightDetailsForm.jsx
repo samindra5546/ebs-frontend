@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useFieldArray } from 'react-hook-form';
+import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
+import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
+import SwitchInputController from '../../../../../../common/components/FormComponents/SwitchInputController';
+import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
-import DatePickerController from '../../../../Common/FormComponents/DatePickerController';
-import FormInputLabel from '../../../../Common/FormComponents/FormInputLabel';
-import ReactSelectInputController from '../../../../Common/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../../Common/FormComponents/SelectInputController';
-import SwitchInputController from '../../../../Common/FormComponents/SwitchInputController';
-import TextInputController from '../../../../Common/FormComponents/TextInputController';
 
 const FlightDetailsForm = ({ control = {} }) => {
   const {

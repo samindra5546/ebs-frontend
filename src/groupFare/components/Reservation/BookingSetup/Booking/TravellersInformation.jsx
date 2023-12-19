@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useFieldArray, useFormState } from 'react-hook-form';
-import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
-import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
-import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
+import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
+import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
+import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const TravellersInformation = ({ control }) => {

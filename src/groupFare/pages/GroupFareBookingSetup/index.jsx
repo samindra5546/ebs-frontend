@@ -56,6 +56,10 @@ const GroupFareBookingSetup = () => {
             Provide <strong>Request ID</strong> to get booking info
           </p>
         </div>
+      ) : bookingInfoLoading ? (
+        <div className="card alert alert-warning" role="alert">
+          <CustomLoading fullscreen={false} />
+        </div>
       ) : (
         <div>
           {!bookingInfo?.requestCode ? (
@@ -63,10 +67,6 @@ const GroupFareBookingSetup = () => {
               <p className="m-0">
                 Booking with provided <strong>Request ID</strong> is not found
               </p>
-            </div>
-          ) : bookingInfoLoading ? (
-            <div className="card alert alert-warning" role="alert">
-              <CustomLoading fullscreen={false} />
             </div>
           ) : (
             <Tabs
@@ -95,3 +95,4 @@ const GroupFareBookingSetup = () => {
 };
 
 export default GroupFareBookingSetup;
+

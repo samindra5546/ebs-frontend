@@ -22,7 +22,7 @@ const TicketImportByPNR = () => {
   const isReissue = lastPath === 'mark-as-reissued';
 
   const {
-    data: { data: { data: ticketInfo = {} } = {} } = {},
+    data: { data: { data: ticketInfo = {}, message: supplierError } = {} } = {},
     mutate: ticketInfoMutation,
     isLoading: ticketInfoLoading,
     isError
@@ -100,6 +100,12 @@ const TicketImportByPNR = () => {
             {!!searchBody?.SupplierPnr && isError && (
               <div className="alert alert-warning" role="alert">
                 Failed to import ticket with provided PNR
+              </div>
+            )}
+
+            {!!supplierError && !isError && (
+              <div className="alert alert-warning" role="alert">
+                {supplierError}
               </div>
             )}
 
