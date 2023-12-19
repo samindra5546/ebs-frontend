@@ -11,6 +11,7 @@ import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
+import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 import useUrlPagination from '../../hooks/useUrlPagination';
 
 const FlownTicketReport = () => {
@@ -26,7 +27,7 @@ const FlownTicketReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetFlownTicketReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetFlownTicketReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'FlownTicketReport',
       type: downloadType
     });
@@ -361,8 +362,10 @@ const FlownTicketReport = () => {
                         <th>Tax</th>
                         <th>Public Gross Fare</th>
                         <th>Add-Ons</th>
-                        <th>Offer Discount</th>
-                        <th>Special Discount</th>
+                        <th>Convenience Charge</th>
+                        <th>Dynamic Discount</th>
+                        <th>Coupon Discount</th>
+                        <th>Special Coupon Discount</th>
                         <th>Public Net Fare</th>
                         <th>Ticket Status</th>
                       </tr>
@@ -375,7 +378,7 @@ const FlownTicketReport = () => {
                           <TableEmptyMessage />
                         )}
                         {allData?.data?.data?.map((data, i) => (
-                          <React.Fragment key={i}>
+                          <Fragment key={i}>
                             <tr>
                               <td>{(page - 1) * size + (i + 1)}</td>
                               <td>{data?.userCode}</td>
@@ -390,15 +393,27 @@ const FlownTicketReport = () => {
                               <td>{timeFormatter(data?.bookingDate)}</td>
                               <td>{dateFormatter(data?.issueDate)}</td>
                               <td>{timeFormatter(data?.issueDate)}</td>
-                              <td>{data?.route}</td>
-                              <td>{dateFormatter(data?.departureDate)}</td>
-                              <td>{timeFormatter(data?.departureDate)}</td>
-                              <td>{dateFormatter(data?.arrivalDate)}</td>
-                              <td>{timeFormatter(data?.arrivalDate)}</td>
+                              <td className="text-pre">
+                                {commaText(data?.route)}
+                              </td>
+                              <td className="text-pre">
+                                {commaDate(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaDate(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.arrivalDate)}
+                              </td>
                               <td>{data?.segment}</td>
                               <td>{data?.tripType}</td>
                               <td>{data?.category}</td>
-                              <td>{data?.flownRoute}</td>
+                              <td className="text-pre">
+                                {commaText(data?.flownRoute)}
+                              </td>
                               <td>{data?.flownSegment}</td>
                               <td>{data?.airline}</td>
                               <td>{data?.supplier}</td>
@@ -408,12 +423,14 @@ const FlownTicketReport = () => {
                               <td>{data?.tax}</td>
                               <td>{data?.grossFare}</td>
                               <td>{data?.addOns}</td>
-                              <td>{data?.offerDiscount}</td>
-                              <td>{data?.specialDiscount}</td>
+                              <td>{data?.convenienceCharge}</td>
+                              <td>{data?.dynamicDiscount}</td>
+                              <td>{data?.couponDiscount}</td>
+                              <td>{data?.specialCouponDiscount}</td>
                               <td>{data?.netFare}</td>
                               <td>{data?.ticketStatus}</td>
                             </tr>
-                          </React.Fragment>
+                          </Fragment>
                         ))}
                       </tbody>
                     )}

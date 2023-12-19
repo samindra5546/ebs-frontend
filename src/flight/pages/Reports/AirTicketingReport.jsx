@@ -11,6 +11,7 @@ import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
+import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 import useUrlPagination from '../../hooks/useUrlPagination';
 
 const AirTicketingReport = () => {
@@ -27,7 +28,7 @@ const AirTicketingReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetAirTicketingReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetAirTicketingReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'AirTicketingReport',
       type: downloadType
     });
@@ -388,11 +389,21 @@ const AirTicketingReport = () => {
                               <td>{timeFormatter(data?.reissueDate)}</td>
                               <td>{dateFormatter(data?.refundDate)}</td>
                               <td>{timeFormatter(data?.refundDate)}</td>
-                              <td>{dateFormatter(data?.departureDate)}</td>
-                              <td>{timeFormatter(data?.departureDate)}</td>
-                              <td>{dateFormatter(data?.arrivalDate)}</td>
-                              <td>{timeFormatter(data?.arrivalDate)}</td>
-                              <td>{data?.route}</td>
+                              <td className="text-pre">
+                                {commaDate(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaDate(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaText(data?.route)}
+                              </td>
                               <td>{data?.category}</td>
                               <td>{data?.supplierPNR}</td>
                               <td>{data?.airLinePNR}</td>

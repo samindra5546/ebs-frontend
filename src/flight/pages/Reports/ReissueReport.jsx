@@ -12,6 +12,7 @@ import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage'
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import useUrlPagination from '../../hooks/useUrlPagination';
+import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 
 const ReissueReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -25,7 +26,7 @@ const ReissueReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetReissueReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetReissueReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'ReIssueReport',
       type: downloadType
     });
@@ -452,7 +453,7 @@ const ReissueReport = () => {
                           <TableEmptyMessage />
                         )}
                         {allData?.data?.data?.map((data, i) => (
-                          <React.Fragment key={i}>
+                          <Fragment key={i}>
                             <tr>
                               <td>{(page - 1) * size + (i + 1)}</td>
                               <td>{data?.userCode}</td>
@@ -467,11 +468,13 @@ const ReissueReport = () => {
                               <td>{timeFormatter(data?.bookingDate)}</td>
                               <td>{dateFormatter(data?.issueDate)}</td>
                               <td>{timeFormatter(data?.issueDate)}</td>
-                              <td>{data?.route}</td>
-                              <td>{dateFormatter(data?.departureDate)}</td>
-                              <td>{timeFormatter(data?.departureDate)}</td>
-                              <td>{dateFormatter(data?.arrivalDate)}</td>
-                              <td>{timeFormatter(data?.arrivalDate)}</td>
+                              <td className="text-pre">
+                                {commaText(data?.route)}
+                              </td>
+                              <td className="text-pre">{commaDate(data?.departureDate)}</td>
+                              <td className="text-pre">{commaTime(data?.departureDate)}</td>
+                              <td className="text-pre">{commaDate(data?.arrivalDate)}</td>
+                              <td className="text-pre">{commaTime(data?.arrivalDate)}</td>
                               <td>{data?.tripType}</td>
                               <td>{data?.carrier}</td>
                               <td>{data?.supplier}</td>
@@ -515,7 +518,7 @@ const ReissueReport = () => {
                               <td>{data?.reIssueInvoiceAmount}</td>
                               <td>{data?.ticketStatus}</td>
                             </tr>
-                          </React.Fragment>
+                          </Fragment>
                         ))}
                       </tbody>
                     )}
