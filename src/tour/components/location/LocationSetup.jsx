@@ -51,7 +51,7 @@ export const LocationSetup = () => {
 
   const { data: tagIdentifierResponse, refetch } = useTourQuery(
     ['tag_identifier'],
-    `/tourIdentifiers/forLocation`,
+    `/tagIdentifiers/forLocation`,
     {
       onSuccess: (response) => {
         // response.forEach(item => {
@@ -63,7 +63,7 @@ export const LocationSetup = () => {
 
   const { data: usedSortOrders, refetch: refetchUsedSortOrders } = useTourQuery(
     ['used_sort_orders'],
-    `/tourIdentifiers/usedSortOrders`
+    `/tagIdentifiers/usedSortOrders`
   );
 
   //country api

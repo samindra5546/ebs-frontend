@@ -7,7 +7,9 @@ const TravellerStatusMailModal = ({
 	showModal,
 	setShowModal
 }) => {
-	const handleClose = () => setShowModal(false);
+	const handleClose = () => {
+		setShowModal(false);
+	}
 
 	return (
 		<div>

@@ -165,16 +165,16 @@ export const ChildPolicySetup = () => {
   }, [state]);
 
   return (
-    <Fragment>
+    <>
       <div ref={inputFormRef} />
 
       <TourPageTitle
         activeMenu="Child Policy Setup"
-        motherMenu="Child Policy/Child Policy List"
+        motherMenu="Child Policy / Child Policy List"
         pageContent="Child Policy"
       />
 
-      <div className="d-flex justify-content-between align-items-center p-1">
+      <div className="d-flex justify-content-between align-items-center p-1 mb-2">
         <h2>Child Policy Setup</h2>
         <CreateOrBackToList
           path={'/child-policy-list'}
@@ -190,13 +190,6 @@ export const ChildPolicySetup = () => {
           onSubmit={handleSubmit(onSubmit)}>
           <div className="col-lg-12">
             <div className="card">
-              {/* <div className="card-header">
-                <h1
-                  className="card-title fw-bold fs-24"
-                  style={{ color: '#362465' }}>
-                  Child Policy Setup
-                </h1>
-              </div> */}
               <div className="card-body">
                 <div className="form-validation">
                   <div className="row">
@@ -311,56 +304,53 @@ export const ChildPolicySetup = () => {
               </div>
             </div>
           </div>
-          <div className="col-lg-12">
-            <div className="form-group mb-3 row gap-2">
+          <div className="col-lg-12 mt-3 mb-4">
+            <div className="form-group">
               <div className="col-lg-12 text-end">
                 {!childPolicyId ? (
                   <button
-                    type="submit"
-                    className="btn me-3"
-                    style={{ backgroundColor: '#362465', color: '#fff' }}
+                    type='submit'
+                    className='btn btn-secondary me-3'
                     disabled={cpLoading}>
                     {cpLoading ? `Saving...` : 'Save Policy'}
                   </button>
                 ) : (
                   <button
-                    type="submit"
-                    className="btn me-3"
-                    style={{ backgroundColor: '#362465', color: '#fff' }}
+                    type='submit'
+                    className='btn btn-secondary me-3'
                     disabled={cpUpdateLoading}>
-                    {cpUpdateLoading ? 'Updating...' : 'Update'}
-                  </button>
-                )}
-                {childPolicyId && (
-                  <button
-                    type="button"
-                    className="btn btn-info me-3"
-                    onClick={() => {
-                      setFormValues(singleChildPolicy);
-                    }}>
-                    Reset
+                    {cpUpdateLoading ? 'Updating...' : 'Update Policy'}
                   </button>
                 )}
                 <button
-                  type="button"
+                  type='button'
+                  className='btn btn-outline-secondary'
                   onClick={() => {
-                    childPolicyId
-                      ? navigate('/child-policy-list')
-                      : (reset(),
-                        setChildPolicyId(''),
-                        setCpEditorData(''),
-                        setSingleChildPolicy({}),
-                        setIsStatusActive(true));
-                  }}
-                  className="btn btn-danger">
-                  {childPolicyId ? 'Cancel' : 'Reset'}
+                    if (childPolicyId) {
+                      setFormValues(singleChildPolicy);
+                    } else {
+                      reset();
+                      setChildPolicyId('');
+                      setCpEditorData('');
+                      setSingleChildPolicy({});
+                      setIsStatusActive(true);
+                    }
+                  }}>
+                  Reset
                 </button>
+                {childPolicyId && (
+                  <button
+                    type='button'
+                    onClick={() => navigate('/child-policy-list')}
+                    className="btn ms-3  btn-danger">
+                    Cancel
+                  </button>
+                )}
               </div>
             </div>
           </div>
         </form>
-        {/* )} */}
       </div>
-    </Fragment>
+    </>
   );
 };

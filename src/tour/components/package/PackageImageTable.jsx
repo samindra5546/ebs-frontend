@@ -57,3 +57,4 @@ function PackageImageTable({ isEditMode, control, setValue, name = 'image' }) {
 }
 
 export default PackageImageTable;
+

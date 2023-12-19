@@ -81,7 +81,9 @@ const ChildPolicyListComponent = () => {
         pageContent={'Child Policy List : Child Policy'}
       />
 
-      <CreateOrBackToList path={'/child-policy'} title={'Create'} />
+      <div className="mb-4">
+        <CreateOrBackToList path={'/child-policy'} title={'Create'} />
+      </div>
 
       <CustomTourTableClient
         columns={ChildPolicyColumns}

@@ -1,15 +1,6 @@
 import React from 'react';
 
-export const HTMLContent = ({ html }) => {
-  return (
-    <div
-      className="dynamic-content-body"
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
-};
-
-const ListView = ({ htmlContent, title }) => {
+const ListView = ({ data, title }) => {
   return (
     <div className="my-4 px-4">
       <p
@@ -17,7 +8,7 @@ const ListView = ({ htmlContent, title }) => {
         className="text-white px-4 py-1 ">
         {title}
       </p>
-      <HTMLContent html={htmlContent} />
+      {data}
     </div>
   );
 };

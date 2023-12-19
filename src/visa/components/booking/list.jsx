@@ -2,30 +2,26 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
+import { CiFilter } from 'react-icons/ci';
+import { IoIosCloseCircleOutline } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
-import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
-import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
 import FormLabel from '../../../tour/components/common/FormLabel';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import {
   CustomInput,
   CustomSelect
 } from '../../../tour/components/hook-form-components';
-import CustomSearchable from '../../../tour/components/hook-form-components/CustomSearchable';
+import { useDebounce } from '../../hooks/useDebounce';
+import useVisaUrlPagination from '../../hooks/useVisaUrlPagination';
 import { useVisaPost, useVisaQuery } from '../../visa-api/visaQueryClient';
+import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 import { VisaBookingListColumns } from './list-table';
-import { IoIosCloseCircleOutline } from 'react-icons/io';
-import { CiFilter } from 'react-icons/ci';
 
 const VisaBookingList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [inquirySearch, setInquirySearch] = useState('');
   // const [queries, setQueries] = useState();
-  const queries = {
-    pageNumber: 1,
-    pageSize: 100,
-    isBookingDate: true
-  };
 
   const advanceSearchDefault = {};
   const advanceSearchSchema = yup.object().shape({});
@@ -43,19 +39,43 @@ const VisaBookingList = () => {
     defaultValues: advanceSearchDefault
   });
 
+  //pagination
+  const {
+    page,
+    size,
+    searchParam,
+    setPage,
+    setSize,
+    rollbackPageByRecords,
+    setPagination
+  } = useVisaUrlPagination();
+
+  const queries = {
+    pageNumber: page,
+    pageSize: size
+  };
+
   const navigate = useNavigate();
   const { mutate, data, isLoading } = useVisaPost(`/visaBooking/getAll`, {
     isDisableToaster: true,
-    onSuccess: () => {
+    onSuccess: (res) => {
       isModalOpen && setIsModalOpen(false);
+      if (!res) return;
+      const { content, ...rest } = res.data;
+      setPagination(rest);
     }
   });
 
+  const debouncedInquirySearchTerm = useDebounce(inquirySearch, 500);
+
   const { data: inquiryData, isLoading: isInquiryDataLoading } = useVisaQuery(
-    ['inquiry-number'],
+    ['inquiry-number', debouncedInquirySearchTerm],
     '/visaBooking/inquiryNumber/dropDown',
     {
       enabled: isModalOpen
+    },
+    {
+      searchText: debouncedInquirySearchTerm
     }
   );
   const { data: services, isLoading: isServicesLoading } = useVisaQuery(
@@ -84,8 +104,13 @@ const VisaBookingList = () => {
       enabled: isModalOpen
     });
 
+  const handleSearchInquiry = (newValue, action) => {
+    if (action?.action == 'input-change') {
+      setInquirySearch(newValue);
+    }
+  };
+
   const onSubmit = (data) => {
-    console.log({ data });
     if (data?.inquiryNumber)
       queries.requestId = data?.inquiryNumber?.map((item) => item?.id);
     if (data?.service)
@@ -117,7 +142,7 @@ const VisaBookingList = () => {
 
   useEffect(() => {
     refetchVisaBookingList();
-  }, []);
+  }, [page, size]);
 
   return (
     <Fragment>
@@ -171,6 +196,7 @@ const VisaBookingList = () => {
                     label="Request ID"
                     options={inquiryData}
                     inlineLabel={false}
+                    handleSearch={handleSearchInquiry}
                     isMultiSelect
                     conditions={{
                       getOptionLabel: (option) => option?.inquiryNumber,
@@ -397,10 +423,11 @@ const VisaBookingList = () => {
         </form>
       </Modal>
 
-      <CustomTourTableClient
+      <CustomVisaTableClient
         columns={VisaBookingListColumns}
         data={data?.data?.content ?? []}
         title="Visa Service Booking List"
+        serverPagination
       />
     </Fragment>
   );

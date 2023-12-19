@@ -404,6 +404,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                     registerName={'bannerFile'}
                     maxSize={2}
                     // registerpath={(v) => setValue(`image.path`, v?.path)}
+                    isDisableIndex
                   />
                 </div>
               </div>

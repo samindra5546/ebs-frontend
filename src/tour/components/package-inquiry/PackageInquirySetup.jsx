@@ -785,17 +785,12 @@ export const PackageInquirySetup = () => {
               <div className="col-lg-12 p-0 text-end">
                 <button
                   type="submit"
-                  className="btn btn-lg me-4 py-4"
-                  style={{ backgroundColor: '#362465', color: '#fff' }}>
+                  className="btn btn-secondary me-3">
                   {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
                 </button>
                 <button
                   type="reset"
-                  className="btn btn-lg py-4"
-                  style={{
-                    backgroundColor: '#fff',
-                    border: '1px solid #362465'
-                  }}
+                  className="btn btn-outline-secondary"
                   onClick={() => {
                     reset();
                     setSelectedDropdownPackage([]);

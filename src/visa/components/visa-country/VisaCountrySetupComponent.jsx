@@ -200,7 +200,7 @@ export const VisaCountrySetupComponent = () => {
       />
       <div>
         <CreateOrBackToList
-          path={'/visa-country/list'}
+          path={'/visa-country-list'}
           title={'Back To List'}
         />
       </div>

@@ -1,75 +1,103 @@
 import { Fragment } from 'react';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
+import useVisaUrlPagination from '../../hooks/useVisaUrlPagination';
 
-const VisaTablePaginationClient = ({ tableInstance, dataLength }) => {
-    const size = tableInstance?.options.state.pagination.pageSize;
-    const page = tableInstance?.options.state.pagination.pageIndex + 1;
+const VisaTablePaginationClient = ({
+  tableInstance,
+  dataLength,
+  serverPagination = false
+}) => {
+  const {
+    page: serverPage,
+    size: serverSize,
+    total: serverTotal,
+    setPage,
+    setSize
+  } = useVisaUrlPagination();
 
-    const totalRecords = dataLength;
-    const totalPages = tableInstance?.getPageCount();
+  console.log({ serverPage, serverSize, serverTotal });
 
-    const showingFrom = page * size - size + 1;
-    const showingTo = page * size > totalRecords ? totalRecords : page * size;
-    const totalRecordsCount = totalRecords ?? totalPages * size;
+  const size = serverPagination
+    ? serverSize
+    : tableInstance?.options.state.pagination.pageSize;
+  const page = serverPagination
+    ? serverPage
+    : tableInstance?.options.state.pagination.pageIndex + 1;
 
-    return (
-        <Fragment>
+  const totalRecords = dataLength;
+  const totalPages = serverPagination
+    ? Math.ceil(serverTotal / serverSize)
+    : tableInstance?.getPageCount();
+
+  const showingFrom = page * size - size + 1;
+  const showingTo = page * size > totalRecords ? totalRecords : page * size;
+  const totalRecordsCount = totalRecords ?? totalPages * size;
+
+  return (
+    <Fragment>
+      {!!totalPages && (
+        <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div className="mx-2">
+            <select
+              value={serverPagination ? serverSize : size}
+              name="page"
+              id="page"
+              className="form-select"
+              onChange={(e) =>
+                serverPagination
+                  ? setSize(e.target.value)
+                  : tableInstance?.setPageSize(e.target.value)
+              }>
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+
+          {!!totalRecords && (
+            <p>
+              Showing
+              <b> {showingFrom} </b>
+              to
+              <b> {showingTo} </b>
+              of
+              <b> {totalRecordsCount} </b>
+              records
+            </p>
+          )}
+
+          <div className="react__pagination">
             {!!totalPages && (
-                <div className="d-flex gap-2 justify-content-between align-items-center">
-                    <div className="mx-2">
-                        <select
-                            value={size}
-                            name="page"
-                            id="page"
-                            className="form-select"
-                            onChange={(e) => tableInstance?.setPageSize(e.target.value)}>
-                            <option value={10}>10</option>
-                            <option value={20}>20</option>
-                            <option value={50}>50</option>
-                            <option value={100}>100</option>
-                        </select>
-                    </div>
-
-                    {!!totalRecords && (
-                        <p>
-                            Showing
-                            <b> {showingFrom} </b>
-                            to
-                            <b> {showingTo} </b>
-                            of
-                            <b> {totalRecordsCount} </b>
-                            records
-                        </p>
-                    )}
-
-                    <div className="react__pagination">
-                        {!!totalPages && (
-                            <ReactPaginate
-                                activeClassName={'item active-pagination'}
-                                breakClassName={'item break-me '}
-                                breakLabel="..."
-                                containerClassName={'pagination'}
-                                disabledClassName={'disabled-page'}
-                                disabledLinkClassName={'disabled-link'}
-                                marginPagesDisplayed={4}
-                                nextClassName={'item next'}
-                                nextLabel={<MdNavigateNext size={25} />}
-                                previousClassName={'item previous'}
-                                previousLabel={<MdNavigateBefore size={25} />}
-                                pageClassName={'item pagination-page '}
-                                pageCount={totalPages ?? 0}
-                                onPageChange={({ selected }) =>
-                                    tableInstance.setPageIndex(selected)
-                                }
-                                forcePage={page - 1}
-                            />
-                        )}
-                    </div>
-                </div>
+              <ReactPaginate
+                activeClassName={'item active-pagination'}
+                breakClassName={'item break-me '}
+                breakLabel="..."
+                containerClassName={'pagination'}
+                disabledClassName={'disabled-page'}
+                disabledLinkClassName={'disabled-link'}
+                marginPagesDisplayed={4}
+                nextClassName={'item next'}
+                nextLabel={<MdNavigateNext size={25} />}
+                previousClassName={'item previous'}
+                previousLabel={<MdNavigateBefore size={25} />}
+                pageClassName={'item pagination-page '}
+                pageCount={totalPages ?? 0}
+                onPageChange={({ selected }) =>
+                  serverPagination
+                    ? setPage(selected + 1)
+                    : tableInstance.setPageIndex(selected)
+                }
+                forcePage={page - 1}
+              />
             )}
-        </Fragment>
-    );
+          </div>
+        </div>
+      )}
+    </Fragment>
+  );
 };
 
 export default VisaTablePaginationClient;
+
