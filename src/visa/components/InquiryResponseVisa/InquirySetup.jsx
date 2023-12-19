@@ -640,14 +640,7 @@ const InquirySetup = () => {
       </div>
 
       <Fragment>
-        {/* <div className="card">
-          <InquiryHistoryList
-            dataLoading={false}
-            data={inquiryHistoryListById}
-            page={page}
-            size={size}
-          />
-        </div> */}
+       
         <div className="">
           <InquiryHistoryListComponent
             dataLoading={inquiryHistoryListLoading}
