@@ -531,7 +531,7 @@ const InquirySetup = () => {
       </div>
 
       <Fragment>
-        <div className="card">
+        <div className="card p-3">
           <InquiryHistoryList
             dataLoading={false}
             data={inquiryHistoryListById}

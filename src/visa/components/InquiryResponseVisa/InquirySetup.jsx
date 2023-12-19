@@ -12,6 +12,7 @@ import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import formatDate from '../../../tour/components/common/dateFormatter';
 import { useVisaPost, useVisaQuery } from '../../visa-api/visaQueryClient';
 import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
+import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -93,8 +94,8 @@ const InquirySetup = () => {
 
   // get all Inquiry ID's list
   const {
-    isLoading: allLocationLoading,
-    refetch: inquiryRefetch,
+    isLoading: allInquiryIdListLoading,
+    refetch: allInquiryIdListRefetch,
     data: allInquiryIdList
   } = useVisaQuery(
     [`inquiry_list + ${inquiryNumber}`],
@@ -132,7 +133,7 @@ const InquirySetup = () => {
 
   // visainquiryResponseHistoryListById
   const {
-    isLoading: tourInquiryResponseLoading,
+    isLoading: inquiryHistoryListLoading,
     refetch: responseHistoryRefetch,
     data: inquiryHistoryListById
   } = useVisaQuery(
@@ -639,12 +640,18 @@ const InquirySetup = () => {
       </div>
 
       <Fragment>
-        <div className="card">
+        {/* <div className="card">
           <InquiryHistoryList
             dataLoading={false}
             data={inquiryHistoryListById}
             page={page}
             size={size}
+          />
+        </div> */}
+        <div className="">
+          <InquiryHistoryListComponent
+            dataLoading={inquiryHistoryListLoading}
+            data={inquiryHistoryListById}
           />
         </div>
       </Fragment>
