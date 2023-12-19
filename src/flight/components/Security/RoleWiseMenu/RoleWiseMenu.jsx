@@ -22,7 +22,7 @@ const RoleWiseMenu = () => {
     data: allMenu = {}
   } = useQuery(
     [
-      `/api/RoleWiseMenu/GetAll?RoleId=${roleId}&ServiceId=${serviceId}`,
+      `/api/RoleWiseMenu/GetAll?RoleId=${roleId}&SubmoduleId=${serviceId}`,
       serviceId
     ],
 
@@ -66,7 +66,7 @@ const RoleWiseMenu = () => {
 
   //getting Services
   const { data: { data: services = [] } = {} } = useQuery(
-    [`/api/Service/DropdownForServicesByModuleId/${moduleId}`, moduleId],
+    [`/api/Submodule/DropdownForSubmodulesByModuleId/${moduleId}`, moduleId],
 
     {
       cacheTime: 0,

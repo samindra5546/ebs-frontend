@@ -27,7 +27,7 @@ const Services = () => {
     refetch
   } = useQuery(
     [
-      `/api/Service/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/Submodule/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
 
     {
@@ -71,7 +71,7 @@ const Services = () => {
 
   // service create mutation
   const { mutate: serviceAddMutate, isLoading: serviceLoading } = useMutation(
-    (payload) => mutationToaster(flightAPI.post('/api/Service/Add', payload)),
+    (payload) => mutationToaster(flightAPI.post('/api/Submodule/Add', payload)),
     {
       onSuccess: () => {
         reset();
@@ -83,7 +83,7 @@ const Services = () => {
   const { mutate: serviceUpdateMutate, isLoading: serviceUpdateLoading } =
     useMutation(
       (payload) =>
-        mutationToaster(flightAPI.put('/api/Service/Update', payload)),
+        mutationToaster(flightAPI.put('/api/Submodule/Update', payload)),
       {
         onSuccess: () => {
           refetch();
