@@ -9,8 +9,7 @@ const DatePickerController = ({
   min,
   max,
   readOnly = false,
-  dateOnly = false,
-  ...otherProps
+  dateOnly = false
 }) => {
   const handleDateDisable = (date) => {
     if (!min && !max) {
@@ -110,9 +109,12 @@ const DatePickerController = ({
       name={name}
       control={control}
       defaultValue={null}
-      render={({ field: { value, onChange }, fieldState: { error } }) => {
-        const dateValue = moment(value);
-        const isValidDate = !!value && dateValue?.isValid();
+      render={({
+        field: { value: fieldValue, onChange: fieldOnChange },
+        fieldState: { error }
+      }) => {
+        const dateValue = moment(fieldValue);
+        const isValidDate = !!fieldValue && dateValue?.isValid();
 
         return (
           <Fragment>
@@ -130,11 +132,10 @@ const DatePickerController = ({
               shouldDisableMinute={handleMinuteDisable}
               value={isValidDate ? dateValue.toDate() : null}
               onChange={(value) =>
-                onChange(
+                fieldOnChange(
                   value ? moment(value).format('YYYY-MM-DDTHH:mm:ss') : null
                 )
               }
-              {...otherProps}
             />
 
             {error && <p className="text-danger m-0">{error?.message}</p>}
