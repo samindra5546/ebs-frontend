@@ -10,7 +10,7 @@ const RoleWiseMenuTable = ({
   menuDispatch,
   menus,
   roleId,
-  serviceId
+  submoduleId
 }) => {
   const queryClient = useQueryClient();
   const remainMenuList = menus?.filter(
@@ -24,7 +24,7 @@ const RoleWiseMenuTable = ({
     {
       onSuccess: () => {
         queryClient.refetchQueries([
-          `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`
+          `/api/Menu/GetUserWiseMenu?submoduleId=${submoduleId}`
         ]);
         refetch();
       }
@@ -141,7 +141,7 @@ const RoleWiseMenuTable = ({
         onClick={() =>
           menuAddMutate({
             roleId: parseInt(roleId),
-            serviceId: parseInt(serviceId),
+            submoduleId: parseInt(submoduleId),
             permissionList: remainMenuList ?? []
           })
         }
