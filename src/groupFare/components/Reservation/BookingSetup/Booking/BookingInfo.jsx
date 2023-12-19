@@ -75,6 +75,7 @@ const BookingInfo = ({ control }) => {
     {
       name: 'returnDate',
       controller: DatePickerController,
+      required: `${tripType}` !== '1',
       inputProps: {
         dateOnly: true,
         min: journeyDate,
