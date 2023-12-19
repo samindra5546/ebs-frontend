@@ -298,7 +298,7 @@ export const VisaServiceCreationStepOne = ({
                   name="validity"
                   control={control}
                   label="Validity (In Days)"
-                  placeholder="Select Validity"
+                  placeholder="Write Validity"
                 />
               </div>
               <div className="col-xl-6">
@@ -307,7 +307,7 @@ export const VisaServiceCreationStepOne = ({
                   name="maxStay"
                   control={control}
                   label="Maximum Stay (In Days)"
-                  placeholder="Select Maximum Stay"
+                  placeholder="Write Maximum Stay"
                 />
               </div>
             </div>
