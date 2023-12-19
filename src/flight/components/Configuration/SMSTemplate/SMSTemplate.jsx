@@ -10,7 +10,7 @@ import SMSTemplateTable from './SMSTemplateTable';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import { toast } from 'react-toastify';
-import ReactSelectInputController from '../../Common/FormComponents/ReactSelectInputController';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 
 const SMSTemplate = () => {
   const inputFormRef = useRef(null);

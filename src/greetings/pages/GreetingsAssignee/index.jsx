@@ -1,13 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
 import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
-import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
-import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
-import SwitchInputController from '../../../flight/components/Common/FormComponents/SwitchInputController';
-import TextAreaInputController from '../../../flight/components/Common/FormComponents/TextAreaInputController';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
@@ -19,6 +14,11 @@ import { scrollToForm } from '../../../utilities/helperUtils';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../../hooks/useGreetingsDelete';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
+import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
+import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 
 const GreetingsAssignee = () => {
   const [show, setShow] = useState(false);

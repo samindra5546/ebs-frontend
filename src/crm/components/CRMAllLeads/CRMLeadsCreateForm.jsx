@@ -6,7 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
+import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import { validateEmail } from '../../../utilities/validationUtils';
 import useCrmCreate from '../../hooks/useCrmCreate';

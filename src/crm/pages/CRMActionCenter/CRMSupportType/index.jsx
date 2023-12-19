@@ -1,8 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
-import SimpleFormActions from '../../../../flight/components/Common/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import CustomTable from '../../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
@@ -14,6 +12,8 @@ import { scrollToForm } from '../../../../utilities/helperUtils';
 import useCrmCreate from '../../../hooks/useCrmCreate';
 import useCrmDelete from '../../../hooks/useCrmDelete';
 import useCrmUpdate from '../../../hooks/useCrmUpdate';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 
 const CRMSupportType = () => {
   const [supportTypeIdForUpdate, setSupportTypeIdForUpdate] = useState(null);

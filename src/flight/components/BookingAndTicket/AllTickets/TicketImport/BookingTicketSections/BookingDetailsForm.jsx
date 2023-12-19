@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
+import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
-import FormInputLabel from '../../../../Common/FormComponents/FormInputLabel';
-import SelectInputController from '../../../../Common/FormComponents/SelectInputController';
 
 const BookingDetailsForm = ({ control = {} }) => {
   const { data: { data: tripTypeOptions = [] } = {} } = useQuery([

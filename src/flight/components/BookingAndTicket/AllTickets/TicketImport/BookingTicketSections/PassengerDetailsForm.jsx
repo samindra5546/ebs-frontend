@@ -1,10 +1,10 @@
 import React from 'react';
 import { useFieldArray } from 'react-hook-form';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
+import PhoneNumberInputController from '../../../../../../common/components/FormComponents/PhoneNumberInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
-import FormInputLabel from '../../../../Common/FormComponents/FormInputLabel';
-import PhoneNumberInputController from '../../../../Common/FormComponents/PhoneNumberInputController';
 
 const PassengerDetailsForm = ({ control = {} }) => {
   const { fields: passengerDetails = [] } = useFieldArray({

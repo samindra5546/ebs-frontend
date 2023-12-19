@@ -1,7 +1,7 @@
 import React from 'react';
 import { Controller, useFieldArray, useWatch } from 'react-hook-form';
+import PhoneNumberInputController from '../../../../../common/components/FormComponents/PhoneNumberInputController';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
-import PhoneNumberInputController from '../../../Common/FormComponents/PhoneNumberInputController';
 import CustomTable from '../../../Common/TableComponents/CustomTable';
 
 const SplitTicketFormTable = ({

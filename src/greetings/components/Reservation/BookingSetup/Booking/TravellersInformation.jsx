@@ -2,8 +2,8 @@ import React from 'react';
 import { useFieldArray, useFormState } from 'react-hook-form';
 import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
-import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
+import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
 
 const TravellersInformation = ({ control }) => {
   const {
