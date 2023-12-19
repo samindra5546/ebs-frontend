@@ -62,7 +62,7 @@ export const PackageTag = () => {
 
   const { data: tagIdentifierList } = useTourQuery(
     ['tag_identifier'],
-    `/tourIdentifiers/forPackage`
+    `/tagIdentifiers/forPackage`
   );
 
   const packageTagSchema = yup

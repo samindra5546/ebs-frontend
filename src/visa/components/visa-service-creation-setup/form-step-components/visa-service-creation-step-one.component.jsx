@@ -8,6 +8,8 @@ import {
 import { Button } from 'react-bootstrap';
 import { useVisaQuery } from '../../../visa-api/visaQueryClient';
 import { schema } from './step-one-form-options';
+import CustomSearchable from '../../../../tour/components/hook-form-components/CustomSearchable';
+import { useDebounce } from '../../../hooks/useDebounce';
 
 export const VisaServiceCreationStepOne = ({
   buttonstep1Ref,
@@ -18,6 +20,8 @@ export const VisaServiceCreationStepOne = ({
 }) => {
   const [inheritFromText, setInheritFromText] = useState('');
   const [inheritedFromId, setInheritedFromId] = useState(null);
+
+  const debouncedSearchTerm = useDebounce(inheritFromText, 500);
 
   const {
     register,
@@ -67,11 +71,20 @@ export const VisaServiceCreationStepOne = ({
     isLoading: inheritFromVisaNameListLoading,
     refetch: inheritFromVisaNameRefetch
   } = useVisaQuery(
-    [`inherit-from-dropdown + ${inheritFromText}`],
-    `countryWiseVisaService/countryWiseVisaService/dropDown?searchText=${inheritFromText}`,
+    [`inherit-from-dropdown + ${debouncedSearchTerm}`],
+    `countryWiseVisaService/countryWiseVisaService/dropDown`,
     {
-      onSuccess: (data) => {}
-    }
+      select: (data) =>
+        data?.map((item) => ({
+          label: item?.name,
+          value: item?.id
+        }))
+    },
+    debouncedSearchTerm
+      ? {
+          searchText: debouncedSearchTerm
+        }
+      : null
   );
 
   //visa service on change of inherit From
@@ -176,8 +189,11 @@ export const VisaServiceCreationStepOne = ({
     nextStep();
   };
 
-  const handleInheritFrom = (e, handler) => {
-    setInheritedFromId(e.target.value);
+  const handleInheritFrom = (v, action, e) => {
+    console.log(v, action, e);
+
+    setInheritedFromId(v?.value);
+    setValue('inheritFrom', v);
 
     // visaServiceOnInheritedFromRefetch();
   };
@@ -209,16 +225,14 @@ export const VisaServiceCreationStepOne = ({
               </div>
 
               <div className="col-lg-6">
-                <CustomSelect
+                <CustomSearchable
                   name="inheritFrom"
                   control={control}
                   placeholder="Write Inherit From - Visa Service Name"
                   label="Inherit From - Visa Service Name"
-                  options={inheritFromVisaNameList?.map((item) => ({
-                    label: item?.name,
-                    value: item?.id
-                  }))}
+                  options={inheritFromVisaNameList}
                   handleChange={handleInheritFrom}
+                  handleSearch={(value, action) => setInheritFromText(value)}
                 />
               </div>
             </div>
@@ -342,7 +356,7 @@ export const VisaServiceCreationStepOne = ({
                   <div className="form-check form-switch">
                     <input
                       {...register('isActive')}
-                     defaultChecked
+                      defaultChecked
                       style={{ marginLeft: '-20px' }}
                       className="form-check-input"
                       type="checkbox"

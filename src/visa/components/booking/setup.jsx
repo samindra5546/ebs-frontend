@@ -443,9 +443,6 @@ const VisaBookingSetup = () => {
         <CreateOrBackToList path="/visa-booking-list" title="Back to List" />
       </div>
 
-      <pre>{JSON.stringify(errors, null, 4)}</pre>
-      <pre>{JSON.stringify(getValues(), null, 4)}</pre>
-
       <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
         {activeTab === 'booking' && (
           <section>

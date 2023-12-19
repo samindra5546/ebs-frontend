@@ -35,7 +35,7 @@ export const schema = yup.object().shape({
     //   value: yup.number().notRequired()
     // })
     .required('Country name is required'),
-  inheritFrom: yup.number().notRequired(),
+  inheritFrom: yup.object().notRequired(),
 
   visaServiceName: yup
     .string()
