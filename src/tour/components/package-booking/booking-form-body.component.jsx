@@ -218,18 +218,18 @@ export const BookingFormBody = ({
     if (discountedTotal >= 0 || discountedTotal < 0) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
-        totalPackageSalesPriceAfterDiscount: discountedTotal
+        totalPackageSalesPriceAfterDiscount: Math.ceil(discountedTotal)
       }));
 
       if (totalPaidNumeric) {
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          totalDue: discountedTotal - totalPaidNumeric
+          totalDue: Math.ceil(discountedTotal - totalPaidNumeric)
         }));
       } else {
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          totalDue: discountedTotal
+          totalDue: Math.ceil(discountedTotal)
         }));
       }
     }
@@ -303,8 +303,10 @@ export const BookingFormBody = ({
         ...prev,
         perPersonCostPrice: fetchedFormData?.perPersonCost,
         // defaultMarkup: fetchedFormData?.defaultMarkup,
-        totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice,
-        totalDue: fetchedFormData?.totalDue,
+        totalPackageSalesPriceAfterDiscount: Math.ceil(
+          fetchedFormData?.packageNetPrice
+        ),
+        totalDue: Math.ceil(fetchedFormData?.totalDue),
         totalPaid: fetchedFormData?.totalPaid || 0
       }));
       setNonInputVariables((prev) => ({
@@ -1595,6 +1597,15 @@ export const BookingFormBody = ({
                     name="perPersonCostPrice"
                     label="Per Person Cost Price :"
                     value={nonInputPaymentValues.perPersonCostPrice?.toFixed(2)}
+                    currency="BDT"
+                    isRequired
+                    register={register}
+                    errors={errors}
+                  />
+
+                  <TourSmallInput
+                    name="packageSalesPriceWeb"
+                    label="Discounted Package Sales Price (Per Person in Web) :"
                     currency="BDT"
                     isRequired
                     register={register}
