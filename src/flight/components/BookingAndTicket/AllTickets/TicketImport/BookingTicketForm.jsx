@@ -10,6 +10,7 @@ import PassengerDetailsForm from './BookingTicketSections/PassengerDetailsForm';
 const ticketImportSchema = yup.object().shape({
   bookingCode: yup.string().required('Booking Code is required'),
   ticketStatus: yup.string().required('Ticket Status is required'),
+  ticketIssueDate: yup.string().required('Ticket Issue Date is required'),
   supplierPNR: yup.string().required('Supplier PNR is required'),
   airlinePNR: yup.string().required('Airline PNR is required'),
   tripTypeId: yup.number().required('Trip Type is required'),
@@ -23,7 +24,6 @@ const ticketImportSchema = yup.object().shape({
         phoneNumber: yup.string().required('Phone number is required'),
         countryCode: yup.string().required('Country code is required'),
         eTicketNumber: yup.string().required('E-Ticket Number is required'),
-        ticketIssueDate: yup.string().required('Ticket Issue Date is required'),
         importBasePurchasePrice: yup
           .number()
           .required('Base Purchase Price is required'),

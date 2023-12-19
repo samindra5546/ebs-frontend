@@ -22,7 +22,7 @@ const ServiceTable = ({
 }) => {
   const [serviceId, setServiceId] = useState('');
 
-  // service Delete mutation
+  // submodule Delete mutation
   const { mutate: serviceDeleteMutate, isLoading: serviceDeleteLoading } =
     useMutation(() => flightAPI.delete(`/api/Submodule/Delete/${serviceId}`), {
       enabled: !!serviceId,
@@ -54,7 +54,7 @@ const ServiceTable = ({
               SL
             </th>
             <th scope="col" className="w-25">
-              Service Name
+              Submodule Name
             </th>
             <th scope="col" className="w-25">
               Module Name

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
@@ -22,6 +23,10 @@ const BookingDetailsForm = ({ control = {} }) => {
       props: {
         readOnly: true
       }
+    },
+    {
+      name: 'ticketIssueDate',
+      controller: DatePickerController
     },
     {
       name: 'supplierPNR'
