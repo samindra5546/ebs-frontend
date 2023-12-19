@@ -348,6 +348,7 @@ const GreetingsInquiryRequestResponse = () => {
 
               <SimpleFormActions
                 isSingleColumn
+                saveText="Save Response"
                 onFormReset={handleFormReset}
                 isLoading={inquiryResponseMutationLoading}
               />
