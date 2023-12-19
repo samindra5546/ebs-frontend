@@ -1,12 +1,14 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 import TourPageTitle from '../common/TourPageTitle';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import GeneralInquiryList from './GeneralInquiryList';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { Button } from 'react-bootstrap';
 
 export const GeneralInquiry = () => {
   const { page, size, setPage, setSize, rollbackPageByRecords } =
     useTourUrlPagination();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const {
     data: generalInquiries,
@@ -22,6 +24,7 @@ export const GeneralInquiry = () => {
       }
     }
   );
+
   return (
     <Fragment>
       <TourPageTitle
@@ -29,7 +32,14 @@ export const GeneralInquiry = () => {
         motherMenu="Tour Inquiry"
         pageContent="General Inquiries"
       />
-      <div className="d-flex justify-content-end"></div>
+      <div className="d-flex justify-content-end mb-4">
+        <Button
+          variant="outline-secondary"
+          type="button"
+          onClick={() => setIsModalOpen(true)}>
+          <i className="fa fa-filter"></i>
+        </Button>
+      </div>
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
@@ -37,6 +47,8 @@ export const GeneralInquiry = () => {
               allGeneralInquiries={generalInquiries}
               refetch={generalInquiryRefetch}
               allGeneralInquiriesLoading={generalInquiriesLoading}
+              isModalOpen={isModalOpen}
+              setIsModalOpen={setIsModalOpen}
               // page={page}
               // size={size}
               // setPage={setPage}

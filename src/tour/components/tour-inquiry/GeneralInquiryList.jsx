@@ -1,4 +1,8 @@
-import { useTourPatch } from '../../tour-api/tourQueryClient';
+import {
+  useTourPatch,
+  useTourPost,
+  useTourQuery
+} from '../../tour-api/tourQueryClient';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -11,11 +15,26 @@ import {
 } from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { PACKAGE_BOOKING } from '../../constants/constants';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
 
-const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
+const GeneralInquiryList = ({
+  allGeneralInquiries,
+  refetch,
+  isModalOpen,
+  setIsModalOpen
+}) => {
   const navigate = useNavigate();
   const columnHelper = createColumnHelper();
   const [generalInquiryId, setGeneralInquiryId] = useState(null);
+  const [inquiryId, setInquiryId] = useState(null);
+  const [inquiryLocation, setInquiryLocation] = useState(null);
+  const [name, setName] = useState(null);
+  const [mobileNumber, setMobileNumber] = useState(null);
+  const [searchedResult, setSearchedResult] = useState([]);
+  const [isSearchOn, setIsSearchOn] = useState(false);
 
   const customerTypes = {
     New: 'Pending',
@@ -45,6 +64,158 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
         }
       });
     }
+  };
+
+  const { data: inquiryNumbers } = useTourQuery(
+    [inquiryId],
+    `tourInquiries/inquiryNumbers/dropDown`,
+    {},
+    { inquiryNumber: inquiryId, inquiryType: 1, isHajjUmrah: false }
+  );
+
+  const { data: locations } = useTourQuery(
+    [inquiryLocation],
+    `tourInquiries/inquiryLocations/dropDown`,
+    {},
+    { inquiryLocation }
+  );
+  const inquiryLocations = locations?.map((item) => ({
+    label: item,
+    value: item
+  }));
+
+  const { data: names } = useTourQuery(
+    [name],
+    `tourInquiries/names/dropDown`,
+    {},
+    { name: name, inquiryType: 1, isHajjUmrah: false }
+  );
+
+  const customerNames = names?.map((item) => ({
+    label: item,
+    value: item
+  }));
+
+  const { data: mobileNumbers } = useTourQuery(
+    [mobileNumber],
+    `tourInquiries/mobileNumbers/dropDown`,
+    {},
+    { mobileNumber: mobileNumber, inquiryType: 1, isHajjUmrah: false }
+  );
+  const contactNumbers = mobileNumbers?.map((item) => ({
+    label: item,
+    value: item
+  }));
+
+  const advanceSearchSchema = yup
+    .object({
+      inquiryNumber: yup.array().of(yup.object()).optional().nullable(),
+      location: yup.array().of(yup.object()).optional().nullable(),
+      mobile: yup.array().of(yup.object()).optional().nullable(),
+      name: yup.array().of(yup.object()).optional().nullable(),
+      status: yup.number().optional().nullable(),
+      fromDate: yup.string().nullable().optional(),
+      toDate: yup.string().optional().nullable()
+    })
+    .test({
+      test: function (values, schema) {
+        const nonNullFields = Object.values(values).filter((value) => {
+          return value !== null && value !== undefined;
+        });
+        if (values.fromDate && !values.toDate) {
+          return schema.createError({
+            path: 'toDate',
+            message: 'To Date cannot be blank when from Date is set'
+          });
+        } else if (values.toDate && !values.fromDate) {
+          if (!values.fromDate) {
+            return schema.createError({
+              path: 'fromDate',
+              message: 'From Date cannot be blank when To Date is set'
+            });
+          }
+        } else if (values.fromDate && values.toDate) {
+          let fromDate = new Date(values.fromDate);
+          let toDate = new Date(values.toDate);
+          if (fromDate > toDate) {
+            return schema.createError({
+              path: 'fromDate',
+              message: 'From Date cannot be larger than To Date'
+            });
+          }
+        } else if (nonNullFields.length === 0) {
+          return schema.createError({
+            path: 'search',
+            message: ' At least one field must be filled'
+          });
+        }
+        return true;
+      }
+    });
+
+  const advanceSearchDefault = {
+    inquiryNumber: null,
+    location: null,
+    mobile: null,
+    name: null,
+    status: null,
+    fromDate: null,
+    toDate: null
+  };
+
+  const {
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors }
+  } = useForm({
+    mode: 'all',
+    resolver: yupResolver(advanceSearchSchema),
+    defaultValues: advanceSearchDefault
+  });
+
+  const resetForm = () => {
+    reset(advanceSearchDefault);
+    setSearchedResult([]);
+    setIsSearchOn(false);
+  };
+
+  const { mutate } = useTourPost(
+    `/tourInquiries/generalInquiries/search?page=${1}&size=${1000}`,
+    {
+      onSuccess: (data) => {
+        setIsModalOpen(false);
+        setSearchedResult(data?.data?.content);
+      }
+    }
+  );
+  const onSubmit = (data) => {
+    const searchParam = {};
+    data?.inquiryNumber
+      ? (searchParam.inquiryId = data?.inquiryNumber?.map((item) => item?.id))
+      : (searchParam.inquiryId = null);
+    data?.location
+      ? (searchParam.inquiryLocation = data?.location?.map(
+          (item) => item?.value
+        ))
+      : (searchParam.inquiryLocation = null);
+    data?.mobile
+      ? (searchParam.mobileNumber = data?.mobile?.map((item) => item?.value))
+      : (searchParam.mobileNumber = null);
+    data?.name
+      ? (searchParam.name = data?.name?.map((item) => item?.value))
+      : (searchParam.name = null);
+    data?.status
+      ? (searchParam.status = data?.status)
+      : (searchParam.status = null);
+    data?.fromDate
+      ? (searchParam.startDate = new Date(data?.fromDate).toISOString())
+      : (searchParam.startDate = null);
+    data?.toDate
+      ? (searchParam.endDate = new Date(data?.toDate).toISOString())
+      : (searchParam.endDate = null);
+    mutate(searchParam);
+    setIsSearchOn(true);
   };
 
   //action function
@@ -168,9 +339,28 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
   ];
   return (
     <Fragment>
+      <AdvanceSearchComponentForInquiry
+        isModalOpen={isModalOpen}
+        setIsModalOpen={setIsModalOpen}
+        setInquiryId={setInquiryId}
+        setInquiryLocation={setInquiryLocation}
+        setMobileNumber={setMobileNumber}
+        setName={setName}
+        isTour={false}
+        packageNames={null}
+        inquiryNumbers={inquiryNumbers}
+        inquiryLocations={inquiryLocations}
+        customerNames={customerNames}
+        contactNumbers={contactNumbers}
+        control={control}
+        resetForm={resetForm}
+        handleSubmit={handleSubmit}
+        onSubmit={onSubmit}
+        errors={errors}
+      />
       <CustomTourTableClient
         columns={GeneralInquiryColumns}
-        data={allGeneralInquiries?.content}
+        data={isSearchOn ? searchedResult : allGeneralInquiries?.content}
         title="General Inquiry List"
       />
     </Fragment>
