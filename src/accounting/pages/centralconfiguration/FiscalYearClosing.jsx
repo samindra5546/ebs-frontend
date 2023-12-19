@@ -37,17 +37,10 @@ function FiscalYearClosing() {
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
   const [disableYearCloseBtn, setDisableYearCloseBtn] = useState(true);
-  const [transactionId, setTransactionId] = useState(0);
   const [transactionNumbers, setTransactionNumbers] = useState([]);
 
   const { data: fiscaldata, isLoading: fiscalLoading } = useGET(
     fiscaldropdownyear + '?isActive=true'
-  );
-
-  const { data: prePostingTxnData, isLoading: isPrePostingTxnLoading, isError: isPrePostingTxnError } = useGET(
-    GET_PREPOSTING_TRANSACTION_BY_ID_API + transactionId,
-    {},
-    transactionId > 0 ? true : false,
   );
 
   const { data, isLoading, refetch } = useGET(GetAllTransaction + `PageNumber=${page}&PageSize=${size}&IsBranchWise=false&IsUserWise=false&IsClosingYear=true`, searchValues);
@@ -237,7 +230,7 @@ function FiscalYearClosing() {
                     required={true}
                     dataLabel="name"
                     dataValue="id"
-                    options={fiscaldata && fiscaldata?.data}
+                    options={fiscaldata && [fiscaldata?.data?.[0]]}
                     type={'dropdown'}
                     control={control}
                     errors={errors}
