@@ -323,13 +323,25 @@ export const BookingFormBody = ({
       //     ? 2
       //     : 1
       // );
-      setValue(
-        'currentMarkupType',
-        fetchedFormData?.isCurrentMarkUpBookingInPercentage === true ||
-          fetchedFormData?.isCurrentMarkUpBookingInPercentage === null
-          ? 2
-          : 1
-      );
+      if (fetchedFormData?.bookingNumber !== null) {
+        console.log('from booking');
+        setValue(
+          'currentMarkupType',
+          fetchedFormData?.isCurrentMarkUpBookingInPercentage === true ||
+            fetchedFormData?.isCurrentMarkUpBookingInPercentage === null
+            ? 2
+            : 1
+        );
+      } else if (fetchedFormData?.bookingNumber === null) {
+        console.log('from inquiry');
+        setValue(
+          'currentMarkupType',
+          fetchedFormData?.isPackageCurrentMarkUpInPercentage === true ||
+            fetchedFormData?.isPackageCurrentMarkUpInPercentage === null
+            ? 2
+            : 1
+        );
+      }
 
       const ageArray = [];
       for (let i = 0; i < fetchedFormData?.noOfChilds; i++) {
@@ -1969,4 +1981,3 @@ export const BookingFormBody = ({
     </form>
   );
 };
-
