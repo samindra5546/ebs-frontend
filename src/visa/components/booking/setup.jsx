@@ -9,7 +9,8 @@ import CustomDatePicker from '../../../tour/components/hook-form-components/Cust
 import CustomSearchable from '../../../tour/components/hook-form-components/CustomSearchable';
 import {
   CustomInput,
-  CustomSelect
+  CustomSelect,
+  CustomAmountInput
 } from '../../../tour/components/hook-form-components/index';
 import {
   useVisaPost,
@@ -17,10 +18,10 @@ import {
   useVisaQuery
 } from '../../visa-api/visaQueryClient';
 import { visaBookingDateFormatter } from '../../visa-utils/dateFormatter';
-import CustomAmountInput from './custom-amount-input';
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
+import { useDebounce } from '../../../tour/hooks/useDebounce';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -36,7 +37,15 @@ const VisaBookingSetup = () => {
     otherFeeBooking: 0,
     totalPaid: 0,
     totalDue: 0,
-    visaBookingTravellerInfo: [{}]
+    visaBookingTravellerInfo: [
+      {
+        travellerName: '',
+        passportNumber: '',
+        nationality: '',
+        dateOfBirth: null,
+        passportExpiryDate: null
+      }
+    ]
   });
 
   const [activeTab, setActiveTab] = useState('booking');
@@ -46,9 +55,17 @@ const VisaBookingSetup = () => {
     visaEntryType: []
   });
 
+  const [inquirySearch, setInquirySearch] = useState('');
+  // const [inquiryDebounceSearch, setInquiryDebounceSearch] = useState();
+  const debouncedInquirySearchTerm = useDebounce(inquirySearch, 500);
+
   const { data: inquiryData, isLoading: isInquiryDataLoading } = useVisaQuery(
-    ['inquiry-number'],
-    '/visaBooking/inquiryNumber/dropDown'
+    ['inquiry-number', debouncedInquirySearchTerm],
+    `/visaBooking/inquiryNumber/dropDown`,
+    {},
+    {
+      searchText: debouncedInquirySearchTerm
+    }
   );
   const { data: selectedInquiry, isLoading: isSelectedInquiry } = useVisaQuery(
     ['inquiry-number', inquiryNum],
@@ -136,6 +153,7 @@ const VisaBookingSetup = () => {
     control,
     getValues,
     reset,
+    trigger,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -228,9 +246,13 @@ const VisaBookingSetup = () => {
   };
 
   const handleSearchInquiry = (newValue, action) => {
-    // if (action?.action == 'input-change') {
-    //   setInquirySearch(newValue);
-    // }
+    if (action?.action == 'input-change') {
+      setInquirySearch(newValue);
+    }
+  };
+
+  const handleInquiryBlur = () => {
+    setInquirySearch('');
   };
 
   const handleSetDataByInquiryNumber = (data, handler) => {
@@ -421,6 +443,9 @@ const VisaBookingSetup = () => {
         <CreateOrBackToList path="/visa-booking-list" title="Back to List" />
       </div>
 
+      <pre>{JSON.stringify(errors, null, 4)}</pre>
+      <pre>{JSON.stringify(getValues(), null, 4)}</pre>
+
       <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
         {activeTab === 'booking' && (
           <section>
@@ -438,6 +463,7 @@ const VisaBookingSetup = () => {
                       placeholder="Select request ID"
                       options={inquiryData}
                       handleSearch={handleSearchInquiry}
+                      handleBlur={handleInquiryBlur}
                       conditions={{
                         getOptionLabel: (option) => option?.inquiryNumber,
                         getOptionValue: (option) => option?.inquiryNumber,
@@ -801,25 +827,28 @@ const VisaBookingSetup = () => {
                   <h4 className="card-title">Travelers Information</h4>
                 </div>
                 <div className="card-body">
-                  {fields?.length
-                    ? fields.map((item, index) => (
-                        <TravelerInformation
-                          key={item.id}
-                          control={control}
-                          index={index}
-                          name="visaBookingTravellerInfo"
-                          nationalities={nationalities}
-                          remove={remove}
-                          totalItems={fields?.length}
-                        />
-                      ))
-                    : null}
+                  {fields?.length > 0 &&
+                    fields.map((item, index) => (
+                      <TravelerInformation
+                        key={item.id}
+                        id={item.id}
+                        control={control}
+                        index={index}
+                        name="visaBookingTravellerInfo"
+                        nationalities={nationalities}
+                        remove={remove}
+                        totalItems={fields?.length}
+                      />
+                    ))}
 
                   {parseInt(noOfTravellers) > fields?.length && (
                     <div className="d-flex justify-content-end my-3">
                       <button
                         className="btn btn-primary"
-                        onClick={() => append({})}>
+                        type="button"
+                        onClick={() => {
+                          append();
+                        }}>
                         Add Traveler
                       </button>
                     </div>

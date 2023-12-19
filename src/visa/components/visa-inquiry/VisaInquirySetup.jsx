@@ -33,7 +33,7 @@ export const VisaInquirySetup = () => {
   const noErrorValueForSelect = "_";
   const mobileNumberPattern = /^[0-9\-\+\(\)\s]{9,15}$/gm;
   const emailAddressPattern = /^[a-zA-Z0-9_.]{1,40}@[a-zA-Z0-9_.]{1,20}(\.[a-zA-Z0-9]{1,10})+$/;
-  const buttonBgColorPrimary = '#362465';
+  const primaryColor = '#362465';
 
   const customReactSelectStyles = {
     control: (defaultStyles) => ({
@@ -330,7 +330,7 @@ export const VisaInquirySetup = () => {
         onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
           <div className="mt-3 mb-4">
-            <h1 className="fw-bold fs-32" style={{ color: buttonBgColorPrimary }}>
+            <h1 className="fw-bold fs-32" style={{ color: primaryColor }}>
               Visa Service Inquiry Registration
             </h1>
           </div>
@@ -355,7 +355,7 @@ export const VisaInquirySetup = () => {
                               changeToReRequestType(0);
                             }}
                           />
-                          <span className="px-2 fs-18 fw-bold" style={{ color: buttonBgColorPrimary }}>New Request</span>
+                          <span className="px-2 fs-18 fw-bold" style={{ color: primaryColor }}>New Request</span>
                         </p>
                         <p className="d-inline-block mb-0 mx-3">
                           <input
@@ -368,7 +368,7 @@ export const VisaInquirySetup = () => {
                               changeToReRequestType(1);
                             }}
                           />
-                          <span className="px-2 fs-18 fw-bold" style={{ color: buttonBgColorPrimary }}>Re-Request</span>
+                          <span className="px-2 fs-18 fw-bold" style={{ color: primaryColor }}>Re-Request</span>
                         </p>
                       </div>
                     </div>
@@ -684,17 +684,12 @@ export const VisaInquirySetup = () => {
               <div className="col-lg-12 p-0 text-end">
                 <button
                   type="submit"
-                  className="btn btn-lg me-4"
-                  style={{ backgroundColor: buttonBgColorPrimary, color: '#fff' }}>
+                  className="btn btn-secondary me-3">
                   {isCreate ? 'Save Inquiry' : 'Update Inquiry'}
                 </button>
                 <button
                   type="reset"
-                  className="btn btn-lg me-4"
-                  style={{
-                    backgroundColor: '#fff',
-                    border: `1px solid ${buttonBgColorPrimary}`
-                  }}
+                  className="btn btn-outline-secondary me-3"
                   onClick={() => {
                     clearForm();
                     setSelectedJourneyDate(null);
@@ -704,8 +699,7 @@ export const VisaInquirySetup = () => {
                 </button>
                 <button
                   type="button"
-                  className={`btn btn-lg ${isCreate ? 'disabled' : ''}`}
-                  style={{ backgroundColor: '#9568FF', color: '#fff' }}
+                  className={`btn btn-primary ${isCreate ? 'disabled' : ''}`}
                   onClick={() => {
                     prepareMailData();
                     setShowMailModal(true);

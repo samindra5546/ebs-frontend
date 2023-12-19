@@ -74,19 +74,22 @@ export const visaBookingSchema = yup.object({
         travellerName: yup
           .string()
           .max(350, 'Traveller name should be maximum 350 character')
-          .required('Traveller name is required')
-          .nullable(),
+          .required('Traveller name is required'),
         dateOfBirth: yup.string().optional().nullable(),
         nationality: yup.string().optional().nullable(),
         passportNumber: yup
           .string()
           .max(50, 'Passport number should be maximum 50 character')
-          .required('Passport number is required')
-          .nullable(),
+          .required('Passport number is required'),
         passportExpiryDate: yup.string().optional().nullable()
       })
     )
-    .length(yup.ref('noOfTravellers')),
+    .when('noOfTravellers', (noOfTravellers, schema) =>
+      schema.min(
+        noOfTravellers,
+        `Travelers Information must have ${noOfTravellers} items`
+      )
+    ),
   perPersonPrice: yup
     .number()
     .typeError('Per person price must be number')
