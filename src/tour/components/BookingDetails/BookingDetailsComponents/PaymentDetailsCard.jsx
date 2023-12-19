@@ -50,49 +50,55 @@ const PaymentDetailsCard = ({ props = {} }) => {
                   <tr>
                     <td></td>
                     <td className="text-end">
-                      {Math.round(props?.data?.totalPrice)?.toLocaleString(
-                        'en-IN'
+                      {Math.ceil(props?.data?.totalPrice)?.toLocaleString(
+                        'en-IN',
+                        { minimumFractionDigits: 2 }
                       )}
                     </td>
                   </tr>
                   <tr>
                     <td>Sub Total</td>
                     <td className="text-end">
-                      {Math.round(props?.data?.totalPrice)?.toLocaleString(
-                        'en-IN'
+                      {Math.ceil(props?.data?.totalPrice)?.toLocaleString(
+                        'en-IN',
+                        { minimumFractionDigits: 2 }
                       )}
                     </td>
                   </tr>
                   <tr>
                     <td>Discount</td>
                     <td className="text-end">
-                      {Math.round(props?.data?.discount)?.toLocaleString(
-                        'en-IN'
-                      )}
+                      {Number(props?.data?.discount)?.toFixed(2)}
                     </td>
                   </tr>
                   <tr>
                     <td className="fw-bold">Grand Total</td>
                     <td className="text-end">
-                      {Math.round(props?.data?.grandTotal)?.toLocaleString(
-                        'en-IN'
+                      {Math.ceil(props?.data?.grandTotal)?.toLocaleString(
+                        'en-IN',
+                        { minimumFractionDigits: 2 }
                       )}
                     </td>
                   </tr>
                   <tr>
                     <td>Total Paid</td>
                     <td className="text-end">
-                      {Math.round(props?.data?.totalPaid)?.toLocaleString(
-                        'en-IN'
-                      )}
+                      {Number(props?.data?.totalPaid)?.toLocaleString('en-IN', {
+                        minimumFractionDigits: 2
+                      })}
                     </td>
                   </tr>
                   <tr>
                     <td className="fw-bold">Total Due</td>
                     <td className="text-end">
-                      {Math.round(props?.data?.totalDue)?.toLocaleString(
-                        'en-IN'
-                      )}
+                      {props?.data?.totalDue >= 0
+                        ? Number(props?.data?.totalDue)?.toLocaleString(
+                            'en-IN',
+                            {
+                              minimumFractionDigits: 2
+                            }
+                          )
+                        : 0.0}
                     </td>
                   </tr>
                 </tbody>
@@ -178,3 +184,4 @@ const PaymentDetailsCard = ({ props = {} }) => {
 };
 
 export default PaymentDetailsCard;
+

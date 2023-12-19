@@ -23,7 +23,7 @@ const CustomAmountInput = ({
           <div className="d-flex justify-content-between align-items-center gap-5">
             <div className="flex-fill d-flex align-items-center gap-2">
               <label
-                className={`form-label fw-bold text-dark fs-5 mb-0`}
+                className={`form-label text-black fs-5 mb-0`}
                 htmlFor={name}
                 style={{ fontSize: 19 }}>
                 {label}
