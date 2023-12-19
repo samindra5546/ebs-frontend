@@ -4,6 +4,7 @@ import { CustomInput, CustomSelect } from '../hook-form-components';
 import FormLabel from '../common/FormLabel';
 import { Controller } from 'react-hook-form';
 import React from 'react';
+import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 
 export const AdvanceSearchComponentForInquiry = ({
   isModalOpen,
@@ -158,7 +159,7 @@ export const AdvanceSearchComponentForInquiry = ({
                 <div className="row mt-1">
                   <div className="col-lg-6">
                     <FormLabel title="From Date" />
-                    <CustomInput
+                    <CustomDatePicker
                       control={control}
                       name="fromDate"
                       type="date"
@@ -167,7 +168,7 @@ export const AdvanceSearchComponentForInquiry = ({
                   </div>
                   <div className="col-lg-6">
                     <FormLabel title="To Date" />
-                    <CustomInput
+                    <CustomDatePicker
                       control={control}
                       name="toDate"
                       type="date"
