@@ -604,25 +604,27 @@ export const AutoComplete = ({
         };
 
         useEffect(() => {
-          const selectedValue = inputRef?.current?.value?.toString()?.toLowerCase(); 
+          if (onPasteAutoFill) {
+            const selectedValue = inputRef?.current?.value?.toString()?.toLowerCase();
 
-          if (inputDisable && selectedValue) {
-            // Check if the selected value is in the available options
-            if (
-              value &&
-              !_options?.some((option) => option?.value?.includes(selectedValue))
-            ) {
-              // If not, reset the field value
-              onChange("");
-              return;
+            if (inputDisable && selectedValue) {
+              // Check if the selected value is in the available options
+              if (
+                value &&
+                !_options?.some((option) => option?.value?.includes(selectedValue))
+              ) {
+                // If not, reset the field value
+                onChange("");
+                return;
+              }
             }
-          }
 
-          if (getSelectedValue) {
-            getSelectedValue(
-              optionList?.find((item) => item?.[dataValue] === selectedValue),
-              selectedValue,
-            );
+            if (getSelectedValue) {
+              getSelectedValue(
+                optionList?.find((item) => item?.[dataValue] === selectedValue),
+                selectedValue,
+              );
+            }
           }
         }, [onPasteAutoFill ? data : null])
 

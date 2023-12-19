@@ -144,6 +144,8 @@ function FiscalYearClosing() {
 
       if (_transactionId > 0) {
         fetchPrePostingTrasaction(_transactionId);
+      } else {
+        toast.error("Invalid trasaction number found!")
       }
     } catch (error) {
       toast.error(ErrorResponseHandler(error))
