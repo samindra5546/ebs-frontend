@@ -4,6 +4,7 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import flightAPI from '../../../../flight/helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
@@ -12,7 +13,6 @@ import RichTextEditor from '../../Common/RichTextEditor';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import EmailTemplateTable from './EmailTemplateTable';
-import ReactSelectInputController from '../../Common/FormComponents/ReactSelectInputController';
 
 const EmailTemplate = () => {
   const inputFormRef = useRef(null);

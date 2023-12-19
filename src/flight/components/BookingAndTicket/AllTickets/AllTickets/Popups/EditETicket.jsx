@@ -3,12 +3,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Modal } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import PhoneNumberInputController from '../../../../../../common/components/FormComponents/PhoneNumberInputController';
+import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
 import flightAPI from '../../../../../helpers/flightAPI';
 import mutationToaster from '../../../../../helpers/mutationToaster';
 import { getPassengerType } from '../../../../../helpers/utilities';
-import PhoneNumberInputController from '../../../../Common/FormComponents/PhoneNumberInputController';
-import TextInputController from '../../../../Common/FormComponents/TextInputController';
 import CustomTable from '../../../../Common/TableComponents/CustomTable';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
 

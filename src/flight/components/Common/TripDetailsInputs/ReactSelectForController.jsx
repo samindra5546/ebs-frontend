@@ -1,6 +1,6 @@
 import React, { Fragment, useEffect } from 'react';
 import Select from 'react-select';
-import { VirtualizedReactSelectMenu } from '../FormComponents/ReactSelectInputController';
+import { VirtualizedReactSelectMenu } from '../../../../common/components/FormComponents/ReactSelectInputController';
 
 const ReactSelectForController = ({
   field = {},

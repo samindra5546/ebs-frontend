@@ -1,18 +1,18 @@
-import { Fragment, useState } from 'react';
-import PageTitle from '../../components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../hooks/useUrlPagination';
-import * as yup from 'yup';
-import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
-import { useQuery } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import TablePagination from '../../components/Common/TableComponents/TablePagination';
-import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
-import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
-import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
+import { useQuery } from '@tanstack/react-query';
+import { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
+import TablePagination from '../../components/Common/TableComponents/TablePagination';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
+import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
+import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
+import useUrlPagination from '../../hooks/useUrlPagination';
 
 const TicketIssueReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -491,10 +491,14 @@ const TicketIssueReport = () => {
                                       className="text-pre">
                                       {commaTime(data?.departureDate)}
                                     </td>
-                                    <td rowSpan={paxLength[i] + 1} className='text-pre'>
+                                    <td
+                                      rowSpan={paxLength[i] + 1}
+                                      className="text-pre">
                                       {commaDate(data?.arrivalDate)}
                                     </td>
-                                    <td rowSpan={paxLength[i] + 1} className='text-pre'>
+                                    <td
+                                      rowSpan={paxLength[i] + 1}
+                                      className="text-pre">
                                       {commaTime(data?.arrivalDate)}
                                     </td>
                                     <td rowSpan={paxLength[i] + 1}>
@@ -547,4 +551,3 @@ const TicketIssueReport = () => {
 };
 
 export default TicketIssueReport;
-

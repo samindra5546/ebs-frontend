@@ -2,10 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
-import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
@@ -15,6 +13,8 @@ import { dateFormatter } from '../../../utilities/dateFormatter';
 import insuranceAPI from '../../helpers/insuranceAPI';
 import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
 
 const InsuranceBookings = () => {
   const { page, size, searchParam } = useUrlPagination();
