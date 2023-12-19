@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
@@ -14,6 +13,7 @@ import { validateEmail } from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 
 const InsuranceInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';

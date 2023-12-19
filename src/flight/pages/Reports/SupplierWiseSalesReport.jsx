@@ -1,17 +1,16 @@
-import React, { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { useQuery } from '@tanstack/react-query';
 import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-import PageTitle from '../../components/SharedLayouts/PageTitle';
-import Select from 'react-select';
-import useFlightCreate from '../../hooks/useFlightCreate';
-import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
+import { Controller, useForm } from 'react-hook-form';
+import Select from 'react-select';
+import * as yup from 'yup';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
-import { Fragment } from 'react';
-import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
+import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
+import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
+import useFlightCreate from '../../hooks/useFlightCreate';
 
 const SupplierWiseSalesReport = () => {
   const [downloadTypes] = useState([

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useFieldArray, useFormState } from 'react-hook-form';
-import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
+import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
 import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';

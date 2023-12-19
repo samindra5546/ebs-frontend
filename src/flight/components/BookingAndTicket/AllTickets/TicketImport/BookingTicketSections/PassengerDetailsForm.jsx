@@ -1,7 +1,7 @@
 import React from 'react';
 import { useFieldArray } from 'react-hook-form';
+import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
-import DatePickerController from '../../../../Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../Common/FormComponents/FormInputLabel';
 import PhoneNumberInputController from '../../../../Common/FormComponents/PhoneNumberInputController';
 import TextInputController from '../../../../Common/FormComponents/TextInputController';
