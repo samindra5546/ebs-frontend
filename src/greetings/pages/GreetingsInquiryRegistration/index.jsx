@@ -116,7 +116,6 @@ const GreetingsInquiryRegistration = () => {
     useGreetingsCreate({
       endpoint: '/api/Inquiry/GreetingInquiryRegistrationAdd',
       onSuccess: ({ data }) => {
-        console.log(data);
         setInquiryForUpdate(data?.data);
         setFormValues(data?.data);
       }
@@ -192,7 +191,7 @@ const GreetingsInquiryRegistration = () => {
                   </div>
                   <div className="col-lg-6">
                     <p readOnly className="form-control m-0 pt-0">
-                      {prettyDateTime(inquiryForUpdate?.requestDate, true)}
+                      {prettyDateTime(inquiryForUpdate?.requestDate)}
                     </p>
                   </div>
                 </div>

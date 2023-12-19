@@ -313,7 +313,9 @@ const CommonSupplier = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Add Common Supplier</h4>
+              <h4 className="card-title">
+                {supplierForUpdate?.id ? 'Update' : 'Add'} Common Supplier
+              </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">

@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
-import PasswordInputController from '../../../common/components/FormComponents/PasswordInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
@@ -63,9 +62,7 @@ const CodUsers = () => {
       }
     },
     {
-      name: 'password',
-      controller: PasswordInputController,
-      hideField: !!codUserIdForUpdate
+      name: 'password'
     },
     {
       name: 'phone'
@@ -96,8 +93,6 @@ const CodUsers = () => {
       controller: SwitchInputController
     }
   ];
-
-  const filteredFormInputs = formInputs.filter((el) => !el.hideField);
 
   const setFormValues = (data) => {
     reset();
@@ -158,6 +153,9 @@ const CodUsers = () => {
     {
       field: 'email',
       headerName: 'Email Address'
+    },
+    {
+      field: 'password'
     },
     {
       field: 'currentBalance',
@@ -274,10 +272,8 @@ const CodUsers = () => {
         </div>
         <div className="card-body">
           <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <SimpleFormBuilder
-              control={control}
-              formInputs={filteredFormInputs}
-            />
+            <SimpleFormBuilder control={control} formInputs={formInputs} />
+
             <SimpleFormActions
               onFormReset={handleFormReset}
               onUpdateReset={() => setFormValues(codUserForUpdate)}

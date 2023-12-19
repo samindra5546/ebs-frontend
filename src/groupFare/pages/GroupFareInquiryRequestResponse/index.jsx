@@ -50,15 +50,15 @@ const GroupFareInquiryRequestResponse = () => {
       }),
       numberOfTravelers: yup
         .number('Number of travellers is required')
-        .typeError('Number of travellers must be a number')
+        .typeError('Number of travellers is required')
         .integer('Number of travellers must be a whole number')
         .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required'),
       inquiryResponseDto: yup
         .object({
           inquiryStatus: yup
-            .number('Common Supplier is required')
-            .required('Common Supplier is required')
+            .number('Inquiry Status is required')
+            .required('Inquiry Status is required')
             .transform((p, o) => (o === '' ? null : p)),
           responseMessage: yup
             .string()
