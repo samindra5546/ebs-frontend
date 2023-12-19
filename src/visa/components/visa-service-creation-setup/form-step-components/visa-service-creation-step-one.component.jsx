@@ -408,12 +408,18 @@ export const VisaServiceCreationStepOne = ({
                             }))
                           }
                         />
+
                         <strong
                           className="text-end mt-2"
                           style={{ width: '5ch' }}>
                           BDT
                         </strong>
                       </div>
+                      {errors && (
+                        <p className="text-danger m-0">
+                          {errors.visaFeePerPerson?.message}
+                        </p>
+                      )}
                       {/* TODO - Show Errors */}
                     </div>
                   </div>
@@ -443,13 +449,18 @@ export const VisaServiceCreationStepOne = ({
                             }))
                           }
                         />
+
                         <strong
                           className="text-end mt-2"
                           style={{ width: '5ch' }}>
                           BDT
                         </strong>
                       </div>
-                      {/* TODO - Show Errors */}
+                      {errors && (
+                        <p className="text-danger m-0">
+                          {errors.serviceChargePerPerson?.message}
+                        </p>
+                      )}
                     </div>
                   </div>
 

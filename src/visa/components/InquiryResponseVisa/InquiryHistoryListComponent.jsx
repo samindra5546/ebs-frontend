@@ -5,7 +5,6 @@ import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import VisaInquiryCreateMailModal from '../visa-inquiry/VisaInquiryCreateMailModal';
 import { MailAction } from '../../../tour/components/common/CustomTourTableActions';
-// import VisaInquiryCreateMailModal from '../visa-inquiry/VisaInquiryCreateMailModal';
 
 const InquiryHistoryListComponent = ({ data, dataLoading }) => {
   const [showModal, setShowModal] = useState(false);
@@ -39,7 +38,6 @@ const InquiryHistoryListComponent = ({ data, dataLoading }) => {
   );
 
   const mailHandler = (item) => {
-    console.log({item})
     setEmailbodycallingId(item?.id);
     setShowModal(true);
   };
@@ -52,7 +50,6 @@ const InquiryHistoryListComponent = ({ data, dataLoading }) => {
         <div className="d-flex gap-1 justify-content-center">
           <MailAction
             onCLick={() => {
-              console.log({ row });
               mailHandler(row?.original);
             }}
           />
@@ -135,8 +132,8 @@ const InquiryHistoryListComponent = ({ data, dataLoading }) => {
       {!!showModal && (
         <VisaInquiryCreateMailModal
           mailData={mailData}
-          setShow={setShowModal}
-          show={showModal}
+          setShowModal={setShowModal}
+          showModal={showModal}
         />
       )}
     </>

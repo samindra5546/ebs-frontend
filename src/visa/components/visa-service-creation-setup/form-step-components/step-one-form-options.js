@@ -37,7 +37,10 @@ export const schema = yup.object().shape({
     .required('Country name is required'),
   inheritFrom: yup.number().notRequired(),
 
-  visaServiceName: yup.string().required('Visa service name is required'),
+  visaServiceName: yup
+    .string()
+    .required('Visa service name is required')
+    .max(100, 'Name must be at most 100 characters'),
   visaModeId: yup.number().required('Visa mode is required'),
 
   visaTypeId: yup.number().required('Visa type is required'),
@@ -47,6 +50,15 @@ export const schema = yup.object().shape({
   maxStay: yup.string().required('Maximum stay is required'),
 
   processingTime: yup.string().required('Processing time is required'),
-  salesChannel: yup.number().required('Sales channel is required')
+  salesChannel: yup.number().required('Sales channel is required'),
+  visaFeePerPerson: yup
+    .number('fdfdf')
+    .required('Visa fee per person is required')
+    .typeError('Visa fee must be a valid number')
+    .min(0, 'Visa fee per person cannot be negative'),
+  serviceChargePerPerson: yup
+    .number('fdfdf')
+    .required('Service Charge is required')
+    .typeError('Service Charge must be a valid number')
+    .min(0, 'Service Charge cannot be negative')
 });
-

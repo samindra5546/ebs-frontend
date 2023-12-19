@@ -121,7 +121,25 @@ const VisaServiceList = () => {
     }),
     columnHelper.accessor('salesChannel', {
       header: () => <span>Sales Channel</span>,
-      cell: (props) => <>{props.getValue()}</>
+      cell: (p) => (
+        <>
+          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
+            {p.getValue() === 1 ? (
+              <div className="d-flex align-items-center">
+                <i className="fa  me-1"></i> B2C
+              </div>
+            ) : p.getValue() === 2 ? (
+              <div className="d-flex align-items-center">
+                <i className="fa  me-1"></i> B2B
+              </div>
+            ) : (
+              <div className="d-flex align-items-center">
+                <i className="fa  me-1"></i> ALL
+              </div>
+            )}
+          </div>
+        </>
+      )
     }),
     columnHelper.accessor('isActive', {
       header: () => <span>Status</span>,
