@@ -8,9 +8,9 @@ import flightAPI from '../../../../../helpers/flightAPI';
 import mutationToaster from '../../../../../helpers/mutationToaster';
 import { getPassengerType } from '../../../../../helpers/utilities';
 import PhoneNumberInputController from '../../../../Common/FormComponents/PhoneNumberInputController';
-import TextInputController from '../../../../Common/FormComponents/TextInputController';
 import CustomTable from '../../../../Common/TableComponents/CustomTable';
 import CustomLoading from '../../../../SharedLayouts/CustomLoading';
+import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 
 const EditETicket = ({
   open = false,

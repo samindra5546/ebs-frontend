@@ -1,6 +1,6 @@
 import React, { Fragment } from 'react';
 import { Controller } from 'react-hook-form';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 
 const TextInputController = ({
   control = {},

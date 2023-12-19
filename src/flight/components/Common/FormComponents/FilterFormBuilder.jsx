@@ -1,7 +1,7 @@
 import React from 'react';
 import { useForm } from 'react-hook-form';
+import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
-import TextInputController from './TextInputController';
 
 const FilterFormBuilder = ({
   searchFields = [],

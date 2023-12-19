@@ -1,6 +1,6 @@
 import React from 'react';
+import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import FormInputLabel from '../../../Common/FormComponents/FormInputLabel';
-import TextInputController from '../../../Common/FormComponents/TextInputController';
 
 const OrganizationForm = ({
   control = {},

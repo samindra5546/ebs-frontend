@@ -1,8 +1,8 @@
 import React from 'react';
 import { useFieldArray, useFormState } from 'react-hook-form';
+import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
 import PhoneNumberInputController from '../../../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const TravellersInformation = ({ control }) => {

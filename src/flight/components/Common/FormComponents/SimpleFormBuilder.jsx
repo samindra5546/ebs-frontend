@@ -1,7 +1,7 @@
 import React from 'react';
+import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import FormInputLabel from './FormInputLabel';
-import TextInputController from './TextInputController';
 
 /**
  * Form Input Object Details:

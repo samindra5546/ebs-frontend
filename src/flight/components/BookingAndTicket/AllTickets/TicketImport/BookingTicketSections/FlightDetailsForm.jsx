@@ -2,12 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useFieldArray } from 'react-hook-form';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
+import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 import FormInputLabel from '../../../../Common/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../Common/FormComponents/SelectInputController';
 import SwitchInputController from '../../../../Common/FormComponents/SwitchInputController';
-import TextInputController from '../../../../Common/FormComponents/TextInputController';
 
 const FlightDetailsForm = ({ control = {} }) => {
   const {
