@@ -78,7 +78,7 @@ function VoucherReview() {
       : tabKey === 'postedTab'
         ? API.GetPostedList
         : API.GetAllReviewTransaction) +
-      `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=false`,
+      `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=false&IsClosingYear=false`,
     searchValues
   );
 

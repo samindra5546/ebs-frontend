@@ -106,7 +106,7 @@ function VoucherEntry() {
       : key === 'postedTab'
         ? API.GetPostedList
         : API.GetAllReviewTransaction) +
-      `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=true`,
+    `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=true&IsClosingYear=false`,
     searchValues
   );
 
