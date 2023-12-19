@@ -27,6 +27,7 @@ export const VisaServiceCreationStepOne = ({
     register,
     handleSubmit,
     control,
+    getValues,
     formState: { errors },
     setValue
   } = useForm({
@@ -346,33 +347,29 @@ export const VisaServiceCreationStepOne = ({
                 />
               </div>
               <div className="col-xl-6">
-                <div className="text-nowrap d-flex align-items-center">
+                <div className="text-nowrap d-flex align-items-center d-flex gap-2 align-items-center">
                   <label
                     role="button"
                     className="col-lg-4 col-form-label user-select-none text-dark fw-bold"
                     htmlFor="isActive">
                     Status
                   </label>
-                  <div className="form-check form-switch">
+                  <div className="col-lg-6 form-check form-switch">
                     <input
-                      {...register('isActive')}
-                      defaultChecked
-                      style={{ marginLeft: '-20px' }}
+                      defaultChecked={
+                        getValues('isActive') != undefined
+                          ? getValues('isActive')
+                          : true
+                      }
                       className="form-check-input"
                       type="checkbox"
                       role="switch"
                       id="isActive"
+                      {...register('isActive')}
                     />
-                    {errors && (
-                      <p className="text-danger m-0">
-                        {errors?.isActive?.message}
-                      </p>
-                    )}
-                  </div>
-                  <div
-                    className="ms-2 fs-6 user-select-none fw-bold"
-                    style={{ width: '4rem' }}>
-                    {isActive ? 'Active' : 'Inactive'}
+                    <label htmlFor="isActive" className="form-check-label mx-2">
+                      {getValues('isActive') == true ? 'Active' : 'Inactive'}
+                    </label>
                   </div>
                 </div>
               </div>
