@@ -15,7 +15,8 @@ const TravellersInformation = ({ control }) => {
   } = useFieldArray({
     control,
     name: 'bookingPassengers',
-    exact: true
+    exact: true,
+    keyName: 'fieldId'
   });
 
   const { errors: formErrors } = useFormState({
@@ -66,9 +67,9 @@ const TravellersInformation = ({ control }) => {
         </button>
       </div>
 
-      {bookingPassengers?.map((_, index) => {
+      {bookingPassengers?.map(({ fieldId = '' }, index) => {
         return (
-          <div key={index} className="row">
+          <div key={fieldId} className="row">
             {index !== 0 && <hr className="mt-3" />}
             <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
               <h6 className="m-0">
