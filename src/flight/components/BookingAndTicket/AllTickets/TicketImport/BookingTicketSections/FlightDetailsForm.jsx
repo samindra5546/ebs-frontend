@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { useFieldArray } from 'react-hook-form';
+import { useFieldArray, useWatch } from 'react-hook-form';
 import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
@@ -19,6 +19,22 @@ const FlightDetailsForm = ({ control = {} }) => {
     name: 'flightDetails',
     exact: true
   });
+
+  const passengerDetails = useWatch({
+    control,
+    name: 'passengerDetails',
+    exact: true
+  });
+
+  const isAdultAvailable = passengerDetails?.some(
+    (pax) => pax?.passengerType === 'ADT'
+  );
+  const isChildAvailable = passengerDetails?.some(
+    (pax) => pax?.passengerType === 'CHD' || pax?.passengerType === 'CNN'
+  );
+  const isInfantAvailable = passengerDetails?.some(
+    (pax) => pax?.passengerType === 'INF'
+  );
 
   const { data: { data: airlinesOptions = [] } = {} } = useQuery([
     '/api/Airline/DropdownForAirlines'
@@ -101,6 +117,21 @@ const FlightDetailsForm = ({ control = {} }) => {
     }
   ];
 
+  const baggageFormInputs = [
+    {
+      field: 'adult',
+      enabled: !!isAdultAvailable
+    },
+    {
+      field: 'child',
+      enabled: !!isChildAvailable
+    },
+    {
+      field: 'infant',
+      enabled: !!isInfantAvailable
+    }
+  ];
+
   return (
     <div>
       <div className="d-flex justify-content-between mb-2">
@@ -161,36 +192,38 @@ const FlightDetailsForm = ({ control = {} }) => {
               )}
 
               {/* Baggage Forms */}
-              {['adult', 'child', 'infant'].map((type) => (
-                <div className="col-xl-6 form-group mb-2 row" key={type}>
-                  <div className="col-lg-4">
-                    <FormInputLabel
-                      required
-                      label={convertToTitleCase(`${type}Baggage`)}
-                      inputName={`flightDetails[${index}].${type}BaggageUnit`}
-                    />
-                  </div>
-                  <div className="col-lg-6">
-                    <div className="row">
-                      <div className="col-7">
-                        <TextInputController
-                          control={control}
-                          type="number"
-                          name={`flightDetails[${index}].${type}BaggageAmount`}
-                          placeholder="Amount"
-                        />
-                      </div>
-                      <div className="col-5">
-                        <TextInputController
-                          control={control}
-                          name={`flightDetails[${index}].${type}BaggageUnit`}
-                          placeholder="Unit"
-                        />
+              {baggageFormInputs
+                ?.filter((e) => e.enabled)
+                .map(({ field }) => (
+                  <div className="col-xl-6 form-group mb-2 row" key={field}>
+                    <div className="col-lg-4">
+                      <FormInputLabel
+                        required
+                        label={convertToTitleCase(`${field}Baggage`)}
+                        inputName={`flightDetails[${index}].${field}BaggageUnit`}
+                      />
+                    </div>
+                    <div className="col-lg-6">
+                      <div className="row">
+                        <div className="col-7">
+                          <TextInputController
+                            control={control}
+                            type="number"
+                            name={`flightDetails[${index}].${field}BaggageAmount`}
+                            placeholder="Amount"
+                          />
+                        </div>
+                        <div className="col-5">
+                          <TextInputController
+                            control={control}
+                            name={`flightDetails[${index}].${field}BaggageUnit`}
+                            placeholder="Unit"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
             </div>
           );
         })}
