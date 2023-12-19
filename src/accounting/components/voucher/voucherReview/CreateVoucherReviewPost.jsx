@@ -18,6 +18,7 @@ function CreateVoucherReviewPost({
   postData,
   setPost,
 }) {
+  console.log('voucher info: ', voucherInfo);
   // add transaction success function
   const onSuccess = (message) => {
     notifySuccess(message);

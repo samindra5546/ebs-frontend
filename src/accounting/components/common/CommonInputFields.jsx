@@ -524,6 +524,7 @@ export const AutoComplete = ({
   getSelectedValue,
   onUseMemo = true,
   inputDisable,
+  onPasteAutoFill = false,
   ...props
 }) => {
   const elementRef = useRef(null);
@@ -544,6 +545,7 @@ export const AutoComplete = ({
           null,
           options ? false : Boolean(inputRef?.current?.value),
         );
+        
         const optionList = options
           ? options?.filter((option) =>
             option[dataLabel]
@@ -580,7 +582,7 @@ export const AutoComplete = ({
           if (inputDisable) {
             // Check if the selected value is in the available options
             if (
-              !_options.some((option) => option.value.includes(selected?.value))
+              !_options?.some((option) => option?.value?.includes(selected?.value))
             ) {
               // If not, reset the field value
               onChange("");
@@ -602,27 +604,29 @@ export const AutoComplete = ({
         };
 
         useEffect(() => {
-          const selectedValue = inputRef?.current?.value?.toString()?.toLowerCase(); 
+          if (onPasteAutoFill) {
+            const selectedValue = inputRef?.current?.value?.toString()?.toLowerCase();
 
-          if (inputDisable && selectedValue) {
-            // Check if the selected value is in the available options
-            if (
-              value &&
-              !_options.some((option) => option.value.includes(selectedValue))
-            ) {
-              // If not, reset the field value
-              onChange("");
-              return;
+            if (inputDisable && selectedValue) {
+              // Check if the selected value is in the available options
+              if (
+                value &&
+                !_options?.some((option) => option?.value?.includes(selectedValue))
+              ) {
+                // If not, reset the field value
+                onChange("");
+                return;
+              }
+            }
+
+            if (getSelectedValue) {
+              getSelectedValue(
+                optionList?.find((item) => item?.[dataValue] === selectedValue),
+                selectedValue,
+              );
             }
           }
-
-          if (getSelectedValue) {
-            getSelectedValue(
-              optionList?.find((item) => item?.[dataValue] === selectedValue),
-              selectedValue,
-            );
-          }
-        }, [data])
+        }, [onPasteAutoFill ? data : null])
 
         return (
           <div style={{ position: "relative", width: "100%" }} ref={elementRef}>
