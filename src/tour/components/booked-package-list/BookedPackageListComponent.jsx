@@ -127,7 +127,9 @@ const BookedPackageListComponent = () => {
     .test({
       test: function (values, schema) {
         const nonNullFields = Object.values(values).filter((value) => {
-          return value !== null && value !== undefined;
+          return (
+            value !== null && value !== undefined && typeof value !== 'boolean'
+          );
         });
         if (isDateSelected && (!values.fromDate || !values.toDate)) {
           return schema.createError({
@@ -233,8 +235,8 @@ const BookedPackageListComponent = () => {
     data?.paymentStatus
       ? (searchParam.paymentStatus = data?.paymentStatus)
       : (searchParam.paymentStatus = null);
-    if (typeof data?.isBookingDate === 'boolean') {
-      if (!isBookingDate) {
+    if (typeof data?.isBookingDate === 'boolean' && isDateSelected) {
+      if (!data?.isBookingDate) {
         data?.fromDate
           ? (searchParam.startInquiryDate = new Date(
               data?.fromDate
@@ -258,7 +260,6 @@ const BookedPackageListComponent = () => {
         searchParam.endInquiryDate = null;
       }
     }
-
     mutate(searchParam);
     setIsSearchOn(true);
   };
