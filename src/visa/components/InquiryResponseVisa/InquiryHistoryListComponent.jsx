@@ -2,11 +2,17 @@ import React, { Fragment, useState } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { dateFormatter } from '../../visa-utils/dateFormatter';
 import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
-import { useVisaQuery } from '../../visa-api/visaQueryClient';
+import {  useVisaQuery } from '../../visa-api/visaQueryClient';
 import VisaInquiryCreateMailModal from '../visa-inquiry/VisaInquiryCreateMailModal';
-import { MailAction } from '../../../tour/components/common/CustomTourTableActions';
+import { MailAction, EditAction } from '../common/CustomVisaTableActions';
 
-const InquiryHistoryListComponent = ({ data, dataLoading }) => {
+const InquiryHistoryListComponent = ({
+  data,
+  dataLoading,
+  setValue,
+  firstResHistory,
+  setFirstResHistory
+}) => {
   const [showModal, setShowModal] = useState(false);
   const [emailbodycallingId, setEmailbodycallingId] = useState('');
   const [mailData, setMailData] = useState({});
@@ -36,26 +42,59 @@ const InquiryHistoryListComponent = ({ data, dataLoading }) => {
       }
     }
   );
+  // get 1st row history data
+  const {
+    isLoading: firstResHistoryLoading,
+    refetch: firstResHistoryRefetch,
+    data: firstResHistoryData
+  } = useVisaQuery(
+    ['inquiryResponseById', firstResHistory],
+    `/visaInquiryResponse/visaInquiryResponse?id=${firstResHistory}`,
+
+    {
+      enabled: !!firstResHistory,
+      onSuccess: (data) => {
+        setValue('responseText', data?.responseText);
+        setValue('nextReminderDate', data?.nextReminderDate);
+        setValue('inquiryStatus', data?.inquiryStatus);
+        // prepareMailData(data);
+      }
+    }
+  );
 
   const mailHandler = (item) => {
     setEmailbodycallingId(item?.id);
     setShowModal(true);
   };
 
+  const firstRowEditFn = (item) => {
+    setFirstResHistory(item);
+  };
+
   const columnHelper = createColumnHelper();
 
   const responseListFunc = (row) => {
-    return (
-      <>
-        <div className="d-flex gap-1 justify-content-center">
-          <MailAction
-            onCLick={() => {
-              mailHandler(row?.original);
-            }}
-          />
-        </div>
-      </>
-    );
+    {
+      return (
+        <>
+          <div className="d-flex gap-1 justify-content-center">
+            {row.index === 0 && row.original.inquiryStatus !== 5 && (
+              <EditAction
+                onCLick={() => {
+                  firstRowEditFn(row?.original.id);
+                }}
+              />
+            )}
+
+            <MailAction
+              onCLick={() => {
+                mailHandler(row?.original);
+              }}
+            />
+          </div>
+        </>
+      );
+    }
   };
 
   const InquiryResponseListColumns = [

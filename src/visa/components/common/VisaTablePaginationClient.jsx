@@ -16,8 +16,6 @@ const VisaTablePaginationClient = ({
     setSize
   } = useVisaUrlPagination();
 
-  console.log({ serverPage, serverSize, serverTotal });
-
   const size = serverPagination
     ? serverSize
     : tableInstance?.options.state.pagination.pageSize;
