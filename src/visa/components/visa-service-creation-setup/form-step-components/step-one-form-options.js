@@ -52,13 +52,13 @@ export const schema = yup.object().shape({
   processingTime: yup.string().required('Processing time is required'),
   salesChannel: yup.number().required('Sales channel is required'),
   visaFeePerPerson: yup
-    .number('fdfdf')
+    .number()
+    .min(0, 'Visa fee per person cannot be negative')
     .required('Visa fee per person is required')
-    .typeError('Visa fee must be a valid number')
-    .min(0, 'Visa fee per person cannot be negative'),
+    .typeError('Visa fee must be a valid number'),
   serviceChargePerPerson: yup
-    .number('fdfdf')
+    .number()
+    .min(0, 'Service Charge cannot be negative')
     .required('Service Charge is required')
     .typeError('Service Charge must be a valid number')
-    .min(0, 'Service Charge cannot be negative')
 });
