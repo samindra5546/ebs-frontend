@@ -1,29 +1,67 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
+import React, { useState } from 'react';
+import * as yup from 'yup';
+import SimpleFormActions from '../../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../../common/components/FormComponents/SimpleFormBuilder';
 import { scrollToForm } from '../../../../../utilities/helperUtils';
-import OrganizationForm from '../../../../components/AdminPanel/Admin/Organization/OrganizationForm';
-import OrganizationTable from '../../../../components/AdminPanel/Admin/Organization/OrganizationTable';
+import CustomTable from '../../../../components/Common/TableComponents/CustomTable';
+import TablePagination from '../../../../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../../components/SharedLayouts/PageTitle';
+import { deleteConfirmation } from '../../../../helpers/swalConfirmations';
 import useFlightCreate from '../../../../hooks/useFlightCreate';
+import useFlightDelete from '../../../../hooks/useFlightDelete';
 import useFlightUpdate from '../../../../hooks/useFlightUpdate';
 import useUrlPagination from '../../../../hooks/useUrlPagination';
 import useValidatedForm from '../../../../hooks/useValidatedForm';
-import { organizationSchema } from './validation';
 
 const Organization = () => {
-  const [organizationId, setOrganizationId] = useState('');
+  const [organizationIdForUpdate, setOrganizationIdForUpdate] = useState('');
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
-  //#region Network-Operations
-  // getting organization data
+  //#region Organization Forms
+  const organizationSchema = yup
+    .object()
+    .shape({
+      name: yup
+        .string()
+        .trim()
+        .required('Organization name required')
+        .max(200, 'Organization name should be less than 200 characters')
+    })
+    .required();
+
+  const { control, handleSubmit, setValue, setFocus, reset } =
+    useValidatedForm(organizationSchema);
+
+  const formInputs = [
+    {
+      name: 'name',
+      label: 'Organization Name',
+      required: true
+    }
+  ];
+
+  const setFormValues = (data) => {
+    reset();
+
+    formInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+
+    setFocus(formInputs[0].name);
+    scrollToForm();
+  };
+  //#endregion
+
+  //#region Organization Queries
   const {
-    data: allOrganizations,
-    isLoading: allOrganizationsLoading,
-    refetch: refetchAllOrganizations
+    data: { data: allOrganization = {} } = {},
+    isLoading: allOrganizationSupplierLoading,
+    refetch: allOrganizationRefetch
   } = useQuery(
     [
-      `/api/Organization/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
+      `/api/Organization/GetAll?PageNumber=${page}&PageSize=${size}&Name=${searchParam}`
     ],
     {
       onSuccess: ({ data = {} }) => {
@@ -32,117 +70,155 @@ const Organization = () => {
     }
   );
 
-  const { data: { data: organizationForUpdate = {} } = {} } = useQuery(
-    [`/api/Organization/Get/${organizationId}`],
+  const { data: { data: greetingForUpdate = {} } = {} } = useQuery(
+    [`/api/Organization/Get/${organizationIdForUpdate}`],
     {
-      enabled: !!organizationId,
-      cacheTime: 0,
+      enabled: !!organizationIdForUpdate,
       onSuccess: ({ data }) => {
-        setFormData(data);
+        setFormValues(data);
       }
     }
   );
 
-  // organization create mutation
-  const { mutate: orgAddMutate, isLoading: orgAddLoading } = useFlightCreate({
-    endpoint: '/api/Organization/Add',
-    onSuccess: () => {
-      refetchAllOrganizations();
-      clearFormData();
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => index + 1
+    },
+    {
+      field: 'name',
+      headerName: 'Organization Name'
+    },
+    {
+      field: 'actions',
+      headerClasses: 'text-center sticky-col-right w-5',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              className="btn btn-warning shadow btn-xs sharp me-1"
+              title="Edit"
+              disabled={organizationIdForUpdate === row?.id}
+              onClick={() => setOrganizationIdForUpdate(row?.id)}>
+              <i className="fas fa-edit"></i>
+            </button>
+            <button
+              onClick={() => handleDelete(row?.id)}
+              className="btn btn-danger shadow btn-xs sharp"
+              title="Delete">
+              <i className="fas fa-trash"></i>
+            </button>
+          </div>
+        );
+      }
     }
-  });
+  ];
+  //#endregion
 
-  // organization update mutation
-  const { mutate: orgUpdateMutate, isLoading: orgUpdateLoading } =
+  //#region Organization Mutations
+  const { mutate: greetingsCreateMutation, isLoading: greetingsCreateLoading } =
+    useFlightCreate({
+      endpoint: '/api/Organization/Add',
+      onSuccess: () => {
+        allOrganizationRefetch();
+        reset();
+      }
+    });
+
+  const { mutate: greetingsUpdateMutation, isLoading: greetingsUpdateLoading } =
     useFlightUpdate({
       endpoint: '/api/Organization/Update',
       onSuccess: () => {
-        refetchAllOrganizations();
-        clearFormData();
+        reset();
+        setOrganizationIdForUpdate(null);
+        allOrganizationRefetch();
       }
     });
-  //#endregion
 
-  //#region Form-Control
-  // organization submit form
-  const { control, setValue, setFocus, reset } =
-    useValidatedForm(organizationSchema);
+  const { mutate: greetingDeleteMutation } = useFlightDelete({
+    endpoint: '/api/Organization/Delete',
+    onSuccess: () => {
+      allOrganizationRefetch();
+    }
+  });
 
   const handleFormSubmit = (data) => {
-    if (organizationId) {
-      data['id'] = organizationForUpdate?.id;
-      orgUpdateMutate(data);
+    if (organizationIdForUpdate) {
+      data['id'] = organizationIdForUpdate;
+      greetingsUpdateMutation(data);
     } else {
-      orgAddMutate(data);
+      greetingsCreateMutation(data);
     }
   };
 
-  const clearFormData = (clearForm = true) => {
+  const handleFormReset = () => {
+    setOrganizationIdForUpdate(null);
     reset();
-    if (clearForm) {
-      setOrganizationId('');
-    } else {
-      setFormData(organizationForUpdate);
-    }
   };
 
-  // organization update handler
-  const setFormData = (data) => {
-    clearFormData();
-    setValue('name', data?.name);
-    setFocus('name');
-    scrollToForm();
+  const handleDelete = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await deleteConfirmation();
+    if (!isConfirmed) return;
+
+    greetingDeleteMutation(id);
   };
 
   //#endregion
 
   return (
-    <Fragment>
+    <div>
       <PageTitle activeMenu="Organization" motherMenu="Configuration" />
-      <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {organizationId ? 'Update' : 'Add'} Organization
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <OrganizationForm
-                  control={control}
-                  isLoading={orgAddLoading || orgUpdateLoading}
-                  isUpdating={!!organizationId}
-                  handleFormSubmit={handleFormSubmit}
-                  formReset={clearFormData}
-                />
-              </div>
-            </div>
-          </div>
+
+      <div className="card">
+        <div className="card-header">
+          <h4 className="card-title">
+            {organizationIdForUpdate ? 'Update' : 'Add'} Organization
+          </h4>
         </div>
-
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header d-flex justify-content-between flex-wrap gap-2">
-              <h4 className="card-title">Organizations List</h4>
-              <TableSearchBar />
-            </div>
-
-            <div className="card-body">
-              <OrganizationTable
-                allOrganizations={allOrganizations}
-                allOrganizationsLoading={allOrganizationsLoading}
-                refetch={refetchAllOrganizations}
-                reset={reset}
-                setOrganizationId={setOrganizationId}
-              />
-            </div>
-          </div>
+        <div className="card-body">
+          <form onSubmit={handleSubmit(handleFormSubmit)}>
+            <SimpleFormBuilder control={control} formInputs={formInputs} />
+            <SimpleFormActions
+              onFormReset={handleFormReset}
+              onUpdateReset={() => setFormValues(greetingForUpdate)}
+              isUpdating={!!organizationIdForUpdate?.id}
+              isLoading={greetingsCreateLoading || greetingsUpdateLoading}
+            />
+          </form>
         </div>
       </div>
-    </Fragment>
+
+      <div className="card">
+        <div className="card-header d-block">
+          <div className="d-flex justify-content-between gap-2">
+            <h4 className="card-title">Organization List</h4>
+            <div className="d-flex gap-2 align-items-center">
+              <TableSearchBar placeholderText="Name" />
+            </div>
+          </div>
+        </div>
+
+        <div className="card-body">
+          <CustomTable
+            columns={tableColumns}
+            data={allOrganization?.data}
+            tableLoading={allOrganizationSupplierLoading}
+          />
+
+          <TablePagination
+            totalPages={allOrganization?.totalPages}
+            totalRecords={allOrganization?.totalRecords}
+          />
+        </div>
+      </div>
+    </div>
   );
 };
 
 export default Organization;
-
