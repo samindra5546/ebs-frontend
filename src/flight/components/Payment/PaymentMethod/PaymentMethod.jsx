@@ -260,7 +260,7 @@ const PaymentMethod = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-payment-method">
-                          Payment Method Name
+                          Method Name
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
@@ -283,7 +283,7 @@ const PaymentMethod = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-channel">
-                          Payment Gatway Channel
+                          Gatway Channel
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
@@ -306,7 +306,7 @@ const PaymentMethod = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-card-channel">
-                          Payment Gatway Card Type
+                          Gatway Card Type
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
@@ -335,6 +335,7 @@ const PaymentMethod = () => {
                         <div className="col-lg-6">
                           <input
                             type="number"
+                            step={'any'}
                             className="form-control"
                             id="val-gatewayChargeRate"
                             name="val-gatewayChargeRate"
