@@ -8,13 +8,13 @@ import { scrollToForm } from '../../../../utilities/helperUtils';
 import { validateDate } from '../../../../utilities/validationUtils';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../../Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../../Common/TripDetailsRemarksStatus';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import DynamicSupplierCommisionInputExtras from './DynamicMarkupInputExtras';
 import DynamicSupplierCommisionTable from './DynamicMarkupTable';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const FLAG_TYPES = ['None', 'All', 'Only', 'AllExcept'];
 const REQUIRED_FLAG_TYPES = ['Only', 'AllExcept'];

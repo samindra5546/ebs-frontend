@@ -14,12 +14,12 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../../hooks/useGreetingsDelete';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const GreetingsAssignee = () => {
   const [show, setShow] = useState(false);

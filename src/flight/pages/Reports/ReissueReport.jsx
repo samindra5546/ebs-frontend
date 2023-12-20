@@ -5,13 +5,13 @@ import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
-import useUrlPagination from '../../hooks/useUrlPagination';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 
 const ReissueReport = () => {
@@ -471,10 +471,18 @@ const ReissueReport = () => {
                               <td className="text-pre">
                                 {commaText(data?.route)}
                               </td>
-                              <td className="text-pre">{commaDate(data?.departureDate)}</td>
-                              <td className="text-pre">{commaTime(data?.departureDate)}</td>
-                              <td className="text-pre">{commaDate(data?.arrivalDate)}</td>
-                              <td className="text-pre">{commaTime(data?.arrivalDate)}</td>
+                              <td className="text-pre">
+                                {commaDate(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaDate(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.arrivalDate)}
+                              </td>
                               <td>{data?.tripType}</td>
                               <td>{data?.carrier}</td>
                               <td>{data?.supplier}</td>

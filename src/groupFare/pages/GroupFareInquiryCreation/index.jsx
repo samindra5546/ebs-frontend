@@ -10,7 +10,6 @@ import SimpleFormActions from '../../../common/components/FormComponents/SimpleF
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../../flight/helpers/flightAPI';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import {
   getCurrentDate,
   prettyDateTime
@@ -26,6 +25,7 @@ import {
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 
 const GroupFareInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);

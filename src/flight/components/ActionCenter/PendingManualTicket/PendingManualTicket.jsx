@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment } from 'react';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import PendingManualTicketTable from './PendingManualTicketTable';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const PendingManualTicket = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =

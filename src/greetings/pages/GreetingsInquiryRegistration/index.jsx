@@ -8,7 +8,6 @@ import ReactSelectInputController from '../../../common/components/FormComponent
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import {
   getCurrentDate,
   prettyDateTime
@@ -20,6 +19,7 @@ import {
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 
 const GreetingsInquiryRegistration = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);

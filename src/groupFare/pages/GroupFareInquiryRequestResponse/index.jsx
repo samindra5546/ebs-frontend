@@ -16,7 +16,6 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../../flight/helpers/flightAPI';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import {
   dateFormatter,
   getCurrentDate,
@@ -26,6 +25,7 @@ import { convertToTitleCase } from '../../../utilities/helperUtils';
 import { validateDate } from '../../../utilities/validationUtils';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const GroupFareInquiryRequestResponse = () => {
   const [idForEmail, setIdForEmail] = useState(false);

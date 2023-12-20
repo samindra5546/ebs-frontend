@@ -8,17 +8,17 @@ import SimpleFormActions from '../../../common/components/FormComponents/SimpleF
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
 import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 import useInsuranceDelete from '../../hooks/useInsuranceDelete';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const InsuranceSupplier = () => {
   const [show, setShow] = useState(false);

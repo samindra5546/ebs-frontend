@@ -8,7 +8,6 @@ import ReactSelectInputController from '../../../common/components/FormComponent
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import {
   validateDate,
@@ -17,6 +16,7 @@ import {
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 
 const InsuranceInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);

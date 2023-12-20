@@ -13,9 +13,9 @@ import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useFlightCreate from '../../../flight/hooks/useFlightCreate';
 import useFlightDelete from '../../../flight/hooks/useFlightDelete';
 import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const CodUsers = () => {
   const [codUserIdForUpdate, setCodUserIdForUpdate] = useState(null);

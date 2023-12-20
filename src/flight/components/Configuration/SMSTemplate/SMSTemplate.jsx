@@ -2,15 +2,15 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 import * as yup from 'yup';
-import useUrlPagination from '../../../hooks/useUrlPagination';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import SMSTemplateTable from './SMSTemplateTable';
-import useFlightCreate from '../../../hooks/useFlightCreate';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import { toast } from 'react-toastify';
-import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 
 const SMSTemplate = () => {
   const inputFormRef = useRef(null);

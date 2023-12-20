@@ -9,7 +9,6 @@ import SelectInputController from '../../../common/components/FormComponents/Sel
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import {
   validateDate,
@@ -18,6 +17,7 @@ import {
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useCodCreate from '../../hooks/useCodCreate';
 import useCodUpdate from '../../hooks/useCodUpdate';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 
 const CodInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);

@@ -15,7 +15,6 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import {
   getCurrentDateTime,
   prettyDateTime
@@ -23,6 +22,7 @@ import {
 import { validateDate } from '../../../utilities/validationUtils';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const GreetingsInquiryRequestResponse = () => {
   const [idForEmail, setIdForEmail] = useState(false);
