@@ -42,17 +42,17 @@ const TourPackageInquiryListComponent = () => {
   const [isSearchOn, setIsSearchOn] = useState(false);
 
   const { data: inquiryNumbers } = useTourQuery(
-    [inquiryId],
+    [inquiryId, hajjUmrahPackage],
     `tourInquiries/inquiryNumbers/dropDown`,
     {},
     { inquiryNumber: inquiryId, inquiryType: 2, isHajjUmrah: hajjUmrahPackage }
   );
 
   const { data: locations } = useTourQuery(
-    [inquiryLocation],
+    [inquiryLocation, hajjUmrahPackage],
     `tourInquiries/inquiryLocations/dropDown`,
     {},
-    { inquiryLocation }
+    { inquiryLocation: inquiryLocation, isHajjUmrah: hajjUmrahPackage }
   );
   const inquiryLocations = locations?.map((item) => ({
     label: item,
@@ -60,7 +60,7 @@ const TourPackageInquiryListComponent = () => {
   }));
 
   const { data: names } = useTourQuery(
-    [name],
+    [name, hajjUmrahPackage],
     `tourInquiries/names/dropDown`,
     {},
     { name: name, inquiryType: 2, isHajjUmrah: hajjUmrahPackage }
@@ -72,7 +72,7 @@ const TourPackageInquiryListComponent = () => {
   }));
 
   const { data: mobileNumbers } = useTourQuery(
-    [mobileNumber],
+    [mobileNumber, hajjUmrahPackage],
     `tourInquiries/mobileNumbers/dropDown`,
     {},
     {
@@ -87,7 +87,7 @@ const TourPackageInquiryListComponent = () => {
   }));
 
   const { data: packageNames } = useTourQuery(
-    [mobileNumber],
+    [packageName, hajjUmrahPackage],
     `tourPackages/packageNames/DropDown`,
     {},
     {
@@ -176,14 +176,12 @@ const TourPackageInquiryListComponent = () => {
     &isUmrah=${hajjUmrahPackage}`,
     {
       onSuccess: (data) => {
-        console.log(data);
         setIsModalOpen(false);
         setSearchedResult(data?.data?.content);
       }
     }
   );
   const onSubmit = (data) => {
-    console.log(data);
     const searchParam = {};
     data?.inquiryNumber
       ? (searchParam.inquiryId = data?.inquiryNumber?.map((item) => item?.id))
@@ -217,6 +215,8 @@ const TourPackageInquiryListComponent = () => {
 
   const handleRadioChange = () => {
     setHajjUmrahPackage((state) => !state);
+    setIsSearchOn(false);
+    setSearchedResult([]);
   };
 
   const customerTypes = {
@@ -464,7 +464,9 @@ const TourPackageInquiryListComponent = () => {
           setInquiryLocation={setInquiryLocation}
           setMobileNumber={setMobileNumber}
           setName={setName}
+          setPackageName={setPackageName}
           isTour={true}
+          isHajj={hajjUmrahPackage}
           packageNames={packageNames}
           inquiryNumbers={inquiryNumbers}
           inquiryLocations={inquiryLocations}

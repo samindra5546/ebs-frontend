@@ -2,22 +2,26 @@ import { Button, Modal } from 'react-bootstrap';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
 import { Controller } from 'react-hook-form';
 import React from 'react';
-import { CustomSelect } from '../../../tour/components/hook-form-components';
-import FormLabel from '../../../tour/components/common/FormLabel';
-import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
+import { CustomSelect } from '../hook-form-components';
+import FormLabel from '../common/FormLabel';
+import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 
 export const AdvanceSearchBookingComponent = ({
   isModalOpen,
   setIsModalOpen,
+  setBookingId,
   setInquiryId,
   setInquiryLocation,
   setMobileNumber,
   setName,
+  setPackageName,
+  setIsDateSelected,
+  bookingNumbers,
   inquiryNumbers,
   inquiryLocations,
   customerNames,
   contactNumbers,
-  isTour,
+  isHajj,
   packageNames,
   control,
   resetForm,
@@ -25,6 +29,11 @@ export const AdvanceSearchBookingComponent = ({
   onSubmit,
   errors
 }) => {
+  const handleSearchBookingId = (newValue, action) => {
+    if (action?.action === 'input-change') {
+      setBookingId(newValue);
+    }
+  };
   const handleSearchInquiryId = (newValue, action) => {
     if (action?.action === 'input-change') {
       setInquiryId(newValue);
@@ -49,6 +58,11 @@ export const AdvanceSearchBookingComponent = ({
     }
   };
 
+  const handleSearchPackageName = (newValue, action) => {
+    if (action?.action === 'input-change') {
+      setPackageName(newValue);
+    }
+  };
   return (
     <Modal
       show={isModalOpen}
@@ -56,7 +70,11 @@ export const AdvanceSearchBookingComponent = ({
       onEscapeKeyDown={() => setIsModalOpen(false)}>
       <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
         <Modal.Header>
-          <Modal.Title>Inquiry Advance Search</Modal.Title>
+          <Modal.Title>
+            {isHajj
+              ? `Booked Hajj Package Advanced Search`
+              : `Booked Tour Package Advanced Search`}
+          </Modal.Title>
           <IoIosCloseCircleOutline
             onClick={() => {
               setIsModalOpen(false);
@@ -76,6 +94,22 @@ export const AdvanceSearchBookingComponent = ({
               <div className="col-lg-6">
                 <CustomSelect
                   control={control}
+                  name="bookingNumber"
+                  label="Booking ID"
+                  options={bookingNumbers}
+                  inlineLabel={false}
+                  handleSearch={handleSearchBookingId}
+                  isMultiSelect
+                  conditions={{
+                    getOptionLabel: (option) => option?.bookingNumber,
+                    getOptionValue: (option) => option?.id,
+                    isClearable: true
+                  }}
+                />
+              </div>
+              <div className="col-lg-6">
+                <CustomSelect
+                  control={control}
                   name="inquiryNumber"
                   label="Inquiry ID"
                   options={inquiryNumbers}
@@ -84,23 +118,7 @@ export const AdvanceSearchBookingComponent = ({
                   isMultiSelect
                   conditions={{
                     getOptionLabel: (option) => option?.inquiryNumber,
-                    getOptionValue: (option) => option?.inquiryNumber,
-                    isClearable: true
-                  }}
-                />
-              </div>
-              <div className="col-lg-6">
-                <CustomSelect
-                  control={control}
-                  name="location"
-                  label="Inquiry Location"
-                  options={inquiryLocations}
-                  inlineLabel={false}
-                  handleSearch={handleSearchInquiryLocation}
-                  isMultiSelect
-                  conditions={{
-                    getOptionLabel: (option) => option?.label,
-                    getOptionValue: (option) => option?.value,
+                    getOptionValue: (option) => option?.id,
                     isClearable: true
                   }}
                 />
@@ -137,25 +155,86 @@ export const AdvanceSearchBookingComponent = ({
                   }}
                 />
               </div>
-              {isTour && (
-                <div className="col-lg-6">
-                  <CustomSelect
+              <div className="col-lg-6">
+                <CustomSelect
+                  control={control}
+                  name="package"
+                  label="Package Name"
+                  options={packageNames}
+                  inlineLabel={false}
+                  handleSearch={handleSearchPackageName}
+                  isMultiSelect
+                  conditions={{
+                    getOptionLabel: (option) => option?.packageName,
+                    getOptionValue: (option) => option?.id,
+                    isClearable: true
+                  }}
+                />
+              </div>
+              <div className="col-lg-6">
+                <CustomSelect
+                  control={control}
+                  name="location"
+                  label="Inquiry Location"
+                  options={inquiryLocations}
+                  inlineLabel={false}
+                  handleSearch={handleSearchInquiryLocation}
+                  isMultiSelect
+                  conditions={{
+                    getOptionLabel: (option) => option?.label,
+                    getOptionValue: (option) => option?.value,
+                    isClearable: true
+                  }}
+                />
+              </div>
+              <div className="col-lg-12">
+                <div className="row">
+                  <FormLabel title="Date Type" />
+                  <Controller
+                    name="isBookingDate"
                     control={control}
-                    name="package"
-                    label="Package Name"
-                    options={packageNames}
-                    inlineLabel={false}
-                    handleSearch={handleSearchMobileNumber}
-                    isMultiSelect
-                    conditions={{
-                      getOptionLabel: (option) => option?.packageName,
-                      getOptionValue: (option) => option?.id,
-                      isClearable: true
-                    }}
+                    render={({ field: { value, onChange } }) => (
+                      <div>
+                        <div className="form-check form-check-inline cursor-pointer">
+                          <input
+                            className="form-check-input me-0"
+                            type="radio"
+                            value={false}
+                            checked={value === false}
+                            onChange={() => {
+                              onChange(false);
+                              setIsDateSelected(true);
+                            }}
+                            id="isBookingDate1"
+                          />
+                          <label
+                            className="form-check-label"
+                            htmlFor="isBookingDate1">
+                            Inquiry Date
+                          </label>
+                        </div>
+                        <div className="form-check form-check-inline cursor-pointer">
+                          <input
+                            className="form-check-input me-0"
+                            type="radio"
+                            value={true}
+                            checked={value === true}
+                            onChange={() => {
+                              onChange(true);
+                              setIsDateSelected(true);
+                            }}
+                            id="isBookingDate2"
+                          />
+                          <label
+                            className="form-check-label"
+                            htmlFor="isBookingDate2">
+                            Booking Date
+                          </label>
+                        </div>
+                      </div>
+                    )}
                   />
                 </div>
-              )}
-              <div className="col-lg-12">
                 <div className="row mt-1">
                   <div className="col-lg-6">
                     <FormLabel title="From Date" />
@@ -176,12 +255,17 @@ export const AdvanceSearchBookingComponent = ({
                     />
                   </div>
                 </div>
+                {errors?.date && (
+                  <div className="col-lg-6 mt-2">
+                    <p className="text-danger m-0">{errors?.date?.message}</p>
+                  </div>
+                )}
               </div>
               <div className="col-lg-12">
-                <div>
-                  <FormLabel title="Inquiry Status" />
+                <div className="col-lg-8">
+                  <FormLabel title="Booking Status" />
                   <Controller
-                    name="status"
+                    name="bookingStatus"
                     control={control}
                     render={({ field: { value, onChange } }) => (
                       <div>
@@ -193,10 +277,12 @@ export const AdvanceSearchBookingComponent = ({
                             onChange={() => {
                               onChange(1);
                             }}
-                            id="status1"
+                            id="requested"
                           />
-                          <label className="form-check-label" htmlFor="status1">
-                            Pending
+                          <label
+                            className="form-check-label"
+                            htmlFor="requested">
+                            Requested
                           </label>
                         </div>
                         <div className="form-check form-check-inline cursor-pointer">
@@ -207,10 +293,10 @@ export const AdvanceSearchBookingComponent = ({
                             onChange={() => {
                               onChange(2);
                             }}
-                            id="status2"
+                            id="pending"
                           />
-                          <label className="form-check-label" htmlFor="status2">
-                            Lead
+                          <label className="form-check-label" htmlFor="pending">
+                            Pending
                           </label>
                         </div>
                         <div className="form-check form-check-inline cursor-pointer">
@@ -221,10 +307,12 @@ export const AdvanceSearchBookingComponent = ({
                             onChange={() => {
                               onChange(3);
                             }}
-                            id="status3"
+                            id="confirmed"
                           />
-                          <label className="form-check-label" htmlFor="status3">
-                            Booked
+                          <label
+                            className="form-check-label"
+                            htmlFor="confirmed">
+                            Confirmed
                           </label>
                         </div>
                         <div className="form-check form-check-inline cursor-pointer">
@@ -235,24 +323,65 @@ export const AdvanceSearchBookingComponent = ({
                             onChange={() => {
                               onChange(4);
                             }}
-                            id="status4"
+                            id="cancelled"
                           />
-                          <label className="form-check-label" htmlFor="status4">
-                            Declined
+                          <label
+                            className="form-check-label"
+                            htmlFor="cancelled">
+                            Cancelled
+                          </label>
+                        </div>
+                      </div>
+                    )}
+                  />
+                </div>
+                <div className="col-lg-6 mt-1">
+                  <FormLabel title="Payment Status" />
+                  <Controller
+                    name="paymentStatus"
+                    control={control}
+                    render={({ field: { value, onChange } }) => (
+                      <div>
+                        <div className="form-check form-check-inline cursor-pointer">
+                          <input
+                            className="form-check-input me-0"
+                            type="radio"
+                            checked={value === 1}
+                            onChange={() => {
+                              onChange(1);
+                            }}
+                            id="unpaid"
+                          />
+                          <label className="form-check-label" htmlFor="unpaid">
+                            Unpaid
                           </label>
                         </div>
                         <div className="form-check form-check-inline cursor-pointer">
                           <input
                             className="form-check-input me-0"
                             type="radio"
-                            checked={value === 5}
+                            checked={value === 2}
                             onChange={() => {
-                              onChange(5);
+                              onChange(2);
                             }}
-                            id="status5"
+                            id="partial"
                           />
-                          <label className="form-check-label" htmlFor="status5">
-                            Closed
+                          <label className="form-check-label" htmlFor="partial">
+                            Partially Paid
+                          </label>
+                        </div>
+                        <div className="form-check form-check-inline cursor-pointer">
+                          <input
+                            className="form-check-input me-0"
+                            type="radio"
+                            checked={value === 3}
+                            onChange={() => {
+                              onChange(3);
+                            }}
+                            id="full"
+                          />
+                          <label className="form-check-label" htmlFor="full">
+                            Full Paid
                           </label>
                         </div>
                       </div>

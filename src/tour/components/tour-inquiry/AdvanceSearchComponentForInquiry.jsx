@@ -1,6 +1,6 @@
 import { Button, Modal } from 'react-bootstrap';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
-import { CustomInput, CustomSelect } from '../hook-form-components';
+import { CustomSelect } from '../hook-form-components';
 import FormLabel from '../common/FormLabel';
 import { Controller } from 'react-hook-form';
 import React from 'react';
@@ -13,11 +13,13 @@ export const AdvanceSearchComponentForInquiry = ({
   setInquiryLocation,
   setMobileNumber,
   setName,
+  setPackageName,
   inquiryNumbers,
   inquiryLocations,
   customerNames,
   contactNumbers,
   isTour,
+  isHajj,
   packageNames,
   control,
   resetForm,
@@ -49,6 +51,12 @@ export const AdvanceSearchComponentForInquiry = ({
     }
   };
 
+  const handleSearchPackageName = (newValue, action) => {
+    if (action?.action === 'input-change') {
+      setPackageName(newValue);
+    }
+  };
+
   return (
     <Modal
       show={isModalOpen}
@@ -56,7 +64,13 @@ export const AdvanceSearchComponentForInquiry = ({
       onEscapeKeyDown={() => setIsModalOpen(false)}>
       <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
         <Modal.Header>
-          <Modal.Title>Inquiry Advance Search</Modal.Title>
+          <Modal.Title>
+            {!isTour
+              ? `General Inquiry Advanced Search`
+              : isHajj
+                ? `Hajj Inquiry Advanced Search`
+                : `Tour Inquiry Advanced Search`}
+          </Modal.Title>
           <IoIosCloseCircleOutline
             onClick={() => {
               setIsModalOpen(false);
@@ -145,7 +159,7 @@ export const AdvanceSearchComponentForInquiry = ({
                     label="Package Name"
                     options={packageNames}
                     inlineLabel={false}
-                    handleSearch={handleSearchMobileNumber}
+                    handleSearch={handleSearchPackageName}
                     isMultiSelect
                     conditions={{
                       getOptionLabel: (option) => option?.packageName,

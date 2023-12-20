@@ -45,16 +45,16 @@ const GeneralInquiryList = ({
   };
 
   //decline mutate
-  const {
-    mutate: generalInquiryDeclineMutate,
-    isLoading: generalInquiryDeclineLoading
-  } = useTourPatch(`tourInquiries/decline/${generalInquiryId}`, {
-    onSuccess: () => {
-      Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success');
-      refetch();
-      setGeneralInquiryId(null);
+  const { mutate: generalInquiryDeclineMutate } = useTourPatch(
+    `tourInquiries/decline/${generalInquiryId}`,
+    {
+      onSuccess: () => {
+        Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success');
+        refetch();
+        setGeneralInquiryId(null);
+      }
     }
-  });
+  );
   const generalInquiryDeclineHandler = (tourInquiryId) => {
     if (tourInquiryId) {
       declineConfirmation().then((result) => {
@@ -77,7 +77,7 @@ const GeneralInquiryList = ({
     [inquiryLocation],
     `tourInquiries/inquiryLocations/dropDown`,
     {},
-    { inquiryLocation }
+    { inquiryLocation: inquiryLocation, isHajjUmrah: false }
   );
   const inquiryLocations = locations?.map((item) => ({
     label: item,
