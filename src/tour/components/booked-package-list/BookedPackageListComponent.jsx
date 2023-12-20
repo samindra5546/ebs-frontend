@@ -196,7 +196,7 @@ const BookedPackageListComponent = () => {
 
   const { mutate } = useTourPost(
     `/tourBookings/search?page=${1}&size=${1000}
-    &isHajj=${hajjUmrahPackage}`,
+    &isHajjUmrah=${hajjUmrahPackage}`,
     {
       onSuccess: (data) => {
         setIsModalOpen(false);
