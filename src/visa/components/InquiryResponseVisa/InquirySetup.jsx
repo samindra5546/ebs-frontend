@@ -155,7 +155,6 @@ const InquirySetup = () => {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');
-        // If 'Close Inquiry' is selected, update the state variable
         if (watch('inquiryStatus') == 5) {
           setIsClosed(true);
         } else {
@@ -168,9 +167,8 @@ const InquirySetup = () => {
   const { mutate: responseUpdate, isLoading: responseUpdateLoading } =
     useVisaPut(`/visaInquiryResponse/${firstResHistory}`, {
       onSuccess: () => {
-        responseHistoryRefetch();
-        setValue('responseText', '');
-        // If 'Close Inquiry' is selected, update the state variable
+        // responseHistoryRefetch();
+        setValue('responseText', ''); 
         if (watch('inquiryStatus') == 5) {
           setIsClosed(true);
         } else {
@@ -205,7 +203,6 @@ const InquirySetup = () => {
         : responseUpdate(newObject);
     }
   };
-
 
   return (
     <>
@@ -271,6 +268,7 @@ const InquirySetup = () => {
                                 setSelectedInquiryId(e.value);
                                 setValue('visaServiceInquiryId', e.value);
                                 setIsClosed(false);
+                                setFirstResHistory('');
                               }}
                               onInputChange={handleInputChange}
                               styles={customReactSelectStyles}
