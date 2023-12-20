@@ -5,8 +5,12 @@ import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import { getCurrentDateTime } from '../../../../../utilities/dateFormatter';
 import { convertHyphenatedToTitleCase } from '../../../../../utilities/helperUtils';
-import { validateEmail } from '../../../../../utilities/validationUtils';
+import {
+  validateDate,
+  validateEmail
+} from '../../../../../utilities/validationUtils';
 import flightAPI from '../../../../helpers/flightAPI';
 import { handleOnErrorValidationMessage } from '../../../../helpers/validationMessageHandler';
 import useFlightCreate from '../../../../hooks/useFlightCreate';
@@ -59,10 +63,10 @@ const TicketImportByPNR = () => {
   const ticketImportSchema = yup.object().shape({
     bookingCode: yup.string().required('Booking Code is required'),
     ticketStatus: yup.string().required('Ticket Status is required'),
-    ticketIssueDate: yup.string().required('Ticket Issue Date is required'),
+    ticketIssueDate: validateDate().required('Ticket Issue Date is required'),
     supplierPNR: yup.string().required('Supplier PNR is required'),
     airlinePNR: yup.string().required('Airline PNR is required'),
-    tripTypeId: yup.number().required('Trip Type is required'),
+    tripTypeId: yup.number().typeError('Trip Type is required'),
     passengerDetails: yup
       .array()
       .of(
@@ -86,15 +90,27 @@ const TicketImportByPNR = () => {
       .array()
       .of(
         yup.object().shape({
-          originAirportId: yup.number().required('Origin Airport is required'),
+          originAirportId: yup.number().typeError('Origin Airport is required'),
           destinationAirportId: yup
             .number()
-            .required('Destination Airport is required'),
-          depatureDate: yup.string().required('Departure Date is required'),
-          arivalDate: yup.string().required('Arrival Date is required'),
-          airlineId: yup.number().required('Airline is required'),
+            .typeError('Destination Airport is required'),
+          depatureDate: validateDate()
+            .required('Departure Date is required')
+            .min(
+              getCurrentDateTime(),
+              'Date must be greater than current date-time'
+            ),
+          arivalDate: validateDate()
+            .required('Arrival Date is required')
+            .min(
+              yup.ref(
+                'depatureDate',
+                'Arrival date must be greater than departure date'
+              )
+            ),
+          airlineId: yup.number().typeError('Airline is required'),
           flightNumber: yup.string().required('Flight Number is required'),
-          cabinClassId: yup.number().required('Cabin Class is required'),
+          cabinClassId: yup.number().typeError('Cabin Class is required'),
           bookingClass: yup.string().required('Booking Class is required'),
           airlineModel: yup.string().required('Airline Model is required'),
           travelTime: yup.string().required('Travel Time is required'),

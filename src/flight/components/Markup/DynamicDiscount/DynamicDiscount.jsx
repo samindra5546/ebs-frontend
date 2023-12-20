@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { scrollToForm } from '../../../../utilities/helperUtils';
+import { validateDate } from '../../../../utilities/validationUtils';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import useUrlPagination from '../../../hooks/useUrlPagination';
@@ -143,15 +144,10 @@ const dynamicDiscountSchema = yup.object().shape({
         return true;
       }
     ),
-  validFrom: yup.string().required('Valid from date is required'),
-  validTo: yup
-    .string()
-    .required('Valid to date is required')
-    .when('validFrom', (value, schema) =>
-      value[0] instanceof Date && !isNaN(value[0])
-        ? schema.min(value[0], 'Valid to must be greater than valid from')
-        : schema
-    ),
+  validFrom: validateDate().required('Valid From is required'),
+  validTo: validateDate()
+    .required('Valid To is required')
+    .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
   isActive: yup.boolean().required('isActive is required'),
   remarks: yup.string()
 });

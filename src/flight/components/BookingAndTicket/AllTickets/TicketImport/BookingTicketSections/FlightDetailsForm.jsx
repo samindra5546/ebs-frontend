@@ -7,6 +7,7 @@ import ReactSelectInputController from '../../../../../../common/components/Form
 import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
 import SwitchInputController from '../../../../../../common/components/FormComponents/SwitchInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
+import { getCurrentDateTime } from '../../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 
 const FlightDetailsForm = ({ control = {} }) => {
@@ -68,11 +69,17 @@ const FlightDetailsForm = ({ control = {} }) => {
     },
     {
       name: 'depatureDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      props: {
+        min: getCurrentDateTime()
+      }
     },
     {
       name: 'arivalDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      props: {
+        min: getCurrentDateTime()
+      }
     },
     {
       name: 'airlineId',
