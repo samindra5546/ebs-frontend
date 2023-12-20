@@ -37,6 +37,7 @@ import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
 import { DevTool } from '@hookform/devtools';
+import { numberFormat } from '../../tour-utils/numberFormat';
 
 export const BookingFormBody = ({
   inquiryId,
@@ -1882,8 +1883,10 @@ export const BookingFormBody = ({
                   <TourSmallTextDisplay
                     label="Total Package Sales Price after discount :"
                     name="totalPackageSalesPriceAfterDiscount"
-                    value={nonInputPaymentValues.totalPackageSalesPriceAfterDiscount?.toFixed(
-                      2
+                    value={numberFormat(
+                      Number(
+                        nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
+                      )
                     )}
                     currency="BDT"
                     register={register}
@@ -1897,7 +1900,9 @@ export const BookingFormBody = ({
                   <TourSmallTextDisplay
                     name="totalPaid"
                     label="Total Paid :"
-                    value={nonInputPaymentValues.totalPaid?.toFixed(2)}
+                    value={numberFormat(nonInputPaymentValues.totalPaid, {
+                      method: 'round'
+                    })}
                     currency="BDT"
                     register={register}
                     errors={errors}
@@ -1906,7 +1911,9 @@ export const BookingFormBody = ({
                   <TourSmallTextDisplay
                     name="totalDue"
                     label="Total Due :"
-                    value={nonInputPaymentValues.totalDue?.toFixed(2)}
+                    value={numberFormat(nonInputPaymentValues.totalDue, {
+                      method: 'round'
+                    })}
                     currency="BDT"
                     register={register}
                     errors={errors}
