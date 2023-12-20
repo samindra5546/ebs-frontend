@@ -194,6 +194,7 @@ const HotDeals = () => {
     formData.append('platformType', `${data.platformType}`);
     formData.append('serviceCode', `${data.serviceCode}`);
     formData.append('isTrending', data.isTrending);
+    formData.append('isActive', data.isActive);
 
     if (typeof data.image === 'object') {
       formData.append('image', data.image);
@@ -219,6 +220,7 @@ const HotDeals = () => {
     setValue('platformType', `${data.platformType}`);
     setValue('serviceCode', `${data.serviceCode}`);
     setValue('isTrending', data.isTrending);
+    setValue('isActive', data.isActive);
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
@@ -354,6 +356,25 @@ const HotDeals = () => {
                               {errors.platformType?.message}
                             </p>
                           )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="isActive">
+                          Status
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              defaultChecked
+                              className="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="isActive"
+                              {...register('isActive')}
+                            />
+                          </div>
                         </div>
                       </div>
 
@@ -493,3 +514,4 @@ const HotDeals = () => {
 };
 
 export default HotDeals;
+
