@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
@@ -33,10 +33,13 @@ function FiscalYearClosing() {
   const [size, setSize] = useState(20);
   const [voucherDetails, setVoucherDetails] = useState([]);
   const [fiscalYearId, setFiscalYearId] = useState(0);
-  const [fiscalYearName, setFiscalYearName] = useState('');
-  const [startDate, setStartDate] = useState(null);
-  const [endDate, setEndDate] = useState(null);
-  const [disableYearCloseBtn, setDisableYearCloseBtn] = useState(true);
+  const [fiscalYearInfo, setFiscalYearInfo] = useState({
+    name: '',
+    startDate: null,
+    endDate: null,
+    chartOfAccountId: 0,
+  });
+  const [disableFiscalYearBtn, setDisableFiscalYearBtn] = useState(true);
   const [transactionNumbers, setTransactionNumbers] = useState([]);
 
   const { data: fiscaldata, isLoading: fiscalLoading } = useGET(
@@ -91,43 +94,6 @@ function FiscalYearClosing() {
     formState: { errors },
   } = useForm();
 
-  const handleSelectChange = async (obj) => {
-    if (!obj) {
-      setDisableYearCloseBtn(true)
-      setFiscalYearId(null)
-      setFiscalYearName("")
-      setStartDate(null);
-      setEndDate(null);
-      return;
-    }
-
-    try {
-      const singleFiscalYearResponse = await accountingAxiosInstance.get(GetSingleFiscalYear + obj?.id);
-
-      const { data } = singleFiscalYearResponse?.data ?? [];
-
-      if (data?.fromDate && data?.toDate && obj?.id) {
-        setDisableYearCloseBtn(false)
-      } else {
-        setDisableYearCloseBtn(true);
-      }
-
-      const _startDate = new Date(data?.fromDate);
-      const _endDate = new Date(data?.toDate);
-
-      setStartDate(_startDate);
-      setEndDate(_endDate);
-    } catch (error) {
-      setStartDate(null)
-      setEndDate(null)
-      setDisableYearCloseBtn(true);
-      toast.error(ErrorResponseHandler(error))
-    }
-
-    setFiscalYearName(obj?.name)
-    setFiscalYearId(obj?.id);
-  };
-
 
   const handleYearClose = async () => {
     try {
@@ -156,8 +122,12 @@ function FiscalYearClosing() {
         try {
           const inputData = {
             id: fiscalYearId,
-            name: fiscalYearName,
+            name: fiscalYearInfo?.name ?? "",
+            fromDate: fiscalYearInfo?.startDate,
+            toDate: fiscalYearInfo?.endDate,
+            chartofAccountId: fiscalYearInfo?.chartOfAccountId,
             isEffective: false,
+            isYearClosing: true,
           };
 
           await accountingAxiosInstance.put(UpdateFiscalYear, inputData);
@@ -204,6 +174,42 @@ function FiscalYearClosing() {
     }
   ];
 
+  async function getFiscalYearData(id) {
+    const singleFiscalYearResponse = await accountingAxiosInstance.get(GetSingleFiscalYear + id);
+
+    const { data } = singleFiscalYearResponse?.data ?? {};
+
+    setFiscalYearInfo(data);
+    setDisableFiscalYearBtn(false)
+
+    if (Object.keys(data)?.length > 0) {
+      Object.keys(data).map(() => {
+        const _fiscalYearInfo = {
+          name: data?.['name'],
+          startDate: new Date(data?.['fromDate']),
+          endDate: new Date(data?.['toDate']),
+          chartOfAccountId: data?.chartofAccountId,
+        }
+
+        setFiscalYearInfo(_fiscalYearInfo);
+      });
+    }
+  }
+
+  useEffect(() => {
+    if (fiscaldata) {
+      const _fiscalYearId = fiscaldata?.data?.[0]?.id ?? 0;
+
+      if (_fiscalYearId > 0) {
+        setFiscalYearId(_fiscalYearId);
+        getFiscalYearData(_fiscalYearId);
+      } else {
+        setFiscalYearId(0);
+        setDisableFiscalYearBtn(true);
+      }
+    }
+  }, [fiscaldata, fiscalYearId])
+
   return (
     <Fragment>
       <PageTitle
@@ -226,15 +232,12 @@ function FiscalYearClosing() {
                   <CommonInputFields
                     label="Financial Year Name"
                     name={'financialYearName'}
-                    placeholder="Select Financial Year Name"
+                    placeholder={fiscalYearInfo?.name ?? ""}
                     required={true}
-                    dataLabel="name"
-                    dataValue="id"
-                    options={fiscaldata && [fiscaldata?.data?.[0]]}
-                    type={'dropdown'}
+                    disabled={true}
+                    type={'text'}
                     control={control}
                     errors={errors}
-                    getSelectedValue={handleSelectChange}
                   />
                 </div>
 
@@ -248,11 +251,10 @@ function FiscalYearClosing() {
                       </span>
                     </div>
                     <DatePicker
-                      selected={startDate}
+                      selected={fiscalYearInfo?.startDate}
                       disabled={true}
-                      onChange={(date) => setStartDate(dateFormatter(date))}
                       selectsStart
-                      startDate={startDate}
+                      startDate={fiscalYearInfo?.startDate}
                       className="form-control input-datepicker cursor-pointer"
                       placeholderText="DD-MM-YYYY"
                     />
@@ -269,11 +271,11 @@ function FiscalYearClosing() {
                       </span>
                     </div>
                     <DatePicker
-                      selected={endDate}
+                      selected={fiscalYearInfo?.endDate}
                       disabled={true}
-                      onChange={(date) => setStartDate(date)}
+                      // onChange={(date) => setStartDate(date)}
                       selectsStart
-                      startDate={endDate}
+                      startDate={fiscalYearInfo?.endDate}
                       className="form-control input-datepicker cursor-pointer"
                       placeholderText="DD-MM-YYYY"
                     />
@@ -282,7 +284,7 @@ function FiscalYearClosing() {
 
                 {/* year closing button */}
                 <div className="col-12 text-center mt-3">
-                  <button disabled={disableYearCloseBtn} className="btn btn-secondary" onClick={handleYearClose}>
+                  <button disabled={disableFiscalYearBtn} className="btn btn-secondary" onClick={handleYearClose}>
                     Calculate Year Closing Balance
                   </button>
                 </div>
