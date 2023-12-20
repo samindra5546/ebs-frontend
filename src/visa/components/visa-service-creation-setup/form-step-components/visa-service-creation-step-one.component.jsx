@@ -408,6 +408,7 @@ export const VisaServiceCreationStepOne = ({
                       <div className="d-flex align-items-start">
                         <input
                           type="number"
+                          min={0}
                           className="form-control text-end text-bold"
                           {...register('visaFeePerPerson')}
                           id="visaFee"
@@ -449,6 +450,7 @@ export const VisaServiceCreationStepOne = ({
                       <div className="d-flex align-items-start">
                         <input
                           type="number"
+                          min={0}
                           {...register('serviceChargePerPerson')}
                           className="form-control text-end text-bold"
                           id="serviceCharge"
