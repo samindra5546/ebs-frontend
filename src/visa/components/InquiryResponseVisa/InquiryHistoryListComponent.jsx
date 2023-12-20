@@ -10,8 +10,8 @@ const InquiryHistoryListComponent = ({
   data,
   dataLoading,
   setValue,
-  firstResHistory,
-  setFirstResHistory
+  latestResponseRow,
+  setLatestResponseRow
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [emailbodycallingId, setEmailbodycallingId] = useState('');
@@ -44,20 +44,19 @@ const InquiryHistoryListComponent = ({
   );
   // get 1st row history data
   const {
-    isLoading: firstResHistoryLoading,
-    refetch: firstResHistoryRefetch,
-    data: firstResHistoryData
+    isLoading: latestResonseRowLoading,
+    refetch: latestResonseRowRefetch,
+    data: latestResonseRowData
   } = useVisaQuery(
-    ['inquiryResponseById', firstResHistory],
-    `/visaInquiryResponse/visaInquiryResponse?id=${firstResHistory}`,
+    ['inquiryResponseById', latestResponseRow],
+    `/visaInquiryResponse/visaInquiryResponse?id=${latestResponseRow}`,
 
     {
-      enabled: !!firstResHistory,
+      enabled: !!latestResponseRow,
       onSuccess: (data) => {
         setValue('responseText', data?.responseText);
         setValue('nextReminderDate', data?.nextReminderDate);
         setValue('inquiryStatus', data?.inquiryStatus);
-        // prepareMailData(data);
       }
     }
   );
@@ -68,7 +67,7 @@ const InquiryHistoryListComponent = ({
   };
 
   const firstRowEditFn = (item) => {
-    setFirstResHistory(item);
+    setLatestResponseRow(item);
   };
 
   const columnHelper = createColumnHelper();

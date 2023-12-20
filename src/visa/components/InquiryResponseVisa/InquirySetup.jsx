@@ -25,7 +25,7 @@ const InquirySetup = () => {
   const [urlPath, setUrlPath] = useState('');
   const [inquiryNumber, setInquiryNumber] = useState('');
   const [isClosed, setIsClosed] = useState(false);
-  const [firstResHistory, setFirstResHistory] = useState('');
+  const [latestResponseRow, setLatestResponseRow] = useState('');
   const inputFormRef = useRef(null);
 
   //getting the state value from general inquiry list
@@ -165,7 +165,7 @@ const InquirySetup = () => {
 
   // updtae 1sr row history data
   const { mutate: responseUpdate, isLoading: responseUpdateLoading } =
-    useVisaPut(`/visaInquiryResponse/${firstResHistory}`, {
+    useVisaPut(`/visaInquiryResponse/${latestResponseRow}`, {
       onSuccess: () => {
         // responseHistoryRefetch();
         setValue('responseText', ''); 
@@ -198,7 +198,7 @@ const InquirySetup = () => {
       visaServiceInquiryId
     };
     {
-      !firstResHistory
+      !latestResponseRow
         ? inquiryResponseAdd(newObject)
         : responseUpdate(newObject);
     }
@@ -268,7 +268,7 @@ const InquirySetup = () => {
                                 setSelectedInquiryId(e.value);
                                 setValue('visaServiceInquiryId', e.value);
                                 setIsClosed(false);
-                                setFirstResHistory('');
+                                setLatestResponseRow('');
                               }}
                               onInputChange={handleInputChange}
                               styles={customReactSelectStyles}
@@ -646,7 +646,7 @@ const InquirySetup = () => {
                             {!isClosed && (
                               <div className="d-flex justify-content-end align-items-center">
                                 <div>
-                                  {!firstResHistory ? (
+                                  {!latestResponseRow ? (
                                     <button
                                       type="submit"
                                       style={{
@@ -712,8 +712,8 @@ const InquirySetup = () => {
       <Fragment>
         <div className="">
           <InquiryHistoryListComponent
-            firstResHistory={firstResHistory}
-            setFirstResHistory={setFirstResHistory}
+            latestResponseRow={latestResponseRow}
+            setLatestResponseRow={setLatestResponseRow}
             setValue={setValue}
             dataLoading={inquiryHistoryListLoading}
             data={inquiryHistoryListById}
