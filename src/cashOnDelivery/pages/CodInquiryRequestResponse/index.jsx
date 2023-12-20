@@ -23,11 +23,19 @@ import {
 import { validateDate } from '../../../utilities/validationUtils';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useCodUpdate from '../../hooks/useCodUpdate';
+import InquiryRequestSearch from '../../components/Inquiry/Response/InquiryRequestSearch';
 
 const CodInquiryRequestResponse = () => {
   const [idForEmail, setIdForEmail] = useState(false);
   const { page, size } = useUrlPagination();
-  const { inquiryId } = useParams();
+  const { inquiryId = 0 } = useParams();
+  const [requestIdQuery, setRequestIdQuery] = useState(inquiryId);
+  const [requestCodeQuery, setRequestCodeQuery] = useState('');
+
+  const handleRequestCodeChange = (code = '') => {
+    setRequestCodeQuery(code);
+    setRequestIdQuery(0);
+  };
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
@@ -266,7 +274,9 @@ const CodInquiryRequestResponse = () => {
     refetch: refetchInquiryRequestDetails
   } = useQuery(
     [
-      `/api/CashOnDeliveryInquiry/GetInquiryRegistrationById?RequestId=${inquiryId}`
+      `/api/CashOnDeliveryInquiry/GetInquiryRegistrationById?RequestId=${requestIdQuery}&RequestCode=${requestCodeQuery}`,
+      requestIdQuery,
+      requestCodeQuery
     ],
     {
       refetchOnReconnect: false,
@@ -374,49 +384,80 @@ const CodInquiryRequestResponse = () => {
         motherMenu="Inquiry & Bookings"
       />
 
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Package Inquiry Info</h4>
-        </div>
-        <div className="card-body">
-          {inquiryRequestDetailsLoading ? (
-            <CustomLoading fullscreen={false} />
-          ) : (
-            <form onSubmit={handleSubmit(handleFormSubmit)}>
-              <SimpleFormBuilder
-                isSingleColumn
-                control={control}
-                formInputs={formInputs}
-              />
+      <InquiryRequestSearch
+        bookingCodeQuery={inquiryRequestDetails?.requestCode}
+        bookingDate={inquiryRequestDetails?.requestDate}
+        handleBookingCodeChange={handleRequestCodeChange}
+      />
 
-              <SimpleFormActions
-                isSingleColumn
-                onFormReset={handleFormReset}
-                isLoading={inquiryResponseMutationLoading}
-              />
-            </form>
+      {!requestIdQuery && !requestCodeQuery ? (
+        <div className="card alert alert-warning" role="alert">
+          <p className="m-0">
+            Provide <strong>Request ID</strong> to get booking info
+          </p>
+        </div>
+      ) : inquiryRequestDetailsLoading ? (
+        <div className="card alert alert-warning" role="alert">
+          <CustomLoading fullscreen={false} />
+        </div>
+      ) : (
+        <div>
+          {!inquiryRequestDetails?.requestCode ? (
+            <div className="card alert alert-danger" role="alert">
+              <p className="m-0">
+                Booking with provided <strong>Request ID</strong> is not found
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="card">
+                <div className="card-header">
+                  <h4 className="card-title">Package Inquiry Info</h4>
+                </div>
+                <div className="card-body">
+                  {inquiryRequestDetailsLoading ? (
+                    <CustomLoading fullscreen={false} />
+                  ) : (
+                    <form onSubmit={handleSubmit(handleFormSubmit)}>
+                      <SimpleFormBuilder
+                        isSingleColumn
+                        control={control}
+                        formInputs={formInputs}
+                      />
+
+                      <SimpleFormActions
+                        isSingleColumn
+                        onFormReset={handleFormReset}
+                        isLoading={inquiryResponseMutationLoading}
+                      />
+                    </form>
+                  )}
+                </div>
+              </div>
+
+              <div className="card">
+                <div className="card-header">
+                  <h4 className="card-title">Inquiry History List</h4>
+                </div>
+                <div className="card-body">
+                  <CustomTable
+                    columns={tableColumns}
+                    data={allInquiryRequestResponseHistory?.data}
+                    tableLoading={allInquiryRequestResponseHistoryLoading}
+                  />
+
+                  <TablePagination
+                    totalPages={allInquiryRequestResponseHistory?.totalPages}
+                    totalRecords={
+                      allInquiryRequestResponseHistory?.totalRecords
+                    }
+                  />
+                </div>
+              </div>
+            </>
           )}
         </div>
-      </div>
-
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Inquiry History List</h4>
-        </div>
-        <div className="card-body">
-          <CustomTable
-            columns={tableColumns}
-            data={allInquiryRequestResponseHistory?.data}
-            tableLoading={allInquiryRequestResponseHistoryLoading}
-          />
-
-          <TablePagination
-            totalPages={allInquiryRequestResponseHistory?.totalPages}
-            totalRecords={allInquiryRequestResponseHistory?.totalRecords}
-          />
-        </div>
-      </div>
-
+      )}
       {!!idForEmail && (
         <SendInquiryResponseEmail
           open={true}
@@ -429,3 +470,4 @@ const CodInquiryRequestResponse = () => {
 };
 
 export default CodInquiryRequestResponse;
+

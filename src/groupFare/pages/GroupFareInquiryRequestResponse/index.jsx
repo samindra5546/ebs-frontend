@@ -26,11 +26,19 @@ import { convertToTitleCase } from '../../../utilities/helperUtils';
 import { validateDate } from '../../../utilities/validationUtils';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import InquiryRequestSearch from '../../components/Inquiry/Response/InquiryRequestSearch';
 
 const GroupFareInquiryRequestResponse = () => {
+  const { inquiryId = 0 } = useParams();
   const [idForEmail, setIdForEmail] = useState(false);
   const { page, size } = useUrlPagination();
-  const { inquiryId } = useParams();
+  const [bookingIdQuery, setBookingIdQuery] = useState(inquiryId);
+  const [bookingCodeQuery, setBookingCodeQuery] = useState('');
+
+  const handleBookingCodeChange = (code = '') => {
+    setBookingCodeQuery(code);
+    setBookingIdQuery(0);
+  };
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
@@ -124,23 +132,6 @@ const GroupFareInquiryRequestResponse = () => {
   ]);
 
   const formInputs = [
-    {
-      name: 'requestCode',
-      label: 'Inquiry Id',
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
-      name: 'requestDate',
-      label: 'Inquiry Date',
-      required: true,
-      controller: DatePickerController,
-      inputProps: {
-        readOnly: true
-      }
-    },
     {
       name: 'customerName',
       required: true,
@@ -287,7 +278,9 @@ const GroupFareInquiryRequestResponse = () => {
     refetch: refetchInquiryRequestDetails
   } = useQuery(
     [
-      `/api/Inquiry/GetGroupFareBookingInfoForInquiryResponse?GroupFareBookingId=${inquiryId}`
+      `/api/Inquiry/GetGroupFareBookingInfoForInquiryResponse?BookingId=${bookingIdQuery}&BookingCode=${bookingCodeQuery}`,
+      bookingIdQuery,
+      bookingCodeQuery
     ],
     {
       refetchOnReconnect: false,
@@ -395,48 +388,79 @@ const GroupFareInquiryRequestResponse = () => {
         motherMenu="Inquiry & Bookings"
       />
 
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Package Inquiry Info</h4>
-        </div>
-        <div className="card-body">
-          {inquiryRequestDetailsLoading ? (
-            <CustomLoading fullscreen={false} />
-          ) : (
-            <form onSubmit={handleSubmit(handleFormSubmit)}>
-              <SimpleFormBuilder
-                isSingleColumn
-                control={control}
-                formInputs={formInputs}
-              />
+      <InquiryRequestSearch
+        bookingCodeQuery={inquiryRequestDetails?.requestCode}
+        bookingDate={inquiryRequestDetails?.requestDate}
+        handleBookingCodeChange={handleBookingCodeChange}
+      />
 
-              <SimpleFormActions
-                isSingleColumn
-                onFormReset={handleFormReset}
-                isLoading={inquiryResponseMutationLoading}
-              />
-            </form>
+      {!bookingIdQuery && !bookingCodeQuery ? (
+        <div className="card alert alert-warning" role="alert">
+          <p className="m-0">
+            Provide <strong>Request ID</strong> to get booking info
+          </p>
+        </div>
+      ) : inquiryRequestDetailsLoading ? (
+        <div className="card alert alert-warning" role="alert">
+          <CustomLoading fullscreen={false} />
+        </div>
+      ) : (
+        <div>
+          {!inquiryRequestDetails?.requestCode ? (
+            <div className="card alert alert-danger" role="alert">
+              <p className="m-0">
+                Booking with provided <strong>Request ID</strong> is not found
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="card">
+                <div className="card-header">
+                  <h4 className="card-title">Package Inquiry Info</h4>
+                </div>
+                <div className="card-body">
+                  {inquiryRequestDetailsLoading ? (
+                    <CustomLoading fullscreen={false} />
+                  ) : (
+                    <form onSubmit={handleSubmit(handleFormSubmit)}>
+                      <SimpleFormBuilder
+                        isSingleColumn
+                        control={control}
+                        formInputs={formInputs}
+                      />
+
+                      <SimpleFormActions
+                        isSingleColumn
+                        onFormReset={handleFormReset}
+                        isLoading={inquiryResponseMutationLoading}
+                      />
+                    </form>
+                  )}
+                </div>
+              </div>
+              <div className="card">
+                <div className="card-header">
+                  <h4 className="card-title">Inquiry History List</h4>
+                </div>
+                <div className="card-body">
+                  <CustomTable
+                    columns={tableColumns}
+                    data={allInquiryRequestResponseHistory?.data}
+                    tableLoading={allInquiryRequestResponseHistoryLoading}
+                  />
+
+                  <TablePagination
+                    totalPages={allInquiryRequestResponseHistory?.totalPages}
+                    totalRecords={
+                      allInquiryRequestResponseHistory?.totalRecords
+                    }
+                  />
+                </div>
+              </div>
+            </>
           )}
         </div>
-      </div>
-
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Inquiry History List</h4>
-        </div>
-        <div className="card-body">
-          <CustomTable
-            columns={tableColumns}
-            data={allInquiryRequestResponseHistory?.data}
-            tableLoading={allInquiryRequestResponseHistoryLoading}
-          />
-
-          <TablePagination
-            totalPages={allInquiryRequestResponseHistory?.totalPages}
-            totalRecords={allInquiryRequestResponseHistory?.totalRecords}
-          />
-        </div>
-      </div>
+      )}
 
       {!!idForEmail && (
         <SendInquiryResponseEmail
@@ -450,3 +474,4 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
+
