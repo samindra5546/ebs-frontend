@@ -1,4 +1,5 @@
 import React from 'react';
+import { numberFormat } from '../../../tour-utils/numberFormat';
 
 const PaymentDetailsCard = ({ props = {} }) => {
   return (
@@ -50,19 +51,13 @@ const PaymentDetailsCard = ({ props = {} }) => {
                   <tr>
                     <td></td>
                     <td className="text-end">
-                      {Math.ceil(props?.data?.totalPrice)?.toLocaleString(
-                        'en-IN',
-                        { minimumFractionDigits: 2 }
-                      )}
+                      {numberFormat(props?.data?.totalPrice)}
                     </td>
                   </tr>
                   <tr>
                     <td>Sub Total</td>
                     <td className="text-end">
-                      {Math.ceil(props?.data?.totalPrice)?.toLocaleString(
-                        'en-IN',
-                        { minimumFractionDigits: 2 }
-                      )}
+                      {numberFormat(props?.data?.totalPrice)}
                     </td>
                   </tr>
                   <tr>
@@ -74,17 +69,14 @@ const PaymentDetailsCard = ({ props = {} }) => {
                   <tr>
                     <td className="fw-bold">Grand Total</td>
                     <td className="text-end">
-                      {Math.ceil(props?.data?.grandTotal)?.toLocaleString(
-                        'en-IN',
-                        { minimumFractionDigits: 2 }
-                      )}
+                      {numberFormat(props?.data?.grandTotal)}
                     </td>
                   </tr>
                   <tr>
                     <td>Total Paid</td>
                     <td className="text-end">
-                      {Number(props?.data?.totalPaid)?.toLocaleString('en-IN', {
-                        minimumFractionDigits: 2
+                      {numberFormat(props?.data?.totalPaid, {
+                        method: 'round'
                       })}
                     </td>
                   </tr>
@@ -92,12 +84,9 @@ const PaymentDetailsCard = ({ props = {} }) => {
                     <td className="fw-bold">Total Due</td>
                     <td className="text-end">
                       {props?.data?.totalDue >= 0
-                        ? Number(props?.data?.totalDue)?.toLocaleString(
-                            'en-IN',
-                            {
-                              minimumFractionDigits: 2
-                            }
-                          )
+                        ? numberFormat(props?.data?.totalDue, {
+                            method: 'round'
+                          })
                         : 0.0}
                     </td>
                   </tr>

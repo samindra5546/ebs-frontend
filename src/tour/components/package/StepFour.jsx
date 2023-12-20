@@ -17,6 +17,7 @@ import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { configs } from '../../tour-configs/config';
 import CustomAmountInput from '../hook-form-components/CustomAmountInput';
+import { numberFormat } from '../../tour-utils/numberFormat';
 
 const StepFour = ({
   prevStep,
@@ -678,13 +679,13 @@ const StepFour = ({
               <hr className="w-100 w-lg-50" />
               <CustomAmountInput
                 control={control}
-                value={Math.ceil(
+                value={numberFormat(
                   discount
                     ? calcValue.discountPrice.toFixed(2)
                     : currentMarkUp
                     ? calcValue?.salePrice.toFixed(2)
                     : calcValue.netPrice.toFixed(2)
-                )?.toFixed(2)}
+                )}
                 label="Discounted Package Sales Price (Per Person in Web) :"
                 name="salePrice"
                 conditions={{
