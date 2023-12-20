@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
 import { toast } from 'react-toastify';
-import useUrlPagination from '../../../hooks/useUrlPagination';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import { notifyError } from '../../SharedLayouts/Toaster';
 import RoleWiseMenuTable from './RoleWiseMenuTable';

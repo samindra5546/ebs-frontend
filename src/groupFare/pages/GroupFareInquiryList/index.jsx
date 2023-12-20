@@ -8,12 +8,12 @@ import CustomTable from '../../../flight/components/Common/TableComponents/Custo
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import groupFareAPI from '../../helpers/groupFareAPI';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const GroupFareInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);

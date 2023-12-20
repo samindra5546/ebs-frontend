@@ -3,12 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import useUrlPagination from '../../hooks/useUrlPagination';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import useFlightCreate from '../../hooks/useFlightCreate';
+import useFlightUpdate from '../../hooks/useFlightUpdate';
 import TableSearchBar from '../Common/TableComponents/TableSearchBar';
 import PageTitle from '../SharedLayouts/PageTitle';
 import CurrenyConversionTable from './CurrenyConversionTable';
-import useFlightCreate from '../../hooks/useFlightCreate';
-import useFlightUpdate from '../../hooks/useFlightUpdate';
 
 const CurrencyConversion = () => {
   const inputFormRef = useRef(null);

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import useUrlPagination from '../../../hooks/useUrlPagination';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { AppInput, AppSelect, AppSwitch } from '../../Common/FormComponents';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import { CheapestFlightTable } from './CheapestFlightTable';

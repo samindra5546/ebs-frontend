@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import * as yup from 'yup';
 import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
 import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
@@ -13,12 +14,12 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../../hooks/useGreetingsDelete';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const GreetingsAssignee = () => {
   const [show, setShow] = useState(false);
@@ -103,10 +104,36 @@ const GreetingsAssignee = () => {
   //#endregion
 
   //#region Greetings Queries
-
   const searchFields = [
     {
       name: 'assigneeCode'
+    },
+    {
+      name: 'Phone',
+      label: 'Phone Number'
+    },
+    {
+      name: 'Designation'
+    },
+    {
+      name: 'Organization'
+    },
+    {
+      name: 'IsActive',
+      label: 'Status',
+      controller: SelectInputController,
+      inputProps: {
+        options: [
+          {
+            id: 'true',
+            name: 'Active'
+          },
+          {
+            id: 'false',
+            name: 'Inactive'
+          }
+        ]
+      }
     }
   ];
 

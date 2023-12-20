@@ -7,10 +7,10 @@ import * as yup from 'yup';
 import { validateEmail } from '../../../../utilities/validationUtils';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import BranchTable from './BranchTable';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const Branch = () => {
   const [branchId, setBranchId] = useState('');

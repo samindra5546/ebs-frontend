@@ -3,15 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import ImageDropzone from '../../components/Common/ImageDropzone';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
+import SpecialOffersTable from '../../components/Features/SpecialOffers/SpecialOffersTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
+import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
-import useUrlPagination from '../../hooks/useUrlPagination';
-import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
-import SpecialOffersTable from '../../components/Features/SpecialOffers/SpecialOffersTable';
 
 const SpecialOffers = () => {
   const [specialOffersId, setSpecialOffersId] = useState('');

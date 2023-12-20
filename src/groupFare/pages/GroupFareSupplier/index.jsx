@@ -13,12 +13,12 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareDelete from '../../hooks/useGroupFareDelete';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const GroupFareSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);

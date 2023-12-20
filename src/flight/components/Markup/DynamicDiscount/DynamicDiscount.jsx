@@ -4,11 +4,11 @@ import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
 import { validateDate } from '../../../../utilities/validationUtils';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../../Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../../Common/TripDetailsRemarksStatus';
@@ -317,7 +317,7 @@ const DynamicDiscount = () => {
               {/* Code */}
               <div className="form-group mb-3 row">
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
+                  <label htmlFor="val-discountCode" className="mb-1 ms-4 ps-1">
                     Discount Code
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -345,9 +345,7 @@ const DynamicDiscount = () => {
 
               <div className="form-group mb-3 row">
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label
-                    htmlFor="description-switch"
-                    className="mb-1 ms-4 ps-1">
+                  <label htmlFor="val-description" className="mb-1 ms-4 ps-1">
                     Description
                     <span className="text-danger">&nbsp;*</span>
                   </label>

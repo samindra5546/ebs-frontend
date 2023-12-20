@@ -13,7 +13,7 @@ import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage'
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
-import useUrlPagination from '../../hooks/useUrlPagination';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const VoidReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();

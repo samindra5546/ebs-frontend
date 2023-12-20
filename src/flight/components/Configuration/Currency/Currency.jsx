@@ -4,12 +4,12 @@ import React, { Fragment, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
-import useUrlPagination from '../../../hooks/useUrlPagination';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import CurrencyTable from './CurrencyTable';
-import useFlightCreate from '../../../hooks/useFlightCreate';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
 
 const Currency = () => {
   const inputFormRef = useRef(null);

@@ -8,10 +8,10 @@ import { getCurrentDateTime } from '../../../utilities/dateFormatter';
 import { validateDate } from '../../../utilities/validationUtils';
 import flightAPI from '../../helpers/flightAPI';
 import mutationToaster from '../../helpers/mutationToaster';
-import useUrlPagination from '../../hooks/useUrlPagination';
 import TableSearchBar from '../Common/TableComponents/TableSearchBar';
 import PageTitle from '../SharedLayouts/PageTitle';
 import SpecialCouponTable from './SpecialCouponTable';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState('');

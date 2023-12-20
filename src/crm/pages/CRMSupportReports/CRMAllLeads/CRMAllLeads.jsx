@@ -3,8 +3,8 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
 import CRMAllLeadsTable from '../../../components/CRMAllLeads/CRMAllLeadsTable';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const CRMAllLeads = () => {
   // URL Pagination data

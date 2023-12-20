@@ -35,8 +35,26 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
       headerName: 'Platform Type'
     },
     {
+      headerName: 'Banner Image',
+      field: 'bannerPath',
+      renderCell: ({ value }) =>
+        value ? (
+          <div className="">
+            <img
+              src={value ?? 'https://via.placeholder.com/150x40'}
+              alt=""
+              className="rounded d-block"
+              width={'100px'}
+              height={'40px'}
+            />
+          </div>
+        ) : (
+          <span>Not Available</span>
+        )
+    },
+    {
       headerName: 'Icon',
-      field: 'iconUrl',
+      field: 'iconPath',
       renderCell: ({ value }) =>
         value ? (
           <div className="">
@@ -54,8 +72,8 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
     },
 
     {
-      headerName: 'Background Image',
-      field: 'backgroundUrl',
+      headerName: 'Featured Image',
+      field: 'featuredIconPath',
       renderCell: ({ value }) =>
         value ? (
           <div className="">

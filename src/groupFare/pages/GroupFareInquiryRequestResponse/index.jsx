@@ -11,12 +11,12 @@ import SelectInputController from '../../../common/components/FormComponents/Sel
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../../flight/helpers/flightAPI';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import {
   dateFormatter,
   getCurrentDate,
@@ -24,9 +24,9 @@ import {
 } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import { validateDate } from '../../../utilities/validationUtils';
+import InquiryRequestSearch from '../../components/Inquiry/Response/InquiryRequestSearch';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
-import InquiryRequestSearch from '../../components/Inquiry/Response/InquiryRequestSearch';
 
 const GroupFareInquiryRequestResponse = () => {
   const { inquiryId = 0 } = useParams();
@@ -474,4 +474,3 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
-

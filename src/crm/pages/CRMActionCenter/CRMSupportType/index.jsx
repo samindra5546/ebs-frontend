@@ -6,14 +6,14 @@ import TablePagination from '../../../../flight/components/Common/TableComponent
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
-import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
-import useValidatedForm from '../../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../../utilities/helperUtils';
 import useCrmCreate from '../../../hooks/useCrmCreate';
 import useCrmDelete from '../../../hooks/useCrmDelete';
 import useCrmUpdate from '../../../hooks/useCrmUpdate';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import useValidatedForm from '../../../../common/hooks/useValidatedForm';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const CRMSupportType = () => {
   const [supportTypeIdForUpdate, setSupportTypeIdForUpdate] = useState(null);

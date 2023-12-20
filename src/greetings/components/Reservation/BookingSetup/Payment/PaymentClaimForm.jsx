@@ -3,8 +3,8 @@ import { Table } from 'react-bootstrap';
 import * as yup from 'yup';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
-import useValidatedForm from '../../../../../flight/hooks/useValidatedForm';
 import useGreetingsCreate from '../../../../hooks/useGreetingsCreate';
+import useValidatedForm from '../../../../../common/hooks/useValidatedForm';
 
 const PaymentClaimForm = ({
   bookingInfo = {},

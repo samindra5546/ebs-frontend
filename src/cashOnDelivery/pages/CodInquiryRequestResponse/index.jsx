@@ -11,19 +11,19 @@ import SelectInputController from '../../../common/components/FormComponents/Sel
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import {
   getCurrentDateTime,
   prettyDateTime
 } from '../../../utilities/dateFormatter';
 import { validateDate } from '../../../utilities/validationUtils';
+import InquiryRequestSearch from '../../components/Inquiry/Response/InquiryRequestSearch';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useCodUpdate from '../../hooks/useCodUpdate';
-import InquiryRequestSearch from '../../components/Inquiry/Response/InquiryRequestSearch';
 
 const CodInquiryRequestResponse = () => {
   const [idForEmail, setIdForEmail] = useState(false);
@@ -470,4 +470,3 @@ const CodInquiryRequestResponse = () => {
 };
 
 export default CodInquiryRequestResponse;
-
