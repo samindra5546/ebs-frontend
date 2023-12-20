@@ -404,7 +404,7 @@ const Company = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Companies List</h4>
-              <TableSearchBar />
+              <TableSearchBar placeholderText={'Enter Compnay Name'} />
             </div>
             <div className="card-body">
               <CompanyTable

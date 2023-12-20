@@ -10,7 +10,6 @@ import useFlightUpdate from '../../../../hooks/useFlightUpdate';
 import useUrlPagination from '../../../../hooks/useUrlPagination';
 import useValidatedForm from '../../../../hooks/useValidatedForm';
 import { organizationSchema } from './validation';
-import FormContainerAccordion from '../../../../components/Common/FormContainerAccordion';
 
 const Organization = () => {
   const [organizationId, setOrganizationId] = useState('');
@@ -60,7 +59,6 @@ const Organization = () => {
       onSuccess: () => {
         refetchAllOrganizations();
         clearFormData();
-        setActiveKey('');
       }
     });
   //#endregion
@@ -79,38 +77,28 @@ const Organization = () => {
     }
   };
 
-  // organization update handler
-  const setFormData = (data) => {
-    setValue('name', data?.name);
-    setFocus('name');
-
-    scrollToForm();
-  };
-
   const clearFormData = (clearForm = true) => {
+    reset();
     if (clearForm) {
-      reset();
       setOrganizationId('');
     } else {
       setFormData(organizationForUpdate);
     }
   };
+
+  // organization update handler
+  const setFormData = (data) => {
+    clearFormData();
+    setValue('name', data?.name);
+    setFocus('name');
+    scrollToForm();
+  };
+
   //#endregion
 
   return (
     <Fragment>
       <PageTitle activeMenu="Organization" motherMenu="Configuration" />
-      {/* <FormContainerAccordion
-        title={`${organizationId ? 'Update' : '+ Create'} Organization`}
-        id={organizationId}>
-        <OrganizationForm
-          control={control}
-          isLoading={orgAddLoading || orgUpdateLoading}
-          isUpdating={!!organizationId}
-          handleFormSubmit={handleFormSubmit}
-          formReset={clearFormData}
-        />
-      </FormContainerAccordion> */}
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
@@ -157,3 +145,4 @@ const Organization = () => {
 };
 
 export default Organization;
+
