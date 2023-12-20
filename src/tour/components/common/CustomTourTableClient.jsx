@@ -14,7 +14,10 @@ export const CustomTourTableClient = ({
   columns,
   title,
   data,
-  serverPagination = false
+  serverPagination = false,
+  showTitle = true,
+  showSearchBar = true,
+  showPagination = true
 }) => {
   const [filtering, setFiltering] = React.useState('');
 
@@ -44,10 +47,14 @@ export const CustomTourTableClient = ({
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">{title}</h4>
-              <TableSearchBar value={filtering} setValue={setFiltering} />
-            </div>
+            {(showTitle || showSearchBar) && (
+              <div className="card-header d-flex justify-content-between gap-2">
+                {showTitle && <h4 className="card-title">{title}</h4>}
+                {showSearchBar && (
+                  <TableSearchBar value={filtering} setValue={setFiltering} />
+                )}
+              </div>
+            )}
             <div className="card-body" style={{ paddingTop: '10px' }}>
               <div className="custom-tour-table-container">
                 <Table className="primary-table-bordered table-bordered">
@@ -104,11 +111,13 @@ export const CustomTourTableClient = ({
                 </Table>
               </div>
 
-              <TourTablePaginationClient
-                serverPagination={serverPagination}
-                tableInstance={tableInstance}
-                dataLength={data?.length ?? 0}
-              />
+              {showPagination && (
+                <TourTablePaginationClient
+                  serverPagination={serverPagination}
+                  tableInstance={tableInstance}
+                  dataLength={data?.length ?? 0}
+                />
+              )}
             </div>
           </div>
         </div>
