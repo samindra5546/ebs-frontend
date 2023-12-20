@@ -29,6 +29,7 @@ const VisaBookingSetup = () => {
   const [inquiryNum, setInquiryNum] = useState(null);
   const [defaultState, setDefaultState] = useState({
     noOfTravellers: 1,
+    totalChargePerPersonInWeb: 0,
     totalSupplierCost: 0,
     totalVisaFeeBooking: 0,
     totalServiceChargeBooking: 0,
@@ -266,12 +267,19 @@ const VisaBookingSetup = () => {
 
     setBookingId(data?.visaBookingId);
 
+    // depend on inquiry number
     setValue('dateOfInquiry', visaBookingDateFormatter(data?.dateOfInquiry));
+    setValue('countryName', data?.countryName);
+    setValue('visaEntryTypeName', data?.visaEntryTypeName);
+
+    if (bookingId && data?.visaBookingId == bookingId) {
+      handler(data);
+      return;
+    }
     setValue(
       'preferredJourneyDate',
       visaBookingDateFormatter(data?.preferredJourneyDate)
     );
-    setValue('countryName', data?.countryName);
     setValue('contactName', data?.contactName);
     setValue('phoneNumber', data?.phoneNumber);
     setValue('email', data?.email);
@@ -280,7 +288,6 @@ const VisaBookingSetup = () => {
     setValue('visaModeId', data?.visaModeId);
     setValue('visaTypeId', data?.visaTypeId);
     setValue('visaServiceName', data?.visaServiceName);
-    setValue('visaEntryTypeName', data?.visaEntryTypeName);
     setValue('totalChargePerPersonInWeb', data?.totalChargePerPersonInWeb);
     setValue(
       'totalVisaFeeBooking',
@@ -442,9 +449,6 @@ const VisaBookingSetup = () => {
         <h2>Visa Service Booking</h2>
         <CreateOrBackToList path="/visa-booking-list" title="Back to List" />
       </div>
-
-      <pre>{JSON.stringify(errors, null, 4)}</pre>
-      <pre>{JSON.stringify(getValues(), null, 4)}</pre>
 
       <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
         {activeTab === 'booking' && (
@@ -729,6 +733,7 @@ const VisaBookingSetup = () => {
                       label="Per Person Price  :"
                       conditions={{ disabled: true, readOnly: true }}
                       isRequired
+                      isFormattedValue
                     />
                     <CustomAmountInput
                       control={control}
@@ -740,7 +745,7 @@ const VisaBookingSetup = () => {
                     <CustomAmountInput
                       control={control}
                       name="totalVisaFeeBooking"
-                      defaultValue=""
+                      defaultValue={defaultState.totalVisaFeeBooking}
                       label="Visa Fee  :"
                       isRequired
                     />
@@ -778,6 +783,7 @@ const VisaBookingSetup = () => {
                       label="Total Selling Price :"
                       isRequired
                       conditions={{ disabled: true, readOnly: true }}
+                      isFormattedValue
                     />
                     <CustomAmountInput
                       control={control}
@@ -793,6 +799,7 @@ const VisaBookingSetup = () => {
                       label="Net Service Amount :"
                       isRequired
                       conditions={{ disabled: true, readOnly: true }}
+                      isFormattedValue
                     />
                     <hr />
                     <CustomAmountInput
@@ -801,7 +808,12 @@ const VisaBookingSetup = () => {
                       defaultValue=""
                       label="Total Paid Amount   :"
                       isRequired
-                      conditions={{ disabled: true, readOnly: true }}
+                      conditions={{
+                        disabled: true,
+                        readOnly: true,
+                        formattedValueOptions: { method: 'NA' }
+                      }}
+                      isFormattedValue
                     />
                     <CustomAmountInput
                       control={control}
@@ -809,7 +821,12 @@ const VisaBookingSetup = () => {
                       defaultValue=""
                       label="Total Due Amount   :"
                       isRequired
-                      conditions={{ disabled: true, readOnly: true }}
+                      conditions={{
+                        disabled: true,
+                        readOnly: true,
+                        formattedValueOptions: { method: 'NA' }
+                      }}
+                      isFormattedValue
                     />
                     <CustomAmountInput
                       control={control}
@@ -817,7 +834,12 @@ const VisaBookingSetup = () => {
                       defaultValue=""
                       label="Gross Margin   :"
                       isRequired
-                      conditions={{ disabled: true, readOnly: true }}
+                      conditions={{
+                        disabled: true,
+                        readOnly: true,
+                        formattedValueOptions: { method: 'NA' }
+                      }}
+                      isFormattedValue
                     />
                   </div>
                 </div>

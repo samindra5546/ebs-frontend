@@ -1,4 +1,5 @@
 import * as yup from 'yup';
+import { configs } from '../../../../tour/tour-configs/config';
 
 export const defaultValues = {
   isActive: false,
@@ -47,6 +48,27 @@ export const schema = yup.object().shape({
   maxStay: yup.string().required('Maximum stay is required'),
 
   processingTime: yup.string().required('Processing time is required'),
-  salesChannel: yup.number().required('Sales channel is required')
+  salesChannel: yup.number().required('Sales channel is required'),
+
+  visaFeePerPerson: yup
+    .number()
+    .typeError('Visa fee must be a number')
+    .transform((val, orig) => (orig == '' ? 0 : val))
+    .min(0, 'Visa fee must be greater than or equal to 0')
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Visa fee must be less than or equal to ${configs.MAX_INPUT_DIGIT}`
+    )
+    .required('Visa fee is required'),
+  serviceChargePerPerson: yup
+    .number()
+    .typeError('Service charge must be a number')
+    .transform((val, orig) => (orig == '' ? 0 : val))
+    .min(0, 'Service charge must be greater than or equal to 0')
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Service charge must be less than or equal to ${configs.MAX_INPUT_DIGIT}`
+    )
+    .required('Service charge is required')
 });
 
