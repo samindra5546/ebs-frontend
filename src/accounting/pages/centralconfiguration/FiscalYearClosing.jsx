@@ -7,7 +7,7 @@ import useGET from './../../hooks/use-get.hook';
 import { useForm } from 'react-hook-form';
 import CommonTable from './../../components/common/CommonTable';
 import { API } from './../../api/endpoints';
-import { dateFormatter, formatDatewithMonth } from "$utilities/dateFormatter";
+import { formatDatewithMonth } from "$utilities/dateFormatter";
 import accountingAxiosInstance from "../../../accounting/utils/accountingAxiosInstance";
 import { toast } from 'react-toastify';
 import CreateVoucherReviewPost from './../../components/voucher/voucherReview/CreateVoucherReviewPost';
@@ -189,9 +189,6 @@ function FiscalYearClosing() {
 
     const { data } = singleFiscalYearResponse?.data ?? {};
 
-    console.log('st: ', formatDatewithMonth(data?.fromDate));
-    console.log('et: ', formatDatewithMonth(data?.endDate));
-
     setCalStartDate(new Date(data?.fromDate || null));
     setCalEndDate(new Date(data?.toDate || null));
     setFiscalYearInfo(data);
@@ -210,8 +207,6 @@ function FiscalYearClosing() {
       });
     }
   }
-
-
 
   useEffect(() => {
     if (fiscaldata) {
@@ -322,7 +317,9 @@ function FiscalYearClosing() {
                     </div>
 
                     <div className="col-12 text-center mt-0 pt-0">
-                      <button onClick={handleConfirmYearClose} className="btn btn-primary">
+                      <button onClick={handleConfirmYearClose} className="btn btn-primary"
+                      disabled={isLoading || fiscalLoading}
+                      >
                         Confirm Year Close
                       </button>
                     </div>
