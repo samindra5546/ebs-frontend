@@ -10,8 +10,8 @@ import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import formatDate from '../common/dateFormatter';
-import InquiryHistoryList from './InquiryHistoryList';
 import CustomDatePicker from '../hook-form-components/CustomDatePicker';
+import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -132,7 +132,7 @@ const InquirySetup = () => {
 
   // TourinquiryResponseHistoryListById
   const {
-    isLoading: tourInquiryResponseLoading,
+    isLoading: inquiryHistoryListLoading,
     refetch: responseHistoryRefetch,
     data: inquiryHistoryListById
   } = useTourQuery(
@@ -531,12 +531,12 @@ const InquirySetup = () => {
       </div>
 
       <Fragment>
-        <div className="card">
-          <InquiryHistoryList
-            dataLoading={false}
+        
+        <div>
+          <InquiryHistoryListComponent
+            dataLoading={inquiryHistoryListLoading}
             data={inquiryHistoryListById}
-            page={page}
-            size={size}
+         
           />
         </div>
       </Fragment>

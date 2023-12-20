@@ -200,3 +200,8 @@
     }
   }
 }
+
+// rsuite Date Picker
+.modal ~ .rs-date-picker-date-menu {
+  z-index: 999999;
+}

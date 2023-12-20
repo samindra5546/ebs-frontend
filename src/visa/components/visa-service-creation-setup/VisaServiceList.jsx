@@ -121,7 +121,13 @@ const VisaServiceList = () => {
     }),
     columnHelper.accessor('salesChannel', {
       header: () => <span>Sales Channel</span>,
-      cell: (props) => <>{props.getValue()}</>
+      cell: (p) => (
+        <>
+          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
+            {p.getValue()}
+          </div>
+        </>
+      )
     }),
     columnHelper.accessor('isActive', {
       header: () => <span>Status</span>,
