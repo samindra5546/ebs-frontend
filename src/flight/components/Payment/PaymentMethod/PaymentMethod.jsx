@@ -70,7 +70,10 @@ const PaymentMethod = () => {
             return parseInt(value) >= 0;
           }
         )
-        .matches(/^([0-9][0-9]?|100)$/, 'Maximum number limit 0 to 100')
+        .matches(
+          /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/,
+          'Maximum number limit 0 to 100 and maximum decimal 2 digit'
+        )
         .required('Gateway charge rate is required'),
       isCash: yup.string().trim().required('Is Card is required'),
       isBank: yup.string().trim().required('Is Bank is required'),
@@ -115,7 +118,10 @@ const PaymentMethod = () => {
             return parseInt(value) >= 0;
           }
         )
-        .matches(/^([0-9][0-9]?|100)$/, 'Maximum number limit 0 to 100')
+        .matches(
+          /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/,
+          'Maximum number limit 0 to 100 and maximum decimal 2 digit'
+        )
         .required('Gateway charge rate is required'),
       isCash: yup.string().trim().required('Is Card is required'),
       logo: yup.lazy((value) => {
