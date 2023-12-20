@@ -38,7 +38,10 @@ export const schema = yup.object().shape({
     .required('Country name is required'),
   inheritFrom: yup.object().notRequired(),
 
-  visaServiceName: yup.string().required('Visa service name is required'),
+  visaServiceName: yup
+    .string()
+    .required('Visa service name is required')
+    .max(100, 'Name must be at most 100 characters'),
   visaModeId: yup.number().required('Visa mode is required'),
 
   visaTypeId: yup.number().required('Visa type is required'),
