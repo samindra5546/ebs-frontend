@@ -19,9 +19,11 @@ import flightAPI from '../../../flight/helpers/flightAPI';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import {
   dateFormatter,
-  getCurrentDate
+  getCurrentDate,
+  getCurrentDateTime
 } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
+import { validateDate } from '../../../utilities/validationUtils';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
@@ -42,10 +44,15 @@ const GroupFareInquiryRequestResponse = () => {
         .transform((p, o) => (o === '' ? null : p))
         .integer('Class must be a whole number')
         .required('Class is required'),
-      journeyDate: yup.string().required('Journey date is required'),
-      returnDate: yup.string().when('tripType', (value, schema) => {
+      tripType: yup
+        .number('Trip type is required')
+        .transform((p, o) => (o === '' ? null : p)),
+      journeyDate: validateDate().required('The field cannot be left blank.'),
+      returnDate: validateDate().when('tripType', (value, schema) => {
         return value[0] !== 1
-          ? schema.required('Return date is required')
+          ? schema
+              .required('Return date is required')
+              .min(yup.ref('journeyDate'), 'Must be greater than journey date')
           : schema.notRequired();
       }),
       numberOfTravelers: yup
@@ -65,12 +72,9 @@ const GroupFareInquiryRequestResponse = () => {
             .trim()
             .required('Response message is required')
             .max(200, 'Response message should be less than 200 characters'),
-          nextReminderDate: yup
-            .string()
-            .required('Next reminder date is required'),
-          tripType: yup
-            .number('Trip type is required')
-            .transform((p, o) => (o === '' ? null : p))
+          nextReminderDate: validateDate()
+            .required('Next reminder date is required')
+            .min(getCurrentDateTime(), 'Must be greater than current date time')
         })
         .required()
     })

@@ -6,13 +6,14 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
+import { validateDate } from '../../../utilities/validationUtils';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
-import useUrlPagination from '../../hooks/useUrlPagination';
 import { commaText } from '../../helpers/utilities';
+import useUrlPagination from '../../hooks/useUrlPagination';
 
 const RefundReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -47,21 +48,10 @@ const RefundReport = () => {
   );
 
   const filter_schema = yup.object({
-    fromDate: yup.string().trim().required('From date is required'),
-    toDate: yup
-      .string()
-      .trim()
+    fromDate: validateDate().required('From date is required'),
+    toDate: validateDate()
       .required('To date is required')
-      .test(
-        'greater than from data',
-        'To date must be greater than from date',
-        (value, context) => {
-          if (context?.parent?.fromDate > value) {
-            return false;
-          }
-          return true;
-        }
-      )
+      .min(yup.ref('fromDate'), 'To date must be greater than from date')
   });
 
   //  Hook form for  validation  and  form  handling //

@@ -7,6 +7,7 @@ import ReactSelectInputController from '../../../../../../common/components/Form
 import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
 import SwitchInputController from '../../../../../../common/components/FormComponents/SwitchInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
+import { getCurrentDateTime } from '../../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 
 const FlightDetailsForm = ({ control = {} }) => {
@@ -17,7 +18,8 @@ const FlightDetailsForm = ({ control = {} }) => {
   } = useFieldArray({
     control,
     name: 'flightDetails',
-    exact: true
+    exact: true,
+    keyName: 'flightDetailsId'
   });
 
   const passengerDetails = useWatch({
@@ -67,11 +69,17 @@ const FlightDetailsForm = ({ control = {} }) => {
     },
     {
       name: 'depatureDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      props: {
+        min: getCurrentDateTime()
+      }
     },
     {
       name: 'arivalDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      props: {
+        min: getCurrentDateTime()
+      }
     },
     {
       name: 'airlineId',
@@ -144,10 +152,14 @@ const FlightDetailsForm = ({ control = {} }) => {
         </button>
       </div>
       <div>
-        {flightDetails?.map((_, index) => {
+        {flightDetails?.map(({ flightDetailsId = '' }, index) => {
           return (
-            <div key={index} className="row">
-              {index !== 0 && <hr className="mt-3" />}
+            <div key={flightDetailsId} className="row">
+              {index !== 0 && (
+                <div>
+                  <hr className="mt-3" />
+                </div>
+              )}
               <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
                 <h6 className="m-0">
                   <u>Segment {index + 1}:</u>

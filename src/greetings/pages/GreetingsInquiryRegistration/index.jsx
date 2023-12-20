@@ -13,7 +13,10 @@ import {
   getCurrentDate,
   prettyDateTime
 } from '../../../utilities/dateFormatter';
-import { validateEmail } from '../../../utilities/validationUtils';
+import {
+  validateDate,
+  validateEmail
+} from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
@@ -33,7 +36,7 @@ const GreetingsInquiryRegistration = () => {
       phone: yup.string().required('Customer phone number is required'),
       email: validateEmail().required('Customer email is required'),
       airportCode: yup.string().required('The field cannot be left blank.'),
-      flightDate: yup.string().required('Flight date is required'),
+      flightDate: validateDate().required('Flight date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')

@@ -20,6 +20,7 @@ import {
   getCurrentDateTime,
   prettyDateTime
 } from '../../../utilities/dateFormatter';
+import { validateDate } from '../../../utilities/validationUtils';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
 
@@ -44,7 +45,7 @@ const GreetingsInquiryRequestResponse = () => {
             .string()
             .trim()
             .required('Flight number is required'),
-          flightDate: yup.string().required('Flight date is required'),
+          flightDate: validateDate().required('Flight date is required'),
           airportCode: yup.string().required('Airport is required')
         })
         .required(),
@@ -59,9 +60,9 @@ const GreetingsInquiryRequestResponse = () => {
             .trim()
             .required('Response message is required')
             .max(200, 'Response message should be less than 200 characters'),
-          nextReminderDate: yup
-            .string()
+          nextReminderDate: validateDate()
             .required('Next reminder date is required')
+            .min(getCurrentDateTime(), 'Must be greater than current date time')
         })
         .required()
     })

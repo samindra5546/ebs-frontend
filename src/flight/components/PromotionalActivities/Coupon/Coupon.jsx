@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import { getCurrentDateTime } from '../../../../utilities/dateFormatter';
+import { validateDate } from '../../../../utilities/validationUtils';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
 import useUrlPagination from '../../../hooks/useUrlPagination';
@@ -111,8 +112,10 @@ const Coupon = () => {
           return true;
         }
       ),
-    validFrom: yup.string().required('Valid From is required'),
-    validTo: yup.string().required('Valid To is required'),
+    validFrom: validateDate().required('Valid From is required'),
+    validTo: validateDate()
+      .required('Valid To is required')
+      .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
     couponPaymentMethods: yup
       .array()
       .of(

@@ -16,7 +16,11 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
+import {
+  getCurrentDateTime,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
+import { validateDate } from '../../../utilities/validationUtils';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useCodUpdate from '../../hooks/useCodUpdate';
 
@@ -38,8 +42,7 @@ const CodInquiryRequestResponse = () => {
         .required('Cabin class is required'),
       originAirportCode: yup.string().required('From airport is required'),
       destinationAirportCode: yup.string().required('To airport is required'),
-      journeyDate: yup.string().required('Journey date is required'),
-      returnDate: yup.string().required('Journey date is required'),
+      journeyDate: validateDate().required('Journey date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
@@ -57,9 +60,9 @@ const CodInquiryRequestResponse = () => {
             .trim()
             .required('Response message is required')
             .max(200, 'Response message should be less than 200 characters'),
-          nextReminderDate: yup
-            .string()
+          nextReminderDate: validateDate()
             .required('Next reminder date is required')
+            .min(getCurrentDateTime(), 'Must be greater than current date time')
         })
         .required()
     })
