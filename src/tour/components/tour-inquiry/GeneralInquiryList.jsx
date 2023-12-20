@@ -222,7 +222,7 @@ const GeneralInquiryList = ({
   const generalInquiryActionFn = (row) => {
     return (
       <>
-        <div className="d-flex gap-1 justify-content-center">
+        <div className="d-flex gap-2 justify-content-center">
           <BookingAction
             onCLick={() =>
               navigate(PACKAGE_BOOKING, {
@@ -309,14 +309,21 @@ const GeneralInquiryList = ({
       header: () => <span>Next Reminder Date</span>,
       cell: (p) => (
         <div
-          className="text-break d-flex gap-1 justify-content-center"
+          className="text-break d-flex justify-content-center"
           style={{ whiteSpace: 'pre-line' }}>
           {p.getValue()}
         </div>
       )
     }),
     columnHelper.accessor('requirement', {
-      header: () => <span>Requirement</span>
+      header: () => <span>Requirement</span>,
+      cell: (p) => (
+        <div
+          className="text-break d-flex justify-content-center"
+          style={{ whiteSpace: 'pre-line' }}>
+          {p.getValue()}
+        </div>
+      )
     }),
     columnHelper.accessor('customerTypes', {
       header: () => <span>Customer Type</span>,
@@ -334,7 +341,9 @@ const GeneralInquiryList = ({
 
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
-      cell: ({ row }) => generalInquiryActionFn(row)
+      cell: ({ row }) => (
+        <div style={{ padding: '5px' }}>{generalInquiryActionFn(row)}</div>
+      )
     })
   ];
   return (

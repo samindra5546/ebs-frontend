@@ -49,7 +49,10 @@ const StepThree = ({
           .required('Element required'),
         startTime: yup.string().required('Start Time required'),
         endTime: yup.string().optional().nullable(),
-        description: yup.string().optional(),
+        description: yup
+          .string()
+          .max(250, 'Itinerary description must be at most 250 characters')
+          .optional(),
         itineraryContents: yup
           .array()
           .of(

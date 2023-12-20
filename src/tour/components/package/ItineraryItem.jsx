@@ -106,19 +106,15 @@ const ItineraryItem = ({
           </div>
         </div>
 
-        <div className="row mb-3">
-          <div className="col-lg-12">
-            <div className="form-group mb-3">
-              <label className="col-form-label">Itinerary Description</label>
-              <div className="">
-                <CustomEditor
-                  control={control}
-                  name={`itineraries.${index}.description`}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+        <CustomInput
+          control={control}
+          name={`itineraries.${index}.description`}
+          label="Itinerary Description"
+          isMultiline
+          labelCls="col-lg-2"
+          fieldCls="col-lg-10"
+          conditions={{ rows: 2 }}
+        />
       </div>
       <div className="mt-5 relative">
         {isLoadingContent && (
@@ -141,3 +137,4 @@ const ItineraryItem = ({
 };
 
 export default ItineraryItem;
+
