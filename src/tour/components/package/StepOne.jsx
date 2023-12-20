@@ -9,7 +9,8 @@ import { packageStepOneSchema } from './packageSchema';
 
 import {
   CustomInput,
-  CustomSelect
+  CustomSelect,
+  CustomDatePicker
 } from '../../components/hook-form-components/index';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 
@@ -429,29 +430,21 @@ const StepOne = ({
                   <div className="col-lg-8">
                     <div className="row align-items-center">
                       <div className="col-lg-6">
-                        <CustomInput
-                          defaultValue={stepOneData?.packageStartDate}
+                        <CustomDatePicker
                           control={control}
                           name="packageStartDate"
-                          type="date"
-                          label="Start"
+                          min={isEditMode ? null : new Date()}
+                          readOnly={isEditMode}
+                          dateOnly
                           hideLabel
-                          conditions={{
-                            min: isEditMode
-                              ? null
-                              : new Date()?.toISOString()?.split('T')?.[0],
-                            disabled: isEditMode
-                          }}
                         />
                       </div>
 
                       <div className="col-lg-6">
-                        <CustomInput
-                          defaultValue={stepOneData?.packageEndDate}
+                        <CustomDatePicker
                           control={control}
                           name="packageEndDate"
-                          type="date"
-                          label="End"
+                          dateOnly
                           hideLabel
                         />
                       </div>
