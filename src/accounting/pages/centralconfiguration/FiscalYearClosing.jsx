@@ -39,13 +39,17 @@ function FiscalYearClosing() {
     endDate: null,
     chartOfAccountId: 0,
   });
+  const [calStartDate, setCalStartDate] = useState(null);
+  const [calEndDate, setCalEndDate] = useState(null);
   const [disableFiscalYearBtn, setDisableFiscalYearBtn] = useState(true);
   const [transactionNumbers, setTransactionNumbers] = useState([]);
 
-  const { data: fiscaldata, isLoading: fiscalLoading } = useGET(
+  // get fiscal year dropdown data
+  const { data: fiscaldata, isLoading: fiscalLoading, refetch: fiscalYearRefetch } = useGET(
     fiscaldropdownyear + '?isActive=true'
   );
 
+  // get all transactions data [table data]
   const { data, isLoading, refetch } = useGET(GetAllTransaction + `PageNumber=${page}&PageSize=${size}&IsBranchWise=false&IsUserWise=false&IsClosingYear=true`, searchValues);
 
   // to get voucher info posting data
@@ -77,11 +81,13 @@ function FiscalYearClosing() {
       setTransactionNumbers(_transactionNumber)
       
       if (Object.keys(txnResponse?.data?.data).length > 0) {
-        console.log('dd: ', txnResponse?.data?.data);
         setIsOpenVoucher(true)
       } else {
         setIsOpenVoucher(false);
       }
+
+      // refetch transaction table data
+      refetch();
     } catch (error) {
       toast.error(ErrorResponseHandler(error))
       setIsOpenVoucher(false)
@@ -132,6 +138,8 @@ function FiscalYearClosing() {
 
           await accountingAxiosInstance.put(UpdateFiscalYear, inputData);
           refetch();
+          fiscalYearRefetch();
+          setIsOpenVoucher(false);
         } catch (error) {
           toast.error(ErrorResponseHandler(error))
         }
@@ -161,6 +169,7 @@ function FiscalYearClosing() {
     { label: 'General Particular', className: 'w-25', key: 'genParticular' }
   ];
 
+  // table actions
   const handleView = async (item) => {
     fetchPrePostingTrasaction(item?.id)
   };
@@ -174,11 +183,17 @@ function FiscalYearClosing() {
     }
   ];
 
+  // side effects
   async function getFiscalYearData(id) {
     const singleFiscalYearResponse = await accountingAxiosInstance.get(GetSingleFiscalYear + id);
 
     const { data } = singleFiscalYearResponse?.data ?? {};
 
+    console.log('st: ', formatDatewithMonth(data?.fromDate));
+    console.log('et: ', formatDatewithMonth(data?.endDate));
+
+    setCalStartDate(new Date(data?.fromDate || null));
+    setCalEndDate(new Date(data?.toDate || null));
     setFiscalYearInfo(data);
     setDisableFiscalYearBtn(false)
 
@@ -186,8 +201,8 @@ function FiscalYearClosing() {
       Object.keys(data).map(() => {
         const _fiscalYearInfo = {
           name: data?.['name'],
-          startDate: new Date(data?.['fromDate']),
-          endDate: new Date(data?.['toDate']),
+          startDate: data?.['fromDate'],
+          endDate: data?.['toDate'],
           chartOfAccountId: data?.chartofAccountId,
         }
 
@@ -195,6 +210,8 @@ function FiscalYearClosing() {
       });
     }
   }
+
+
 
   useEffect(() => {
     if (fiscaldata) {
@@ -232,7 +249,7 @@ function FiscalYearClosing() {
                   <CommonInputFields
                     label="Financial Year Name"
                     name={'financialYearName'}
-                    placeholder={fiscalYearInfo?.name ?? ""}
+                    placeholder={fiscalYearInfo?.name || "No financial year is available"}
                     required={true}
                     disabled={true}
                     type={'text'}
@@ -251,12 +268,13 @@ function FiscalYearClosing() {
                       </span>
                     </div>
                     <DatePicker
-                      selected={fiscalYearInfo?.startDate}
+                      selected={calStartDate}
                       disabled={true}
                       selectsStart
-                      startDate={fiscalYearInfo?.startDate}
+                      startDate={calStartDate}
                       className="form-control input-datepicker cursor-pointer"
                       placeholderText="DD-MM-YYYY"
+                      dateFormat={'dd MMM, yyyy'}
                     />
                   </div>
                 </div>
@@ -271,13 +289,13 @@ function FiscalYearClosing() {
                       </span>
                     </div>
                     <DatePicker
-                      selected={fiscalYearInfo?.endDate}
+                      selected={calEndDate}
                       disabled={true}
-                      // onChange={(date) => setStartDate(date)}
                       selectsStart
-                      startDate={fiscalYearInfo?.endDate}
+                      startDate={calEndDate}
                       className="form-control input-datepicker cursor-pointer"
                       placeholderText="DD-MM-YYYY"
+                      dateFormat={'dd MMM, yyyy'}
                     />
                   </div>
                 </div>
@@ -314,6 +332,8 @@ function FiscalYearClosing() {
                 )}
 
                 <div className="col-12 mt-5">
+                  <h4>Year Closing Transactions: </h4>
+
                   <CommonTable
                     headings={headings}
                     data={data?.data}

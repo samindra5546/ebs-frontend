@@ -203,38 +203,519 @@ const ServiceWiseSubsidiaryGLMappnigForOtherService = () => {
     },
   ];
 
+  
+  // {
+  //   label: "GL Code",
+  //   name: "accNo",
+  //   placeholder: "GL code",
+  //   required: true,
+  // },
+  // {
+  //   label: "GL Name",
+  //   name: "accParentName",
+  //   type: "text",
+  //   placeholder: "GL Name",
+  //   required: false,
+  //   disabled: true,
+  // },
+
   const fieldList = [
     {
       groupName: 'Tour',
       fields: [
-      //   row1: [
-      //   {
-      //     label: "Tour Package Cost",
-      //     name: "accParent",
-      //     type: "autocomplete",
-      //     inputDisable: true,
-      //     dataLabel: "accountNo",
-      //     dataValue: "accountNo",
-      //     placeholder: "Enter Tour Package Cost",
-      //     required: true,
-      //   },
-      //   {
-      //     label: "GL Code",
-      //     name: "accNo",
-      //     placeholder: "GL code",
-      //     required: true,
-      //   },
-      //   {
-      //     label: "GL Name",
-      //     name: "accParentName",
-      //     type: "text",
-      //     placeholder: "GL Name",
-      //     required: false,
-      //     disabled: true,
-      //   },
-      // ]
+        {
+          tourPackageCost: [
+            {
+              label: "Tour Package Cost",
+              name: "accParent",
+              type: "autocomplete",
+              inputDisable: true,
+              dataLabel: "accountNo",
+              dataValue: "accountNo",
+              placeholder: "Enter Tour Package Cost",
+              required: true,
+            },
+          ],
+          tourPackageSales: [
+            {
+              label: "Tour Package Sales",
+              name: "accParent",
+              type: "autocomplete",
+              inputDisable: true,
+              dataLabel: "accountNo",
+              dataValue: "accountNo",
+              placeholder: "Enter Tour Package Sales",
+              required: true,
+            },
+            {
+              label: "GL Code",
+              name: "accNo",
+              placeholder: "GL code",
+              required: true,
+            },
+            {
+              label: "GL Name",
+              name: "accParentName",
+              type: "text",
+              placeholder: "GL Name",
+              required: false,
+              disabled: true,
+            },
+          ],
+          tourPackageSupplierPayable: [
+            {
+              label: "Tour Package-Supplier Payable",
+              name: "accParent",
+              type: "autocomplete",
+              inputDisable: true,
+              dataLabel: "accountNo",
+              dataValue: "accountNo",
+              placeholder: "Enter Tour Package-Supplier Payable",
+              required: true,
+            },
+            {
+              label: "GL Code",
+              name: "accNo",
+              placeholder: "GL code",
+              required: true,
+            },
+            {
+              label: "GL Name",
+              name: "accParentName",
+              type: "text",
+              placeholder: "GL Name",
+              required: false,
+              disabled: true,
+            },
+          ],
+        }
       ]
-    }
+    },
+    // {
+    //   groupName: 'Hajj/Umrah Package',
+    //   fields: [
+    //     {
+    //       servicePurchaseCost: [
+    //         {
+    //           label: "Service Purchase Cost",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Purchase Cost",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //       serviceSales: [
+    //         {
+    //           label: "Service Sales",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Sales",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //       serviceSupplierPayable: [
+    //         {
+    //           label: "Service Supplier Payable",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Supplier Payable",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //     }
+    //   ]
+    // },
+    // {
+    //   groupName: 'Visa',
+    //   fields: [
+    //     {
+    //       servicePurchaseCost: [
+    //         {
+    //           label: "Service Purchase Cost",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Purchase Cost",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //       serviceSales: [
+    //         {
+    //           label: "Service Sales",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Sales",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //       serviceSupplierPayable: [
+    //         {
+    //           label: "Service Supplier Payable",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Supplier Payable",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //     }
+    //   ]
+    // },
+    // {
+    //   groupName: 'Meet & Greet',
+    //   fields: [
+    //     {
+    //       servicePurchaseCost: [
+    //         {
+    //           label: "Service Purchase Cost",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Purchase Cost",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //       serviceSales: [
+    //         {
+    //           label: "Service Sales",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Sales",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //       serviceSupplierPayable: [
+    //         {
+    //           label: "Service Supplier Payable",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Supplier Payable",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //     }
+    //   ]
+    // },
+    // {
+    //   groupName: 'Group Fare',
+    //   fields: [
+    //     {
+    //       servicePurchaseCost: [
+    //         {
+    //           label: "Service Purchase Cost",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Purchase Cost",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //       serviceSales: [
+    //         {
+    //           label: "Service Sales",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Sales",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //       serviceSupplierPayable: [
+    //         {
+    //           label: "Service Supplier Payable",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Supplier Payable",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //     }
+    //   ]
+    // },
+    // {
+    //   groupName: 'Travel Insurance',
+    //   fields: [
+    //     {
+    //       servicePurchaseCost: [
+    //         {
+    //           label: "Service Purchase Cost",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Purchase Cost",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //       serviceSales: [
+    //         {
+    //           label: "Service Sales",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Sales",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //       serviceSupplierPayable: [
+    //         {
+    //           label: "Service Supplier Payable",
+    //           name: "accParent",
+    //           type: "autocomplete",
+    //           inputDisable: true,
+    //           dataLabel: "accountNo",
+    //           dataValue: "accountNo",
+    //           placeholder: "Enter Service Supplier Payable",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Code",
+    //           name: "accNo",
+    //           placeholder: "GL code",
+    //           required: true,
+    //         },
+    //         {
+    //           label: "GL Name",
+    //           name: "accParentName",
+    //           type: "text",
+    //           placeholder: "GL Name",
+    //           required: false,
+    //           disabled: true,
+    //         },
+    //       ],
+    //     }
+    //   ]
+    // }
   ];
 
   // styles
@@ -272,6 +753,7 @@ const ServiceWiseSubsidiaryGLMappnigForOtherService = () => {
                 closebtn={handleCloseForm}
                 editItem={editItem}
                 title={title}
+                fieldList={fieldList}
                 refetch={refetch}
               />
             )}

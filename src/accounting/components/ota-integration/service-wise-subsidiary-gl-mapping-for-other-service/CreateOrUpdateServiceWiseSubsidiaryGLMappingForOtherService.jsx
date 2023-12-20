@@ -1,14 +1,23 @@
 import React from 'react'
 import { useForm } from 'react-hook-form';
+import { Col } from 'react-bootstrap';
+import { CustomFieldLayout } from '../../common/CommonInputFields';
+import { Controller } from 'react-hook-form';
+import { InputGroup } from 'react-bootstrap';
+import { Form } from 'react-bootstrap';
+import { allowOnlyIntegerNumber } from './../../../utils/commonFunc';
 
-const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = () => {
+const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
+  fieldList
+}) => {
 
   const {
     register,
     reset,
     control,
     handleSubmit,
-    formState: {error}
+    watch,
+    formState: { errors }
   } = useForm({
     defaultValue: {}
   });
@@ -26,10 +35,9 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = () => {
             action="#"
             method="post"
             onSubmit={handleSubmit(onSubmit)}>
-            <div className="row px-5 d-flex align-items-center justify-content-center">
-
-              {/* fields */}
-              
+            <div className="row mx-0 px-0 d-flex align-items-center justify-content-center">
+              <Col xs={12} sm={4}>
+              </Col>
             </div>
           </form>
         </div>
