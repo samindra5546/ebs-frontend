@@ -31,6 +31,7 @@ const GeneralInquiryList = ({
   const [generalInquiryId, setGeneralInquiryId] = useState(null);
   const [inquiryId, setInquiryId] = useState(null);
   const [inquiryLocation, setInquiryLocation] = useState(null);
+  const [inquiryStatus, setInquiryStatus] = useState(null);
   const [name, setName] = useState(null);
   const [mobileNumber, setMobileNumber] = useState(null);
   const [searchedResult, setSearchedResult] = useState([]);
@@ -113,7 +114,7 @@ const GeneralInquiryList = ({
       location: yup.array().of(yup.object()).optional().nullable(),
       mobile: yup.array().of(yup.object()).optional().nullable(),
       name: yup.array().of(yup.object()).optional().nullable(),
-      status: yup.number().optional().nullable(),
+      status: yup.array().of(yup.object()).optional().nullable(),
       fromDate: yup.string().nullable().optional(),
       toDate: yup.string().optional().nullable()
     })
@@ -206,7 +207,7 @@ const GeneralInquiryList = ({
       ? (searchParam.name = data?.name?.map((item) => item?.value))
       : (searchParam.name = null);
     data?.status
-      ? (searchParam.status = data?.status)
+      ? (searchParam.status = data?.status?.map((item) => item?.value))
       : (searchParam.status = null);
     data?.fromDate
       ? (searchParam.startDate = new Date(data?.fromDate).toISOString())
@@ -355,6 +356,7 @@ const GeneralInquiryList = ({
         setInquiryLocation={setInquiryLocation}
         setMobileNumber={setMobileNumber}
         setName={setName}
+        setInquiryStatus={setInquiryStatus}
         isTour={false}
         packageNames={null}
         inquiryNumbers={inquiryNumbers}

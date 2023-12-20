@@ -42,9 +42,12 @@ const BookedPackageListComponent = () => {
   const [name, setName] = useState(null);
   const [mobileNumber, setMobileNumber] = useState(null);
   const [packageName, setPackageName] = useState(null);
+  const [bookingStatus, setBookingStatus] = useState(0);
+  const [paymentStatus, setPaymentStatus] = useState(0);
   const [searchedResult, setSearchedResult] = useState([]);
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [isDateSelected, setIsDateSelected] = useState(false);
+  const [bookingDateSelected, setBookingDateSelected] = useState(false);
 
   const { data: inquiryNumbers } = useTourQuery(
     [inquiryId, hajjUmrahPackage],
@@ -56,6 +59,40 @@ const BookedPackageListComponent = () => {
       isHajjUmrah: hajjUmrahPackage
     }
   );
+
+  const bookingStatuses = [
+    {
+      value: 1,
+      label: 'Requested'
+    },
+    {
+      value: 2,
+      label: 'Pending'
+    },
+    {
+      value: 3,
+      label: 'Confirmed'
+    },
+    {
+      value: 4,
+      label: 'Cancelled'
+    }
+  ];
+
+  const paymentStatuses = [
+    {
+      value: 1,
+      label: 'Unpaid'
+    },
+    {
+      value: 2,
+      label: 'Partially Paid'
+    },
+    {
+      value: 3,
+      label: 'Fully Paid'
+    }
+  ];
 
   const { data: bookingNumbers } = useTourQuery(
     [inquiryId, hajjUmrahPackage],
@@ -119,8 +156,8 @@ const BookedPackageListComponent = () => {
       mobile: yup.array().of(yup.object()).optional().nullable(),
       name: yup.array().of(yup.object()).optional().nullable(),
       package: yup.array().of(yup.object()).optional().nullable(),
-      bookingStatus: yup.number().optional().nullable(),
-      paymentStatus: yup.number().optional().nullable(),
+      bookingStatus: yup.array().of(yup.object()).optional().nullable(),
+      paymentStatus: yup.array().of(yup.object()).optional().nullable(),
       fromDate: yup.string().nullable().optional(),
       toDate: yup.string().optional().nullable()
     })
@@ -131,6 +168,7 @@ const BookedPackageListComponent = () => {
             value !== null && value !== undefined && typeof value !== 'boolean'
           );
         });
+        console.log(nonNullFields);
         if (isDateSelected && (!values.fromDate || !values.toDate)) {
           return schema.createError({
             path: 'date',
@@ -175,7 +213,9 @@ const BookedPackageListComponent = () => {
     package: null,
     status: null,
     fromDate: null,
-    toDate: null
+    toDate: null,
+    bookingStatus: null,
+    paymentStatus: null
   };
 
   const {
@@ -230,10 +270,14 @@ const BookedPackageListComponent = () => {
       ? (searchParam.packageId = data?.package?.map((item) => item?.id))
       : (searchParam.packageId = null);
     data?.bookingStatus
-      ? (searchParam.bookingStatus = data?.bookingStatus)
+      ? (searchParam.bookingStatus = data?.bookingStatus?.map(
+          (item) => item?.value
+        ))
       : (searchParam.bookingStatus = null);
     data?.paymentStatus
-      ? (searchParam.paymentStatus = data?.paymentStatus)
+      ? (searchParam.paymentStatus = data?.paymentStatus?.map(
+          (item) => item?.value
+        ))
       : (searchParam.paymentStatus = null);
     if (typeof data?.isBookingDate === 'boolean' && isDateSelected) {
       if (!data?.isBookingDate) {
@@ -508,14 +552,20 @@ const BookedPackageListComponent = () => {
           setMobileNumber={setMobileNumber}
           setName={setName}
           setPackageName={setPackageName}
+          setBookingStatus={setBookingStatus}
+          setPaymentStatus={setPaymentStatus}
           isHajj={hajjUmrahPackage}
           setIsDateSelected={setIsDateSelected}
+          bookingDateSelected={bookingDateSelected}
+          setBookingDateSelected={setBookingDateSelected}
           packageNames={packageNames}
           inquiryNumbers={inquiryNumbers}
           bookingNumbers={bookingNumbers}
           inquiryLocations={inquiryLocations}
           customerNames={customerNames}
           contactNumbers={contactNumbers}
+          bookingStatuses={bookingStatuses}
+          paymentStatuses={paymentStatuses}
           control={control}
           resetForm={resetForm}
           handleSubmit={handleSubmit}

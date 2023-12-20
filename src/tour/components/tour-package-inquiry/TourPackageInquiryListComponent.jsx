@@ -35,6 +35,7 @@ const TourPackageInquiryListComponent = () => {
   const [queryState, setQueryState] = useState(0);
   const [inquiryId, setInquiryId] = useState(null);
   const [inquiryLocation, setInquiryLocation] = useState(null);
+  const [inquiryStatus, setInquiryStatus] = useState(null);
   const [name, setName] = useState(null);
   const [mobileNumber, setMobileNumber] = useState(null);
   const [packageName, setPackageName] = useState(null);
@@ -103,7 +104,7 @@ const TourPackageInquiryListComponent = () => {
       mobile: yup.array().of(yup.object()).optional().nullable(),
       name: yup.array().of(yup.object()).optional().nullable(),
       package: yup.array().of(yup.object()).optional().nullable(),
-      status: yup.number().optional().nullable(),
+      status: yup.array().of(yup.object()).optional().nullable(),
       fromDate: yup.string().nullable().optional(),
       toDate: yup.string().optional().nullable()
     })
@@ -201,7 +202,7 @@ const TourPackageInquiryListComponent = () => {
       ? (searchParam.packageId = data?.package?.map((item) => item?.id))
       : (searchParam.packageId = null);
     data?.status
-      ? (searchParam.status = data?.status)
+      ? (searchParam.status = data?.status?.map((item) => item?.value))
       : (searchParam.status = null);
     data?.fromDate
       ? (searchParam.startDate = new Date(data?.fromDate).toISOString())
@@ -465,6 +466,7 @@ const TourPackageInquiryListComponent = () => {
           setMobileNumber={setMobileNumber}
           setName={setName}
           setPackageName={setPackageName}
+          setInquiryStatus={setInquiryStatus}
           isTour={true}
           isHajj={hajjUmrahPackage}
           packageNames={packageNames}
