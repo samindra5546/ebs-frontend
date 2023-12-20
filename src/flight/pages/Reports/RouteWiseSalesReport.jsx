@@ -6,6 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import { validateDate } from '../../../utilities/validationUtils';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
@@ -55,8 +56,10 @@ const RouteWiseSalesReport = () => {
   };
 
   const filter_schema = yup.object({
-    fromDate: yup.string().trim().required('From date is required'),
-    toDate: yup.string().trim().required('To date is required')
+    fromDate: validateDate().required('From date is required'),
+    toDate: validateDate()
+      .required('To date is required')
+      .min(yup.ref('fromDate'), 'To date must be greater than from date')
   });
 
   //  Hook form for  validation  and  form  handling //

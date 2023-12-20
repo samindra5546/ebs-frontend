@@ -2,23 +2,24 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
 import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
+import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
 import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../../hooks/useGreetingsDelete';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
-import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
-import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
-import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
-import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
-import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const GreetingsAssignee = () => {
   const [show, setShow] = useState(false);
@@ -31,6 +32,18 @@ const GreetingsAssignee = () => {
     .object()
     .shape({
       assigneeName: yup.string().required('Assignee Name is required'),
+      email: yup
+        .string()
+        .notRequired()
+        .test('validateEmail', 'Invalid email address', (value) => {
+          if (value) {
+            return /^[a-zA-Z0-9](?!.*[._-]{2})[a-zA-Z0-9._-]*[a-zA-Z0-9]?@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,6}$/.test(
+              value
+            );
+          }
+
+          return true;
+        }),
       designation: yup.string().required('Designation is required'),
       organization: yup.string().required('Organization is required')
     })
@@ -45,9 +58,8 @@ const GreetingsAssignee = () => {
       required: true
     },
     {
-      name: 'phone',
-      label: 'Phone Number',
-      controller: PhoneNumberInputController
+      name: 'designation',
+      required: true
     },
     {
       name: 'email',
@@ -57,8 +69,9 @@ const GreetingsAssignee = () => {
       }
     },
     {
-      name: 'designation',
-      required: true
+      name: 'phone',
+      label: 'Phone Number',
+      controller: PhoneNumberInputController
     },
     {
       name: 'organization',
@@ -91,10 +104,36 @@ const GreetingsAssignee = () => {
   //#endregion
 
   //#region Greetings Queries
-
   const searchFields = [
     {
       name: 'assigneeCode'
+    },
+    {
+      name: 'Phone',
+      label: 'Phone Number'
+    },
+    {
+      name: 'Designation'
+    },
+    {
+      name: 'Organization'
+    },
+    {
+      name: 'IsActive',
+      label: 'Status',
+      controller: SelectInputController,
+      inputProps: {
+        options: [
+          {
+            id: 'true',
+            name: 'Active'
+          },
+          {
+            id: 'false',
+            name: 'Inactive'
+          }
+        ]
+      }
     }
   ];
 

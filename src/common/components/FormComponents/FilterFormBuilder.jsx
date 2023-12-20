@@ -1,8 +1,8 @@
 import React from 'react';
 import { useForm } from 'react-hook-form';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import TextInputController from './TextInputController';
+import useUrlPagination from '../../hooks/useUrlPagination';
 
 const FilterFormBuilder = ({
   searchFields = [],

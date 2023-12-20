@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
-import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
 import CRMAdvanceFilterIcon from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilterIcon';
 import CRMAdvanceFilter from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilter';
 import { useQuery } from '@tanstack/react-query';
 import CRMRequestsAssignedTable from '../../../components/CRMRequestsAssigned/CRMRequestsAssignedTable';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const CRMRequestsAssigned = () => {
   // URL Pagination data

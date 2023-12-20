@@ -8,7 +8,6 @@ import {
   timeFormatter
 } from '../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
@@ -16,6 +15,7 @@ import PageTitle from '../../SharedLayouts/PageTitle';
 import { notifyError } from '../../SharedLayouts/Toaster';
 import AdvanceFilterIcon from '../../Common/AdvanceFilter/AdvanceFilterIcon';
 import AdvanceFilter from '../../Common/AdvanceFilter/AdvanceFilter';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const CancelledTickets = () => {
   const { page, size, searchParam } = useUrlPagination();

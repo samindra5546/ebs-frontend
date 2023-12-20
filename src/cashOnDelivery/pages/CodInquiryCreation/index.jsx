@@ -9,12 +9,15 @@ import SelectInputController from '../../../common/components/FormComponents/Sel
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
-import { validateEmail } from '../../../utilities/validationUtils';
+import {
+  validateDate,
+  validateEmail
+} from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useCodCreate from '../../hooks/useCodCreate';
 import useCodUpdate from '../../hooks/useCodUpdate';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 
 const CodInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
@@ -36,11 +39,10 @@ const CodInquiryCreation = () => {
         .required('Cabin class is required'),
       originAirportCode: yup.string().required('From airport is required'),
       destinationAirportCode: yup.string().required('To airport is required'),
-      journeyDate: yup.string().required('Journey date is required'),
-      returnDate: yup.string().notRequired(),
+      journeyDate: validateDate().required('Journey date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
-        .typeError('Number of travellers must be a number')
+        .typeError('Number of travellers is required')
         .integer('Number of travellers must be a whole number')
         .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required')

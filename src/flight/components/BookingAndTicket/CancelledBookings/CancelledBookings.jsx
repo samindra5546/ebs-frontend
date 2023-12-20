@@ -6,12 +6,12 @@ import {
   dateFormatter,
   timeFormatter
 } from '../../../../utilities/dateFormatter';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import ReactPagination from '../../SharedLayouts/ReactPagination';
 import { notifyError } from '../../SharedLayouts/Toaster';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const columns = [
   {

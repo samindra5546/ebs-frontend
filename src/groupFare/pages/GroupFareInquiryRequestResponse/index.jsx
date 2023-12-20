@@ -16,14 +16,16 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../../flight/helpers/flightAPI';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import {
   dateFormatter,
-  getCurrentDate
+  getCurrentDate,
+  getCurrentDateTime
 } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
+import { validateDate } from '../../../utilities/validationUtils';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const GroupFareInquiryRequestResponse = () => {
   const [idForEmail, setIdForEmail] = useState(false);
@@ -42,35 +44,37 @@ const GroupFareInquiryRequestResponse = () => {
         .transform((p, o) => (o === '' ? null : p))
         .integer('Class must be a whole number')
         .required('Class is required'),
-      journeyDate: yup.string().required('Journey date is required'),
-      returnDate: yup.string().when('tripType', (value, schema) => {
+      tripType: yup
+        .number('Trip type is required')
+        .transform((p, o) => (o === '' ? null : p)),
+      journeyDate: validateDate().required('The field cannot be left blank.'),
+      returnDate: validateDate().when('tripType', (value, schema) => {
         return value[0] !== 1
-          ? schema.required('Return date is required')
+          ? schema
+              .required('Return date is required')
+              .min(yup.ref('journeyDate'), 'Must be greater than journey date')
           : schema.notRequired();
       }),
       numberOfTravelers: yup
         .number('Number of travellers is required')
-        .typeError('Number of travellers must be a number')
+        .typeError('Number of travellers is required')
         .integer('Number of travellers must be a whole number')
         .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required'),
       inquiryResponseDto: yup
         .object({
           inquiryStatus: yup
-            .number('Common Supplier is required')
-            .required('Common Supplier is required')
+            .number('Inquiry Status is required')
+            .required('Inquiry Status is required')
             .transform((p, o) => (o === '' ? null : p)),
           responseMessage: yup
             .string()
             .trim()
             .required('Response message is required')
             .max(200, 'Response message should be less than 200 characters'),
-          nextReminderDate: yup
-            .string()
-            .required('Next reminder date is required'),
-          tripType: yup
-            .number('Trip type is required')
-            .transform((p, o) => (o === '' ? null : p))
+          nextReminderDate: validateDate()
+            .required('Next reminder date is required')
+            .min(getCurrentDateTime(), 'Must be greater than current date time')
         })
         .required()
     })

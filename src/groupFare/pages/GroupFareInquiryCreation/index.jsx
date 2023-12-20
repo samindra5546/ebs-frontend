@@ -10,7 +10,6 @@ import SimpleFormActions from '../../../common/components/FormComponents/SimpleF
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../../flight/helpers/flightAPI';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import {
   getCurrentDate,
   prettyDateTime
@@ -19,10 +18,14 @@ import {
   convertToTitleCase,
   scrollToForm
 } from '../../../utilities/helperUtils';
-import { validateEmail } from '../../../utilities/validationUtils';
+import {
+  validateDate,
+  validateEmail
+} from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 
 const GroupFareInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
@@ -67,10 +70,12 @@ const GroupFareInquiryCreation = () => {
         .transform((p, o) => (o === '' ? null : p))
         .integer('Class must be a whole number')
         .required('Class is required'),
-      journeyDate: yup.string().required('Journey date is required'),
-      returnDate: yup.string().when('tripType', (value, schema) => {
+      journeyDate: validateDate().required('The field cannot be left blank.'),
+      returnDate: validateDate().when('tripType', (value, schema) => {
         return value[0] !== 1
-          ? schema.required('Return date is required')
+          ? schema
+              .required('Return date is required')
+              .min(yup.ref('journeyDate'), 'Must be greater than journey date')
           : schema.notRequired();
       }),
       numberOfTravelers: yup

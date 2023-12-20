@@ -8,12 +8,15 @@ import ReactSelectInputController from '../../../common/components/FormComponent
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
-import { validateEmail } from '../../../utilities/validationUtils';
+import {
+  validateDate,
+  validateEmail
+} from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 
 const InsuranceInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
@@ -28,8 +31,10 @@ const InsuranceInquiryCreation = () => {
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
-      journeyDate: yup.string().required('Journey date is required'),
-      returnDate: yup.string().required('Return date is required'),
+      journeyDate: validateDate().required('Journey date is required'),
+      returnDate: validateDate()
+        .required('Return date is required')
+        .min(yup.ref('journeyDate'), 'Must be greater than journey date'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
