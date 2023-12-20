@@ -317,7 +317,7 @@ const DynamicDiscount = () => {
               {/* Code */}
               <div className="form-group mb-3 row">
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label htmlFor="val-name" className="mb-1 ms-4 ps-1">
+                  <label htmlFor="val-discountCode" className="mb-1 ms-4 ps-1">
                     Discount Code
                     <span className="text-danger">&nbsp;*</span>
                   </label>
@@ -345,9 +345,7 @@ const DynamicDiscount = () => {
 
               <div className="form-group mb-3 row">
                 <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-                  <label
-                    htmlFor="description-switch"
-                    className="mb-1 ms-4 ps-1">
+                  <label htmlFor="val-description" className="mb-1 ms-4 ps-1">
                     Description
                     <span className="text-danger">&nbsp;*</span>
                   </label>
