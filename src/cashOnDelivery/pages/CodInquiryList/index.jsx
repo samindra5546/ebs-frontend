@@ -147,11 +147,7 @@ const CodInquiryList = () => {
   const { mutateAsync: inquiryDeclineMutationAsync } = useCodUpdate({
     endpoint: `/api/CashOnDeliveryInquiry/CODInqueryStatusUpdateForDeclined?RequestId=${inquiryIdForDecline}`,
     onSuccess: () => {
-      handleDeclineMailSend(inquiryIdForDecline);
       allInquiriesRefetch();
-    },
-    onError: () => {
-      setInquiryIdForDecline(null);
     }
   });
 

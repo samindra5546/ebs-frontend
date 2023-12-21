@@ -195,14 +195,16 @@ const CodInquiryRequestResponse = () => {
       required: true,
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDateTime()
       }
     },
     {
       name: 'returnDate',
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDateTime()
       }
     },
     {
@@ -338,7 +340,7 @@ const CodInquiryRequestResponse = () => {
             <button
               className="btn btn-warning shadow btn-xs sharp"
               title="Send Email"
-              onClick={() => setIdForEmail(inquiryId)}>
+              onClick={() => setIdForEmail(row?.id)}>
               <i className="fas fa-envelope"></i>
             </button>
           </div>
