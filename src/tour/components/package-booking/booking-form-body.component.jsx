@@ -100,7 +100,6 @@ export const BookingFormBody = ({
     discount,
     tourCode,
     inquiryLocation,
-    // otherPolicy,
     discountType,
     adultInformation,
     childInformation,
@@ -116,7 +115,6 @@ export const BookingFormBody = ({
       'discount',
       'tourCode',
       'inquiryLocation',
-      // 'otherPolicy',
       'discountType',
       'adultInformation',
       'childInformation',
@@ -304,9 +302,9 @@ export const BookingFormBody = ({
         ...prev,
         perPersonCostPrice: fetchedFormData?.perPersonCost,
         // defaultMarkup: fetchedFormData?.defaultMarkup,
-        totalPackageSalesPriceAfterDiscount: Math.ceil(
-          fetchedFormData?.packageNetPrice
-        ),
+        totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice
+          ? Math.ceil(fetchedFormData?.packageNetPrice)
+          : null,
         totalDue: Math.ceil(fetchedFormData?.totalDue),
         totalPaid: fetchedFormData?.totalPaid || 0
       }));
@@ -319,15 +317,7 @@ export const BookingFormBody = ({
         noOfInfants: fetchedFormData?.noOfInfants || 0
       }));
       setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
-      // setValue(
-      //   'defaultMarkupType',
-      //   fetchedFormData?.isPackageDefaultMarkupInPercentage === true ||
-      //     fetchedFormData?.isPackageDefaultMarkupInPercentage === null
-      //     ? 2
-      //     : 1
-      // );
       if (fetchedFormData?.bookingNumber !== null) {
-        console.log('from booking');
         setValue(
           'currentMarkupType',
           fetchedFormData?.isCurrentMarkUpBookingInPercentage === true ||
@@ -336,7 +326,6 @@ export const BookingFormBody = ({
             : 1
         );
       } else if (fetchedFormData?.bookingNumber === null) {
-        console.log('from inquiry');
         setValue(
           'currentMarkupType',
           fetchedFormData?.isPackageCurrentMarkUpInPercentage === true ||
@@ -470,7 +459,7 @@ export const BookingFormBody = ({
       defaultMarkup: nonInputPaymentValues.defaultMarkup,
       currentMarkup: data?.currentMarkup,
       packageSalesPrice: data?.totalPackageSalesPrice,
-      isDiscountInPercentage: discountType !== 1,
+      isDiscountInPercentage: parseInt(discountType) !== 1,
       isPackageDefaultMarkupInPercentage:
         fetchedFormData?.isPackageDefaultMarkupInPercentage,
       IsPackageCurrentMarkUpInPercentage:
@@ -1608,7 +1597,7 @@ export const BookingFormBody = ({
                 <div className="col-12">
                   <TourSmallTextDisplay
                     name="perPersonCostPrice"
-                    label="Per Person Cost Price :"
+                    label="Package Cost Price (Per Person) :"
                     value={nonInputPaymentValues.perPersonCostPrice?.toFixed(2)}
                     currency="BDT"
                     isRequired
@@ -1621,13 +1610,14 @@ export const BookingFormBody = ({
                     label="Discounted Package Sales Price (Per Person in Web) :"
                     currency="BDT"
                     isRequired
+                    isDisabled
                     register={register}
                     errors={errors}
                   />
 
                   <TourSmallInput
                     name="packageCostPrice"
-                    label="Package Cost Price :"
+                    label="Total Package Cost Price :"
                     currency="BDT"
                     isRequired
                     register={register}
@@ -1670,7 +1660,7 @@ export const BookingFormBody = ({
 
                   <TourSmallTextDisplay
                     name="packagePriceAfterDefaultMarkup"
-                    label="Package Price (Default Markup) :"
+                    label="Total Package Price After Default Markup :"
                     value={nonInputPaymentValues.packagePriceAfterDefaultMarkup?.toFixed(
                       2
                     )}
