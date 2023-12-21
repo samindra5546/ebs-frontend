@@ -30,7 +30,10 @@ const TravellersInformation = ({ control }) => {
     },
     {
       name: 'dateOfBirth',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'passportNumber'

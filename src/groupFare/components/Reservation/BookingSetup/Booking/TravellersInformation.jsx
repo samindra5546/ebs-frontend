@@ -36,7 +36,10 @@ const TravellersInformation = ({ control }) => {
     },
     {
       name: 'dateOfBirth',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'nationalityId',
@@ -51,7 +54,10 @@ const TravellersInformation = ({ control }) => {
     },
     {
       name: 'passportExpireDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     }
   ];
 
@@ -130,3 +136,5 @@ const TravellersInformation = ({ control }) => {
 };
 
 export default TravellersInformation;
+
+
