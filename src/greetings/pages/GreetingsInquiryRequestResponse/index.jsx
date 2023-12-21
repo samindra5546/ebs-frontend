@@ -11,6 +11,7 @@ import SelectInputController from '../../../common/components/FormComponents/Sel
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
@@ -20,14 +21,21 @@ import {
   prettyDateTime
 } from '../../../utilities/dateFormatter';
 import { validateDate } from '../../../utilities/validationUtils';
+import InquiryRequestSearch from '../../components/Inquiry/Response/InquiryRequestSearch';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const GreetingsInquiryRequestResponse = () => {
+  const { inquiryId = 0 } = useParams();
   const [idForEmail, setIdForEmail] = useState(false);
   const { page, size } = useUrlPagination();
-  const { inquiryId } = useParams();
+  const [bookingIdQuery, setBookingIdQuery] = useState(inquiryId);
+  const [bookingCodeQuery, setBookingCodeQuery] = useState('');
+
+  const handleBookingCodeChange = (code = '') => {
+    setBookingCodeQuery(code);
+    setBookingIdQuery(0);
+  };
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
@@ -83,23 +91,6 @@ const GreetingsInquiryRequestResponse = () => {
   ]);
 
   const formInputs = [
-    {
-      name: 'inquiryRegistration.requestCode',
-      label: 'Request Id',
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
-      name: 'inquiryRegistration.requestDate',
-      label: 'Request Date',
-      controller: DatePickerController,
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
-    },
     {
       name: 'inquiryRegistration.customerName',
       label: 'Customer Name',
@@ -223,7 +214,9 @@ const GreetingsInquiryRequestResponse = () => {
     refetch: refetchInquiryRequestDetails
   } = useQuery(
     [
-      `/api/Inquiry/GetGreetingBookingInfoForInquiryResponse?GreetingBookingId=${inquiryId}`
+      `/api/Inquiry/GetGreetingBookingInfoForInquiryResponse?BookingId=${bookingIdQuery}&BookingCode=${bookingCodeQuery}`,
+      bookingIdQuery,
+      bookingCodeQuery
     ],
     {
       refetchOnReconnect: false,
@@ -332,49 +325,80 @@ const GreetingsInquiryRequestResponse = () => {
         motherMenu="Inquiry & Bookings"
       />
 
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Package Inquiry Info</h4>
-        </div>
-        <div className="card-body">
-          {inquiryRequestDetailsLoading ? (
-            <CustomLoading fullscreen={false} />
-          ) : (
-            <form onSubmit={handleSubmit(handleFormSubmit)}>
-              <SimpleFormBuilder
-                isSingleColumn
-                control={control}
-                formInputs={formInputs}
-              />
+      <InquiryRequestSearch
+        bookingCodeQuery={inquiryRequestDetails?.requestCode}
+        bookingDate={inquiryRequestDetails?.requestDate}
+        handleBookingCodeChange={handleBookingCodeChange}
+      />
 
-              <SimpleFormActions
-                isSingleColumn
-                saveText="Save Response"
-                onFormReset={handleFormReset}
-                isLoading={inquiryResponseMutationLoading}
-              />
-            </form>
+      {!bookingIdQuery && !bookingCodeQuery ? (
+        <div className="card alert alert-warning" role="alert">
+          <p className="m-0">
+            Provide <strong>Request ID</strong> to get booking info
+          </p>
+        </div>
+      ) : inquiryRequestDetailsLoading ? (
+        <div className="card alert alert-warning" role="alert">
+          <CustomLoading fullscreen={false} />
+        </div>
+      ) : (
+        <div>
+          {!inquiryRequestDetails?.requestCode ? (
+            <div className="card alert alert-danger" role="alert">
+              <p className="m-0">
+                Booking with provided <strong>Request ID</strong> is not found
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="card">
+                <div className="card-header">
+                  <h4 className="card-title">Package Inquiry Info</h4>
+                </div>
+                <div className="card-body">
+                  {inquiryRequestDetailsLoading ? (
+                    <CustomLoading fullscreen={false} />
+                  ) : (
+                    <form onSubmit={handleSubmit(handleFormSubmit)}>
+                      <SimpleFormBuilder
+                        isSingleColumn
+                        control={control}
+                        formInputs={formInputs}
+                      />
+
+                      <SimpleFormActions
+                        isSingleColumn
+                        saveText="Save Response"
+                        onFormReset={handleFormReset}
+                        isLoading={inquiryResponseMutationLoading}
+                      />
+                    </form>
+                  )}
+                </div>
+              </div>
+              <div className="card">
+                <div className="card-header">
+                  <h4 className="card-title">Inquiry History List</h4>
+                </div>
+                <div className="card-body">
+                  <CustomTable
+                    columns={tableColumns}
+                    data={allInquiryRequestResponseHistory?.data}
+                    tableLoading={allInquiryRequestResponseHistoryLoading}
+                  />
+
+                  <TablePagination
+                    totalPages={allInquiryRequestResponseHistory?.totalPages}
+                    totalRecords={
+                      allInquiryRequestResponseHistory?.totalRecords
+                    }
+                  />
+                </div>
+              </div>
+            </>
           )}
         </div>
-      </div>
-
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Inquiry History List</h4>
-        </div>
-        <div className="card-body">
-          <CustomTable
-            columns={tableColumns}
-            data={allInquiryRequestResponseHistory?.data}
-            tableLoading={allInquiryRequestResponseHistoryLoading}
-          />
-
-          <TablePagination
-            totalPages={allInquiryRequestResponseHistory?.totalPages}
-            totalRecords={allInquiryRequestResponseHistory?.totalRecords}
-          />
-        </div>
-      </div>
+      )}
 
       {!!idForEmail && (
         <SendInquiryResponseEmail

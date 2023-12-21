@@ -72,6 +72,9 @@ const HotDealsTable = ({
             <th scope="col" className="">
               Is Trending
             </th>
+            <th scope="col" className="">
+              Status
+            </th>
             <th scope="col" className="text-center" style={{ width: '7%' }}>
               Action
             </th>
@@ -93,7 +96,8 @@ const HotDealsTable = ({
                   serviceCodeName,
                   webUrl,
                   imageUrl,
-                  isTrending
+                  isTrending,
+                  isActive
                 } = item;
 
                 return (
@@ -117,6 +121,19 @@ const HotDealsTable = ({
                       ) : (
                         <div className="d-flex align-items-center">
                           <i className="fa fa-circle text-danger me-1"></i> No
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      {isActive ? (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i>{' '}
+                          Active
+                        </div>
+                      ) : (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i>{' '}
+                          Inactive
                         </div>
                       )}
                     </td>
@@ -157,3 +174,4 @@ const HotDealsTable = ({
 };
 
 export default HotDealsTable;
+
