@@ -2,6 +2,7 @@ import { lazy } from '@loadable/component';
 import DynamicDiscount from './components/Markup/DynamicDiscount/DynamicDiscount';
 import B2CService from './pages/Features/B2CService';
 import TicketIssueReport from './pages/Reports/TicketIssueReport.jsx';
+import Blogs from './pages/Features/Blogs.jsx';
 const RBDWiseSalesReport = lazy(
   () => import('./pages/Reports/RBDWiseSalesReport.jsx')
 );
@@ -534,6 +535,10 @@ const FlightRoutes = [
   {
     path: 'common-supplier',
     element: <CommonSupplier />
+  },
+  {
+    path: 'blogs',
+    element: <Blogs />
   }
 ];
 
