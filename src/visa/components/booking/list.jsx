@@ -9,7 +9,8 @@ import * as yup from 'yup';
 import FormLabel from '../../../tour/components/common/FormLabel';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import {
-  CustomInput,
+  CustomDatePicker,
+  CustomSearchable,
   CustomSelect
 } from '../../../tour/components/hook-form-components';
 import { useDebounce } from '../../hooks/useDebounce';
@@ -21,9 +22,12 @@ import { VisaBookingListColumns } from './list-table';
 const VisaBookingList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [inquirySearch, setInquirySearch] = useState('');
+  const [customerNameSearch, setCustomerNameSearch] = useState('');
   // const [queries, setQueries] = useState();
 
-  const advanceSearchDefault = {};
+  const advanceSearchDefault = {
+    isBookingDate: false
+  };
   const advanceSearchSchema = yup.object().shape({});
 
   const {
@@ -67,6 +71,7 @@ const VisaBookingList = () => {
   });
 
   const debouncedInquirySearchTerm = useDebounce(inquirySearch, 500);
+  const debouncedCustomerNameSearchTerm = useDebounce(customerNameSearch, 500);
 
   const { data: inquiryData, isLoading: isInquiryDataLoading } = useVisaQuery(
     ['inquiry-number', debouncedInquirySearchTerm],
@@ -100,13 +105,26 @@ const VisaBookingList = () => {
     }
   );
   const { data: customerNames, isLoading: isCustomerNamesLoading } =
-    useVisaQuery(['customer-names'], '/visaBooking/customerName/dropDown', {
-      enabled: isModalOpen
-    });
+    useVisaQuery(
+      ['customer-names', debouncedCustomerNameSearchTerm],
+      '/visaBooking/customerName/dropDown',
+      {
+        enabled: isModalOpen
+      },
+      {
+        customerName: debouncedCustomerNameSearchTerm
+      }
+    );
 
   const handleSearchInquiry = (newValue, action) => {
     if (action?.action == 'input-change') {
       setInquirySearch(newValue);
+    }
+  };
+
+  const handleCustomerNameSearch = (newValue, action) => {
+    if (action?.action == 'input-change') {
+      setCustomerNameSearch(newValue);
     }
   };
 
@@ -118,7 +136,8 @@ const VisaBookingList = () => {
     if (data?.mode) queries.visaModeId = data?.mode?.map((item) => item?.id);
     if (data?.country)
       queries.countryId = data?.country?.map((item) => item?.id);
-    if (data?.customerName) queries.customerName = data?.customerName;
+    if (data?.customerName?.name)
+      queries.customerName = data?.customerName?.name;
     if (data?.fromDate)
       queries.fromDate = new Date(data?.fromDate).toISOString();
     if (data?.toDate) queries.toDate = new Date(data?.toDate).toISOString();
@@ -177,7 +196,10 @@ const VisaBookingList = () => {
           <Modal.Header>
             <Modal.Title>Advance Search</Modal.Title>
             <IoIosCloseCircleOutline
-              onClick={() => setIsModalOpen(false)}
+              onClick={() => {
+                reset();
+                refetchVisaBookingList();
+              }}
               style={{
                 width: '32px',
                 height: '32px',
@@ -188,7 +210,7 @@ const VisaBookingList = () => {
           </Modal.Header>
           <Modal.Body>
             <form>
-              <div className="row g-4">
+              <div className="row g-4 position-relative">
                 <div className="col-lg-6">
                   <CustomSelect
                     control={control}
@@ -251,12 +273,13 @@ const VisaBookingList = () => {
                   />
                 </div>
                 <div className="col-lg-6">
-                  <CustomSelect
+                  <CustomSearchable
                     control={control}
                     name="customerName"
                     label="Booking Customer Name"
                     options={customerNames}
                     inlineLabel={false}
+                    handleSearch={handleCustomerNameSearch}
                     conditions={{
                       getOptionLabel: (option) => option?.displayName,
                       getOptionValue: (option) => option?.name,
@@ -265,29 +288,56 @@ const VisaBookingList = () => {
                   />
                 </div>
                 <div className="col-lg-6">
-                  <FormLabel title="Date Range" />
-                  <div className="row">
-                    <div className="col-lg-6">
-                      <CustomInput
-                        control={control}
-                        name="fromDate"
-                        type="date"
-                        hideLabel
-                      />
-                    </div>
-                    <div className="col-lg-6">
-                      <CustomInput
-                        control={control}
-                        name="toDate"
-                        type="date"
-                        hideLabel
-                      />
-                    </div>
+                  <div>
+                    <FormLabel title="Date Type" />
+                    <Controller
+                      name="isBookingDate"
+                      control={control}
+                      render={({ field: { value, onChange } }) => (
+                        <div>
+                          <div className="form-check form-check-inline cursor-pointer">
+                            <input
+                              className="form-check-input me-0"
+                              type="radio"
+                              value={false}
+                              checked={value === false}
+                              onChange={() => {
+                                onChange(false);
+                              }}
+                              id="isBookingDate1"
+                            />
+                            <label
+                              className="form-check-label"
+                              htmlFor="isBookingDate1">
+                              Inquiry Date
+                            </label>
+                          </div>
+                          <div className="form-check form-check-inline cursor-pointer">
+                            <input
+                              className="form-check-input me-0"
+                              type="radio"
+                              value={true}
+                              checked={value === true}
+                              onChange={() => {
+                                onChange(true);
+                              }}
+                              id="isBookingDate2"
+                            />
+                            <label
+                              className="form-check-label"
+                              htmlFor="isBookingDate2">
+                              Booking Date
+                            </label>
+                          </div>
+                        </div>
+                      )}
+                    />
                   </div>
                 </div>
+
                 <div className="col-lg-6">
                   <div>
-                    <FormLabel title="Status" />
+                    <FormLabel title="Payment Status" />
                     <Controller
                       name="status"
                       control={control}
@@ -349,51 +399,26 @@ const VisaBookingList = () => {
                     />
                   </div>
                 </div>
+
                 <div className="col-lg-6">
-                  <div>
-                    <FormLabel title="Date Type" />
-                    <Controller
-                      name="isBookingDate"
-                      control={control}
-                      render={({ field: { value, onChange } }) => (
-                        <div>
-                          <div className="form-check form-check-inline cursor-pointer">
-                            <input
-                              className="form-check-input me-0"
-                              type="radio"
-                              value={false}
-                              checked={value === false}
-                              onChange={() => {
-                                onChange(false);
-                              }}
-                              id="isBookingDate1"
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="isBookingDate1">
-                              Inquiry Date
-                            </label>
-                          </div>
-                          <div className="form-check form-check-inline cursor-pointer">
-                            <input
-                              className="form-check-input me-0"
-                              type="radio"
-                              value={true}
-                              checked={value === true}
-                              onChange={() => {
-                                onChange(true);
-                              }}
-                              id="isBookingDate2"
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="isBookingDate2">
-                              Booking Date
-                            </label>
-                          </div>
-                        </div>
-                      )}
-                    />
+                  <FormLabel title="Date Range" />
+                  <div className="row">
+                    <div className="col-lg-6">
+                      <CustomDatePicker
+                        control={control}
+                        name="fromDate"
+                        dateOnly
+                        hideLabel
+                      />
+                    </div>
+                    <div className="col-lg-6">
+                      <CustomDatePicker
+                        control={control}
+                        name="toDate"
+                        hideLabel
+                        dateOnly
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
