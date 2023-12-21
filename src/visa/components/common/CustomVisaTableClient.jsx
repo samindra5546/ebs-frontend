@@ -108,16 +108,6 @@ export const CustomVisaTableClient = ({
                 </Table>
               </div>
 
-              {/* 
-              
-              
-                  "pageNumber": 1,
-                  "pageSize": 10,
-                  "totalPages": 2,
-                  "totalElements": 17,
-
-              */}
-
               <VisaTablePaginationClient
                 tableInstance={tableInstance}
                 dataLength={serverPagination ? serverTotal : data?.length ?? 0}
