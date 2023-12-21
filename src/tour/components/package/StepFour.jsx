@@ -512,13 +512,6 @@ const StepFour = ({
               />
               <CustomAmountInput
                 control={control}
-                defaultValue={stepFourDefaultData?.netPrice}
-                label="Discounted Package Sales Price (Per person in Web):"
-                isRequired
-                name="netPrice"
-              />
-              <CustomAmountInput
-                control={control}
                 value={dataGeneralPolicy?.defaultMarkup}
                 label="Default Mark Up :"
                 name="defaultMarkup"
