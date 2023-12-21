@@ -5,10 +5,14 @@ import DatePickerController from '../../../../../../common/components/FormCompon
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
-import SwitchInputController from '../../../../../../common/components/FormComponents/SwitchInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 import { getCurrentDateTime } from '../../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
+
+const FLIGHT_GROUPS = new Array(5).fill(null).map((_, index) => ({
+  id: index + 1,
+  name: `Group ${index + 1}`
+}));
 
 const FlightDetailsForm = ({ control = {} }) => {
   const {
@@ -111,16 +115,17 @@ const FlightDetailsForm = ({ control = {} }) => {
       name: 'travelTime'
     },
     {
-      name: 'techStops',
+      name: 'group',
+      controller: SelectInputController,
       props: {
-        type: 'number'
+        options: FLIGHT_GROUPS
       }
     },
     {
-      name: 'isReturning',
-      controller: SwitchInputController,
+      name: 'techStops',
+      required: false,
       props: {
-        defaultValue: false
+        type: 'number'
       }
     }
   ];
@@ -178,13 +183,14 @@ const FlightDetailsForm = ({ control = {} }) => {
                 ({
                   name,
                   label,
+                  required = true,
                   controller: InputController = TextInputController,
                   props = {}
                 }) => (
                   <div className="col-xl-6 form-group mb-2 row " key={name}>
                     <div className="col-lg-4">
                       <FormInputLabel
-                        required
+                        required={required}
                         label={label || convertToTitleCase(name)}
                         inputName={`flightDetails[${index}].${name}`}
                       />
