@@ -22,6 +22,7 @@ import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { AdvanceSearchComponentForInquiry } from '../tour-inquiry/AdvanceSearchComponentForInquiry';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -35,6 +36,7 @@ const TourPackageInquiryListComponent = () => {
   const [queryState, setQueryState] = useState(0);
   const [searchedResult, setSearchedResult] = useState([]);
   const [isSearchOn, setIsSearchOn] = useState(false);
+  const { page: page, size: size } = useTourUrlPagination();
   const [searchState, setSearchState] = useState({
     inquiryId: '',
     bookingNumber: '',
@@ -115,13 +117,13 @@ const TourPackageInquiryListComponent = () => {
         if (values.fromDate && !values.toDate) {
           return schema.createError({
             path: 'toDate',
-            message: 'To Date cannot be blank when from Date is set'
+            message: `'To Date' cannot be blank when 'From Date' is set`
           });
         } else if (values.toDate && !values.fromDate) {
           if (!values.fromDate) {
             return schema.createError({
               path: 'fromDate',
-              message: 'From Date cannot be blank when To Date is set'
+              message: `'From Date' cannot be blank when 'To Date' is set`
             });
           }
         } else if (values.fromDate && values.toDate) {
@@ -130,13 +132,13 @@ const TourPackageInquiryListComponent = () => {
           if (fromDate > toDate) {
             return schema.createError({
               path: 'fromDate',
-              message: 'From Date cannot be larger than To Date'
+              message: `'From Date' cannot be larger than 'To Date'`
             });
           }
         } else if (nonNullFields.length === 0) {
           return schema.createError({
             path: 'search',
-            message: ' At least one field must be filled'
+            message: 'At least one field must be filled'
           });
         }
         return true;
@@ -172,7 +174,7 @@ const TourPackageInquiryListComponent = () => {
   };
 
   const { mutate } = useTourPost(
-    `/tourInquiries/tourPackageInquiries/search?page=${1}&size=${1000}
+    `/tourInquiries/tourPackageInquiries/search?page=${page}&size=${size}
     &isUmrah=${hajjUmrahPackage}`,
     {
       onSuccess: (data) => {
@@ -237,7 +239,7 @@ const TourPackageInquiryListComponent = () => {
     refetch: tourPackageRefetch
   } = useTourQuery(
     ['packageQueryManual', queryState],
-    `/tourInquiries/getAllInquiriesByInquiryFor?page=${1}&size=${1000}&isUmrah=${hajjUmrahPackage}`
+    `/tourInquiries/getAllInquiriesByInquiryFor?page=${page}&size=${size}&isUmrah=${hajjUmrahPackage}`
   );
 
   // decline mutate
@@ -478,6 +480,7 @@ const TourPackageInquiryListComponent = () => {
             columns={PackageInquiryColumns}
             data={isSearchOn ? searchedResult : packageInquiries?.content}
             title="Tour Package Inquiry List"
+            serverPagination={true}
           />
         )}
       </div>

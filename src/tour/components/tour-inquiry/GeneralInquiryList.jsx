@@ -19,6 +19,7 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 
 const GeneralInquiryList = ({
   allGeneralInquiries,
@@ -31,6 +32,7 @@ const GeneralInquiryList = ({
   const [generalInquiryId, setGeneralInquiryId] = useState(null);
   const [searchedResult, setSearchedResult] = useState([]);
   const [isSearchOn, setIsSearchOn] = useState(false);
+  const { page: page, size: size } = useTourUrlPagination();
   const [searchState, setSearchState] = useState({
     inquiryId: '',
     bookingNumber: '',
@@ -126,13 +128,13 @@ const GeneralInquiryList = ({
         if (values.fromDate && !values.toDate) {
           return schema.createError({
             path: 'toDate',
-            message: 'To Date cannot be blank when from Date is set'
+            message: `'To Date' cannot be blank when 'From Date' is set`
           });
         } else if (values.toDate && !values.fromDate) {
           if (!values.fromDate) {
             return schema.createError({
               path: 'fromDate',
-              message: 'From Date cannot be blank when To Date is set'
+              message: `'From Date' cannot be blank when 'To Date' is set`
             });
           }
         } else if (values.fromDate && values.toDate) {
@@ -141,13 +143,13 @@ const GeneralInquiryList = ({
           if (fromDate > toDate) {
             return schema.createError({
               path: 'fromDate',
-              message: 'From Date cannot be larger than To Date'
+              message: `'From Date' cannot be larger than 'To Date'`
             });
           }
         } else if (nonNullFields.length === 0) {
           return schema.createError({
             path: 'search',
-            message: ' At least one field must be filled'
+            message: 'At least one field must be filled'
           });
         }
         return true;
@@ -182,7 +184,7 @@ const GeneralInquiryList = ({
   };
 
   const { mutate } = useTourPost(
-    `/tourInquiries/generalInquiries/search?page=${1}&size=${1000}`,
+    `/tourInquiries/generalInquiries/search?page=${page}&size=${size}`,
     {
       onSuccess: (data) => {
         setIsModalOpen(false);
@@ -371,6 +373,7 @@ const GeneralInquiryList = ({
         columns={GeneralInquiryColumns}
         data={isSearchOn ? searchedResult : allGeneralInquiries?.content}
         title="General Inquiry List"
+        serverPagination={true}
       />
     </Fragment>
   );
