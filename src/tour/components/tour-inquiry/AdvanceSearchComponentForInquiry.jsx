@@ -9,12 +9,7 @@ import { InquiryStatuses } from './InquiryStatuses';
 export const AdvanceSearchComponentForInquiry = ({
   isModalOpen,
   setIsModalOpen,
-  setInquiryId,
-  setInquiryLocation,
-  setMobileNumber,
-  setName,
-  setPackageName,
-  setInquiryStatus,
+  setSearchState,
   inquiryNumbers,
   inquiryLocations,
   customerNames,
@@ -28,40 +23,13 @@ export const AdvanceSearchComponentForInquiry = ({
   onSubmit,
   errors
 }) => {
-  const handleSearchInquiryId = (newValue, action) => {
-    if (action?.action === 'input-change') {
-      setInquiryId(newValue);
-    }
-  };
-
-  const handleSearchInquiryLocation = (newValue, action) => {
-    if (action?.action === 'input-change') {
-      setInquiryLocation(newValue);
-    }
-  };
-
-  const handleSearchMobileNumber = (newValue, action) => {
-    if (action?.action === 'input-change') {
-      setMobileNumber(newValue);
-    }
-  };
-
-  const handleSearchName = (newValue, action) => {
-    if (action?.action === 'input-change') {
-      setName(newValue);
-    }
-  };
-
-  const handleSearchPackageName = (newValue, action) => {
-    if (action?.action === 'input-change') {
-      setPackageName(newValue);
-    }
-  };
-
-  const handleSearchInquiryStatus = (newValue, action) => {
-    if (action?.action === 'input-change') {
-      setInquiryStatus(newValue);
-    }
+  const handleSearchState = (newValue, action, keyName) => {
+    setSearchState((prev) => {
+      return {
+        ...prev,
+        [keyName]: newValue
+      };
+    });
   };
 
   return (
@@ -101,7 +69,9 @@ export const AdvanceSearchComponentForInquiry = ({
                   label="Inquiry ID"
                   options={inquiryNumbers}
                   inlineLabel={false}
-                  handleSearch={handleSearchInquiryId}
+                  handleSearch={(newValue, action) =>
+                    handleSearchState(newValue, action, 'inquiryId')
+                  }
                   isMultiSelect
                   conditions={{
                     getOptionLabel: (option) => option?.inquiryNumber,
@@ -117,7 +87,9 @@ export const AdvanceSearchComponentForInquiry = ({
                   label="Inquiry Location"
                   options={inquiryLocations}
                   inlineLabel={false}
-                  handleSearch={handleSearchInquiryLocation}
+                  handleSearch={(newValue, action) =>
+                    handleSearchState(newValue, action, 'location')
+                  }
                   isMultiSelect
                   conditions={{
                     getOptionLabel: (option) => option?.label,
@@ -133,7 +105,9 @@ export const AdvanceSearchComponentForInquiry = ({
                   label="User Name"
                   options={customerNames}
                   inlineLabel={false}
-                  handleSearch={handleSearchName}
+                  handleSearch={(newValue, action) => {
+                    handleSearchState(newValue, action, 'name');
+                  }}
                   isMultiSelect
                   conditions={{
                     getOptionLabel: (option) => option?.label,
@@ -149,7 +123,9 @@ export const AdvanceSearchComponentForInquiry = ({
                   label="Mobile Number"
                   options={contactNumbers}
                   inlineLabel={false}
-                  handleSearch={handleSearchMobileNumber}
+                  handleSearch={(newValue, action) =>
+                    handleSearchState(newValue, action, 'mobile')
+                  }
                   isMultiSelect
                   conditions={{
                     getOptionLabel: (option) => option?.label,
@@ -166,7 +142,9 @@ export const AdvanceSearchComponentForInquiry = ({
                     label="Package Name"
                     options={packageNames}
                     inlineLabel={false}
-                    handleSearch={handleSearchPackageName}
+                    handleSearch={(newValue, action) =>
+                      handleSearchState(newValue, action, 'package')
+                    }
                     isMultiSelect
                     conditions={{
                       getOptionLabel: (option) => option?.packageName,
@@ -183,7 +161,9 @@ export const AdvanceSearchComponentForInquiry = ({
                   label="Inquiry Status"
                   options={InquiryStatuses}
                   inlineLabel={false}
-                  handleSearch={handleSearchInquiryStatus}
+                  handleSearch={(newValue, action) =>
+                    handleSearchState(newValue, action, 'inquiryStatus')
+                  }
                   isMultiSelect
                   conditions={{
                     getOptionLabel: (option) => option?.label,

@@ -29,13 +29,17 @@ const GeneralInquiryList = ({
   const navigate = useNavigate();
   const columnHelper = createColumnHelper();
   const [generalInquiryId, setGeneralInquiryId] = useState(null);
-  const [inquiryId, setInquiryId] = useState(null);
-  const [inquiryLocation, setInquiryLocation] = useState(null);
-  const [inquiryStatus, setInquiryStatus] = useState(null);
-  const [name, setName] = useState(null);
-  const [mobileNumber, setMobileNumber] = useState(null);
   const [searchedResult, setSearchedResult] = useState([]);
   const [isSearchOn, setIsSearchOn] = useState(false);
+  const [searchState, setSearchState] = useState({
+    inquiryId: '',
+    bookingNumber: '',
+    name: '',
+    mobile: '',
+    package: '',
+    location: '',
+    inquiryStatus: ''
+  });
 
   const customerTypes = {
     New: 'Pending',
@@ -68,45 +72,36 @@ const GeneralInquiryList = ({
   };
 
   const { data: inquiryNumbers } = useTourQuery(
-    [inquiryId],
+    [searchState?.inquiryId],
     `tourInquiries/inquiryNumbers/dropDown`,
     {},
-    { inquiryNumber: inquiryId, inquiryType: 1, isHajjUmrah: false }
+    {
+      inquiryNumber: searchState?.inquiryId,
+      inquiryType: 1,
+      isHajjUmrah: false
+    }
   );
 
   const { data: locations } = useTourQuery(
-    [inquiryLocation],
+    [searchState?.location],
     `tourInquiries/inquiryLocations/dropDown`,
-    {},
-    { inquiryLocation: inquiryLocation, isHajjUmrah: false }
+    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    { inquiryLocation: searchState?.location, isHajjUmrah: false }
   );
-  const inquiryLocations = locations?.map((item) => ({
-    label: item,
-    value: item
-  }));
 
   const { data: names } = useTourQuery(
-    [name],
+    [searchState?.name],
     `tourInquiries/names/dropDown`,
-    {},
-    { name: name, inquiryType: 1, isHajjUmrah: false }
+    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    { name: searchState?.name, inquiryType: 1, isHajjUmrah: false }
   );
-
-  const customerNames = names?.map((item) => ({
-    label: item,
-    value: item
-  }));
 
   const { data: mobileNumbers } = useTourQuery(
-    [mobileNumber],
+    [searchState?.mobile],
     `tourInquiries/mobileNumbers/dropDown`,
-    {},
-    { mobileNumber: mobileNumber, inquiryType: 1, isHajjUmrah: false }
+    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    { mobileNumber: searchState?.mobile, inquiryType: 1, isHajjUmrah: false }
   );
-  const contactNumbers = mobileNumbers?.map((item) => ({
-    label: item,
-    value: item
-  }));
 
   const advanceSearchSchema = yup
     .object({
@@ -352,17 +347,13 @@ const GeneralInquiryList = ({
       <AdvanceSearchComponentForInquiry
         isModalOpen={isModalOpen}
         setIsModalOpen={setIsModalOpen}
-        setInquiryId={setInquiryId}
-        setInquiryLocation={setInquiryLocation}
-        setMobileNumber={setMobileNumber}
-        setName={setName}
-        setInquiryStatus={setInquiryStatus}
+        setSearchState={setSearchState}
         isTour={false}
         packageNames={null}
         inquiryNumbers={inquiryNumbers}
-        inquiryLocations={inquiryLocations}
-        customerNames={customerNames}
-        contactNumbers={contactNumbers}
+        inquiryLocations={locations}
+        customerNames={names}
+        contactNumbers={mobileNumbers}
         control={control}
         resetForm={resetForm}
         handleSubmit={handleSubmit}

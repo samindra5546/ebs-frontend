@@ -33,66 +33,60 @@ const TourPackageInquiryListComponent = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
   const [queryState, setQueryState] = useState(0);
-  const [inquiryId, setInquiryId] = useState(null);
-  const [inquiryLocation, setInquiryLocation] = useState(null);
-  const [inquiryStatus, setInquiryStatus] = useState(null);
-  const [name, setName] = useState(null);
-  const [mobileNumber, setMobileNumber] = useState(null);
-  const [packageName, setPackageName] = useState(null);
   const [searchedResult, setSearchedResult] = useState([]);
   const [isSearchOn, setIsSearchOn] = useState(false);
+  const [searchState, setSearchState] = useState({
+    inquiryId: '',
+    bookingNumber: '',
+    name: '',
+    mobile: '',
+    package: '',
+    location: '',
+    inquiryStatus: ''
+  });
 
   const { data: inquiryNumbers } = useTourQuery(
-    [inquiryId, hajjUmrahPackage],
+    [searchState?.inquiryId, hajjUmrahPackage],
     `tourInquiries/inquiryNumbers/dropDown`,
     {},
-    { inquiryNumber: inquiryId, inquiryType: 2, isHajjUmrah: hajjUmrahPackage }
-  );
-
-  const { data: locations } = useTourQuery(
-    [inquiryLocation, hajjUmrahPackage],
-    `tourInquiries/inquiryLocations/dropDown`,
-    {},
-    { inquiryLocation: inquiryLocation, isHajjUmrah: hajjUmrahPackage }
-  );
-  const inquiryLocations = locations?.map((item) => ({
-    label: item,
-    value: item
-  }));
-
-  const { data: names } = useTourQuery(
-    [name, hajjUmrahPackage],
-    `tourInquiries/names/dropDown`,
-    {},
-    { name: name, inquiryType: 2, isHajjUmrah: hajjUmrahPackage }
-  );
-
-  const customerNames = names?.map((item) => ({
-    label: item,
-    value: item
-  }));
-
-  const { data: mobileNumbers } = useTourQuery(
-    [mobileNumber, hajjUmrahPackage],
-    `tourInquiries/mobileNumbers/dropDown`,
-    {},
     {
-      mobileNumber: mobileNumber,
+      inquiryNumber: searchState?.inquiryId,
       inquiryType: 2,
       isHajjUmrah: hajjUmrahPackage
     }
   );
-  const contactNumbers = mobileNumbers?.map((item) => ({
-    label: item,
-    value: item
-  }));
+
+  const { data: locations } = useTourQuery(
+    [searchState?.location, hajjUmrahPackage],
+    `tourInquiries/inquiryLocations/dropDown`,
+    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    { inquiryLocation: searchState?.location, isHajjUmrah: hajjUmrahPackage }
+  );
+
+  const { data: names } = useTourQuery(
+    [searchState?.name, hajjUmrahPackage],
+    `tourInquiries/names/dropDown`,
+    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    { name: searchState?.name, inquiryType: 2, isHajjUmrah: hajjUmrahPackage }
+  );
+
+  const { data: mobileNumbers } = useTourQuery(
+    [searchState?.mobile, hajjUmrahPackage],
+    `tourInquiries/mobileNumbers/dropDown`,
+    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    {
+      mobileNumber: searchState?.mobile,
+      inquiryType: 2,
+      isHajjUmrah: hajjUmrahPackage
+    }
+  );
 
   const { data: packageNames } = useTourQuery(
-    [packageName, hajjUmrahPackage],
+    [searchState?.package, hajjUmrahPackage],
     `tourPackages/packageNames/DropDown`,
     {},
     {
-      mobileNumber: packageName,
+      packageName: searchState?.package,
       isHajjUmrah: hajjUmrahPackage
     }
   );
@@ -438,7 +432,6 @@ const TourPackageInquiryListComponent = () => {
                   value={true}
                   onChange={handleRadioChange}
                   defaultChecked={!!state}
-                  // checked={hajjUmrahPackage}
                   style={{ height: '20px', width: '20px' }}
                 />
                 <label htmlFor="hajj" className="ms-2">
@@ -461,19 +454,14 @@ const TourPackageInquiryListComponent = () => {
         <AdvanceSearchComponentForInquiry
           isModalOpen={isModalOpen}
           setIsModalOpen={setIsModalOpen}
-          setInquiryId={setInquiryId}
-          setInquiryLocation={setInquiryLocation}
-          setMobileNumber={setMobileNumber}
-          setName={setName}
-          setPackageName={setPackageName}
-          setInquiryStatus={setInquiryStatus}
+          setSearchState={setSearchState}
           isTour={true}
           isHajj={hajjUmrahPackage}
           packageNames={packageNames}
           inquiryNumbers={inquiryNumbers}
-          inquiryLocations={inquiryLocations}
-          customerNames={customerNames}
-          contactNumbers={contactNumbers}
+          inquiryLocations={locations}
+          customerNames={names}
+          contactNumbers={mobileNumbers}
           control={control}
           resetForm={resetForm}
           handleSubmit={handleSubmit}

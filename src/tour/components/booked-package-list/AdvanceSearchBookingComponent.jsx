@@ -9,15 +9,8 @@ import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 export const AdvanceSearchBookingComponent = ({
   isModalOpen,
   setIsModalOpen,
-  setBookingId,
-  setInquiryId,
-  setInquiryLocation,
-  setMobileNumber,
-  setName,
-  setPackageName,
+  setSearchState,
   setIsDateSelected,
-  setBookingStatus,
-  setPaymentStatus,
   bookingDateSelected,
   bookingNumbers,
   inquiryNumbers,
@@ -34,52 +27,15 @@ export const AdvanceSearchBookingComponent = ({
   onSubmit,
   errors
 }) => {
-  const handleSearchBookingId = (newValue, action) => {
-    if (action?.action === 'input-change') {
-      setBookingId(newValue);
-    }
-  };
-  const handleSearchInquiryId = (newValue, action) => {
-    if (action?.action === 'input-change') {
-      setInquiryId(newValue);
-    }
+  const handleSearchState = (newValue, action, keyName) => {
+    setSearchState((prev) => {
+      return {
+        ...prev,
+        [keyName]: newValue
+      };
+    });
   };
 
-  const handleSearchInquiryLocation = (newValue, action) => {
-    if (action?.action === 'input-change') {
-      setInquiryLocation(newValue);
-    }
-  };
-
-  const handleSearchMobileNumber = (newValue, action) => {
-    if (action?.action === 'input-change') {
-      setMobileNumber(newValue);
-    }
-  };
-
-  const handleSearchName = (newValue, action) => {
-    if (action?.action === 'input-change') {
-      setName(newValue);
-    }
-  };
-
-  const handleSearchPackageName = (newValue, action) => {
-    if (action?.action === 'input-change') {
-      setPackageName(newValue);
-    }
-  };
-
-  const handleSearchBookingStatus = (newValue, action) => {
-    if (action?.action === 'input-change') {
-      setBookingStatus(newValue);
-    }
-  };
-
-  const handleSearchPaymentStatus = (newValue, action) => {
-    if (action?.action === 'input-change') {
-      setPaymentStatus(newValue);
-    }
-  };
   return (
     <Modal
       show={isModalOpen}
@@ -115,7 +71,9 @@ export const AdvanceSearchBookingComponent = ({
                   label="Booking ID"
                   options={bookingNumbers}
                   inlineLabel={false}
-                  handleSearch={handleSearchBookingId}
+                  handleSearch={(newValue, action) =>
+                    handleSearchState(newValue, action, 'bookingNumber')
+                  }
                   isMultiSelect
                   conditions={{
                     getOptionLabel: (option) => option?.bookingNumber,
@@ -131,7 +89,9 @@ export const AdvanceSearchBookingComponent = ({
                   label="Inquiry ID"
                   options={inquiryNumbers}
                   inlineLabel={false}
-                  handleSearch={handleSearchInquiryId}
+                  handleSearch={(newValue, action) =>
+                    handleSearchState(newValue, action, 'inquiryId')
+                  }
                   isMultiSelect
                   conditions={{
                     getOptionLabel: (option) => option?.inquiryNumber,
@@ -147,7 +107,9 @@ export const AdvanceSearchBookingComponent = ({
                   label="User Name"
                   options={customerNames}
                   inlineLabel={false}
-                  handleSearch={handleSearchName}
+                  handleSearch={(newValue, action) => {
+                    handleSearchState(newValue, action, 'name');
+                  }}
                   isMultiSelect
                   conditions={{
                     getOptionLabel: (option) => option?.label,
@@ -163,7 +125,9 @@ export const AdvanceSearchBookingComponent = ({
                   label="Mobile Number"
                   options={contactNumbers}
                   inlineLabel={false}
-                  handleSearch={handleSearchMobileNumber}
+                  handleSearch={(newValue, action) =>
+                    handleSearchState(newValue, action, 'mobile')
+                  }
                   isMultiSelect
                   conditions={{
                     getOptionLabel: (option) => option?.label,
@@ -179,7 +143,9 @@ export const AdvanceSearchBookingComponent = ({
                   label="Package Name"
                   options={packageNames}
                   inlineLabel={false}
-                  handleSearch={handleSearchPackageName}
+                  handleSearch={(newValue, action) =>
+                    handleSearchState(newValue, action, 'package')
+                  }
                   isMultiSelect
                   conditions={{
                     getOptionLabel: (option) => option?.packageName,
@@ -195,7 +161,9 @@ export const AdvanceSearchBookingComponent = ({
                   label="Inquiry Location"
                   options={inquiryLocations}
                   inlineLabel={false}
-                  handleSearch={handleSearchInquiryLocation}
+                  handleSearch={(newValue, action) =>
+                    handleSearchState(newValue, action, 'location')
+                  }
                   isMultiSelect
                   conditions={{
                     getOptionLabel: (option) => option?.label,
@@ -285,7 +253,9 @@ export const AdvanceSearchBookingComponent = ({
                   label="Booking Status"
                   options={bookingStatuses}
                   inlineLabel={false}
-                  handleSearch={handleSearchBookingStatus}
+                  handleSearch={(newValue, action) =>
+                    handleSearchState(newValue, action, 'bookingStatus')
+                  }
                   isMultiSelect
                   conditions={{
                     getOptionLabel: (option) => option?.label,
@@ -301,7 +271,9 @@ export const AdvanceSearchBookingComponent = ({
                   label="Payment Status"
                   options={paymentStatuses}
                   inlineLabel={false}
-                  handleSearch={handleSearchPaymentStatus}
+                  handleSearch={(newValue, action) =>
+                    handleSearchState(newValue, action, 'paymentStatus')
+                  }
                   isMultiSelect
                   conditions={{
                     getOptionLabel: (option) => option?.label,

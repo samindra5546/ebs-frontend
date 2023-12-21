@@ -36,25 +36,28 @@ const BookedPackageListComponent = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [bookingId, setBookingId] = useState('');
   const [email, setEmail] = useState('');
-  const [inquiryId, setInquiryId] = useState(null);
-  const [bookingNumber, setBookingNumber] = useState(null);
-  const [inquiryLocation, setInquiryLocation] = useState(null);
-  const [name, setName] = useState(null);
-  const [mobileNumber, setMobileNumber] = useState(null);
-  const [packageName, setPackageName] = useState(null);
-  const [bookingStatus, setBookingStatus] = useState(0);
-  const [paymentStatus, setPaymentStatus] = useState(0);
   const [searchedResult, setSearchedResult] = useState([]);
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [isDateSelected, setIsDateSelected] = useState(false);
   const [bookingDateSelected, setBookingDateSelected] = useState(false);
 
+  const [searchState, setSearchState] = useState({
+    inquiryId: '',
+    bookingNumber: '',
+    name: '',
+    mobile: '',
+    package: '',
+    location: '',
+    bookingStatus: [],
+    paymentStatus: []
+  });
+
   const { data: inquiryNumbers } = useTourQuery(
-    [inquiryId, hajjUmrahPackage],
+    [searchState?.inquiryId, hajjUmrahPackage],
     `tourInquiries/inquiryNumbers/dropDown`,
     {},
     {
-      inquiryNumber: inquiryId,
+      inquiryNumber: searchState?.inquiryId,
       inquiryType: null,
       isHajjUmrah: hajjUmrahPackage
     }
@@ -95,55 +98,42 @@ const BookedPackageListComponent = () => {
   ];
 
   const { data: bookingNumbers } = useTourQuery(
-    [inquiryId, hajjUmrahPackage],
+    [searchState?.bookingNumber, hajjUmrahPackage],
     `tourBookings/bookingNumber/dropDown`,
     {},
-    { bookingNumber: bookingNumber, isHajjUmrah: hajjUmrahPackage }
+    { bookingNumber: searchState?.bookingNumber, isHajjUmrah: hajjUmrahPackage }
   );
 
   const { data: locations } = useTourQuery(
-    [inquiryLocation, hajjUmrahPackage],
+    [searchState?.location, hajjUmrahPackage],
     `tourBookings/location/dropDown`,
-    {},
-    { inquiryLocation: inquiryLocation, isHajjUmrah: hajjUmrahPackage }
+    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    { inquiryLocation: searchState?.location, isHajjUmrah: hajjUmrahPackage }
   );
-  const inquiryLocations = locations?.map((item) => ({
-    label: item,
-    value: item
-  }));
 
   const { data: names } = useTourQuery(
-    [name, hajjUmrahPackage],
+    [searchState?.name, hajjUmrahPackage],
     `tourBookings/customerName/dropDown`,
-    {},
-    { customerName: name, isHajjUmrah: hajjUmrahPackage }
+    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    { customerName: searchState?.name, isHajjUmrah: hajjUmrahPackage }
   );
 
-  const customerNames = names?.map((item) => ({
-    label: item,
-    value: item
-  }));
-
   const { data: mobileNumbers } = useTourQuery(
-    [mobileNumber, hajjUmrahPackage],
+    [searchState?.mobile, hajjUmrahPackage],
     `tourBookings/mobile/dropDown`,
-    {},
+    { select: (res) => res.map((item) => ({ label: item, value: item })) },
     {
-      mobileNumber: mobileNumber,
+      mobileNumber: searchState?.mobile,
       isHajjUmrah: hajjUmrahPackage
     }
   );
-  const contactNumbers = mobileNumbers?.map((item) => ({
-    label: item,
-    value: item
-  }));
 
   const { data: packageNames } = useTourQuery(
-    [packageName, hajjUmrahPackage],
+    [searchState?.package, hajjUmrahPackage],
     `tourPackages/packageNames/DropDown`,
     {},
     {
-      packageName: packageName,
+      packageName: searchState?.package,
       isHajjUmrah: hajjUmrahPackage
     }
   );
@@ -168,7 +158,6 @@ const BookedPackageListComponent = () => {
             value !== null && value !== undefined && typeof value !== 'boolean'
           );
         });
-        console.log(nonNullFields);
         if (isDateSelected && (!values.fromDate || !values.toDate)) {
           return schema.createError({
             path: 'date',
@@ -397,7 +386,11 @@ const BookedPackageListComponent = () => {
       cell: ({ row }) => {
         return (
           <div className="d-flex flex-column">
-            <span className="class-for-name text-break" style={{whiteSpace :"pre-line"}}>{row.original.name}</span>
+            <span
+              className="class-for-name text-break"
+              style={{ whiteSpace: 'pre-line' }}>
+              {row.original.name}
+            </span>
             <span
               className="class-for-description"
               style={{ color: '#999999' }}>
@@ -546,14 +539,7 @@ const BookedPackageListComponent = () => {
         <AdvanceSearchBookingComponent
           isModalOpen={isModalOpen}
           setIsModalOpen={setIsModalOpen}
-          setInquiryId={setInquiryId}
-          setBookingId={setBookingNumber}
-          setInquiryLocation={setInquiryLocation}
-          setMobileNumber={setMobileNumber}
-          setName={setName}
-          setPackageName={setPackageName}
-          setBookingStatus={setBookingStatus}
-          setPaymentStatus={setPaymentStatus}
+          setSearchState={setSearchState}
           isHajj={hajjUmrahPackage}
           setIsDateSelected={setIsDateSelected}
           bookingDateSelected={bookingDateSelected}
@@ -561,9 +547,9 @@ const BookedPackageListComponent = () => {
           packageNames={packageNames}
           inquiryNumbers={inquiryNumbers}
           bookingNumbers={bookingNumbers}
-          inquiryLocations={inquiryLocations}
-          customerNames={customerNames}
-          contactNumbers={contactNumbers}
+          inquiryLocations={locations}
+          customerNames={names}
+          contactNumbers={mobileNumbers}
           bookingStatuses={bookingStatuses}
           paymentStatuses={paymentStatuses}
           control={control}
