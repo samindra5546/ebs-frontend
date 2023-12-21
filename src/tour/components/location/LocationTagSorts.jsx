@@ -1,48 +1,31 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 
 const LocationTagSorts = ({
   index,
   register,
-  getValues,
-  watch,
   tagIdentifierResponse,
-  usedSortOrders,
-  sortOrderItems,
-  errors,
-  handleTagSortDelete,
-  appendSortTag
+  locationTagSorts
 }) => {
-  const selectedTagIdentifier = watch(
-    `locationTagSorts.${index}.tagIdentifierId`
-  );
-  const used = useMemo(() => {
-    return usedSortOrders?.find(
-      (item) => item.tagIdentifierId === parseInt(selectedTagIdentifier)
-    );
-  }, [selectedTagIdentifier, usedSortOrders]);
-
   return (
-    <div className="row  mb-4 mb-lg-3 mt-lg-1">
-      <div className="row col-12 col-lg-11 mb-lg-0">
+    <div className="row mb-4 mb-lg-3 mt-lg-1">
+      <div className="row col-lg-12 mb-lg-0">
         <div className="form-group row col-lg-6">
           <label
-            className="col-lg-5 col-form-label"
+            className="col-lg-4 col-form-label"
             htmlFor={`locationTagSorts.${index}.tagIdentifierId`}>
             Tag Identifier
           </label>
           <div className="col-lg-7">
             <select
+              disabled
               className="form-select"
               defaultValue=""
               {...register(`locationTagSorts.${index}.tagIdentifierId`)}>
-              <option value="">--Select--</option>
+              <option value="" hidden>--Select--</option>
               {tagIdentifierResponse?.map((item) => (
                 <option
                   key={item.id}
-                  value={item.id}
-                  hidden={getValues(`locationTagSorts`)?.find(
-                    (i) => i?.tagIdentifierId == item.id
-                  )}>
+                  value={item.id}>
                   {item.name}
                 </option>
               ))}
@@ -55,52 +38,23 @@ const LocationTagSorts = ({
             htmlFor={`locationTagSorts.${index}.sortOrder`}>
             Sort Order
           </label>
-          {usedSortOrders && (
+          {locationTagSorts && (
             <div className="col-lg-7">
               <select
-                className="form-select"
+                disabled
+                className="form-select disabled"
                 defaultValue=""
                 {...register(`locationTagSorts.${index}.sortOrder`)}>
-                <option value="">--Select--</option>
-                {sortOrderItems.map((item) => {
-                  return (
-                    <option
-                      key={item}
-                      value={item}
-                      hidden={used?.sortOrders?.includes(item)}>
-                      {item}
-                    </option>
-                  );
-                })}
+                <option value="" hidden>--Select--</option>
+                <option
+                  key={locationTagSorts?.[index].sortOrder}
+                  value={locationTagSorts?.[index].sortOrder}>
+                  {locationTagSorts?.[index].sortOrder}
+                </option>
               </select>
-              {errors && (
-                <p className="text-danger m-0">
-                  {errors.locationTagSorts?.[index]?.sortOrder?.message}
-                </p>
-              )}
             </div>
           )}
         </div>
-      </div>
-
-      <div className="col-lg-1 d-lg-flex justify-content-end mt-3 mt-lg-0">
-        <button
-          type="button"
-          className="btn btn-lg btn-success shadow px-2 py-0"
-          onClick={() =>
-            appendSortTag({
-              tagIdentifierId: '',
-              sortOrder: ''
-            })
-          }>
-          <i className="bi bi-plus-circle-fill"></i>
-        </button>
-        <button
-          type="button"
-          className="btn btn-lg btn-danger shadow px-2 py-0 ms-2"
-          onClick={() => handleTagSortDelete(index)}>
-          <i className="bi bi-trash-fill"></i>
-        </button>
       </div>
     </div>
   );
