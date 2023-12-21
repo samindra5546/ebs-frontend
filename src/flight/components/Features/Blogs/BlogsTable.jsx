@@ -72,10 +72,7 @@ const BlogsTable = ({ data, setId, dataLoading, refetch, page, size }) => {
       renderCell: ({ value }) => {
         return value ? (
           <div className="d-flex gap-2 align-items-center">
-            <a href={value} target="_blank" rel="noreferrer">
-              Click to View
-            </a>
-            <span>Or</span>
+            <span>{value ? value?.slice(0, 15) + '...' : 'N/A'}</span>
             <button
               title="Click to copy"
               onClick={() => copyToClipboard(value)}
