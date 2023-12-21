@@ -6,15 +6,16 @@ import DatePickerController from '../../../common/components/FormComponents/Date
 import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 import groupFareAPI from '../../helpers/groupFareAPI';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
 const GroupFareBookings = () => {
   const { page, size, searchParam } = useUrlPagination();
   const [show, setShow] = useState(false);
@@ -104,7 +105,8 @@ const GroupFareBookings = () => {
     },
     {
       field: 'tripTypeName',
-      headerName: 'Travel Type'
+      headerName: 'Travel Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'originAirportName',
