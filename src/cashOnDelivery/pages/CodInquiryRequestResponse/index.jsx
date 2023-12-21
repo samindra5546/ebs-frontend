@@ -216,7 +216,10 @@ const CodInquiryRequestResponse = () => {
       name: 'cashOnDeliveryInquiryResponses.nextReminderDate',
       label: 'Next Reminder Date',
       required: true,
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        min: getCurrentDateTime()
+      }
     },
     {
       name: 'cashOnDeliveryInquiryResponses.inquiryStatus',
@@ -315,7 +318,8 @@ const CodInquiryRequestResponse = () => {
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'inquiryStatus'
+      field: 'inquiryStatusName',
+      headerName: 'Inquiry Status'
     },
     {
       field: 'action',
@@ -470,4 +474,3 @@ const CodInquiryRequestResponse = () => {
 };
 
 export default CodInquiryRequestResponse;
-

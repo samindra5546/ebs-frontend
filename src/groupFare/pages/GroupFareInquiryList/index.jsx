@@ -4,16 +4,17 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 import groupFareAPI from '../../helpers/groupFareAPI';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
-import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const GroupFareInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
@@ -60,7 +61,8 @@ const GroupFareInquiryList = () => {
     },
     {
       field: 'tripTypeName',
-      headerName: 'Travel Type'
+      headerName: 'Travel Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'originAirportName',

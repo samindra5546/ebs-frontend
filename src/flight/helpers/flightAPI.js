@@ -23,6 +23,8 @@ export const FLIGHT_ADMIN_BASE_URL =
 const flightAPI = axios.create({ baseURL: FLIGHT_ADMIN_BASE_URL });
 
 // inject Token Interceptors
-tokenInterceptorInjection(flightAPI);
+setTimeout(() => {
+  tokenInterceptorInjection(flightAPI);
+}, 0);
 
 export default flightAPI;

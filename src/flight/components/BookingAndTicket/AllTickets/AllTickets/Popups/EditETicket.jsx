@@ -6,6 +6,7 @@ import * as yup from 'yup';
 import PhoneNumberInputController from '../../../../../../common/components/FormComponents/PhoneNumberInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
 import { prettyDateTime } from '../../../../../../utilities/dateFormatter';
+import { validateEmail } from '../../../../../../utilities/validationUtils';
 import flightAPI from '../../../../../helpers/flightAPI';
 import mutationToaster from '../../../../../helpers/mutationToaster';
 import { getPassengerType } from '../../../../../helpers/utilities';
@@ -36,9 +37,7 @@ const EditETicket = ({
           .string()
           .when('isLeadPax', (value, schema) =>
             value[0] === true
-              ? schema
-                  .required('Email is required for lead passenger')
-                  .email('Invalid email format')
+              ? validateEmail().required('Email is required for lead passenger')
               : schema.notRequired()
           ),
         phone: yup
