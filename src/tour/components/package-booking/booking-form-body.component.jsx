@@ -100,7 +100,6 @@ export const BookingFormBody = ({
     discount,
     tourCode,
     inquiryLocation,
-    // otherPolicy,
     discountType,
     adultInformation,
     childInformation,
@@ -116,7 +115,6 @@ export const BookingFormBody = ({
       'discount',
       'tourCode',
       'inquiryLocation',
-      // 'otherPolicy',
       'discountType',
       'adultInformation',
       'childInformation',
@@ -461,7 +459,7 @@ export const BookingFormBody = ({
       defaultMarkup: nonInputPaymentValues.defaultMarkup,
       currentMarkup: data?.currentMarkup,
       packageSalesPrice: data?.totalPackageSalesPrice,
-      isDiscountInPercentage: discountType !== 1,
+      isDiscountInPercentage: parseInt(discountType) !== 1,
       isPackageDefaultMarkupInPercentage:
         fetchedFormData?.isPackageDefaultMarkupInPercentage,
       IsPackageCurrentMarkUpInPercentage:
@@ -1987,7 +1985,7 @@ export const BookingFormBody = ({
           </div>
         </div>
       </div>
-      {/* <DevTool control={control} placement="bottom-left" /> */}
+      <DevTool control={control} placement="bottom-left" />
     </form>
   );
 };
