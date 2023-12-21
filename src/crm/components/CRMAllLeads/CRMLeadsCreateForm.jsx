@@ -11,6 +11,7 @@ import { scrollToForm } from '../../../utilities/helperUtils';
 import { validateEmail } from '../../../utilities/validationUtils';
 import useCrmCreate from '../../hooks/useCrmCreate';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
+import { getCurrentDate } from '../../../utilities/dateFormatter';
 
 const CRMLeadsCreateForm = () => {
   const [queryParams] = useSearchParams();
@@ -153,6 +154,7 @@ const CRMLeadsCreateForm = () => {
                       control={control}
                       name="dateOfBirth"
                       dateOnly
+                      max={getCurrentDate()}
                     />
                   </div>
                 </div>
