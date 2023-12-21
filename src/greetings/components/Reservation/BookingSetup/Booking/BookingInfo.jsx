@@ -3,7 +3,6 @@ import React from 'react';
 import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../../../common/components/FormComponents/SelectInputController';
 import SimpleFormBuilder from '../../../../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../../../../common/components/FormComponents/TextAreaInputController';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
@@ -41,7 +40,7 @@ const BookingInfo = ({ control }) => {
       name: 'assigneeId',
       label: 'Assignee',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: assigneesOptions
       }
@@ -118,3 +117,4 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
+
