@@ -1,7 +1,7 @@
 import axios from 'axios';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
 
-const PROD_INSURANCE_ADMIN_BASE_URL = 'http://192.168.145.158:5002';
+const PROD_INSURANCE_ADMIN_BASE_URL = 'http://18.138.20.165:5052';
 
 export const INSURANCE_ADMIN_BASE_URL =
   import.meta.env.VITE_INSURANCE_ADMIN_BASE_URL ??

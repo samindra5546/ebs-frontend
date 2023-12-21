@@ -1,7 +1,7 @@
 import axios from 'axios';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
 
-const PROD_GROUPFARE_ADMIN_BASE_URL = 'http://192.168.145.158:5003';
+const PROD_GROUPFARE_ADMIN_BASE_URL = 'http://18.138.20.165:5053';
 
 export const GROUPFARE_ADMIN_BASE_URL =
   import.meta.env.VITE_GROUPFARE_ADMIN_BASE_URL ??
