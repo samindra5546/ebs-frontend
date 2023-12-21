@@ -147,7 +147,11 @@ const CodInquiryList = () => {
   const { mutateAsync: inquiryDeclineMutationAsync } = useCodUpdate({
     endpoint: `/api/CashOnDeliveryInquiry/CODInqueryStatusUpdateForDeclined?RequestId=${inquiryIdForDecline}`,
     onSuccess: () => {
+      handleDeclineMailSend(inquiryIdForDecline);
       allInquiriesRefetch();
+    },
+    onError: () => {
+      setInquiryIdForDecline(null);
     }
   });
 
@@ -182,15 +186,14 @@ const CodInquiryList = () => {
   const handleDeclineMailSend = async (id) => {
     try {
       const { data } = await codAPI(
-        `/api/Email/GetEmailInfoForInquiryDecline?bookingId=${id}`
+        `/api/Email/GetCODEmailInfoForInquiryDecline?inquiryId=${id}`
       );
-      const emailConfigs = data?.data;
 
       const payload = {};
-      payload['subject'] = emailConfigs?.subject;
-      payload['body'] = emailConfigs?.htmlBody;
-      payload['to'] = emailConfigs?.to;
-      payload['cc'] = emailConfigs?.cc;
+      payload['subject'] = data?.data?.subject;
+      payload['body'] = data?.data?.htmlBody;
+      payload['to'] = data?.data?.to;
+      payload['cc'] = data?.data?.cc;
 
       await emailEticketMutationAsync(payload);
     } catch (error) {

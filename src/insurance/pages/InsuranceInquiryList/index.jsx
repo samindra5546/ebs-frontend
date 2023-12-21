@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
@@ -15,8 +17,6 @@ import {
 import insuranceAPI from '../../helpers/insuranceAPI';
 import useInsuranceCreate from '../../hooks/useInsuranceCreate';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
-import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const InsuranceInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
@@ -211,31 +211,37 @@ const InsuranceInquiryList = () => {
     if (!id) return;
     setInquiryIdForDecline(id);
 
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to decline the request?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    if (isConfirmed) {
+      await inquiryDeclineMutationAsync();
+      await handleDeclineMailSend(id);
+    }
+
+    setInquiryIdForDecline(null);
+  };
+
+  const handleDeclineMailSend = async (id) => {
+    if (!id) return;
+
     try {
       const { data } = await insuranceAPI(
         `/api/Email/GetEmailInfoForInquiryDecline?bookingId=${id}`
       );
-      const emailConfigs = data?.data;
-
-      const { isConfirmed } = await Swal.fire({
-        title: 'Do you want to decline the request?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#9568FF',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes',
-        cancelButtonText: 'No'
-      });
-
-      if (!isConfirmed) return;
-
-      await inquiryDeclineMutationAsync();
 
       const payload = {};
-      payload['subject'] = emailConfigs?.subject;
-      payload['body'] = emailConfigs?.htmlBody;
-      payload['to'] = emailConfigs?.to;
-      payload['cc'] = emailConfigs?.cc;
+      payload['subject'] = data?.data?.subject;
+      payload['body'] = data?.data?.htmlBody;
+      payload['to'] = data?.data?.to;
+      payload['cc'] = data?.data?.cc;
 
       await emailEticketMutationAsync(payload);
     } catch (error) {
@@ -246,9 +252,8 @@ const InsuranceInquiryList = () => {
           'Email template not found, Please set the template.',
         icon: 'error'
       });
-
-      return;
     }
+
     setInquiryIdForDecline(null);
   };
   //#endregion
