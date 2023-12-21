@@ -56,7 +56,16 @@ const BookingInfoUpdateForm = ({
         .min(1, 'Cannot be less than 1.'),
       serviceDescription: yup
         .string()
+        .max(2000, 'Service description cannot be more than 2000 characters')
         .required('The field cannot be left blank.'),
+      termsAndConditions: yup
+        .string()
+        .max(300, 'Terms and constions can not be more than 300 characters')
+        .notRequired(),
+      remarks: yup
+        .string()
+        .max(300, 'Terms and constions can not be more than 300 characters')
+        .notRequired(),
       totalSupplierCost: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
@@ -198,3 +207,4 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
+

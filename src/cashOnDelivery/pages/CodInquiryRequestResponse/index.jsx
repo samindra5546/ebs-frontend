@@ -292,7 +292,7 @@ const CodInquiryRequestResponse = () => {
     isLoading: allInquiryRequestResponseHistoryLoading,
     refetch: refetchAllInquiryRequestResponseHistory
   } = useQuery([
-    `/api/CashOnDeliveryInquiry/GetInquiryResponseList?RequestId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
+    `/api/CashOnDeliveryInquiry/GetInquiryResponseList?RequestId=${inquiryId}&RequestCode=${requestCodeQuery}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   const tableColumns = [
@@ -470,3 +470,4 @@ const CodInquiryRequestResponse = () => {
 };
 
 export default CodInquiryRequestResponse;
+

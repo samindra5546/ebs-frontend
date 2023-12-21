@@ -17,6 +17,7 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import {
+  getCurrentDate,
   getCurrentDateTime,
   prettyDateTime
 } from '../../../utilities/dateFormatter';
@@ -127,7 +128,8 @@ const GreetingsInquiryRequestResponse = () => {
       label: 'Flight Date',
       required: true,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDate()
       },
       controller: DatePickerController
     },
@@ -232,7 +234,7 @@ const GreetingsInquiryRequestResponse = () => {
     isLoading: allInquiryRequestResponseHistoryLoading,
     refetch: refetchAllInquiryRequestResponseHistory
   } = useQuery([
-    `/api/Inquiry/GetGreetingInquiryResponseList?GreetingBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
+    `/api/Inquiry/GetGreetingInquiryResponseList?RequestId=${bookingIdQuery}&RequestCode=${bookingCodeQuery}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   const tableColumns = [
@@ -412,3 +414,4 @@ const GreetingsInquiryRequestResponse = () => {
 };
 
 export default GreetingsInquiryRequestResponse;
+
