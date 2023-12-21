@@ -7,7 +7,6 @@ import * as yup from 'yup';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 import useCrmCreate from '../../../hooks/useCrmCreate';
-import { validateEmail } from '../../../../utilities/validationUtils';
 import PhoneNumberInputController from '../../../../common/components/FormComponents/PhoneNumberInputController';
 
 const CRMCreateSupportTicket = () => {
