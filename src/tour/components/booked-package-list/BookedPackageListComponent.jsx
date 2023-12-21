@@ -397,7 +397,7 @@ const BookedPackageListComponent = () => {
       cell: ({ row }) => {
         return (
           <div className="d-flex flex-column">
-            <span className="class-for-name">{row.original.name}</span>
+            <span className="class-for-name text-break" style={{whiteSpace :"pre-line"}}>{row.original.name}</span>
             <span
               className="class-for-description"
               style={{ color: '#999999' }}>
