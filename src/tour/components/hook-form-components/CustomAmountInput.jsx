@@ -56,6 +56,7 @@ const CustomAmountInput = ({
                 onChange={
                   onChange ? (e) => onChange(e, field.onChange) : field.onChange
                 }
+                type={isFormattedValue ? 'text' : 'number'}
                 id={name}
                 className={`form-control text-end ${
                   error?.message && 'border-danger'
