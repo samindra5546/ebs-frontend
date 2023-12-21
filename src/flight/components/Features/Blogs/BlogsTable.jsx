@@ -39,7 +39,7 @@ const BlogsTable = ({ data, setId, dataLoading, refetch, page, size }) => {
             <img
               src={value ?? 'https://via.placeholder.com/150x40'}
               alt=""
-              className="rounded d-block"
+              className="rounded d-block table-image-view"
               width={'100px'}
               height={'40px'}
             />
@@ -57,7 +57,7 @@ const BlogsTable = ({ data, setId, dataLoading, refetch, page, size }) => {
             <img
               src={value ?? 'https://via.placeholder.com/150x40'}
               alt=""
-              className="rounded d-block"
+              className="rounded d-block table-image-view"
               width={'100px'}
               height={'40px'}
             />
