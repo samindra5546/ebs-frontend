@@ -376,7 +376,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                 <div className="col-md-6">
                   <PackageTourImageDropzone
                     control={control}
-                    lengthInfo={`(Width: 800px X Height: 400px)`}
+                    lengthInfo={``}
                     aspectRatioInfo={'450/200'}
                     widthInfo={'350px'}
                     registerName={'imageFile'}
@@ -398,7 +398,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
                 <div className="col-md-6">
                   <PackageTourImageDropzone
                     control={control}
-                    lengthInfo={`(Width: 800px X Height: 400px)`}
+                    lengthInfo={``}
                     aspectRatioInfo={'450/200'}
                     widthInfo={'350px'}
                     registerName={'bannerFile'}
