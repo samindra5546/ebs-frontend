@@ -167,7 +167,7 @@ const GroupFareBookings = () => {
   ];
   //#endregion
 
-  const { mutate: declineBookingMutationAsync } = useGroupFareUpdate({
+  const { mutateAsync: declineBookingMutationAsync } = useGroupFareUpdate({
     endpoint: '/api/Booking/GroupFareBookingStatusUpdate',
     onSuccess: () => refetchAllBookings()
   });
@@ -181,33 +181,37 @@ const GroupFareBookings = () => {
   const handleBookingCancel = async (id) => {
     if (!id) return;
 
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to cancel the request?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    if (isConfirmed) {
+      await declineBookingMutationAsync({
+        id
+      });
+      await handleDeclineMailSend(id);
+    }
+  };
+
+  const handleDeclineMailSend = async (id) => {
+    if (!id) return;
+
     try {
       const { data } = await groupFareAPI(
         `/api/Email/GetEmailInfoForBookingCancel?bookingId=${id}`
       );
-      const emailConfigs = data?.data;
-
-      const { isConfirmed } = await Swal.fire({
-        title: 'Do you want to cancel the request?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#9568FF',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes',
-        cancelButtonText: 'No'
-      });
-
-      if (!isConfirmed) return;
-
-      await declineBookingMutationAsync({
-        id
-      });
 
       const payload = {};
-      payload['subject'] = emailConfigs?.subject;
-      payload['body'] = emailConfigs?.htmlBody;
-      payload['to'] = emailConfigs?.to;
-      payload['cc'] = emailConfigs?.cc;
+      payload['subject'] = data?.data?.subject;
+      payload['body'] = data?.data?.htmlBody;
+      payload['to'] = data?.data?.to;
+      payload['cc'] = data?.data?.cc;
 
       await emailEticketMutationAsync(payload);
     } catch (error) {
