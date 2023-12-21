@@ -44,11 +44,11 @@ const MailConfig = ({
     }
     setValue(
       'toMailAddress',
-      data?.toMail?.map((mail) => ({ value: mail, label: mail }))
+      data?.toEmail?.map((mail) => ({ value: mail, label: mail }))
     );
     setValue(
       'ccMail',
-      data?.ccMail?.map((mail) => ({ value: mail, label: mail }))
+      data?.ccEmail?.map((mail) => ({ value: mail, label: mail }))
     );
     setValue('subject', data?.subject);
     setValue('mailBody', mailBody);
@@ -280,3 +280,4 @@ const MailConfig = ({
 };
 
 export default MailConfig;
+
