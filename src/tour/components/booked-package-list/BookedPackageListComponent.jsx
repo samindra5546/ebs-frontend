@@ -155,7 +155,10 @@ const BookedPackageListComponent = () => {
       test: function (values, schema) {
         const nonNullFields = Object.values(values).filter((value) => {
           return (
-            value !== null && value !== undefined && typeof value !== 'boolean'
+            value !== null &&
+            value !== undefined &&
+            Array.isArray(value) &&
+            !value.length === 0
           );
         });
         if (isDateSelected && (!values.fromDate || !values.toDate)) {

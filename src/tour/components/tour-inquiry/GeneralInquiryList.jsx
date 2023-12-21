@@ -116,7 +116,12 @@ const GeneralInquiryList = ({
     .test({
       test: function (values, schema) {
         const nonNullFields = Object.values(values).filter((value) => {
-          return value !== null && value !== undefined;
+          return (
+            value !== null &&
+            value !== undefined &&
+            Array.isArray(value) &&
+            !value.length === 0
+          );
         });
         if (values.fromDate && !values.toDate) {
           return schema.createError({
@@ -186,6 +191,8 @@ const GeneralInquiryList = ({
     }
   );
   const onSubmit = (data) => {
+    console.log(searchState);
+    console.log(data);
     const searchParam = {};
     data?.inquiryNumber
       ? (searchParam.inquiryId = data?.inquiryNumber?.map((item) => item?.id))

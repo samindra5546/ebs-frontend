@@ -7,16 +7,16 @@ import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 import { InquiryStatuses } from './InquiryStatuses';
 
 export const AdvanceSearchComponentForInquiry = ({
-  isModalOpen,
+  isModalOpen = false,
   setIsModalOpen,
   setSearchState,
-  inquiryNumbers,
-  inquiryLocations,
-  customerNames,
-  contactNumbers,
+  inquiryNumbers = [],
+  inquiryLocations = [],
+  customerNames = [],
+  contactNumbers = [],
   isTour,
   isHajj,
-  packageNames,
+  packageNames = [],
   control,
   resetForm,
   handleSubmit,
@@ -24,12 +24,14 @@ export const AdvanceSearchComponentForInquiry = ({
   errors
 }) => {
   const handleSearchState = (newValue, action, keyName) => {
-    setSearchState((prev) => {
-      return {
-        ...prev,
-        [keyName]: newValue
-      };
-    });
+    if (action?.action === 'input-change') {
+      setSearchState((prev) => {
+        return {
+          ...prev,
+          [keyName]: newValue
+        };
+      });
+    }
   };
 
   return (

@@ -7,20 +7,20 @@ import FormLabel from '../common/FormLabel';
 import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 
 export const AdvanceSearchBookingComponent = ({
-  isModalOpen,
+  isModalOpen = false,
   setIsModalOpen,
   setSearchState,
   setIsDateSelected,
   bookingDateSelected,
-  bookingNumbers,
-  inquiryNumbers,
-  inquiryLocations,
-  customerNames,
-  contactNumbers,
-  bookingStatuses,
-  paymentStatuses,
+  bookingNumbers = [],
+  inquiryNumbers = [],
+  inquiryLocations = [],
+  customerNames = [],
+  contactNumbers = [],
+  bookingStatuses = [],
+  paymentStatuses = [],
   isHajj,
-  packageNames,
+  packageNames = [],
   control,
   resetForm,
   handleSubmit,
@@ -28,12 +28,14 @@ export const AdvanceSearchBookingComponent = ({
   errors
 }) => {
   const handleSearchState = (newValue, action, keyName) => {
-    setSearchState((prev) => {
-      return {
-        ...prev,
-        [keyName]: newValue
-      };
-    });
+    if (action?.action === 'input-change') {
+      setSearchState((prev) => {
+        return {
+          ...prev,
+          [keyName]: newValue
+        };
+      });
+    }
   };
 
   return (

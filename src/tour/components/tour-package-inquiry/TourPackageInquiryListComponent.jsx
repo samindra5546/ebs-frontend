@@ -105,7 +105,12 @@ const TourPackageInquiryListComponent = () => {
     .test({
       test: function (values, schema) {
         const nonNullFields = Object.values(values).filter((value) => {
-          return value !== null && value !== undefined;
+          return (
+            value !== null &&
+            value !== undefined &&
+            Array.isArray(value) &&
+            !value.length === 0
+          );
         });
         if (values.fromDate && !values.toDate) {
           return schema.createError({
