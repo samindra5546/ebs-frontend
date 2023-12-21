@@ -304,9 +304,9 @@ export const BookingFormBody = ({
         ...prev,
         perPersonCostPrice: fetchedFormData?.perPersonCost,
         // defaultMarkup: fetchedFormData?.defaultMarkup,
-        totalPackageSalesPriceAfterDiscount: Math.ceil(
-          fetchedFormData?.packageNetPrice
-        ),
+        totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice
+          ? Math.ceil(fetchedFormData?.packageNetPrice)
+          : null,
         totalDue: Math.ceil(fetchedFormData?.totalDue),
         totalPaid: fetchedFormData?.totalPaid || 0
       }));
@@ -319,15 +319,7 @@ export const BookingFormBody = ({
         noOfInfants: fetchedFormData?.noOfInfants || 0
       }));
       setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
-      // setValue(
-      //   'defaultMarkupType',
-      //   fetchedFormData?.isPackageDefaultMarkupInPercentage === true ||
-      //     fetchedFormData?.isPackageDefaultMarkupInPercentage === null
-      //     ? 2
-      //     : 1
-      // );
       if (fetchedFormData?.bookingNumber !== null) {
-        console.log('from booking');
         setValue(
           'currentMarkupType',
           fetchedFormData?.isCurrentMarkUpBookingInPercentage === true ||
@@ -336,7 +328,6 @@ export const BookingFormBody = ({
             : 1
         );
       } else if (fetchedFormData?.bookingNumber === null) {
-        console.log('from inquiry');
         setValue(
           'currentMarkupType',
           fetchedFormData?.isPackageCurrentMarkUpInPercentage === true ||
