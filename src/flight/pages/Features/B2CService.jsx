@@ -337,31 +337,7 @@ const B2CService = () => {
                           )}
                         </div>
                       </div>
-                      {/* isFeatured input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isFeatured">
-                          Featured Status
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              defaultChecked
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id="isFeatured"
-                              {...register('isFeatured')}
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="isFeatured">
-                              Yes
-                            </label>
-                          </div>
-                        </div>
-                      </div>
+
                       {/* Featured image */}
                       <div className="form-group mb-3 row">
                         <label className="col-lg-4 col-form-label">
@@ -395,7 +371,7 @@ const B2CService = () => {
                         </div>
                       </div>
 
-                      {/* background image */}
+                      {/* Banner image */}
                       <div className="form-group mb-3 row">
                         <label className="col-lg-4 col-form-label">
                           Banner Image
@@ -408,6 +384,31 @@ const B2CService = () => {
                             registerName={'bannerImage'}
                             aspectRatioInfo={6 / 2}
                           />
+                        </div>
+                      </div>
+                      {/* isFeatured input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="isFeatured">
+                          Featured Status
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              defaultChecked
+                              className="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="isFeatured"
+                              {...register('isFeatured')}
+                            />
+                            <label
+                              className="form-check-label"
+                              htmlFor="isFeatured">
+                              Yes
+                            </label>
+                          </div>
                         </div>
                       </div>
                     </div>
