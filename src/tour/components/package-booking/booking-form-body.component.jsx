@@ -1985,7 +1985,7 @@ export const BookingFormBody = ({
           </div>
         </div>
       </div>
-      <DevTool control={control} placement="bottom-left" />
+      {/* <DevTool control={control} placement="bottom-left" /> */}
     </form>
   );
 };
