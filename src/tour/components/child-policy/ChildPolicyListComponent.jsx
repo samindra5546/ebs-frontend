@@ -19,7 +19,7 @@ const ChildPolicyListComponent = () => {
 
   const { data, refetch } = useTourQuery(
     ['child-policy-list'],
-    `/childPolicies?page=1&size=1111`
+    `/childPolicies`
   );
 
   const childPolicyActionFn = (tableInstance) => {
@@ -87,7 +87,7 @@ const ChildPolicyListComponent = () => {
 
       <CustomTourTableClient
         columns={ChildPolicyColumns}
-        data={data?.content}
+        data={data}
         title="Child Policy List"
       />
     </Fragment>
