@@ -295,13 +295,10 @@ export const BookingFormBody = ({
   // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
     if ((fetchedFormData?.id || fetchedFormData?.tourInquiryId) && locations) {
-      // commonReset();
-      // setBookingFormState(fetchedFormData);
       setPackageBookingForm(fetchedFormData, setValue, locations);
       setNonInputPaymentValues((prev) => ({
         ...prev,
         perPersonCostPrice: fetchedFormData?.perPersonCost,
-        // defaultMarkup: fetchedFormData?.defaultMarkup,
         totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice
           ? Math.ceil(fetchedFormData?.packageNetPrice)
           : null,
@@ -455,6 +452,7 @@ export const BookingFormBody = ({
       noOfInfants: nonInputVariables?.noOfInfants,
       paymentInstruction: data?.paymentInstruction,
       remarks: data?.remarks,
+      packageSalesPriceWeb: data?.packageSalesPriceWeb,
       packageTotalCostPrice: data?.packageCostPrice,
       defaultMarkup: nonInputPaymentValues.defaultMarkup,
       currentMarkup: data?.currentMarkup,
@@ -1985,7 +1983,7 @@ export const BookingFormBody = ({
           </div>
         </div>
       </div>
-      {/* <DevTool control={control} placement="bottom-left" /> */}
+      <DevTool control={control} placement="bottom-left" />
     </form>
   );
 };

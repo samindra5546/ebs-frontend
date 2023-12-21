@@ -447,6 +447,7 @@ export function setPackageBookingForm(
   setValue('childPolicies', childPoliciesDropdownData);
 
   // payment section
+  setValue('packageSalesPriceWeb', data?.packageSalesPriceWeb);
   setValue('packageCostPrice', data?.packageTotalCostPrice);
   setValue('currentMarkup', data?.currentMarkup);
   setValue('totalPackageSalesPrice', data?.packageSalesPrice);
