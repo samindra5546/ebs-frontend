@@ -1608,7 +1608,7 @@ export const BookingFormBody = ({
                 <div className="col-12">
                   <TourSmallTextDisplay
                     name="perPersonCostPrice"
-                    label="Per Person Cost Price :"
+                    label="Package Cost Price (Per Person) :"
                     value={nonInputPaymentValues.perPersonCostPrice?.toFixed(2)}
                     currency="BDT"
                     isRequired
@@ -1621,13 +1621,14 @@ export const BookingFormBody = ({
                     label="Discounted Package Sales Price (Per Person in Web) :"
                     currency="BDT"
                     isRequired
+                    isDisabled
                     register={register}
                     errors={errors}
                   />
 
                   <TourSmallInput
                     name="packageCostPrice"
-                    label="Package Cost Price :"
+                    label="Total Package Cost Price :"
                     currency="BDT"
                     isRequired
                     register={register}
@@ -1670,7 +1671,7 @@ export const BookingFormBody = ({
 
                   <TourSmallTextDisplay
                     name="packagePriceAfterDefaultMarkup"
-                    label="Package Price (Default Markup) :"
+                    label="Total Package Price After Default Markup :"
                     value={nonInputPaymentValues.packagePriceAfterDefaultMarkup?.toFixed(
                       2
                     )}
