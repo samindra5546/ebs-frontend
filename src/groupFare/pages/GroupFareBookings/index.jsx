@@ -32,7 +32,7 @@ const GroupFareBookings = () => {
 
   const searchFields = [
     {
-      name: 'Name',
+      name: 'CustomerName',
       label: 'Customer Name'
     },
     {
@@ -274,3 +274,4 @@ const GroupFareBookings = () => {
 };
 
 export default GroupFareBookings;
+
