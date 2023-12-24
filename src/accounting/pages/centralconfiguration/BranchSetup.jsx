@@ -14,6 +14,7 @@ import {
   notifySuccess
 } from '../../../flight/components/SharedLayouts/Toaster';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { validateEmail } from '../../../utilities/validationUtils';
 import { API } from '../../api/endpoints';
 import CommonTable from '../../components/common/CommonTable';
 import CommonTooltip from '../../components/common/CommonTooltip';
@@ -185,10 +186,7 @@ const BranchSetup = () => {
         .mixed()
         .oneOf(companyData ?? [], 'Choose a company')
         .required(),
-      email: yup
-        .string()
-        .trim()
-        .matches(/^[a-zA-Z0-9@.]+$/, 'Invalid email format')
+      email: validateEmail()
         .required('Email is required')
         .max(200, 'Email can not be more than 200 characters'),
       contactnumber: yup

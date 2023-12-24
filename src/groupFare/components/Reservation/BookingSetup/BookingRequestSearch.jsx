@@ -67,4 +67,3 @@ const BookingRequestSearch = ({
 };
 
 export default BookingRequestSearch;
-

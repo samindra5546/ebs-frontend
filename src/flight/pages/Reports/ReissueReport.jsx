@@ -34,7 +34,7 @@ const ReissueReport = () => {
   //getting report data
   const { isLoading: allDataLoading, data: allData } = useQuery(
     [
-      `/api/Report/GetReissueReport?PageNumber=${page}&PageSize=${size}${apiUrl}`
+      `/api/Report/GetReissueReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
     ],
     {
       enabled: !!apiUrl,
@@ -76,10 +76,16 @@ const ReissueReport = () => {
 
   //onSubmit
   const onSubmit = (data) => {
-    setApiUrl(
-      `&FromDate=${data.fromDate}&ToDate=${data.toDate}&BookingId=${data.bookingId}&UserId=${data.userId}&TicketNumber=${data.ticketNumber}&AirlinePNR=${data.airlinePNR}&SupplierPNR=${data.supplierPNR}&ReissueAirlinePNR=${data.reissueAirlinePNR}&ReissueSupplierPNR=${data.reissueSupplierPNR}`
-    );
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    if (searchQuery) {
+      setApiUrl(searchQuery);
+    }
   };
+
   return (
     <Fragment>
       <PageTitle activeMenu="Reissue Report" motherMenu="Reports" />
@@ -129,7 +135,6 @@ const ReissueReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -147,7 +152,6 @@ const ReissueReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -371,7 +375,7 @@ const ReissueReport = () => {
                         <td colSpan={4}></td>
                         <td colSpan={2}>Booking Date &amp; Time</td>
                         <td colSpan={2}>Issue Date &amp; Time</td>
-                        <td colSpan={3}>Route</td>
+                        <td></td>
                         <td colSpan={2}>All Departures</td>
                         <td colSpan={2}>All Arrivals</td>
                         <td colSpan={12}></td>
@@ -395,9 +399,7 @@ const ReissueReport = () => {
                         <th>Time</th>
                         <th>Date</th>
                         <th>Time</th>
-                        <th>Departure City</th>
-                        <th>Arrival City</th>
-                        <th>Details</th>
+                        <th>Route Details</th>
                         <th>Date</th>
                         <th>Time</th>
                         <th>Date</th>
@@ -465,8 +467,6 @@ const ReissueReport = () => {
                               <td>{timeFormatter(data?.bookingDate)}</td>
                               <td>{dateFormatter(data?.issueDate)}</td>
                               <td>{timeFormatter(data?.issueDate)}</td>
-                              <td>{data?.departureCity}</td>
-                              <td>{data?.arrivalCity}</td>
                               <td>{data?.route}</td>
                               <td>{dateFormatter(data?.departureDate)}</td>
                               <td>{timeFormatter(data?.departureDate)}</td>

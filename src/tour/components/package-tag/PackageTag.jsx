@@ -28,15 +28,11 @@ export const PackageTag = () => {
     isLoading: allPackageTagLoading,
     data: allPackageTag,
     refetch
-  } = useTourQuery(
-    ['packageTags', page, size],
-    `/packageTags?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
-    {
-      onSuccess: (data) => {
-        rollbackPageByRecords(data?.totalElements);
-      }
+  } = useTourQuery(['packageTags', page, size], `/packageTags`, {
+    onSuccess: (data) => {
+      rollbackPageByRecords(data?.totalElements);
     }
-  );
+  });
 
   // package tag create mutation
   const { mutate: packageTagCreateMutate, isLoading: packageTagCreateLoading } =
@@ -209,7 +205,6 @@ export const PackageTag = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            
             <div className="card-body">
               <div className="form-validation">
                 <form

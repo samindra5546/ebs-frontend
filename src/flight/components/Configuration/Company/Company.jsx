@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import { validateEmail } from '../../../../utilities/validationUtils';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
 import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 import useFlightCreate from '../../../hooks/useFlightCreate';
@@ -74,10 +75,7 @@ const Company = () => {
         .trim()
         .required('Company name is required')
         .max(200, 'Company name should be less than 200 characters'),
-      email: yup
-        .string()
-        .required('Email can not be empty')
-        .email('Must be a valid email'),
+      email: validateEmail().required('Email is required'),
       phone: yup
         .string()
         .required('Phone number can not be empty')

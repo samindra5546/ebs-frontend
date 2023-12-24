@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import { Dropdown } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useUserContext } from '../../../context/UserProvider';
 import flightAPI from '../../../flight/helpers/flightAPI';
 import {
   getRefreshToken,
@@ -9,10 +10,10 @@ import {
   removeStartedState,
   removeTokens
 } from '../../../utilities/localStorage';
-import { useUserContext } from '../../../context/UserProvider';
 
 const ProfileMenu = () => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const { userData } = useUserContext();
 
@@ -22,6 +23,7 @@ const ProfileMenu = () => {
       onSuccess: () => {
         removeTokens();
         queryClient.resetQueries();
+        navigate('/login', { state: null });
         removeStartedState();
         removeModSrvcState();
       }

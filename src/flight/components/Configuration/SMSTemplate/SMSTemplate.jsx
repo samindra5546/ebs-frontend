@@ -10,6 +10,7 @@ import SMSTemplateTable from './SMSTemplateTable';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import { toast } from 'react-toastify';
+import ReactSelectInputController from '../../Common/FormComponents/ReactSelectInputController';
 
 const SMSTemplate = () => {
   const inputFormRef = useRef(null);
@@ -17,7 +18,7 @@ const SMSTemplate = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
   const [smsTemplateUpdate, setSMSTemplateUpdate] = useState('');
-  const [notificationAreaId, setNotificationAreaId] = useState('');
+  // const [notificationAreaId, setNotificationAreaId] = useState('');
   const [smsId, setSmsId] = useState('');
 
   //getting sms template data
@@ -60,34 +61,22 @@ const SMSTemplate = () => {
   const { data: { data: notificationReceiverAreaData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForNotificationReceiver'
   ]);
-  //getting notification option data
-  const { data: { data: notificationOptionData = [] } = {} } = useQuery(
-    [
-      `/api/CommonDropdown/DropdownForNotificationData/${notificationAreaId}`,
-      notificationAreaId
-    ],
-    {
-      enabled: !!notificationAreaId,
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      }
-    }
-  );
-  const notificationAreaIds = notificationAreaData.map((item) => `${item.id}`);
-  const notificationReceiverAreaIds = notificationReceiverAreaData.map(
-    (item) => `${item.id}`
-  );
+
+  // const notificationAreaIds = notificationAreaData.map((item) => `${item.id}`);
+  // const notificationReceiverAreaIds = notificationReceiverAreaData.map(
+  //   (item) => `${item.id}`
+  // );
   // validation schema
   const validationSchema = yup
     .object({
       notificationAreaId: yup
-        .mixed()
-        .required('Notification area is required')
-        .oneOf(notificationAreaIds ?? [], 'Notification area is required'),
+        .string()
+        .min(1, 'Notification area is required')
+        .required('Notification area is required'),
       notificationReceiverId: yup
-        .mixed()
-        .required('Select one receiver type')
-        .oneOf(notificationReceiverAreaIds ?? [], 'Receiver is required'),
+        .string()
+        .min(1, 'Receiver is required')
+        .required('Receiver area is required'),
       message: yup
         .string()
         .trim()
@@ -98,6 +87,7 @@ const SMSTemplate = () => {
 
   // Module submit form
   const {
+    control,
     register,
     handleSubmit,
     setValue,
@@ -105,12 +95,24 @@ const SMSTemplate = () => {
     reset,
     clearErrors,
     getValues,
-    formState: { errors }
+    formState: { errors },
+    watch
   } = useForm({
     mode: 'all',
     resolver: yupResolver(validationSchema)
   });
-
+  //getting notification option data
+  const { data: { data: notificationOptionData = [] } = {} } = useQuery(
+    [
+      `/api/CommonDropdown/DropdownForNotificationData/${watch(
+        'notificationAreaId'
+      )}`,
+      watch('notificationAreaId')
+    ],
+    {
+      enabled: !!watch('notificationAreaId')
+    }
+  );
   // Add Mutation
   const { mutate: addSMSTemplateMutation, isLoading: addSMSTemplateLoading } =
     useFlightCreate({
@@ -147,7 +149,7 @@ const SMSTemplate = () => {
   };
 
   const setFormData = (data) => {
-    setValue('notificationAreaId', `${data?.notificationAreaId}`);
+    setValue('notificationAreaId', data?.notificationAreaId);
     setValue('notificationReceiverId', `${data?.notificationReceiverId}`);
     setValue('message', data?.message);
     setFocus('notificationAreaId');
@@ -166,7 +168,6 @@ const SMSTemplate = () => {
   const handleCopy = async (text) => {
     try {
       const textToCopy = text;
-      // await navigator.clipboard.writeText(textToCopy);
       let messageVal = getValues('message');
       let modiString = messageVal + textToCopy;
       setValue('message', modiString);
@@ -205,30 +206,11 @@ const SMSTemplate = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-notificationAreaId"
-                            name="notificationAreaId"
-                            {...register('notificationAreaId')}
-                            onChange={(e) =>
-                              setNotificationAreaId(e.target.value)
-                            }>
-                            <option value={''} hidden>
-                              Please select one
-                            </option>
-                            {notificationAreaData?.map(
-                              ({ name = '', id = '' }) => (
-                                <option value={id} key={id}>
-                                  {name}
-                                </option>
-                              )
-                            )}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors?.notificationAreaId?.message}
-                            </p>
-                          )}
+                          <ReactSelectInputController
+                            control={control}
+                            name={'notificationAreaId'}
+                            options={notificationAreaData ?? []}
+                          />
                         </div>
                       </div>
                       {/* Receiver  input */}
@@ -345,7 +327,6 @@ const SMSTemplate = () => {
                               reset();
                               setSMSTemplateUpdate({});
                               setSmsId('');
-                              setNotificationAreaId('');
                             }}
                             className="btn btn-danger">
                             {smsId ? 'Cancel' : 'Reset'}
