@@ -4,6 +4,7 @@ import DatePickerController from '../../../../../common/components/FormComponent
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
+import { getCurrentDate } from '../../../../../utilities/dateFormatter';
 
 const TravellersInformation = ({ control }) => {
   const {
@@ -32,7 +33,8 @@ const TravellersInformation = ({ control }) => {
       name: 'dateOfBirth',
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        max: getCurrentDate()
       }
     },
     {

@@ -129,7 +129,8 @@ const GreetingsBookings = () => {
       field: 'totalDueAmount'
     },
     {
-      field: 'bookingStatus'
+      field: 'bookingStatusName',
+      headerName: 'Booking Status'
     },
     {
       field: 'action',
@@ -271,3 +272,4 @@ const GreetingsBookings = () => {
 };
 
 export default GreetingsBookings;
+
