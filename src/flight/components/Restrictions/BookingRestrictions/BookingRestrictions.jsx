@@ -103,13 +103,9 @@ const bookingRestrictionSchema = yup.object().shape({
         ? schema.min(1, 'Destination Countries are required')
         : schema.notRequired()
     ),
-  validFrom: yup
-    .date()
-    .typeError('Valid from date must be a valid date')
-    .required('Valid from date is required'),
+  validFrom: yup.string().required('Valid from date is required'),
   validTo: yup
-    .date()
-    .typeError('Valid to date must be a valid date')
+    .string()
     .required('Valid to date is required')
     .when('validFrom', (value, schema) =>
       value[0] instanceof Date && !isNaN(value[0])

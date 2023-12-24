@@ -10,7 +10,10 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
 import greetingsAPI from '../../helpers/greetingsAPI';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
@@ -26,27 +29,25 @@ const GreetingsBookings = () => {
     '/api/Booking/GetDropdownForPaymentStatus'
   ]);
 
+  const { data: { data: assigneesOptions = [] } = {} } = useQuery([
+    '/api/Assignee/DropdownForGreetingAssignees'
+  ]);
+
   const searchFields = [
     {
-      name: 'Name',
-      label: 'Customer Name'
-    },
-    {
-      name: 'FlightNumber'
+      name: 'AssigneeId',
+      controller: SelectInputController,
+      inputProps: {
+        options: assigneesOptions
+      }
     },
     {
       name: 'FromDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'ToDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'PaymentStatus',
@@ -107,7 +108,7 @@ const GreetingsBookings = () => {
     },
     {
       field: 'flightDate',
-      renderCell: ({ value }) => prettyDateTime(value, true)
+      renderCell: ({ value }) => dateFormatter(value)
     },
     {
       field: 'numberOfTravelers',
@@ -266,4 +267,3 @@ const GreetingsBookings = () => {
 };
 
 export default GreetingsBookings;
-

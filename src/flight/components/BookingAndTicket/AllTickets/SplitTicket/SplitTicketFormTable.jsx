@@ -31,18 +31,9 @@ const SplitTicketFormTable = ({
     ];
 
     const leadPaxExists = targetTable.some((pax) => pax.isLeadPax === true);
-    if (
-      !leadPaxExists &&
-      Boolean(
-        movedItem.type === 'ADT' ||
-          movedItem.type === 'CHD' ||
-          movedItem.type === 'CNN'
-      ) &&
-      !movedItem.isLeadPax
-    ) {
-      movedItem.isLeadPax = true;
-    }
+    const isValidType = ['ADT', 'CHD', 'CNN'].includes(movedItem.type);
 
+    movedItem.isLeadPax = Boolean(!leadPaxExists && isValidType);
     targetTable.push(movedItem);
 
     setValue(

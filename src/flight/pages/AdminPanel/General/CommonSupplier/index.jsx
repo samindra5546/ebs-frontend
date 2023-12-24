@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
 import { scrollToForm } from '../../../../../utilities/helperUtils';
+import { validateEmail } from '../../../../../utilities/validationUtils';
 import ReactSelectInputController from '../../../../components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../components/Common/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../../components/Common/FormComponents/SimpleFormActions';
@@ -55,11 +56,10 @@ const CommonSupplier = () => {
     phone: yup
       .string()
       .max(200, 'Phone number can not be more than 200 characters'),
-    email: yup
-      .string()
-      .trim()
-      .email('Must enter valid email')
-      .max(200, 'Email can not be more than 200 characters'),
+    email: validateEmail().max(
+      200,
+      'Email can not be more than 200 characters'
+    ),
     address: yup
       .string()
       .max(500, 'Addresss can not be more than 500 characters'),
