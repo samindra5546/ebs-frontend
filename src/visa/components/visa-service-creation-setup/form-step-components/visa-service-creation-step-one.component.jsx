@@ -409,6 +409,7 @@ export const VisaServiceCreationStepOne = ({
                         <input
                           type="number"
                           min={0}
+                          max={9999999}
                           className="form-control text-end text-bold"
                           {...register('visaFeePerPerson')}
                           id="visaFee"

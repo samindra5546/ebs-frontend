@@ -353,7 +353,7 @@ const InquirySetup = () => {
                                 <div className="form-group mb-1 row">
                                   <label
                                     className="col-lg-3 col-form-label"
-                                    htmlFor="inquiryNumber">
+                                    htmlFor="phoneNumber">
                                     Customer Phone No
                                   </label>
                                   <div className="col-lg-8 pt-1">
@@ -398,7 +398,7 @@ const InquirySetup = () => {
                                   <div className="form-group mb-1 row">
                                     <label
                                       className="col-lg-3 col-form-label"
-                                      htmlFor="responseDate">
+                                      htmlFor="destinationCountry">
                                       Destination Country
                                     </label>
                                     <div className="col-lg-8 pt-1">
@@ -420,7 +420,7 @@ const InquirySetup = () => {
                                   <div className="form-group mb-1 row">
                                     <label
                                       className="col-lg-3 col-form-label"
-                                      htmlFor="responseDate">
+                                      htmlFor="visaType">
                                       Visa Type
                                     </label>
                                     <div className="col-lg-8 pt-1">
@@ -463,7 +463,7 @@ const InquirySetup = () => {
                                   <div className="form-group mb-1 row">
                                     <label
                                       className="col-lg-3 col-form-label"
-                                      htmlFor="responseDate">
+                                      htmlFor="noOfTravellers">
                                       Number of Travelers
                                     </label>
                                     <div className="col-lg-8 pt-1">

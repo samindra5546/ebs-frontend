@@ -54,11 +54,13 @@ export const schema = yup.object().shape({
   visaFeePerPerson: yup
     .number()
     .min(0, 'Visa fee per person cannot be negative')
+    .max(9999999, 'Visa fee cannot be more than 7 digit')
     .required('Visa fee per person is required')
     .typeError('Visa fee must be a valid number'),
   serviceChargePerPerson: yup
     .number()
     .min(0, 'Service Charge cannot be negative')
+    .max(9999999, 'Service Charge cannot be more than 7 digit')
     .required('Service Charge is required')
     .typeError('Service Charge must be a valid number')
 });
