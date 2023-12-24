@@ -1,7 +1,12 @@
 import { lazy } from '@loadable/component';
 import {
   CASH_FLOW_REPORT_PATH,
-  CASH_FLOW_REPORT_PREVIEW_PATH
+  CASH_FLOW_REPORT_PREVIEW_PATH,
+  CHART_OF_PARENT_ACCOUNT_MAP_PATH,
+  COMMON_COA_MAP_PATH,
+  SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_PATH,
+  SUPPLIER_COA_MAP_PATH,
+  VOUCHER_WISE_PARTICULAR_MAP_PATH
 } from '../utilities/pathName';
 
 /**
@@ -49,6 +54,24 @@ const CashFlowStatement = lazy(
   () => import('./pages/centralconfiguration/CashFlowStatement')
 );
 
+// ota integration
+const CommonCOAMap = lazy(() => import('./pages/ota-integration/CommonCOAMap'));
+const SupplierCOAMap = lazy(
+  () => import('./pages/ota-integration/SupplierCOAMap')
+);
+const VoucherWiseParticularMap = lazy(
+  () => import('./pages/ota-integration/VoucherWiseParticularMap')
+);
+const ChartOfParentAccountMap = lazy(
+  () => import('./pages/ota-integration/ChartOfParentAccountMap')
+);
+const ServiceWiseSubsidiaryGLMappnigForOtherService = lazy(
+  () =>
+    import(
+      './pages/ota-integration/ServiceWiseSubsidiaryGLMappnigForOtherService'
+    )
+);
+
 // reports
 const FinancialReport = lazy(() => import('./pages/reports/FinancialReport'));
 
@@ -91,8 +114,9 @@ const DayOpenClose = lazy(
 //#endregion
 
 const AccountingRoutes = [
+  // configurations
   {
-    path: 'fiscal-year-setup',
+    path: 'fiscal-year',
     element: <FiscalYearSetup />
   },
   {
@@ -100,7 +124,7 @@ const AccountingRoutes = [
     element: <Weekend />
   },
   {
-    path: 'holiday-setup',
+    path: 'holiday',
     element: <HolidaySetup />
   },
   {
@@ -120,7 +144,7 @@ const AccountingRoutes = [
     element: <ChartOfAccounting />
   },
   {
-    path: 'currencysetup',
+    path: 'currency-setup',
     element: <CurrencySetup />
   },
   {
@@ -128,7 +152,7 @@ const AccountingRoutes = [
     element: <CurrencyRate />
   },
   {
-    path: 'policysetup',
+    path: 'policy',
     element: <PolicySetup />
   },
   {
@@ -144,14 +168,39 @@ const AccountingRoutes = [
     element: <VoucherReview />
   },
   {
-    path: 'gl-code-mapping',
+    path: 'branch-wise-gl-code-mapping',
     element: <GlCodeMapping />
   },
   {
-    path: 'cash-flow-statement',
+    path: 'cash-flow-caption',
     element: <CashFlowStatement />
   },
-
+  // ota integration
+  {
+    path: COMMON_COA_MAP_PATH,
+    element: <CommonCOAMap />
+  },
+  {
+    path: CHART_OF_PARENT_ACCOUNT_MAP_PATH,
+    element: <ChartOfParentAccountMap />
+  },
+  {
+    path: SUPPLIER_COA_MAP_PATH,
+    element: <SupplierCOAMap />
+  },
+  {
+    path: VOUCHER_WISE_PARTICULAR_MAP_PATH,
+    element: <VoucherWiseParticularMap />
+  },
+  {
+    path: SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_PATH,
+    element: <ServiceWiseSubsidiaryGLMappnigForOtherService />
+  },
+  // reports
+  {
+    path: CASH_FLOW_REPORT_PATH, // cash-flow-report
+    element: <CashFlowReport />
+  },
   {
     path: 'transaction-report',
     element: <TransactionReport />
@@ -161,39 +210,35 @@ const AccountingRoutes = [
     element: <LedgerReport />
   },
   {
-    path: 'trailbalance-reports',
+    path: 'trail-balance-report',
     element: <TrailBalanceReport />
-  },
-
-  {
-    path: 'trailBalancePreview',
-    element: <TrailBalanceReportPreview />
   },
   {
     path: 'financial-report',
     element: <FinancialReport />
+  },
+  // report preview
+  {
+    path: 'trail-balance-report-preview',
+    element: <TrailBalanceReportPreview />
   },
   {
     path: 'financial-report-preview',
     element: <FinancialReportPreview />
   },
   {
-    path: CASH_FLOW_REPORT_PATH,
-    element: <CashFlowReport />
-  },
-  {
-    path: CASH_FLOW_REPORT_PREVIEW_PATH,
+    path: CASH_FLOW_REPORT_PREVIEW_PATH, // cash-flow-report-preview
     element: <CashFlowReportPreview />
   },
   {
     path: 'transaction-report-preview',
     element: <TransactionReportPreview />
   },
-
   {
     path: 'ledger-report-preview',
     element: <LedgerReportPreview />
   },
+  // periodical process
   {
     path: 'day-open-close',
     element: <DayOpenClose />

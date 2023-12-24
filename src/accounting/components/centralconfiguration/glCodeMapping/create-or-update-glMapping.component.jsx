@@ -241,6 +241,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                         dataValue="accountNo"
                         required={true}
                         getSelectedValue={handleAutoCompleteChange}
+                        onPasteAutoFill={true}
                       />
                       <Button
                         className="position-absolute top-0 p-2"
@@ -371,7 +372,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                       className="form-control"
                       id="accLevel"
                       name="accLevel"
-                      placeholder=""
+                      placeholder="GL Level"
                       {...register('accLevel')}
                     />
                   </div>
@@ -415,7 +416,6 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
               </div>
 
               <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-                {}
                 <button
                   type="submit"
                   className="btn btn-primary mt-2"
