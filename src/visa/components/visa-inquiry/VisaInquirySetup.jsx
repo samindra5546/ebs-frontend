@@ -12,6 +12,7 @@ import {
 } from '../../visa-api/visaQueryClient';
 import VisaInquiryCreateMailModal from './VisaInquiryCreateMailModal';
 import { CustomDatePicker } from '../../../tour/components/hook-form-components';
+import moment from 'moment';
 
 export const VisaInquirySetup = () => {
   const inputFormRef = useRef(null);
@@ -23,8 +24,6 @@ export const VisaInquirySetup = () => {
   const [isCreate, setIsCreate] = useState(true);
   const [isReRequest, setIsReRequest] = useState(false);
   const [savedInquiryId, setSavedInquiryId] = useState('');
-  const [selectedJourneyDate, setSelectedJourneyDate] = useState('');
-  const [selectedRequestDate, setSelectedRequestDate] = useState('');
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState([]);
   const [selectedVisaService, setSelectedVisaService] = useState([]);
@@ -118,6 +117,9 @@ export const VisaInquirySetup = () => {
     formState: { errors }
   } = useForm({
     mode: 'all',
+    defaultValues: {
+      requestDate: moment(new Date()).format('YYYY-MM-DDTHH:mm:ss')
+    },
     resolver: yupResolver(viSchema)
   });
 
@@ -305,8 +307,7 @@ export const VisaInquirySetup = () => {
     reset();
     clearErrors();
     setSavedInquiryId('');
-    setSelectedRequestDate('');
-    setSelectedJourneyDate('');
+ 
     setSelectedInquiryNumber([]);
     setSelectedCountry([]);
     setVisaServices([]);
@@ -443,57 +444,52 @@ export const VisaInquirySetup = () => {
                       </div>
                     </div>
 
-                    <div className='form-group mb-3 row'>
+                    <div className="form-group mb-3 row">
                       <label
-                        className='col-lg-4 col-form-label'
-                        htmlFor='requestDate'>
+                        className="col-lg-4 col-form-label"
+                        htmlFor="requestDate">
                         Request Date
-                        <span className='text-danger'>&nbsp;*</span>
+                        <span className="text-danger">&nbsp;*</span>
                       </label>
-                      <div className='col-lg-8'>
-                        <div className='position-relative'>
+                      <div className="col-lg-8">
+                        <div className="position-relative">
                           <CustomDatePicker
                             hideLabel
                             control={control}
-                            name='requestDate'
+                            name="requestDate"
                             isRequired
                             dateOnly
                             max={new Date()}
-                            onChange={(date) => {
-                              clearErrors('requestDate')
-                              setValue('requestDate', date)
-                              setSelectedRequestDate(date)
-                            }}
                           />
                         </div>
                       </div>
                     </div>
 
-                    <div className='form-group mb-3 row'>
+                    <div className="form-group mb-3 row">
                       <label
-                        className='col-lg-4 col-form-label'
-                        htmlFor='customerName'>
+                        className="col-lg-4 col-form-label"
+                        htmlFor="customerName">
                         Customer Name
-                        <span className='text-danger'>&nbsp;*</span>
+                        <span className="text-danger">&nbsp;*</span>
                       </label>
-                      <div className='col-lg-8'>
+                      <div className="col-lg-8">
                         <input
-                          type='text'
-                          className='form-control'
-                          placeholder='Enter Customer Name'
+                          type="text"
+                          className="form-control"
+                          placeholder="Enter Customer Name"
                           {...register('customerName')}
                         />
                         {errors && (
-                          <p className='text-danger m-0'>
+                          <p className="text-danger m-0">
                             {errors.customerName?.message}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className='form-group mb-3 row'>
+                    <div className="form-group mb-3 row">
                       <label
-                        className='col-lg-4 col-form-label'
+                        className="col-lg-4 col-form-label"
                         htmlFor="customerMobile">
                         Mobile Number
                         <span className="text-danger">&nbsp;*</span>
@@ -622,15 +618,8 @@ export const VisaInquirySetup = () => {
                             isRequired
                             dateOnly
                             min={new Date()}
-                            onChange={(date) => {
-                              clearErrors('journeyDate');
-                              setValue('journeyDate', date);
-                              setSelectedJourneyDate(date);
-                            }}
                           />
-                        
                         </div>
-                        
                       </div>
                     </div>
 
@@ -692,7 +681,6 @@ export const VisaInquirySetup = () => {
                   className="btn btn-outline-secondary me-3"
                   onClick={() => {
                     clearForm();
-                    setSelectedJourneyDate(null);
                     setIsCreate(true);
                   }}>
                   Reset
