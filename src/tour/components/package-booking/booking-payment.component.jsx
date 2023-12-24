@@ -7,7 +7,9 @@ import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
 
 export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
+  const [rowId, setRowID] = useState(false);
   const [claimAmount, setClaimAmount] = useState(null);
+
   useEffect(() => {
     setClaimAmount(null);
   }, [bookingInfo?.businessId]);
@@ -29,7 +31,20 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
       }
     });
 
-  const [rowId, setRowID] = useState(false);
+  const handleSubmit = () => {
+    const payload = {
+      bookingNumber: bookingInfo?.businessId,
+      claimDate: new Date().toISOString(),
+      claimAmount: parseFloat(claimAmount)
+    };
+    if (
+      payload.claimAmount <=
+        fetchedData?.claimGenerationBookingResponse?.totalDue &&
+      payload.claimAmount > 0
+    ) {
+      claimPaymentPostMutate(payload);
+    }
+  };
 
   return (
     <Fragment>
@@ -64,19 +79,7 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
               clientPaymentFetchLoading={clientPaymentFetchLoading}
             />
             <button
-              onClick={() => {
-                const payload = {
-                  bookingNumber: bookingInfo?.businessId,
-                  claimDate: new Date().toISOString(),
-                  claimAmount: parseFloat(claimAmount)
-                };
-                if (
-                  payload.claimAmount <=
-                  fetchedData?.claimGenerationBookingResponse?.totalDue
-                ) {
-                  claimPaymentPostMutate(payload);
-                }
-              }}
+              onClick={handleSubmit}
               className="btn btn-primary d-block"
               style={{ marginLeft: 'auto' }}
               disabled={claimPaymentPostLoading || !claimAmount}>

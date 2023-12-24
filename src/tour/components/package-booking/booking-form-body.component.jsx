@@ -145,7 +145,9 @@ export const BookingFormBody = ({
     if (calculatedPackagePriceAfterDefaultMarkup) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
-        packagePriceAfterDefaultMarkup: calculatedPackagePriceAfterDefaultMarkup
+        packagePriceAfterDefaultMarkup: parseFloat(
+          calculatedPackagePriceAfterDefaultMarkup?.toFixed(2)
+        )
       }));
     }
   }, [packageCostPrice, nonInputPaymentValues.defaultMarkup]);
@@ -181,13 +183,21 @@ export const BookingFormBody = ({
       }
     }
     if (calculatedTotalPackageSalesPrice) {
-      setValue('totalPackageSalesPrice', calculatedTotalPackageSalesPrice, {
-        shouldValidate: true
-      });
+      setValue(
+        'totalPackageSalesPrice',
+        parseFloat(calculatedTotalPackageSalesPrice.toFixed(2)),
+        {
+          shouldValidate: true
+        }
+      );
     } else if (packageCostPriceNumeric) {
-      setValue('totalPackageSalesPrice', packageCostPriceNumeric, {
-        shouldValidate: true
-      });
+      setValue(
+        'totalPackageSalesPrice',
+        parseFloat(packageCostPriceNumeric.toFixed(2)),
+        {
+          shouldValidate: true
+        }
+      );
     }
   }, [
     packageCostPrice,
@@ -298,12 +308,14 @@ export const BookingFormBody = ({
       setPackageBookingForm(fetchedFormData, setValue, locations);
       setNonInputPaymentValues((prev) => ({
         ...prev,
-        perPersonCostPrice: fetchedFormData?.perPersonCost,
+        perPersonCostPrice: parseFloat(
+          fetchedFormData?.perPersonCost?.toFixed(2)
+        ),
         totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice
           ? Math.ceil(fetchedFormData?.packageNetPrice)
           : null,
         totalDue: Math.ceil(fetchedFormData?.totalDue),
-        totalPaid: fetchedFormData?.totalPaid || 0
+        totalPaid: parseFloat(fetchedFormData?.totalPaid?.toFixed(2)) || 0
       }));
       setNonInputVariables((prev) => ({
         ...prev,
@@ -555,7 +567,7 @@ export const BookingFormBody = ({
         setTourPackageFormSection(modifiedData, setValue, locations, trigger);
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          perPersonCostPrice: data?.perPersonCost
+          perPersonCostPrice: parseFloat(data?.perPersonCost?.toFixed(2))
         }));
         setNonInputVariables((prev) => ({
           ...prev,
@@ -695,7 +707,7 @@ export const BookingFormBody = ({
     if (dataGeneralPolicy?.defaultMarkup) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
-        defaultMarkup: dataGeneralPolicy?.defaultMarkup
+        defaultMarkup: parseFloat(dataGeneralPolicy?.defaultMarkup?.toFixed(2))
       }));
 
       setValue(
