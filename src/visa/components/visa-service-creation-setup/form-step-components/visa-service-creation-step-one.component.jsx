@@ -32,7 +32,9 @@ export const VisaServiceCreationStepOne = ({
     setValue
   } = useForm({
     mode: 'all',
-    defaultValues: formData,
+    defaultValues: {
+      salesChannel: 6
+    },
     resolver: yupResolver(schema)
   });
 
@@ -335,10 +337,10 @@ export const VisaServiceCreationStepOne = ({
                     label: item?.name,
                     value: item?.id
                   }))}
-                  defaultValue={
-                    salesChannelList?.find((item) => item.displayName === 'All')
-                      ?.id
-                  }
+                  // defaultValue={
+                  //   salesChannelList?.find((item) => item.displayName === 'All')
+                  //     ?.id
+                  // }
                 />
               </div>
             </div>
