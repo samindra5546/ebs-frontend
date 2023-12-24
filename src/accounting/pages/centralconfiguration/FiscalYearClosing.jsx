@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
@@ -7,7 +7,7 @@ import useGET from './../../hooks/use-get.hook';
 import { useForm } from 'react-hook-form';
 import CommonTable from './../../components/common/CommonTable';
 import { API } from './../../api/endpoints';
-import { dateFormatter, formatDatewithMonth } from "$utilities/dateFormatter";
+import { formatDatewithMonth } from "$utilities/dateFormatter";
 import accountingAxiosInstance from "../../../accounting/utils/accountingAxiosInstance";
 import { toast } from 'react-toastify';
 import CreateVoucherReviewPost from './../../components/voucher/voucherReview/CreateVoucherReviewPost';
@@ -33,16 +33,23 @@ function FiscalYearClosing() {
   const [size, setSize] = useState(20);
   const [voucherDetails, setVoucherDetails] = useState([]);
   const [fiscalYearId, setFiscalYearId] = useState(0);
-  const [fiscalYearName, setFiscalYearName] = useState('');
-  const [startDate, setStartDate] = useState(null);
-  const [endDate, setEndDate] = useState(null);
-  const [disableYearCloseBtn, setDisableYearCloseBtn] = useState(true);
+  const [fiscalYearInfo, setFiscalYearInfo] = useState({
+    name: '',
+    startDate: null,
+    endDate: null,
+    chartOfAccountId: 0,
+  });
+  const [calStartDate, setCalStartDate] = useState(null);
+  const [calEndDate, setCalEndDate] = useState(null);
+  const [disableFiscalYearBtn, setDisableFiscalYearBtn] = useState(true);
   const [transactionNumbers, setTransactionNumbers] = useState([]);
 
-  const { data: fiscaldata, isLoading: fiscalLoading } = useGET(
+  // get fiscal year dropdown data
+  const { data: fiscaldata, isLoading: fiscalLoading, refetch: fiscalYearRefetch } = useGET(
     fiscaldropdownyear + '?isActive=true'
   );
 
+  // get all transactions data [table data]
   const { data, isLoading, refetch } = useGET(GetAllTransaction + `PageNumber=${page}&PageSize=${size}&IsBranchWise=false&IsUserWise=false&IsClosingYear=true`, searchValues);
 
   // to get voucher info posting data
@@ -74,11 +81,13 @@ function FiscalYearClosing() {
       setTransactionNumbers(_transactionNumber)
       
       if (Object.keys(txnResponse?.data?.data).length > 0) {
-        console.log('dd: ', txnResponse?.data?.data);
         setIsOpenVoucher(true)
       } else {
         setIsOpenVoucher(false);
       }
+
+      // refetch transaction table data
+      refetch();
     } catch (error) {
       toast.error(ErrorResponseHandler(error))
       setIsOpenVoucher(false)
@@ -90,43 +99,6 @@ function FiscalYearClosing() {
     control,
     formState: { errors },
   } = useForm();
-
-  const handleSelectChange = async (obj) => {
-    if (!obj) {
-      setDisableYearCloseBtn(true)
-      setFiscalYearId(null)
-      setFiscalYearName("")
-      setStartDate(null);
-      setEndDate(null);
-      return;
-    }
-
-    try {
-      const singleFiscalYearResponse = await accountingAxiosInstance.get(GetSingleFiscalYear + obj?.id);
-
-      const { data } = singleFiscalYearResponse?.data ?? [];
-
-      if (data?.fromDate && data?.toDate && obj?.id) {
-        setDisableYearCloseBtn(false)
-      } else {
-        setDisableYearCloseBtn(true);
-      }
-
-      const _startDate = new Date(data?.fromDate);
-      const _endDate = new Date(data?.toDate);
-
-      setStartDate(_startDate);
-      setEndDate(_endDate);
-    } catch (error) {
-      setStartDate(null)
-      setEndDate(null)
-      setDisableYearCloseBtn(true);
-      toast.error(ErrorResponseHandler(error))
-    }
-
-    setFiscalYearName(obj?.name)
-    setFiscalYearId(obj?.id);
-  };
 
 
   const handleYearClose = async () => {
@@ -156,12 +128,18 @@ function FiscalYearClosing() {
         try {
           const inputData = {
             id: fiscalYearId,
-            name: fiscalYearName,
+            name: fiscalYearInfo?.name ?? "",
+            fromDate: fiscalYearInfo?.startDate,
+            toDate: fiscalYearInfo?.endDate,
+            chartofAccountId: fiscalYearInfo?.chartOfAccountId,
             isEffective: false,
+            isYearClosing: true,
           };
 
           await accountingAxiosInstance.put(UpdateFiscalYear, inputData);
           refetch();
+          fiscalYearRefetch();
+          setIsOpenVoucher(false);
         } catch (error) {
           toast.error(ErrorResponseHandler(error))
         }
@@ -191,6 +169,7 @@ function FiscalYearClosing() {
     { label: 'General Particular', className: 'w-25', key: 'genParticular' }
   ];
 
+  // table actions
   const handleView = async (item) => {
     fetchPrePostingTrasaction(item?.id)
   };
@@ -203,6 +182,45 @@ function FiscalYearClosing() {
       tooltip: 'view'
     }
   ];
+
+  // side effects
+  async function getFiscalYearData(id) {
+    const singleFiscalYearResponse = await accountingAxiosInstance.get(GetSingleFiscalYear + id);
+
+    const { data } = singleFiscalYearResponse?.data ?? {};
+
+    setCalStartDate(new Date(data?.fromDate || null));
+    setCalEndDate(new Date(data?.toDate || null));
+    setFiscalYearInfo(data);
+    setDisableFiscalYearBtn(false)
+
+    if (Object.keys(data)?.length > 0) {
+      Object.keys(data).map(() => {
+        const _fiscalYearInfo = {
+          name: data?.['name'],
+          startDate: data?.['fromDate'],
+          endDate: data?.['toDate'],
+          chartOfAccountId: data?.chartofAccountId,
+        }
+
+        setFiscalYearInfo(_fiscalYearInfo);
+      });
+    }
+  }
+
+  useEffect(() => {
+    if (fiscaldata) {
+      const _fiscalYearId = fiscaldata?.data?.[0]?.id ?? 0;
+
+      if (_fiscalYearId > 0) {
+        setFiscalYearId(_fiscalYearId);
+        getFiscalYearData(_fiscalYearId);
+      } else {
+        setFiscalYearId(0);
+        setDisableFiscalYearBtn(true);
+      }
+    }
+  }, [fiscaldata, fiscalYearId])
 
   return (
     <Fragment>
@@ -226,15 +244,12 @@ function FiscalYearClosing() {
                   <CommonInputFields
                     label="Financial Year Name"
                     name={'financialYearName'}
-                    placeholder="Select Financial Year Name"
+                    placeholder={fiscalYearInfo?.name || "No financial year is available"}
                     required={true}
-                    dataLabel="name"
-                    dataValue="id"
-                    options={fiscaldata && [fiscaldata?.data?.[0]]}
-                    type={'dropdown'}
+                    disabled={true}
+                    type={'text'}
                     control={control}
                     errors={errors}
-                    getSelectedValue={handleSelectChange}
                   />
                 </div>
 
@@ -248,13 +263,13 @@ function FiscalYearClosing() {
                       </span>
                     </div>
                     <DatePicker
-                      selected={startDate}
+                      selected={calStartDate}
                       disabled={true}
-                      onChange={(date) => setStartDate(dateFormatter(date))}
                       selectsStart
-                      startDate={startDate}
+                      startDate={calStartDate}
                       className="form-control input-datepicker cursor-pointer"
                       placeholderText="DD-MM-YYYY"
+                      dateFormat={'dd MMM, yyyy'}
                     />
                   </div>
                 </div>
@@ -269,20 +284,20 @@ function FiscalYearClosing() {
                       </span>
                     </div>
                     <DatePicker
-                      selected={endDate}
+                      selected={calEndDate}
                       disabled={true}
-                      onChange={(date) => setStartDate(date)}
                       selectsStart
-                      startDate={endDate}
+                      startDate={calEndDate}
                       className="form-control input-datepicker cursor-pointer"
                       placeholderText="DD-MM-YYYY"
+                      dateFormat={'dd MMM, yyyy'}
                     />
                   </div>
                 </div>
 
                 {/* year closing button */}
                 <div className="col-12 text-center mt-3">
-                  <button disabled={disableYearCloseBtn} className="btn btn-secondary" onClick={handleYearClose}>
+                  <button disabled={disableFiscalYearBtn} className="btn btn-secondary" onClick={handleYearClose}>
                     Calculate Year Closing Balance
                   </button>
                 </div>
@@ -302,7 +317,9 @@ function FiscalYearClosing() {
                     </div>
 
                     <div className="col-12 text-center mt-0 pt-0">
-                      <button onClick={handleConfirmYearClose} className="btn btn-primary">
+                      <button onClick={handleConfirmYearClose} className="btn btn-primary"
+                      disabled={isLoading || fiscalLoading}
+                      >
                         Confirm Year Close
                       </button>
                     </div>
@@ -312,6 +329,8 @@ function FiscalYearClosing() {
                 )}
 
                 <div className="col-12 mt-5">
+                  <h4>Year Closing Transactions: </h4>
+
                   <CommonTable
                     headings={headings}
                     data={data?.data}
