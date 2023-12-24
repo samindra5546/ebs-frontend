@@ -136,7 +136,15 @@ const Coupon = () => {
             )
         })
       )
-      .required('Payment Method is required')
+      .test(
+        'defaultRequired',
+        'At least one method should match the Default Payment Method',
+        (value = [], schema) => {
+          return value.some(
+            (e) => e?.paymentMethodId === schema?.parent?.defaultPaymentMethodId
+          );
+        }
+      )
   });
 
   // coupon submit form
@@ -551,9 +559,9 @@ const Coupon = () => {
                         watch={watch}
                         setValue={setValue}
                       />
-                      {errors && (
+                      {!!errors?.couponPaymentMethods?.root && (
                         <p className="text-danger mb-4 mx-2">
-                          {errors?.couponPaymentMethods?.message}
+                          {errors?.couponPaymentMethods?.root?.message}
                         </p>
                       )}
                     </div>
