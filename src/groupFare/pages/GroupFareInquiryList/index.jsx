@@ -2,15 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
-import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 import groupFareAPI from '../../helpers/groupFareAPI';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
@@ -60,7 +61,8 @@ const GroupFareInquiryList = () => {
     },
     {
       field: 'tripTypeName',
-      headerName: 'Travel Type'
+      headerName: 'Travel Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'originAirportName',
@@ -215,31 +217,37 @@ const GroupFareInquiryList = () => {
     if (!id) return;
     setInquiryIdForDecline(id);
 
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to cancel the request?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    if (isConfirmed) {
+      await inquiryDeclineMutationAsync();
+      await handleDeclineMailSend(id);
+    }
+
+    setInquiryIdForDecline(null);
+  };
+
+  const handleDeclineMailSend = async (id) => {
+    if (!id) return;
+
     try {
       const { data } = await groupFareAPI(
         `/api/Email/GetEmailInfoForInquiryDecline?bookingId=${id}`
       );
-      const emailConfigs = data?.data;
-
-      const { isConfirmed } = await Swal.fire({
-        title: 'Do you want to cancel the request?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#9568FF',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes',
-        cancelButtonText: 'No'
-      });
-
-      if (!isConfirmed) return;
-
-      await inquiryDeclineMutationAsync();
 
       const payload = {};
-      payload['subject'] = emailConfigs?.subject;
-      payload['body'] = emailConfigs?.htmlBody;
-      payload['to'] = emailConfigs?.to;
-      payload['cc'] = emailConfigs?.cc;
+      payload['subject'] = data?.data?.subject;
+      payload['body'] = data?.data?.htmlBody;
+      payload['to'] = data?.data?.to;
+      payload['cc'] = data?.data?.cc;
 
       await emailEticketMutationAsync(payload);
     } catch (error) {
@@ -250,9 +258,8 @@ const GroupFareInquiryList = () => {
           'Email template not found, Please set the template.',
         icon: 'error'
       });
-
-      return;
     }
+
     setInquiryIdForDecline(null);
   };
   //#endregion

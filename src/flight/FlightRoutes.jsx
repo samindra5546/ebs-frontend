@@ -2,6 +2,7 @@ import { lazy } from '@loadable/component';
 import DynamicDiscount from './components/Markup/DynamicDiscount/DynamicDiscount';
 import B2CService from './pages/Features/B2CService';
 import TicketIssueReport from './pages/Reports/TicketIssueReport.jsx';
+import Blogs from './pages/Features/Blogs.jsx';
 const RBDWiseSalesReport = lazy(
   () => import('./pages/Reports/RBDWiseSalesReport.jsx')
 );
@@ -200,7 +201,7 @@ const Campaign = lazy(
 const Roles = lazy(() => import('./components/Security/Roles'));
 const Users = lazy(() => import('./components/Security/Users/Users'));
 const Modules = lazy(() => import('./components/Security/Modules'));
-const Services = lazy(() => import('./components/Security/Services'));
+const Submodule = lazy(() => import('./components/Security/Submodule.jsx'));
 
 // configuration module
 const Company = lazy(
@@ -251,8 +252,8 @@ const FlightRoutes = [
     element: <Modules />
   },
   {
-    path: 'service',
-    element: <Services />
+    path: 'submodule',
+    element: <Submodule />
   },
   {
     path: 'users',
@@ -534,6 +535,10 @@ const FlightRoutes = [
   {
     path: 'common-supplier',
     element: <CommonSupplier />
+  },
+  {
+    path: 'blogs',
+    element: <Blogs />
   }
 ];
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Controller, useFieldArray, useWatch } from 'react-hook-form';
-import PhoneNumberInputController from '../../../Common/FormComponents/PhoneNumberInputController';
-import TextInputController from '../../../Common/FormComponents/TextInputController';
+import PhoneNumberInputController from '../../../../../common/components/FormComponents/PhoneNumberInputController';
+import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import CustomTable from '../../../Common/TableComponents/CustomTable';
 
 const SplitTicketFormTable = ({
@@ -31,7 +31,7 @@ const SplitTicketFormTable = ({
     ];
 
     const leadPaxExists = targetTable.some((pax) => pax.isLeadPax === true);
-    const isValidType = ['ADT', 'CHD', 'CNN'].includes(movedItem.type);
+    const isValidType = ['ADT', 'CHD'].includes(movedItem.type);
 
     movedItem.isLeadPax = Boolean(!leadPaxExists && isValidType);
     targetTable.push(movedItem);

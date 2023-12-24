@@ -36,7 +36,7 @@ const SendInquiryRegistrationEmail = ({
     error: emailError = {},
     isLoading: emailConfigsLoading
   } = useQuery(
-    [`/api/Email/GetEmailInfoForInquiryRegistration?bookingId=${inquiryId}`],
+    [`/api/Email/GetCODEmailInfoForInquiryRegistration?inquiryId=${inquiryId}`],
     {
       onSuccess: ({ data: emailConfigs = {} }) => {
         if (emailConfigs?.subject) {

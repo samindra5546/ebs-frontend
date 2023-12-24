@@ -5,7 +5,8 @@ const SimpleFormActions = ({
   onUpdateReset = () => {},
   isUpdating = false,
   isLoading = false,
-  isSingleColumn = false
+  isSingleColumn = false,
+  saveText = 'Save'
 }) => {
   return (
     <div className={`form-group my-2 row ${isSingleColumn ? 'col-xl-8' : ''}`}>
@@ -15,7 +16,7 @@ const SimpleFormActions = ({
             type="submit"
             className="btn btn-primary"
             disabled={isLoading}>
-            {isLoading ? `Saving...` : 'Save'}
+            {isLoading ? `Saving...` : saveText}
           </button>
         ) : (
           <button type="submit" className="btn btn-primary">

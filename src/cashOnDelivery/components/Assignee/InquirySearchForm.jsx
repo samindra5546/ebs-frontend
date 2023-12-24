@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
-import TextInputController from '../../../flight/components/Common/FormComponents/TextInputController';
+import FormInputLabel from '../../../common/components/FormComponents/FormInputLabel';
+import TextInputController from '../../../common/components/FormComponents/TextInputController';
 
 const InquirySearchForm = ({
   bookingCodeQuery = '',
