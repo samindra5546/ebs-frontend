@@ -11,10 +11,8 @@ import { useVisaQuery } from '../../../visa-api/visaQueryClient';
 import { schema } from './step-one-form-options';
 import CustomSearchable from '../../../../tour/components/hook-form-components/CustomSearchable';
 import { useDebounce } from '../../../hooks/useDebounce';
-import { numberFormat } from '../../../../tour/tour-utils/numberFormat';
 
 export const VisaServiceCreationStepOne = ({
-  buttonstep1Ref,
   formData,
   setFormData,
   nextStep,
@@ -34,7 +32,9 @@ export const VisaServiceCreationStepOne = ({
     setValue
   } = useForm({
     mode: 'all',
-    defaultValues: formData,
+    defaultValues: {
+      salesChannel: 6 //by default the sales channel will be selected as "All"
+    },
     resolver: yupResolver(schema)
   });
 
@@ -194,12 +194,8 @@ export const VisaServiceCreationStepOne = ({
   };
 
   const handleInheritFrom = (v, action, e) => {
-    console.log(v, action, e);
-
     setInheritedFromId(v?.value);
     setValue('inheritFrom', v);
-
-    // visaServiceOnInheritedFromRefetch();
   };
 
   useEffect(() => {
@@ -215,7 +211,7 @@ export const VisaServiceCreationStepOne = ({
           </div>
           <div className="card-body">
             <div className="row mb-3">
-              <div className="col-lg-6">
+              <div className="col-lg-6 mb-sm-3">
                 <CustomSelect
                   isRequired
                   name="visaCountryId"
@@ -228,7 +224,7 @@ export const VisaServiceCreationStepOne = ({
                 />
               </div>
 
-              <div className="col-lg-6">
+              <div className="col-lg-6 mb-sm-3">
                 <CustomSearchable
                   name="inheritFrom"
                   control={control}
@@ -242,7 +238,7 @@ export const VisaServiceCreationStepOne = ({
             </div>
 
             <div className="row mb-3">
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomInput
                   isRequired
                   name="visaServiceName"
@@ -251,7 +247,7 @@ export const VisaServiceCreationStepOne = ({
                   placeholder="Write Visa Service Name"
                 />
               </div>
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomSelect
                   isRequired
                   placeholder="Select Mode"
@@ -267,7 +263,7 @@ export const VisaServiceCreationStepOne = ({
             </div>
 
             <div className="row mb-3">
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomSelect
                   isRequired
                   placeholder="Select Visa Type"
@@ -280,7 +276,7 @@ export const VisaServiceCreationStepOne = ({
                   }))}
                 />
               </div>
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomSelect
                   isRequired
                   placeholder="Select Entry Type"
@@ -296,7 +292,7 @@ export const VisaServiceCreationStepOne = ({
             </div>
 
             <div className="row mb-3">
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomInput
                   isRequired
                   name="validity"
@@ -305,7 +301,7 @@ export const VisaServiceCreationStepOne = ({
                   placeholder="Write Validity"
                 />
               </div>
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomInput
                   isRequired
                   name="maxStay"
@@ -317,7 +313,7 @@ export const VisaServiceCreationStepOne = ({
             </div>
 
             <div className="row mb-3">
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomInput
                   isRequired
                   name="processingTime"
@@ -326,7 +322,7 @@ export const VisaServiceCreationStepOne = ({
                   placeholder="Write Processing Time"
                 />
               </div>
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomSelect
                   isRequired
                   name="salesChannel"
@@ -350,7 +346,7 @@ export const VisaServiceCreationStepOne = ({
                 />
               </div>
               <div className="col-xl-6">
-                <div className="text-nowrap d-flex align-items-center d-flex gap-2 align-items-center">
+                <div className="text-nowrap d-flex gap-2 align-items-center">
                   <label
                     role="button"
                     className="col-lg-4 col-form-label user-select-none text-dark fw-bold"
@@ -377,14 +373,7 @@ export const VisaServiceCreationStepOne = ({
                 </div>
               </div>
             </div>
-            <Button
-              style={{ display: 'none' }}
-              ref={buttonstep1Ref}
-              onClick={() => {}}
-              type="submit">
-              {' '}
-              Submit
-            </Button>
+
             {/* <DevTool control={control} placement="bottom-left" /> */}
           </div>
         </div>
@@ -435,8 +424,13 @@ export const VisaServiceCreationStepOne = ({
             </div>
           </div>
         </div>
+
+        <div className="d-flex justify-content-end">
+          <Button variant="secondary" type="submit" className="px-5">
+            Continue
+          </Button>
+        </div>
       </form>
     </div>
   );
 };
-

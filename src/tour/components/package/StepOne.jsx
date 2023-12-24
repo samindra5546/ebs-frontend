@@ -34,7 +34,8 @@ const StepOne = ({
     control,
     getValues,
     reset,
-    formState: { errors }
+    formState: { errors },
+    trigger
   } = useForm({
     mode: 'all',
     resolver: yupResolver(packageStepOneSchema),
@@ -612,11 +613,10 @@ const StepOne = ({
                   name="image"
                   errors={errors}
                   isEditMode={false}
+                  trigger={trigger}
                 />
                 {errors && (
-                  <p className="text-danger m-0">
-                    {errors.image?.root?.message}
-                  </p>
+                  <p className="text-danger m-0">{errors.image?.message}</p>
                 )}
               </div>
             )}
@@ -624,6 +624,14 @@ const StepOne = ({
         </div>
 
         <div className="d-flex justify-content-end align-items-center gap-2">
+          {/* Shourov Test */}
+          {/* <button
+            className="btn btn-success"
+            type="button"
+            onClick={() => console.log(errors)}>
+            Test Error
+          </button> */}
+          {/* End Shourov Test */}
           <button type="submit" className="btn btn-secondary float-end px-5">
             Continue
           </button>
@@ -634,4 +642,3 @@ const StepOne = ({
 };
 
 export default StepOne;
-

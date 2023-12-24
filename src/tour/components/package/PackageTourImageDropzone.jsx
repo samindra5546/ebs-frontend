@@ -13,7 +13,8 @@ const PackageTourImageDropzone = ({
   imageHeight,
   maxSize,
   setValue,
-  isDisableIndex = false
+  isDisableIndex = false,
+  trigger = () => {}
 }) => {
   const selectorConditions = {};
   if (isDisableIndex) {
@@ -29,6 +30,7 @@ const PackageTourImageDropzone = ({
             <Dropzone
               onDrop={(files) => {
                 onChange(files[0]);
+                trigger(registerName?.split('.')?.[0]);
               }}
               noClick
               accept={{
@@ -90,7 +92,10 @@ const PackageTourImageDropzone = ({
                       />
                       <button
                         className="dropzone__preview__remove"
-                        onClick={() => onChange(null)}>
+                        onClick={() => {
+                          onChange(null);
+                          trigger(registerName?.split('.')?.[0]);
+                        }}>
                         <i className="material-icons">close</i>
                       </button>
                     </div>
