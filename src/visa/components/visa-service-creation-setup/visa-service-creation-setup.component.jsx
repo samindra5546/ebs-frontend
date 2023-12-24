@@ -15,6 +15,7 @@ const stepData = [
 
 export const VisaServiceCreationSetup = () => {
   const { state } = useLocation();
+  console.log("🚀 ~ file: visa-service-creation-setup.component.jsx:18 ~ VisaServiceCreationSetup ~ state:", state)
   const visaService = state?.visaService;
 
   const [formData, setFormData] = useState({});
@@ -79,43 +80,7 @@ export const VisaServiceCreationSetup = () => {
       </div>
       <div className="jodit-react-container">
         <StepFormComponent />
-        {step === 1 ? (
-          <div className="d-flex justify-content-end">
-            <Button
-              variant="secondary"
-              ref={button1Ref}
-              type="submit"
-              className="px-5"
-              onClick={() => {
-                buttonstep1Ref.current.click();
-              }}>
-              Continue
-            </Button>
-          </div>
-        ) : (
-          <div className="d-flex justify-content-end gap-2">
-            <Button
-              variant="secondary"
-              type="submit"
-              className="px-5"
-              onClick={() => {
-                buttonstep2Ref.current.click();
-              }}>
-              {state ? 'Update' : 'Save'}
-            </Button>
-            <Button
-              style={{
-                background: 'white',
-                color: 'black'
-              }}
-              variant="secondary"
-              type="submit"
-              className="px-5"
-              onClick={prevStep}>
-              Previous
-            </Button>
-          </div>
-        )}
+        
       </div>
     </Fragment>
   );
