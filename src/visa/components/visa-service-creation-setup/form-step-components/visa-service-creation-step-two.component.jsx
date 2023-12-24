@@ -71,8 +71,6 @@ export const VisaServiceCreationStepTwo = ({
     setUpdatedServiceId(state?.inheritFromId);
   }, []);
 
-  
-
   const [cpEditorData, setCpEditorData] = useState('');
   return (
     <div className="card">
@@ -91,7 +89,6 @@ export const VisaServiceCreationStepTwo = ({
 
                 <div className="col-lg-12">
                   <MyJoditEditor
-                  
                     value={cpEditorData ?? ''}
                     control={control}
                     name="applicationGuideline"
@@ -168,13 +165,26 @@ export const VisaServiceCreationStepTwo = ({
                 </div>
               </div>
               <div>
-                <Button
-                  style={{ display: 'none' }}
-                  ref={buttonstep2Ref}
-                  type="submit">
-                  {' '}
-                  Submit
-                </Button>
+                <div className="d-flex justify-content-end gap-2">
+                  <Button
+                    style={{
+                      background: 'white',
+                      color: 'black'
+                    }}
+                    variant="secondary"
+                    type="submit"
+                    className="px-5"
+                    onClick={prevStep}>
+                    Previous
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    type="submit"
+                    className="px-5"
+                    >
+                    {state ? 'Update' : 'Save'}
+                  </Button>
+                </div>
               </div>
             </div>
           </div>

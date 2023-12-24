@@ -438,8 +438,13 @@ export const VisaServiceCreationStepOne = ({
             </div>
           </div>
         </div>
+
+        <div className="d-flex justify-content-end">
+          <Button variant="secondary" type="submit" className="px-5">
+            Continue
+          </Button>
+        </div>
       </form>
     </div>
   );
 };
-
