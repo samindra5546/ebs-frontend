@@ -111,7 +111,12 @@ const SpecialOffersTable = ({
                     <td>{platformTypeName}</td>
                     <td>{webUrl}</td>
                     <td>
-                      <img src={imageUrl} alt="" height={40} />
+                      <img
+                        src={imageUrl}
+                        alt=""
+                        height={40}
+                        className="table-image-view"
+                      />
                     </td>
                     <td>
                       {isTrending ? (
@@ -174,4 +179,3 @@ const SpecialOffersTable = ({
 };
 
 export default SpecialOffersTable;
-

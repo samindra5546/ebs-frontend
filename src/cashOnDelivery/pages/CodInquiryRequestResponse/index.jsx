@@ -195,14 +195,16 @@ const CodInquiryRequestResponse = () => {
       required: true,
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDateTime()
       }
     },
     {
       name: 'returnDate',
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDateTime()
       }
     },
     {
@@ -216,7 +218,10 @@ const CodInquiryRequestResponse = () => {
       name: 'cashOnDeliveryInquiryResponses.nextReminderDate',
       label: 'Next Reminder Date',
       required: true,
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        min: getCurrentDateTime()
+      }
     },
     {
       name: 'cashOnDeliveryInquiryResponses.inquiryStatus',
@@ -292,7 +297,7 @@ const CodInquiryRequestResponse = () => {
     isLoading: allInquiryRequestResponseHistoryLoading,
     refetch: refetchAllInquiryRequestResponseHistory
   } = useQuery([
-    `/api/CashOnDeliveryInquiry/GetInquiryResponseList?RequestId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
+    `/api/CashOnDeliveryInquiry/GetInquiryResponseList?RequestId=${inquiryId}&RequestCode=${requestCodeQuery}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   const tableColumns = [
@@ -315,7 +320,8 @@ const CodInquiryRequestResponse = () => {
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'inquiryStatus'
+      field: 'inquiryStatusName',
+      headerName: 'Inquiry Status'
     },
     {
       field: 'action',
@@ -334,7 +340,7 @@ const CodInquiryRequestResponse = () => {
             <button
               className="btn btn-warning shadow btn-xs sharp"
               title="Send Email"
-              onClick={() => setIdForEmail(inquiryId)}>
+              onClick={() => setIdForEmail(row?.id)}>
               <i className="fas fa-envelope"></i>
             </button>
           </div>

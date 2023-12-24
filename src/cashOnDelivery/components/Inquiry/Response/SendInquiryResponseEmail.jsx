@@ -37,7 +37,7 @@ const SendInquiryResponseEmail = ({
     isLoading: emailConfigsLoading
   } = useQuery(
     [
-      `/api/Email/GetEmailInfoForInquiryResponse?bookingId=${inquiryResponseId}`
+      `/api/Email/GetCODEmailInfoForInquiryResponse?inquiryResponseId=${inquiryResponseId}`
     ],
     {
       onSuccess: ({ data: emailConfigs = {} }) => {

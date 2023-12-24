@@ -6,6 +6,7 @@ import FormInputLabel from '../../../../../common/components/FormComponents/Form
 import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
+import { getCurrentDate } from '../../../../../utilities/dateFormatter';
 
 const TravellersInformation = ({ control }) => {
   const {
@@ -36,7 +37,11 @@ const TravellersInformation = ({ control }) => {
     },
     {
       name: 'dateOfBirth',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true,
+        max: getCurrentDate()
+      }
     },
     {
       name: 'nationalityId',
@@ -51,7 +56,10 @@ const TravellersInformation = ({ control }) => {
     },
     {
       name: 'passportExpireDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     }
   ];
 
@@ -130,3 +138,6 @@ const TravellersInformation = ({ control }) => {
 };
 
 export default TravellersInformation;
+
+
+

@@ -60,7 +60,8 @@ const TicketImportByPNR = () => {
   const isInfantAvailable = ticketInfo?.passengerDetails?.some(
     (pax) => pax?.passengerType === 'INF'
   );
-  const ticketImportSchema = yup.object().shape({
+
+  const ticketImportSchema = yup.object({
     bookingCode: yup.string().required('Booking Code is required'),
     ticketStatus: yup.string().required('Ticket Status is required'),
     ticketIssueDate: validateDate().required('Ticket Issue Date is required'),
@@ -70,11 +71,24 @@ const TicketImportByPNR = () => {
     passengerDetails: yup
       .array()
       .of(
-        yup.object().shape({
+        yup.object({
           passengerName: yup.string().required('Passenger Name is required'),
           passengerType: yup.string().required('Passenger Type is required'),
-          email: validateEmail().required('Email is required'),
-          phoneNumber: yup.string().required('Phone number is required'),
+          isLeadPax: yup.boolean(),
+          email: yup
+            .string()
+            .when('isLeadPax', (value, schema) =>
+              value[0] === true
+                ? validateEmail().required('Email is required')
+                : schema.notRequired()
+            ),
+          phoneNumber: yup
+            .string()
+            .when('isLeadPax', (value, schema) =>
+              value[0] === true
+                ? schema.required('Phone number is required')
+                : schema.notRequired()
+            ),
           countryCode: yup.string().required('Country code is required'),
           eTicketNumber: yup.string().required('E-Ticket Number is required'),
           importBasePurchasePrice: yup
@@ -89,7 +103,7 @@ const TicketImportByPNR = () => {
     flightDetails: yup
       .array()
       .of(
-        yup.object().shape({
+        yup.object({
           originAirportId: yup.number().typeError('Origin Airport is required'),
           destinationAirportId: yup
             .number()
@@ -103,10 +117,8 @@ const TicketImportByPNR = () => {
           arivalDate: validateDate()
             .required('Arrival Date is required')
             .min(
-              yup.ref(
-                'depatureDate',
-                'Arrival date must be greater than departure date'
-              )
+              yup.ref('depatureDate'),
+              'Arrival date must be greater than departure date'
             ),
           airlineId: yup.number().typeError('Airline is required'),
           flightNumber: yup.string().required('Flight Number is required'),
@@ -114,13 +126,7 @@ const TicketImportByPNR = () => {
           bookingClass: yup.string().required('Booking Class is required'),
           airlineModel: yup.string().required('Airline Model is required'),
           travelTime: yup.string().required('Travel Time is required'),
-          techStops: yup
-            .number('Tech Stops must be a number')
-            .typeError('Tech Stops must be a number')
-            .required('Tech Stops must be a number'),
-          isReturning: yup
-            .boolean()
-            .required('Returning Flight information is required'),
+          group: yup.number().typeError('Group is required'),
           adultBaggageUnit: yup
             .string()
             .notRequired()
@@ -190,8 +196,16 @@ const TicketImportByPNR = () => {
           ? 'TicketStatusUpdateForReIssue'
           : 'TicketStatusUpdateForIssue'
       }`,
-      onSuccess: () => {
-        navigate(-1);
+      onSuccess: ({ data }) => {
+        console.log(data?.data?.bookingId);
+        navigate(
+          `/${
+            isReissue ? 'reissued-tickets' : 'manually-issued-tickets'
+          }/invoice-registry/${data?.data?.bookingId}`,
+          {
+            replace: true
+          }
+        );
       }
     });
 
@@ -206,7 +220,9 @@ const TicketImportByPNR = () => {
     });
 
     if (isConfirmed) {
+      data['bookingId'] = ticketInfo?.bookingId;
       ticketIssueMutation(data);
+      // console.log(data);
     }
   };
 

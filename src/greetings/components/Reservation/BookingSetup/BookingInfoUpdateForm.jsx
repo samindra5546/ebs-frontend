@@ -37,7 +37,16 @@ const BookingInfoUpdateForm = ({
         .max(999, 'Number of travellers must not more than 3 digits'),
       serviceDescription: yup
         .string()
+        .max(2000, 'Service description cannot be more than 2000 characters')
         .required('The field cannot be left blank.'),
+      termsAndConditions: yup
+        .string()
+        .max(300, 'Terms and constions can not be more than 300 characters')
+        .notRequired(),
+      remarks: yup
+        .string()
+        .max(300, 'Terms and constions can not be more than 300 characters')
+        .notRequired(),
       airportCode: yup.string().required('The field cannot be left blank.'),
       totalSupplierCost: yup
         .number('The field cannot be left blank.')
@@ -155,3 +164,8 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
+
+
+
+
+

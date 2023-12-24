@@ -5,6 +5,8 @@ import SimpleFormActions from '../../../common/components/FormComponents/SimpleF
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
 import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
@@ -14,8 +16,7 @@ import useFlightCreate from '../../../flight/hooks/useFlightCreate';
 import useFlightDelete from '../../../flight/hooks/useFlightDelete';
 import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
 import { scrollToForm } from '../../../utilities/helperUtils';
-import useValidatedForm from '../../../common/hooks/useValidatedForm';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import { validateEmail } from '../../../utilities/validationUtils';
 
 const CodUsers = () => {
   const [codUserIdForUpdate, setCodUserIdForUpdate] = useState(null);
@@ -26,10 +27,7 @@ const CodUsers = () => {
     userCode: yup.string().required('User code is required'),
     userName: yup.string().required('User name is required'),
     phone: yup.string().required('Phone number is required'),
-    email: yup
-      .string()
-      .email('Invalid email address')
-      .required('Email is required'),
+    email: validateEmail().required('Email is required'),
     currentBalance: yup
       .number()
       .typeError('Current balance must be a number')

@@ -8,8 +8,12 @@ import ReactSelectInputController from '../../../common/components/FormComponent
 import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
+import {
+  getCurrentDate,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
 import {
   validateDate,
   validateEmail
@@ -17,7 +21,6 @@ import {
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useCodCreate from '../../hooks/useCodCreate';
 import useCodUpdate from '../../hooks/useCodUpdate';
-import useValidatedForm from '../../../common/hooks/useValidatedForm';
 
 const CodInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
@@ -133,14 +136,16 @@ const CodInquiryCreation = () => {
       required: true,
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDate()
       }
     },
     {
       name: 'returnDate',
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDate()
       }
     },
     {

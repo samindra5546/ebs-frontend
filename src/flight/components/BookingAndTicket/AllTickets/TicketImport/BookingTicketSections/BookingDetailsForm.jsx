@@ -4,6 +4,7 @@ import DatePickerController from '../../../../../../common/components/FormCompon
 import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
 import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
 import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
+import { getCurrentDate } from '../../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
 
 const BookingDetailsForm = ({ control = {} }) => {
@@ -26,7 +27,10 @@ const BookingDetailsForm = ({ control = {} }) => {
     },
     {
       name: 'ticketIssueDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      props: {
+        min: getCurrentDate()
+      }
     },
     {
       name: 'supplierPNR'
