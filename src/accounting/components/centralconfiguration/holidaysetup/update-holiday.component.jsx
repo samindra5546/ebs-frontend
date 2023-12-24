@@ -13,7 +13,7 @@ import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toast
 import useGET from '../../../hooks/use-get.hook';
 import formatDate from '../../../utils/formatDate';
 import CommonFormLayout from '../../common/CommonFormLayout';
-import HolidayValidationSchema from '../validation/holiday-validation-Schema';
+import HolidayValidationSchema from '../validation/holiday-validation-schema';
 
 export const UpdateHoliday = ({ items, refetch, closebtn }) => {
   const [selectedFinancialYear, setSelectedFinancialYear] = useState(
@@ -270,3 +270,4 @@ export const UpdateHoliday = ({ items, refetch, closebtn }) => {
     </CommonFormLayout>
   );
 };
+
