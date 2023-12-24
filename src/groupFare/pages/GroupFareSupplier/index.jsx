@@ -1,24 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
 import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
-import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
-import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
-import TextAreaInputController from '../../../flight/components/Common/FormComponents/TextAreaInputController';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareDelete from '../../hooks/useGroupFareDelete';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const GroupFareSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);

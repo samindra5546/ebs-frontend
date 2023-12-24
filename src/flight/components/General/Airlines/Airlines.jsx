@@ -6,10 +6,10 @@ import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import AirlinesTable from './AirlinesTable';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 //Airline create schema
 const airline_schema = yup

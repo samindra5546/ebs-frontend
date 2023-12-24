@@ -100,7 +100,7 @@ const HeroBannerTable = ({
                             imageUrl ?? 'https://via.placeholder.com/1920x456'
                           }
                           alt=""
-                          className="rounded d-block"
+                          className="rounded d-block table-image-view"
                           width={'100px'}
                           height={'40px'}
                         />
@@ -113,7 +113,7 @@ const HeroBannerTable = ({
                             homeAdsUrl ?? 'https://via.placeholder.com/1920x456'
                           }
                           alt=""
-                          className="rounded d-block"
+                          className="rounded d-block table-image-view"
                           width={'100px'}
                           height={'40px'}
                         />

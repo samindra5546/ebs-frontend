@@ -1,14 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../../../common/components/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../../../../common/components/FormComponents/TextAreaInputController';
+import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
+import useValidatedForm from '../../../../../common/hooks/useValidatedForm';
 import { scrollToForm } from '../../../../../utilities/helperUtils';
 import { validateEmail } from '../../../../../utilities/validationUtils';
-import ReactSelectInputController from '../../../../components/Common/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../../components/Common/FormComponents/SelectInputController';
-import SimpleFormActions from '../../../../components/Common/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../../components/Common/FormComponents/SimpleFormBuilder';
-import SwitchInputController from '../../../../components/Common/FormComponents/SwitchInputController';
-import TextAreaInputController from '../../../../components/Common/FormComponents/TextAreaInputController';
 import CustomTable from '../../../../components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../../components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../../components/Common/TableComponents/TableSearchBar';
@@ -17,8 +19,6 @@ import { deleteConfirmation } from '../../../../helpers/swalConfirmations';
 import useFlightCreate from '../../../../hooks/useFlightCreate';
 import useFlightDelete from '../../../../hooks/useFlightDelete';
 import useFlightUpdate from '../../../../hooks/useFlightUpdate';
-import useUrlPagination from '../../../../hooks/useUrlPagination';
-import useValidatedForm from '../../../../hooks/useValidatedForm';
 
 const CommonSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
@@ -313,7 +313,9 @@ const CommonSupplier = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Add Common Supplier</h4>
+              <h4 className="card-title">
+                {supplierForUpdate?.id ? 'Update' : 'Add'} Common Supplier
+              </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">

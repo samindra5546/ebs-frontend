@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { convertHyphenatedToTitleCase } from '../../../../../utilities/helperUtils';
 import PageTitle from '../../../SharedLayouts/PageTitle';
 import InvoiceRegistryActions from './InvoiceRegistryActions';
@@ -9,6 +9,7 @@ import InvoiceTicketHistory from './InvoiceTicketHistory';
 
 const InvoiceRegistry = () => {
   const { bookingId = '', parentMenu = '' } = useParams();
+  const navigate = useNavigate();
 
   const dynamicActiveMenu = convertHyphenatedToTitleCase(parentMenu);
 
@@ -25,6 +26,7 @@ const InvoiceRegistry = () => {
         motherMenu="Action Center"
         subMenus={['Invoice Registry']}
         isBack={true}
+        onBackCallback={() => navigate(`/${parentMenu}`)}
       />
       <div className="col-lg-12">
         <InvoiceRegistryActions />

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import * as yup from 'yup';
+import { validateEmail } from '../../../../../utilities/validationUtils';
 import useFlightCreate from '../../../../hooks/useFlightCreate';
 import CustomLoading from '../../../SharedLayouts/CustomLoading';
 import PageTitle from '../../../SharedLayouts/PageTitle';
@@ -52,9 +53,9 @@ const SplitTicket = () => {
                 .string()
                 .when('isLeadPax', (value, schema) =>
                   value[0] === true
-                    ? schema
-                        .required('Email is required for lead passenger')
-                        .email('Invalid email format')
+                    ? validateEmail().required(
+                        'Email is required for lead passenger'
+                      )
                     : schema.notRequired()
                 ),
               phone: yup
