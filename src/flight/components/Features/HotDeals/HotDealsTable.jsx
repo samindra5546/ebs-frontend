@@ -110,7 +110,12 @@ const HotDealsTable = ({
                     <td>{serviceCodeName}</td>
                     <td>{platformTypeName}</td>
                     <td>
-                      <img src={imageUrl} alt="" height={40} />
+                      <img
+                        src={imageUrl}
+                        alt=""
+                        height={40}
+                        className="table-image-view"
+                      />
                     </td>
                     <td>{webUrl}</td>
                     <td>
@@ -174,4 +179,3 @@ const HotDealsTable = ({
 };
 
 export default HotDealsTable;
-

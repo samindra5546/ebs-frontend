@@ -1,0 +1,156 @@
+import React, { useState } from 'react';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import Loader from '../../SharedLayouts/Loader';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import Swal from 'sweetalert2';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import copyToClipboard from '../../../helpers/copyToClipboard';
+
+const BlogsTable = ({ data, setId, dataLoading, refetch, page, size }) => {
+  const [blogDeleteId, setBlogDeleteId] = useState('');
+  const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center sticky-col-left',
+      bodyClasses: 'text-center fw-bold sticky-col-left',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'headerName',
+      headerName: 'Title',
+      headerClasses: ' sticky-col-left',
+      bodyClasses: ' sticky-col-left'
+    },
+    {
+      field: 'contentBody',
+      headerName: 'Content Body',
+      renderCell: ({ value }) => {
+        return value ? value?.slice(0, 30) + '...' : 'N/A';
+      }
+    },
+    {
+      field: 'webBannerPath',
+      headerName: 'Web Banner Image',
+      renderCell: ({ value }) =>
+        value ? (
+          <div className="">
+            <img
+              src={value ?? 'https://via.placeholder.com/150x40'}
+              alt=""
+              className="rounded d-block table-image-view"
+              width={'100px'}
+              height={'40px'}
+            />
+          </div>
+        ) : (
+          <span>Not Available</span>
+        )
+    },
+    {
+      field: 'mobileBannerPath',
+      headerName: 'Mobile Banner Image',
+      renderCell: ({ value }) =>
+        value ? (
+          <div className="">
+            <img
+              src={value ?? 'https://via.placeholder.com/150x40'}
+              alt=""
+              className="rounded d-block table-image-view"
+              width={'100px'}
+              height={'40px'}
+            />
+          </div>
+        ) : (
+          <span>Not Available</span>
+        )
+    },
+    {
+      field: 'resourcePath',
+      headerName: 'Resource Path',
+      renderCell: ({ value }) => {
+        return value ? (
+          <div className="d-flex gap-2 align-items-center">
+            <span>{value ? value?.slice(0, 15) + '...' : 'N/A'}</span>
+            <button
+              title="Click to copy"
+              onClick={() => copyToClipboard(value)}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fa-solid fa-copy"></i>
+            </button>
+          </div>
+        ) : (
+          'N/A'
+        );
+      }
+    },
+
+    {
+      field: 'action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <button
+            onClick={() => setId(row?.id)}
+            className="btn btn-primary shadow btn-xs sharp me-1">
+            <i className="fas fa-pencil-alt"></i>
+          </button>
+
+          {blogDeleteLoading && blogDeleteId === row?.id ? (
+            <Loader />
+          ) : (
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              onClick={() => {
+                setBlogDeleteId(row?.id);
+                blogDeleteHandler(row?.id);
+              }}>
+              <i className="fa fa-trash"></i>
+            </button>
+          )}
+        </div>
+      )
+    }
+  ];
+
+  // Delete mutation
+  const { mutate: blogDeleteMutate, isLoading: blogDeleteLoading } =
+    useFlightDelete({
+      endpoint: '/api/BlogPost/Delete',
+      onSuccess: (response) => {
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
+        refetch();
+        setBlogDeleteId('');
+      }
+    });
+
+  const blogDeleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setBlogDeleteId(id);
+          blogDeleteMutate(id);
+        }
+      });
+    }
+  };
+
+  return (
+    <div className="table-container">
+      <CustomTable
+        columns={columns}
+        data={data?.data}
+        tableLoading={dataLoading}
+      />
+
+      <TablePagination
+        totalPages={data?.totalPages}
+        totalRecords={data?.totalRecords}
+      />
+    </div>
+  );
+};
+
+export default BlogsTable;

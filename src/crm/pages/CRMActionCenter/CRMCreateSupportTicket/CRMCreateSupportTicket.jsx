@@ -7,7 +7,6 @@ import * as yup from 'yup';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 import useCrmCreate from '../../../hooks/useCrmCreate';
-import { validateEmail } from '../../../../utilities/validationUtils';
 import PhoneNumberInputController from '../../../../common/components/FormComponents/PhoneNumberInputController';
 
 const CRMCreateSupportTicket = () => {
@@ -53,7 +52,13 @@ const CRMCreateSupportTicket = () => {
   // validation schema
   const createSupportTicketSchema = yup.object().shape({
     phone: yup.string().required('Phone is required'),
-    email: validateEmail().required('Email is required'),
+    email: yup
+      .string()
+      .required('Email is required')
+      .matches(
+        /^[a-zA-Z0-9](?!.*[._-]{2})[a-zA-Z0-9._-]*[a-zA-Z0-9]?@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,6}$/,
+        'Invalid mail address'
+      ),
     supportDescription: yup.string().required('Description is required'),
     serviceId: yup
       .string()
