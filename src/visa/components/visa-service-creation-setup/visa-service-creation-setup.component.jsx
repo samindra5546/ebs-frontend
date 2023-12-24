@@ -1,11 +1,10 @@
 import React, { Fragment, useRef, useState } from 'react';
-import { Button, OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { VisaServiceCreationStepOne } from './form-step-components/visa-service-creation-step-one.component';
 import { VisaServiceCreationStepTwo } from './form-step-components/visa-service-creation-step-two.component';
 import { useLocation } from 'react-router-dom';
-
 
 const COLOR_CODE = '#362465';
 const stepData = [
@@ -15,14 +14,13 @@ const stepData = [
 
 export const VisaServiceCreationSetup = () => {
   const { state } = useLocation();
-  console.log("🚀 ~ file: visa-service-creation-setup.component.jsx:18 ~ VisaServiceCreationSetup ~ state:", state)
+  console.log(
+    '🚀 ~ file: visa-service-creation-setup.component.jsx:18 ~ VisaServiceCreationSetup ~ state:',
+    state
+  );
   const visaService = state?.visaService;
 
   const [formData, setFormData] = useState({});
-  const button1Ref = useRef('');
-  const buttonstep1Ref = useRef('');
-  const buttonstep2Ref = useRef('');
-
   const [step, setStep] = useState(1);
   const prevStep = () => {
     setStep((current) => current - 1);
@@ -38,7 +36,6 @@ export const VisaServiceCreationSetup = () => {
       formData={formData}
       setFormData={setFormData}
       nextStep={nextStep}
-      buttonstep1Ref={buttonstep1Ref}
     />,
     <VisaServiceCreationStepTwo
       state={state}
@@ -46,7 +43,6 @@ export const VisaServiceCreationSetup = () => {
       formData={formData}
       setFormData={setFormData}
       prevStep={prevStep}
-      buttonstep2Ref={buttonstep2Ref}
     />
   ];
 
@@ -64,7 +60,9 @@ export const VisaServiceCreationSetup = () => {
         }
         motherMenu="Visa Service"
       />
-      <CreateOrBackToList path="/visa-service-list" title="Back to List" />
+      <div className="mb-4">
+        <CreateOrBackToList path="/visa-service-list" title="Back to List" />
+      </div>
 
       <div className="d-flex justify-content-between mb-3 gap-3">
         <div>
@@ -80,7 +78,6 @@ export const VisaServiceCreationSetup = () => {
       </div>
       <div className="jodit-react-container">
         <StepFormComponent />
-        
       </div>
     </Fragment>
   );
