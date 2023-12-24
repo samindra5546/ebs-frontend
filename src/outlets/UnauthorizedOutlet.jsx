@@ -5,9 +5,9 @@ import { useUserContext } from '../context/UserProvider';
 const UnauthorizedOutlet = () => {
   const { userFound, isPasswordUpdatedByUser } = useUserContext();
 
-  // if (userFound && !isPasswordUpdatedByUser) {
-  //   return <Navigate to={'/change-default-password'} replace={true} />;
-  // }
+  if (userFound && !isPasswordUpdatedByUser) {
+    return <Navigate to={'/change-default-password'} replace={true} />;
+  }
   //below code will be deleted end
 
   if (userFound && isPasswordUpdatedByUser) {

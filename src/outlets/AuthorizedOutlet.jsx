@@ -13,9 +13,9 @@ const AuthorizedOutlet = () => {
   const { userFound, isPasswordUpdatedByUser } = useUserContext();
   const { pathname } = useLocation();
 
-  // if (userFound && !isPasswordUpdatedByUser) {
-  //   return <Navigate to={'/change-default-password'} replace={true} />;
-  // }
+  if (userFound && !isPasswordUpdatedByUser) {
+    return <Navigate to={'/change-default-password'} replace={true} />;
+  }
 
   if (!userFound) {
     return <Navigate to={'/login'} state={{ authSuccessRedirect: pathname }} />;
