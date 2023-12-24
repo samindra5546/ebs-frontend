@@ -125,11 +125,11 @@ const VisaPackageReport = () => {
   };
   // Calculate min and max based on selected dates
   const minFromDate = toDate
-    ? moment(toDate).subtract(90, 'days').toDate()
+    ? moment(toDate).subtract(3, 'months').toDate()
     : null;
   const minToDate = fromDate ? moment(fromDate).toDate() : null;
   const maxFromDate = toDate ? moment(toDate).toDate() : null;
-  const maxToDate = fromDate ? moment(fromDate).add(90, 'days').toDate() : null;
+  const maxToDate = fromDate ? moment(fromDate).add(3, 'months').toDate() : null;
 
   const createRequestBody = (data) => {
     const packagesNameList = data?.packagesNameList
