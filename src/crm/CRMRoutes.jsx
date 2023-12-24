@@ -1,12 +1,31 @@
 import { lazy } from '@loadable/component';
-import CRMMyOnHoldRequests from './pages/CRMActionCenter/CRMMyOnHoldRequests/CRMMyOnHoldRequests';
-import CRMOnHoldRequests from './pages/CRMAllSupport/CRMOnHoldRequests/CRMOnHoldRequests';
-import CRMArchivedRequests from './pages/CRMAllSupport/CRMArchivedRequests/CRMArchivedRequests';
-import CRMCreateSupportTicket from './pages/CRMActionCenter/CRMCreateSupportTicket/CRMCreateSupportTicket';
-import CRMLeadsCreateForm from './components/CRMAllLeads/CRMLeadsCreateForm';
-import CRMResolvedRequests from './pages/CRMAllSupport/CRMResolvedRequests/CRMResolvedRequests';
 
 // CRM action center
+const CRMLeadsCreateForm = lazy(
+  () => import('./components/CRMAllLeads/CRMLeadsCreateForm')
+);
+const CRMCreateSupportTicket = lazy(
+  () =>
+    import(
+      './pages/CRMActionCenter/CRMCreateSupportTicket/CRMCreateSupportTicket'
+    )
+);
+const CRMMyOnHoldRequests = lazy(
+  () =>
+    import('./pages/CRMActionCenter/CRMMyOnHoldRequests/CRMMyOnHoldRequests')
+);
+const CRMSupportType = lazy(
+  () => import('./pages/CRMActionCenter/CRMSupportType')
+);
+const CRMArchivedRequests = lazy(
+  () => import('./pages/CRMAllSupport/CRMArchivedRequests/CRMArchivedRequests')
+);
+const CRMOnHoldRequests = lazy(
+  () => import('./pages/CRMAllSupport/CRMOnHoldRequests/CRMOnHoldRequests')
+);
+const CRMResolvedRequests = lazy(
+  () => import('./pages/CRMAllSupport/CRMResolvedRequests/CRMResolvedRequests')
+);
 const CRMUnassignedRequests = lazy(
   () =>
     import(
@@ -42,6 +61,9 @@ const CRMAllLeads = lazy(
 );
 const CRMCustomerProfile = lazy(
   () => import('./pages/CRMSupportReports/CRMAllCustomers/CRMCustomerProfile')
+);
+const CRMLeadsUpload = lazy(
+  () => import('./components/CRMAllLeads/CRMLeadsUpload')
 );
 
 const CRMRoutes = [
@@ -100,6 +122,14 @@ const CRMRoutes = [
   {
     path: 'crm-create-lead',
     element: <CRMLeadsCreateForm />
+  },
+  {
+    path: 'crm-support-type',
+    element: <CRMSupportType />
+  },
+  {
+    path: 'crm-leads-upload',
+    element: <CRMLeadsUpload />
   }
 ];
 

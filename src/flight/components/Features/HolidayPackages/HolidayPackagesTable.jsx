@@ -35,7 +35,7 @@ const HolidayPackagesTable = ({
       headerName: 'Service Name'
     },
     {
-      field: 'platformType',
+      field: 'platformTypeName',
       headerName: 'Platform Type'
     },
 

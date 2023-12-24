@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import JoditEditor from 'jodit-react';
 import React, { Fragment, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -12,7 +13,6 @@ import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
 import useUrlPagination from '../../hooks/useUrlPagination';
-import JoditEditor from 'jodit-react';
 
 const B2CService = () => {
   const [b2cServiceId, setB2cServiceId] = useState('');
@@ -353,11 +353,8 @@ const B2CService = () => {
                           <ImageDropzone
                             control={control}
                             lengthInfo={`(Recommended size: Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`}
-                            aspectRatioInfo={
-                              B2CServiceIconUrlImageUrlWidth /
-                              B2CServiceIconUrlImageUrlHeight
-                            }
                             registerName={'iconImage'}
+                            aspectRatioInfo={6 / 2}
                           />
                         </div>
                       </div>
@@ -371,11 +368,8 @@ const B2CService = () => {
                           <ImageDropzone
                             control={control}
                             lengthInfo={`(Recommended size: Width: ${B2CServiceBackgroundUrlImageUrlWidth}px X Height: ${B2CServiceBackgroundUrlImageUrlHeight}px)`}
-                            aspectRatioInfo={
-                              B2CServiceBackgroundUrlImageUrlWidth /
-                              B2CServiceBackgroundUrlImageUrlHeight
-                            }
                             registerName={'backgroundImage'}
+                            aspectRatioInfo={6 / 2}
                           />
                         </div>
                       </div>

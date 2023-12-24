@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
 import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
+import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
@@ -18,7 +19,6 @@ import { scrollToForm } from '../../../utilities/helperUtils';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../../hooks/useGreetingsDelete';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
-import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
 
 const GreetingsAssignee = () => {
   const [show, setShow] = useState(false);
@@ -30,16 +30,9 @@ const GreetingsAssignee = () => {
   const assigneeSchema = yup
     .object()
     .shape({
-      assigneeCode: yup.string().required('Assignee Code is required'),
       assigneeName: yup.string().required('Assignee Name is required'),
-      phone: yup.string().required('Phone Number is required'),
-      email: yup
-        .string()
-        .email('Invalid email format')
-        .required('Email is required'),
       designation: yup.string().required('Designation is required'),
-      organization: yup.string().required('Organization is required'),
-      remarks: yup.string().required('Remarks is required')
+      organization: yup.string().required('Organization is required')
     })
     .required();
 
@@ -48,23 +41,17 @@ const GreetingsAssignee = () => {
 
   const formInputs = [
     {
-      name: 'assigneeCode',
-      required: true
-    },
-    {
       name: 'assigneeName',
       required: true
     },
     {
       name: 'phone',
       label: 'Phone Number',
-      required: true,
       controller: PhoneNumberInputController
     },
     {
       name: 'email',
       label: 'Email Address',
-      required: true,
       inputProps: {
         type: 'email'
       }
@@ -78,21 +65,22 @@ const GreetingsAssignee = () => {
       required: true
     },
     {
-      name: 'remarks',
-      required: true,
-      controller: TextAreaInputController
-    },
-    {
       name: 'isActive',
       required: true,
       controller: SwitchInputController,
       inputProps: {
         activeText: 'Active'
       }
+    },
+    {
+      name: 'remarks',
+      controller: TextAreaInputController
     }
   ];
 
   const setFormValues = (data) => {
+    reset();
+
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
@@ -193,6 +181,7 @@ const GreetingsAssignee = () => {
             <button
               className="btn btn-warning shadow btn-xs sharp me-1"
               title="Edit"
+              disabled={greetingIdForUpdate === row?.id}
               onClick={() => setGreetingsIdForUpdate(row?.id)}>
               <i className="fas fa-edit"></i>
             </button>
@@ -327,6 +316,3 @@ const GreetingsAssignee = () => {
 };
 
 export default GreetingsAssignee;
-
-
-

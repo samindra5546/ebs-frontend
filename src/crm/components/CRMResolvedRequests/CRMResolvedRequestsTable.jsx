@@ -2,8 +2,9 @@ import React from 'react';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 
-const CRMResolvedRequestsTable = ({ data, dataLoading, refetch }) => {
+const CRMResolvedRequestsTable = ({ data, dataLoading }) => {
   // Table Columns
   const columns = [
     {
@@ -24,6 +25,14 @@ const CRMResolvedRequestsTable = ({ data, dataLoading, refetch }) => {
       )
     },
     {
+      field: 'email',
+      headerName: <>Email</>
+    },
+    {
+      field: 'phone',
+      headerName: <>Phone</>
+    },
+    {
       field: 'serviceName',
       headerName: <>service</>
     },
@@ -39,11 +48,12 @@ const CRMResolvedRequestsTable = ({ data, dataLoading, refetch }) => {
       field: 'attachmentUrl',
       headerName: <>attachment</>,
       renderCell: ({ value }) => {
-        return Boolean(value) ? (
+        return value ? (
           <a
             href={value}
             target="_blank"
-            className="d-flex gap-2 align-items-center">
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
             View attachment
             <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
@@ -56,6 +66,8 @@ const CRMResolvedRequestsTable = ({ data, dataLoading, refetch }) => {
     {
       field: 'status',
       headerName: <>status</>,
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
         return (
           <div className="d-flex align-items-center">
@@ -74,7 +86,7 @@ const CRMResolvedRequestsTable = ({ data, dataLoading, refetch }) => {
                           : ''
               } me-1`}
             />
-            {row?.status}
+            {convertToTitleCase(row?.status)}
           </div>
         );
       }

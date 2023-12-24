@@ -67,7 +67,6 @@ const PaymentMethod = () => {
           'chargeRate',
           'Gateway charge rate must be greater then 0 or Equal to 0 ',
           (value) => {
-            console.log(typeof parseInt(value));
             return parseInt(value) >= 0;
           }
         )

@@ -29,6 +29,7 @@ const TicketImportByPNR = () => {
   } = useMutation(
     (payload) => {
       const searchQuery = Object.entries(payload)
+        .filter((query = []) => Boolean(query[1]))
         .map(([key, value]) => `${key}=${value}`)
         .join('&');
       return flightAPI(
