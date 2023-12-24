@@ -730,7 +730,7 @@ const VisaBookingSetup = () => {
                       control={control}
                       name="totalChargePerPersonInWeb"
                       defaultValue=""
-                      label="Per Person Price  :"
+                      label="Per Person Price In Web  :"
                       conditions={{ disabled: true, readOnly: true }}
                       isRequired
                       isFormattedValue
@@ -908,4 +908,3 @@ const VisaBookingSetup = () => {
 };
 
 export default VisaBookingSetup;
-
