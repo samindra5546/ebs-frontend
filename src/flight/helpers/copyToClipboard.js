@@ -4,14 +4,10 @@ import 'react-toastify/dist/ReactToastify.css';
 
 const copyToClipboard = (text = '') => {
   if (text) {
-    try {
-      // Assume the copy function returns a promise
-      copy(text, {
-        message: 'Press #{key} to copy',
-        onCopy: () => toast.success('Text copied')
-      });
-    } catch (error) {
-      console.error(error);
+    const success = copy(text);
+    if (success) {
+      toast.success('Text copied');
+    } else {
       toast.error('Error copying text');
     }
   }
