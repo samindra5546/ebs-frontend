@@ -196,8 +196,16 @@ const TicketImportByPNR = () => {
           ? 'TicketStatusUpdateForReIssue'
           : 'TicketStatusUpdateForIssue'
       }`,
-      onSuccess: () => {
-        navigate(-1);
+      onSuccess: ({ data }) => {
+        console.log(data?.data?.bookingId);
+        navigate(
+          `/${
+            isReissue ? 'reissued-tickets' : 'manually-issued-tickets'
+          }/invoice-registry/${data?.data?.bookingId}`,
+          {
+            replace: true
+          }
+        );
       }
     });
 
