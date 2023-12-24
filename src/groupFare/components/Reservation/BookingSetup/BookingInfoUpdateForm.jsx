@@ -3,7 +3,10 @@ import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
-import { validateEmail } from '../../../../utilities/validationUtils';
+import {
+  validateDate,
+  validateEmail
+} from '../../../../utilities/validationUtils';
 import useGroupFareUpdate from '../../../hooks/useGroupFareUpdate';
 import BookingCustomerInfo from './Booking/BookingCustomerInfo';
 import BookingInfo from './Booking/BookingInfo';
@@ -24,10 +27,12 @@ const BookingInfoUpdateForm = ({
         .number('Trip type is required')
         .transform((p, o) => (o === '' ? null : p))
         .required('Trip Type is required'),
-      journeyDate: yup.string().required('The field cannot be left blank.'),
-      returnDate: yup.string().when('tripType', (value, schema) => {
+      journeyDate: validateDate().required('The field cannot be left blank.'),
+      returnDate: validateDate().when('tripType', (value, schema) => {
         return value[0] !== 1
-          ? schema.required('Return date is required')
+          ? schema
+              .required('Return date is required')
+              .min(yup.ref('journeyDate'), 'Must be greater than journey date')
           : schema.notRequired();
       }),
       originAirportCode: yup
@@ -51,7 +56,16 @@ const BookingInfoUpdateForm = ({
         .min(1, 'Cannot be less than 1.'),
       serviceDescription: yup
         .string()
+        .max(2000, 'Service description cannot be more than 2000 characters')
         .required('The field cannot be left blank.'),
+      termsAndConditions: yup
+        .string()
+        .max(300, 'Terms and constions can not be more than 300 characters')
+        .notRequired(),
+      remarks: yup
+        .string()
+        .max(300, 'Terms and constions can not be more than 300 characters')
+        .notRequired(),
       totalSupplierCost: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
@@ -93,7 +107,7 @@ const BookingInfoUpdateForm = ({
     })
     .required();
 
-  const { control, setValue, reset, watch } = useForm({
+  const { control, setValue, reset, watch, clearErrors } = useForm({
     mode: 'all',
     resolver: yupResolver(bookingInfoUpdateSchema)
   });
@@ -101,6 +115,7 @@ const BookingInfoUpdateForm = ({
   useEffect(() => {
     if (`${watch('tripType')}` === '1') {
       setValue('returnDate', null);
+      clearErrors('returnDate');
     }
   }, [watch('tripType')]);
 
@@ -192,3 +207,4 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
+

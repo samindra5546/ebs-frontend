@@ -24,6 +24,10 @@ const CodRoutes = [
     element: <CodInquiryRequestResponse />
   },
   {
+    path: 'cod-inquiry-request-response',
+    element: <CodInquiryRequestResponse />
+  },
+  {
     path: 'cod-inquiry-creation',
     element: <CodInquiryCreation />
   },
@@ -38,3 +42,4 @@ const CodRoutes = [
 ];
 
 export default CodRoutes;
+
