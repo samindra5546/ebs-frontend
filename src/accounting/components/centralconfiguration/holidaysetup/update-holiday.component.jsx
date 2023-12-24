@@ -5,7 +5,7 @@ import usePut from '../../../hooks/use-put.hook';
 // External imports ...
 import { yupResolver } from '@hookform/resolvers/yup';
 import { differenceInDays } from 'date-fns';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Form } from 'react-bootstrap';
 import DatePicker from 'react-datepicker';
 import { Controller, useForm } from 'react-hook-form';
@@ -13,7 +13,7 @@ import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toast
 import useGET from '../../../hooks/use-get.hook';
 import formatDate from '../../../utils/formatDate';
 import CommonFormLayout from '../../common/CommonFormLayout';
-import HolidayValidationSchema from '../validation/holiday-validation-schema';
+import HolidayValidationSchema from '../validation/holiday-validation-Schema';
 
 export const UpdateHoliday = ({ items, refetch, closebtn }) => {
   const [selectedFinancialYear, setSelectedFinancialYear] = useState(

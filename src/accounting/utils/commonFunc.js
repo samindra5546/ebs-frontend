@@ -17,20 +17,10 @@ export const allowOnlyIntegerNumber = (e) => {
   }
 };
 
+// filtering column value
 export const searchValueInColumn = (obj, key, value) => {
-  if (key === 'accStatus') {
-    let statusVal = '';
-
-    if (obj[key] === false) {
-      statusVal = 'inactive';
-    } else {
-      statusVal = 'active';
-    }
-
-    if (
-      statusVal.includes(value.toLowerCase()) ||
-      statusVal.includes(value.toLowerCase().replace('-', ''))
-    ) {
+  if (obj[key] !== null && obj[key] !== undefined && key === 'accStatus') {
+    if (obj[key].toString() === value) {
       return true;
     }
   }
