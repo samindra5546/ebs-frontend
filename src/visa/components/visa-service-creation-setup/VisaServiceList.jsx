@@ -15,15 +15,11 @@ const VisaServiceList = () => {
     data: countryWiseVisaServiceList,
     isLoading: countryWiseVisaServiceListLoading,
     refetch: countryWiseVisaServiceListRefetch
-  } = useVisaQuery(
-    [`visa-service-list`],
-    `countryWiseVisaService?pageNumber=1&pageSize=1000`,
-    {
-      onSuccess: (data) => {
-        // rollbackPageByRecords(data?.content);
-      }
+  } = useVisaQuery([`visa-service-list`], `countryWiseVisaService`, {
+    onSuccess: (data) => {
+      // rollbackPageByRecords(data?.content);
     }
-  );
+  });
 
   // //updated visa service name
   // const {
@@ -173,7 +169,7 @@ const VisaServiceList = () => {
 
       <CustomVisaTableClient
         columns={VisaServiceColumns}
-        data={countryWiseVisaServiceList?.content}
+        data={countryWiseVisaServiceList}
         title="Country Wise Visa Service List"
       />
     </Fragment>

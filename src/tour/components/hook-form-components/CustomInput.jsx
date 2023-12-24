@@ -1,6 +1,7 @@
 import React, { Fragment } from 'react';
 import FormLabel from '../common/FormLabel';
 import { Controller } from 'react-hook-form';
+import { numberFormat } from '../../tour-utils/numberFormat';
 
 const CustomInput = ({
   name,
@@ -11,8 +12,10 @@ const CustomInput = ({
   isRequired = false,
   type = 'text',
   conditions = {},
+  onChange,
   hideLabel = false,
   isMultiline = false,
+  isFormattedValue = false,
   inlineLabel = true,
   labelCls = '',
   fieldCls = ''
@@ -32,8 +35,8 @@ const CustomInput = ({
           fieldCls
             ? fieldCls
             : inlineLabel && !hideLabel
-              ? 'col-lg-8'
-              : 'col-lg-12'
+            ? 'col-lg-8'
+            : 'col-lg-12'
         }>
         <Controller
           name={name}
@@ -44,18 +47,31 @@ const CustomInput = ({
               {!isMultiline ? (
                 <input
                   {...field}
+                  value={
+                    isFormattedValue ? numberFormat(field.value) : field.value
+                  }
+                  onChange={
+                    onChange
+                      ? (e) => onChange(e, field.onChange)
+                      : field.onChange
+                  }
                   {...conditions}
                   id={name}
                   type={type}
                   className={`form-control ${
                     error?.message && 'border-danger'
-                  }`}
+                  } ${type === 'number' && 'text-end'}`}
                   placeholder={placeholder}
                 />
               ) : (
                 <textarea
                   {...field}
                   value={field?.value}
+                  onChange={
+                    onChange
+                      ? (e) => onChange(e, field.onChange)
+                      : field.onChange
+                  }
                   id={name}
                   rows={5}
                   type="text"

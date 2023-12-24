@@ -1,8 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
@@ -20,12 +19,12 @@ export const VisaInquirySetup = () => {
   const inquiryNumberRef = useRef(null);
   const countrySearchRef = useRef(null);
   const visaServiceSearchRef = useRef(null);
-  const requestDateRef = useRef(null);
   const visaTypeRef = useRef(null);
   const [isCreate, setIsCreate] = useState(true);
   const [isReRequest, setIsReRequest] = useState(false);
   const [savedInquiryId, setSavedInquiryId] = useState('');
   const [selectedJourneyDate, setSelectedJourneyDate] = useState('');
+  const [selectedRequestDate, setSelectedRequestDate] = useState('');
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState([]);
   const [selectedVisaService, setSelectedVisaService] = useState([]);
@@ -82,6 +81,7 @@ export const VisaInquirySetup = () => {
         .trim()
         .required('Mobile number is required')
         .matches(mobileNumberPattern, 'Enter a valid Mobile Number'),
+      requestDate: yup.string().required('Request Date is required'),
       journeyDate: yup.string().required('Journey Date is required'),
       noOfTravellers: yup
         .number()
@@ -154,7 +154,7 @@ export const VisaInquirySetup = () => {
     }
   );
 
-  const { mutate: viCreateMutation } = useVisaPost(`/visaInquiries`, {
+  const { mutate: viCreateMutate } = useVisaPost(`/visaInquiries`, {
     onSuccess: (response) => {
       setFormValues(response.data);
       setIsCreate(false);
@@ -176,15 +176,14 @@ export const VisaInquirySetup = () => {
   );
 
   const onSubmit = (data) => {
+    delete data.visaCountry;
+    delete data.visaService;
     data.visaServiceId = visaServiceId;
     data.isReRequest = isReRequest;
-    data.journeyDate = moment(data.journeyDate).format(
-      'YYYY-MM-DDTHH:mm:ss.SSS'
-    );
     data.previousInquiryNumber = selectedInquiryNumber?.value?.inquiryNumber;
 
     if (isCreate) {
-      viCreateMutation(data);
+      viCreateMutate(data);
     } else {
       viUpdateMutate(data);
     }
@@ -219,11 +218,9 @@ export const VisaInquirySetup = () => {
       setValue('inquiryMessage', itemData.inquiryMessage);
       setValue('visaCountry', noErrorValueForSelect);
       setValue('visaService', itemData.visaServiceId);
-      setValue('journeyDate', formatDateForDisplay(itemData.journeyDate));
+      setValue('requestDate', itemData.requestDate);
+      setValue('journeyDate', itemData.journeyDate);
       inquiryNumberRef.current.value = dashedPlaceholder;
-      requestDateRef.current.value = formatDateForDisplay(
-        itemData.dateOfInquiry
-      );
       visaTypeRef.current.value = itemData.visaType;
     } else {
       clearForm();
@@ -291,30 +288,24 @@ export const VisaInquirySetup = () => {
     setValue('customerName', data.customerName);
     setValue('customerEmail', data.customerEmail);
     setValue('customerMobile', data.customerMobile);
-    setValue('inquiryType', data.inquiryType);
     setValue('inquiryMessage', data.inquiryMessage);
     setValue('noOfTravellers', data.noOfTravellers);
     setValue('visaService', data.visaServiceId);
     setValue('visaCountry', noErrorValueForSelect);
-    if (data.journeyDate) {
-      setValue('journeyDate', formatDateForDisplay(data.journeyDate));
-    }
+    setValue('requestDate', data.requestDate);
+    setValue('journeyDate', data.journeyDate);
     inquiryNumberRef.current.value = data.inquiryNumber;
     visaTypeRef.current.value = data.visaType;
-    requestDateRef.current.value = formatDateForDisplay(data.dateOfInquiry);
     if (isReRequest) {
       setValue('previousInquiryNumber', noErrorValueForSelect);
     }
-  };
-
-  const formatDateForDisplay = (date) => {
-    return moment(date).format('DD-MMM-YYYY');
   };
 
   const clearForm = () => {
     reset();
     clearErrors();
     setSavedInquiryId('');
+    setSelectedRequestDate('');
     setSelectedJourneyDate('');
     setSelectedInquiryNumber([]);
     setSelectedCountry([]);
@@ -452,50 +443,57 @@ export const VisaInquirySetup = () => {
                       </div>
                     </div>
 
-                    <div className="form-group mb-3 row">
+                    <div className='form-group mb-3 row'>
                       <label
-                        className="col-lg-4 col-form-label"
-                        htmlFor="requestDate">
+                        className='col-lg-4 col-form-label'
+                        htmlFor='requestDate'>
                         Request Date
+                        <span className='text-danger'>&nbsp;*</span>
                       </label>
-                      <div className="col-lg-8">
-                        <input
-                          ref={requestDateRef}
-                          disabled
-                          id="requestDate"
-                          name="requestDate"
-                          type="text"
-                          className="form-control"
-                          value={formatDateForDisplay(new Date())}
-                        />
+                      <div className='col-lg-8'>
+                        <div className='position-relative'>
+                          <CustomDatePicker
+                            hideLabel
+                            control={control}
+                            name='requestDate'
+                            isRequired
+                            dateOnly
+                            max={new Date()}
+                            onChange={(date) => {
+                              clearErrors('requestDate')
+                              setValue('requestDate', date)
+                              setSelectedRequestDate(date)
+                            }}
+                          />
+                        </div>
                       </div>
                     </div>
 
-                    <div className="form-group mb-3 row">
+                    <div className='form-group mb-3 row'>
                       <label
-                        className="col-lg-4 col-form-label"
-                        htmlFor="customerName">
+                        className='col-lg-4 col-form-label'
+                        htmlFor='customerName'>
                         Customer Name
-                        <span className="text-danger">&nbsp;*</span>
+                        <span className='text-danger'>&nbsp;*</span>
                       </label>
-                      <div className="col-lg-8">
+                      <div className='col-lg-8'>
                         <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Enter Customer Name"
+                          type='text'
+                          className='form-control'
+                          placeholder='Enter Customer Name'
                           {...register('customerName')}
                         />
                         {errors && (
-                          <p className="text-danger m-0">
+                          <p className='text-danger m-0'>
                             {errors.customerName?.message}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="form-group mb-3 row">
+                    <div className='form-group mb-3 row'>
                       <label
-                        className="col-lg-4 col-form-label"
+                        className='col-lg-4 col-form-label'
                         htmlFor="customerMobile">
                         Mobile Number
                         <span className="text-danger">&nbsp;*</span>
@@ -623,6 +621,7 @@ export const VisaInquirySetup = () => {
                             name="journeyDate"
                             isRequired
                             dateOnly
+                            min={new Date()}
                             onChange={(date) => {
                               clearErrors('journeyDate');
                               setValue('journeyDate', date);
@@ -645,6 +644,7 @@ export const VisaInquirySetup = () => {
                       <div className="col-lg-8">
                         <input
                           type="number"
+                          min={1}
                           className="form-control"
                           placeholder="Enter No of Travellers"
                           {...register('noOfTravellers')}

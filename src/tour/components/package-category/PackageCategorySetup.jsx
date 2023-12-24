@@ -31,7 +31,7 @@ export const PackageCategorySetup = () => {
     refetch
   } = useTourQuery(
     ['package_category_list', searchParam, page, size],
-    `/packageCategories/getAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
+    `/packageCategories`,
     {
       onSuccess: (data) => {
         rollbackPageByRecords(data?.totalElements);
@@ -250,7 +250,6 @@ export const PackageCategorySetup = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            
             <div className="card-body">
               <div className="form-validation">
                 <form
