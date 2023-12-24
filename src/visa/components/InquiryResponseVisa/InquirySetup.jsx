@@ -6,12 +6,11 @@ import { Controller, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
-import InquiryHistoryList from './InquiryHistoryList';
-import useTourUrlPagination from '../../../tour/hooks/useTourUrlPagination';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import formatDate from '../../../tour/components/common/dateFormatter';
+import useTourUrlPagination from '../../../tour/hooks/useTourUrlPagination';
 import { useVisaPost, useVisaQuery } from '../../visa-api/visaQueryClient';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import InquiryHistoryList from './InquiryHistoryList';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
