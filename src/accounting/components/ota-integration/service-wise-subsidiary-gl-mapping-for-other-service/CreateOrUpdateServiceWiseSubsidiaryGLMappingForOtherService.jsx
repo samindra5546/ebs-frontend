@@ -16,6 +16,7 @@ import { FORM_TEXTS } from './../../../utils/formText';
 import useGET from './../../../hooks/use-get.hook';
 
 
+
 function ServiceTable({ serviceData, register, errors, control, setValue, setShowModal, setCurParentGLCodeName }) {
   if (!serviceData && !serviceData?.length > 0)
     return (
@@ -24,72 +25,102 @@ function ServiceTable({ serviceData, register, errors, control, setValue, setSho
       </tr>
     )
 
-  let currentServiceId = null;
 
-  return serviceData?.map((data, index) => (
-    <Fragment key={data?.id ?? index}>
-      {(data?.serviceId !== currentServiceId) && <tr>
-        <td>{`service id: ${data?.serviceId}`}</td>
-      </tr>
-      }
+  const groupWiseServiceData = serviceData.reduce((result, currentItem) => {
+    const { serviceId, voucherParticularName } = currentItem;
 
-      <tr key={data.id ?? index}>
-        <td className='px-3'>
-          <input {...register(`${index}.particularId`)}
-            type='hidden'
-            value={data?.voucherParticularCode} />
+    if (!result[serviceId]) {
+      result[serviceId] = [];
+    }
 
-          <span style={{ fontSize: '16px', lineHeight: '24px' }}>{data?.voucherParticularName}: </span>
-        </td>
+    result[serviceId].push(voucherParticularName);
 
-        <td className='px-3'>
-          <div className="position-relative">
-            <CommonInputFields
-              errors={errors}
-              type={"autocomplete"}
-              placeholder={"Enter GL Code"}
-              name={`${index}.accParent`}
-              control={control}
-              asyncOptionsUrl={API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                `?isActive=true&glCode=`}
-              getSelectedValue={(data) => {
-                setValue(`${index}.accParent`, data?.accountNo)
-              }}
-              onKeyPress={allowOnlyIntegerNumber}
-              inputDisable={true}
-              dataLabel={'accountNo'}
-              dataValue={'accountNo'}
-            />
-            <Button
-              className="position-absolute top-0 p-2"
-              variant="outline-primary"
-              style={{ right: 0 }}
-            >
-              <BiSearch
-                size={25}
-                onClick={() => {
-                  setShowModal(true);
-                  setCurParentGLCodeName(`${index}.accParent`)
-                }}
+    return result;
+  }, {});
+
+
+  const groupWiseServiceDataList = Object.keys(groupWiseServiceData ?? {});
+  const groupWiseServiceDataLength = groupWiseServiceDataList?.length ?? 0;
+
+  // render group-wise services
+  const _dataRow = groupWiseServiceDataList?.map((service, index) => {
+    const _serviceId = groupWiseServiceDataList?.[index]
+    console.log('vc: ', serviceData);
+
+    const _parentServiceList = groupWiseServiceData?.[service];
+    const _parentServiceListLength = groupWiseServiceData?.[service]?.length ?? 0;
+
+    return (
+      <Fragment key={service}>
+        <tr key={service}>
+          <td className='px-3 text-xl' style={{paddingTop: index === 0 ? '10px' : '0px'}}>
+            <h5>service id: {_serviceId}</h5>
+          </td>
+        </tr>
+
+        {_parentServiceListLength > 0 && _parentServiceList?.map((item, i) => (
+          <tr key={i}>
+            <td className='px-3'>
+              <input {...register(`${index}.${i}.particularId`)}
+                type='hidden'
+                value={serviceData?.[i]?.voucherParticularCode} />
+              {item}
+            </td>
+
+            <td className='px-3'>
+              <div className="position-relative">
+                <CommonInputFields
+                  errors={errors}
+                  type={"autocomplete"}
+                  placeholder={"Enter GL Code"}
+                  name={`${index}.${i}.accParent`}
+                  control={control}
+                  asyncOptionsUrl={API.ChartOfParentAccountGetByGLCodeAndTypeId +
+                    `?isActive=true&glCode=`}
+                  getSelectedValue={(data) => {
+                    setValue(`${index}.${i}.accParent`, data?.accountNo)
+                  }}
+                  onKeyPress={allowOnlyIntegerNumber}
+                  inputDisable={true}
+                  dataLabel={'accountNo'}
+                  dataValue={'accountNo'}
+                />
+                <Button
+                  className="position-absolute top-0 p-2"
+                  variant="outline-primary"
+                  style={{ right: 0 }}
+                >
+                  <BiSearch
+                    size={25}
+                    onClick={() => {
+                      setShowModal(true);
+                      setCurParentGLCodeName(`${index}.${i}.accParent`)
+                    }}
+                  />
+                </Button>
+              </div>
+            </td>
+
+            <td className='px-3'>
+              <CommonInputFields
+                errors={errors}
+                type={"text"}
+                name={`${index}.${i}.accName`}
+                control={control}
+                placeholder={'Enter GL Name'}
               />
-            </Button>
-          </div>
-        </td>
+            </td>
+          </tr>
+        ))}
 
-        <td className='px-3'>
-          <CommonInputFields
-            errors={errors}
-            type={"text"}
-            name={`${index}.accName`}
-            control={control}
-            placeholder={'Enter GL Name'}
-          />
-        </td>
-      </tr>
+        {(((index + 1) !== groupWiseServiceDataLength) || (groupWiseServiceDataLength < 1)) && <tr>
+          <td colSpan={3} style={{ opacity: '0' }}>.</td>
+        </tr>}
+      </Fragment>
+    )
+  })
 
-      {currentServiceId = data?.serviceId}
-    </Fragment>
-  ))
+  return _dataRow;
 }
 
 
@@ -143,9 +174,6 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
     reset();
   }
 
-  console.log('cur service id: ', currentServiceId);
-  console.log('cur tab : ', currentTab);
-
   // styles
   const tableContainerStyle = {
     height: '100%',
@@ -186,7 +214,6 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
             onSubmit={handleSubmit(onSubmit)}
           >
             <div style={tableContainerStyle} className='position-relative'>
-              {/* <div className='position-absolute top-0' style={{height: 5, background: 'white', zIndex: 22, isolation: 'isolate'}}>d</div> */}
               <div style={{
 
                 position: 'sticky',
@@ -203,6 +230,7 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
                   onClick={() => toggleServiceIdTab('tab1')}
                   style={{ borderRadius: '12px 12px 0px 0px !important' }}
                 >
+
                   Tab 1
                 </Button>
 
@@ -225,9 +253,6 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
                 </thead>
 
                 <tbody style={tBodyStyle} valign='middle'>
-                  <tr>
-                    <td colSpan={3} style={{ opacity: '0' }}>.</td>
-                  </tr>
                   <ServiceTable serviceData={serviceData?.data?.data ?? []} register={register} errors={errors} control={control} setValue={setValue} setShowModal={setShowModal} setCurParentGLCodeName={setCurParentGLCodeName} />
                 </tbody>
               </table>
