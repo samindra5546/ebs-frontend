@@ -4,6 +4,7 @@ import {
   dateFormatter,
   timeFormatter
 } from '../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const CRMCustomerSupportRequests = ({ data = [] }) => {
   return (
@@ -55,11 +56,12 @@ const CRMCustomerSupportRequests = ({ data = [] }) => {
                   <td>{item?.supportTypeName ?? 'N/A'}</td>
                   <td>{item?.supportDetails ?? 'N/A'}</td>
                   <td>
-                    {Boolean(item?.attachmentUrl) ? (
+                    {item?.attachmentUrl ? (
                       <a
                         href={item?.attachmentUrl}
                         target="_blank"
-                        className="d-flex gap-2 align-items-center">
+                        className="d-flex gap-2 align-items-center"
+                        rel="noreferrer">
                         View Attachment
                         <i className="fa-solid fa-arrow-up-right-from-square"></i>
                       </a>
@@ -87,7 +89,7 @@ const CRMCustomerSupportRequests = ({ data = [] }) => {
                                       : ''
                           } me-1`}
                         />
-                        {item?.status}
+                        {convertToTitleCase(item?.status)}
                       </div>
                     ) : (
                       'N/A'

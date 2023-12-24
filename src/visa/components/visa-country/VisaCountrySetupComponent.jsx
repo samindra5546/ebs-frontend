@@ -52,8 +52,9 @@ export const VisaCountrySetupComponent = () => {
           return (
             <div
               key={index}
-              style={{ cursor: isActive ? 'pointer' : '' }}
-              onClick={() => isActive && setStep(item?.id)}>
+              // style={{ cursor: isActive ? 'pointer' : '' }}
+              // onClick={() => isActive && setStep(item?.id)}
+            >
               <span
                 key={index}
                 style={{

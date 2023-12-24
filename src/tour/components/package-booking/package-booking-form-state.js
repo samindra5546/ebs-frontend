@@ -429,11 +429,11 @@ export function setPackageBookingForm(
       gender: travelerList[0]?.gender?.value
     };
     if (data?.noOfAdults > 0) {
-      setValue('adultInformation[0]', travelerProcessed);
+      setValue(`adultInformation.${0}`, travelerProcessed);
     } else if (data?.noOfChilds > 0) {
-      setValue('childInformation[0]', travelerProcessed);
+      setValue(`childInformation.${0}`, travelerProcessed);
     } else if (data?.noOfInfants > 0) {
-      setValue('infantInformation[0]', travelerProcessed);
+      setValue(`infantInformation.${0}`, travelerProcessed);
     }
   }
 
@@ -447,6 +447,7 @@ export function setPackageBookingForm(
   setValue('childPolicies', childPoliciesDropdownData);
 
   // payment section
+  setValue('packageSalesPriceWeb', data?.packageSalesPriceWeb);
   setValue('packageCostPrice', data?.packageTotalCostPrice);
   setValue('currentMarkup', data?.currentMarkup);
   setValue('totalPackageSalesPrice', data?.packageSalesPrice);

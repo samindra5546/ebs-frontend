@@ -38,10 +38,6 @@ const GreetingsRoutes = [
     path: 'greetings-inquiry-registration',
     element: <GreetingsInquiryRegistration />
   },
-  // {
-  //   path: 'greetings-bookings/invoices/:bookingId',
-  //   element: <GreetingsBookingInvoices />
-  // },
   {
     path: 'greetings-booking-list',
     element: <GreetingsBookings />

@@ -3,10 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import {
-  getCurrentDateTime,
-  prettyDateTime
-} from '../../../../utilities/dateFormatter';
+import { getCurrentDateTime } from '../../../../utilities/dateFormatter';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
 import useUrlPagination from '../../../hooks/useUrlPagination';
@@ -114,14 +111,8 @@ const Coupon = () => {
           return true;
         }
       ),
-    validFrom: yup.date().required('Valid From is required'),
-    validTo: yup
-      .date()
-      .required('Valid To is required')
-      .min(
-        yup.ref('validFrom'),
-        ({ min }) => `Date needs to be after ${prettyDateTime(min, true)}!!`
-      ),
+    validFrom: yup.string().required('Valid From is required'),
+    validTo: yup.string().required('Valid To is required'),
     couponPaymentMethods: yup
       .array()
       .of(

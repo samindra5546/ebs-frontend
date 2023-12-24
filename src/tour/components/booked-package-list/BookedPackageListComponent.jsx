@@ -1,17 +1,20 @@
 import {
+  useTourPatch,
   useTourPost,
   useTourPut,
   useTourQuery
 } from '../../tour-api/tourQueryClient';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import { createColumnHelper } from '@tanstack/react-table';
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import {
+  BookingAction,
   DeclineAction,
   EditAction,
-  MailAction
+  MailAction,
+  ResponseAction
 } from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
@@ -19,6 +22,8 @@ import Loader from '../../../flight/components/SharedLayouts/Loader';
 import cancelConfirmation from '../../tour-utils/swal/cancel-confirmation';
 import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
 import { PACKAGE_BOOKING } from '../../constants/constants';
+import VisaInquiryCreateMailModal from '../../../visa/components/visa-inquiry/VisaInquiryCreateMailModal';
+import MailConfig from '../common/mail-config.component';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -301,6 +306,23 @@ const BookedPackageListComponent = () => {
     mutate(searchParam);
     setIsSearchOn(true);
   };
+  const [showCancellationMailModal, setShowCancellationMailModal] =
+    useState(false);
+  const [shouldGetCancellationEmail, setShouldGetCancellationEmail] =
+    useState(false);
+
+  const { data: mailData } = useTourQuery(
+    ['tour-booking-cancellation-mail-data', bookingId],
+    `/email/getEmailData?id=${bookingId}&area=BOOKING_CANCELLED`,
+    {
+      enabled: shouldGetCancellationEmail
+    }
+  );
+  const { mutate: sendMailMutate } = useTourPost(`/email/sendmail`, {
+    onSuccess: () => {
+      setShouldGetCancellationEmail(false);
+    }
+  });
 
   const {
     data: bookedPackages,
@@ -322,6 +344,7 @@ const BookedPackageListComponent = () => {
     isLoading: bookedPackageDeclineLoading
   } = useTourPut(`tourBookings/cancel`, {
     onSuccess: () => {
+      setShouldGetCancellationEmail(true);
       Swal.fire(
         'Declined!',
         `Tour Package Inquiry has been declined.`,
@@ -330,6 +353,7 @@ const BookedPackageListComponent = () => {
       bookedPackageRefetch();
     }
   });
+
   const bookedPackageDeclineHandler = (bookedPackageId) => {
     if (bookedPackageId) {
       cancelConfirmation().then((result) => {
@@ -339,6 +363,7 @@ const BookedPackageListComponent = () => {
             cancellationRemarks: result?.value
           };
           bookingPackageCancelMutate(data);
+          setShowCancellationMailModal(true);
         }
       });
     }
@@ -373,6 +398,7 @@ const BookedPackageListComponent = () => {
           />
           <DeclineAction
             onCLick={() => {
+              setBookingId(row?.original?.id);
               bookedPackageDeclineHandler(row?.original.id);
             }}
           />
@@ -579,6 +605,19 @@ const BookedPackageListComponent = () => {
           email={email}
           setShow={setShowModal}
           show={showModal}
+        />
+      )}
+
+      {showCancellationMailModal && (
+        <MailConfig
+          mailData={mailData}
+          showModal={showCancellationMailModal}
+          // setShowModal={setShowCancellationMailModal}
+          onSubmit={(formData) => sendMailMutate(formData)}
+          onClose={() => {
+            setShowCancellationMailModal(false);
+            setShouldGetCancellationEmail(false);
+          }}
         />
       )}
     </Fragment>

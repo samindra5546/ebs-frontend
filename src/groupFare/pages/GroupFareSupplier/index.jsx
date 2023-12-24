@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
+import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
@@ -14,11 +17,8 @@ import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
-import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 import useGroupFareDelete from '../../hooks/useGroupFareDelete';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
-import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
+import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
 const GroupFareSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
@@ -40,18 +40,20 @@ const GroupFareSupplier = () => {
   const { control, handleSubmit, setValue, setFocus, reset } =
     useValidatedForm(supplierSchema);
 
-  const { data: { data: commonSuppliers = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCommonSuppliers'
-  ]);
+  const {
+    data: { data: commonSuppliers = [] } = {},
+    isLoading: commonSuppliersLoading
+  } = useQuery(['/api/Common/DropdownForCommonSuppliers']);
 
   const formInputs = [
     {
       name: 'commonSupplierId',
       label: 'Supplier Code & Name',
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       required: true,
       inputProps: {
-        options: commonSuppliers
+        options: commonSuppliers,
+        isLoading: commonSuppliersLoading
       }
     },
     {
@@ -61,6 +63,8 @@ const GroupFareSupplier = () => {
   ];
 
   const setFormValues = (data) => {
+    reset();
+
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
@@ -262,7 +266,9 @@ const GroupFareSupplier = () => {
 
       <div className="card">
         <div className="card-header">
-          <h4 className="card-title">Add Group Fare Supplier</h4>
+          <h4 className="card-title">
+            {!supplierForUpdate?.id ? 'Add' : 'Update'} Group Fare Supplier
+          </h4>
         </div>
         <div className="card-body">
           <form onSubmit={handleSubmit(handleFormSubmit)}>

@@ -1,7 +1,7 @@
 import { lazy } from '@loadable/component';
 import DynamicDiscount from './components/Markup/DynamicDiscount/DynamicDiscount';
-import TicketIssueReport from './pages/Reports/TicketIssueReport.jsx';
 import B2CService from './pages/Features/B2CService';
+import TicketIssueReport from './pages/Reports/TicketIssueReport.jsx';
 const RBDWiseSalesReport = lazy(
   () => import('./pages/Reports/RBDWiseSalesReport.jsx')
 );

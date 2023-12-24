@@ -69,7 +69,7 @@ const RefundPolicyListComponent = () => {
 
   const { data, refetch } = useTourQuery(
     ['refund-policy-list'],
-    `/refundPolicies?page=1&size=1111`
+    `/refundPolicies`
   );
 
   const NestedCell = ({ props, type }) => {
@@ -99,7 +99,7 @@ const RefundPolicyListComponent = () => {
 
       <CustomTourTableClient
         columns={RefundPolicyColumns}
-        data={data?.content}
+        data={data}
         title="Refund Policy List"
       />
     </Fragment>

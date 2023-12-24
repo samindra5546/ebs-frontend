@@ -672,19 +672,20 @@ const StepFour = ({
               <hr className="w-100 w-lg-50" />
               <CustomAmountInput
                 control={control}
-                value={numberFormat(
+                value={
                   discount
                     ? calcValue.discountPrice.toFixed(2)
                     : currentMarkUp
                     ? calcValue?.salePrice.toFixed(2)
                     : calcValue.netPrice.toFixed(2)
-                )}
+                }
                 label="Discounted Package Sales Price (Per Person in Web) :"
                 name="salePrice"
                 conditions={{
                   disabled: true,
                   readOnly: true
                 }}
+                isFormattedValue
               />
             </div>
           </div>

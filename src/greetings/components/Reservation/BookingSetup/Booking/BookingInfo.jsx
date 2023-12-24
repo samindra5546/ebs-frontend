@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
 import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
+import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormBuilder from '../../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../../../../flight/components/Common/FormComponents/TextAreaInputController';
@@ -12,6 +13,9 @@ const BookingInfo = ({ control }) => {
   const { data: { data: assigneesOptions = [] } = {} } = useQuery([
     '/api/Assignee/DropdownForGreetingAssignees'
   ]);
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
+  ]);
 
   const formInputs = [
     {
@@ -21,7 +25,10 @@ const BookingInfo = ({ control }) => {
     {
       name: 'flightDate',
       controller: DatePickerController,
-      required: true
+      required: true,
+      inputProps: {
+        dateOnly: true
+      }
     },
     {
       name: 'numberOfTravelers',
@@ -37,6 +44,16 @@ const BookingInfo = ({ control }) => {
       controller: SelectInputController,
       inputProps: {
         options: assigneesOptions
+      }
+    },
+    {
+      name: 'airportCode',
+      label: 'Airport',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: airports,
+        valueKey: 'code'
       }
     }
   ];

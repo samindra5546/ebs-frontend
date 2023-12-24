@@ -95,4 +95,3 @@ const GroupFareBookingSetup = () => {
 };
 
 export default GroupFareBookingSetup;
-

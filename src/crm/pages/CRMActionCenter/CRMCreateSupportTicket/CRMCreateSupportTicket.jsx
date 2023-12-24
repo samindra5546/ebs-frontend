@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
-import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
-import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm } from 'react-hook-form';
 import { useQuery } from '@tanstack/react-query';
-import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { AiOutlineCloseCircle } from 'react-icons/ai';
+import * as yup from 'yup';
+import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
+import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 import useCrmCreate from '../../../hooks/useCrmCreate';
+import { validateEmail } from '../../../../utilities/validationUtils';
+import PhoneNumberInputController from '../../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 
 const CRMCreateSupportTicket = () => {
   // serach text
@@ -23,7 +25,7 @@ const CRMCreateSupportTicket = () => {
   ]);
 
   //.........getting user data loading.........//
-  const { data, isFetching: userisFetching } = useQuery(
+  const { isFetching: userisFetching } = useQuery(
     [`/api/Support/GetB2CUserByPhoneOrEmail?item=${searchTxt}`, searchTxt],
 
     {
@@ -50,6 +52,8 @@ const CRMCreateSupportTicket = () => {
 
   // validation schema
   const createSupportTicketSchema = yup.object().shape({
+    phone: yup.string().required('Phone is required'),
+    email: validateEmail().required('Email is required'),
     supportDescription: yup.string().required('Description is required'),
     serviceId: yup
       .string()
@@ -67,20 +71,20 @@ const CRMCreateSupportTicket = () => {
       )
   });
 
-  // Hook Form Initalize
+  // submit Form
   const {
+    control,
     register,
     handleSubmit,
     setValue,
     watch,
     reset,
-    clearErrors,
     formState: { errors }
   } = useForm({
     mode: 'all',
     resolver: yupResolver(createSupportTicketSchema)
   });
-
+  // user search form
   const {
     register: searchRegister,
     handleSubmit: searchHandleSubmit,
@@ -89,10 +93,7 @@ const CRMCreateSupportTicket = () => {
 
   const onSubmit = (data) => {
     const payload = {
-      b2cUserId: data?.b2cUserId,
-      serviceId: data?.serviceId,
-      supportTypeId: data?.supportTypeId,
-      supportDescription: data?.supportDescription,
+      ...data,
       attachment: data?.attachment.length > 0 ? data?.attachment[0] : null
     };
     supportTicketMutate(payload);
@@ -109,8 +110,9 @@ const CRMCreateSupportTicket = () => {
   const setFormValues = (data) => {
     setValue('b2cUserId', data?.id);
     setValue('fullName', data?.fullName);
-    setValue('email', data?.email);
-    setValue('phone', data?.phone);
+    setValue('phoneCountryCode', `${data?.phoneCountryCode}`);
+    setValue('phone', `${data?.phone}`);
+    setValue('email', `${data?.email}`);
     setValue('userCode', data?.userCode);
   };
 
@@ -149,7 +151,7 @@ const CRMCreateSupportTicket = () => {
                 )}
               </div>
               <button type="submit" className="btn btn-primary">
-                {Boolean(userisFetching) ? 'Searching...' : 'Search'}
+                {userisFetching ? 'Searching...' : 'Search'}
               </button>
             </form>
           </div>
@@ -180,24 +182,29 @@ const CRMCreateSupportTicket = () => {
                       </div>
                     </div>
                   </div>
-                  {/* Customer ID  */}
+                  {/* Customer Email  */}
                   <div className="col-xl-12">
                     <div className="form-group mb-3 row">
                       <label
                         className="col-lg-12 col-form-label"
-                        htmlFor="val-customerId">
-                        Customer ID
+                        htmlFor="val-customerEmail">
+                        Customer Email
+                        <span className="text-danger">&nbsp;*</span>
                       </label>
                       <div className="col-lg-12">
                         <input
                           type="text"
                           className="form-control"
-                          id="val-customerId"
-                          name="val-customerId"
-                          disabled
-                          placeholder="Enter customer id"
-                          {...register('userCode')}
+                          id="val-customerEmail"
+                          name="val-customerEmail"
+                          placeholder="Enter customer email"
+                          {...register('email')}
                         />
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {errors.email?.message}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -236,27 +243,28 @@ const CRMCreateSupportTicket = () => {
                   </div>
                 </div>
                 <div className="col-xl-4">
-                  {/* Customer Email  */}
+                  {/* Customer ID  */}
                   <div className="col-xl-12">
                     <div className="form-group mb-3 row">
                       <label
                         className="col-lg-12 col-form-label"
-                        htmlFor="val-customerEmail">
-                        Customer Email
+                        htmlFor="val-customerId">
+                        Customer ID
                       </label>
                       <div className="col-lg-12">
                         <input
                           type="text"
                           className="form-control"
-                          id="val-customerEmail"
-                          name="val-customerEmail"
+                          id="val-customerId"
+                          name="val-customerId"
                           disabled
-                          placeholder="Enter customer email"
-                          {...register('email')}
+                          placeholder="Enter customer id"
+                          {...register('userCode')}
                         />
                       </div>
                     </div>
                   </div>
+
                   {/* Customer Phone Number  */}
                   <div className="col-xl-12">
                     <div className="form-group mb-3 row">
@@ -264,21 +272,18 @@ const CRMCreateSupportTicket = () => {
                         className="col-lg-12 col-form-label"
                         htmlFor="val-customerPhone">
                         Customer Phone Number
+                        <span className="text-danger">&nbsp;*</span>
                       </label>
                       <div className="col-lg-12">
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="val-customerPhone"
-                          name="val-customerPhone"
-                          disabled
-                          placeholder="Enter customer phone number"
-                          {...register('phone')}
+                        <PhoneNumberInputController
+                          control={control}
+                          name={`phone`}
+                          countryCodeKey={'phoneCountryCode'}
                         />
                       </div>
                     </div>
                   </div>
-                  {/* Support Type​ */}
+                  {/* Support Type */}
                   <div className="col-xl-12">
                     <div className="form-group mb-3 row">
                       <label
@@ -337,7 +342,7 @@ const CRMCreateSupportTicket = () => {
                     </div>
                   </div>
                 </div>
-                {/* Customer Name  */}
+                {/* Attachment  */}
                 <div className="col-xl-8">
                   <div className="form-group mb-3 row">
                     <label
@@ -361,7 +366,7 @@ const CRMCreateSupportTicket = () => {
                     <button
                       type="submit"
                       className="btn btn-primary"
-                      disabled={!Boolean(b2cUserId) || supportTicketIsLoading}>
+                      disabled={!b2cUserId || supportTicketIsLoading}>
                       {supportTicketIsLoading ? 'Saving...' : 'Save'}
                     </button>
                     <button
