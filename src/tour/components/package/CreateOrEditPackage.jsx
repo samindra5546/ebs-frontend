@@ -22,7 +22,8 @@ const DEFAULT_FORM_DATA = {
       {
         isActive: true
       }
-    ]
+    ],
+    noOfNights: null
   },
   stepTwo: {},
   stepThree: {
