@@ -1,12 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
-import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
-import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../../../flight/components/Common/FormComponents/SelectInputController';
-import SimpleFormBuilder from '../../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
-import TextAreaInputController from '../../../../../flight/components/Common/FormComponents/TextAreaInputController';
-import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
+import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
+import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
+import SimpleFormBuilder from '../../../../../common/components/FormComponents/SimpleFormBuilder';
+import TextAreaInputController from '../../../../../common/components/FormComponents/TextAreaInputController';
+import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const BookingInfo = ({ control }) => {
@@ -41,7 +40,7 @@ const BookingInfo = ({ control }) => {
       name: 'assigneeId',
       label: 'Assignee',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: assigneesOptions
       }
@@ -118,3 +117,4 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
+

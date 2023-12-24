@@ -4,29 +4,39 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
-import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
-import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
-import TextAreaInputController from '../../../flight/components/Common/FormComponents/TextAreaInputController';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import {
+  getCurrentDate,
   getCurrentDateTime,
   prettyDateTime
 } from '../../../utilities/dateFormatter';
+import { validateDate } from '../../../utilities/validationUtils';
+import InquiryRequestSearch from '../../components/Inquiry/Response/InquiryRequestSearch';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
 
 const GreetingsInquiryRequestResponse = () => {
+  const { inquiryId = 0 } = useParams();
   const [idForEmail, setIdForEmail] = useState(false);
   const { page, size } = useUrlPagination();
-  const { inquiryId } = useParams();
+  const [bookingIdQuery, setBookingIdQuery] = useState(inquiryId);
+  const [bookingCodeQuery, setBookingCodeQuery] = useState('');
+
+  const handleBookingCodeChange = (code = '') => {
+    setBookingCodeQuery(code);
+    setBookingIdQuery(0);
+  };
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
@@ -44,7 +54,7 @@ const GreetingsInquiryRequestResponse = () => {
             .string()
             .trim()
             .required('Flight number is required'),
-          flightDate: yup.string().required('Flight date is required'),
+          flightDate: validateDate().required('Flight date is required'),
           airportCode: yup.string().required('Airport is required')
         })
         .required(),
@@ -59,9 +69,9 @@ const GreetingsInquiryRequestResponse = () => {
             .trim()
             .required('Response message is required')
             .max(200, 'Response message should be less than 200 characters'),
-          nextReminderDate: yup
-            .string()
+          nextReminderDate: validateDate()
             .required('Next reminder date is required')
+            .min(getCurrentDateTime(), 'Must be greater than current date time')
         })
         .required()
     })
@@ -82,23 +92,6 @@ const GreetingsInquiryRequestResponse = () => {
   ]);
 
   const formInputs = [
-    {
-      name: 'inquiryRegistration.requestCode',
-      label: 'Request Id',
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
-      name: 'inquiryRegistration.requestDate',
-      label: 'Request Date',
-      controller: DatePickerController,
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
-    },
     {
       name: 'inquiryRegistration.customerName',
       label: 'Customer Name',
@@ -135,7 +128,8 @@ const GreetingsInquiryRequestResponse = () => {
       label: 'Flight Date',
       required: true,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDate()
       },
       controller: DatePickerController
     },
@@ -222,7 +216,9 @@ const GreetingsInquiryRequestResponse = () => {
     refetch: refetchInquiryRequestDetails
   } = useQuery(
     [
-      `/api/Inquiry/GetGreetingBookingInfoForInquiryResponse?GreetingBookingId=${inquiryId}`
+      `/api/Inquiry/GetGreetingBookingInfoForInquiryResponse?BookingId=${bookingIdQuery}&BookingCode=${bookingCodeQuery}`,
+      bookingIdQuery,
+      bookingCodeQuery
     ],
     {
       refetchOnReconnect: false,
@@ -238,7 +234,7 @@ const GreetingsInquiryRequestResponse = () => {
     isLoading: allInquiryRequestResponseHistoryLoading,
     refetch: refetchAllInquiryRequestResponseHistory
   } = useQuery([
-    `/api/Inquiry/GetGreetingInquiryResponseList?GreetingBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
+    `/api/Inquiry/GetGreetingInquiryResponseList?RequestId=${bookingIdQuery}&RequestCode=${bookingCodeQuery}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   const tableColumns = [
@@ -331,48 +327,80 @@ const GreetingsInquiryRequestResponse = () => {
         motherMenu="Inquiry & Bookings"
       />
 
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Package Inquiry Info</h4>
-        </div>
-        <div className="card-body">
-          {inquiryRequestDetailsLoading ? (
-            <CustomLoading fullscreen={false} />
-          ) : (
-            <form onSubmit={handleSubmit(handleFormSubmit)}>
-              <SimpleFormBuilder
-                isSingleColumn
-                control={control}
-                formInputs={formInputs}
-              />
+      <InquiryRequestSearch
+        bookingCodeQuery={inquiryRequestDetails?.requestCode}
+        bookingDate={inquiryRequestDetails?.requestDate}
+        handleBookingCodeChange={handleBookingCodeChange}
+      />
 
-              <SimpleFormActions
-                isSingleColumn
-                onFormReset={handleFormReset}
-                isLoading={inquiryResponseMutationLoading}
-              />
-            </form>
+      {!bookingIdQuery && !bookingCodeQuery ? (
+        <div className="card alert alert-warning" role="alert">
+          <p className="m-0">
+            Provide <strong>Request ID</strong> to get booking info
+          </p>
+        </div>
+      ) : inquiryRequestDetailsLoading ? (
+        <div className="card alert alert-warning" role="alert">
+          <CustomLoading fullscreen={false} />
+        </div>
+      ) : (
+        <div>
+          {!inquiryRequestDetails?.requestCode ? (
+            <div className="card alert alert-danger" role="alert">
+              <p className="m-0">
+                Booking with provided <strong>Request ID</strong> is not found
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="card">
+                <div className="card-header">
+                  <h4 className="card-title">Package Inquiry Info</h4>
+                </div>
+                <div className="card-body">
+                  {inquiryRequestDetailsLoading ? (
+                    <CustomLoading fullscreen={false} />
+                  ) : (
+                    <form onSubmit={handleSubmit(handleFormSubmit)}>
+                      <SimpleFormBuilder
+                        isSingleColumn
+                        control={control}
+                        formInputs={formInputs}
+                      />
+
+                      <SimpleFormActions
+                        isSingleColumn
+                        saveText="Save Response"
+                        onFormReset={handleFormReset}
+                        isLoading={inquiryResponseMutationLoading}
+                      />
+                    </form>
+                  )}
+                </div>
+              </div>
+              <div className="card">
+                <div className="card-header">
+                  <h4 className="card-title">Inquiry History List</h4>
+                </div>
+                <div className="card-body">
+                  <CustomTable
+                    columns={tableColumns}
+                    data={allInquiryRequestResponseHistory?.data}
+                    tableLoading={allInquiryRequestResponseHistoryLoading}
+                  />
+
+                  <TablePagination
+                    totalPages={allInquiryRequestResponseHistory?.totalPages}
+                    totalRecords={
+                      allInquiryRequestResponseHistory?.totalRecords
+                    }
+                  />
+                </div>
+              </div>
+            </>
           )}
         </div>
-      </div>
-
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Inquiry History List</h4>
-        </div>
-        <div className="card-body">
-          <CustomTable
-            columns={tableColumns}
-            data={allInquiryRequestResponseHistory?.data}
-            tableLoading={allInquiryRequestResponseHistoryLoading}
-          />
-
-          <TablePagination
-            totalPages={allInquiryRequestResponseHistory?.totalPages}
-            totalRecords={allInquiryRequestResponseHistory?.totalRecords}
-          />
-        </div>
-      </div>
+      )}
 
       {!!idForEmail && (
         <SendInquiryResponseEmail
@@ -386,3 +414,4 @@ const GreetingsInquiryRequestResponse = () => {
 };
 
 export default GreetingsInquiryRequestResponse;
+

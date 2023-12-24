@@ -61,7 +61,7 @@ const MenuProvider = ({ children }) => {
 
   // get services data by module id
   const { data: { data: servicesData = [] } = {} } = useQuery(
-    [`/api/Service/DropdownForServicesByUserAndModuleId/${moduleId}`],
+    [`/api/Submodule/DropdownForSubmodulesByUserAndModuleId/${moduleId}`],
     {
       enabled: Boolean(moduleId),
       refetchOnWindowFocus: false,
@@ -77,7 +77,7 @@ const MenuProvider = ({ children }) => {
   );
 
   const { data: { data: menuData = [] } = {} } = useQuery(
-    [`/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`],
+    [`/api/Menu/GetUserWiseMenu?SubmoduleId=${serviceId}`],
     {
       enabled: Boolean(serviceId),
       refetchOnWindowFocus: false,

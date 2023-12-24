@@ -8,12 +8,12 @@ import {
   timeFormatter
 } from '../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
-import useUrlPagination from '../../../../hooks/useUrlPagination';
 import CustomTable from '../../../Common/TableComponents/CustomTable';
 import TablePagination from '../../../Common/TableComponents/TablePagination';
 import PageTitle from '../../../SharedLayouts/PageTitle';
 import AdvanceFilter from '../../../Common/AdvanceFilter/AdvanceFilter';
 import AdvanceFilterIcon from '../../../Common/AdvanceFilter/AdvanceFilterIcon';
+import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 
 const AllTicketsTable = () => {
   const { page, size, searchParam, setSearch } = useUrlPagination();

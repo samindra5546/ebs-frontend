@@ -72,6 +72,9 @@ const SpecialOffersTable = ({
             <th scope="col" className="">
               Is Trending
             </th>
+            <th scope="col" className="">
+              Status
+            </th>
             <th scope="col" className="text-center" style={{ width: '7%' }}>
               Action
             </th>
@@ -93,7 +96,8 @@ const SpecialOffersTable = ({
                   platformTypeName,
                   webUrl,
                   imageUrl,
-                  isTrending
+                  isTrending,
+                  isActive
                 } = item;
 
                 return (
@@ -107,7 +111,12 @@ const SpecialOffersTable = ({
                     <td>{platformTypeName}</td>
                     <td>{webUrl}</td>
                     <td>
-                      <img src={imageUrl} alt="" height={40} />
+                      <img
+                        src={imageUrl}
+                        alt=""
+                        height={40}
+                        className="table-image-view"
+                      />
                     </td>
                     <td>
                       {isTrending ? (
@@ -117,6 +126,19 @@ const SpecialOffersTable = ({
                       ) : (
                         <div className="d-flex align-items-center">
                           <i className="fa fa-circle text-danger me-1"></i> No
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      {isActive ? (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-success me-1"></i>{' '}
+                          Active
+                        </div>
+                      ) : (
+                        <div className="d-flex align-items-center">
+                          <i className="fa fa-circle text-danger me-1"></i>{' '}
+                          Inactive
                         </div>
                       )}
                     </td>

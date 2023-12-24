@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useFormState, useWatch } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
-import SelectInputController from '../../../Common/FormComponents/SelectInputController';
-import TextInputController from '../../../Common/FormComponents/TextInputController';
+import SelectInputController from '../../../../../common/components/FormComponents/SelectInputController';
+import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import SplitTicketFormTable from './SplitTicketFormTable';
 
 const SplitTicketFormContainer = ({

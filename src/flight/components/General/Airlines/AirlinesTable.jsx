@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import Swal from 'sweetalert2';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import useFlightDelete from '../../../hooks/useFlightDelete';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import Loader from '../../SharedLayouts/Loader';

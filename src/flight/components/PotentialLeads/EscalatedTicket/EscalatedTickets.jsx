@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
-import useUrlPagination from '../../../hooks/useUrlPagination';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import AdvanceFilter from '../../Common/AdvanceFilter/AdvanceFilter';
+import AdvanceFilterIcon from '../../Common/AdvanceFilter/AdvanceFilterIcon';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import EscalatedTicketsTable from './EscalatedTicketsTable';
-import AdvanceFilter from '../../Common/AdvanceFilter/AdvanceFilter';
-import AdvanceFilterIcon from '../../Common/AdvanceFilter/AdvanceFilterIcon';
 
 const EscalatedTickets = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =

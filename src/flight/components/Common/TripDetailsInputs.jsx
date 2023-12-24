@@ -42,7 +42,7 @@ const TripDetailsInputs = ({
       {/* suppliers */}
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <label htmlFor="val-supplier" className={`mb-1`}>
+          <label htmlFor="val-supplier" className="mb-1 ms-4 ps-1">
             Supplier
             <span className="text-danger">&nbsp;*</span>
           </label>
@@ -59,7 +59,7 @@ const TripDetailsInputs = ({
       {/* trip types */}
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <label htmlFor="trip-type-switch" className={`mb-1`}>
+          <label htmlFor="trip-type-switch" className="mb-1 ms-4 ps-1">
             Trip Type
           </label>
         </div>
@@ -75,7 +75,7 @@ const TripDetailsInputs = ({
       {/* cabin class */}
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <label htmlFor="cabin-class-switch" className={`mb-1`}>
+          <label htmlFor="cabin-class-switch" className="mb-1 ms-4 ps-1">
             Cabin Class
           </label>
         </div>
@@ -91,7 +91,9 @@ const TripDetailsInputs = ({
       {/* rbd class */}
       <div className="form-group mb-3 row">
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
-          <label htmlFor="bookingRestrictionRBDs-switch" className={`mb-1`}>
+          <label
+            htmlFor="bookingRestrictionRBDs-switch"
+            className="mb-1 ms-4 ps-1">
             RBD
           </label>
         </div>

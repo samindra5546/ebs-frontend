@@ -1,13 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { useFieldArray } from 'react-hook-form';
+import { useFieldArray, useWatch } from 'react-hook-form';
+import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
+import ReactSelectInputController from '../../../../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
+import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
+import { getCurrentDateTime } from '../../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
-import DatePickerController from '../../../../Common/FormComponents/DatePickerController';
-import FormInputLabel from '../../../../Common/FormComponents/FormInputLabel';
-import ReactSelectInputController from '../../../../Common/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../../Common/FormComponents/SelectInputController';
-import SwitchInputController from '../../../../Common/FormComponents/SwitchInputController';
-import TextInputController from '../../../../Common/FormComponents/TextInputController';
+
+const FLIGHT_GROUPS = new Array(5).fill(null).map((_, index) => ({
+  id: index + 1,
+  name: `Group ${index + 1}`
+}));
 
 const FlightDetailsForm = ({ control = {} }) => {
   const {
@@ -17,8 +22,25 @@ const FlightDetailsForm = ({ control = {} }) => {
   } = useFieldArray({
     control,
     name: 'flightDetails',
+    exact: true,
+    keyName: 'flightDetailsId'
+  });
+
+  const passengerDetails = useWatch({
+    control,
+    name: 'passengerDetails',
     exact: true
   });
+
+  const isAdultAvailable = passengerDetails?.some(
+    (pax) => pax?.passengerType === 'ADT'
+  );
+  const isChildAvailable = passengerDetails?.some(
+    (pax) => pax?.passengerType === 'CHD' || pax?.passengerType === 'CNN'
+  );
+  const isInfantAvailable = passengerDetails?.some(
+    (pax) => pax?.passengerType === 'INF'
+  );
 
   const { data: { data: airlinesOptions = [] } = {} } = useQuery([
     '/api/Airline/DropdownForAirlines'
@@ -51,11 +73,17 @@ const FlightDetailsForm = ({ control = {} }) => {
     },
     {
       name: 'depatureDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      props: {
+        min: getCurrentDateTime()
+      }
     },
     {
       name: 'arivalDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      props: {
+        min: getCurrentDateTime()
+      }
     },
     {
       name: 'airlineId',
@@ -87,17 +115,33 @@ const FlightDetailsForm = ({ control = {} }) => {
       name: 'travelTime'
     },
     {
-      name: 'techStops',
+      name: 'group',
+      controller: SelectInputController,
       props: {
-        type: 'number'
+        options: FLIGHT_GROUPS
       }
     },
     {
-      name: 'isReturning',
-      controller: SwitchInputController,
+      name: 'techStops',
+      required: false,
       props: {
-        defaultValue: false
+        type: 'number'
       }
+    }
+  ];
+
+  const baggageFormInputs = [
+    {
+      field: 'adult',
+      enabled: !!isAdultAvailable
+    },
+    {
+      field: 'child',
+      enabled: !!isChildAvailable
+    },
+    {
+      field: 'infant',
+      enabled: !!isInfantAvailable
     }
   ];
 
@@ -113,10 +157,14 @@ const FlightDetailsForm = ({ control = {} }) => {
         </button>
       </div>
       <div>
-        {flightDetails?.map((_, index) => {
+        {flightDetails?.map(({ flightDetailsId = '' }, index) => {
           return (
-            <div key={index} className="row">
-              {index !== 0 && <hr className="mt-3" />}
+            <div key={flightDetailsId} className="row">
+              {index !== 0 && (
+                <div>
+                  <hr className="mt-3" />
+                </div>
+              )}
               <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
                 <h6 className="m-0">
                   <u>Segment {index + 1}:</u>
@@ -135,13 +183,14 @@ const FlightDetailsForm = ({ control = {} }) => {
                 ({
                   name,
                   label,
+                  required = true,
                   controller: InputController = TextInputController,
                   props = {}
                 }) => (
                   <div className="col-xl-6 form-group mb-2 row " key={name}>
                     <div className="col-lg-4">
                       <FormInputLabel
-                        required
+                        required={required}
                         label={label || convertToTitleCase(name)}
                         inputName={`flightDetails[${index}].${name}`}
                       />
@@ -161,36 +210,38 @@ const FlightDetailsForm = ({ control = {} }) => {
               )}
 
               {/* Baggage Forms */}
-              {['adult', 'child', 'infant'].map((type) => (
-                <div className="col-xl-6 form-group mb-2 row" key={type}>
-                  <div className="col-lg-4">
-                    <FormInputLabel
-                      required
-                      label={convertToTitleCase(`${type}Baggage`)}
-                      inputName={`flightDetails[${index}].${type}BaggageUnit`}
-                    />
-                  </div>
-                  <div className="col-lg-6">
-                    <div className="row">
-                      <div className="col-7">
-                        <TextInputController
-                          control={control}
-                          type="number"
-                          name={`flightDetails[${index}].${type}BaggageAmount`}
-                          placeholder="Amount"
-                        />
-                      </div>
-                      <div className="col-5">
-                        <TextInputController
-                          control={control}
-                          name={`flightDetails[${index}].${type}BaggageUnit`}
-                          placeholder="Unit"
-                        />
+              {baggageFormInputs
+                ?.filter((e) => e.enabled)
+                .map(({ field }) => (
+                  <div className="col-xl-6 form-group mb-2 row" key={field}>
+                    <div className="col-lg-4">
+                      <FormInputLabel
+                        required
+                        label={convertToTitleCase(`${field}Baggage`)}
+                        inputName={`flightDetails[${index}].${field}BaggageUnit`}
+                      />
+                    </div>
+                    <div className="col-lg-6">
+                      <div className="row">
+                        <div className="col-7">
+                          <TextInputController
+                            control={control}
+                            type="number"
+                            name={`flightDetails[${index}].${field}BaggageAmount`}
+                            placeholder="Amount"
+                          />
+                        </div>
+                        <div className="col-5">
+                          <TextInputController
+                            control={control}
+                            name={`flightDetails[${index}].${field}BaggageUnit`}
+                            placeholder="Unit"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
             </div>
           );
         })}

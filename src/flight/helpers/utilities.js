@@ -1,3 +1,5 @@
+import { dateFormatter } from '../../utilities/dateFormatter';
+
 export const sizeOfFile = (bytes) => {
   if (typeof bytes !== 'number') {
     return '';
@@ -44,4 +46,23 @@ export const getPassengerType = (passengerType) => {
     default:
       return passengerType?.toUpperCase();
   }
+};
+
+export const commaText = (value) => {
+  return value?.split(',')?.join('\n');
+};
+
+export const commaDate = (value) => {
+  return value
+    ?.split(',')
+    ?.map((d) => d.split(' ')[0])
+    ?.map((d) => dateFormatter(d))
+    ?.join('\n');
+};
+
+export const commaTime = (value) => {
+  return value
+    ?.split(',')
+    ?.map((d) => d.split(' ')[1]?.replace(':00', ''))
+    ?.join('\n');
 };

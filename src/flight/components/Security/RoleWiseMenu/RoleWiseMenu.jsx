@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
 import { toast } from 'react-toastify';
-import useUrlPagination from '../../../hooks/useUrlPagination';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import { notifyError } from '../../SharedLayouts/Toaster';
 import RoleWiseMenuTable from './RoleWiseMenuTable';
@@ -10,7 +10,7 @@ import useMenuLogicHandler from './useMenuLogicHandler';
 const RoleWiseMenu = () => {
   const [roleId, setRoleId] = useState('');
   const [moduleId, setModuleId] = useState('');
-  const [serviceId, setServiceId] = useState('');
+  const [submoduleId, setSubmoduleId] = useState('');
   const { menuDispatch, menus } = useMenuLogicHandler();
 
   const { page, size, setPage, setSize } = useUrlPagination();
@@ -22,12 +22,12 @@ const RoleWiseMenu = () => {
     data: allMenu = {}
   } = useQuery(
     [
-      `/api/RoleWiseMenu/GetAll?RoleId=${roleId}&ServiceId=${serviceId}`,
-      serviceId
+      `/api/RoleWiseMenu/GetAll?RoleId=${roleId}&SubmoduleId=${submoduleId}`,
+      submoduleId
     ],
 
     {
-      enabled: !!serviceId,
+      enabled: !!submoduleId,
       cacheTime: 0,
       onSuccess: (res) => {
         menuDispatch({ type: 'GetAllMenu', payload: res.data });
@@ -66,7 +66,7 @@ const RoleWiseMenu = () => {
 
   //getting Services
   const { data: { data: services = [] } = {} } = useQuery(
-    [`/api/Service/DropdownForServicesByModuleId/${moduleId}`, moduleId],
+    [`/api/Submodule/DropdownForSubmodulesByModuleId/${moduleId}`, moduleId],
 
     {
       cacheTime: 0,
@@ -109,7 +109,7 @@ const RoleWiseMenu = () => {
                             onChange={(e) => {
                               setRoleId(e.target.value);
                               setModuleId('');
-                              setServiceId('');
+                              setSubmoduleId('');
                             }}
                             value={roleId}>
                             <option value={''} hidden>
@@ -138,7 +138,7 @@ const RoleWiseMenu = () => {
                             // {...register("moduleId")}
                             onChange={(e) => {
                               setModuleId(e.target.value);
-                              setServiceId('');
+                              setSubmoduleId('');
                             }}
                             value={moduleId}>
                             <option value={''} hidden>
@@ -161,12 +161,12 @@ const RoleWiseMenu = () => {
                         </label>
                         <div className="col-lg-6">
                           <select
-                            value={serviceId}
+                            value={submoduleId}
                             className=" form-select"
                             id="val-serviceId"
                             name="val-serviceId"
                             // {...register("serviceId")}
-                            onChange={(e) => setServiceId(e.target.value)}>
+                            onChange={(e) => setSubmoduleId(e.target.value)}>
                             <option value={''} hidden>
                               Please select service
                             </option>
@@ -204,7 +204,7 @@ const RoleWiseMenu = () => {
                   menuDispatch={menuDispatch}
                   menus={menus}
                   roleId={roleId}
-                  serviceId={serviceId}
+                  submoduleId={submoduleId}
                 />
               </div>
             </div>

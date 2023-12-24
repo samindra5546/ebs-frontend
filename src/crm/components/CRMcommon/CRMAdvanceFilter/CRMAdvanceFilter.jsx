@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useForm } from 'react-hook-form';
-import SelectInputController from '../../../../flight/components/Common/FormComponents/SelectInputController';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const CRMAdvanceFilter = ({ show, setAdvanceSearchQuery }) => {

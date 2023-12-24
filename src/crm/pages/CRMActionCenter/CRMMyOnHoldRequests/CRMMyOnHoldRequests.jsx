@@ -2,10 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
 import CRMMyOnHoldRequestsTable from '../../../components/CRMMyOnHoldRequests/CRMMyOnHoldRequestsTable';
 import CRMAdvanceFilter from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilter';
 import CRMAdvanceFilterIcon from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilterIcon';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const CRMMyOnHoldRequests = () => {
   // URL Pagination data

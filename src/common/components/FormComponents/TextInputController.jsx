@@ -1,15 +1,17 @@
 import React, { Fragment } from 'react';
 import { Controller } from 'react-hook-form';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 
-const TextAreaInputController = ({
+const TextInputController = ({
   control = {},
   name = '',
   defaultValue = '',
-  rowNumber = 4,
+  type = 'text',
   placeholder = null,
   readOnly = false,
-  hideErrorMessage = false
+  hideErrorMessage = false,
+  min = null,
+  max = null
 }) => {
   const getPlaceholderTextFromName = (name) => {
     const lastName = (name || '').trim().split('.').pop().trim();
@@ -23,13 +25,16 @@ const TextAreaInputController = ({
       defaultValue={defaultValue}
       render={({ field, fieldState: { error } }) => (
         <Fragment>
-          <textarea
+          <input
+            type={type}
             className="form-control"
-            rows={rowNumber}
             id={`input-${name}`}
             placeholder={placeholder ?? getPlaceholderTextFromName(name)}
             {...field}
             readOnly={readOnly}
+            min={min}
+            max={type === 'number' ? max : null}
+            maxLength={type === 'text' ? max : null}
           />
 
           {!hideErrorMessage && !!error && (
@@ -43,4 +48,4 @@ const TextAreaInputController = ({
   );
 };
 
-export default TextAreaInputController;
+export default TextInputController;
