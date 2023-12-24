@@ -11,7 +11,6 @@ import { useVisaQuery } from '../../../visa-api/visaQueryClient';
 import { schema } from './step-one-form-options';
 import CustomSearchable from '../../../../tour/components/hook-form-components/CustomSearchable';
 import { useDebounce } from '../../../hooks/useDebounce';
-import { numberFormat } from '../../../../tour/tour-utils/numberFormat';
 
 export const VisaServiceCreationStepOne = ({
   buttonstep1Ref,
@@ -337,6 +336,10 @@ export const VisaServiceCreationStepOne = ({
                     label: item?.name,
                     value: item?.id
                   }))}
+                  defaultValue={
+                    salesChannelList?.find((item) => item.displayName === 'All')
+                      ?.id
+                  }
                 />
               </div>
             </div>

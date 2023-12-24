@@ -368,30 +368,7 @@ const InquirySetup = () => {
                                 </div>
                               </div>
                             </div>
-                            <div className="col-xl-12">
-                              <div className="row">
-                                <div className="col-lg-12">
-                                  <div className="form-group mb-1 row">
-                                    <label
-                                      className="col-lg-3 col-form-label"
-                                      htmlFor="dateOfInquiry">
-                                      Inquiry Date
-                                    </label>
-                                    <div className="col-lg-8 pt-1">
-                                      <p
-                                        type="text"
-                                        placeholder="Enter description"
-                                        {...register('dateOfInquiry')}>
-                                        {inquiryResponseByIdData &&
-                                          formatDate(
-                                            inquiryResponseByIdData?.dateOfInquiry
-                                          )}
-                                      </p>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
+
                             <div className="col-xl-12">
                               <div className="row">
                                 <div className="col-lg-12">
