@@ -160,7 +160,7 @@ const BookedPackageListComponent = () => {
             value !== null &&
             value !== undefined &&
             Array.isArray(value) &&
-            !value.length === 0
+            value.length !== 0
           );
         });
         if (isDateSelected && (!values.fromDate || !values.toDate)) {
