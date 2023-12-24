@@ -1,49 +1,49 @@
-import React, { Fragment, useState } from "react";
-import "react-datepicker/dist/react-datepicker.css";
-import { useForm } from "react-hook-form";
-import { MdDelete, MdModeEditOutline } from "react-icons/md";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import { notifySuccess } from "../../../flight/components/SharedLayouts/Toaster";
-import { deleteConfirmation } from "../../../flight/helpers/swalConfirmations";
-import { API } from "../../api/endpoints";
-import { CreateOrUpdatePolicy } from "../../components/centralconfiguration";
-import CommonCardHeader from "../../components/common/CommonCardHeader";
-import CommonFilterFields from "../../components/common/CommonFilterFields";
-import CommonTable from "../../components/common/CommonTable";
-import useExcelDownload from "../../hooks/use-download-excel";
-import useGET from "../../hooks/use-get.hook";
-import usePut from "../../hooks/use-put.hook";
-import useIsSearching from "../../hooks/useIsSearching";
-import accountingAxiosInstance from "../../utils/accountingAxiosInstance";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
-import { CRUD_ACTION_TYPE } from "../../utils/crudActionTypes";
+import React, { Fragment, useState } from 'react';
+import 'react-datepicker/dist/react-datepicker.css';
+import { useForm } from 'react-hook-form';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { API } from '../../api/endpoints';
+import { CreateOrUpdatePolicy } from '../../components/centralconfiguration';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonTable from '../../components/common/CommonTable';
+import useExcelDownload from '../../hooks/use-download-excel';
+import useGET from '../../hooks/use-get.hook';
+import usePut from '../../hooks/use-put.hook';
+import useIsSearching from '../../hooks/useIsSearching';
+import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
 
 const searchFields = [
   {
-    label: "Policy Rules Name",
-    name: "PolicyRuleId",
-    type: "dropdown",
+    label: 'Policy Rules Name',
+    name: 'PolicyRuleId',
+    type: 'dropdown',
     asyncOptionsUrl: API.policyDropdown,
-    dataLabel: "name",
-    dataValue: "id",
-    placeholder: "Enter Policy Name",
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Enter Policy Name'
   },
   {
-    label: "Branch Name",
-    name: "BranchId",
-    type: "dropdown",
+    label: 'Branch Name',
+    name: 'BranchId',
+    type: 'dropdown',
     asyncOptionsUrl: API.Branchdropdownyear,
-    dataLabel: "name",
-    dataValue: "id",
-    placeholder: "Enter Branch Name",
-  },
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Enter Branch Name'
+  }
 ];
 
 const { CONFIG_TITLE_TXT, POLICY_TXT } = BREADCRUMB_TEXT.config;
 
 const PolicySetup = () => {
   const {
-    formState: { errors },
+    formState: { errors }
   } = useForm({});
 
   const [edititem, setEdititem] = useState();
@@ -65,8 +65,8 @@ const PolicySetup = () => {
   };
 
   const headings = [
-    { label: "policy Rules Name", className: "w-35", key: "policyRulesName" },
-    { label: " Branch", className: "w-30", key: "branchName" },
+    { label: 'policy Rules Name', className: 'w-35', key: 'policyRulesName' },
+    { label: ' Branch', className: 'w-30', key: 'branchName' }
   ];
 
   // check is searching or not
@@ -75,17 +75,16 @@ const PolicySetup = () => {
   const { data, isLoading, isError, error, refetch } = useGET(
     API.getallbarnchwisePolicy +
       `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues,
+    searchValues
   );
   const handleAddBtn = () => {
     setAddBtn(true);
-    setTitle("");
+    setTitle('');
   };
   const handleCloseBtn = () => {
     setAddBtn(false);
-    setTitle("");
+    setTitle('');
     refetch();
-
   };
 
   const handleEdit = (item) => {
@@ -107,7 +106,7 @@ const PolicySetup = () => {
     let payload = {
       branchId: [],
       policyRuleId: item?.policyRuleId,
-      policyRulesName: item?.policyRulesName,
+      policyRulesName: item?.policyRulesName
     };
     if (item?.policyRuleId) {
       deleteConfirmation().then((result) => {
@@ -122,7 +121,7 @@ const PolicySetup = () => {
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
   const policyexport = API.PolicyExport;
   const handleExport = () => {
-    const fileName = "PolicyData";
+    const fileName = 'PolicyData';
     downloadExcel(policyexport, searchValues, fileName);
   };
 
@@ -134,14 +133,14 @@ const PolicySetup = () => {
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
       handler: handleEdit,
-      bgColor: "btn-primary",
-      tooltip: "Edit",
+      bgColor: 'btn-primary',
+      tooltip: 'Edit'
     },
     {
       icon: <MdDelete color="white" size={16} />, // Delete icon
       handler: handleDelete,
-      bgColor: "btn-danger",
-    },
+      bgColor: 'btn-danger'
+    }
   ];
 
   return (
@@ -156,7 +155,7 @@ const PolicySetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={"Policy List"}
+              title={'Policy List'}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

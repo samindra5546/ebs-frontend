@@ -1,4 +1,4 @@
-const ApiPrefix = "api";
+const ApiPrefix = 'api';
 
 export const API = {
   //User dropdown
@@ -171,6 +171,5 @@ export const API = {
   // map dropdowns
   DROPDOWN_FOR_OPERATIONS_MAP_API: `${ApiPrefix}/Mapping/DropdownForOperations`,
   DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API: `${ApiPrefix}/Mapping/DropdownForVoucherParticulars`,
-  DROPDOWN_FOR_VOUCHER_TYPES_MAP_API: `${ApiPrefix}/Mapping/DropdownForVoucherTypes`,
-  
+  DROPDOWN_FOR_VOUCHER_TYPES_MAP_API: `${ApiPrefix}/Mapping/DropdownForVoucherTypes`
 };

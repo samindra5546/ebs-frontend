@@ -106,7 +106,7 @@ function VoucherEntry() {
       : key === 'postedTab'
         ? API.GetPostedList
         : API.GetAllReviewTransaction) +
-    `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=true&IsClosingYear=false`,
+      `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=true&IsClosingYear=false`,
     searchValues
   );
 
@@ -232,7 +232,6 @@ function VoucherEntry() {
                   refetch={refetch}
                   tabKey={key}
                 />
-                
               ) : (
                 <CreateVoucherEntry
                   closebtn={handleCloseForm}

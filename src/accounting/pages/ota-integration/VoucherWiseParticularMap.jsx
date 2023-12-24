@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react'
+import React, { Fragment, useState } from 'react';
 
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -15,84 +15,81 @@ import CreateUpdateVoucherWiseParticularMap from './../../components/ota-integra
 import CommonTooltip from './../../components/common/CommonTooltip';
 
 // objects
-const { 
+const {
   VOUCHER_WISE_PARTICULAR_MAP_EXPORT_API,
-  GET_VOUCHER_WISE_PARTICULAR_MAP_API, 
-  DROPDOWN_FOR_OPERATIONS_MAP_API, 
-  DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API, 
-  DROPDOWN_FOR_VOUCHER_TYPES_MAP_API 
+  GET_VOUCHER_WISE_PARTICULAR_MAP_API,
+  DROPDOWN_FOR_OPERATIONS_MAP_API,
+  DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API,
+  DROPDOWN_FOR_VOUCHER_TYPES_MAP_API
 } = API;
 
-const { INTEGRATION_TITLE_TXT, VOUCHER_WISE_PARTICULAR_MAP_TXT } = BREADCRUMB_TEXT.otaIntegration;
+const { INTEGRATION_TITLE_TXT, VOUCHER_WISE_PARTICULAR_MAP_TXT } =
+  BREADCRUMB_TEXT.otaIntegration;
 
 // table headers
 const headings = [
   {
-    label: "Operation Name",
-    className: "w-10",
-    key: "operationName"
+    label: 'Operation Name',
+    className: 'w-10',
+    key: 'operationName'
   },
   {
-    label: "Voucher Type Code",
-    className: "w-10 text-end",
-    key: "voucherTypeCode"
+    label: 'Voucher Type Code',
+    className: 'w-10 text-end',
+    key: 'voucherTypeCode'
   },
   {
-    label: "Voucher Type Name",
-    className: "w-20",
-    key: "voucherType"
+    label: 'Voucher Type Name',
+    className: 'w-20',
+    key: 'voucherType'
   },
   {
-    label: "Particular Code",
-    className: "w-10 text-end",
-    key: "voucherParticularCode",
+    label: 'Particular Code',
+    className: 'w-10 text-end',
+    key: 'voucherParticularCode'
   },
   {
-    label: "Particular Name",
-    className: "w-20",
-    key: "voucherParticularName",
+    label: 'Particular Name',
+    className: 'w-20',
+    key: 'voucherParticularName'
   },
   {
-    label: "Dr",
-    className: "w-10 text-center",
-    key: "isDebit",
+    label: 'Dr',
+    className: 'w-10 text-center',
+    key: 'isDebit',
     render: (value) => {
       if (value) {
         return (
-          <CommonTooltip text={"Debit"}>
-        <span className="text-white p-2 rounded">
-          ✔️
-        </span>
-      </CommonTooltip>
-        )
+          <CommonTooltip text={'Debit'}>
+            <span className="text-white p-2 rounded">✔️</span>
+          </CommonTooltip>
+        );
       }
     }
   },
   {
-    label: "Cr",
-    className: "w-10 text-center",
-    key: "isDebit",
+    label: 'Cr',
+    className: 'w-10 text-center',
+    key: 'isDebit',
     render: (value) => {
       if (value === false) {
         return (
-          <CommonTooltip text={"Credit"}>
-            <span className="text-white p-2 rounded">
-              ✔️
-            </span>
+          <CommonTooltip text={'Credit'}>
+            <span className="text-white p-2 rounded">✔️</span>
           </CommonTooltip>
-        )
+        );
       }
     }
   },
   {
-    label: "Supplier Wise Map",
-    className: "w-10 text-center",
-    key: "isSupplierWise",
+    label: 'Supplier Wise Map',
+    className: 'w-10 text-center',
+    key: 'isSupplierWise',
     render: (value) => {
       if (value) {
-        return ('🟢 Yes')
+        return '🟢 Yes';
       } else {
-        return ('🟤 No')
+        return '🟤 No';
       }
     }
   }
@@ -105,7 +102,7 @@ const VoucherWiseParticularMap = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(100);
   const [editItem, setEditItem] = useState({});
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState('');
   const [searchValues, setSearchValues] = useState({});
 
   // hooks
@@ -113,7 +110,7 @@ const VoucherWiseParticularMap = () => {
 
   const { data, isLoading, isError, error, refetch } = useGET(
     GET_VOUCHER_WISE_PARTICULAR_MAP_API +
-    `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+      `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues
   );
 
@@ -124,83 +121,87 @@ const VoucherWiseParticularMap = () => {
 
   const handleCloseBtn = () => {
     setAddBtn(false);
-    setEditItem("");
-    setTitle("");
+    setEditItem('');
+    setTitle('');
   };
 
   const handleCloseForm = () => setAddBtn(false);
 
   const handleExport = () => {
-    const fileName = "Vouche Wise Particular Map";
-    downloadExcel(VOUCHER_WISE_PARTICULAR_MAP_EXPORT_API, searchValues, fileName);
+    const fileName = 'Vouche Wise Particular Map';
+    downloadExcel(
+      VOUCHER_WISE_PARTICULAR_MAP_EXPORT_API,
+      searchValues,
+      fileName
+    );
   };
 
-// search fields
-const searchFields = [
-  {
-    label: "Operation Name",
-    name: "OperationId",
-    type: "dropdown",
-    asyncOptionsUrl: DROPDOWN_FOR_OPERATIONS_MAP_API,
-    placeholder: "Select Operation Name",
-    dataLabel: "name",
-    dataValue: "id",
-  },
-  {
-    label: "Voucher Type",
-    name: "VoucherTypeId",
-    type: "dropdown",
-    asyncOptionsUrl: DROPDOWN_FOR_VOUCHER_TYPES_MAP_API,
-    placeholder: "Select Voucher Type",
-    dataLabel: "name",
-    dataValue: "id",
-  },
-  {
-    label: "Particular Name",
-    name: "VoucherParticularId",
-    type: "dropdown",
-    asyncOptionsUrl: DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API,
-    placeholder: "Select Particular Name",
-    dataLabel: "name",
-    dataValue: "id",
-  },
-  {
-    label: "Transaction Type",
-    name: "isDebit",
-    type: "dropdown",
-    options: [
-      {
-        label: 'Debit',
-        value: true,
-      },
-      {
-        label: 'Credit',
-        value: false,
-      },
-    ],
-    placeholder: "Select Transaction Type",
-    dataLabel: "label",
-    dataValue: "value",
-  },
-  {
-    label: "Supplier Map",
-    name: "IsSupplierWise",
-    type: "dropdown",
-    options: [
-      {
-        label: 'Yes',
-        value: true,
-      },
-      {
-        label: 'No',
-        value: false,
-      },
-    ],
-    placeholder: "Select Supplier Map",
-    dataLabel: "label",
-    dataValue: "value",
-  },
-];
+  // search fields
+  const searchFields = [
+    {
+      label: 'Operation Name',
+      name: 'OperationId',
+      type: 'dropdown',
+      asyncOptionsUrl: DROPDOWN_FOR_OPERATIONS_MAP_API,
+      placeholder: 'Select Operation Name',
+      dataLabel: 'name',
+      dataValue: 'id'
+    },
+    {
+      label: 'Voucher Type',
+      name: 'VoucherTypeId',
+      type: 'dropdown',
+      asyncOptionsUrl: DROPDOWN_FOR_VOUCHER_TYPES_MAP_API,
+      placeholder: 'Select Voucher Type',
+      dataLabel: 'name',
+      dataValue: 'id'
+    },
+    {
+      label: 'Particular Name',
+      name: 'VoucherParticularId',
+      type: 'dropdown',
+      asyncOptionsUrl: DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API,
+      placeholder: 'Select Particular Name',
+      dataLabel: 'name',
+      dataValue: 'id'
+    },
+    {
+      label: 'Transaction Type',
+      name: 'isDebit',
+      type: 'dropdown',
+      options: [
+        {
+          label: 'Debit',
+          value: true
+        },
+        {
+          label: 'Credit',
+          value: false
+        }
+      ],
+      placeholder: 'Select Transaction Type',
+      dataLabel: 'label',
+      dataValue: 'value'
+    },
+    {
+      label: 'Supplier Map',
+      name: 'IsSupplierWise',
+      type: 'dropdown',
+      options: [
+        {
+          label: 'Yes',
+          value: true
+        },
+        {
+          label: 'No',
+          value: false
+        }
+      ],
+      placeholder: 'Select Supplier Map',
+      dataLabel: 'label',
+      dataValue: 'value'
+    }
+  ];
 
   return (
     <Fragment>
@@ -258,7 +259,7 @@ const searchFields = [
         </div>
       </div>
     </Fragment>
-  )
-}
+  );
+};
 
-export default VoucherWiseParticularMap
+export default VoucherWiseParticularMap;

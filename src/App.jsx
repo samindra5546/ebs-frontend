@@ -19,8 +19,8 @@ import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
 
 //#region Lazy imports
-const ChangeDefaultPassword = lazy(() =>
-  import('./common/pages/Auth/ChangeDefaultPassword')
+const ChangeDefaultPassword = lazy(
+  () => import('./common/pages/Auth/ChangeDefaultPassword')
 );
 
 // auth
@@ -29,8 +29,8 @@ const ChangePassword = lazy(() => import('./common/pages/Auth/ChangePassword'));
 
 //not found page
 const Error404 = lazy(() => import('./common/pages/Error/Error404'));
-const ErrorComponent = lazy(() =>
-  import('./common/pages/Error/ErrorComponent')
+const ErrorComponent = lazy(
+  () => import('./common/pages/Error/ErrorComponent')
 );
 
 // dashboard
@@ -92,9 +92,9 @@ const MainApp = () => {
               children: InsuranceRoutes
             },
             {
-              path: "",
+              path: '',
               element: <AccountingAdminOutlet />,
-              children: AccountingRoutes,
+              children: AccountingRoutes
             },
             {
               path: '',

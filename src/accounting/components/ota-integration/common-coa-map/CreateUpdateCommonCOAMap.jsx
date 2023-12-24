@@ -1,4 +1,4 @@
-import React from 'react'
+import React from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
@@ -6,19 +6,19 @@ import CommonCOAMapValidationSchema from '../validation/common-coa-map-vliadatio
 import { CRUD_ACTION_TYPE } from './../../../utils/crudActionTypes';
 
 const CreateUpdateCommonCOAMap = ({ closebtn, editItem, title, refetch }) => {
-
   // hooks
-  const { 
+  const {
     register,
     handleSubmit,
     reset,
     control,
     setValue,
     clearErrors,
-    formState: { errors } } = useForm({
+    formState: { errors }
+  } = useForm({
     resolver: yupResolver(CommonCOAMapValidationSchema),
     defaulValues: {},
-    values: {},
+    values: {}
   });
 
   // functions
@@ -50,13 +50,11 @@ const CreateUpdateCommonCOAMap = ({ closebtn, editItem, title, refetch }) => {
     <div className="card-body">
       <div className="form-validation">
         <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="row px-5 pt-3">
-            {/* inputs */}
-          </div>
+          <div className="row px-5 pt-3">{/* inputs */}</div>
         </form>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default CreateUpdateCommonCOAMap
+export default CreateUpdateCommonCOAMap;

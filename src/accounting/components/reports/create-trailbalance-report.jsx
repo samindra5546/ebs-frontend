@@ -1,12 +1,12 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import React, { useState } from "react";
-import { Button, Col, Row } from "react-bootstrap";
-import { useForm } from "react-hook-form";
-import { useUserContext } from "../../../context/UserProvider";
-import { dateFormatter } from "../../../utilities/dateFormatter";
-import { FORM_TEXTS } from "../../utils/formText";
-import TrailBalanceReportSchema from "../centralconfiguration/validation/trailbalancevalidationschema";
-import CommonInputFields from "../common/CommonInputFields";
+import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useState } from 'react';
+import { Button, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { useUserContext } from '../../../context/UserProvider';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { FORM_TEXTS } from '../../utils/formText';
+import TrailBalanceReportSchema from '../centralconfiguration/validation/trailbalancevalidationschema';
+import CommonInputFields from '../common/CommonInputFields';
 
 const { PREVIEW, CLEAR } = FORM_TEXTS;
 
@@ -23,33 +23,36 @@ const CreateTrailbalanceReport = ({ fields }) => {
     reset,
     clearErrors,
     control,
-    formState: { errors },
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(TrailBalanceReportSchema),
     defaultValues: {
-      dateFilter: "vd",
-      accType: "",
-      reportType: "summary",
+      dateFilter: 'vd',
+      accType: '',
+      reportType: 'summary',
       isIgnoreZero: true,
       isIgnorClosingYear: false,
-      branchId: userData?.branchId || "",
-      branchName: userData?.branchName || "",
+      branchId: userData?.branchId || '',
+      branchName: userData?.branchName || '',
       fromDate: new Date(),
-      toDate: new Date(),
-    },
+      toDate: new Date()
+    }
   });
 
   const _handleSubmit = (data) => {
     const searchParams = new URLSearchParams({
       ...data,
       fromDate: dateFormatter(data?.fromDate),
-      toDate: dateFormatter(data?.toDate),
+      toDate: dateFormatter(data?.toDate)
     });
-    window.open(`/trail-balance-report-preview?${searchParams.toString()}`, "_blank");
+    window.open(
+      `/trail-balance-report-preview?${searchParams.toString()}`,
+      '_blank'
+    );
   };
 
   const getSelectedValue = (obj) => {
-    setValue("branchName", obj?.name ?? "");
+    setValue('branchName', obj?.name ?? '');
 
     if (obj?.name) {
       setIsDisable(false);
@@ -73,21 +76,22 @@ const CreateTrailbalanceReport = ({ fields }) => {
               <Col
                 key={index}
                 sm={
-                  item?.name === "BranchSelection" || item?.name === "dateRange"
+                  item?.name === 'BranchSelection' || item?.name === 'dateRange'
                     ? 12
                     : 6
-                }
-              >
+                }>
                 <fieldset
                   key={item?.index}
                   className="border border-2  rounded"
-                  style={{ marginBottom: "2%", paddingLeft: item?.name === "BranchSelection" ? "1%" : "2%" }}
-                >
+                  style={{
+                    marginBottom: '2%',
+                    paddingLeft: item?.name === 'BranchSelection' ? '1%' : '2%'
+                  }}>
                   <legend className="float-none w-auto fs-4 fw-bold">
                     {item?.title}
                   </legend>
 
-                  {item?.name === "BranchSelection" ? (
+                  {item?.name === 'BranchSelection' ? (
                     // Render content for 'BranchSelection'
                     <div className="row">
                       {item?.options?.map((field, index) => (
@@ -105,7 +109,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
                         </div>
                       ))}
                     </div>
-                  ) : item?.name === "DateRange" ? (
+                  ) : item?.name === 'DateRange' ? (
                     <div className="row">
                       {item?.options?.map((field, index) => (
                         <div key={index} className="col-md-6">
@@ -120,7 +124,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
                         </div>
                       ))}
                     </div>
-                  ) : item?.name === "Others" ? (
+                  ) : item?.name === 'Others' ? (
                     <div className="row">
                       <div className="d-flex gap-4">
                         {item?.options?.map((field, index) => (
@@ -157,8 +161,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
               type="submit"
               variant="primary"
               className="mt-2"
-              disabled={isDisable}
-            >
+              disabled={isDisable}>
               {PREVIEW}
             </Button>
 
@@ -173,8 +176,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
                 } else {
                   setIsDisable(true);
                 }
-              }}
-            >
+              }}>
               {CLEAR}
             </button>
           </div>

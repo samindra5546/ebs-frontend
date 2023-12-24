@@ -5,7 +5,8 @@ import {
   CHART_OF_PARENT_ACCOUNT_MAP_PATH,
   COMMON_COA_MAP_PATH,
   SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_PATH,
-  SUPPLIER_COA_MAP_PATH,VOUCHER_WISE_PARTICULAR_MAP_PATH
+  SUPPLIER_COA_MAP_PATH,
+  VOUCHER_WISE_PARTICULAR_MAP_PATH
 } from '../utilities/pathName';
 
 /**
@@ -54,11 +55,22 @@ const CashFlowStatement = lazy(
 );
 
 // ota integration
-const CommonCOAMap = lazy(() => import('./pages/ota-integration/CommonCOAMap'))
-const SupplierCOAMap = lazy(() => import('./pages/ota-integration/SupplierCOAMap'));
-const VoucherWiseParticularMap = lazy(() => import('./pages/ota-integration/VoucherWiseParticularMap'));
-const ChartOfParentAccountMap = lazy(() => import('./pages/ota-integration/ChartOfParentAccountMap'));
-const ServiceWiseSubsidiaryGLMappnigForOtherService = lazy(() => import('./pages/ota-integration/ServiceWiseSubsidiaryGLMappnigForOtherService'));
+const CommonCOAMap = lazy(() => import('./pages/ota-integration/CommonCOAMap'));
+const SupplierCOAMap = lazy(
+  () => import('./pages/ota-integration/SupplierCOAMap')
+);
+const VoucherWiseParticularMap = lazy(
+  () => import('./pages/ota-integration/VoucherWiseParticularMap')
+);
+const ChartOfParentAccountMap = lazy(
+  () => import('./pages/ota-integration/ChartOfParentAccountMap')
+);
+const ServiceWiseSubsidiaryGLMappnigForOtherService = lazy(
+  () =>
+    import(
+      './pages/ota-integration/ServiceWiseSubsidiaryGLMappnigForOtherService'
+    )
+);
 
 // reports
 const FinancialReport = lazy(() => import('./pages/reports/FinancialReport'));
@@ -99,14 +111,13 @@ const DayOpenClose = lazy(
   () => import('./pages/periodicalprocess/DayOpenClose')
 );
 
-
 //#endregion
 
 const AccountingRoutes = [
   // configurations
   {
-    path: "fiscal-year",
-    element: <FiscalYearSetup />,
+    path: 'fiscal-year',
+    element: <FiscalYearSetup />
   },
   {
     path: 'weekend',
@@ -183,7 +194,7 @@ const AccountingRoutes = [
   },
   {
     path: SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_PATH,
-    element: <ServiceWiseSubsidiaryGLMappnigForOtherService/>,
+    element: <ServiceWiseSubsidiaryGLMappnigForOtherService />
   },
   // reports
   {

@@ -109,11 +109,11 @@ const SearchModal = ({
     refetch
   } = useGET(
     API.GetChartOfAccountForSearching +
-    `?accountCriteria=${criteria}
+      `?accountCriteria=${criteria}
       &pageNumber=${search ? 1 : page}
       &pageSize=${pagesize}
     ` +
-    `${params ? params : ''}`
+      `${params ? params : ''}`
   );
 
   const _handleSubmit = (formData) => {
@@ -126,7 +126,8 @@ const SearchModal = ({
     }
 
     const queryParams =
-      `&accountType=${formData?.accountType || ''}&categoryId=${formData.categoryId || ''
+      `&accountType=${formData?.accountType || ''}&categoryId=${
+        formData.categoryId || ''
       }
     &accountNo=${formData?.accountNo || ''}
     &accountName=${formData?.accountName?.trim() || ''}
@@ -169,7 +170,10 @@ const SearchModal = ({
                               value="p"
                               checked={criteria === 'p'}
                               onChange={() => field.onChange('p')}
-                              style={{display: criteria === 'c' ? 'none' : 'inline-block'}}
+                              style={{
+                                display:
+                                  criteria === 'c' ? 'none' : 'inline-block'
+                              }}
                             />
                             <Form.Check
                               id="c"
@@ -178,7 +182,10 @@ const SearchModal = ({
                               value="c"
                               checked={criteria === 'c'}
                               onChange={() => field.onChange('c')}
-                              style={{display: criteria === 'p' ? 'none' : 'inline-block'}}
+                              style={{
+                                display:
+                                  criteria === 'p' ? 'none' : 'inline-block'
+                              }}
                             />
                           </div>
                         )}
@@ -247,7 +254,7 @@ const SearchModal = ({
                       />
                     </div>
                   </div>
-                  {(criteria === 'c') &&
+                  {criteria === 'c' && (
                     <div className="form-group mb-3 row">
                       <label
                         className="col-lg-4 col-form-label"
@@ -265,7 +272,7 @@ const SearchModal = ({
                         />
                       </div>
                     </div>
-                  }
+                  )}
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"

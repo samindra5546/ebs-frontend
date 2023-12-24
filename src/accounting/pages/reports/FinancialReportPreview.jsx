@@ -1,20 +1,20 @@
-import React, { useCallback, useRef, useState } from "react";
-import { Table } from "react-bootstrap";
-import { BsFiletypePdf } from "react-icons/bs";
-import { SiMicrosoftexcel } from "react-icons/si";
-import { useLocation } from "react-router-dom";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import { formatDatewithMonth } from "../../../utilities/dateFormatter";
-import { exportPdfAndSaveAsync } from "../../../utilities/exportPdfUtils";
-import { API } from "../../api/endpoints";
-import CommonTooltip from "../../components/common/CommonTooltip";
-import useGET from "../../hooks/use-get.hook";
-import { BREADCRUMB_TEXT } from "../../utils/breadcrumbText";
-import { exportToExcel } from "../../utils/exportToExcel";
+import React, { useCallback, useRef, useState } from 'react';
+import { Table } from 'react-bootstrap';
+import { BsFiletypePdf } from 'react-icons/bs';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import { useLocation } from 'react-router-dom';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { exportPdfAndSaveAsync } from '../../../utilities/exportPdfUtils';
+import { API } from '../../api/endpoints';
+import CommonTooltip from '../../components/common/CommonTooltip';
+import useGET from '../../hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import { exportToExcel } from '../../utils/exportToExcel';
 
-const formatter = new Intl.NumberFormat("en-US", {
-  style: "decimal",
-  currency: "BDT",
+const formatter = new Intl.NumberFormat('en-US', {
+  style: 'decimal',
+  currency: 'BDT'
 });
 
 const { REPORT_TITLE_TXT, FINANCE_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
@@ -35,20 +35,20 @@ const FinancialReportPreview = () => {
     isLoading: ChartDataLoading,
     isError,
     error,
-    refetch,
+    refetch
   } = useGET(
-    queryParams?.reportType === "BS"
+    queryParams?.reportType === 'BS'
       ? API.GetBalanceSheetReport
       : API.GetIncomeStatementReport,
     queryParams,
-    Boolean(Object.values(queryParams).length),
+    Boolean(Object.values(queryParams).length)
   );
 
   const transactionDate = formatDatewithMonth(
-    data?.data?.chartofAccountTree[0]?.transactionDate,
+    data?.data?.chartofAccountTree[0]?.transactionDate
   );
   const lastYearDate = formatDatewithMonth(
-    data?.data?.chartofAccountTree[0]?.lastYearDate,
+    data?.data?.chartofAccountTree[0]?.lastYearDate
   );
 
   const renderRows = (items, level = 0) => {
@@ -59,43 +59,38 @@ const FinancialReportPreview = () => {
           <React.Fragment key={item.accountNo}>
             <tr
               style={{
-                background: `${level === 0 ? "#e1e1e3" : "none"} `,
-              }}
-            >
+                background: `${level === 0 ? '#e1e1e3' : 'none'} `
+              }}>
               <td
                 style={{
                   paddingLeft: `${level * 10}px`,
-                  margin: "8px",
-                }}
-              >
+                  margin: '8px'
+                }}>
                 <span
                   className={`p-2 ${
-                    item?.trailBalanceTrees?.length ? "fw-bold" : ""
-                  }`}
-                >
+                    item?.trailBalanceTrees?.length ? 'fw-bold' : ''
+                  }`}>
                   {item.accountName} ({item.accountNo})
                 </span>
               </td>
               <td
                 className={`p-2 text-end ${
-                  item?.trailBalanceTrees?.length ? "fw-bold" : ""
-                }`}
-              >
+                  item?.trailBalanceTrees?.length ? 'fw-bold' : ''
+                }`}>
                 {item?.parentAccountBalance > 0
                   ? formatter.format(item?.parentAccountBalance)
                   : `(${formatter.format(
-                      Math.abs(item?.parentAccountBalance),
+                      Math.abs(item?.parentAccountBalance)
                     )})`}
               </td>
               <td
                 className={`p-2 text-end ${
-                  item?.trailBalanceTrees?.length ? "fw-bold" : ""
-                }`}
-              >
+                  item?.trailBalanceTrees?.length ? 'fw-bold' : ''
+                }`}>
                 {item?.preParentAccountBalance > 0
                   ? formatter.format(item?.preParentAccountBalance)
                   : `(${formatter.format(
-                      Math.abs(item?.preParentAccountBalance),
+                      Math.abs(item?.preParentAccountBalance)
                     )})`}
               </td>
             </tr>
@@ -124,10 +119,10 @@ const FinancialReportPreview = () => {
     return (
       arr?.length > 0 &&
       arr?.filter((item) => {
-        if (item.isParent !== "C") {
+        if (item.isParent !== 'C') {
           if (item.trailBalanceTrees && item.trailBalanceTrees.length > 0) {
             item.trailBalanceTrees = filteredByParentGlList(
-              item.trailBalanceTrees,
+              item.trailBalanceTrees
             );
           }
           return true;
@@ -140,23 +135,23 @@ const FinancialReportPreview = () => {
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
       return {
-        "Account No": obj?.accountNo,
-        "Account Name": obj?.accountName,
-        "This Year":
+        'Account No': obj?.accountNo,
+        'Account Name': obj?.accountName,
+        'This Year':
           obj?.parentAccountBalance > 0
             ? formatter.format(obj?.parentAccountBalance)
             : `(${formatter.format(Math.abs(obj?.parentAccountBalance))})`,
-        "Last Year":
+        'Last Year':
           obj?.preParentAccountBalance > 0
             ? formatter.format(obj?.preParentAccountBalance)
-            : `(${formatter.format(Math.abs(obj?.preParentAccountBalance))})`,
+            : `(${formatter.format(Math.abs(obj?.preParentAccountBalance))})`
       };
     };
     exportToExcel(
       data?.data?.chartofAccountTree,
-      "Financial Report",
+      'Financial Report',
       setIsLoading,
-      transformProperties,
+      transformProperties
     );
   };
 
@@ -170,24 +165,22 @@ const FinancialReportPreview = () => {
 
       <div className="p-5 bg-white rounded ">
         <div className="d-flex justify-content-end gap-2 mb-2 me-3">
-          <CommonTooltip text={"PDF"}>
+          <CommonTooltip text={'PDF'}>
             <button
               onClick={() =>
-                exportPdfAndSaveAsync(reportRef, "Financial Report")
+                exportPdfAndSaveAsync(reportRef, 'Financial Report')
               }
               className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading}
-            >
+              disabled={isLoading}>
               <BsFiletypePdf className="fs-3" />
             </button>
           </CommonTooltip>
 
-          <CommonTooltip text={"Excel"}>
+          <CommonTooltip text={'Excel'}>
             <button
               onClick={handleExportExcel}
               className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading}
-            >
+              disabled={isLoading}>
               <SiMicrosoftexcel className="fs-3" />
             </button>
           </CommonTooltip>
@@ -198,9 +191,9 @@ const FinancialReportPreview = () => {
             <thead className="thead-primary">
               <tr className="fs-4 fw-bold text-center">
                 <td colSpan={3} className="text-center">
-                  {(queryParams?.reportType === "BS"
-                    ? "Statement of Financial Position As on "
-                    : "Statement of Profit or Loss and Other Comprehensive Income for the period ended ") +
+                  {(queryParams?.reportType === 'BS'
+                    ? 'Statement of Financial Position As on '
+                    : 'Statement of Profit or Loss and Other Comprehensive Income for the period ended ') +
                     transactionDate}
                 </td>
               </tr>
@@ -219,7 +212,7 @@ const FinancialReportPreview = () => {
             </thead>
             <tbody>
               {renderRows(
-                filteredByParentGlList(data?.data?.chartofAccountTree),
+                filteredByParentGlList(data?.data?.chartofAccountTree)
               )}
               {data?.data?.chartofAccountTree &&
                 !data?.data?.chartofAccountTree.length && (
@@ -229,18 +222,18 @@ const FinancialReportPreview = () => {
                 )}
               <tr>
                 <td className="text-end fw-bold" colSpan={1}>
-                  {queryParams?.reportType === "BS"
-                    ? "Equity :"
+                  {queryParams?.reportType === 'BS'
+                    ? 'Equity :'
                     : data?.data?.presentDifference > 0
-                    ? "Net Profit :"
-                    : "Net Loss :"}
+                      ? 'Net Profit :'
+                      : 'Net Loss :'}
                 </td>
-                
+
                 <td colSpan={1} className="p-2 text-end fw-bold">
                   {data?.data?.presentDifference > 0
                     ? formatter.format(data?.data?.presentDifference ?? 0)
                     : `(${formatter.format(
-                        Math.abs(data?.data?.presentDifference ?? 0),
+                        Math.abs(data?.data?.presentDifference ?? 0)
                       )})`}
                 </td>
 
@@ -248,7 +241,7 @@ const FinancialReportPreview = () => {
                   {data?.data?.pastDifference > 0
                     ? formatter.format(data?.data?.pastDifference ?? 0)
                     : `(${formatter.format(
-                        Math.abs(data?.data?.pastDifference) ?? 0,
+                        Math.abs(data?.data?.pastDifference) ?? 0
                       )})`}
                 </td>
               </tr>

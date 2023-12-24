@@ -1,9 +1,7 @@
-import React from 'react'
+import React from 'react';
 
 const CreateUpdateSupplierCOAMap = () => {
-  return (
-    <div>CreateUpdateSupplierCOAMap</div>
-  )
-}
+  return <div>CreateUpdateSupplierCOAMap</div>;
+};
 
-export default CreateUpdateSupplierCOAMap
+export default CreateUpdateSupplierCOAMap;

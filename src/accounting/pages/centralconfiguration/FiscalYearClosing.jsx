@@ -1,14 +1,14 @@
-import React, { Fragment, useEffect, useState } from "react";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
-import PageTitle from "../../../flight/components/SharedLayouts/PageTitle";
-import CommonInputFields from "../../components/common/CommonInputFields";
+import React, { Fragment, useEffect, useState } from 'react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import CommonInputFields from '../../components/common/CommonInputFields';
 import useGET from './../../hooks/use-get.hook';
 import { useForm } from 'react-hook-form';
 import CommonTable from './../../components/common/CommonTable';
 import { API } from './../../api/endpoints';
-import { formatDatewithMonth } from "$utilities/dateFormatter";
-import accountingAxiosInstance from "../../../accounting/utils/accountingAxiosInstance";
+import { formatDatewithMonth } from '$utilities/dateFormatter';
+import accountingAxiosInstance from '../../../accounting/utils/accountingAxiosInstance';
 import { toast } from 'react-toastify';
 import CreateVoucherReviewPost from './../../components/voucher/voucherReview/CreateVoucherReviewPost';
 import { BsEye } from 'react-icons/bs';
@@ -17,16 +17,22 @@ import { ErrorResponseHandler } from './../../utils/error-handler';
 
 // api endpoints
 const {
-  fiscaldropdownyear, GetSingleFiscalYear, POST_PREPOSTING_YEAR_CLOSING_API, GET_PREPOSTING_TRANSACTION_BY_ID_API, UpdateFiscalYear, PostTransaction, GetAllTransaction
+  fiscaldropdownyear,
+  GetSingleFiscalYear,
+  POST_PREPOSTING_YEAR_CLOSING_API,
+  GET_PREPOSTING_TRANSACTION_BY_ID_API,
+  UpdateFiscalYear,
+  PostTransaction,
+  GetAllTransaction
 } = API;
 
 function FiscalYearClosing() {
   const [isOpenVoucher, setIsOpenVoucher] = useState(false);
   const [voucherInfo, setVoucherInfo] = useState({
-    transNo: "",
-    transDate: "",
-    clearingDate: "",
-    prePostingTransactionId: ""
+    transNo: '',
+    transDate: '',
+    clearingDate: '',
+    prePostingTransactionId: ''
   });
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
@@ -37,7 +43,7 @@ function FiscalYearClosing() {
     name: '',
     startDate: null,
     endDate: null,
-    chartOfAccountId: 0,
+    chartOfAccountId: 0
   });
   const [calStartDate, setCalStartDate] = useState(null);
   const [calEndDate, setCalEndDate] = useState(null);
@@ -45,29 +51,38 @@ function FiscalYearClosing() {
   const [transactionNumbers, setTransactionNumbers] = useState([]);
 
   // get fiscal year dropdown data
-  const { data: fiscaldata, isLoading: fiscalLoading, refetch: fiscalYearRefetch } = useGET(
-    fiscaldropdownyear + '?isActive=true'
-  );
+  const {
+    data: fiscaldata,
+    isLoading: fiscalLoading,
+    refetch: fiscalYearRefetch
+  } = useGET(fiscaldropdownyear + '?isActive=true');
 
   // get all transactions data [table data]
-  const { data, isLoading, refetch } = useGET(GetAllTransaction + `PageNumber=${page}&PageSize=${size}&IsBranchWise=false&IsUserWise=false&IsClosingYear=true`, searchValues);
+  const { data, isLoading, refetch } = useGET(
+    GetAllTransaction +
+      `PageNumber=${page}&PageSize=${size}&IsBranchWise=false&IsUserWise=false&IsClosingYear=true`,
+    searchValues
+  );
 
   // to get voucher info posting data
   const fetchPrePostingTrasaction = async (transactionId) => {
     try {
-      const txnResponse = await accountingAxiosInstance.get(GET_PREPOSTING_TRANSACTION_BY_ID_API + transactionId)
+      const txnResponse = await accountingAxiosInstance.get(
+        GET_PREPOSTING_TRANSACTION_BY_ID_API + transactionId
+      );
 
       const txnNumber = txnResponse?.data?.data?.transNo ?? 0;
       const txnNumberList = [txnNumber];
       const _transactionNumber = txnNumberList.map((txn) => ({
         transNo: txn.toString()
-      }))
+      }));
 
-      const _voucherInfoDetails = txnResponse?.data?.data?.transactionDetailsGlobals?.map((item) => ({
-        ...item,
-        drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
-        crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
-      }))
+      const _voucherInfoDetails =
+        txnResponse?.data?.data?.transactionDetailsGlobals?.map((item) => ({
+          ...item,
+          drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
+          crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
+        }));
 
       const _voucherInfo = {
         transNo: txnResponse?.data?.data?.transNo,
@@ -76,12 +91,12 @@ function FiscalYearClosing() {
         prePostingTransactionId: txnResponse?.data?.data?.id
       };
 
-      setVoucherInfo(_voucherInfo)
-      setVoucherDetails(_voucherInfoDetails)
-      setTransactionNumbers(_transactionNumber)
-      
+      setVoucherInfo(_voucherInfo);
+      setVoucherDetails(_voucherInfoDetails);
+      setTransactionNumbers(_transactionNumber);
+
       if (Object.keys(txnResponse?.data?.data).length > 0) {
-        setIsOpenVoucher(true)
+        setIsOpenVoucher(true);
       } else {
         setIsOpenVoucher(false);
       }
@@ -89,51 +104,51 @@ function FiscalYearClosing() {
       // refetch transaction table data
       refetch();
     } catch (error) {
-      toast.error(ErrorResponseHandler(error))
-      setIsOpenVoucher(false)
+      toast.error(ErrorResponseHandler(error));
+      setIsOpenVoucher(false);
     }
   };
 
   const {
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors }
   } = useForm();
-
 
   const handleYearClose = async () => {
     try {
-      const prePostingYearClosingResponse = await accountingAxiosInstance.post(POST_PREPOSTING_YEAR_CLOSING_API + `?financialYearId=${fiscalYearId}`)
+      const prePostingYearClosingResponse = await accountingAxiosInstance.post(
+        POST_PREPOSTING_YEAR_CLOSING_API + `?financialYearId=${fiscalYearId}`
+      );
 
-      const _transactionId = prePostingYearClosingResponse?.data?.data?.transactionId ?? 0;
+      const _transactionId =
+        prePostingYearClosingResponse?.data?.data?.transactionId ?? 0;
 
       if (_transactionId > 0) {
         fetchPrePostingTrasaction(_transactionId);
       } else {
-        toast.error("Invalid trasaction number found!")
+        toast.error('Invalid trasaction number found!');
       }
     } catch (error) {
-      toast.error(ErrorResponseHandler(error))
+      toast.error(ErrorResponseHandler(error));
     }
-  }
+  };
 
   const handleConfirmYearClose = async () => {
     if (transactionNumbers?.length > 0) {
       // calling voucher transaction post
       try {
-        await accountingAxiosInstance.post(
-          PostTransaction, transactionNumbers
-        )
+        await accountingAxiosInstance.post(PostTransaction, transactionNumbers);
         // update fiscal year data
         try {
           const inputData = {
             id: fiscalYearId,
-            name: fiscalYearInfo?.name ?? "",
+            name: fiscalYearInfo?.name ?? '',
             fromDate: fiscalYearInfo?.startDate,
             toDate: fiscalYearInfo?.endDate,
             chartofAccountId: fiscalYearInfo?.chartOfAccountId,
             isEffective: false,
-            isYearClosing: true,
+            isYearClosing: true
           };
 
           await accountingAxiosInstance.put(UpdateFiscalYear, inputData);
@@ -141,15 +156,15 @@ function FiscalYearClosing() {
           fiscalYearRefetch();
           setIsOpenVoucher(false);
         } catch (error) {
-          toast.error(ErrorResponseHandler(error))
+          toast.error(ErrorResponseHandler(error));
         }
       } catch (error) {
-        toast.error(ErrorResponseHandler(error))
+        toast.error(ErrorResponseHandler(error));
       }
     } else {
       toast.error(INVALID_TRANSACTION_NUMBER_TEXT);
     }
-  }
+  };
 
   // table heading
   const headings = [
@@ -171,7 +186,7 @@ function FiscalYearClosing() {
 
   // table actions
   const handleView = async (item) => {
-    fetchPrePostingTrasaction(item?.id)
+    fetchPrePostingTrasaction(item?.id);
   };
 
   const actionIcons = [
@@ -185,14 +200,16 @@ function FiscalYearClosing() {
 
   // side effects
   async function getFiscalYearData(id) {
-    const singleFiscalYearResponse = await accountingAxiosInstance.get(GetSingleFiscalYear + id);
+    const singleFiscalYearResponse = await accountingAxiosInstance.get(
+      GetSingleFiscalYear + id
+    );
 
     const { data } = singleFiscalYearResponse?.data ?? {};
 
     setCalStartDate(new Date(data?.fromDate || null));
     setCalEndDate(new Date(data?.toDate || null));
     setFiscalYearInfo(data);
-    setDisableFiscalYearBtn(false)
+    setDisableFiscalYearBtn(false);
 
     if (Object.keys(data)?.length > 0) {
       Object.keys(data).map(() => {
@@ -200,8 +217,8 @@ function FiscalYearClosing() {
           name: data?.['name'],
           startDate: data?.['fromDate'],
           endDate: data?.['toDate'],
-          chartOfAccountId: data?.chartofAccountId,
-        }
+          chartOfAccountId: data?.chartofAccountId
+        };
 
         setFiscalYearInfo(_fiscalYearInfo);
       });
@@ -220,7 +237,7 @@ function FiscalYearClosing() {
         setDisableFiscalYearBtn(true);
       }
     }
-  }, [fiscaldata, fiscalYearId])
+  }, [fiscaldata, fiscalYearId]);
 
   return (
     <Fragment>
@@ -232,7 +249,6 @@ function FiscalYearClosing() {
       <div className="row">
         <div className="ool-lg-12">
           <div className="card">
-
             <div className="card-header" style={{ borderRadius: '0.625rem' }}>
               <h4 className="card-title">Fiscal Year Closing</h4>
             </div>
@@ -244,7 +260,9 @@ function FiscalYearClosing() {
                   <CommonInputFields
                     label="Financial Year Name"
                     name={'financialYearName'}
-                    placeholder={fiscalYearInfo?.name || "No financial year is available"}
+                    placeholder={
+                      fiscalYearInfo?.name || 'No financial year is available'
+                    }
                     required={true}
                     disabled={true}
                     type={'text'}
@@ -297,7 +315,10 @@ function FiscalYearClosing() {
 
                 {/* year closing button */}
                 <div className="col-12 text-center mt-3">
-                  <button disabled={disableFiscalYearBtn} className="btn btn-secondary" onClick={handleYearClose}>
+                  <button
+                    disabled={disableFiscalYearBtn}
+                    className="btn btn-secondary"
+                    onClick={handleYearClose}>
                     Calculate Year Closing Balance
                   </button>
                 </div>
@@ -317,9 +338,10 @@ function FiscalYearClosing() {
                     </div>
 
                     <div className="col-12 text-center mt-0 pt-0">
-                      <button onClick={handleConfirmYearClose} className="btn btn-primary"
-                      disabled={isLoading || fiscalLoading}
-                      >
+                      <button
+                        onClick={handleConfirmYearClose}
+                        className="btn btn-primary"
+                        disabled={isLoading || fiscalLoading}>
                         Confirm Year Close
                       </button>
                     </div>

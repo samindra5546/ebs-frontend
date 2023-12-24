@@ -1,10 +1,10 @@
 export const isValidNumber = (value) =>
-  value ? /^\d+$/.test(value) && !value.includes("e") : false;
+  value ? /^\d+$/.test(value) && !value.includes('e') : false;
 
 export const allowOnlyNumber = (e) => {
   const isValidKey = /^[0-9.]$/.test(e.key);
 
-  if (!isValidKey || e.key === "e") {
+  if (!isValidKey || e.key === 'e') {
     e.preventDefault();
   }
 };
@@ -12,7 +12,7 @@ export const allowOnlyNumber = (e) => {
 export const allowOnlyIntegerNumber = (e) => {
   const isValidKey = /^[0-9]$/.test(e.key);
 
-  if (!isValidKey || e.key === "e") {
+  if (!isValidKey || e.key === 'e') {
     e.preventDefault();
   }
 };
@@ -33,7 +33,7 @@ export const searchValueInColumn = (obj, key, value) => {
   }
 
   for (const prop in obj) {
-    if (typeof obj[prop] === "object" && obj[prop] !== null) {
+    if (typeof obj[prop] === 'object' && obj[prop] !== null) {
       if (searchValueInColumn(obj[prop], key, value)) {
         return true;
       }

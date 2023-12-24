@@ -12,7 +12,10 @@ import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import { FORM_TEXTS } from '../../../utils/formText';
 import CommonInputFields from '../../common/CommonInputFields';
 import CurrencyRateValidationSchema from '../validation/currencyrate-validation-schema';
-import { fnBlockInvalidChar, fnFixTwoDecimal } from '../../../utils/inputNumberValidator';
+import {
+  fnBlockInvalidChar,
+  fnFixTwoDecimal
+} from '../../../utils/inputNumberValidator';
 
 export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
   // Get fetch dropdownyear
@@ -63,7 +66,7 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
 
   const onSubmit = (data) => {
     delete data?.currencyName;
-    data.rateAtBuy = parseFloat(data.rateAtBuy)
+    data.rateAtBuy = parseFloat(data.rateAtBuy);
     data.rateAtSale = parseFloat(data.rateAtSale);
 
     data?.currencyCode ?? currencyDefaultCode;
@@ -131,7 +134,7 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                   <div className="col-lg-6">
                     <input
                       type="number"
-                      inputMode='decimal'
+                      inputMode="decimal"
                       className="form-control"
                       id="val-rateAtBuy"
                       name="val-rateAtBuy"
@@ -159,7 +162,7 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                   <div className="col-lg-6">
                     <input
                       type="number"
-                      inputMode='decimal'
+                      inputMode="decimal"
                       className="form-control"
                       id="val-rateAtSale"
                       name="val-rateAtSale"

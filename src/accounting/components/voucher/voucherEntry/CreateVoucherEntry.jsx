@@ -233,28 +233,28 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
         checkEmptyAccNo = true;
         return;
       }
-    })
+    });
 
     if (checkEmptyAccNo) {
-      toast.error(`Enter Account No`)
+      toast.error(`Enter Account No`);
       return;
     }
 
     try {
       const res = tempId
         ? await accountingAxiosInstance.put(API.UpdateAccountingTemplate, {
-          id: tempId,
-          templateName,
-          genParticular,
-          additionalInfo,
-          accountingTemplateDetails: transformTransactionDetails
-        })
+            id: tempId,
+            templateName,
+            genParticular,
+            additionalInfo,
+            accountingTemplateDetails: transformTransactionDetails
+          })
         : await accountingAxiosInstance.post(API.AddAccountingTemplate, {
-          templateName,
-          genParticular,
-          additionalInfo,
-          accountingTemplateDetails: transformTransactionDetails
-        });
+            templateName,
+            genParticular,
+            additionalInfo,
+            accountingTemplateDetails: transformTransactionDetails
+          });
 
       res?.data && toast.success('Successfully save template.');
       //refetch updated list
@@ -397,7 +397,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
           type: 'date',
           placeholder: 'Enter TXN Date',
           disabled: true,
-          required: true,
+          required: true
         },
         {
           label: 'Value Date',
@@ -477,13 +477,14 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
 
   const fnSetTemplatePlaceholder = (field) => {
     if (field?.type === 'dropdown') {
-      const placeholder = tempDropOptions?.length > 0 ? field?.placeholder : 'No template found!';
+      const placeholder =
+        tempDropOptions?.length > 0 ? field?.placeholder : 'No template found!';
 
       return placeholder;
     } else {
-      return "Enter Template Name"
+      return 'Enter Template Name';
     }
-  }
+  };
 
   return (
     <div className="card-body">

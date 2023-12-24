@@ -83,9 +83,9 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     editItem?.id
       ? parentGlUpdatedData(data)
       : mutate({
-        ...data,
-        accountNo: data?.accParent?.split('')[0] + data?.accountNo
-      });
+          ...data,
+          accountNo: data?.accParent?.split('')[0] + data?.accountNo
+        });
   };
 
   // Close Modal ...
@@ -114,11 +114,11 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
   };
 
-  // autocomplete value from modal-search 
+  // autocomplete value from modal-search
   const getItemFromParentGlTable = (obj) => {
     if (!obj) return;
 
-    setEditFn(null)
+    setEditFn(null);
 
     obj &&
       Object.entries(obj).map(([key, value]) => {
@@ -126,9 +126,9 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
       });
 
     setValue('accParent', obj?.accountNo);
-    setValue('accName', "");
+    setValue('accName', '');
     setValue('accParentName', obj?.accName);
-    setValue('accountNo', "");
+    setValue('accountNo', '');
     setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
   };
 
@@ -227,27 +227,26 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
                       control={control}
                       onUseMemo={false}
                       {...field}
-                      {...(field?.name === "accountNo"
+                      {...(field?.name === 'accountNo'
                         ? {
-                          getSelectedValue: getSelectedValueAutoCom,
-                        }
-                        : field?.name === "accParent" &&
-                          editItem?.accTypeId &&
-                          editItem?.currencyInformationId
-                          ? {
-                            asyncOptionsUrl:
-                              API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                              `?isActive=true&typeId=${editItem?.accTypeId}&currencyInformationId=${editItem?.currencyInformationId}&glCode=`,
-                            getSelectedValue: getSelectedValueParentGlName,
-
+                            getSelectedValue: getSelectedValueAutoCom
                           }
-                          : field?.name === "accParent"
-                            ? {
+                        : field?.name === 'accParent' &&
+                            editItem?.accTypeId &&
+                            editItem?.currencyInformationId
+                          ? {
                               asyncOptionsUrl:
                                 API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                                `?isActive=true&glCode=`,
-                              getSelectedValue: getSelectedValueParentGlName,
+                                `?isActive=true&typeId=${editItem?.accTypeId}&currencyInformationId=${editItem?.currencyInformationId}&glCode=`,
+                              getSelectedValue: getSelectedValueParentGlName
                             }
+                          : field?.name === 'accParent'
+                            ? {
+                                asyncOptionsUrl:
+                                  API.ChartOfParentAccountGetByGLCodeAndTypeId +
+                                  `?isActive=true&glCode=`,
+                                getSelectedValue: getSelectedValueParentGlName
+                              }
                             : null)}
                     />
                     {field?.name === 'accParent' && (
