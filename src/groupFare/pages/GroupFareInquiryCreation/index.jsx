@@ -1,31 +1,46 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import * as yup from 'yup';
 import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
 import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
 import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { scrollToForm } from '../../../utilities/helperUtils';
 import flightAPI from '../../../flight/helpers/flightAPI';
+import useValidatedForm from '../../../flight/hooks/useValidatedForm';
+import {
+  getCurrentDate,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
+import {
+  convertToTitleCase,
+  scrollToForm
+} from '../../../utilities/helperUtils';
+import { validateEmail } from '../../../utilities/validationUtils';
+import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
-import * as yup from 'yup';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
-import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
-import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
-import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
 
 const GroupFareInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
-  ]);
   const { data: { data: tripTypes = [] } = {} } = useQuery([
     '/api/Inquiry/GetDropdownForTripType'
+  ]);
+
+  const tripTypesData = tripTypes.map((type) => {
+    return {
+      id: type.id,
+      name: convertToTitleCase(type.name)
+    };
+  });
+
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
@@ -42,29 +57,22 @@ const GroupFareInquiryCreation = () => {
     .object({
       customerName: yup.string().required('Customer name is required'),
       phone: yup.string().required('Customer phone number is required'),
-      email: yup
+      email: validateEmail().required('Email is required'),
+      originAirportCode: yup.string().required('Origin airport is required'),
+      destinationAirportCode: yup
         .string()
-        .trim()
-        .matches(/^[a-zA-Z0-9@.]+$/, 'Invalid email format')
-        .required('Email is required'),
-      address: yup.string().required('Address is required'),
-      originCountryId: yup
-        .number('Origin country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Origin country must be a whole number')
-        .required('Origin country is required'),
-      destinationCountryId: yup
-        .number('Destination country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Destination country must be a whole number')
-        .required('Destination country is required'),
+        .required('Destination airport is required'),
       cabinClassId: yup
-        .number('Cabin class is required')
+        .number('Class is required')
         .transform((p, o) => (o === '' ? null : p))
-        .integer('Cabin class must be a whole number')
-        .required('Cabin class is required'),
-      journeyDate: yup.date().required('Journey date is required'),
-      returnDate: yup.date().required('Return date is required'),
+        .integer('Class must be a whole number')
+        .required('Class is required'),
+      journeyDate: yup.string().required('Journey date is required'),
+      returnDate: yup.string().when('tripType', (value, schema) => {
+        return value[0] !== 1
+          ? schema.required('Return date is required')
+          : schema.notRequired();
+      }),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
@@ -74,12 +82,20 @@ const GroupFareInquiryCreation = () => {
       tripType: yup
         .number('Trip type is required')
         .transform((p, o) => (o === '' ? null : p))
+        .required('Trip Type is required')
     })
     .required();
 
-  const { control, handleSubmit, setValue, setFocus, reset } = useValidatedForm(
-    groupFareCreationSchema
-  );
+  const { control, handleSubmit, setValue, setFocus, reset, watch } =
+    useValidatedForm(groupFareCreationSchema);
+
+  const tripType = watch('tripType');
+
+  useEffect(() => {
+    if (`${tripType}` === '1') {
+      setValue('returnDate', null);
+    }
+  }, [tripType]);
 
   const formInputs = [
     {
@@ -88,6 +104,7 @@ const GroupFareInquiryCreation = () => {
     },
     {
       name: 'phone',
+      label: 'Phone Number',
       required: true,
       controller: PhoneNumberInputController,
       inputProps: {
@@ -96,31 +113,39 @@ const GroupFareInquiryCreation = () => {
     },
     {
       name: 'email',
+      label: 'Email Address',
       required: true,
       inputProps: {
         type: 'email'
       }
     },
     {
-      name: 'address',
-      required: true
-    },
-    {
-      name: 'originCountryId',
-      label: 'Origin Country',
+      name: 'tripType',
+      label: 'Travel Type',
       required: true,
-      controller: ReactSelectInputController,
+      controller: SelectInputController,
       inputProps: {
-        options: countryOptions
+        options: tripTypesData
       }
     },
     {
-      name: 'destinationCountryId',
-      label: 'Destination Country',
+      name: 'originAirportCode',
+      label: 'From',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports,
+        valueKey: 'code'
+      }
+    },
+    {
+      name: 'destinationAirportCode',
+      label: 'To',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
@@ -128,20 +153,23 @@ const GroupFareInquiryCreation = () => {
       required: true,
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDate()
       }
     },
     {
       name: 'returnDate',
-      required: true,
       controller: DatePickerController,
+      required: Boolean(`${tripType}` !== '1'),
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: watch('journeyDate'),
+        readOnly: `${tripType}` === '1'
       }
     },
     {
       name: 'cabinClassId',
-      label: 'Cabin Class',
+      label: 'Class',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -154,19 +182,12 @@ const GroupFareInquiryCreation = () => {
       inputProps: {
         type: 'number'
       }
-    },
-    {
-      name: 'tripType',
-      label: 'Travel Type',
-      required: true,
-      controller: SelectInputController,
-      inputProps: {
-        options: tripTypes
-      }
     }
   ];
 
   const setFormValues = (data) => {
+    reset();
+
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });

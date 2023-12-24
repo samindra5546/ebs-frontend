@@ -118,7 +118,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
           <tr className="text-center">
             <td style={{ width: '10%' }}>Item</td>
             <td>Description</td>
-            <td></td>
+            <td className="w-10"></td>
             <td style={{ width: '10%' }}>Item Cost (BDT)</td>
           </tr>
         </tbody>
@@ -135,8 +135,7 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
           </tr>
           <tr>
             <td>Refund Penalty</td>
-            <td></td>
-            <td></td>
+            <td colSpan={2}></td>
             <td>
               <Controller
                 control={control}
@@ -149,8 +148,10 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                         error ? 'border-danger' : ''
                       }`}
                       type="number"
-                      min={0}
-                      {...field}
+                      value={field.value}
+                      onChange={(e) =>
+                        field.onChange(e.target.value.slice(0, 15))
+                      }
                     />
                   );
                 }}
@@ -173,8 +174,10 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                         error ? 'border-danger' : ''
                       }`}
                       type="number"
-                      min={0}
-                      {...field}
+                      value={field.value}
+                      onChange={(e) =>
+                        field.onChange(e.target.value.slice(0, 15))
+                      }
                     />
                   );
                 }}
@@ -213,8 +216,10 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
                         error ? 'border-danger' : ''
                       }`}
                       type="number"
-                      min={0}
-                      {...field}
+                      value={field.value}
+                      onChange={(e) =>
+                        field.onChange(e.target.value.slice(0, 15))
+                      }
                     />
                   );
                 }}
@@ -223,10 +228,11 @@ const RefundInvoice = ({ setModalShow, refetchAllInvoices = console.log }) => {
           </tr>
           <tr>
             <td></td>
-            <td></td>
-            <td className="text-center">Grand Total</td>
-            <td className="text-center">
-              {grandTotal?.toLocaleString('en-IN') ?? 0}
+            <td className="text-end fw-bolder">Grand Total:</td>
+            <td colSpan={2}>
+              <p className="text-end fs-5 me-4">
+                {grandTotal?.toLocaleString('en-IN')}
+              </p>
             </td>
           </tr>
         </tbody>

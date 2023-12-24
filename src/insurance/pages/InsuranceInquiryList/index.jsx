@@ -35,6 +35,7 @@ const InsuranceInquiryList = () => {
     },
     {
       field: 'dateofInquiry',
+      headerName: 'Date Of Inquiry',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
@@ -156,31 +157,19 @@ const InsuranceInquiryList = () => {
     },
     {
       name: 'JourneyFromDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'JourneyToDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'ReturnFromDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'ReturnToDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     }
   ];
 

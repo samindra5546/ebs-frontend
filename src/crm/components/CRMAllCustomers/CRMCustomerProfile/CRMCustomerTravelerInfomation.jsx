@@ -66,11 +66,12 @@ const CRMCustomerTravelerInfomation = ({ data = [] }) => {
                       : 'N/A'}
                   </td>
                   <td className="">
-                    {Boolean(item?.passportFileUrl) ? (
+                    {item?.passportFileUrl ? (
                       <a
                         href={item?.passportFileUrl}
                         target="_blank"
-                        className="d-flex gap-2 align-items-center">
+                        className="d-flex gap-2 align-items-center"
+                        rel="noreferrer">
                         View Image
                         <i className="fa-solid fa-arrow-up-right-from-square"></i>
                       </a>

@@ -34,7 +34,7 @@ const VoidReport = () => {
 
   //getting report data
   const { isLoading: allDataLoading, data: allData } = useQuery(
-    [`/api/Report/GetVoidReport?PageNumber=${page}&PageSize=${size}${apiUrl}`],
+    [`/api/Report/GetVoidReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`],
     {
       enabled: !!apiUrl,
       onSuccess: ({ data = {} }) => {
@@ -75,9 +75,14 @@ const VoidReport = () => {
 
   //onSubmit
   const onSubmit = (data) => {
-    setApiUrl(
-      `&FromDate=${data.fromDate}&ToDate=${data.toDate}&BookingId=${data.bookingId}&UserId=${data.userId}&TicketNumber=${data.ticketNumber}&AirlinePNR=${data.airlinePNR}&SupplierPNR=${data.supplierPNR}`
-    );
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    if (searchQuery) {
+      setApiUrl(searchQuery);
+    }
   };
 
   return (
@@ -129,7 +134,6 @@ const VoidReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -147,7 +151,6 @@ const VoidReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -320,7 +323,7 @@ const VoidReport = () => {
                         <td colSpan={4}></td>
                         <td colSpan={2}>Booking Date &amp; Date</td>
                         <td colSpan={2}>Issue Date &amp; Date</td>
-                        <td colSpan={3}>Route</td>
+                        <td></td>
                         <td colSpan={2}>All Departures</td>
                         <td colSpan={2}>All Arrivals</td>
                         <td colSpan={3}>Refund Posting Date &amp; Time</td>
@@ -339,9 +342,7 @@ const VoidReport = () => {
                         <th>Time</th>
                         <th>Date</th>
                         <th>Time</th>
-                        <th>Departure City</th>
-                        <th>Arrival City</th>
-                        <th>Details</th>
+                        <th>Route Details</th>
                         <th>Date</th>
                         <th>Time</th>
                         <th>Date</th>
@@ -396,8 +397,6 @@ const VoidReport = () => {
                               <td>{timeFormatter(data?.bookingDate)}</td>
                               <td>{dateFormatter(data?.issueDate)}</td>
                               <td>{timeFormatter(data?.issueDate)}</td>
-                              <td>{data?.departureCity}</td>
-                              <td>{data?.arrivalCity}</td>
                               <td>{data?.route}</td>
                               <td>{dateFormatter(data?.departureDate)}</td>
                               <td>{timeFormatter(data?.departureDate)}</td>

@@ -67,12 +67,6 @@ const DefaultMarkupTable = ({
             <th scope="col" className="">
               Markup Value
             </th>
-            <th scope="col" className="">
-              Discount Type
-            </th>
-            <th scope="col" className="">
-              Discount Value
-            </th>
             <th scope="col" className="text-center" style={{ width: '7%' }}>
               Action
             </th>
@@ -90,8 +84,6 @@ const DefaultMarkupTable = ({
                   supplierName,
                   markupType,
                   markupValue,
-                  discountType,
-                  discountValue,
                   id: markup_id
                 } = item;
                 return (
@@ -102,8 +94,6 @@ const DefaultMarkupTable = ({
                     <td>{supplierName}</td>
                     <td>{markupType === 'F' ? 'Flat' : 'Percentage'}</td>
                     <td>{markupValue}</td>
-                    <td>{discountType === 'F' ? 'Flat' : 'Percentage'}</td>
-                    <td>{discountValue}</td>
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
@@ -111,9 +101,7 @@ const DefaultMarkupTable = ({
                           className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
-                        {Boolean(
-                          userDeleteLoading && markUpId === markup_id
-                        ) ? (
+                        {userDeleteLoading && markUpId === markup_id ? (
                           <Loader userDeleteLoading />
                         ) : (
                           <button

@@ -35,7 +35,7 @@ const FlownTicketReport = () => {
   //getting report data
   const { isLoading: allDataLoading, data: allData } = useQuery(
     [
-      `/api/Report/GetFlownTicketReport?PageNumber=${page}&PageSize=${size}${apiUrl}`
+      `/api/Report/GetFlownTicketReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
     ],
     {
       enabled: !!apiUrl,
@@ -75,11 +75,15 @@ const FlownTicketReport = () => {
     resolver: yupResolver(filter_schema)
   });
 
-  //onSubmit
   const onSubmit = (data) => {
-    setApiUrl(
-      `&FromDate=${data.fromDate}&ToDate=${data.toDate}&BookingId=${data.bookingId}&UserId=${data.userId}&TicketNumber=${data.ticketNumber}&AirlinePNR=${data.airlinePNR}&SupplierPNR=${data.supplierPNR}`
-    );
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    if (searchQuery) {
+      setApiUrl(searchQuery);
+    }
   };
 
   return (
@@ -132,7 +136,6 @@ const FlownTicketReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -150,7 +153,6 @@ const FlownTicketReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -323,7 +325,7 @@ const FlownTicketReport = () => {
                         <td colSpan={4}></td>
                         <td colSpan={2}>Booking Date &amp; Time</td>
                         <td colSpan={2}>Issue Date &amp; Time</td>
-                        <td colSpan={3}>Route</td>
+                        <td></td>
                         <td colSpan={2}>All Departures</td>
                         <td colSpan={2}>All Arrivals</td>
                       </tr>
@@ -341,9 +343,7 @@ const FlownTicketReport = () => {
                         <th>Time</th>
                         <th>Date</th>
                         <th>Time</th>
-                        <th>Departure City</th>
-                        <th>Arrival City</th>
-                        <th>Details</th>
+                        <th>Route</th>
                         <th>Date</th>
                         <th>Time</th>
                         <th>Date</th>
@@ -390,8 +390,6 @@ const FlownTicketReport = () => {
                               <td>{timeFormatter(data?.bookingDate)}</td>
                               <td>{dateFormatter(data?.issueDate)}</td>
                               <td>{timeFormatter(data?.issueDate)}</td>
-                              <td>{data?.departureCity}</td>
-                              <td>{data?.arrivalCity}</td>
                               <td>{data?.route}</td>
                               <td>{dateFormatter(data?.departureDate)}</td>
                               <td>{timeFormatter(data?.departureDate)}</td>

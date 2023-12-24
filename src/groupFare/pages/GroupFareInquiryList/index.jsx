@@ -11,9 +11,9 @@ import TableSearchBar from '../../../flight/components/Common/TableComponents/Ta
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 import groupFareAPI from '../../helpers/groupFareAPI';
 import useGroupFareCreate from '../../hooks/useGroupFareCreate';
+import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
 const GroupFareInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
@@ -47,6 +47,7 @@ const GroupFareInquiryList = () => {
     },
     {
       field: 'dateofInquiry',
+      headerName: 'Date Of Inquiry',
       renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
@@ -58,19 +59,16 @@ const GroupFareInquiryList = () => {
       headerName: 'Contact Number'
     },
     {
-      field: 'address'
-    },
-    {
       field: 'tripTypeName',
       headerName: 'Travel Type'
     },
     {
-      field: 'originCountryName',
-      headerName: 'Origin Country'
+      field: 'originAirportName',
+      headerName: 'From'
     },
     {
-      field: 'destinationCountryName',
-      headerName: 'Destination Country'
+      field: 'destinationAirportName',
+      headerName: 'To'
     },
     {
       field: 'journeyDate',
@@ -87,7 +85,7 @@ const GroupFareInquiryList = () => {
     },
     {
       field: 'cabinClassName',
-      headerName: 'Cabin class'
+      headerName: 'Class'
     },
     {
       field: 'customerType'
@@ -135,14 +133,13 @@ const GroupFareInquiryList = () => {
   ];
 
   //#region Inquiry List Queries
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const searchFields = [
     {
-      name: 'Name',
-      label: 'Customer Name'
+      name: 'customerName'
     },
     {
       name: 'PhoneNumber'
@@ -154,40 +151,29 @@ const GroupFareInquiryList = () => {
       }
     },
     {
-      name: 'DestinationCountryId',
-      label: 'Destination Country',
+      name: 'DestinationAirportCode',
+      label: 'Destination Airport',
       controller: ReactSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
       name: 'JourneyFromDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'JourneyToDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'ReturnFromDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'ReturnToDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     }
   ];
 
@@ -320,4 +306,3 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
-
