@@ -14,10 +14,6 @@ const stepData = [
 
 export const VisaServiceCreationSetup = () => {
   const { state } = useLocation();
-  console.log(
-    '🚀 ~ file: visa-service-creation-setup.component.jsx:18 ~ VisaServiceCreationSetup ~ state:',
-    state
-  );
   const visaService = state?.visaService;
 
   const [formData, setFormData] = useState({});

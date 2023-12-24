@@ -33,7 +33,7 @@ export const VisaServiceCreationStepOne = ({
   } = useForm({
     mode: 'all',
     defaultValues: {
-      salesChannel: 6
+      salesChannel: 6 //by default the sales channel will be selected as "All"
     },
     resolver: yupResolver(schema)
   });
@@ -194,12 +194,8 @@ export const VisaServiceCreationStepOne = ({
   };
 
   const handleInheritFrom = (v, action, e) => {
-    console.log(v, action, e);
-
     setInheritedFromId(v?.value);
     setValue('inheritFrom', v);
-
-    // visaServiceOnInheritedFromRefetch();
   };
 
   useEffect(() => {
@@ -337,10 +333,6 @@ export const VisaServiceCreationStepOne = ({
                     label: item?.name,
                     value: item?.id
                   }))}
-                  // defaultValue={
-                  //   salesChannelList?.find((item) => item.displayName === 'All')
-                  //     ?.id
-                  // }
                 />
               </div>
             </div>
@@ -381,7 +373,7 @@ export const VisaServiceCreationStepOne = ({
                 </div>
               </div>
             </div>
-            
+
             {/* <DevTool control={control} placement="bottom-left" /> */}
           </div>
         </div>
