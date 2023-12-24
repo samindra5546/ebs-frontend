@@ -28,6 +28,15 @@ const VisaInquiryList = () => {
   const [visaInquiryId, setVisaInquiryId] = useState(null);
   const [searchedResult, setSearchedResult] = useState([]);
   const [isSearchOn, setIsSearchOn] = useState(false);
+  const initialSearchState = {
+    inquiryId: null,
+    name: null,
+    mode: null,
+    country: null,
+    status: null
+  };
+
+  const [searchState, setSearchState] = useState(initialSearchState);
 
   const { mutate } = useVisaPost(
     `/visaInquiries/search?page=${1}&size=${1000}`,
@@ -49,19 +58,30 @@ const VisaInquiryList = () => {
     // `/tourInquiries?page=${1}&size=${1000}`
   );
 
+  const { data: inquiryNumbers } = useVisaQuery(
+    [searchState?.inquiryId],
+    '/visaInquiries/inquiryNumbers/DropDown',
+    {},
+    { inquiryNumber: searchState.inquiryId }
+  );
+
+  const { data: contactNames } = useVisaQuery(
+    [searchState?.name],
+    '/visaInquiries/contactNames/DropDown',
+    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    { contactName: searchState.name }
+  );
+
   const { data: modes } = useVisaQuery(
     ['modes'],
     '/countryWiseVisaService/visaMode/dropDown',
-    {
-      enabled: isModalOpen
-    }
+    {}
   );
   const { data: countries } = useVisaQuery(
-    ['countries'],
-    '/countryWiseVisaService/visaCountry/dropDown',
-    {
-      enabled: isModalOpen
-    }
+    [searchState?.country],
+    '/visaInquiries/countryNames/DropDown',
+    {},
+    { searchText: searchState?.country }
   );
 
   const advanceSearchSchema = yup
@@ -70,14 +90,19 @@ const VisaInquiryList = () => {
       country: yup.array().of(yup.object()).optional().nullable(),
       mode: yup.number().optional().nullable(),
       name: yup.array().of(yup.object()).optional().nullable(),
-      status: yup.number().optional().nullable(),
+      status: yup.array().of(yup.object()).optional().nullable(),
       fromDate: yup.string().nullable().optional(),
       toDate: yup.string().optional().nullable()
     })
     .test({
       test: function (values, schema) {
         const nonNullFields = Object.values(values).filter((value) => {
-          return value !== null && value !== undefined;
+          return (
+            value !== null &&
+            value !== undefined &&
+            Array.isArray(value) &&
+            value.length !== 0
+          );
         });
         if (values.fromDate && !values.toDate) {
           return schema.createError({
@@ -145,7 +170,7 @@ const VisaInquiryList = () => {
       ? (searchParam.customerName = data?.name?.map((item) => item?.name))
       : (searchParam.customerName = null);
     data?.status
-      ? (searchParam.status = data?.status)
+      ? (searchParam.status = data?.status?.map((item) => item?.value))
       : (searchParam.status = null);
     data?.fromDate
       ? (searchParam.startDate = new Date(data?.fromDate).toISOString())
@@ -158,6 +183,7 @@ const VisaInquiryList = () => {
   };
 
   const resetForm = () => {
+    setSearchState(initialSearchState);
     reset(advanceSearchDefault);
     setSearchedResult([]);
     setIsSearchOn(false);
@@ -334,7 +360,9 @@ const VisaInquiryList = () => {
       <VisaInquirySearchComponent
         isModalOpen={isModalOpen}
         setIsModalOpen={setIsModalOpen}
-        visaInquiries={visaInquiries}
+        setSearchState={setSearchState}
+        inquiryNumbers={inquiryNumbers}
+        contactNames={contactNames}
         modes={modes}
         countries={countries}
         control={control}

@@ -28,14 +28,12 @@ export const AdvanceSearchBookingComponent = ({
   errors
 }) => {
   const handleSearchState = (newValue, action, keyName) => {
-    if (action?.action === 'input-change') {
-      setSearchState((prev) => {
-        return {
-          ...prev,
-          [keyName]: newValue
-        };
-      });
-    }
+    setSearchState((prev) => {
+      return {
+        ...prev,
+        [keyName]: newValue
+      };
+    });
   };
 
   return (

@@ -50,8 +50,8 @@ const BookedPackageListComponent = () => {
     mobile: '',
     package: '',
     location: '',
-    bookingStatus: [],
-    paymentStatus: []
+    bookingStatus: '',
+    paymentStatus: ''
   });
 
   const { data: inquiryNumbers } = useTourQuery(

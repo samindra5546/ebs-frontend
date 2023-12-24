@@ -51,6 +51,7 @@ const GeneralInquiryList = ({
     Booked: 'Booked'
   };
 
+  console.log(searchState);
   //decline mutate
   const { mutate: generalInquiryDeclineMutate } = useTourPatch(
     `tourInquiries/decline/${generalInquiryId}`,

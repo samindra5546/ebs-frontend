@@ -1,6 +1,6 @@
 export const InquiryStatuses = [
   {
-    label: 'New',
+    label: 'Pending',
     value: 1
   },
   {
