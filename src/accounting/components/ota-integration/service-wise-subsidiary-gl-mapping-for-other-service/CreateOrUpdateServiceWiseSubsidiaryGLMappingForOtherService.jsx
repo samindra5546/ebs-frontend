@@ -255,15 +255,17 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
                   variant={`${currentTab === 'tab1' ? 'primary' : 'dark'}`}
                   className={'rounded-0'}
                   onClick={() => toggleServiceIdTab('tab1')}
-                  style={{ borderRadius: '12px 12px 0px 0px !important' }}>
-                  Tab 1
+                  style={{ borderRadius: '12px 12px 0px 0px !important' }}
+                >
+                  Map Accounts For Flight Service
                 </Button>
 
                 <Button
                   variant={`${currentTab === 'tab1' ? 'dark' : 'primary'}`}
                   className={'rounded-0'}
-                  onClick={() => toggleServiceIdTab('tab2')}>
-                  Tab 2
+                  onClick={() => toggleServiceIdTab('tab2')}
+                >
+                  Map Accounts For Other Services
                 </Button>
               </div>
 
