@@ -1,18 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
-import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
-import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../../../flight/components/Common/FormComponents/SelectInputController';
-import SimpleFormBuilder from '../../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
-import TextAreaInputController from '../../../../../flight/components/Common/FormComponents/TextAreaInputController';
-import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
+import { useWatch } from 'react-hook-form';
+import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
+import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../../../common/components/FormComponents/SelectInputController';
+import SimpleFormBuilder from '../../../../../common/components/FormComponents/SimpleFormBuilder';
+import TextAreaInputController from '../../../../../common/components/FormComponents/TextAreaInputController';
+import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import flightAPI from '../../../../../flight/helpers/flightAPI';
+import { getCurrentDate } from '../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const BookingInfo = ({ control }) => {
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
@@ -25,9 +27,23 @@ const BookingInfo = ({ control }) => {
     }
   );
 
+  const { data: { data: tripTypes = [] } = {} } = useQuery([
+    '/api/Inquiry/GetDropdownForTripType'
+  ]);
+
+  const tripTypesData = tripTypes.map((type) => {
+    return {
+      id: type.id,
+      name: convertToTitleCase(type.name)
+    };
+  });
+
   const { data: { data: supplierOptions = [] } = {} } = useQuery([
     '/api/Supplier/DropdownForGroupFareSuppliers'
   ]);
+
+  const journeyDate = useWatch({ control, name: 'journeyDate', exact: true });
+  const tripType = useWatch({ control, name: 'tripType', exact: true });
 
   const formInputs = [
     {
@@ -39,53 +55,74 @@ const BookingInfo = ({ control }) => {
       }
     },
     {
+      name: 'tripType',
+      label: 'Travel Type',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: tripTypesData
+      }
+    },
+    {
       name: 'journeyDate',
       controller: DatePickerController,
+      required: true,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDate()
       }
     },
     {
       name: 'returnDate',
       controller: DatePickerController,
+      required: `${tripType}` !== '1',
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: journeyDate,
+        readOnly: `${tripType}` === '1'
       }
     },
     {
-      name: 'supplierId',
-      label: 'Supplier',
-      controller: SelectInputController,
-      inputProps: {
-        options: supplierOptions
-      }
-    },
-    {
-      name: 'originCountryId',
-      label: 'Origin Country',
+      name: 'originAirportCode',
+      label: 'From',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
-      name: 'destinationCountryId',
-      label: 'Destination Country',
+      name: 'destinationAirportCode',
+      label: 'To',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
       name: 'cabinClassId',
-      label: 'Cabin Class',
+      label: 'Class',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: cabinClasses
       }
     },
     {
+      name: 'supplierId',
+      label: 'Supplier',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: supplierOptions
+      }
+    },
+    {
       name: 'numberOfTravelers',
+      required: true,
       inputProps: {
         type: 'number'
       }
@@ -96,6 +133,7 @@ const BookingInfo = ({ control }) => {
     {
       name: 'serviceDescription',
       controller: TextAreaInputController,
+      required: true,
       inputProps: {
         rowNumber: 3
       }
@@ -151,4 +189,3 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
-

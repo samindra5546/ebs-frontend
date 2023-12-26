@@ -1,33 +1,48 @@
+import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
-import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
-import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../../common/components/FormComponents/FormInputLabel';
+import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
+import {
+  getCurrentDate,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
+import {
+  validateDate,
+  validateEmail
+} from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 
 const GreetingsInquiryRegistration = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [inquiryForUpdate, setInquiryForUpdate] = useState(null);
+
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
+  ]);
 
   const inquiryCreationSchema = yup
     .object({
       customerName: yup.string().required('Customer name is required'),
       flightNumber: yup.string().required('Flight number is required'),
       phone: yup.string().required('Customer phone number is required'),
-      email: yup.string().required('Customer email is required'),
-      flightDate: yup.date().required('Flight date is required'),
+      email: validateEmail().required('Customer email is required'),
+      airportCode: yup.string().required('The field cannot be left blank.'),
+      flightDate: validateDate().required('Flight date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
         .integer('Number of travellers must be a whole number')
         .min(1, 'Number of travellers must be greater than 0')
+        .max(999, 'Number of travellers must not more than 3 digits')
         .required('Number of travellers is required')
     })
     .required();
@@ -59,18 +74,27 @@ const GreetingsInquiryRegistration = () => {
       }
     },
     {
-      name: 'address'
-    },
-    {
       name: 'flightDate',
       required: true,
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDate()
       }
     },
     {
-      name: 'flightNumber'
+      name: 'flightNumber',
+      required: true
+    },
+    {
+      name: 'airportCode',
+      label: 'Airport',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: airports,
+        valueKey: 'code'
+      }
     },
     {
       name: 'numberOfTravelers',
@@ -82,6 +106,8 @@ const GreetingsInquiryRegistration = () => {
   ];
 
   const setFormValues = (data) => {
+    reset();
+
     formInputs.forEach((el) => {
       setValue(el.name, data[el.name]);
     });
@@ -93,7 +119,6 @@ const GreetingsInquiryRegistration = () => {
     useGreetingsCreate({
       endpoint: '/api/Inquiry/GreetingInquiryRegistrationAdd',
       onSuccess: ({ data }) => {
-        console.log(data);
         setInquiryForUpdate(data?.data);
         setFormValues(data?.data);
       }
@@ -169,7 +194,7 @@ const GreetingsInquiryRegistration = () => {
                   </div>
                   <div className="col-lg-6">
                     <p readOnly className="form-control m-0 pt-0">
-                      {prettyDateTime(inquiryForUpdate?.requestDate, true)}
+                      {prettyDateTime(inquiryForUpdate?.requestDate)}
                     </p>
                   </div>
                 </div>
@@ -202,4 +227,3 @@ const GreetingsInquiryRegistration = () => {
 };
 
 export default GreetingsInquiryRegistration;
-

@@ -27,7 +27,7 @@ const convertToTreeNode = (data = [], parentKey = 0) => {
 
 const Menus = () => {
   const [moduleId, setModuleId] = useState('');
-  const [serviceId, setServiceId] = useState('');
+  const [subModuleId, setSubModuleId] = useState('');
   const [menuActionType, setMenuActionType] = useState({});
 
   //getting modules
@@ -51,7 +51,7 @@ const Menus = () => {
 
   //getting Services
   const { data: { data: services = [] } = {} } = useQuery(
-    [`/api/Service/DropdownForServicesByModuleId/${moduleId}`, moduleId],
+    [`/api/Submodule/DropdownForSubmodulesByModuleId/${moduleId}`, moduleId],
 
     {
       enabled: !!moduleId,
@@ -63,8 +63,8 @@ const Menus = () => {
 
   // service wise menu
   const { data: { data: menuData = [] } = {}, refetch: menuDataRefetch } =
-    useQuery([`/api/Menu/GetAll?serviceId=${serviceId}`], {
-      enabled: !!serviceId
+    useQuery([`/api/Menu/GetAll?SubmoduleId=${subModuleId}`], {
+      enabled: !!subModuleId
     });
 
   const treeData = convertToTreeNode(menuData);
@@ -132,7 +132,7 @@ const Menus = () => {
                         name="val-moduleId"
                         onChange={(e) => {
                           setModuleId(e.target.value);
-                          setServiceId('');
+                          setSubModuleId('');
                         }}
                         value={moduleId}>
                         <option value={''} hidden>
@@ -149,17 +149,17 @@ const Menus = () => {
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
-                      htmlFor="val-serviceId">
+                      htmlFor="val-subModuleId">
                       Service Name
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">
                       <select
                         className=" form-select"
-                        id="val-serviceId"
-                        name="val-serviceId"
-                        onChange={(e) => setServiceId(e.target.value)}
-                        value={serviceId}
+                        id="val-subModuleId"
+                        name="val-subModuleId"
+                        onChange={(e) => setSubModuleId(e.target.value)}
+                        value={subModuleId}
                         disabled={!moduleId}>
                         <option value={''} hidden>
                           Please select service
@@ -178,7 +178,7 @@ const Menus = () => {
           </div>
         </div>
 
-        {!!serviceId && (
+        {!!subModuleId && (
           <div className="col-lg-12">
             <div className="row">
               <div className="col-xl-12">
@@ -201,7 +201,7 @@ const Menus = () => {
 
       {!!menuActionType?.action && (
         <MenuActionModal
-          serviceId={serviceId}
+          subModuleId={subModuleId}
           menuAction={menuActionType}
           handleClose={clearMenuIds}
         />

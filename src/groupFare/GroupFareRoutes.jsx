@@ -35,6 +35,10 @@ const GroupFareRoutes = [
     element: <GroupFareInquiryRequestResponse />
   },
   {
+    path: 'group-fare-inquiry-request-response',
+    element: <GroupFareInquiryRequestResponse />
+  },
+  {
     path: 'group-fare-inquiry-creation',
     element: <GroupFareInquiryCreation />
   },
@@ -53,3 +57,4 @@ const GroupFareRoutes = [
 ];
 
 export default GroupFareRoutes;
+

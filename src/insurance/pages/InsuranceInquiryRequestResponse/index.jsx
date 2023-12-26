@@ -4,21 +4,25 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
-import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
-import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
-import TextAreaInputController from '../../../flight/components/Common/FormComponents/TextAreaInputController';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
+import {
+  getCurrentDateTime,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
+import { validateDate } from '../../../utilities/validationUtils';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
 import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const InsuranceInquiryRequestResponse = () => {
   const [idForEmail, setIdForEmail] = useState(false);
@@ -33,8 +37,10 @@ const InsuranceInquiryRequestResponse = () => {
         .transform((p, o) => (o === '' ? null : p))
         .integer('Destination country must be a whole number')
         .required('Destination country is required'),
-      journeyDate: yup.date().required('Journey date is required'),
-      returnDate: yup.date().required('Return date is required'),
+      journeyDate: validateDate().required('Journey date is required'),
+      returnDate: validateDate()
+        .required('Return date is required')
+        .min(yup.ref('journeyDate'), 'Must be greater than journey date'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
@@ -52,9 +58,9 @@ const InsuranceInquiryRequestResponse = () => {
             .trim()
             .required('Response message is required')
             .max(200, 'Response message should be less than 200 characters'),
-          nextReminderDate: yup
-            .date()
+          nextReminderDate: validateDate()
             .required('Next reminder date is required')
+            .min(getCurrentDateTime(), 'Must be greater than current date time')
         })
         .required()
     })
@@ -118,13 +124,6 @@ const InsuranceInquiryRequestResponse = () => {
       }
     },
     {
-      name: 'address',
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
       name: 'destinationCountryId',
       label: 'Destination Country',
       required: true,
@@ -180,6 +179,8 @@ const InsuranceInquiryRequestResponse = () => {
   ];
 
   const setFormValues = (data) => {
+    reset();
+
     formInputs.forEach((el) => {
       if (data[el.name]) {
         setValue(el.name, data[el.name]);

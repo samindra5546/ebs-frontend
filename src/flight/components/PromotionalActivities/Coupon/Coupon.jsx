@@ -3,14 +3,12 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import {
-  getCurrentDateTime,
-  prettyDateTime
-} from '../../../../utilities/dateFormatter';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import { getCurrentDateTime } from '../../../../utilities/dateFormatter';
+import { validateDate } from '../../../../utilities/validationUtils';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
-import useUrlPagination from '../../../hooks/useUrlPagination';
-import DatePickerController from '../../Common/FormComponents/DatePickerController';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import CouponTable from './CouponTable';
 import PaymentTable from './PaymentTable';
@@ -114,14 +112,10 @@ const Coupon = () => {
           return true;
         }
       ),
-    validFrom: yup.date().required('Valid From is required'),
-    validTo: yup
-      .date()
+    validFrom: validateDate().required('Valid From is required'),
+    validTo: validateDate()
       .required('Valid To is required')
-      .min(
-        yup.ref('validFrom'),
-        ({ min }) => `Date needs to be after ${prettyDateTime(min, true)}!!`
-      ),
+      .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
     couponPaymentMethods: yup
       .array()
       .of(
@@ -142,7 +136,15 @@ const Coupon = () => {
             )
         })
       )
-      .required('Payment Method is required')
+      .test(
+        'defaultRequired',
+        'At least one method should match the Default Payment Method',
+        (value = [], schema) => {
+          return value.some(
+            (e) => e?.paymentMethodId === schema?.parent?.defaultPaymentMethodId
+          );
+        }
+      )
   });
 
   // coupon submit form
@@ -557,9 +559,9 @@ const Coupon = () => {
                         watch={watch}
                         setValue={setValue}
                       />
-                      {errors && (
+                      {!!errors?.couponPaymentMethods?.root && (
                         <p className="text-danger mb-4 mx-2">
-                          {errors?.couponPaymentMethods?.message}
+                          {errors?.couponPaymentMethods?.root?.message}
                         </p>
                       )}
                     </div>

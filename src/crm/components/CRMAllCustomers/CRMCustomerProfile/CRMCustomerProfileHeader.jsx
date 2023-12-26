@@ -54,9 +54,11 @@ const CRMCustomerProfileHeader = ({ data }) => {
                 <td className="">{data?.email ?? 'N/A'}</td>
                 <td className="d-flex gap-1 ">
                   {data.phoneNumberPrimary ?? 'N/A'}
-                  <span className="m-0 bg-primary text-white px-1 rounded-3 text-center ">
-                    Primary
-                  </span>
+                  {data.phoneNumberPrimary && (
+                    <span className="m-0 bg-primary text-white px-1 rounded-3 text-center ">
+                      Primary
+                    </span>
+                  )}
                 </td>
                 <td className="">{data.phoneNumberPrimary ?? 'N/A'}</td>
                 <td className="">{data?.customerId ?? 'N/A'}</td>

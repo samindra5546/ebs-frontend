@@ -4,7 +4,7 @@ const CustomerInfo = ({ invoiceData = {} }) => {
       <table className="table table-sm table-borderless">
         <tbody>
           <tr>
-            <td className="border-right-dashed semicircle-border col-md-4">
+            <td className="border-right-dashed semicircle-border col-4">
               <p className="m-0 text-accent fw-bold fs-11">Name</p>
             </td>
             <td className="px-5">
@@ -12,7 +12,7 @@ const CustomerInfo = ({ invoiceData = {} }) => {
             </td>
           </tr>
           <tr>
-            <td className="border-right-dashed semicircle-border col-md-4">
+            <td className="border-right-dashed semicircle-border col-4">
               <p className="m-0 text-accent fw-bold fs-11">Email</p>
             </td>
             <td className="px-5">
@@ -20,7 +20,7 @@ const CustomerInfo = ({ invoiceData = {} }) => {
             </td>
           </tr>
           <tr>
-            <td className="border-right-dashed semicircle-border col-md-4">
+            <td className="border-right-dashed semicircle-border col-4">
               <p className="m-0 text-accent fw-bold fs-11">Phone</p>
             </td>
             <td className="px-5">
@@ -28,7 +28,7 @@ const CustomerInfo = ({ invoiceData = {} }) => {
             </td>
           </tr>
           <tr>
-            <td className="border-right-dashed semicircle-border col-md-4">
+            <td className="border-right-dashed semicircle-border col-4">
               <p className="m-0 text-accent fw-bold fs-11">Payment Method</p>
             </td>
             <td className="px-5">

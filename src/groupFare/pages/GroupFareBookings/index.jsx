@@ -1,21 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
-import Swal from 'sweetalert2';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
-import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
-import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
-import useGroupFareCreate from '../../hooks/useGroupFareCreate';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 import groupFareAPI from '../../helpers/groupFareAPI';
-
+import useGroupFareCreate from '../../hooks/useGroupFareCreate';
+import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 const GroupFareBookings = () => {
   const { page, size, searchParam } = useUrlPagination();
   const [show, setShow] = useState(false);
@@ -23,8 +23,8 @@ const GroupFareBookings = () => {
   const [queryFilters, setQueryFilters] = useState('');
 
   //#region Group Fare Booking Queries
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
@@ -33,30 +33,25 @@ const GroupFareBookings = () => {
 
   const searchFields = [
     {
-      name: 'Name',
+      name: 'CustomerName',
       label: 'Customer Name'
     },
     {
-      name: 'DestinationCountryId',
-      label: 'Destination Country',
+      name: 'DestinationAirportCode',
+      label: 'Destination Airport',
       controller: ReactSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
       name: 'FromDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'ToDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'PaymentStatus',
@@ -105,19 +100,21 @@ const GroupFareBookings = () => {
       field: 'phone'
     },
     {
-      field: 'email'
+      field: 'email',
+      headerName: 'Email Address'
     },
     {
       field: 'tripTypeName',
-      headerName: 'Travel Type'
+      headerName: 'Travel Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'originCountryName',
-      headerName: 'Origin Country'
+      field: 'originAirportName',
+      headerName: 'From'
     },
     {
-      field: 'destinationCountryName',
-      headerName: 'Destination Country'
+      field: 'destinationAirportName',
+      headerName: 'To'
     },
     {
       field: 'journeyDate',
@@ -134,7 +131,7 @@ const GroupFareBookings = () => {
     },
     {
       field: 'cabinClassName',
-      label: 'Cabin Class'
+      label: 'Class'
     },
     {
       field: 'supplierName'
@@ -170,7 +167,7 @@ const GroupFareBookings = () => {
   ];
   //#endregion
 
-  const { mutate: declineBookingMutationAsync } = useGroupFareUpdate({
+  const { mutateAsync: declineBookingMutationAsync } = useGroupFareUpdate({
     endpoint: '/api/Booking/GroupFareBookingStatusUpdate',
     onSuccess: () => refetchAllBookings()
   });
@@ -184,33 +181,37 @@ const GroupFareBookings = () => {
   const handleBookingCancel = async (id) => {
     if (!id) return;
 
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to cancel the request?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    if (isConfirmed) {
+      await declineBookingMutationAsync({
+        id
+      });
+      await handleDeclineMailSend(id);
+    }
+  };
+
+  const handleDeclineMailSend = async (id) => {
+    if (!id) return;
+
     try {
       const { data } = await groupFareAPI(
         `/api/Email/GetEmailInfoForBookingCancel?bookingId=${id}`
       );
-      const emailConfigs = data?.data;
-
-      const { isConfirmed } = await Swal.fire({
-        title: 'Do you want to cancel the request?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#9568FF',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes',
-        cancelButtonText: 'No'
-      });
-
-      if (!isConfirmed) return;
-
-      await declineBookingMutationAsync({
-        id
-      });
 
       const payload = {};
-      payload['subject'] = emailConfigs?.subject;
-      payload['body'] = emailConfigs?.htmlBody;
-      payload['to'] = emailConfigs?.to;
-      payload['cc'] = emailConfigs?.cc;
+      payload['subject'] = data?.data?.subject;
+      payload['body'] = data?.data?.htmlBody;
+      payload['to'] = data?.data?.to;
+      payload['cc'] = data?.data?.cc;
 
       await emailEticketMutationAsync(payload);
     } catch (error) {
@@ -279,5 +280,4 @@ const GroupFareBookings = () => {
 };
 
 export default GroupFareBookings;
-
 

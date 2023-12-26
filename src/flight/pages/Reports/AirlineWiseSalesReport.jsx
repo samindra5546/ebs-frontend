@@ -1,16 +1,17 @@
-import React, { Fragment, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { useQuery } from '@tanstack/react-query';
 import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-import PageTitle from '../../components/SharedLayouts/PageTitle';
-import Select from 'react-select';
-import useFlightCreate from '../../hooks/useFlightCreate';
-import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
+import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
+import { Controller, useForm } from 'react-hook-form';
+import Select from 'react-select';
+import * as yup from 'yup';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import { validateDate } from '../../../utilities/validationUtils';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
-import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
+import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
+import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
+import useFlightCreate from '../../hooks/useFlightCreate';
 
 const AirlineWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -61,8 +62,10 @@ const AirlineWiseSalesReport = () => {
   };
 
   const filter_schema = yup.object({
-    fromDate: yup.string().trim().required('From date is required'),
-    toDate: yup.string().trim().required('To date is required')
+    fromDate: validateDate().required('From date is required'),
+    toDate: validateDate()
+      .required('To date is required')
+      .min(yup.ref('fromDate'), 'To date must be greater than from date')
   });
 
   //  Hook form for  validation  and  form  handling //
@@ -193,7 +196,6 @@ const AirlineWiseSalesReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -211,7 +213,6 @@ const AirlineWiseSalesReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>

@@ -35,7 +35,7 @@ const HolidayPackagesTable = ({
       headerName: 'Service Name'
     },
     {
-      field: 'platformType',
+      field: 'platformTypeName',
       headerName: 'Platform Type'
     },
 
@@ -48,7 +48,7 @@ const HolidayPackagesTable = ({
             <img
               src={value ?? 'https://via.placeholder.com/150x40'}
               alt=""
-              className="rounded d-block"
+              className="rounded d-block table-image-view"
               width={'100px'}
               height={'40px'}
             />
@@ -110,7 +110,6 @@ const HolidayPackagesTable = ({
     onSuccess: (response) => {
       Swal.fire('Deleted!', `${response.data.message}`, 'success');
       refetch();
-      reset();
       setHolidayPackageDeleteId('');
     }
   });

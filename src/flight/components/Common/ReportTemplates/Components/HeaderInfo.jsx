@@ -10,45 +10,38 @@ import BrandLogo from '../../../../../images/logo/logo-full.svg';
 const HeaderInfo = ({ reportName, invoiceData = {} }) => {
   return (
     <div className="row">
-      <div className="col-md-4 px-4">
+      <div className="col-4">
         <div className="pb-1">
           <img src={BrandLogo} alt="brand-logo" />
         </div>
         <div className="mt-3 header-left-text">
           <p className="mb-0">
-            <b>
-              Date
-              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-            </b>{' '}
-            {moment(invoiceData?.generatedOn).format('ddd, DD MMM, YYYY')}
+            <b className="me-2">Date</b>
+            <small>
+              {moment(invoiceData?.generatedOn).format('ddd, DD MMM, YYYY')}
+            </small>
           </p>
           <p className="mb-0">
-            <b>Invoice ID &nbsp;&nbsp;&nbsp;</b> {invoiceData?.invoiceCode}
+            <b className="me-2 text-nowrap">Booking ID</b>
+            <small>{invoiceData?.bookingCode}</small>
           </p>
         </div>
       </div>
-      <div className="col-md-4">
+      <div className="col-4">
         <h2 className="text-center mt-3">{reportName}</h2>
 
         <div className="mt-2  header-left-text">
-          <p className="mb-0">
-            <b>
-              Booking ID
-              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-            </b>{' '}
-            {invoiceData?.bookingCode}
+          <p className="mb-0 ps-4">
+            <b className="me-2">Invoice ID</b>
+            <small>{invoiceData?.invoiceCode}</small>
           </p>
-          <p className="mb-0">
-            <b>
-              Airline PNR &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-              &nbsp;
-            </b>{' '}
-            {invoiceData?.airlinePNR}
+          <p className="mb-0 ps-4">
+            <b className="me-2">Airline PNR</b>
+            <small>{invoiceData?.airlinePNR}</small>
           </p>
         </div>
       </div>
-      <div className="col-md-4 header-right-text">
-        {' '}
+      <div className="col-4 header-right-text">
         <p className="fw-bold margin-bottom">
           <FaDiceD20 /> &nbsp;&nbsp;FirstTrip LTD - WC
         </p>

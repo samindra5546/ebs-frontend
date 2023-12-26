@@ -4,14 +4,16 @@ import { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
-import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
+import { validateDate } from '../../../utilities/validationUtils';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
-import useUrlPagination from '../../hooks/useUrlPagination';
+import { commaDate, commaText, commaTime } from '../../helpers/utilities';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const VoidReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -26,7 +28,7 @@ const VoidReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetVoidReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetVoidReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'VoidReport',
       type: downloadType
     });
@@ -34,7 +36,7 @@ const VoidReport = () => {
 
   //getting report data
   const { isLoading: allDataLoading, data: allData } = useQuery(
-    [`/api/Report/GetVoidReport?PageNumber=${page}&PageSize=${size}${apiUrl}`],
+    [`/api/Report/GetVoidReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`],
     {
       enabled: !!apiUrl,
       onSuccess: ({ data = {} }) => {
@@ -44,21 +46,10 @@ const VoidReport = () => {
   );
 
   const filter_schema = yup.object({
-    fromDate: yup.string().trim().required('From date is required'),
-    toDate: yup
-      .string()
-      .trim()
+    fromDate: validateDate().required('From date is required'),
+    toDate: validateDate()
       .required('To date is required')
-      .test(
-        'greater than from data',
-        'To date must be greater than from date',
-        (value, context) => {
-          if (context?.parent?.fromDate > value) {
-            return false;
-          }
-          return true;
-        }
-      )
+      .min(yup.ref('fromDate'), 'To date must be greater than from date')
   });
 
   //  Hook form for  validation  and  form  handling //
@@ -75,9 +66,14 @@ const VoidReport = () => {
 
   //onSubmit
   const onSubmit = (data) => {
-    setApiUrl(
-      `&FromDate=${data.fromDate}&ToDate=${data.toDate}&BookingId=${data.bookingId}&UserId=${data.userId}&TicketNumber=${data.ticketNumber}&AirlinePNR=${data.airlinePNR}&SupplierPNR=${data.supplierPNR}`
-    );
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    if (searchQuery) {
+      setApiUrl(searchQuery);
+    }
   };
 
   return (
@@ -129,7 +125,6 @@ const VoidReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -147,7 +142,6 @@ const VoidReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -320,7 +314,7 @@ const VoidReport = () => {
                         <td colSpan={4}></td>
                         <td colSpan={2}>Booking Date &amp; Date</td>
                         <td colSpan={2}>Issue Date &amp; Date</td>
-                        <td colSpan={3}>Route</td>
+                        <td></td>
                         <td colSpan={2}>All Departures</td>
                         <td colSpan={2}>All Arrivals</td>
                         <td colSpan={3}>Refund Posting Date &amp; Time</td>
@@ -339,9 +333,7 @@ const VoidReport = () => {
                         <th>Time</th>
                         <th>Date</th>
                         <th>Time</th>
-                        <th>Departure City</th>
-                        <th>Arrival City</th>
-                        <th>Details</th>
+                        <th>Route Details</th>
                         <th>Date</th>
                         <th>Time</th>
                         <th>Date</th>
@@ -396,13 +388,21 @@ const VoidReport = () => {
                               <td>{timeFormatter(data?.bookingDate)}</td>
                               <td>{dateFormatter(data?.issueDate)}</td>
                               <td>{timeFormatter(data?.issueDate)}</td>
-                              <td>{data?.departureCity}</td>
-                              <td>{data?.arrivalCity}</td>
-                              <td>{data?.route}</td>
-                              <td>{dateFormatter(data?.departureDate)}</td>
-                              <td>{timeFormatter(data?.departureDate)}</td>
-                              <td>{dateFormatter(data?.arrivalDate)}</td>
-                              <td>{timeFormatter(data?.arrivalDate)}</td>
+                              <td className="text-pre">
+                                {commaText(data?.route)}
+                              </td>
+                              <td className="text-pre">
+                                {commaDate(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaDate(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.arrivalDate)}
+                              </td>
                               <td>{dateFormatter(data?.refundPostingDate)}</td>
                               <td>{timeFormatter(data?.refundPostingDate)}</td>
                               <td>{data?.adminUser}</td>

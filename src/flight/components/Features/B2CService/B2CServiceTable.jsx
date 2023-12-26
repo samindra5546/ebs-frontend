@@ -35,15 +35,33 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
       headerName: 'Platform Type'
     },
     {
-      headerName: 'Icon',
-      field: 'iconUrl',
+      headerName: 'Banner Image',
+      field: 'bannerPath',
       renderCell: ({ value }) =>
         value ? (
           <div className="">
             <img
               src={value ?? 'https://via.placeholder.com/150x40'}
               alt=""
-              className="rounded d-block"
+              className="rounded d-block table-image-view"
+              width={'100px'}
+              height={'40px'}
+            />
+          </div>
+        ) : (
+          <span>Not Available</span>
+        )
+    },
+    {
+      headerName: 'Icon',
+      field: 'iconPath',
+      renderCell: ({ value }) =>
+        value ? (
+          <div className="">
+            <img
+              src={value ?? 'https://via.placeholder.com/150x40'}
+              alt=""
+              className="rounded d-block table-image-view"
               width={'100px'}
               height={'40px'}
             />
@@ -54,15 +72,15 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
     },
 
     {
-      headerName: 'Background Image',
-      field: 'backgroundUrl',
+      headerName: 'Featured Image',
+      field: 'featuredIconPath',
       renderCell: ({ value }) =>
         value ? (
           <div className="">
             <img
               src={value ?? 'https://via.placeholder.com/150x40'}
               alt=""
-              className="rounded d-block"
+              className="rounded d-block table-image-view"
               width={'100px'}
               height={'40px'}
             />
@@ -123,7 +141,6 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
       onSuccess: (response) => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
-        reset();
         setB2cDeleteServiceId('');
       }
     });

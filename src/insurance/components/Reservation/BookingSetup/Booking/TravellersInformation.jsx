@@ -1,8 +1,8 @@
 import React from 'react';
 import { useFieldArray, useFormState } from 'react-hook-form';
-import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
-import PhoneNumberInputController from '../../../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
+import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
+import PhoneNumberInputController from '../../../../../common/components/FormComponents/PhoneNumberInputController';
+import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const TravellersInformation = ({ control }) => {
@@ -13,7 +13,8 @@ const TravellersInformation = ({ control }) => {
   } = useFieldArray({
     control,
     name: 'bookingPassengers',
-    exact: true
+    exact: true,
+    keyName: 'fieldId'
   });
 
   const { errors: formErrors } = useFormState({
@@ -49,9 +50,9 @@ const TravellersInformation = ({ control }) => {
         </button>
       </div>
 
-      {bookingPassengers?.map((_, index) => {
+      {bookingPassengers?.map(({ fieldId = '' }, index) => {
         return (
-          <div key={index} className="row">
+          <div key={fieldId} className="row">
             {index !== 0 && <hr className="mt-3" />}
             <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
               <h6 className="m-0">
@@ -73,7 +74,7 @@ const TravellersInformation = ({ control }) => {
                 label = '',
                 required = false,
                 controller: InputController = TextInputController,
-                inputProps = {},
+                inputProps = {}
               }) => (
                 <div
                   className="col-xl-6
