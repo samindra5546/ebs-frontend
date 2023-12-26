@@ -30,7 +30,6 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
       field: 'description',
       headerName: 'Description',
       renderCell: ({ value }) => {
-        console.log(value);
         return value
           ? value?.replace(/<[^>]*>|&[A-Za-z0-9#]+;/gi, ' ').slice(0, 15) +
               '...'
