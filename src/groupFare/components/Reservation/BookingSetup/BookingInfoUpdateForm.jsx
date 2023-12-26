@@ -146,7 +146,6 @@ const BookingInfoUpdateForm = ({
     });
 
   const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
-    payload['numberOfTravelers'] = bookingPassengers?.length;
     payload['bookingPassengers'] = bookingPassengers.map((pax) => ({
       ...pax,
       bookingId: bookingInfo?.id
