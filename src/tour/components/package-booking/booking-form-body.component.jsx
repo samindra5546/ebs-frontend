@@ -37,6 +37,7 @@ import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
 import { DevTool } from '@hookform/devtools';
+import { numberFormat } from '../../tour-utils/numberFormat';
 
 export const BookingFormBody = ({
   inquiryId,
@@ -99,7 +100,6 @@ export const BookingFormBody = ({
     discount,
     tourCode,
     inquiryLocation,
-    // otherPolicy,
     discountType,
     adultInformation,
     childInformation,
@@ -115,7 +115,6 @@ export const BookingFormBody = ({
       'discount',
       'tourCode',
       'inquiryLocation',
-      // 'otherPolicy',
       'discountType',
       'adultInformation',
       'childInformation',
@@ -146,7 +145,9 @@ export const BookingFormBody = ({
     if (calculatedPackagePriceAfterDefaultMarkup) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
-        packagePriceAfterDefaultMarkup: calculatedPackagePriceAfterDefaultMarkup
+        packagePriceAfterDefaultMarkup: parseFloat(
+          calculatedPackagePriceAfterDefaultMarkup?.toFixed(2)
+        )
       }));
     }
   }, [packageCostPrice, nonInputPaymentValues.defaultMarkup]);
@@ -182,13 +183,21 @@ export const BookingFormBody = ({
       }
     }
     if (calculatedTotalPackageSalesPrice) {
-      setValue('totalPackageSalesPrice', calculatedTotalPackageSalesPrice, {
-        shouldValidate: true
-      });
+      setValue(
+        'totalPackageSalesPrice',
+        parseFloat(calculatedTotalPackageSalesPrice.toFixed(2)),
+        {
+          shouldValidate: true
+        }
+      );
     } else if (packageCostPriceNumeric) {
-      setValue('totalPackageSalesPrice', packageCostPriceNumeric, {
-        shouldValidate: true
-      });
+      setValue(
+        'totalPackageSalesPrice',
+        parseFloat(packageCostPriceNumeric.toFixed(2)),
+        {
+          shouldValidate: true
+        }
+      );
     }
   }, [
     packageCostPrice,
@@ -218,18 +227,18 @@ export const BookingFormBody = ({
     if (discountedTotal >= 0 || discountedTotal < 0) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
-        totalPackageSalesPriceAfterDiscount: discountedTotal
+        totalPackageSalesPriceAfterDiscount: Math.ceil(discountedTotal)
       }));
 
       if (totalPaidNumeric) {
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          totalDue: discountedTotal - totalPaidNumeric
+          totalDue: Math.ceil(discountedTotal - totalPaidNumeric)
         }));
       } else {
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          totalDue: discountedTotal
+          totalDue: Math.ceil(discountedTotal)
         }));
       }
     }
@@ -296,16 +305,17 @@ export const BookingFormBody = ({
   // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
     if ((fetchedFormData?.id || fetchedFormData?.tourInquiryId) && locations) {
-      // commonReset();
-      // setBookingFormState(fetchedFormData);
       setPackageBookingForm(fetchedFormData, setValue, locations);
       setNonInputPaymentValues((prev) => ({
         ...prev,
-        perPersonCostPrice: fetchedFormData?.perPersonCost,
-        // defaultMarkup: fetchedFormData?.defaultMarkup,
-        totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice,
-        totalDue: fetchedFormData?.totalDue,
-        totalPaid: fetchedFormData?.totalPaid || 0
+        perPersonCostPrice: parseFloat(
+          fetchedFormData?.perPersonCost?.toFixed(2)
+        ),
+        totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice
+          ? Math.ceil(fetchedFormData?.packageNetPrice)
+          : null,
+        totalDue: Math.ceil(fetchedFormData?.totalDue),
+        totalPaid: parseFloat(fetchedFormData?.totalPaid?.toFixed(2)) || 0
       }));
       setNonInputVariables((prev) => ({
         ...prev,
@@ -316,20 +326,23 @@ export const BookingFormBody = ({
         noOfInfants: fetchedFormData?.noOfInfants || 0
       }));
       setValue('discountType', fetchedFormData?.isDiscountInPercentage ? 2 : 1);
-      // setValue(
-      //   'defaultMarkupType',
-      //   fetchedFormData?.isPackageDefaultMarkupInPercentage === true ||
-      //     fetchedFormData?.isPackageDefaultMarkupInPercentage === null
-      //     ? 2
-      //     : 1
-      // );
-      setValue(
-        'currentMarkupType',
-        fetchedFormData?.isCurrentMarkUpBookingInPercentage === true ||
-          fetchedFormData?.isCurrentMarkUpBookingInPercentage === null
-          ? 2
-          : 1
-      );
+      if (fetchedFormData?.bookingNumber !== null) {
+        setValue(
+          'currentMarkupType',
+          fetchedFormData?.isCurrentMarkUpBookingInPercentage === true ||
+            fetchedFormData?.isCurrentMarkUpBookingInPercentage === null
+            ? 2
+            : 1
+        );
+      } else if (fetchedFormData?.bookingNumber === null) {
+        setValue(
+          'currentMarkupType',
+          fetchedFormData?.isPackageCurrentMarkUpInPercentage === true ||
+            fetchedFormData?.isPackageCurrentMarkUpInPercentage === null
+            ? 2
+            : 1
+        );
+      }
 
       const ageArray = [];
       for (let i = 0; i < fetchedFormData?.noOfChilds; i++) {
@@ -451,11 +464,12 @@ export const BookingFormBody = ({
       noOfInfants: nonInputVariables?.noOfInfants,
       paymentInstruction: data?.paymentInstruction,
       remarks: data?.remarks,
+      packageSalesPriceWeb: data?.packageSalesPriceWeb,
       packageTotalCostPrice: data?.packageCostPrice,
       defaultMarkup: nonInputPaymentValues.defaultMarkup,
       currentMarkup: data?.currentMarkup,
       packageSalesPrice: data?.totalPackageSalesPrice,
-      isDiscountInPercentage: discountType !== 1,
+      isDiscountInPercentage: parseInt(discountType) !== 1,
       isPackageDefaultMarkupInPercentage:
         fetchedFormData?.isPackageDefaultMarkupInPercentage,
       IsPackageCurrentMarkUpInPercentage:
@@ -553,7 +567,7 @@ export const BookingFormBody = ({
         setTourPackageFormSection(modifiedData, setValue, locations, trigger);
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          perPersonCostPrice: data?.perPersonCost
+          perPersonCostPrice: parseFloat(data?.perPersonCost?.toFixed(2))
         }));
         setNonInputVariables((prev) => ({
           ...prev,
@@ -693,7 +707,7 @@ export const BookingFormBody = ({
     if (dataGeneralPolicy?.defaultMarkup) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
-        defaultMarkup: dataGeneralPolicy?.defaultMarkup
+        defaultMarkup: parseFloat(dataGeneralPolicy?.defaultMarkup?.toFixed(2))
       }));
 
       setValue(
@@ -1593,7 +1607,7 @@ export const BookingFormBody = ({
                 <div className="col-12">
                   <TourSmallTextDisplay
                     name="perPersonCostPrice"
-                    label="Per Person Cost Price :"
+                    label="Package Cost Price (Per Person) :"
                     value={nonInputPaymentValues.perPersonCostPrice?.toFixed(2)}
                     currency="BDT"
                     isRequired
@@ -1602,8 +1616,18 @@ export const BookingFormBody = ({
                   />
 
                   <TourSmallInput
+                    name="packageSalesPriceWeb"
+                    label="Discounted Package Sales Price (Per Person in Web) :"
+                    currency="BDT"
+                    isRequired
+                    isDisabled
+                    register={register}
+                    errors={errors}
+                  />
+
+                  <TourSmallInput
                     name="packageCostPrice"
-                    label="Package Cost Price :"
+                    label="Total Package Cost Price :"
                     currency="BDT"
                     isRequired
                     register={register}
@@ -1646,7 +1670,7 @@ export const BookingFormBody = ({
 
                   <TourSmallTextDisplay
                     name="packagePriceAfterDefaultMarkup"
-                    label="Package Price (Default Markup) :"
+                    label="Total Package Price After Default Markup :"
                     value={nonInputPaymentValues.packagePriceAfterDefaultMarkup?.toFixed(
                       2
                     )}
@@ -1871,8 +1895,10 @@ export const BookingFormBody = ({
                   <TourSmallTextDisplay
                     label="Total Package Sales Price after discount :"
                     name="totalPackageSalesPriceAfterDiscount"
-                    value={nonInputPaymentValues.totalPackageSalesPriceAfterDiscount?.toFixed(
-                      2
+                    value={numberFormat(
+                      Number(
+                        nonInputPaymentValues.totalPackageSalesPriceAfterDiscount
+                      )
                     )}
                     currency="BDT"
                     register={register}
@@ -1886,7 +1912,9 @@ export const BookingFormBody = ({
                   <TourSmallTextDisplay
                     name="totalPaid"
                     label="Total Paid :"
-                    value={nonInputPaymentValues.totalPaid?.toFixed(2)}
+                    value={numberFormat(nonInputPaymentValues.totalPaid, {
+                      method: 'round'
+                    })}
                     currency="BDT"
                     register={register}
                     errors={errors}
@@ -1895,7 +1923,9 @@ export const BookingFormBody = ({
                   <TourSmallTextDisplay
                     name="totalDue"
                     label="Total Due :"
-                    value={nonInputPaymentValues.totalDue?.toFixed(2)}
+                    value={numberFormat(nonInputPaymentValues.totalDue, {
+                      method: 'round'
+                    })}
                     currency="BDT"
                     register={register}
                     errors={errors}
@@ -1965,8 +1995,7 @@ export const BookingFormBody = ({
           </div>
         </div>
       </div>
-      {/* <DevTool control={control} placement="bottom-left" /> */}
+      <DevTool control={control} placement="bottom-left" />
     </form>
   );
 };
-

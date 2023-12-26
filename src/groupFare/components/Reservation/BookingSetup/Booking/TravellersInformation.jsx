@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useFieldArray, useFormState } from 'react-hook-form';
-import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
-import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
-import ReactSelectInputController from '../../../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
+import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
+import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
+import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
+import { getCurrentDate } from '../../../../../utilities/dateFormatter';
 
 const TravellersInformation = ({ control }) => {
   const {
@@ -15,7 +16,8 @@ const TravellersInformation = ({ control }) => {
   } = useFieldArray({
     control,
     name: 'bookingPassengers',
-    exact: true
+    exact: true,
+    keyName: 'fieldId'
   });
 
   const { errors: formErrors } = useFormState({
@@ -35,7 +37,11 @@ const TravellersInformation = ({ control }) => {
     },
     {
       name: 'dateOfBirth',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true,
+        max: getCurrentDate()
+      }
     },
     {
       name: 'nationalityId',
@@ -50,7 +56,10 @@ const TravellersInformation = ({ control }) => {
     },
     {
       name: 'passportExpireDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true
+      }
     }
   ];
 
@@ -66,9 +75,9 @@ const TravellersInformation = ({ control }) => {
         </button>
       </div>
 
-      {bookingPassengers?.map((_, index) => {
+      {bookingPassengers?.map(({ fieldId = '' }, index) => {
         return (
-          <div key={index} className="row">
+          <div key={fieldId} className="row">
             {index !== 0 && <hr className="mt-3" />}
             <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
               <h6 className="m-0">
@@ -129,3 +138,6 @@ const TravellersInformation = ({ control }) => {
 };
 
 export default TravellersInformation;
+
+
+

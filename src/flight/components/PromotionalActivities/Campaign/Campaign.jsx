@@ -2,11 +2,11 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import ImageDropzone from '../../Common/ImageDropzone';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import CampaignTable from './CampaignTable';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 //Airline create schema
 const campaign_schema = yup

@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
 import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
-import PasswordInputController from '../../../flight/components/Common/FormComponents/PasswordInputController';
-import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
-import SwitchInputController from '../../../flight/components/Common/FormComponents/SwitchInputController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
@@ -14,9 +15,8 @@ import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import useFlightCreate from '../../../flight/hooks/useFlightCreate';
 import useFlightDelete from '../../../flight/hooks/useFlightDelete';
 import useFlightUpdate from '../../../flight/hooks/useFlightUpdate';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
 import { scrollToForm } from '../../../utilities/helperUtils';
+import { validateEmail } from '../../../utilities/validationUtils';
 
 const CodUsers = () => {
   const [codUserIdForUpdate, setCodUserIdForUpdate] = useState(null);
@@ -27,10 +27,7 @@ const CodUsers = () => {
     userCode: yup.string().required('User code is required'),
     userName: yup.string().required('User name is required'),
     phone: yup.string().required('Phone number is required'),
-    email: yup
-      .string()
-      .email('Invalid email address')
-      .required('Email is required'),
+    email: validateEmail().required('Email is required'),
     currentBalance: yup
       .number()
       .typeError('Current balance must be a number')
@@ -63,9 +60,7 @@ const CodUsers = () => {
       }
     },
     {
-      name: 'password',
-      controller: PasswordInputController,
-      hideField: !!codUserIdForUpdate
+      name: 'password'
     },
     {
       name: 'phone'
@@ -96,8 +91,6 @@ const CodUsers = () => {
       controller: SwitchInputController
     }
   ];
-
-  const filteredFormInputs = formInputs.filter((el) => !el.hideField);
 
   const setFormValues = (data) => {
     reset();
@@ -158,6 +151,9 @@ const CodUsers = () => {
     {
       field: 'email',
       headerName: 'Email Address'
+    },
+    {
+      field: 'password'
     },
     {
       field: 'currentBalance',
@@ -274,10 +270,8 @@ const CodUsers = () => {
         </div>
         <div className="card-body">
           <form onSubmit={handleSubmit(handleFormSubmit)}>
-            <SimpleFormBuilder
-              control={control}
-              formInputs={filteredFormInputs}
-            />
+            <SimpleFormBuilder control={control} formInputs={formInputs} />
+
             <SimpleFormActions
               onFormReset={handleFormReset}
               onUpdateReset={() => setFormValues(codUserForUpdate)}

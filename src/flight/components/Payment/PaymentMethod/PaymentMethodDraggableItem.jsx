@@ -48,7 +48,7 @@ const PaymentMethodDraggableItem = ({
           <img
             src={paymentMethod?.logoUrl ?? 'https://via.placeholder.com/150x40'}
             alt=""
-            className="rounded d-block"
+            className="rounded d-block table-image-view"
             height={'40px'}
           />
         </div>

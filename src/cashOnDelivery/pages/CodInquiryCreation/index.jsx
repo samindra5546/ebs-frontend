@@ -1,17 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
-import FormInputLabel from '../../../flight/components/Common/FormComponents/FormInputLabel';
-import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
-import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../../common/components/FormComponents/FormInputLabel';
+import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useValidatedForm from '../../../flight/hooks/useValidatedForm';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
-import { validateEmail } from '../../../utilities/validationUtils';
+import {
+  getCurrentDate,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
+import {
+  validateDate,
+  validateEmail
+} from '../../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useCodCreate from '../../hooks/useCodCreate';
 import useCodUpdate from '../../hooks/useCodUpdate';
@@ -36,11 +42,10 @@ const CodInquiryCreation = () => {
         .required('Cabin class is required'),
       originAirportCode: yup.string().required('From airport is required'),
       destinationAirportCode: yup.string().required('To airport is required'),
-      journeyDate: yup.string().required('Journey date is required'),
-      returnDate: yup.string().required('Journey date is required'),
+      journeyDate: validateDate().required('Journey date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
-        .typeError('Number of travellers must be a number')
+        .typeError('Number of travellers is required')
         .integer('Number of travellers must be a whole number')
         .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required')
@@ -131,14 +136,16 @@ const CodInquiryCreation = () => {
       required: true,
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDate()
       }
     },
     {
       name: 'returnDate',
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDate()
       }
     },
     {
@@ -171,7 +178,7 @@ const CodInquiryCreation = () => {
 
   const { mutate: inquiryUpdateMutation, isLoading: inquiryUpdateLoading } =
     useCodUpdate({
-      endpoint: '/api/Inquiry/CodInquiryRegistraionUpdate',
+      endpoint: '/api/CashOnDeliveryInquiry/InquiryRegistrationUpdate',
       onSuccess: ({ data }) => {
         setInquiryForUpdate(data?.data);
         setFormValues(data?.data);

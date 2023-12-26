@@ -1,5 +1,5 @@
 import React from 'react';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 import FormInputLabel from './FormInputLabel';
 import TextInputController from './TextInputController';
 

@@ -9,7 +9,8 @@ import { packageStepOneSchema } from './packageSchema';
 
 import {
   CustomInput,
-  CustomSelect
+  CustomSelect,
+  CustomDatePicker
 } from '../../components/hook-form-components/index';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 
@@ -33,7 +34,8 @@ const StepOne = ({
     control,
     getValues,
     reset,
-    formState: { errors }
+    formState: { errors },
+    trigger
   } = useForm({
     mode: 'all',
     resolver: yupResolver(packageStepOneSchema),
@@ -270,9 +272,13 @@ const StepOne = ({
                   defaultValue={stepOneData?.packageCategory}
                   name="packageCategory"
                   label="Package Category"
-                  options={categories?.filter(
-                    (i) => i.hajjUmrah == isHajjUmrahPackage
-                  )}
+                  options={categories?.filter((i) => {
+                    if (isEditMode) {
+                      return i.hajjUmrah == isHajjUmrahPackage;
+                    } else {
+                      return i.hajjUmrah == isHajjUmrahPackage && i.active;
+                    }
+                  })}
                   isRequired
                   isMultiSelect
                 />
@@ -284,9 +290,13 @@ const StepOne = ({
                   defaultValue={stepOneData?.packageTag}
                   name="packageTag"
                   label="Package Tag"
-                  options={tags?.filter(
-                    (i) => i.hajjUmrah == isHajjUmrahPackage
-                  )}
+                  options={tags?.filter((i) => {
+                    if (isEditMode) {
+                      return i.hajjUmrah == isHajjUmrahPackage;
+                    } else {
+                      return i.hajjUmrah == isHajjUmrahPackage && i.active;
+                    }
+                  })}
                   isRequired
                   isMultiSelect
                 />
@@ -429,29 +439,21 @@ const StepOne = ({
                   <div className="col-lg-8">
                     <div className="row align-items-center">
                       <div className="col-lg-6">
-                        <CustomInput
-                          defaultValue={stepOneData?.packageStartDate}
+                        <CustomDatePicker
                           control={control}
                           name="packageStartDate"
-                          type="date"
-                          label="Start"
+                          min={isEditMode ? null : new Date()}
+                          readOnly={isEditMode}
+                          dateOnly
                           hideLabel
-                          conditions={{
-                            min: isEditMode
-                              ? null
-                              : new Date()?.toISOString()?.split('T')?.[0],
-                            disabled: isEditMode
-                          }}
                         />
                       </div>
 
                       <div className="col-lg-6">
-                        <CustomInput
-                          defaultValue={stepOneData?.packageEndDate}
+                        <CustomDatePicker
                           control={control}
                           name="packageEndDate"
-                          type="date"
-                          label="End"
+                          dateOnly
                           hideLabel
                         />
                       </div>
@@ -619,10 +621,11 @@ const StepOne = ({
                   name="image"
                   errors={errors}
                   isEditMode={false}
+                  trigger={trigger}
                 />
                 {errors && (
                   <p className="text-danger m-0">
-                    {errors.image?.root?.message}
+                    {errors.image?.message || errors.image?.root?.message}
                   </p>
                 )}
               </div>

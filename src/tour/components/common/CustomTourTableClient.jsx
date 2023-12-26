@@ -18,7 +18,11 @@ export const CustomTourTableClient = ({
 }) => {
   const [filtering, setFiltering] = React.useState('');
 
-  const { page: serverPage, size: serverSize } = useTourUrlPagination();
+  const {
+    page: serverPage,
+    size: serverSize,
+    total: serverTotal
+  } = useTourUrlPagination();
 
   const tableInstance = useReactTable({
     data: data || [],
@@ -105,9 +109,9 @@ export const CustomTourTableClient = ({
               </div>
 
               <TourTablePaginationClient
-                serverPagination={serverPagination}
                 tableInstance={tableInstance}
-                dataLength={data?.length ?? 0}
+                dataLength={serverPagination ? serverTotal : data?.length ?? 0}
+                serverPagination={serverPagination}
               />
             </div>
           </div>
@@ -130,3 +134,4 @@ const TableSearchBar = ({ value, setValue }) => {
     </div>
   );
 };
+

@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import TextInputController from '../../../../flight/components/Common/FormComponents/TextInputController';
-import FormInputLabel from '../../../../flight/components/Common/FormComponents/FormInputLabel';
+import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
+import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
 
 const BookingRequestSearch = ({
   bookingCodeQuery = '',

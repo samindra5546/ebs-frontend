@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useRef, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import {
   useTourPost,
   useTourPostFile,
@@ -9,13 +9,13 @@ import {
 } from '../../tour-api/tourQueryClient';
 import * as yup from 'yup';
 import ReportTable from './ReportTable';
-import FormLabel from '../../components/common/FormLabel';
 import {
   CustomInput,
   CustomSelect
 } from '../../components/hook-form-components';
 import TourPageTitle from '../../components/common/TourPageTitle';
 import moment from 'moment';
+import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -24,7 +24,7 @@ const TourPackageReport = () => {
 
   const tourReportSchema = yup
     .object({
-      packageModeList: yup.mixed().required('Select a package type'),
+      packageModeList: yup.mixed(),
       fromDate: yup
         .date()
         .required('Select a start date')
@@ -32,7 +32,6 @@ const TourPackageReport = () => {
       toDate: yup
         .date()
         .required('Select an end date')
-        .min(yup.ref('fromDate'), 'End date must be after start date')
         .typeError('Please provide a valid end date')
     })
     .required();
@@ -48,17 +47,16 @@ const TourPackageReport = () => {
     packageType: ''
   };
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    setValue,
-    register,
-    getValues,
-  } = useForm({
-    mode: 'all',
-    defaultValues: initialValues,
-    resolver: yupResolver(tourReportSchema)
+  const { control, handleSubmit, reset, setValue, register, getValues, watch } =
+    useForm({
+      mode: 'all',
+      defaultValues: initialValues,
+      resolver: yupResolver(tourReportSchema)
+    });
+
+  const [fromDate, toDate] = useWatch({
+    name: ['fromDate', 'toDate'],
+    control: control
   });
 
   // get all packge mode list
@@ -152,9 +150,16 @@ const TourPackageReport = () => {
   } = useTourPostFile(`/tourReports/summaryReport/exportExcel`);
 
   const formattedDate = (x) => {
-    return moment.utc(x).local().format('YYYY-MM-DDTHH:mm:ss.SSS');
+    return moment.utc(x).local().format('YYYY-MM-DD');
   };
-  //
+
+  // Calculate min and max based on selected dates
+  const minFromDate = toDate
+    ? moment(toDate).subtract(90, 'days').toDate()
+    : null;
+  const minToDate = fromDate ? moment(fromDate).toDate() : null;
+  const maxFromDate = toDate ? moment(toDate).toDate() : null;
+  const maxToDate = fromDate ? moment(fromDate).add(90, 'days').toDate() : null;
 
   const createRequestBody = (data) => {
     const reportPackageList = data?.reportPackageList
@@ -198,8 +203,6 @@ const TourPackageReport = () => {
       : summaryReportExcelMutate(reqBody);
     isDownloadDisabledRef.current = true;
   };
-
-
 
   return (
     <div>
@@ -259,7 +262,6 @@ const TourPackageReport = () => {
                         name="packageModeList"
                         label="Package Type"
                         options={packageModeList}
-                        isRequired
                       />
                     </div>
                   </div>
@@ -293,8 +295,6 @@ const TourPackageReport = () => {
                         // isRequired
                         isMultiSelect
                       />
-
-                     
                     </div>
                   </div>
                 </div>
@@ -310,8 +310,6 @@ const TourPackageReport = () => {
                         // isRequired
                         isMultiSelect
                       />
-
-                      
                     </div>
                   </div>
                 </div>
@@ -352,36 +350,36 @@ const TourPackageReport = () => {
               <div className="row mb-3">
                 <div className="col-xl-6">
                   <div className="form-group mx-3 row">
-                    <div className="col-xl-4">
-                      <FormLabel title="From" />
-                      <span className="text-danger fs-4 fw-bold">*</span>
-                    </div>
-                    <div className="col-xl-6">
-                      <CustomInput
-                        control={control}
-                        name="fromDate"
-                        type="date"
-                        hideLabel
+                    <div className="col-lg-10">
+                      <CustomDatePicker
                         isRequired
-                        // isRequired = {true}
+                        labelCls="col-lg-4"
+                        fieldCls="col-lg-8"
+                        label="From"
+                        dateOnly
+                        id="fromDate"
+                        name={'fromDate'}
+                        control={control}
+                        min={minFromDate}
+                        max={maxFromDate}
                       />
                     </div>
                   </div>
                 </div>
                 <div className="col-xl-6">
                   <div className="form-group mx-3 row">
-                    <div className="col-lg-4">
-                      <FormLabel title="To" />
-                      <span className="text-danger fs-4 fw-bold">*</span>
-                    </div>
-                    <div className="col-xl-6">
-                      {' '}
-                      <CustomInput
-                        // defaultValue={stepOneData?.packageStartDate}
+                    <div className="col-lg-10">
+                      <CustomDatePicker
+                        isRequired
+                        labelCls="col-lg-4"
+                        fieldCls="col-lg-8"
+                        label="To"
+                        dateOnly
+                        id="toDate"
+                        name={'toDate'}
                         control={control}
-                        name="toDate"
-                        type="date"
-                        hideLabel
+                        min={minToDate}
+                        max={maxToDate}
                       />
                     </div>
                   </div>

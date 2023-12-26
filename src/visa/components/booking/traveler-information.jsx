@@ -7,6 +7,7 @@ import CustomDatePicker from '../../../tour/components/hook-form-components/Cust
 
 const TravelerInformation = ({
   control,
+  id,
   index,
   name,
   nationalities,
@@ -15,6 +16,7 @@ const TravelerInformation = ({
 }) => {
   return (
     <section
+      key={id}
       className={`position-relative rounded py-4 px-3 ${
         index > 0 && 'py-3 my-5'
       }`}
@@ -37,6 +39,7 @@ const TravelerInformation = ({
             label="Name"
             placeholder="Write name here"
             inlineLabel={false}
+            isRequired
           />
         </div>
         <div className="col-lg-6">
@@ -46,6 +49,7 @@ const TravelerInformation = ({
             label="Passport Number"
             placeholder="123456"
             inlineLabel={false}
+            isRequired
             // labelCls="col-lg-5"
             // fieldCls="col-lg-7"
           />

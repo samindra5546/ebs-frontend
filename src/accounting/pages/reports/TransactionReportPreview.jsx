@@ -43,6 +43,8 @@ const TransactionReportPreview = () => {
     Boolean(Object.values(queryParams).length)
   );
 
+  const totalReportCount = Object.keys(data?.data ?? {})?.length ?? 0;
+
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
       return {
@@ -115,26 +117,32 @@ const TransactionReportPreview = () => {
       />
 
       <div className="p-5 bg-white rounded">
-        <div className="d-flex justify-content-end gap-2 mb-2 me-3">
-          <CommonTooltip text={'PDF'}>
-            <button
-              onClick={() =>
-                exportPdfAndSaveAsync(reportRef, 'Transaction Report')
-              }
-              className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading}>
-              <BsFiletypePdf className="fs-3" />
-            </button>
-          </CommonTooltip>
+        <div className="d-flex justify-content-between gap-2 mb-2 me-3 align-items-center">
+          <span className="px-3 h6">Total Report: {totalReportCount}</span>
 
-          <CommonTooltip text={'Excel'}>
-            <button
-              onClick={handleExportExcel}
-              className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading}>
-              <SiMicrosoftexcel className="fs-3" />
-            </button>
-          </CommonTooltip>
+          <div
+            id="info-action"
+            className="d-flex justify-content-end gap-2 mb-2">
+            <CommonTooltip text={'PDF'}>
+              <button
+                onClick={() =>
+                  exportPdfAndSaveAsync(reportRef, 'Transaction Report')
+                }
+                className={`btn btn-success shadow sharp me-1`}
+                disabled={isLoading}>
+                <BsFiletypePdf className="fs-3" />
+              </button>
+            </CommonTooltip>
+
+            <CommonTooltip text={'Excel'}>
+              <button
+                onClick={handleExportExcel}
+                className={`btn btn-info shadow sharp me-1`}
+                disabled={isLoading}>
+                <SiMicrosoftexcel className="fs-3" />
+              </button>
+            </CommonTooltip>
+          </div>
         </div>
 
         <div ref={reportRef} className="bg-white rounded px-3 py-4">

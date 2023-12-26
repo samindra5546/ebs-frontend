@@ -11,6 +11,7 @@ const TourTablePaginationClient = ({
   const {
     page: serverPage,
     size: serverSize,
+    total : serverTotal, 
     setPage,
     setSize
   } = useTourUrlPagination();
@@ -23,7 +24,9 @@ const TourTablePaginationClient = ({
     : tableInstance?.options.state.pagination.pageIndex + 1;
 
   const totalRecords = dataLength;
-  const totalPages = tableInstance?.getPageCount();
+  const totalPages = serverPagination
+  ? Math.ceil(serverTotal / serverSize)
+  : tableInstance?.getPageCount();
 
   const showingFrom = page * size - size + 1;
   const showingTo = page * size > totalRecords ? totalRecords : page * size;
@@ -41,9 +44,10 @@ const TourTablePaginationClient = ({
               className="form-select"
               onChange={(e) => {
                 if (serverPagination) {
-                  setSize(e.currentTarget.value);
+                  setSize(e.target.value);
+                  tableInstance?.setPageSize(e.target.value);
                 } else {
-                  tableInstance?.setPageSize(e.currentTarget.value);
+                  tableInstance?.setPageSize(e.target.value);
                 }
               }}>
               <option value={10}>10</option>

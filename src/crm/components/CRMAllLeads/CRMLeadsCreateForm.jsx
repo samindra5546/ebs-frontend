@@ -5,12 +5,13 @@ import { useForm } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
-import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
 import { scrollToForm } from '../../../utilities/helperUtils';
 import { validateEmail } from '../../../utilities/validationUtils';
 import useCrmCreate from '../../hooks/useCrmCreate';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
+import { getCurrentDate } from '../../../utilities/dateFormatter';
 
 const CRMLeadsCreateForm = () => {
   const [queryParams] = useSearchParams();
@@ -153,6 +154,7 @@ const CRMLeadsCreateForm = () => {
                       control={control}
                       name="dateOfBirth"
                       dateOnly
+                      max={getCurrentDate()}
                     />
                   </div>
                 </div>

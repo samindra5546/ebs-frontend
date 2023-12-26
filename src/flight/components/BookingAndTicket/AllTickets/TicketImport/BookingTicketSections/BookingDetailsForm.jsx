@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+import DatePickerController from '../../../../../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../../../common/components/FormComponents/FormInputLabel';
+import SelectInputController from '../../../../../../common/components/FormComponents/SelectInputController';
+import TextInputController from '../../../../../../common/components/FormComponents/TextInputController';
+import { getCurrentDate } from '../../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../../utilities/helperUtils';
-import FormInputLabel from '../../../../Common/FormComponents/FormInputLabel';
-import SelectInputController from '../../../../Common/FormComponents/SelectInputController';
-import TextInputController from '../../../../Common/FormComponents/TextInputController';
 
 const BookingDetailsForm = ({ control = {} }) => {
   const { data: { data: tripTypeOptions = [] } = {} } = useQuery([
@@ -21,6 +23,13 @@ const BookingDetailsForm = ({ control = {} }) => {
       name: 'ticketStatus',
       props: {
         readOnly: true
+      }
+    },
+    {
+      name: 'ticketIssueDate',
+      controller: DatePickerController,
+      props: {
+        min: getCurrentDate()
       }
     },
     {

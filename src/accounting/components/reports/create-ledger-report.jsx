@@ -8,6 +8,7 @@ import { API } from '../../api/endpoints';
 import LedgerReportSchema from '../centralconfiguration/validation/ledgerreport-validation-schema';
 import CommonInputFields from '../common/CommonInputFields';
 import SearchModal from '../common/SearchModal';
+import { FORM_TEXTS } from './../../utils/formText';
 
 const CreateLedgerReport = ({ fields }) => {
   const [showModal, setShowModal] = useState(false);
@@ -31,7 +32,7 @@ const CreateLedgerReport = ({ fields }) => {
     resolver: yupResolver(LedgerReportSchema),
     defaultValues: {
       dateFilter: 'vd',
-      GLType: 'c',
+      glType: 'c',
       fromDate: new Date(),
       toDate: new Date()
     }
@@ -42,18 +43,28 @@ const CreateLedgerReport = ({ fields }) => {
     setValue('accountName', obj?.accName);
   };
 
+  // track glType's value
   const GLType = watch('glType');
-  useEffect(() => {
-    setValue('accountNumber', '');
-  }, [GLType]);
+
+  // form submit action
   const _handleSubmit = (data) => {
     const searchParams = new URLSearchParams({
       ...data,
       fromDate: dateFormatter(data?.fromDate),
       toDate: dateFormatter(data?.toDate)
     });
+
     window.open(`/ledger-report-preview?${searchParams.toString()}`, '_blank');
   };
+
+  // form texts
+  const { PREVIEW, CLEAR } = FORM_TEXTS;
+
+  // side effects
+  useEffect(() => {
+    setValue('accountNumber', '');
+    setValue('accountName', '');
+  }, [GLType]);
 
   return (
     <div>
@@ -63,16 +74,21 @@ const CreateLedgerReport = ({ fields }) => {
             <Row>
               {fields?.map((item, index) => (
                 <Col
-                  key={index}
+                  key={item.id}
                   sm={
                     item?.name === 'GlDetails' || item?.name === 'DateRange'
                       ? 12
                       : 6
                   }>
                   <fieldset
-                    key={item?.index}
                     className="border rounded"
-                    style={{ marginBottom: '2%', paddingLeft: '2%' }}>
+                    style={{
+                      marginBottom: '2%',
+                      paddingLeft:
+                        item?.name === 'GlDetails' || item?.name === 'DateRange'
+                          ? '1%'
+                          : '2%'
+                    }}>
                     <legend className="float-none w-auto fs-4 fw-bold">
                       {item?.title}
                     </legend>
@@ -80,7 +96,7 @@ const CreateLedgerReport = ({ fields }) => {
                     {item?.name === 'GlDetails' ? (
                       <div className="row">
                         {item?.options?.map((field) => (
-                          <div key={index} className="col-md-6">
+                          <div key={field.name} className="col-md-6">
                             <div className="position-relative">
                               <CommonInputFields
                                 label={field?.label}
@@ -119,7 +135,7 @@ const CreateLedgerReport = ({ fields }) => {
                     ) : item?.name === 'DateRange' ? (
                       <div className="row">
                         {item?.options?.map((field) => (
-                          <div key={index} className="col-md-6">
+                          <div key={field.name} className="col-md-6">
                             <CommonInputFields
                               label={field?.label}
                               errors={errors}
@@ -149,7 +165,7 @@ const CreateLedgerReport = ({ fields }) => {
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <Button type="submit" variant="primary" className="mt-2">
-                preview
+                {PREVIEW}
               </Button>
 
               <button
@@ -157,10 +173,10 @@ const CreateLedgerReport = ({ fields }) => {
                 className="btn btn-danger mt-2"
                 onClick={() => {
                   reset({
-                    AccountNumber: ''
+                    accountNumber: ''
                   });
                 }}>
-                Clear
+                {CLEAR}
               </button>
             </div>
           </form>

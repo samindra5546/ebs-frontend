@@ -4,14 +4,14 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
-import PageTitle from '../../components/SharedLayouts/PageTitle';
-import useFlightUpdate from '../../hooks/useFlightUpdate';
-import useUrlPagination from '../../hooks/useUrlPagination';
-import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
-import useFlightCreate from '../../hooks/useFlightCreate';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import ImageDropzone from '../../components/Common/ImageDropzone';
+import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
 import HolidayPackagesTable from '../../components/Features/HolidayPackages/HolidayPackagesTable';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
+import useFlightCreate from '../../hooks/useFlightCreate';
+import useFlightUpdate from '../../hooks/useFlightUpdate';
 
 const HolidayPackages = () => {
   const [holidayPackageId, setHolidayPackageId] = useState('');

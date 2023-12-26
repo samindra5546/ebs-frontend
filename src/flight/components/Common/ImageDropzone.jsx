@@ -48,7 +48,7 @@ const ImageDropzone = ({
           <Dropzone
             onDrop={(files) => {
               const data = convertLegacy(files[0], 'image/webp');
-              console.log({ data });
+              // console.log({ data });
 
               onChange(files[0]);
             }}

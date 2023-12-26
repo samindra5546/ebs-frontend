@@ -88,7 +88,7 @@ function VoucherEntry() {
 
   const [searchValues, setSearchValues] = useState({});
   const [searchlayout, setSearchLayout] = useState(false);
-  const [addbtn, setAddBtn] = useState(false);
+  const [addbtn, setAddBtn] = useState(true);
   const [editData, setEditData] = useState({});
   const [postData, setPostDate] = useState([]);
   const [voucherDetails, setVoucherDetails] = useState([]);
@@ -106,7 +106,7 @@ function VoucherEntry() {
       : key === 'postedTab'
         ? API.GetPostedList
         : API.GetAllReviewTransaction) +
-      `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=true`,
+      `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=true&IsClosingYear=false`,
     searchValues
   );
 

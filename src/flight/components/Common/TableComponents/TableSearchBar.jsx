@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { AiOutlineCloseCircle } from 'react-icons/ai';
-import useUrlPagination from '../../../hooks/useUrlPagination';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const TableSearchBar = ({ placeholderText = 'Search' }) => {
   const searchRef = useRef(null);

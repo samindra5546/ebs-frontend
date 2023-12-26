@@ -2,6 +2,48 @@ import { isValidFileType } from '../../tour-utils/validation';
 import * as yup from 'yup';
 //location create schema
 const MAX_IMAGE_SIZE = 2097152;
+
+const locationContentSchema = yup.object().shape({
+  file: yup
+    .mixed()
+    .notRequired()
+    .test(
+      'isFile',
+      'File is Required',
+      (value) => !value || value instanceof File
+    ),
+
+  isActive: yup.boolean().nullable(),
+  position: yup.string().when('file', {
+    is: (file) => file && file instanceof File,
+    then: () => yup.string().required('Position is required'),
+    otherwise: () => yup.string().notRequired()
+  })
+});
+
+const pointOfInterestSchema = yup.object({
+  poiName: yup.string().required('Name Required'),
+  description: yup.string().nullable(),
+  isActive: yup.boolean(),
+  pointsOfInterestContents: yup.array().of(
+    yup.object().shape({
+      file: yup
+        .mixed()
+        .required('Image required')
+        .test('is-valid-type', 'Not valid image type', (value) =>
+          isValidFileType(value && value.name.toLowerCase(), 'image')
+        )
+        .test(
+          'is-valid-size',
+          `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
+          (value) => value && value.size <= MAX_IMAGE_SIZE
+        ),
+
+      videoLink: yup.string().nullable(),
+      position: yup.string().required('Image position required')
+    })
+  )
+});
 const locationSetupScheme = yup
   .object({
     locationName: yup.string().trim().required('Location name is required'),
@@ -25,84 +67,9 @@ const locationSetupScheme = yup
     ),
     countryId: yup.string().required('Country is required'),
     cityId: yup.string().required('City is required'),
-    locationContents: yup.array().of(
-      yup.object().shape({
-        file: yup
-          .mixed()
-          .required('Image required')
-          // .test('is-valid-type', 'Not valid image type', (value) =>
-          // 	isValidFileType(value && value.name.toLowerCase(), 'image')
-          // )
-          .test(
-            'is-valid-size',
-            `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
-            (value) => value && value.size <= MAX_IMAGE_SIZE
-          ),
-        // .test(
-        // 	'imageDimensions',
-        // 	'Image dimensions must be at least 240x88 px',
-        // 	async (file) => {
-        // 		if (!file) return true // If no file is provided, don't perform the validation.
-        // 		const img = new Image()
-        // 		img.src = URL.createObjectURL(file)
-        // 		return new Promise((resolve) => {
-        // 			img.onload = () => {
-        // 				if (!img.width || !img.height) resolve(false) // Ensure that the width and height properties exist.
-
-        // 				// Define your criteria for width and height here.
-        // 				const minWidth = 240
-        // 				const minHeight = 88
-
-        // 				resolve(img.width >= minWidth && img.height >= minHeight)
-        // 			}
-        // 		})
-        // 	}
-        // ),
-        isActive: yup.boolean().nullable(),
-        position: yup.string().required('Image position required')
-      })
-    ),
+    locationContents: yup.array().of(locationContentSchema),
     //   .min(1, 'Image must have at least 1 item'),
-    pointsOfInterests: yup.array().of(
-      yup.object({
-        poiName: yup.string().required('Name Required'),
-        description: yup.string().nullable(),
-        isActive: yup.boolean(),
-        pointsOfInterestContents: yup.array().of(
-          yup.object().shape({
-            file: yup
-              .mixed()
-              .required('Image required')
-              .test('is-valid-type', 'Not valid image type', (value) =>
-                isValidFileType(value && value.name.toLowerCase(), 'image')
-              )
-              .test(
-                'is-valid-size',
-                `Max allowed size is ${MAX_IMAGE_SIZE / 1024 / 1024} MB`,
-                (value) => value && value.size <= MAX_IMAGE_SIZE
-              ),
-            //   .test('imageDimensions', 'Image dimensions must be at least 240x88 px', async (file) => {
-            //     if (!file) return true; // If no file is provided, don't perform the validation.
-            //     const img = new Image();
-            //     img.src = URL.createObjectURL(file);
-            //     return new Promise((resolve) => {
-            //       img.onload = () => {
-            //         if (!img.width || !img.height) resolve(false); // Ensure that the width and height properties exist.
-
-            //         // Define your criteria for width and height here.
-            //         const minWidth = 240;
-            //         const minHeight = 88;
-
-            //         resolve(img.width >= minWidth && img.height >= minHeight);
-            //       };
-            //     });
-            //   }),
-            videoLink: yup.string().nullable(),
-            position: yup.string().required('Image position required')
-          })
-        )
-      })
-    )
+    pointsOfInterests: yup.array().of(pointOfInterestSchema)
   })
   .required();
 

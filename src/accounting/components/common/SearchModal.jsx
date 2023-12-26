@@ -24,7 +24,7 @@ const ShowSearchList = ({
   setPage
 }) => {
   const handleEdit = (item) => {
-    getItemFromParentGlTable(item);
+    getItemFromParentGlTable(item, 'setData');
     // setGlCode({ glCode: item?.accountNo, glname: item?.accName })
     onClose();
     reset();
@@ -168,18 +168,24 @@ const SearchModal = ({
                               label="Parent Account"
                               type="radio"
                               value="p"
-                              checked={field.value === 'p'}
+                              checked={criteria === 'p'}
                               onChange={() => field.onChange('p')}
-                              disabled={criteria === 'c' ? true : false}
+                              style={{
+                                display:
+                                  criteria === 'c' ? 'none' : 'inline-block'
+                              }}
                             />
                             <Form.Check
                               id="c"
                               label="Subsidiary Account"
                               type="radio"
                               value="c"
-                              checked={field.value === 'c'}
+                              checked={criteria === 'c'}
                               onChange={() => field.onChange('c')}
-                              disabled={criteria === 'p' ? true : false}
+                              style={{
+                                display:
+                                  criteria === 'p' ? 'none' : 'inline-block'
+                              }}
                             />
                           </div>
                         )}
@@ -248,23 +254,25 @@ const SearchModal = ({
                       />
                     </div>
                   </div>
-                  <div className="form-group mb-3 row">
-                    <label
-                      className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear">
-                      Account Category
-                    </label>
-                    <div className="col-lg-6">
-                      <CustomDropdown
-                        name="categoryId"
-                        control={control}
-                        placeholder="Select Account Category"
-                        asyncOptionsUrl={API.DropdownForAccount}
-                        dataLabel={'name'}
-                        dataValue={'id'}
-                      />
+                  {criteria === 'c' && (
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-4 col-form-label"
+                        htmlFor="fiscalyear">
+                        Account Category
+                      </label>
+                      <div className="col-lg-6">
+                        <CustomDropdown
+                          name="categoryId"
+                          control={control}
+                          placeholder="Select Account Category"
+                          asyncOptionsUrl={API.DropdownForAccount}
+                          dataLabel={'name'}
+                          dataValue={'id'}
+                        />
+                      </div>
                     </div>
-                  </div>
+                  )}
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
@@ -293,7 +301,9 @@ const SearchModal = ({
                               value={false}
                               checked={field.value === false}
                               onChange={() => field.onChange(false)}
-                              disabled={status ? true : false}
+                              style={{
+                                display: status ? 'none' : 'inline-block'
+                              }}
                             />
                           </div>
                         )}

@@ -3,15 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import ImageDropzone from '../../components/Common/ImageDropzone';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
+import SpecialOffersTable from '../../components/Features/SpecialOffers/SpecialOffersTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
+import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
-import useUrlPagination from '../../hooks/useUrlPagination';
-import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
-import SpecialOffersTable from '../../components/Features/SpecialOffers/SpecialOffersTable';
 
 const SpecialOffers = () => {
   const [specialOffersId, setSpecialOffersId] = useState('');
@@ -198,6 +198,7 @@ const SpecialOffers = () => {
     formData.append('platformType', `${data.platformType}`);
     formData.append('serviceCode', `${data.serviceCode}`);
     formData.append('isTrending', data.isTrending);
+    formData.append('isActive', data.isActive);
 
     if (typeof data.image === 'object') {
       formData.append('image', data.image);
@@ -224,6 +225,7 @@ const SpecialOffers = () => {
     setValue('platformType', `${data.platformType}`);
     setValue('serviceCode', `${data.serviceCode}`);
     setValue('isTrending', data.isTrending);
+    setValue('isActive', data.isActive);
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
@@ -328,6 +330,26 @@ const SpecialOffers = () => {
                               {errors.platformType?.message}
                             </p>
                           )}
+                        </div>
+                      </div>
+
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="isActive">
+                          Status
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              defaultChecked
+                              className="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="isActive"
+                              {...register('isActive')}
+                            />
+                          </div>
                         </div>
                       </div>
 
@@ -495,3 +517,4 @@ const SpecialOffers = () => {
 };
 
 export default SpecialOffers;
+

@@ -37,7 +37,7 @@ const menuFields = [
 const MenuActionModal = ({
   menuAction = {},
   handleClose = () => null,
-  serviceId = null
+  subModuleId = null
 }) => {
   const queryClient = useQueryClient();
   const nodeHistory = menuAction?.key?.split('-');
@@ -72,7 +72,7 @@ const MenuActionModal = ({
     {
       onSuccess: () => {
         queryClient.refetchQueries([
-          `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`
+          `/api/Menu/GetUserWiseMenu?subModuleId=${subModuleId}`
         ]);
         handleClose();
       }
@@ -86,7 +86,7 @@ const MenuActionModal = ({
       {
         onSuccess: () => {
           queryClient.refetchQueries([
-            `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`
+            `/api/Menu/GetUserWiseMenu?subModuleId=${subModuleId}`
           ]);
           handleClose();
         }
@@ -99,7 +99,7 @@ const MenuActionModal = ({
       onSuccess: ({ data }) => {
         notifySuccess(data?.message);
         queryClient.refetchQueries([
-          `/api/Menu/GetUserWiseMenu?serviceId=${serviceId}`
+          `/api/Menu/GetUserWiseMenu?subModuleId=${subModuleId}`
         ]);
         handleClose();
       },
@@ -107,7 +107,7 @@ const MenuActionModal = ({
     });
 
   const handleFormSubmit = (data) => {
-    data['serviceId'] = serviceId;
+    data['subModuleId'] = subModuleId;
 
     switch (menuAction?.action) {
       case 'add':

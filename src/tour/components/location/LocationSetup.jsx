@@ -34,7 +34,7 @@ export const LocationSetup = () => {
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }]
   };
   const [initialFormData, setInitialFormData] = useState(initialData);
-  const sortOrderItems = [1, 2, 3, 4, 5, 6];
+  const [locationTagSorts, setLocationTagSorts] = useState([]);
 
   // location create mutation
   const { mutate: locationCreateMutate } = useTourPost('/locations', {
@@ -51,19 +51,7 @@ export const LocationSetup = () => {
 
   const { data: tagIdentifierResponse, refetch } = useTourQuery(
     ['tag_identifier'],
-    `/tourIdentifiers/forLocation`,
-    {
-      onSuccess: (response) => {
-        // response.forEach(item => {
-        //   setTagIdentifierIds(prevState => [...prevState, item.id]);
-        // });
-      }
-    }
-  );
-
-  const { data: usedSortOrders, refetch: refetchUsedSortOrders } = useTourQuery(
-    ['used_sort_orders'],
-    `/tourIdentifiers/usedSortOrders`
+    `/tagIdentifiers/forLocation`
   );
 
   //country api
@@ -101,26 +89,11 @@ export const LocationSetup = () => {
   });
 
   const {
-    fields: tagSortFields,
-    append: appendSortTag,
-    remove: removeSortTag
+    fields: tagSortFields
   } = useFieldArray({
     control,
     name: 'locationTagSorts'
   });
-
-  const handleTagSortDelete = (index) => {
-    if (index > 0) {
-      removeSortTag(index);
-    } else {
-      if (tagSortFields.length == 1) {
-        resetField(`locationTagSorts.${index}.tagIdentifierId`);
-        resetField(`locationTagSorts.${index}.sortOrder`);
-      } else {
-        removeSortTag(index);
-      }
-    }
-  };
 
   const convertToFormData = async (poiImages, locationImages, jsonObject) => {
     const formData = new FormData();
@@ -157,6 +130,7 @@ export const LocationSetup = () => {
     const locationImages = locationContents.map(
       (contentItem) => contentItem?.file
     );
+    delete data.locationTagSorts;
 
     const sanitizedJsonObject = removeFilePropertiesFromJSON(data);
 
@@ -223,7 +197,7 @@ export const LocationSetup = () => {
     setValue('weather', data.weather);
     setValue('isActive', data.isActive);
     setValue('countryId', data?.country?.id);
-    setCountryId(data.country.id);
+    setCountryId(data?.country?.id);
     setValue('cityId', data?.city?.id);
 
     if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
@@ -232,6 +206,7 @@ export const LocationSetup = () => {
       } else {
         tagSortFields.length = 0;
       }
+      setLocationTagSorts(data.locationTagSorts);
       tagSortFields.push(...data.locationTagSorts);
       data.locationTagSorts.map((item, index) => {
         setValue(
@@ -708,21 +683,15 @@ export const LocationSetup = () => {
                       </div>
                       <div
                         className={`col-xl-12 border border-2 rounded pb-0 pt-2 ${
-                          tagSortFields.length > 0 ? '' : 'd-none'
+                          tagSortFields.length > 1 ? '' : 'd-none'
                         }`}>
-                        {tagSortFields.map((field, index) => (
+                        {tagSortFields.length > 1 && tagSortFields.map((field, index) => (
                           <LocationTagSorts
                             key={index}
                             index={index}
-                            errors={errors}
                             register={register}
-                            getValues={getValues}
-                            watch={watch}
-                            handleTagSortDelete={handleTagSortDelete}
-                            usedSortOrders={usedSortOrders}
-                            sortOrderItems={sortOrderItems}
+                            locationTagSorts={locationTagSorts}
                             tagIdentifierResponse={tagIdentifierResponse}
-                            appendSortTag={appendSortTag}
                           />
                         ))}
                       </div>

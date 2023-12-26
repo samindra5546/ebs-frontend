@@ -1,7 +1,7 @@
 import React, { Fragment, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { AiFillEye, AiFillEyeInvisible } from 'react-icons/ai';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 
 const PasswordInputController = ({
   control = {},

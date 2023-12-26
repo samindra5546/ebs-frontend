@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Tab, Tabs } from 'react-bootstrap';
 import TicketDetails from './TicketDetails';
 import TicketHistoryTreeView from './TicketHistoryTreeView';
-import { useState } from 'react';
 
 const InvoiceTicketHistory = ({ bookingId = '' }) => {
   // const [ticketBookingId, setTicketBookingId] = useState("");

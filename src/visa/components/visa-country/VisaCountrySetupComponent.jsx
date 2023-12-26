@@ -52,8 +52,9 @@ export const VisaCountrySetupComponent = () => {
           return (
             <div
               key={index}
-              style={{ cursor: isActive ? 'pointer' : '' }}
-              onClick={() => isActive && setStep(item?.id)}>
+              // style={{ cursor: isActive ? 'pointer' : '' }}
+              // onClick={() => isActive && setStep(item?.id)}
+            >
               <span
                 key={index}
                 style={{
@@ -200,7 +201,7 @@ export const VisaCountrySetupComponent = () => {
       />
       <div>
         <CreateOrBackToList
-          path={'/visa-country/list'}
+          path={'/visa-country-list'}
           title={'Back To List'}
         />
       </div>

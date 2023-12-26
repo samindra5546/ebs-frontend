@@ -2,11 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
 import {
   dateFormatter,
   prettyDateTime
@@ -60,13 +60,16 @@ const CodInquiryList = () => {
       field: 'deliveryAddress'
     },
     {
-      field: 'flightType'
+      field: 'flightTypeName',
+      headerName: 'Flight Type'
     },
     {
-      field: 'cabinClassName'
+      field: 'cabinClassName',
+      headerName: 'Cabin Class'
     },
     {
-      field: 'tripTypeName'
+      field: 'tripTypeName',
+      headerName: 'Trip Type'
     },
     {
       field: 'journeyDate',
@@ -179,15 +182,14 @@ const CodInquiryList = () => {
   const handleDeclineMailSend = async (id) => {
     try {
       const { data } = await codAPI(
-        `/api/Email/GetEmailInfoForInquiryDecline?bookingId=${id}`
+        `/api/Email/GetCODEmailInfoForInquiryDecline?inquiryId=${id}`
       );
-      const emailConfigs = data?.data;
 
       const payload = {};
-      payload['subject'] = emailConfigs?.subject;
-      payload['body'] = emailConfigs?.htmlBody;
-      payload['to'] = emailConfigs?.to;
-      payload['cc'] = emailConfigs?.cc;
+      payload['subject'] = data?.data?.subject;
+      payload['body'] = data?.data?.htmlBody;
+      payload['to'] = data?.data?.to;
+      payload['cc'] = data?.data?.cc;
 
       await emailEticketMutationAsync(payload);
     } catch (error) {
