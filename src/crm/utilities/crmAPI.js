@@ -1,7 +1,7 @@
 import axios from 'axios';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
 
-const PROD_CRM_ADMIN_BASE_URL = 'http://18.138.20.165:5055';
+const PROD_CRM_ADMIN_BASE_URL = 'http://18.138.20.165:6005';
 const DEV_CRM_ADMIN_BASE_URL = import.meta.env.VITE_CRM_ADMIN_BASE_URL;
 
 export const CRM_ADMIN_BASE_URL =
