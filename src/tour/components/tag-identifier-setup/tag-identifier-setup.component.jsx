@@ -1,10 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { TransferTable } from '../common/transfer-table/transfer-table.component';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 
 export const TagIdentifierSetup = () => {
-  // const [locations, setLocations] = useState([]);
-  // const [tagSortedLocations, setTagSortedLocations] = useState([]);
   const [tagIdentifiers, setTagIdentifiers] = useState([]);
   const [selectedTagIdentifierId, setSelectedTagIdentifierId] = useState(null);
 
@@ -14,7 +12,7 @@ export const TagIdentifierSetup = () => {
   );
 
   const {
-    data: dataLocationTagSorts,
+    data: dataTagSortedLocations,
     isSuccess: isTagSortedLocationsFetchSuccess,
     isLoading: isTagSortedLocationsLoading
   } = useTourQuery(
@@ -80,27 +78,34 @@ export const TagIdentifierSetup = () => {
         </div>
       </div>
       <TransferTable
-        firstTableData={dataLocations?.filter(
-          (location) =>
-            dataLocationTagSorts
-              ?.filter(
-                (locationTag) =>
-                  locationTag?.tagIdentifierId ===
-                  parseInt(selectedTagIdentifierId)
-              )
-              ?.findIndex(
-                (locationTag) => locationTag?.locationId === location?.id
-              ) === -1
-        )}
+        firstTableTitle="All Locations"
+        firstTableData={
+          dataLocations
+          //   ?.filter(
+          //   (location) =>
+          //     dataLocationTagSorts
+          //       ?.filter(
+          //         (locationTag) =>
+          //           locationTag?.tagIdentifierId ===
+          //           parseInt(selectedTagIdentifierId)
+          //       )
+          //       ?.findIndex(
+          //         (locationTag) => locationTag?.locationId === location?.id
+          //       ) === -1
+          // )
+        }
+        primaryListUniqueKey="id"
+        secondTableTitle="Tag Sorted Locations"
         secondTableData={
           isTagSortedLocationsFetchSuccess
-            ? dataLocationTagSorts?.filter(
+            ? dataTagSortedLocations?.filter(
                 (locationTag) =>
                   locationTag?.tagIdentifierId ===
                   parseInt(selectedTagIdentifierId)
               )
             : []
         }
+        secondaryListUniqueKey="locationId"
         isSecondTableLoading={isTagSortedLocationsLoading}
       />
     </div>

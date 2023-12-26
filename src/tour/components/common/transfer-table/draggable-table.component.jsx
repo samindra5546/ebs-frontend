@@ -9,7 +9,11 @@ import {
 } from '@dnd-kit/sortable';
 import { DraggableItem } from './draggable-item.component';
 
-export const DraggableTable = ({ tableItemsLoading = true, items = [] }) => {
+export const DraggableTable = ({
+  tableTitle,
+  tableItemsLoading = true,
+  items = []
+}) => {
   const handleDragEnd = ({ active, over }) => {
     if (active?.id !== over?.id) {
       // Do array move
@@ -19,7 +23,7 @@ export const DraggableTable = ({ tableItemsLoading = true, items = [] }) => {
   return (
     <div className="card">
       <div className="card-header d-flex justify-content-between gap-2">
-        <h4 className="card-title">Location Tag</h4>
+        <h4 className="card-title">{tableTitle}</h4>
       </div>
       <div className="card-body" style={{ paddingTop: '10px' }}>
         <div className="custom-tour-table-container">

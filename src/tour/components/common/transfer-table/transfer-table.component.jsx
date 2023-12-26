@@ -4,8 +4,12 @@ import { CustomTourTableClient } from '../CustomTourTableClient';
 import { DraggableTable } from './draggable-table.component';
 
 export const TransferTable = ({
+  firstTableTitle = 'All Data',
   firstTableData = [],
+  primaryListUniqueKey,
+  secondTableTitle = 'Selected Data',
   secondTableData = [],
+  secondaryListUniqueKey,
   isSecondTableLoading = true
 }) => {
   const [primaryList, setPrimaryList] = useState([]);
@@ -55,14 +59,26 @@ export const TransferTable = ({
           <div className="col-lg-5">
             <CustomTourTableClient
               columns={tableColumns}
-              title="All Locations"
-              data={primaryList}
+              title={firstTableTitle}
+              data={primaryList?.filter((primaryItem) => {
+                let isItemAlreadyChosen = false;
+                secondaryList?.forEach((secondaryItem) => {
+                  if (
+                    primaryItem?.[primaryListUniqueKey] ===
+                    secondaryItem?.[secondaryListUniqueKey]
+                  ) {
+                    isItemAlreadyChosen = true;
+                  }
+                });
+                return isItemAlreadyChosen ? false : true;
+              })}
               showPagination={true}
             />
           </div>
           <div className="col-lg-2">{/* Buttons */}</div>
           <div className="col-lg-5">
             <DraggableTable
+              tableTitle={secondTableTitle}
               items={secondaryList}
               tableItemsLoading={isSecondTableLoading}
             />
