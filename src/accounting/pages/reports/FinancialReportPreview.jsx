@@ -206,6 +206,7 @@ const FinancialReportPreview = () => {
             </tr> */}
               <tr>
                 <th className="p-2">Account Information</th>
+                <th className=""></th>
                 <th className="p-2 text-end">Amount ({transactionDate})</th>
                 <th className="p-2 text-end">Amount ({lastYearDate})</th>
               </tr>
@@ -220,7 +221,44 @@ const FinancialReportPreview = () => {
                     <td colSpan={3}>No Data Available</td>
                   </tr>
                 )}
+                
+                {/* present calculation */}
               <tr>
+                <td className='p-2 fw-bold'>
+                  Present:
+                </td>
+
+                <td className="text-end fw-bold" colSpan={1}>
+                  {queryParams?.reportType === "BS"
+                    ? "Equity :"
+                    : data?.data?.presentDifference > 0
+                    ? "Net Profit :"
+                    : "Net Loss :"}
+                </td>
+                
+                <td colSpan={1} className="p-2 text-end fw-bold">
+                  {data?.data?.presentDifference > 0
+                    ? formatter.format(data?.data?.presentDifference ?? 0)
+                    : `(${formatter.format(
+                        Math.abs(data?.data?.presentDifference ?? 0),
+                      )})`}
+                </td>
+
+                <td colSpan={2} className="p-2 text-end fw-bold">
+                  {data?.data?.pastDifference > 0
+                    ? formatter.format(data?.data?.pastDifference ?? 0)
+                    : `(${formatter.format(
+                        Math.abs(data?.data?.pastDifference) ?? 0,
+                      )})`}
+                </td>
+              </tr>
+
+              {/* past calculation */}
+              <tr>
+                <td className='p-2 fw-bold'>
+                  Past:
+                </td>
+
                 <td className="text-end fw-bold" colSpan={1}>
                   {queryParams?.reportType === 'BS'
                     ? 'Equity :'

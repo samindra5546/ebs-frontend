@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useUserContext } from '../../../context/UserProvider';
@@ -8,6 +8,8 @@ import { CASH_FLOW_REPORT_PREVIEW_PATH } from '../../../utilities/pathName';
 import { FORM_TEXTS } from '../../utils/formText';
 import CashFlowReportValidationSchema from '../centralconfiguration/validation/cashFlowReportValidationSchema';
 import CommonInputFields from '../common/CommonInputFields';
+import useGET from '../../hooks/use-get.hook';
+import { API } from '../../api/endpoints';
 
 // form texts
 const { PREVIEW, CLEAR } = FORM_TEXTS;
@@ -15,6 +17,8 @@ const { PREVIEW, CLEAR } = FORM_TEXTS;
 const CreateCashFlowReport = ({ fields }) => {
   const { userData } = useUserContext();
   const [isDisable, setIsDisable] = useState(false);
+  
+  const {data: branchData} = useGET(API.Branchdropdownyear);
 
   const {
     register,
@@ -54,6 +58,7 @@ const CreateCashFlowReport = ({ fields }) => {
 
   const getSelectedValue = (obj) => {
     setValue('branchName', obj?.name ?? '');
+    setValue('branchId', obj?.id ?? '');
 
     if (obj?.name) {
       setIsDisable(false);
@@ -67,6 +72,14 @@ const CreateCashFlowReport = ({ fields }) => {
     const fLabel = `${label.name} - ${label.code}`;
     return fLabel;
   };
+
+  // side-effects
+  useEffect(() => {
+    if (branchData) {
+      const defaultBranch = branchData?.data?.[0];
+      getSelectedValue(defaultBranch);
+    }
+  }, [branchData])
 
   return (
     <div className="card-body">
