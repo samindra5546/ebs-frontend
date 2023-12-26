@@ -24,6 +24,7 @@ const StepOne = ({
   loadingContent,
   isEditMode
 }) => {
+  console.log('🚀 ~ file: StepOne.jsx:27 ~ categories:', categories);
   const stepOneData = formData?.stepOne;
 
   const {
@@ -272,9 +273,13 @@ const StepOne = ({
                   defaultValue={stepOneData?.packageCategory}
                   name="packageCategory"
                   label="Package Category"
-                  options={categories?.filter(
-                    (i) => i.hajjUmrah == isHajjUmrahPackage
-                  )}
+                  options={categories?.filter((i) => {
+                    if (isEditMode) {
+                      return i.hajjUmrah == isHajjUmrahPackage;
+                    } else {
+                      return i.hajjUmrah == isHajjUmrahPackage && i.active;
+                    }
+                  })}
                   isRequired
                   isMultiSelect
                 />
@@ -286,9 +291,13 @@ const StepOne = ({
                   defaultValue={stepOneData?.packageTag}
                   name="packageTag"
                   label="Package Tag"
-                  options={tags?.filter(
-                    (i) => i.hajjUmrah == isHajjUmrahPackage
-                  )}
+                  options={tags?.filter((i) => {
+                    if (isEditMode) {
+                      return i.hajjUmrah == isHajjUmrahPackage;
+                    } else {
+                      return i.hajjUmrah == isHajjUmrahPackage && i.active;
+                    }
+                  })}
                   isRequired
                   isMultiSelect
                 />
@@ -642,3 +651,4 @@ const StepOne = ({
 };
 
 export default StepOne;
+
