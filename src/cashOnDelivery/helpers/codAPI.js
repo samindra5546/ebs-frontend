@@ -1,7 +1,7 @@
 import axios from 'axios';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
 
-const PROD_COD_ADMIN_BASE_URL = 'http://192.168.145.158:5001';
+const PROD_COD_ADMIN_BASE_URL = 'http://18.138.20.165:6001';
 
 export const COD_ADMIN_BASE_URL =
   import.meta.env.VITE_FLIGHT_ADMIN_BASE_URL ?? PROD_COD_ADMIN_BASE_URL;
