@@ -171,7 +171,7 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
   const navigate = useNavigate();
 
   return (
-    <div className="d-flex justify-content-end mb-2">
+    <div className="d-flex justify-content-end mb-3">
       <button
         className="btn btn-secondary"
         style={

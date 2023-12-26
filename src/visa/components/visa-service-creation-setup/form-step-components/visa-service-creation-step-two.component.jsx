@@ -6,15 +6,16 @@ import { useForm } from 'react-hook-form';
 import { stepTwoSchema } from './step-two-form-options';
 import { useVisaPost, useVisaPut } from '../../../visa-api/visaQueryClient';
 import { Button } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
 
 export const VisaServiceCreationStepTwo = ({
-  buttonstep2Ref,
   formData,
   setFormData,
   state,
   prevStep = () => {}
 }) => {
   const [updatedServiceId, setUpdatedServiceId] = useState(null);
+  const navigate = useNavigate();
 
   const {
     register,
@@ -37,7 +38,14 @@ export const VisaServiceCreationStepTwo = ({
     mutate: coutryWiseVisaPostMutate,
     isLoading: coutryWiseVisaPostLoading
   } = useVisaPost(`/countryWiseVisaService`, {
-    onSuccess: (response) => {}
+    onSuccess: (response) => {
+      navigate('/country-visa-service', {
+        state: {
+          inheritFromId: response?.data?.data
+        }
+      });
+      prevStep();
+    }
   });
 
   // update visa service mutate
@@ -71,8 +79,6 @@ export const VisaServiceCreationStepTwo = ({
     setUpdatedServiceId(state?.inheritFromId);
   }, []);
 
-  
-
   const [cpEditorData, setCpEditorData] = useState('');
   return (
     <div className="card">
@@ -91,7 +97,6 @@ export const VisaServiceCreationStepTwo = ({
 
                 <div className="col-lg-12">
                   <MyJoditEditor
-                  
                     value={cpEditorData ?? ''}
                     control={control}
                     name="applicationGuideline"
@@ -168,13 +173,22 @@ export const VisaServiceCreationStepTwo = ({
                 </div>
               </div>
               <div>
-                <Button
-                  style={{ display: 'none' }}
-                  ref={buttonstep2Ref}
-                  type="submit">
-                  {' '}
-                  Submit
-                </Button>
+                <div className="d-flex justify-content-end gap-2">
+                  <Button
+                    style={{
+                      background: 'white',
+                      color: 'black'
+                    }}
+                    variant="secondary"
+                    type="submit"
+                    className="px-5"
+                    onClick={prevStep}>
+                    Previous
+                  </Button>
+                  <Button variant="secondary" type="submit" className="px-5">
+                    {state ? 'Update' : 'Save'}
+                  </Button>
+                </div>
               </div>
             </div>
           </div>

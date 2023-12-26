@@ -10,7 +10,8 @@ import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import formatDate from '../common/dateFormatter';
-import InquiryHistoryList from './InquiryHistoryList';
+import CustomDatePicker from '../hook-form-components/CustomDatePicker';
+import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -24,14 +25,15 @@ const InquirySetup = () => {
 
   //getting the state value from general inquiry list
   const location = useLocation();
-  const stateData = location?.state;
-  const serializedFunction = stateData?.function;
 
   useEffect(() => {
-    setSelectedInquiryId(stateData?.selectedData);
-    setSelectedInquiryNumber(stateData?.selectedinquiryNumber);
-    setValue('tourInquiryId', stateData?.selectedData);
-    setUrlPath(stateData?.path);
+    const stateData = location?.state;
+    if (stateData) {
+      setSelectedInquiryId(stateData?.selectedData);
+      setSelectedInquiryNumber(stateData?.selectedinquiryNumber);
+      setValue('tourInquiryId', stateData?.selectedData);
+      setUrlPath(stateData?.path);
+    }
   }, []);
 
   //STYLE
@@ -60,9 +62,15 @@ const InquirySetup = () => {
         .string('Please enter a valid response text')
         .trim()
         .required('Response Text is required.'),
-      nextReminderDate: yup
-        .date()
-        .min(new Date(), 'Next Reminder Date has to be upcoming days')
+      nextReminderDate: yup.date().when('inquiryStatus', {
+        is: 2 || '2',
+        then: () =>
+          yup
+            .date()
+            .min(new Date(), 'Next Reminder Date has to be upcoming days')
+            .required('Date is required for Reminder status'),
+        otherwise: () => yup.date().notRequired()
+      })
     })
     .required();
 
@@ -118,25 +126,20 @@ const InquirySetup = () => {
         data?.inquiryStatus != 5
           ? setValue('inquiryStatus', 2)
           : setValue('inquiryStatus', 5);
-
-        setIsClosed(false);
       }
     }
   );
 
   // TourinquiryResponseHistoryListById
   const {
-    isLoading: tourInquiryResponseLoading,
+    isLoading: inquiryHistoryListLoading,
     refetch: responseHistoryRefetch,
     data: inquiryHistoryListById
   } = useTourQuery(
     ['inquiryHistoryListById', selectedInquiryId, page, size],
-    `/tourInquiryResponses/inquiryId?inquiryId=${selectedInquiryId}&pageNumber=${page}&pageSize=${size}`,
+    `/tourInquiryResponses/inquiryId?inquiryId=${selectedInquiryId}`,
     {
-      enabled: !!selectedInquiryId,
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalElements);
-      }
+      enabled: !!selectedInquiryId
     }
   );
 
@@ -146,14 +149,18 @@ const InquirySetup = () => {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');
-        setInquiryNumber(' ');
-        // reset()
+        // If 'Close Inquiry' is selected, update the state variable
+        if (watch('inquiryStatus') == 5) {
+          setIsClosed(true);
+        } else {
+          setIsClosed(false);
+        }
       }
     });
 
   const onSubmit = (data) => {
     const formattedNextReminderDate = moment
-      .utc(data.nextReminderDate)
+      .utc(data?.nextReminderDate || new Date())
       .local()
       .format('YYYY-MM-DDTHH:mm:ss.SSS');
     data.nextReminderDate = formattedNextReminderDate;
@@ -172,15 +179,6 @@ const InquirySetup = () => {
       tourInquiryId
     };
     inquiryResponseAdd(newObject);
-
-    // If 'Close Inquiry' is selected, update the state variable
-    if (data.inquiryStatus == '5') {
-      setIsClosed(true);
-    } else {
-      setIsClosed(false);
-    }
-
-    serializedFunction();
   };
 
   return (
@@ -211,8 +209,8 @@ const InquirySetup = () => {
                         urlPath === 'generalInquiry'
                           ? navigate('/general-inquiry')
                           : urlPath === 'tourPackageInquiry'
-                            ? navigate('/tour-package-inquiry')
-                            : navigate('/inquiry-response');
+                          ? navigate('/tour-package-inquiry')
+                          : navigate('/inquiry-response');
                       }}
                       style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
                       Back To List
@@ -246,6 +244,7 @@ const InquirySetup = () => {
                               onChange={(e) => {
                                 setSelectedInquiryId(e.value);
                                 setValue('tourInquiryId', e.value);
+                                setIsClosed(false);
                               }}
                               onInputChange={handleInputChange}
                               styles={customReactSelectStyles}
@@ -426,31 +425,15 @@ const InquirySetup = () => {
                                     </label>
 
                                     <div className="col-lg-4">
-                                      <Controller
+                                      <CustomDatePicker
+                                        hideLabel
+                                        id="nextReminderDate"
+                                        name={'nextReminderDate'}
                                         control={control}
-                                        name="nextReminderDate"
-                                        // defaultValue={getCurrentDate}
-                                        render={({
-                                          field,
-                                          fieldState: { error }
-                                        }) => (
-                                          <>
-                                            <input
-                                              id="val-validFrom"
-                                              type="date"
-                                              // min={getCurrentDateTime}
-                                              className="form-control"
-                                              {...field}
-                                            />
-                                          </>
-                                        )}
+                                        min={moment(new Date())
+                                          .add(1, 'days')
+                                          .toDate()}
                                       />
-
-                                      {errors && (
-                                        <p className="text-danger m-0">
-                                          {errors?.nextReminderDate?.message}
-                                        </p>
-                                      )}
                                     </div>
                                   </div>
                                 </div>
@@ -543,17 +526,11 @@ const InquirySetup = () => {
         </form>
       </Fragment>
 
-      <div className="px-2">
-        <h3>Inquiry History List</h3>
-      </div>
-
       <Fragment>
-        <div className="card">
-          <InquiryHistoryList
-            dataLoading={false}
+        <div>
+          <InquiryHistoryListComponent
+            dataLoading={inquiryHistoryListLoading}
             data={inquiryHistoryListById}
-            page={page}
-            size={size}
           />
         </div>
       </Fragment>

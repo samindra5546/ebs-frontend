@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useRef, useState } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import ReportTable from './ReportTable';
 import {
@@ -16,6 +16,7 @@ import {
 import FormLabel from '../../../tour/components/common/FormLabel';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import moment from 'moment';
+import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
 
 const VisaPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -45,17 +46,16 @@ const VisaPackageReport = () => {
     visaPackageId: ''
   };
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    setValue,
-    register,
-    getValues,
-  } = useForm({
-    mode: 'all',
-    defaultValues: initialValues,
-    resolver: yupResolver(visaReportSchema)
+  const { control, handleSubmit, reset, setValue, register, getValues } =
+    useForm({
+      mode: 'all',
+      defaultValues: initialValues,
+      resolver: yupResolver(visaReportSchema)
+    });
+
+  const [fromDate, toDate] = useWatch({
+    name: ['fromDate', 'toDate'],
+    control: control
   });
 
   // get all country name list
@@ -122,7 +122,15 @@ const VisaPackageReport = () => {
   const formattedDate = (date) => {
     return moment.utc(date).local().format('YYYY-MM-DD');
   };
-  //
+  // Calculate min and max based on selected dates
+  const minFromDate = toDate
+    ? moment(toDate).subtract(3, 'months').toDate()
+    : null;
+  const minToDate = fromDate ? moment(fromDate).toDate() : null;
+  const maxFromDate = toDate ? moment(toDate).toDate() : null;
+  const maxToDate = fromDate
+    ? moment(fromDate).add(3, 'months').toDate()
+    : null;
 
   const createRequestBody = (data) => {
     const packagesNameList = data?.packagesNameList
@@ -210,60 +218,92 @@ const VisaPackageReport = () => {
                 <h4>Report Filtering Criteria</h4>
               </div>
 
-              <div className="row mb-4">
-                <div className="col-lg-6">
-                  <div className="form-group mx-3 row">
-                    <div className="col-lg-10">
-                      <CustomSelect
-                        control={control}
-                        // defaultValue={stepOneData?.packageTag}
-                        name="reportCountryList"
-                        label="Country"
-                        options={reportCountryList}
-                        // isRequired
-                        isMultiSelect
-                      />
+              <div className="row mb-3">
+                <div className="col-lg-6 ">
+                  <div className="form-group mx-3 row mb-3">
+                    <CustomSelect
+                      control={control}
+                      labelCls="col-lg-4"
+                      fieldCls="col-lg-8"
+                      name="reportCountryList"
+                      label="Country"
+                      options={reportCountryList}
+                      // isRequired
+                      isMultiSelect
+                    />
 
-                      {/* {errors && (
+                    {/* {errors && (
 									<p className="text-danger m-0">
 										{errors?.inquiry_list?.message}
 									</p>
 								)} */}
-                    </div>
                   </div>
                 </div>
                 <div className="col-lg-6">
-                  <div className="form-group mx-3">
-                    <div className="col-lg-10">
-                      <CustomSelect
-                        control={control}
-                        // defaultValue={stepOneData?.packageTag}
-                        name="packagesNameList"
-                        label="Visa Package name"
-                        options={packagesNameList}
-                        // isRequired
-                        isMultiSelect
-                      />
+                  <div className="form-group mx-3 row mb-3">
+                    <CustomSelect
+                      control={control}
+                      labelCls="col-lg-4"
+                      fieldCls="col-lg-8"
+                      name="packagesNameList"
+                      label="Visa Package name"
+                      options={packagesNameList}
+                      // isRequired
+                      isMultiSelect
+                    />
 
-                      {/* {errors && (
+                    {/* {errors && (
 									<p className="text-danger m-0">
 										{errors?.inquiry_list?.message}
 									</p>
 								)} */}
-                    </div>
                   </div>
                 </div>
               </div>
               <div className="row mb-4">
-                <div className="col-xl-6">
+                <div className="col-lg-6 mb-3">
+                  <div className="form-group mx-3 row ">
+                    <CustomDatePicker
+                      isRequired
+                      labelCls="col-lg-4"
+                      fieldCls="col-lg-8"
+                      label="From"
+                      dateOnly
+                      id="fromDate"
+                      name={'fromDate'}
+                      control={control}
+                      min={minFromDate}
+                      max={maxFromDate}
+                    />
+                  </div>
+                </div>
+                <div className="col-lg-6 mb-3">
+                  <div className="form-group mx-3 row">
+                    <CustomDatePicker
+                      isRequired
+                      labelCls="col-lg-4"
+                      fieldCls="col-lg-8"
+                      label="To"
+                      dateOnly
+                      id="toDate"
+                      name={'toDate'}
+                      control={control}
+                      min={minToDate}
+                      max={maxToDate}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="row mb-4">
+                <div className="col-xl-7">
                   <div className="form-group mx-3 row">
                     <label
                       htmlFor="inquiry_list"
-                      className="col-lg-3 col-md-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
+                      className="col-lg-4 col-md-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
                       Date Range
                       <span className="text-danger ps-1">*</span>
                     </label>
-                    <div className="col-lg-8 d-flex align-items-center ms-sm-4">
+                    <div className="col-lg-7 d-flex align-items-center ">
                       <p className="d-inline-block mb-0 ">
                         <input
                           type="radio"
@@ -287,42 +327,7 @@ const VisaPackageReport = () => {
                   </div>
                 </div>
               </div>
-              <div className="row mb-4">
-                <div className="col-lg-6">
-                  <div className="form-group mx-3 row ">
-                    <div className="col-lg-3">
-                      <FormLabel title="From" />
-                      <span className="text-danger fs-4 fw-bold">*</span>
-                    </div>
-                    <div className="col-lg-7 ms-sm-3">
-                      <CustomInput
-                        control={control}
-                        name="fromDate"
-                        type="date"
-                        hideLabel
-                        isRequired
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="col-lg-6 row">
-                  <div className="form-group mx-3 row">
-                    <div className="col-lg-3">
-                      <FormLabel title="To" />
-                      <span className="text-danger fs-4 fw-bold">*</span>
-                    </div>
-                    <div className="col-lg-7 ms-sm-3">
-                      {' '}
-                      <CustomInput
-                        control={control}
-                        name="toDate"
-                        type="date"
-                        hideLabel
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
+
               <div className="d-flex justify-content-center gap-3 card-body">
                 <button
                   className="btn btn-success"

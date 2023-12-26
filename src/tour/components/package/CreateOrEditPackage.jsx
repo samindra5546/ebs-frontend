@@ -22,7 +22,8 @@ const DEFAULT_FORM_DATA = {
       {
         isActive: true
       }
-    ]
+    ],
+    noOfNights: null
   },
   stepTwo: {},
   stepThree: {
@@ -74,7 +75,8 @@ const CreateOrEditPackage = () => {
           id: entry?.id,
           value: entry?.id,
           label: entry?.displayName,
-          hajjUmrah: entry?.hajjUmrah
+          hajjUmrah: entry?.hajjUmrah,
+          active: entry?.active
         }))
     });
 
@@ -87,7 +89,8 @@ const CreateOrEditPackage = () => {
           id: entry?.id,
           value: entry?.id,
           label: entry?.displayName,
-          hajjUmrah: entry?.hajjUmrah
+          hajjUmrah: entry?.hajjUmrah,
+          active: entry?.active
         }))
     }
   );
@@ -464,3 +467,4 @@ const StepCountComponent = ({
     </div>
   );
 };
+

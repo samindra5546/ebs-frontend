@@ -12,8 +12,8 @@ const PackageTagListComponent = () => {
   const columnHelper = createColumnHelper();
 
   const { data, isLoading, refetch } = useTourQuery(
-    ['package_tag_list'],
-    `/packageTags?PageNumber=1&PageSize=1111`
+    ['packageTags'],
+    `/packageTags`
   );
 
   const packageTagActionFn = (tableInstance) => {
@@ -126,7 +126,7 @@ const PackageTagListComponent = () => {
 
       <CustomTourTableClient
         columns={PackageTagColumns}
-        data={data?.content}
+        data={data}
         title="Package Tag List"
       />
     </Fragment>

@@ -28,15 +28,11 @@ export const PackageTag = () => {
     isLoading: allPackageTagLoading,
     data: allPackageTag,
     refetch
-  } = useTourQuery(
-    ['packageTags', page, size],
-    `/packageTags?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
-    {
-      onSuccess: (data) => {
-        rollbackPageByRecords(data?.totalElements);
-      }
+  } = useTourQuery(['packageTags', page, size], `/packageTags`, {
+    onSuccess: (data) => {
+      rollbackPageByRecords(data?.totalElements);
     }
-  );
+  });
 
   // package tag create mutation
   const { mutate: packageTagCreateMutate, isLoading: packageTagCreateLoading } =
@@ -62,7 +58,7 @@ export const PackageTag = () => {
 
   const { data: tagIdentifierList } = useTourQuery(
     ['tag_identifier'],
-    `/tourIdentifiers/forPackage`
+    `/tagIdentifiers/forPackage`
   );
 
   const packageTagSchema = yup
@@ -82,15 +78,15 @@ export const PackageTag = () => {
         .trim()
         .test(
           'equal-to-text-color-code',
-          'Color Code and Text Color Code cannot be same',
+          'Color code and text color code cannot be same',
           (value, scheme) => {
             const textColorCode = scheme.parent.textColorCode;
             if (value === textColorCode) {
               return scheme.createError({
-                message: 'Color Code and Text color code cannot be same'
+                message: 'Color code and text color code cannot be same'
               });
             } else {
-              clearErrors();
+              clearErrors('textColorCode');
               return value;
             }
           }
@@ -101,20 +97,20 @@ export const PackageTag = () => {
         .trim()
         .test(
           'equal-to-text-color-code',
-          'Color Code and Text Color Code cannot be same',
+          'Color code and text color code cannot be same',
           (value, scheme) => {
             const colorCode = scheme.parent.colorCode;
             if (value === colorCode) {
               return scheme.createError({
-                message: 'Color Code and Text color code cannot be same'
+                message: 'Color code and text color code cannot be same'
               });
             } else {
-              clearErrors();
+              clearErrors('colorCode');
               return value;
             }
           }
         )
-        .required('Text Color code is required'),
+        .required('Text color code is required'),
       tagIdentifierId: yup.mixed().nullable()
     })
     .required();
@@ -209,7 +205,6 @@ export const PackageTag = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            
             <div className="card-body">
               <div className="form-validation">
                 <form

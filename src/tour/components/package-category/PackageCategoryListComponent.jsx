@@ -13,8 +13,8 @@ const PackageCategoryListComponent = () => {
   const columnHelper = createColumnHelper();
 
   const { data, refetch } = useTourQuery(
-    ['package-category-list'],
-    `/packageCategories/getAll?PageNumber=${1}&PageSize=${1000}`
+    ['package_category_list'],
+    `/packageCategories`
   );
 
   const packageCategoryActionFn = (tableInstance) => {
@@ -146,7 +146,7 @@ const PackageCategoryListComponent = () => {
 
       <CustomTourTableClient
         columns={PackageCategoryColumns}
-        data={data?.content}
+        data={data}
         title="Package Category List"
       />
     </Fragment>

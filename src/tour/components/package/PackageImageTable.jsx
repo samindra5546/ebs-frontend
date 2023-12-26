@@ -4,15 +4,17 @@ import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { ImageItem } from './ImageItem';
 
-function PackageImageTable({ isEditMode, control, setValue, name = 'image' }) {
+function PackageImageTable({
+  isEditMode,
+  control,
+  setValue,
+  name = 'image',
+  trigger = () => {}
+}) {
   const { fields, append, remove } = useFieldArray({
     control,
     name
   });
-  console.log(
-    '🚀 ~ file: PackageImageTable.jsx:12 ~ PackageImageTable ~ fields:',
-    fields
-  );
 
   const handleRemove = (index) => {
     remove(index);
@@ -53,6 +55,7 @@ function PackageImageTable({ isEditMode, control, setValue, name = 'image' }) {
             allImagePosition={allImagePosition}
             fieldsLength={fields?.length}
             isEditMode={isEditMode}
+            trigger={trigger}
           />
         );
       })}
@@ -61,4 +64,3 @@ function PackageImageTable({ isEditMode, control, setValue, name = 'image' }) {
 }
 
 export default PackageImageTable;
-
