@@ -348,13 +348,13 @@ const TourPackageReport = () => {
                 </div>
               </div>
               <div className="row mb-3">
-                <div className="col-xl-6 mb-sm-3">
+                <div className="col-xl-6">
                   <div className="form-group mx-3 row">
-                    <div className="col-xl-12">
+                    <div className="col-lg-10">
                       <CustomDatePicker
                         isRequired
                         labelCls="col-lg-4"
-                        fieldCls="col-lg-6"
+                        fieldCls="col-lg-8"
                         label="From"
                         dateOnly
                         id="fromDate"
@@ -368,11 +368,11 @@ const TourPackageReport = () => {
                 </div>
                 <div className="col-xl-6">
                   <div className="form-group mx-3 row">
-                    <div className="col-xl-12">
+                    <div className="col-lg-10">
                       <CustomDatePicker
                         isRequired
                         labelCls="col-lg-4"
-                        fieldCls="col-lg-6"
+                        fieldCls="col-lg-8"
                         label="To"
                         dateOnly
                         id="toDate"

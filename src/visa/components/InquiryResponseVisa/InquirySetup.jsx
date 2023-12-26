@@ -143,7 +143,7 @@ const InquirySetup = () => {
     data: inquiryHistoryListById
   } = useVisaQuery(
     ['inquiryHistoryListById', selectedInquiryId, page, size],
-    `/visaInquiryResponse/inquiryId?inquiryId=${selectedInquiryId}&pageNumber=${page}&pageSize=${size}`,
+    `/visaInquiryResponse/inquiryId?inquiryId=${selectedInquiryId}`,
     {
       enabled: !!selectedInquiryId
     }
@@ -168,7 +168,7 @@ const InquirySetup = () => {
     useVisaPut(`/visaInquiryResponse/${latestResponseRow}`, {
       onSuccess: () => {
         // responseHistoryRefetch();
-        setValue('responseText', ''); 
+        setValue('responseText', '');
         if (watch('inquiryStatus') == 5) {
           setIsClosed(true);
         } else {
@@ -679,12 +679,6 @@ const InquirySetup = () => {
           </div>
         </form>
       </Fragment>
-
-      {!inquiryHistoryListLoading && (
-        <div className="px-2">
-          <h3>Inquiry History List</h3>
-        </div>
-      )}
 
       <Fragment>
         <div className="">
