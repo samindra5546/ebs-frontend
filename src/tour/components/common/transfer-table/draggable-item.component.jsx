@@ -3,7 +3,7 @@ import { CSS } from '@dnd-kit/utilities';
 import React from 'react';
 import { RxDragHandleHorizontal } from 'react-icons/rx';
 
-const DraggableItem = ({ i, location }) => {
+export const DraggableItem = ({ i, location }) => {
   const {
     attributes,
     listeners,
@@ -13,11 +13,11 @@ const DraggableItem = ({ i, location }) => {
     isDragging,
     isOver
   } = useSortable({
-    id: location?.sortOrder,
-    transition: {
-      duration: 150, // milliseconds
-      easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
-    }
+    id: location?.sortOrder
+    // transition: {
+    //   duration: 150, // milliseconds
+    //   easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
+    // }
   });
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -32,20 +32,19 @@ const DraggableItem = ({ i, location }) => {
         {++i}
       </td>
 
-      <td {...attributes} {...listeners}>
-        {/* <div> */}
-        <input
-          defaultChecked={false}
-          className="form-check-input align-bottom"
-          role="switch"
-          type="checkbox"
-          onChange={(e) => {
-            if (e?.currentTarget?.checked) {
-              console.log(location);
-            }
-          }}
-        />
-        {/* </div> */}
+      <td {...attributes}>
+        <div>
+          <input
+            defaultChecked={false}
+            className="form-check-input align-bottom"
+            type="checkbox"
+            onChange={(e) => {
+              if (e?.currentTarget?.checked) {
+                console.log(e?.currentTarget?.checked);
+              }
+            }}
+          />
+        </div>
       </td>
 
       <td {...attributes} {...listeners}>
@@ -58,5 +57,3 @@ const DraggableItem = ({ i, location }) => {
     </tr>
   );
 };
-
-export default DraggableItem;

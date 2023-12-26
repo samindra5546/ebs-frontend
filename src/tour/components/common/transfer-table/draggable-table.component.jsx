@@ -7,36 +7,13 @@ import {
   SortableContext,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
-import DraggableItem from './draggable-item.component';
+import { DraggableItem } from './draggable-item.component';
 
 export const DraggableTable = ({ tableItemsLoading = true, items = [] }) => {
-  // console.log('📢[draggable-table.component.jsx:12]: items: ', items);
   const handleDragEnd = ({ active, over }) => {
-    // console.log('📢[draggable-table.component.jsx:16]: ', active, over);
-    if (active?.id === over?.id) {
-      return;
+    if (active?.id !== over?.id) {
+      // Do array move
     }
-
-    const targetIndex = items.findIndex((e) => e.id === over?.id);
-    const activeIndex = items.findIndex((e) => e.id === active?.id);
-
-    const payload = {
-      reOrderList: items?.map((item, index) => {
-        let priority = index + 1;
-
-        if (index === activeIndex) {
-          priority = targetIndex + 1;
-        } else if (index >= targetIndex && index < activeIndex) {
-          priority += 1;
-        } else if (index > activeIndex && index <= targetIndex) {
-          priority -= 1;
-        }
-
-        item.priority = priority;
-        return item;
-      })
-    };
-    return arrayMove(items, activeIndex, targetIndex);
   };
 
   return (
