@@ -148,8 +148,17 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [curParentGLCodeName, setCurParentGLCodeName] = useState('');
-  const [currentTab, setCurrentTab] = useState('tab1');
-  const [currentServiceId, setCurrentServiceId] = useState('ServiceId=6'); // 6, 7, 8, 9 , 10, 11
+  const [currentTab, setCurrentTab] = useState('tab-1');
+  const [currentServiceId, setCurrentServiceId] = useState('ServiceId=6');
+
+  const  tabList = [
+    {id: 1, code: 'tab-1', name: "GL For Flight Service"},
+    {id: 2, code: 'tab-2', name: "GL For Other Services"},
+    {id: 3, code: 'tab-3', name: "Companies Common GL"},
+    {id: 4, code: 'tab-4', name: "Client Wise Parent GL"},
+    {id: 5, code: 'tab-5', name: "Sub GL For Flight Services"},
+    {id: 6, code: 'tab-6', name: "Sub GL For Other Services"},
+  ];
 
   const {
     register,
@@ -176,13 +185,13 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
   function toggleServiceIdTab(tabId) {
     reset();
 
-    if (tabId !== 'tab1') {
-      setCurrentTab('tab2');
+    if (tabId !== 'tab-1') {
+      setCurrentTab(tabId);
       setCurrentServiceId(
         'ServiceId=7&ServiceId=8&ServiceId=9&ServiceId=10&ServiceId=11'
       );
     } else {
-      setCurrentTab('tab1');
+      setCurrentTab(tabId);
       setCurrentServiceId('ServiceId=6');
     }
   }
@@ -231,6 +240,32 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
     overflow: 'auto'
   };
 
+  const tabContainerStyle = {
+    position: 'sticky',
+    display: 'flex',
+    top: 0,
+    zIndex: 10,
+    isolation: 'isolate',
+    overflow: 'hidden',
+    background: 'white',
+    transform: 'translate(2px, 3px)'
+  }
+
+  const tabStyle = (tabId) => {
+    return {
+      padding: '10px 15px',
+      backgroundColor: tabId === currentTab ? "#c7ebfc" : "#fff",
+      color: "#495057",
+      fontWeight: 600,
+      fontSize: '15px',
+      border: tabId === currentTab ? '1px solid #dee2e6' : "1px solid #fff",
+      borderRadius: '12px 12px 0px 0px',
+      transition: 'all .3s ease-in-out',
+      cursor: 'pointer',
+    }
+  }
+
+
   return (
     <div className="row">
       <div className="card-body">
@@ -242,31 +277,17 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
             onSubmit={handleSubmit(onSubmit)}>
             <div style={tableContainerStyle} className="position-relative">
               <div
-                style={{
-                  position: 'sticky',
-                  top: 0,
-                  zIndex: 10,
-                  isolation: 'isolate',
-                  overflow: 'hidden',
-                  background: 'white',
-                  transform: 'translate(2px, 3px)'
-                }}>
-                <Button
-                  variant={`${currentTab === 'tab1' ? 'primary' : 'dark'}`}
-                  className={'rounded-0'}
-                  onClick={() => toggleServiceIdTab('tab1')}
-                  style={{ borderRadius: '12px 12px 0px 0px !important' }}
-                >
-                  Map Accounts For Flight Service
-                </Button>
-
-                <Button
-                  variant={`${currentTab === 'tab1' ? 'dark' : 'primary'}`}
-                  className={'rounded-0'}
-                  onClick={() => toggleServiceIdTab('tab2')}
-                >
-                  Map Accounts For Other Services
-                </Button>
+                style={tabContainerStyle}>
+                  
+                {tabList?.map((tab) => (
+                  <div
+                    key={tab.id}
+                    onClick={() => toggleServiceIdTab(tab.code)}
+                    style={tabStyle(tab.code)}
+                  >
+                    {tab.name}
+                  </div>
+                ))}
               </div>
 
               <table
