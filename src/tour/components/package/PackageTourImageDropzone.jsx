@@ -55,8 +55,8 @@ const PackageTourImageDropzone = ({
                     <div
                       className="dropzone__selector px-5 text-center"
                       {...selectorConditions}>
-                      <p className="text-primary ">
-                        Drag and drop your image here...
+                      <p className="text-primary">
+                        Drag and drop image from local device...
                       </p>
                       <p
                         className="text-primary "
@@ -117,3 +117,4 @@ const PackageTourImageDropzone = ({
 };
 
 export default PackageTourImageDropzone;
+
