@@ -24,7 +24,6 @@ const StepOne = ({
   loadingContent,
   isEditMode
 }) => {
-  console.log('🚀 ~ file: StepOne.jsx:27 ~ categories:', categories);
   const stepOneData = formData?.stepOne;
 
   const {
