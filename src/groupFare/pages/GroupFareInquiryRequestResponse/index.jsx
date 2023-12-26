@@ -1,93 +1,121 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
-import PhoneNumberInputController from '../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import ReactSelectInputController from '../../../flight/components/Common/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
-import SimpleFormActions from '../../../flight/components/Common/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../flight/components/Common/FormComponents/SimpleFormBuilder';
-import TextAreaInputController from '../../../flight/components/Common/FormComponents/TextAreaInputController';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import flightAPI from '../../../flight/helpers/flightAPI';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import { dateFormatter } from '../../../utilities/dateFormatter';
-import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
+import {
+  dateFormatter,
+  getCurrentDate,
+  getCurrentDateTime
+} from '../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
+import { validateDate } from '../../../utilities/validationUtils';
+import InquiryRequestSearch from '../../components/Inquiry/Response/InquiryRequestSearch';
 import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
+import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
 
 const GroupFareInquiryRequestResponse = () => {
+  const { inquiryId = 0 } = useParams();
   const [idForEmail, setIdForEmail] = useState(false);
   const { page, size } = useUrlPagination();
-  const { inquiryId } = useParams();
+  const [bookingIdQuery, setBookingIdQuery] = useState(inquiryId);
+  const [bookingCodeQuery, setBookingCodeQuery] = useState('');
+
+  const handleBookingCodeChange = (code = '') => {
+    setBookingCodeQuery(code);
+    setBookingIdQuery(0);
+  };
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
     .object({
-      address: yup.string().trim().required('Address is required'),
-      originCountryId: yup
-        .number('Origin country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Origin country must be a whole number')
-        .required('Origin country is required'),
-      destinationCountryId: yup
-        .number('Destination country is required')
-        .transform((p, o) => (o === '' ? null : p))
-        .integer('Destination country must be a whole number')
-        .required('Destination country is required'),
+      originAirportCode: yup.string().required('Origin airport is required'),
+      destinationAirportCode: yup
+        .string()
+        .required('Destination airport is required'),
       cabinClassId: yup
-        .number('Cabin Class is required')
+        .number('Class is required')
         .transform((p, o) => (o === '' ? null : p))
-        .integer('Cabin Class must be a whole number')
-        .required('Cabin Class is required'),
-      journeyDate: yup.date().required('Journey date is required'),
-      returnDate: yup.date().required('Return date is required'),
+        .integer('Class must be a whole number')
+        .required('Class is required'),
+      tripType: yup
+        .number('Trip type is required')
+        .transform((p, o) => (o === '' ? null : p)),
+      journeyDate: validateDate().required('The field cannot be left blank.'),
+      returnDate: validateDate().when('tripType', (value, schema) => {
+        return value[0] !== 1
+          ? schema
+              .required('Return date is required')
+              .min(yup.ref('journeyDate'), 'Must be greater than journey date')
+          : schema.notRequired();
+      }),
       numberOfTravelers: yup
         .number('Number of travellers is required')
-        .typeError('Number of travellers must be a number')
+        .typeError('Number of travellers is required')
         .integer('Number of travellers must be a whole number')
         .min(1, 'Number of travellers must be greater than 0')
         .required('Number of travellers is required'),
       inquiryResponseDto: yup
         .object({
           inquiryStatus: yup
-            .number('Common Supplier is required')
-            .required('Common Supplier is required')
+            .number('Inquiry Status is required')
+            .required('Inquiry Status is required')
             .transform((p, o) => (o === '' ? null : p)),
           responseMessage: yup
             .string()
             .trim()
             .required('Response message is required')
             .max(200, 'Response message should be less than 200 characters'),
-          nextReminderDate: yup
-            .date()
-            .required('Next reminder date is required'),
-          tripType: yup
-            .number('Trip type is required')
-            .transform((p, o) => (o === '' ? null : p))
+          nextReminderDate: validateDate()
+            .required('Next reminder date is required')
+            .min(getCurrentDateTime(), 'Must be greater than current date time')
         })
         .required()
     })
     .required();
 
-  const { control, handleSubmit, setValue, reset } = useForm({
+  const { control, handleSubmit, setValue, reset, watch } = useForm({
     resolver: yupResolver(inquiryResponseSchema),
     mode: 'all',
     defaultValues: { inquiryResponseDto: { id: 0 } }
   });
 
-  const { data: { data: countryOptions = [] } = {} } = useQuery([
-    '/api/Common/DropdownForCountries'
+  const { data: { data: airports = [] } = {} } = useQuery([
+    '/api/Common/DropdownForAirports'
   ]);
 
   const { data: { data: tripTypes = [] } = {} } = useQuery([
     '/api/Inquiry/GetDropdownForTripType'
   ]);
+
+  const tripTypesData = tripTypes.map((type) => {
+    return {
+      id: type.id,
+      name: convertToTitleCase(type.name)
+    };
+  });
+
+  const tripType = watch('tripType');
+
+  useEffect(() => {
+    if (`${tripType}` === '1') {
+      setValue('returnDate', null);
+    }
+  }, [tripType]);
 
   const { data: { data: cabinClasses = [] } = {} } = useQuery(
     ['/api/CommonDropdown/DropdownForCabinClasses'],
@@ -105,31 +133,7 @@ const GroupFareInquiryRequestResponse = () => {
 
   const formInputs = [
     {
-      name: 'requestCode',
-      label: 'Inquiry Id',
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
-      name: 'requestDate',
-      label: 'Inquiry Date',
-      required: true,
-      controller: DatePickerController,
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
       name: 'customerName',
-      required: true,
-      inputProps: {
-        readOnly: true
-      }
-    },
-    {
-      name: 'address',
       required: true,
       inputProps: {
         readOnly: true
@@ -158,25 +162,27 @@ const GroupFareInquiryRequestResponse = () => {
       label: 'Travel Type',
       controller: SelectInputController,
       inputProps: {
-        options: tripTypes
+        options: tripTypesData
       }
     },
     {
-      name: 'originCountryId',
-      label: 'Origin Country',
+      name: 'originAirportCode',
+      label: 'From',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
-      name: 'destinationCountryId',
-      label: 'Destination Country',
+      name: 'destinationAirportCode',
+      label: 'To',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
-        options: countryOptions
+        options: airports,
+        valueKey: 'code'
       }
     },
     {
@@ -184,15 +190,18 @@ const GroupFareInquiryRequestResponse = () => {
       required: true,
       controller: DatePickerController,
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: getCurrentDate()
       }
     },
     {
       name: 'returnDate',
-      required: true,
       controller: DatePickerController,
+      required: Boolean(`${tripType}` !== '1'),
       inputProps: {
-        dateOnly: true
+        dateOnly: true,
+        min: watch('journeyDate'),
+        readOnly: `${tripType}` === '1'
       }
     },
     {
@@ -205,7 +214,7 @@ const GroupFareInquiryRequestResponse = () => {
 
     {
       name: 'cabinClassId',
-      label: 'Cabin Class',
+      label: 'Class',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -216,7 +225,11 @@ const GroupFareInquiryRequestResponse = () => {
       name: 'inquiryResponseDto.nextReminderDate',
       label: 'Next Reminder Date',
       required: true,
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        min: getCurrentDate(),
+        max: watch('journeyDate')
+      }
     },
     {
       name: 'inquiryResponseDto.inquiryStatus',
@@ -236,6 +249,8 @@ const GroupFareInquiryRequestResponse = () => {
   ];
 
   const setFormValues = (data) => {
+    reset();
+
     formInputs.forEach((el) => {
       if (data[el.name]) {
         setValue(el.name, data[el.name]);
@@ -263,7 +278,9 @@ const GroupFareInquiryRequestResponse = () => {
     refetch: refetchInquiryRequestDetails
   } = useQuery(
     [
-      `/api/Inquiry/GetGroupFareBookingInfoForInquiryResponse?GroupFareBookingId=${inquiryId}`
+      `/api/Inquiry/GetGroupFareBookingInfoForInquiryResponse?BookingId=${bookingIdQuery}&BookingCode=${bookingCodeQuery}`,
+      bookingIdQuery,
+      bookingCodeQuery
     ],
     {
       refetchOnReconnect: false,
@@ -279,7 +296,7 @@ const GroupFareInquiryRequestResponse = () => {
     isLoading: allInquiryRequestResponseHistoryLoading,
     refetch: refetchAllInquiryRequestResponseHistory
   } = useQuery([
-    `/api/Inquiry/GetGroupFareBookingInquiryResponseList?GroupFareBookingId=${inquiryId}&PageNumber=${page}&PageSize=${size}`
+    `/api/Inquiry/GetGroupFareBookingInquiryResponseList?RequestId=${bookingIdQuery}&RequestCode=${bookingCodeQuery}&PageNumber=${page}&PageSize=${size}`
   ]);
 
   const tableColumns = [
@@ -371,48 +388,79 @@ const GroupFareInquiryRequestResponse = () => {
         motherMenu="Inquiry & Bookings"
       />
 
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Package Inquiry Info</h4>
-        </div>
-        <div className="card-body">
-          {inquiryRequestDetailsLoading ? (
-            <CustomLoading fullscreen={false} />
-          ) : (
-            <form onSubmit={handleSubmit(handleFormSubmit)}>
-              <SimpleFormBuilder
-                isSingleColumn
-                control={control}
-                formInputs={formInputs}
-              />
+      <InquiryRequestSearch
+        bookingCodeQuery={inquiryRequestDetails?.requestCode}
+        bookingDate={inquiryRequestDetails?.requestDate}
+        handleBookingCodeChange={handleBookingCodeChange}
+      />
 
-              <SimpleFormActions
-                isSingleColumn
-                onFormReset={handleFormReset}
-                isLoading={inquiryResponseMutationLoading}
-              />
-            </form>
+      {!bookingIdQuery && !bookingCodeQuery ? (
+        <div className="card alert alert-warning" role="alert">
+          <p className="m-0">
+            Provide <strong>Request ID</strong> to get booking info
+          </p>
+        </div>
+      ) : inquiryRequestDetailsLoading ? (
+        <div className="card alert alert-warning" role="alert">
+          <CustomLoading fullscreen={false} />
+        </div>
+      ) : (
+        <div>
+          {!inquiryRequestDetails?.requestCode ? (
+            <div className="card alert alert-danger" role="alert">
+              <p className="m-0">
+                Booking with provided <strong>Request ID</strong> is not found
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="card">
+                <div className="card-header">
+                  <h4 className="card-title">Package Inquiry Info</h4>
+                </div>
+                <div className="card-body">
+                  {inquiryRequestDetailsLoading ? (
+                    <CustomLoading fullscreen={false} />
+                  ) : (
+                    <form onSubmit={handleSubmit(handleFormSubmit)}>
+                      <SimpleFormBuilder
+                        isSingleColumn
+                        control={control}
+                        formInputs={formInputs}
+                      />
+
+                      <SimpleFormActions
+                        isSingleColumn
+                        onFormReset={handleFormReset}
+                        isLoading={inquiryResponseMutationLoading}
+                      />
+                    </form>
+                  )}
+                </div>
+              </div>
+              <div className="card">
+                <div className="card-header">
+                  <h4 className="card-title">Inquiry History List</h4>
+                </div>
+                <div className="card-body">
+                  <CustomTable
+                    columns={tableColumns}
+                    data={allInquiryRequestResponseHistory?.data}
+                    tableLoading={allInquiryRequestResponseHistoryLoading}
+                  />
+
+                  <TablePagination
+                    totalPages={allInquiryRequestResponseHistory?.totalPages}
+                    totalRecords={
+                      allInquiryRequestResponseHistory?.totalRecords
+                    }
+                  />
+                </div>
+              </div>
+            </>
           )}
         </div>
-      </div>
-
-      <div className="card">
-        <div className="card-header">
-          <h4 className="card-title">Inquiry History List</h4>
-        </div>
-        <div className="card-body">
-          <CustomTable
-            columns={tableColumns}
-            data={allInquiryRequestResponseHistory?.data}
-            tableLoading={allInquiryRequestResponseHistoryLoading}
-          />
-
-          <TablePagination
-            totalPages={allInquiryRequestResponseHistory?.totalPages}
-            totalRecords={allInquiryRequestResponseHistory?.totalRecords}
-          />
-        </div>
-      </div>
+      )}
 
       {!!idForEmail && (
         <SendInquiryResponseEmail
@@ -426,4 +474,3 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
-

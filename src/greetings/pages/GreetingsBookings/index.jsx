@@ -2,15 +2,18 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import DatePickerController from '../../../flight/components/Common/FormComponents/DatePickerController';
-import FilterFormBuilder from '../../../flight/components/Common/FormComponents/FilterFormBuilder';
-import SelectInputController from '../../../flight/components/Common/FormComponents/SelectInputController';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../../flight/hooks/useUrlPagination';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  prettyDateTime
+} from '../../../utilities/dateFormatter';
 import greetingsAPI from '../../helpers/greetingsAPI';
 import useGreetingsCreate from '../../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
@@ -26,27 +29,25 @@ const GreetingsBookings = () => {
     '/api/Booking/GetDropdownForPaymentStatus'
   ]);
 
+  const { data: { data: assigneesOptions = [] } = {} } = useQuery([
+    '/api/Assignee/DropdownForGreetingAssignees'
+  ]);
+
   const searchFields = [
     {
-      name: 'Name',
-      label: 'Customer Name'
-    },
-    {
-      name: 'FlightNumber'
+      name: 'AssigneeId',
+      controller: SelectInputController,
+      inputProps: {
+        options: assigneesOptions
+      }
     },
     {
       name: 'FromDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'ToDate',
-      controller: DatePickerController,
-      inputProps: {
-        isQueryField: true
-      }
+      controller: DatePickerController
     },
     {
       name: 'PaymentStatus',
@@ -107,7 +108,7 @@ const GreetingsBookings = () => {
     },
     {
       field: 'flightDate',
-      renderCell: ({ value }) => prettyDateTime(value, true)
+      renderCell: ({ value }) => dateFormatter(value)
     },
     {
       field: 'numberOfTravelers',
@@ -128,7 +129,8 @@ const GreetingsBookings = () => {
       field: 'totalDueAmount'
     },
     {
-      field: 'bookingStatus'
+      field: 'bookingStatusName',
+      headerName: 'Booking Status'
     },
     {
       field: 'action',
@@ -171,33 +173,37 @@ const GreetingsBookings = () => {
   const handleBookingCancel = async (id) => {
     if (!id) return;
 
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to cancel the request?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    if (isConfirmed) {
+      await declineBookingMutationAsync({
+        id
+      });
+      await handleDeclineMailSend(id);
+    }
+  };
+
+  const handleDeclineMailSend = async (id) => {
+    if (!id) return;
+
     try {
       const { data } = await greetingsAPI(
         `/api/Email/GetEmailInfoForBookingCancel?bookingId=${id}`
       );
-      const emailConfigs = data?.data;
-
-      const { isConfirmed } = await Swal.fire({
-        title: 'Do you want to cancel the request?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#9568FF',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes',
-        cancelButtonText: 'No'
-      });
-
-      if (!isConfirmed) return;
-
-      await declineBookingMutationAsync({
-        id
-      });
 
       const payload = {};
-      payload['subject'] = emailConfigs?.subject;
-      payload['body'] = emailConfigs?.htmlBody;
-      payload['to'] = emailConfigs?.to;
-      payload['cc'] = emailConfigs?.cc;
+      payload['subject'] = data?.data?.subject;
+      payload['body'] = data?.data?.htmlBody;
+      payload['to'] = data?.data?.to;
+      payload['cc'] = data?.data?.cc;
 
       await emailEticketMutationAsync(payload);
     } catch (error) {

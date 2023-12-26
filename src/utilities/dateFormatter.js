@@ -5,12 +5,12 @@ export const dateFormatter = (date) => {
 };
 
 export const timeFormatter = (date) => {
-  return date && moment(date).format('HH:mm');
+  return date && moment(date?.slice(0, 19)).format('HH:mm');
 };
 
 export const prettyDateTime = (date, descriptive = false) => {
   // expects incoming date in this format: 2023-08-31 15:30:00
-  const momentDate = moment(date);
+  const momentDate = moment(date?.slice(0, 19));
 
   if (!momentDate.isValid()) {
     return '';

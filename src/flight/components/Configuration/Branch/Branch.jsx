@@ -4,12 +4,13 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import { validateEmail } from '../../../../utilities/validationUtils';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import BranchTable from './BranchTable';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const Branch = () => {
   const [branchId, setBranchId] = useState('');
@@ -78,10 +79,7 @@ const Branch = () => {
         .mixed()
         .oneOf(companyData ?? [], 'Choose a company')
         .required(),
-      email: yup
-        .string()
-        .trim()
-        .email('Must enter valid email')
+      email: validateEmail()
         .required('Email is required')
         .max(200, 'Email can not be more than 200 characters'),
       contactnumber: yup

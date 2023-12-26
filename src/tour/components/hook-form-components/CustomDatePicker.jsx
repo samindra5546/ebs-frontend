@@ -30,13 +30,12 @@ const CustomDatePicker = ({
 
     if (min && max) {
       return (
-        moment(date).subtract(1, 'days').isBefore(min) ||
-        moment(date).isAfter(max)
+        moment(date).isBefore(min, 'date') || moment(date).isAfter(max, 'date')
       );
     } else if (min) {
-      return moment(date).subtract(-1, 'days').isBefore(min);
+      return moment(date).isBefore(min, 'date');
     } else if (max) {
-      return moment(date).isAfter(max);
+      return moment(date).isAfter(max, 'date');
     }
 
     return false;
@@ -56,8 +55,8 @@ const CustomDatePicker = ({
           fieldCls
             ? fieldCls
             : inlineLabel && !hideLabel
-            ? 'col-lg-8'
-            : 'col-lg-12'
+              ? 'col-lg-8'
+              : 'col-lg-12'
         }>
         <Controller
           name={name}
@@ -86,8 +85,8 @@ const CustomDatePicker = ({
                       value
                         ? moment(value).format('YYYY-MM-DDTHH:mm:ss')
                         : isQueryField
-                        ? ''
-                        : null
+                          ? ''
+                          : null
                     );
                   }}
                   onChange={(value) =>
@@ -95,8 +94,8 @@ const CustomDatePicker = ({
                       value
                         ? moment(value).format('YYYY-MM-DDTHH:mm:ss')
                         : isQueryField
-                        ? ''
-                        : null
+                          ? ''
+                          : null
                     )
                   }
                   {...otherProps}
@@ -113,4 +112,3 @@ const CustomDatePicker = ({
 };
 
 export default CustomDatePicker;
-

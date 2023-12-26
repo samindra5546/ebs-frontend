@@ -1,0 +1,93 @@
+import React, { Fragment, useMemo } from 'react';
+import { Controller } from 'react-hook-form';
+import Select from 'react-select';
+import { FixedSizeList as List } from 'react-window';
+
+const ReactSelectInputController = ({
+  control = {},
+  name = '',
+  options = [],
+  readOnly = false,
+  isMulti = false,
+  isLoading = false,
+  defaultValue = isMulti ? [] : '',
+  hideErrorMessage = false,
+  labelKey = 'name',
+  valueKey = 'id'
+}) => {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      defaultValue={defaultValue}
+      render={({ field: { value, onChange, name }, fieldState: { error } }) => {
+        const selectedOption = useMemo(() => {
+          return isMulti
+            ? value
+            : {
+                id: value,
+                name: options.find((o) => o?.[valueKey] === value)?.name
+              };
+        }, [isMulti, value, options]);
+
+        const handleSelectChange = (option) => {
+          const newValue = isMulti ? option : option?.[valueKey];
+          onChange(newValue);
+        };
+
+        return (
+          <Fragment>
+            <Select
+              isMulti={isMulti}
+              menuShouldScrollIntoView
+              inputId={name}
+              isLoading={isLoading}
+              components={{ MenuList: VirtualizedReactSelectMenu }}
+              isDisabled={readOnly}
+              options={options}
+              getOptionLabel={(option) => option?.[labelKey]}
+              getOptionValue={(option) => option?.[valueKey]}
+              classNamePrefix="select"
+              placeholder={isMulti ? 'Select one or more' : '--- Select ---'}
+              onChange={handleSelectChange}
+              value={!value ? value : selectedOption}
+              menuPortalTarget={document?.body}
+            />
+
+            {!hideErrorMessage && !!error && (
+              <p className="text-danger m-0">
+                {error?.message ?? 'This field is required'}
+              </p>
+            )}
+          </Fragment>
+        );
+      }}
+    />
+  );
+};
+
+// This is a custom component that renders a virtualized list of options.
+export const VirtualizedReactSelectMenu = ({ options, children, getValue }) => {
+  const optionHeight = 35;
+  const { value } = getValue();
+  let listHeight = 200;
+  if ((children?.length || 1) < 6) {
+    listHeight = (children.length || 1) * optionHeight;
+  }
+
+  return children.length ? (
+    <List
+      height={listHeight}
+      itemSize={optionHeight}
+      itemCount={children.length}
+      initialScrollOffset={options.indexOf(value) * optionHeight}>
+      {({ index, style }) => <li style={style}>{children[index]}</li>}
+    </List>
+  ) : (
+    <div className="p-2 text-light text-center">
+      <small>No options available</small>
+    </div>
+  );
+};
+
+export default ReactSelectInputController;

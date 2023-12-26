@@ -4,14 +4,15 @@ import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
-import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
-import useUrlPagination from '../../hooks/useUrlPagination';
+import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 
 const ReissueReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -25,7 +26,7 @@ const ReissueReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetReissueReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetReissueReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'ReIssueReport',
       type: downloadType
     });
@@ -34,7 +35,7 @@ const ReissueReport = () => {
   //getting report data
   const { isLoading: allDataLoading, data: allData } = useQuery(
     [
-      `/api/Report/GetReissueReport?PageNumber=${page}&PageSize=${size}${apiUrl}`
+      `/api/Report/GetReissueReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
     ],
     {
       enabled: !!apiUrl,
@@ -76,10 +77,16 @@ const ReissueReport = () => {
 
   //onSubmit
   const onSubmit = (data) => {
-    setApiUrl(
-      `&FromDate=${data.fromDate}&ToDate=${data.toDate}&BookingId=${data.bookingId}&UserId=${data.userId}&TicketNumber=${data.ticketNumber}&AirlinePNR=${data.airlinePNR}&SupplierPNR=${data.supplierPNR}&ReissueAirlinePNR=${data.reissueAirlinePNR}&ReissueSupplierPNR=${data.reissueSupplierPNR}`
-    );
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    if (searchQuery) {
+      setApiUrl(searchQuery);
+    }
   };
+
   return (
     <Fragment>
       <PageTitle activeMenu="Reissue Report" motherMenu="Reports" />
@@ -129,7 +136,6 @@ const ReissueReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -147,7 +153,6 @@ const ReissueReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -371,7 +376,7 @@ const ReissueReport = () => {
                         <td colSpan={4}></td>
                         <td colSpan={2}>Booking Date &amp; Time</td>
                         <td colSpan={2}>Issue Date &amp; Time</td>
-                        <td colSpan={3}>Route</td>
+                        <td></td>
                         <td colSpan={2}>All Departures</td>
                         <td colSpan={2}>All Arrivals</td>
                         <td colSpan={12}></td>
@@ -395,9 +400,7 @@ const ReissueReport = () => {
                         <th>Time</th>
                         <th>Date</th>
                         <th>Time</th>
-                        <th>Departure City</th>
-                        <th>Arrival City</th>
-                        <th>Details</th>
+                        <th>Route Details</th>
                         <th>Date</th>
                         <th>Time</th>
                         <th>Date</th>
@@ -450,7 +453,7 @@ const ReissueReport = () => {
                           <TableEmptyMessage />
                         )}
                         {allData?.data?.data?.map((data, i) => (
-                          <React.Fragment key={i}>
+                          <Fragment key={i}>
                             <tr>
                               <td>{(page - 1) * size + (i + 1)}</td>
                               <td>{data?.userCode}</td>
@@ -465,13 +468,21 @@ const ReissueReport = () => {
                               <td>{timeFormatter(data?.bookingDate)}</td>
                               <td>{dateFormatter(data?.issueDate)}</td>
                               <td>{timeFormatter(data?.issueDate)}</td>
-                              <td>{data?.departureCity}</td>
-                              <td>{data?.arrivalCity}</td>
-                              <td>{data?.route}</td>
-                              <td>{dateFormatter(data?.departureDate)}</td>
-                              <td>{timeFormatter(data?.departureDate)}</td>
-                              <td>{dateFormatter(data?.arrivalDate)}</td>
-                              <td>{timeFormatter(data?.arrivalDate)}</td>
+                              <td className="text-pre">
+                                {commaText(data?.route)}
+                              </td>
+                              <td className="text-pre">
+                                {commaDate(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaDate(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.arrivalDate)}
+                              </td>
                               <td>{data?.tripType}</td>
                               <td>{data?.carrier}</td>
                               <td>{data?.supplier}</td>
@@ -515,7 +526,7 @@ const ReissueReport = () => {
                               <td>{data?.reIssueInvoiceAmount}</td>
                               <td>{data?.ticketStatus}</td>
                             </tr>
-                          </React.Fragment>
+                          </Fragment>
                         ))}
                       </tbody>
                     )}

@@ -3,14 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import useUrlPagination from '../../../hooks/useUrlPagination';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import { validateEmail } from '../../../../utilities/validationUtils';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import PasswordHideShow from '../../Common/PasswordHideShow';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import { notifyError } from '../../SharedLayouts/Toaster';
 import UserTable from './UserTable';
-import useFlightCreate from '../../../hooks/useFlightCreate';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
 
 const Users = () => {
   const [userId, setUserId] = useState('');
@@ -56,17 +57,14 @@ const Users = () => {
       userName: yup
         .string()
         .trim()
-        .required('User name is required')
-        .max(200, 'User name should be less than 200 characters'),
+        .required('Name is required')
+        .max(200, 'Name should be less than 200 characters'),
       password: yup
         .string()
         .trim()
         .required('Password is required')
         .max(200, 'Password should be less than 200 characters'),
-      email: yup
-        .string()
-        .trim()
-        .email('Must enter valid email')
+      email: validateEmail()
         .required('Email is required')
         .max(200, 'Email should be less than 200 characters'),
       roleId: yup
@@ -82,12 +80,9 @@ const Users = () => {
       userName: yup
         .string()
         .trim()
-        .required('User name is required')
-        .max(200, 'User name should be less than 200 characters'),
-      email: yup
-        .string()
-        .trim()
-        .email('Must enter valid email')
+        .required('Name is required')
+        .max(200, 'Name should be less than 200 characters'),
+      email: validateEmail()
         .required('Email is required')
         .max(200, 'Email should be less than 200 characters'),
       roleId: yup
@@ -181,7 +176,7 @@ const Users = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-userName">
-                          User Name
+                          Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -191,7 +186,7 @@ const Users = () => {
                             className="form-control"
                             id="val-userName"
                             name="val-userName"
-                            placeholder="Enter user name"
+                            placeholder="Enter name"
                             {...register('userName')}
                           />
                           {errors && (

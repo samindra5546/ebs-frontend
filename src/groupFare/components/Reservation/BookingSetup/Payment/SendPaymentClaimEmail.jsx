@@ -119,4 +119,3 @@ const SendPaymentClaimEmail = ({
 };
 
 export default SendPaymentClaimEmail;
-

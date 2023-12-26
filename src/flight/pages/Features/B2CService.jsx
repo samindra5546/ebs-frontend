@@ -1,9 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import JoditEditor from 'jodit-react';
 import React, { Fragment, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import ImageDropzone from '../../components/Common/ImageDropzone';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
 import B2CServiceTable from '../../components/Features/B2CService/B2CServiceTable';
@@ -11,8 +13,6 @@ import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
-import useUrlPagination from '../../hooks/useUrlPagination';
-import JoditEditor from 'jodit-react';
 
 const B2CService = () => {
   const [b2cServiceId, setB2cServiceId] = useState('');
@@ -28,10 +28,14 @@ const B2CService = () => {
     ImageConfiguration?.B2CServiceIconUrlImageUrlWidth;
   const B2CServiceIconUrlImageUrlHeight =
     ImageConfiguration?.B2CServiceIconUrlImageUrlHeight;
-  const B2CServiceBackgroundUrlImageUrlWidth =
-    ImageConfiguration?.B2CServiceBackgroundUrlImageUrlWidth;
-  const B2CServiceBackgroundUrlImageUrlHeight =
-    ImageConfiguration?.B2CServiceBackgroundUrlImageUrlHeight;
+  const B2CServiceBannerImageUrlWidth =
+    ImageConfiguration?.B2CServiceBannerImageUrlWidth;
+  const B2CServiceBannerImageUrlHeight =
+    ImageConfiguration?.B2CServiceBannerImageUrlHeight;
+  const B2CServiceFeaturedImageUrlWidth =
+    ImageConfiguration?.B2CServiceFeaturedImageUrlWidth;
+  const B2CServiceFeaturedImageUrlHeight =
+    ImageConfiguration?.B2CServiceFeaturedImageUrlHeight;
 
   // getting B2CService data
   const {
@@ -123,14 +127,26 @@ const B2CService = () => {
           return yup.string().required();
         }
       }),
-      backgroundImage: yup.lazy((value) => {
+      bannerImage: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
             .mixed()
             .test('fileSize', 'Maximum file size 3MB', (value) => {
               return value?.size <= 3000000;
             })
-            .required('Background image is required');
+            .required('Banner image is required');
+        } else {
+          return yup.string().required();
+        }
+      }),
+      featuredIconImage: yup.lazy((value) => {
+        if (typeof value === 'object') {
+          return yup
+            .mixed()
+            .test('fileSize', 'Maximum file size 3MB', (value) => {
+              return value?.size <= 3000000;
+            })
+            .required('Featured image is required');
         } else {
           return yup.string().required();
         }
@@ -183,8 +199,12 @@ const B2CService = () => {
       typeof data.iconImage === 'object' ? data.iconImage : null
     );
     setValue(
-      'backgroundImage',
-      typeof data.backgroundImage === 'object' ? data.backgroundImage : null
+      'bannerImage',
+      typeof data.bannerImage === 'object' ? data.bannerImage : null
+    );
+    setValue(
+      'featuredIconImage',
+      typeof data.featuredIconImage === 'object' ? data.featuredIconImage : null
     );
 
     const mutateFunction = b2cServiceId
@@ -202,8 +222,9 @@ const B2CService = () => {
     setValue('serviceCode', `${data.serviceCode}`);
     setValue('platformType', `${data.platformType}`);
     setValue('isFeatured', data.isFeatured);
-    setValue('backgroundImage', `${data.backgroundUrl}`);
-    setValue('iconImage', `${data.iconUrl}`);
+    setValue('bannerImage', `${data.bannerPath}`);
+    setValue('iconImage', `${data.iconPath}`);
+    setValue('featuredIconImage', `${data.featuredIconPath}`);
     setValue('description', data.description);
     setFocus('name');
     window.scrollTo({
@@ -226,7 +247,7 @@ const B2CService = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {b2cServiceId ? 'Update' : 'Add'} B2C-Service
+                {b2cServiceId ? 'Update' : 'Create'} B2C-Service
               </h4>
             </div>
             <div className="card-body">
@@ -316,6 +337,55 @@ const B2CService = () => {
                           )}
                         </div>
                       </div>
+
+                      {/* Featured image */}
+                      <div className="form-group mb-3 row">
+                        <label className="col-lg-4 col-form-label">
+                          Featured Image
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-7">
+                          <ImageDropzone
+                            control={control}
+                            lengthInfo={`(Recommended size: Width: ${B2CServiceFeaturedImageUrlWidth}px X Height: ${B2CServiceFeaturedImageUrlHeight}px)`}
+                            registerName={'featuredIconImage'}
+                            aspectRatioInfo={6 / 2}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
+                      {/* icon */}
+                      <div className="form-group mb-3 row">
+                        <label className="col-lg-4 col-form-label">
+                          Icon
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-7">
+                          <ImageDropzone
+                            control={control}
+                            lengthInfo={`(Recommended size: Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`}
+                            registerName={'iconImage'}
+                            aspectRatioInfo={6 / 2}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Banner image */}
+                      <div className="form-group mb-3 row">
+                        <label className="col-lg-4 col-form-label">
+                          Banner Image
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-7">
+                          <ImageDropzone
+                            control={control}
+                            lengthInfo={`(Recommended size: Width: ${B2CServiceBannerImageUrlWidth}px X Height: ${B2CServiceBannerImageUrlHeight}px)`}
+                            registerName={'bannerImage'}
+                            aspectRatioInfo={6 / 2}
+                          />
+                        </div>
+                      </div>
                       {/* isFeatured input */}
                       <div className="form-group mb-3 row">
                         <label
@@ -339,44 +409,6 @@ const B2CService = () => {
                               Yes
                             </label>
                           </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* icon */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Icon
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-7">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Recommended size: Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`}
-                            aspectRatioInfo={
-                              B2CServiceIconUrlImageUrlWidth /
-                              B2CServiceIconUrlImageUrlHeight
-                            }
-                            registerName={'iconImage'}
-                          />
-                        </div>
-                      </div>
-                      {/* background image */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Background
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-7">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Recommended size: Width: ${B2CServiceBackgroundUrlImageUrlWidth}px X Height: ${B2CServiceBackgroundUrlImageUrlHeight}px)`}
-                            aspectRatioInfo={
-                              B2CServiceBackgroundUrlImageUrlWidth /
-                              B2CServiceBackgroundUrlImageUrlHeight
-                            }
-                            registerName={'backgroundImage'}
-                          />
                         </div>
                       </div>
                     </div>
@@ -407,10 +439,6 @@ const B2CService = () => {
                               />
                             )}
                           />
-                          {/* <RichTextEditor
-                            editorData={editorData}
-                            setEditorData={setEditorData}
-                          /> */}
                         </div>
                       </div>
                     </div>

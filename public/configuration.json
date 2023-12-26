@@ -12,10 +12,12 @@
     "HeroBannerImageUrlHeightForMobile": "500",
     "HeroBannerAdsUrlWidth": "650",
     "HeroBannerAdsUrlHeight": "200",
-    "B2CServiceIconUrlImageUrlWidth": "650",
-    "B2CServiceIconUrlImageUrlHeight": "200",
-    "B2CServiceBackgroundUrlImageUrlWidth": "650",
-    "B2CServiceBackgroundUrlImageUrlHeight": "200",
+    "B2CServiceIconUrlImageUrlWidth": "50",
+    "B2CServiceIconUrlImageUrlHeight": "50",
+    "B2CServiceBannerImageUrlWidth": "80",
+    "B2CServiceBannerImageUrlHeight": "80",
+    "B2CServiceFeaturedImageUrlWidth": "85",
+    "B2CServiceFeaturedImageUrlHeight": "85",
     "HotDealImageWidth": "300",
     "HotDealImageWidthHeight": "200",
     "CompanyImageWidth": "650",
@@ -24,6 +26,5 @@
     "SpecialOfferImageHeight": "200",
     "HolidayPackageImageWidth": "650",
     "HolidayPackageImageHeight": "200"
-    
   }
 }

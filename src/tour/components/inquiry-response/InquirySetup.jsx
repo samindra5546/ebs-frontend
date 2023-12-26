@@ -63,13 +63,13 @@ const InquirySetup = () => {
         .trim()
         .required('Response Text is required.'),
       nextReminderDate: yup.date().when('inquiryStatus', {
-        is: 2 || '2', 
+        is: 2 || '2',
         then: () =>
           yup
             .date()
             .min(new Date(), 'Next Reminder Date has to be upcoming days')
             .required('Date is required for Reminder status'),
-        otherwise: () => yup.date().notRequired() 
+        otherwise: () => yup.date().notRequired()
       })
     })
     .required();
@@ -137,7 +137,7 @@ const InquirySetup = () => {
     data: inquiryHistoryListById
   } = useTourQuery(
     ['inquiryHistoryListById', selectedInquiryId, page, size],
-    `/tourInquiryResponses/inquiryId?inquiryId=${selectedInquiryId}&pageNumber=${page}&pageSize=${size}`,
+    `/tourInquiryResponses/inquiryId?inquiryId=${selectedInquiryId}`,
     {
       enabled: !!selectedInquiryId
     }
@@ -209,8 +209,8 @@ const InquirySetup = () => {
                         urlPath === 'generalInquiry'
                           ? navigate('/general-inquiry')
                           : urlPath === 'tourPackageInquiry'
-                            ? navigate('/tour-package-inquiry')
-                            : navigate('/inquiry-response');
+                          ? navigate('/tour-package-inquiry')
+                          : navigate('/inquiry-response');
                       }}
                       style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
                       Back To List
@@ -526,17 +526,11 @@ const InquirySetup = () => {
         </form>
       </Fragment>
 
-      <div className="px-2">
-        <h3>Inquiry History List</h3>
-      </div>
-
       <Fragment>
-        
         <div>
           <InquiryHistoryListComponent
             dataLoading={inquiryHistoryListLoading}
             data={inquiryHistoryListById}
-         
           />
         </div>
       </Fragment>

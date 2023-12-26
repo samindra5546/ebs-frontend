@@ -45,7 +45,7 @@ const TopAirlinesDraggableItem = ({
           <img
             src={topAirline?.imageUrl ?? 'https://via.placeholder.com/150x40'}
             alt=""
-            className="rounded d-block"
+            className="rounded d-block table-image-view"
             width={'100px'}
             height={'40px'}
           />
