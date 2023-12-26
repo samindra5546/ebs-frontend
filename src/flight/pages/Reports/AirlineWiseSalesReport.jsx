@@ -109,11 +109,7 @@ const AirlineWiseSalesReport = () => {
   const totalSalesAmount = allAirlinesReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainSalesAmount = data?.salesAmount;
-      const detailsSalesAmount = data?.detailsList.reduce(
-        (detailsSum, details) => detailsSum + details.salesAmount,
-        0
-      );
-      return sum + mainSalesAmount + detailsSalesAmount;
+      return sum + mainSalesAmount;
     },
     0
   );
