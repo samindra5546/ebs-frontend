@@ -1,13 +1,16 @@
 import { createColumnHelper } from '@tanstack/react-table';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { CustomTourTableClient } from '../CustomTourTableClient';
 import { DraggableTable } from './draggable-table.component';
 
 export const TransferTable = ({
-  primaryList = [],
-  secondaryList = [],
-  isSecondaryListLoading = true
+  firstTableData = [],
+  secondTableData = [],
+  isSecondTableLoading = true
 }) => {
+  const [primaryList, setPrimaryList] = useState([]);
+  const [secondaryList, setSecondaryList] = useState([]);
+
   const columnHelper = createColumnHelper();
 
   const tableColumns = [
@@ -36,6 +39,15 @@ export const TransferTable = ({
     })
   ];
 
+  useEffect(() => {
+    if (firstTableData?.length > 0) {
+      setPrimaryList(firstTableData);
+    }
+    if (secondTableData?.length > 0) {
+      setSecondaryList(secondTableData);
+    }
+  }, [firstTableData, secondTableData]);
+
   return (
     <div className="card">
       <div className="card-body">
@@ -52,7 +64,7 @@ export const TransferTable = ({
           <div className="col-lg-5">
             <DraggableTable
               items={secondaryList}
-              tableItemsLoading={isSecondaryListLoading}
+              tableItemsLoading={isSecondTableLoading}
             />
           </div>
         </div>

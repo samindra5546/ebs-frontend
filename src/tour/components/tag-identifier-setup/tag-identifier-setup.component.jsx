@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { TransferTable } from '../common/transfer-table/transfer-table.component';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 
 export const TagIdentifierSetup = () => {
-  const [selectedTagIdentifierId, setSelectedTagIdentifierId] = useState(null);
+  // const [locations, setLocations] = useState([]);
+  // const [tagSortedLocations, setTagSortedLocations] = useState([]);
   const [tagIdentifiers, setTagIdentifiers] = useState([]);
+  const [selectedTagIdentifierId, setSelectedTagIdentifierId] = useState(null);
 
   const { data: dataLocations } = useTourQuery(
     ['location-dropdown-data'],
@@ -25,12 +27,12 @@ export const TagIdentifierSetup = () => {
         data?.forEach((locationTag) => {
           if (
             identifiers?.findIndex(
-              (tag) => tag?.tagIdentifierId === locationTag?.tagIdentifierId
+              (tag) => tag?.id === locationTag?.tagIdentifierId
             ) === -1
           ) {
             identifiers?.push({
-              tagIdentifierName: locationTag?.tagIdentifierName,
-              tagIdentifierId: locationTag?.tagIdentifierId
+              id: locationTag?.tagIdentifierId,
+              name: locationTag?.tagIdentifierName
             });
           }
         });
@@ -63,11 +65,11 @@ export const TagIdentifierSetup = () => {
                     </option>
 
                     {isTagSortedLocationsFetchSuccess &&
-                      tagIdentifiers?.map((tag) => (
+                      tagIdentifiers?.map((tagIdentifier) => (
                         <option
-                          value={tag?.tagIdentifierId}
-                          key={tag?.tagIdentifierId}>
-                          {tag?.tagIdentifierName}
+                          value={tagIdentifier?.id}
+                          key={tagIdentifier?.id}>
+                          {tagIdentifier?.name}
                         </option>
                       ))}
                   </select>
@@ -78,7 +80,7 @@ export const TagIdentifierSetup = () => {
         </div>
       </div>
       <TransferTable
-        primaryList={dataLocations?.filter(
+        firstTableData={dataLocations?.filter(
           (location) =>
             dataLocationTagSorts
               ?.filter(
@@ -90,7 +92,7 @@ export const TagIdentifierSetup = () => {
                 (locationTag) => locationTag?.locationId === location?.id
               ) === -1
         )}
-        secondaryList={
+        secondTableData={
           isTagSortedLocationsFetchSuccess
             ? dataLocationTagSorts?.filter(
                 (locationTag) =>
@@ -99,7 +101,7 @@ export const TagIdentifierSetup = () => {
               )
             : []
         }
-        isSecondaryListLoading={isTagSortedLocationsLoading}
+        isSecondTableLoading={isTagSortedLocationsLoading}
       />
     </div>
   );
