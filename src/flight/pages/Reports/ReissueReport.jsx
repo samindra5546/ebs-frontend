@@ -392,7 +392,7 @@ const ReissueReport = () => {
                         <td colSpan={12}></td>
                         <td colSpan={2}>Booking Date & Time</td>
                         <td colSpan={2}>Issue Date & Time</td>
-                        <td colSpan={3}>Re-Issue Route</td>
+                        <td>Re-Issue Route</td>
                         <td colSpan={2}>All Departures</td>
                         <td colSpan={2}>All Arrivals</td>
                       </tr>
@@ -431,8 +431,6 @@ const ReissueReport = () => {
                         <th>Time</th>
                         <th>Date</th>
                         <th>Time</th>
-                        <th>Departure City</th>
-                        <th>Arrival City</th>
                         <th>Details</th>
                         <th>Date</th>
                         <th>Time</th>
@@ -569,8 +567,6 @@ const ReissueReport = () => {
                               <td>{timeFormatter(data?.reissueBookingDate)}</td>
                               <td>{dateFormatter(data?.reissueIssueDate)}</td>
                               <td>{timeFormatter(data?.reissueIssueDate)}</td>
-                              <td>{data?.reissueDepartureCity}</td>
-                              <td>{data?.reissueArrivalCity}</td>
                               <td>{data?.reissueRouteDetails}</td>
                               <td>
                                 {dateFormatter(data?.reissueDepartureDate)}

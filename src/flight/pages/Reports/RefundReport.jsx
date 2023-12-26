@@ -336,7 +336,7 @@ const RefundReport = () => {
                         <td colSpan={4}></td>
                         <td colSpan={2}>Booking Date &amp; Time</td>
                         <td colSpan={2}>Issue Date &amp; Time</td>
-                        <td colSpan={3}>Route</td>
+                        <td></td>
                         <td colSpan={2}>All Departures</td>
                         <td colSpan={2}>All Arrivals</td>
                         <td colSpan={3}>Refund Posting Date &amp; Time</td>
@@ -355,9 +355,7 @@ const RefundReport = () => {
                         <th>Time</th>
                         <th>Date</th>
                         <th>Time</th>
-                        <th>Departure City</th>
-                        <th>Arrival City</th>
-                        <th>Details</th>
+                        <th>Route Details</th>
                         <th>Date</th>
                         <th>Time</th>
                         <th>Date</th>
@@ -412,8 +410,6 @@ const RefundReport = () => {
                               <td>{timeFormatter(data?.bookingDate)}</td>
                               <td>{dateFormatter(data?.issueDate)}</td>
                               <td>{timeFormatter(data?.issueDate)}</td>
-                              <td>{data?.departureCity}</td>
-                              <td>{data?.arrivalCity}</td>
                               <td className="text-pre">
                                 {commaText(data?.route)}
                               </td>
