@@ -7,6 +7,7 @@ import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
 import {
+  archiveConfirmation,
   handOverConfirmation,
   onHoldConfirmation,
   resolveConfirmation
@@ -115,6 +116,12 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
             onClick={() => resolveRequestHandler(row?.supportId)}>
             <i className="fa-solid fa-thumbs-up"></i>
           </button>
+          <button
+            className="btn btn-danger shadow btn-xs sharp me-1"
+            title="Archive"
+            onClick={() => archiveHandler(row?.supportId)}>
+            <i className="fa-solid fa-inbox"></i>
+          </button>
         </div>
       )
     }
@@ -165,6 +172,32 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
       });
     }
   });
+
+  //Archive Mutation
+  const { mutate: archiveMutate } = useCrmUpdate({
+    endpoint: `/api/Support/ArchivedSupport/${supportId}`,
+    onSuccess: () => {
+      setSupportId('');
+      refetch();
+      Swal.fire({
+        title: 'Successful!',
+        text: 'Support ticket has been Archived.',
+        icon: 'success'
+      });
+    }
+  });
+
+  // Archive Handler
+  const archiveHandler = (suppportId) => {
+    if (suppportId) {
+      setSupportId(suppportId);
+      archiveConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          archiveMutate(suppportId);
+        }
+      });
+    }
+  };
 
   // hand over Handler
   const handOverRequestHandler = async (suppportId) => {
