@@ -1,9 +1,9 @@
 import React from 'react';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
-import useUrlPagination from '../../../../flight/hooks/useUrlPagination';
 import CRMCustomerTable from '../../../components/CRMAllCustomers/CRMCustomerTable/CRMCustomerTable';
 import { useQuery } from '@tanstack/react-query';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const CRMAllCustomers = () => {
   const { page, size, setSize, setPage, searchParam, rollbackPageByRecords } =

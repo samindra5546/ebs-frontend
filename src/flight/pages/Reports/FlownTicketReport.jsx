@@ -1,17 +1,19 @@
-import React, { Fragment, useState } from 'react';
-import PageTitle from '../../components/SharedLayouts/PageTitle';
-import useUrlPagination from '../../hooks/useUrlPagination';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useState } from 'react';
+import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
-import TablePagination from '../../components/Common/TableComponents/TablePagination';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
+import { validateDate } from '../../../utilities/validationUtils';
+import TablePagination from '../../components/Common/TableComponents/TablePagination';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
-import { Table } from 'react-bootstrap';
-import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
+import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
+import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 
 const FlownTicketReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -26,7 +28,7 @@ const FlownTicketReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetFlownTicketReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetFlownTicketReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'FlownTicketReport',
       type: downloadType
     });
@@ -35,7 +37,7 @@ const FlownTicketReport = () => {
   //getting report data
   const { isLoading: allDataLoading, data: allData } = useQuery(
     [
-      `/api/Report/GetFlownTicketReport?PageNumber=${page}&PageSize=${size}${apiUrl}`
+      `/api/Report/GetFlownTicketReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
     ],
     {
       enabled: !!apiUrl,
@@ -46,21 +48,10 @@ const FlownTicketReport = () => {
   );
 
   const filter_schema = yup.object({
-    fromDate: yup.string().trim().required('From date is required'),
-    toDate: yup
-      .string()
-      .trim()
+    fromDate: validateDate().required('From date is required'),
+    toDate: validateDate()
       .required('To date is required')
-      .test(
-        'greater than from data',
-        'To date must be greater than from date',
-        (value, context) => {
-          if (context?.parent?.fromDate > value) {
-            return false;
-          }
-          return true;
-        }
-      )
+      .min(yup.ref('fromDate'), 'To date must be greater than from date')
   });
 
   //  Hook form for  validation  and  form  handling //
@@ -75,11 +66,15 @@ const FlownTicketReport = () => {
     resolver: yupResolver(filter_schema)
   });
 
-  //onSubmit
   const onSubmit = (data) => {
-    setApiUrl(
-      `&FromDate=${data.fromDate}&ToDate=${data.toDate}&BookingId=${data.bookingId}&UserId=${data.userId}&TicketNumber=${data.ticketNumber}&AirlinePNR=${data.airlinePNR}&SupplierPNR=${data.supplierPNR}`
-    );
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    if (searchQuery) {
+      setApiUrl(searchQuery);
+    }
   };
 
   return (
@@ -132,7 +127,6 @@ const FlownTicketReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -150,7 +144,6 @@ const FlownTicketReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -323,7 +316,7 @@ const FlownTicketReport = () => {
                         <td colSpan={4}></td>
                         <td colSpan={2}>Booking Date &amp; Time</td>
                         <td colSpan={2}>Issue Date &amp; Time</td>
-                        <td colSpan={3}>Route</td>
+                        <td></td>
                         <td colSpan={2}>All Departures</td>
                         <td colSpan={2}>All Arrivals</td>
                       </tr>
@@ -341,9 +334,7 @@ const FlownTicketReport = () => {
                         <th>Time</th>
                         <th>Date</th>
                         <th>Time</th>
-                        <th>Departure City</th>
-                        <th>Arrival City</th>
-                        <th>Details</th>
+                        <th>Route</th>
                         <th>Date</th>
                         <th>Time</th>
                         <th>Date</th>
@@ -361,8 +352,10 @@ const FlownTicketReport = () => {
                         <th>Tax</th>
                         <th>Public Gross Fare</th>
                         <th>Add-Ons</th>
-                        <th>Offer Discount</th>
-                        <th>Special Discount</th>
+                        <th>Convenience Charge</th>
+                        <th>Dynamic Discount</th>
+                        <th>Coupon Discount</th>
+                        <th>Special Coupon Discount</th>
                         <th>Public Net Fare</th>
                         <th>Ticket Status</th>
                       </tr>
@@ -375,7 +368,7 @@ const FlownTicketReport = () => {
                           <TableEmptyMessage />
                         )}
                         {allData?.data?.data?.map((data, i) => (
-                          <React.Fragment key={i}>
+                          <Fragment key={i}>
                             <tr>
                               <td>{(page - 1) * size + (i + 1)}</td>
                               <td>{data?.userCode}</td>
@@ -390,17 +383,27 @@ const FlownTicketReport = () => {
                               <td>{timeFormatter(data?.bookingDate)}</td>
                               <td>{dateFormatter(data?.issueDate)}</td>
                               <td>{timeFormatter(data?.issueDate)}</td>
-                              <td>{data?.departureCity}</td>
-                              <td>{data?.arrivalCity}</td>
-                              <td>{data?.route}</td>
-                              <td>{dateFormatter(data?.departureDate)}</td>
-                              <td>{timeFormatter(data?.departureDate)}</td>
-                              <td>{dateFormatter(data?.arrivalDate)}</td>
-                              <td>{timeFormatter(data?.arrivalDate)}</td>
+                              <td className="text-pre">
+                                {commaText(data?.route)}
+                              </td>
+                              <td className="text-pre">
+                                {commaDate(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaDate(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.arrivalDate)}
+                              </td>
                               <td>{data?.segment}</td>
                               <td>{data?.tripType}</td>
                               <td>{data?.category}</td>
-                              <td>{data?.flownRoute}</td>
+                              <td className="text-pre">
+                                {commaText(data?.flownRoute)}
+                              </td>
                               <td>{data?.flownSegment}</td>
                               <td>{data?.airline}</td>
                               <td>{data?.supplier}</td>
@@ -410,12 +413,14 @@ const FlownTicketReport = () => {
                               <td>{data?.tax}</td>
                               <td>{data?.grossFare}</td>
                               <td>{data?.addOns}</td>
-                              <td>{data?.offerDiscount}</td>
-                              <td>{data?.specialDiscount}</td>
+                              <td>{data?.convenienceCharge}</td>
+                              <td>{data?.dynamicDiscount}</td>
+                              <td>{data?.couponDiscount}</td>
+                              <td>{data?.specialCouponDiscount}</td>
                               <td>{data?.netFare}</td>
                               <td>{data?.ticketStatus}</td>
                             </tr>
-                          </React.Fragment>
+                          </Fragment>
                         ))}
                       </tbody>
                     )}

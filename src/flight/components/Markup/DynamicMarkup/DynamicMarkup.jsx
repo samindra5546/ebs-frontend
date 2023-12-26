@@ -4,10 +4,11 @@ import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
+import { validateDate } from '../../../../utilities/validationUtils';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../../Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../../Common/TripDetailsRemarksStatus';
@@ -135,19 +136,10 @@ const dynamicMarkupSchema = yup.object().shape({
         return true;
       }
     ),
-  validFrom: yup
-    .date()
-    .typeError('Valid from date must be a valid date')
-    .required('Valid from date is required'),
-  validTo: yup
-    .date()
-    .typeError('Valid to date must be a valid date')
-    .required('Valid to date is required')
-    .when('validFrom', (value, schema) =>
-      value[0] instanceof Date && !isNaN(value[0])
-        ? schema.min(value[0], 'Valid to must be greater than valid from')
-        : schema
-    ),
+  validFrom: validateDate().required('Valid From is required'),
+  validTo: validateDate()
+    .required('Valid To is required')
+    .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
   isActive: yup.boolean().required('isActive is required'),
   remarks: yup.string()
 });

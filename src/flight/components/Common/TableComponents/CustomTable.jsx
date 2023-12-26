@@ -70,7 +70,7 @@ const CustomTable = ({
   return (
     <Table
       responsive={responsive}
-      className="primary-table-bordered table-bordered custom-table-container">
+      className="primary-table-bordered table-bordered table-container">
       <thead className="thead-primary">
         <tr>
           {!!columns &&

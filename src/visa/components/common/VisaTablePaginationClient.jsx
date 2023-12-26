@@ -16,8 +16,6 @@ const VisaTablePaginationClient = ({
     setSize
   } = useVisaUrlPagination();
 
-  console.log({ serverPage, serverSize, serverTotal });
-
   const size = serverPagination
     ? serverSize
     : tableInstance?.options.state.pagination.pageSize;
@@ -44,11 +42,14 @@ const VisaTablePaginationClient = ({
               name="page"
               id="page"
               className="form-select"
-              onChange={(e) =>
-                serverPagination
-                  ? setSize(e.target.value)
-                  : tableInstance?.setPageSize(e.target.value)
-              }>
+              onChange={(e) => {
+                if (serverPagination) {
+                  setSize(e.target.value);
+                  tableInstance?.setPageSize(e.target.value);
+                } else {
+                  tableInstance?.setPageSize(e.target.value);
+                }
+              }}>
               <option value={10}>10</option>
               <option value={20}>20</option>
               <option value={50}>50</option>
@@ -100,4 +101,3 @@ const VisaTablePaginationClient = ({
 };
 
 export default VisaTablePaginationClient;
-

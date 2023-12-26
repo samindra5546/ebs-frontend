@@ -2,11 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
-import useUrlPagination from '../../../hooks/useUrlPagination';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import NotificationsTable from './PushNotificationTable';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
 
 const Notifications = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =

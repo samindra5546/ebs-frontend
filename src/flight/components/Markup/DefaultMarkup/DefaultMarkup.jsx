@@ -4,9 +4,9 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import DefaultMarkupTable from './DefaultMarkupTable';
@@ -94,42 +94,6 @@ const DefaultMarkup = () => {
             return true;
           }
         ),
-      discountType: yup
-        .mixed()
-        .oneOf(typeData ?? [], 'Please select discount type')
-        .required(),
-
-      discountValue: yup
-        .string()
-        .test('isValue', 'Value type is not selected', (value, context) => {
-          return !!context.parent.discountType;
-        })
-        .test(
-          'greaterThanZero',
-          'Min 1 digit, Max input value 99, after Decimal point 2 digits.',
-          (value, context) => {
-            // Check the condition based on type
-            if (context.parent.discountType === 'P') {
-              return (
-                parseInt(value) > 0 &&
-                parseInt(value) < 100 &&
-                value.match(/^\d+(?:\.\d{1,2})?$/)
-              );
-            }
-            return true;
-          }
-        )
-        .test(
-          '2DigitAndMax16Num',
-          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
-          (value, context) => {
-            // Check the condition based on type
-            if (context.parent.discountType === 'F') {
-              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
-            }
-            return true;
-          }
-        ),
       supplierId: yup
         .mixed()
         .oneOf(suppliersData ?? [], 'Please select a supplier')
@@ -173,8 +137,6 @@ const DefaultMarkup = () => {
     setValue('supplierId', data?.supplierId);
     setValue('markupType', `${data?.markupType}`);
     setValue('markupValue', `${data?.markupValue}`);
-    setValue('discountType', `${data?.discountType}`);
-    setValue('discountValue', `${data?.discountValue}`);
 
     setFocus('supplierId');
     window.scrollTo({
@@ -197,9 +159,7 @@ const DefaultMarkup = () => {
         id: markUpId,
         supplierId: data.supplierId,
         markupType: data.markupType,
-        markupValue: data.markupValue,
-        discountType: data.discountType,
-        discountValue: data.discountValue
+        markupValue: data.markupValue
       });
     } else {
       defaultMarkUpAddMutate(data);
@@ -324,66 +284,9 @@ const DefaultMarkup = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-discountType">
-                          Discount Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-discountType"
-                            name="val-discountType"
-                            defaultValue={''}
-                            {...register('discountType')}>
-                            <option value={''} hidden>
-                              Please Select Discount Type
-                            </option>
-
-                            {type?.map(({ id, name }) => (
-                              <option key={id} value={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.discountType?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-markUpType">
-                          Discount Value
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="number"
-                            className="form-control"
-                            id="val-discountValue"
-                            name="val-discountValue"
-                            step="any"
-                            placeholder="Enter discount value"
-                            {...register('discountValue')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.discountValue?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
+                    <div className="col-xl-12">
                       <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
+                        <div className="col-lg-10 ms-auto d-flex gap-1">
                           {!markUpId ? (
                             <button
                               type="submit"

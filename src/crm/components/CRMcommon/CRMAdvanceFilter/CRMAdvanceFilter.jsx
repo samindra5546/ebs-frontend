@@ -1,9 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import SelectInputController from '../../../../flight/components/Common/FormComponents/SelectInputController';
 import { useForm } from 'react-hook-form';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
-import TextInputController from '../../../../flight/components/Common/FormComponents/TextInputController';
 
 const CRMAdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
   const { control, reset, handleSubmit } = useForm();
@@ -41,6 +40,7 @@ const CRMAdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
 
   const onSubmit = (data) => {
     const searchQuery = Object?.entries(data)
+      .filter((query = []) => Boolean(query[1]))
       ?.map(([key, value]) => `${key}=${value}`)
       .join('&');
     if (searchQuery) {
@@ -56,7 +56,7 @@ const CRMAdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
             <div className="form-validation">
               <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
                 <div className="row">
-                  {filterFileds?.map((item, index) => {
+                  {filterFileds?.map((item) => {
                     const {
                       name = '',
                       label = '',

@@ -16,10 +16,7 @@ import { useNavigate } from 'react-router-dom';
 const LocationListComponent = () => {
   const columnHelper = createColumnHelper();
 
-  const { data, refetch } = useTourQuery(
-    ['location-list'],
-    `/locations?pageNumber=${1}&pageSize=${1000}`
-  );
+  const { data, refetch } = useTourQuery(['location-list'], `/locations`);
 
   const locationActionFn = ({ row }) => {
     const navigate = useNavigate();
@@ -100,7 +97,7 @@ const LocationListComponent = () => {
       <CreateOrBackToList path="/location" title="Create" refetch={refetch} />
       <CustomTourTableClient
         columns={LocationColumns}
-        data={data?.content}
+        data={data}
         title="Location List"
         refetch={refetch}
       />

@@ -1,11 +1,11 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import CustomTable from '../../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../../flight/components/Common/TableComponents/TablePagination';
 import {
   dateFormatter,
   timeFormatter
 } from '../../../../utilities/dateFormatter';
-import { useNavigate } from 'react-router-dom';
 
 const CRMCustomerTable = ({ data, dataLoading }) => {
   const navigate = useNavigate();
@@ -29,7 +29,6 @@ const CRMCustomerTable = ({ data, dataLoading }) => {
       field: 'customerName',
       headerName: <>Customer Name</>
     },
-    ,
     {
       field: 'email',
       headerName: <>Email</>

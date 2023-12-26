@@ -6,12 +6,15 @@ import { Controller, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
-import InquiryHistoryList from './InquiryHistoryList';
-import useTourUrlPagination from '../../../tour/hooks/useTourUrlPagination';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import formatDate from '../../../tour/components/common/dateFormatter';
-import { useVisaPost, useVisaQuery } from '../../visa-api/visaQueryClient';
 import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
+import useTourUrlPagination from '../../../tour/hooks/useTourUrlPagination';
+import {
+  useVisaPost,
+  useVisaPut,
+  useVisaQuery
+} from '../../visa-api/visaQueryClient';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 
 const InquirySetup = () => {
@@ -22,6 +25,7 @@ const InquirySetup = () => {
   const [urlPath, setUrlPath] = useState('');
   const [inquiryNumber, setInquiryNumber] = useState('');
   const [isClosed, setIsClosed] = useState(false);
+  const [latestResponseRow, setLatestResponseRow] = useState('');
   const inputFormRef = useRef(null);
 
   //getting the state value from general inquiry list
@@ -151,7 +155,20 @@ const InquirySetup = () => {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');
-        // If 'Close Inquiry' is selected, update the state variable
+        if (watch('inquiryStatus') == 5) {
+          setIsClosed(true);
+        } else {
+          setIsClosed(false);
+        }
+      }
+    });
+
+  // updtae 1sr row history data
+  const { mutate: responseUpdate, isLoading: responseUpdateLoading } =
+    useVisaPut(`/visaInquiryResponse/${latestResponseRow}`, {
+      onSuccess: () => {
+        // responseHistoryRefetch();
+        setValue('responseText', ''); 
         if (watch('inquiryStatus') == 5) {
           setIsClosed(true);
         } else {
@@ -180,7 +197,11 @@ const InquirySetup = () => {
       nextReminderDate,
       visaServiceInquiryId
     };
-    inquiryResponseAdd(newObject);
+    {
+      !latestResponseRow
+        ? inquiryResponseAdd(newObject)
+        : responseUpdate(newObject);
+    }
   };
 
   return (
@@ -247,6 +268,7 @@ const InquirySetup = () => {
                                 setSelectedInquiryId(e.value);
                                 setValue('visaServiceInquiryId', e.value);
                                 setIsClosed(false);
+                                setLatestResponseRow('');
                               }}
                               onInputChange={handleInputChange}
                               styles={customReactSelectStyles}
@@ -331,7 +353,7 @@ const InquirySetup = () => {
                                 <div className="form-group mb-1 row">
                                   <label
                                     className="col-lg-3 col-form-label"
-                                    htmlFor="inquiryNumber">
+                                    htmlFor="phoneNumber">
                                     Customer Phone No
                                   </label>
                                   <div className="col-lg-8 pt-1">
@@ -346,37 +368,14 @@ const InquirySetup = () => {
                                 </div>
                               </div>
                             </div>
+
                             <div className="col-xl-12">
                               <div className="row">
                                 <div className="col-lg-12">
                                   <div className="form-group mb-1 row">
                                     <label
                                       className="col-lg-3 col-form-label"
-                                      htmlFor="dateOfInquiry">
-                                      Inquiry Date
-                                    </label>
-                                    <div className="col-lg-8 pt-1">
-                                      <p
-                                        type="text"
-                                        placeholder="Enter description"
-                                        {...register('dateOfInquiry')}>
-                                        {inquiryResponseByIdData &&
-                                          formatDate(
-                                            inquiryResponseByIdData?.dateOfInquiry
-                                          )}
-                                      </p>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="col-xl-12">
-                              <div className="row">
-                                <div className="col-lg-12">
-                                  <div className="form-group mb-1 row">
-                                    <label
-                                      className="col-lg-3 col-form-label"
-                                      htmlFor="responseDate">
+                                      htmlFor="destinationCountry">
                                       Destination Country
                                     </label>
                                     <div className="col-lg-8 pt-1">
@@ -398,7 +397,7 @@ const InquirySetup = () => {
                                   <div className="form-group mb-1 row">
                                     <label
                                       className="col-lg-3 col-form-label"
-                                      htmlFor="responseDate">
+                                      htmlFor="visaType">
                                       Visa Type
                                     </label>
                                     <div className="col-lg-8 pt-1">
@@ -441,7 +440,7 @@ const InquirySetup = () => {
                                   <div className="form-group mb-1 row">
                                     <label
                                       className="col-lg-3 col-form-label"
-                                      htmlFor="responseDate">
+                                      htmlFor="noOfTravellers">
                                       Number of Travelers
                                     </label>
                                     <div className="col-lg-8 pt-1">
@@ -473,6 +472,29 @@ const InquirySetup = () => {
                                         {
                                           inquiryResponseByIdData?.inquiryMessage
                                         }
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="col-xl-12">
+                              <div className="row">
+                                <div className="col-lg-12">
+                                  <div className="form-group mb-1 row">
+                                    <label
+                                      className="col-lg-3 col-form-label"
+                                      htmlFor="responseDate">
+                                      Response Date
+                                    </label>
+                                    <div className="col-lg-8 pt-1">
+                                      <p
+                                        type="text"
+                                        placeholder="Enter description">
+                                        {inquiryResponseByIdData &&
+                                          formatDate(
+                                            inquiryResponseByIdData?.responseDate
+                                          )}
                                       </p>
                                     </div>
                                   </div>
@@ -531,8 +553,6 @@ const InquirySetup = () => {
                                             .add(1, 'days')
                                             .toDate()}
                                         />
-
-                                        
                                       </div>
                                     </div>
                                   </div>
@@ -603,16 +623,29 @@ const InquirySetup = () => {
                             {!isClosed && (
                               <div className="d-flex justify-content-end align-items-center">
                                 <div>
-                                  <button
-                                    type="submit"
-                                    style={{
-                                      backgroundColor: '#362465',
-                                      color: 'white',
-                                      marginRight: '5px'
-                                    }}
-                                    className="btn">
-                                    Save Response
-                                  </button>
+                                  {!latestResponseRow ? (
+                                    <button
+                                      type="submit"
+                                      style={{
+                                        backgroundColor: '#362465',
+                                        color: 'white',
+                                        marginRight: '5px'
+                                      }}
+                                      className="btn">
+                                      Save Response
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="submit"
+                                      style={{
+                                        backgroundColor: '#362465',
+                                        color: 'white',
+                                        marginRight: '5px'
+                                      }}
+                                      className="btn">
+                                      Update Response
+                                    </button>
+                                  )}
                                 </div>
                                 <div className="border-primary">
                                   <button
@@ -623,8 +656,11 @@ const InquirySetup = () => {
                                       fontWeight: 'bold'
                                     }}
                                     onClick={() => {
-                                      setValue('responseText', '');
-                                      setValue('nextReminderDate', '');
+                                      reset({
+                                        responseText: '',
+                                        nextReminderDate: '',
+                                        inquiryStatus: 2
+                                      });
                                     }}
                                     className="btn">
                                     RESET
@@ -653,6 +689,9 @@ const InquirySetup = () => {
       <Fragment>
         <div className="">
           <InquiryHistoryListComponent
+            latestResponseRow={latestResponseRow}
+            setLatestResponseRow={setLatestResponseRow}
+            setValue={setValue}
             dataLoading={inquiryHistoryListLoading}
             data={inquiryHistoryListById}
           />

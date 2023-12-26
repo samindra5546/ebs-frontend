@@ -4,14 +4,16 @@ import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
-import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
+import { validateDate } from '../../../utilities/validationUtils';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
-import useUrlPagination from '../../hooks/useUrlPagination';
+import { commaText } from '../../helpers/utilities';
 
 const RefundReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -26,7 +28,7 @@ const RefundReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetRefundReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetRefundReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'RefundReport',
       type: downloadType
     });
@@ -35,7 +37,7 @@ const RefundReport = () => {
   //getting report data
   const { isLoading: allDataLoading, data: allData } = useQuery(
     [
-      `/api/Report/GetRefundReport?PageNumber=${page}&PageSize=${size}${apiUrl}`
+      `/api/Report/GetRefundReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
     ],
     {
       enabled: !!apiUrl,
@@ -46,21 +48,10 @@ const RefundReport = () => {
   );
 
   const filter_schema = yup.object({
-    fromDate: yup.string().trim().required('From date is required'),
-    toDate: yup
-      .string()
-      .trim()
+    fromDate: validateDate().required('From date is required'),
+    toDate: validateDate()
       .required('To date is required')
-      .test(
-        'greater than from data',
-        'To date must be greater than from date',
-        (value, context) => {
-          if (context?.parent?.fromDate > value) {
-            return false;
-          }
-          return true;
-        }
-      )
+      .min(yup.ref('fromDate'), 'To date must be greater than from date')
   });
 
   //  Hook form for  validation  and  form  handling //
@@ -77,9 +68,14 @@ const RefundReport = () => {
 
   //onSubmit
   const onSubmit = (data) => {
-    setApiUrl(
-      `&FromDate=${data.fromDate}&ToDate=${data.toDate}&BookingId=${data.bookingId}&UserId=${data.userId}&TicketNumber=${data.ticketNumber}&AirlinePNR=${data.airlinePNR}&SupplierPNR=${data.supplierPNR}`
-    );
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    if (searchQuery) {
+      setApiUrl(searchQuery);
+    }
   };
 
   return (
@@ -131,7 +127,6 @@ const RefundReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -149,7 +144,6 @@ const RefundReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -383,7 +377,7 @@ const RefundReport = () => {
                           <TableEmptyMessage />
                         )}
                         {allData?.data?.data?.map((data, i) => (
-                          <React.Fragment key={i}>
+                          <Fragment key={i}>
                             <tr>
                               <td>{(page - 1) * size + (i + 1)}</td>
                               <td>{data?.userCode}</td>
@@ -400,11 +394,21 @@ const RefundReport = () => {
                               <td>{timeFormatter(data?.issueDate)}</td>
                               <td>{data?.departureCity}</td>
                               <td>{data?.arrivalCity}</td>
-                              <td>{data?.route}</td>
-                              <td>{dateFormatter(data?.departureDate)}</td>
-                              <td>{timeFormatter(data?.departureDate)}</td>
-                              <td>{dateFormatter(data?.arrivalDate)}</td>
-                              <td>{timeFormatter(data?.arrivalDate)}</td>
+                              <td className="text-pre">
+                                {commaText(data?.route)}
+                              </td>
+                              <td className="text-pre">
+                                {dateFormatter(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {timeFormatter(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {dateFormatter(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {timeFormatter(data?.arrivalDate)}
+                              </td>
                               <td>{dateFormatter(data?.refundPostingDate)}</td>
                               <td>{timeFormatter(data?.refundPostingDate)}</td>
                               <td>{data?.adminUser}</td>
@@ -431,7 +435,7 @@ const RefundReport = () => {
                               <td>{data?.totalRefundValue}</td>
                               <td>{data?.refundType}</td>
                             </tr>
-                          </React.Fragment>
+                          </Fragment>
                         ))}
                       </tbody>
                     )}

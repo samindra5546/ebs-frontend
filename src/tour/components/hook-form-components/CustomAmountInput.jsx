@@ -1,5 +1,6 @@
 import React, { Fragment } from 'react';
 import { Controller } from 'react-hook-form';
+import { numberFormat } from '../../tour-utils/numberFormat';
 
 const CustomAmountInput = ({
   control,
@@ -9,7 +10,9 @@ const CustomAmountInput = ({
   placeholder,
   defaultValue,
   isRequired = false,
+  isFormattedValue = false,
   conditions = {},
+  onChange,
   currency = 'BDT',
   children
 }) => {
@@ -38,7 +41,22 @@ const CustomAmountInput = ({
             <div className="flex-fill d-flex align-items-center gap-2">
               <input
                 {...field}
-                value={value ? value : field.value}
+                value={
+                  value && isFormattedValue
+                    ? numberFormat(value, conditions?.formattedValueOptions)
+                    : value && !isFormattedValue
+                    ? value
+                    : !value && isFormattedValue
+                    ? numberFormat(
+                        field.value,
+                        conditions?.formattedValueOptions
+                      )
+                    : field.value
+                }
+                onChange={
+                  onChange ? (e) => onChange(e, field.onChange) : field.onChange
+                }
+                type={isFormattedValue ? 'text' : 'number'}
                 id={name}
                 className={`form-control text-end ${
                   error?.message && 'border-danger'

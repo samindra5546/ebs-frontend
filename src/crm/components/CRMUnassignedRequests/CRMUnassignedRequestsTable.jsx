@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
+import Swal from 'sweetalert2';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
+import useCrmUpdate from '../../hooks/useCrmUpdate';
 import {
   archiveConfirmation,
   assignToMeConfirmation
 } from '../../utilities/helper/crmSwalConfirmations';
-import Swal from 'sweetalert2';
-import useCrmUpdate from '../../hooks/useCrmUpdate';
 
 const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
   const [supportId, setSupportId] = useState('');
@@ -31,7 +32,14 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
         </>
       )
     },
-
+    {
+      field: 'email',
+      headerName: <>Email</>
+    },
+    {
+      field: 'phone',
+      headerName: <>Phone</>
+    },
     {
       field: 'serviceName',
       headerName: <>service</>
@@ -48,11 +56,12 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
       field: 'attachmentUrl',
       headerName: <>attachment</>,
       renderCell: ({ value }) => {
-        return Boolean(value) ? (
+        return value ? (
           <a
             href={value}
             target="_blank"
-            className="d-flex gap-2 align-items-center">
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
             View attachment
             <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
@@ -67,7 +76,8 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex align-items-center">
-            <i className="fa fa-circle text-warning me-1"></i> {row?.status}
+            <i className="fa fa-circle text-warning me-1"></i>{' '}
+            {convertToTitleCase(row?.status)}
           </div>
         );
       }
@@ -89,7 +99,7 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
             className="btn btn-danger shadow btn-xs sharp me-1"
             title="Archive"
             onClick={() => archiveHandler(row?.supportId)}>
-            <i class="fa-solid fa-inbox"></i>
+            <i className="fa-solid fa-inbox"></i>
           </button>
         </div>
       )
@@ -99,7 +109,7 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
   //AssignToMe Mutation
   const { mutate: assignToMeMutate } = useCrmUpdate({
     endpoint: `/api/Support/AssignSupportTicketToMe/${supportId}`,
-    onSuccess: ({ response }) => {
+    onSuccess: () => {
       setSupportId('');
       refetch();
       Swal.fire({
@@ -113,7 +123,7 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
   //Archive Mutation
   const { mutate: archiveMutate } = useCrmUpdate({
     endpoint: `/api/Support/ArchivedSupport/${supportId}`,
-    onSuccess: ({ response }) => {
+    onSuccess: () => {
       setSupportId('');
       refetch();
       Swal.fire({

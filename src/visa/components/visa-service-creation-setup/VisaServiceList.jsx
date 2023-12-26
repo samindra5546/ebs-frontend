@@ -15,15 +15,11 @@ const VisaServiceList = () => {
     data: countryWiseVisaServiceList,
     isLoading: countryWiseVisaServiceListLoading,
     refetch: countryWiseVisaServiceListRefetch
-  } = useVisaQuery(
-    [`visa-service-list`],
-    `countryWiseVisaService?pageNumber=1&pageSize=1000`,
-    {
-      onSuccess: (data) => {
-        // rollbackPageByRecords(data?.content);
-      }
+  } = useVisaQuery([`visa-service-list`], `countryWiseVisaService`, {
+    onSuccess: (data) => {
+      // rollbackPageByRecords(data?.content);
     }
-  );
+  });
 
   // //updated visa service name
   // const {
@@ -124,19 +120,7 @@ const VisaServiceList = () => {
       cell: (p) => (
         <>
           <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue() === 1 ? (
-              <div className="d-flex align-items-center">
-                <i className="fa  me-1"></i> B2C
-              </div>
-            ) : p.getValue() === 2 ? (
-              <div className="d-flex align-items-center">
-                <i className="fa  me-1"></i> B2B
-              </div>
-            ) : (
-              <div className="d-flex align-items-center">
-                <i className="fa  me-1"></i> ALL
-              </div>
-            )}
+            {p.getValue()}
           </div>
         </>
       )
@@ -185,7 +169,7 @@ const VisaServiceList = () => {
 
       <CustomVisaTableClient
         columns={VisaServiceColumns}
-        data={countryWiseVisaServiceList?.content}
+        data={countryWiseVisaServiceList}
         title="Country Wise Visa Service List"
       />
     </Fragment>

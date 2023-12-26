@@ -3,14 +3,15 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import { validateDate } from '../../../utilities/validationUtils';
 import flightAPI from '../../helpers/flightAPI';
 import mutationToaster from '../../helpers/mutationToaster';
-import useUrlPagination from '../../hooks/useUrlPagination';
-import DatePickerController from '../Common/FormComponents/DatePickerController';
 import TableSearchBar from '../Common/TableComponents/TableSearchBar';
 import PageTitle from '../SharedLayouts/PageTitle';
 import SpecialCouponTable from './SpecialCouponTable';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState('');
@@ -87,23 +88,10 @@ const SpecialCoupon = () => {
             return true;
           }
         ),
-      validFrom: yup.string().trim().required('Valid From is required'),
-      validTo: yup
-        .string()
-        .trim()
+      validFrom: validateDate().required('Valid From is required'),
+      validTo: validateDate()
         .required('Valid To is required')
-        .test(
-          'isLarger',
-          'Valid To must be larger than Valid From',
-          (value, testContext) => {
-            if (testContext.parent.validFrom >= value) {
-              return false;
-            } else {
-              return true;
-            }
-          }
-        )
-        .required('Valid To is required'),
+        .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
       maximumUseLimit: yup
         .string()
         .required('Maximum use limit is required')

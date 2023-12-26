@@ -4,10 +4,10 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import ImageDropzone from '../../Common/ImageDropzone';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import PaymentMethodTable from './PaymentMethodTable';
@@ -67,11 +67,13 @@ const PaymentMethod = () => {
           'chargeRate',
           'Gateway charge rate must be greater then 0 or Equal to 0 ',
           (value) => {
-            console.log(typeof parseInt(value));
             return parseInt(value) >= 0;
           }
         )
-        .matches(/^([0-9][0-9]?|100)$/, 'Maximum number limit 0 to 100')
+        .matches(
+          /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/,
+          'Maximum number limit 0 to 100 and maximum decimal 2 digit'
+        )
         .required('Gateway charge rate is required'),
       isCash: yup.string().trim().required('Is Card is required'),
       isBank: yup.string().trim().required('Is Bank is required'),
@@ -116,7 +118,10 @@ const PaymentMethod = () => {
             return parseInt(value) >= 0;
           }
         )
-        .matches(/^([0-9][0-9]?|100)$/, 'Maximum number limit 0 to 100')
+        .matches(
+          /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/,
+          'Maximum number limit 0 to 100 and maximum decimal 2 digit'
+        )
         .required('Gateway charge rate is required'),
       isCash: yup.string().trim().required('Is Card is required'),
       logo: yup.lazy((value) => {
@@ -255,7 +260,7 @@ const PaymentMethod = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-payment-method">
-                          Payment Method Name
+                          Method Name
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
@@ -278,7 +283,7 @@ const PaymentMethod = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-channel">
-                          Payment Gatway Channel
+                          Gatway Channel
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
@@ -301,7 +306,7 @@ const PaymentMethod = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-card-channel">
-                          Payment Gatway Card Type
+                          Gatway Card Type
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
@@ -330,6 +335,7 @@ const PaymentMethod = () => {
                         <div className="col-lg-6">
                           <input
                             type="number"
+                            step={'any'}
                             className="form-control"
                             id="val-gatewayChargeRate"
                             name="val-gatewayChargeRate"

@@ -1,17 +1,18 @@
-import { Fragment, useState } from 'react';
-import PageTitle from '../../components/SharedLayouts/PageTitle';
-import * as yup from 'yup';
-import useUrlPagination from '../../hooks/useUrlPagination';
-import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
-import { useQuery } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
-import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
-import DatePickerController from '../../components/Common/FormComponents/DatePickerController';
+import PageTitle from '../../components/SharedLayouts/PageTitle';
+import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
+import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
+import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 
 const AirTicketingReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -27,7 +28,7 @@ const AirTicketingReport = () => {
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFileGet({
-      apiEndoint: `/api/Report/GetAirTicketingReportExport?Type=${downloadType}${apiUrl}`,
+      apiEndoint: `/api/Report/GetAirTicketingReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'AirTicketingReport',
       type: downloadType
     });
@@ -36,7 +37,7 @@ const AirTicketingReport = () => {
   //getting report data
   const { isLoading: allDataLoading, data: allData } = useQuery(
     [
-      `/api/Report/GetAirTicketingReport?PageNumber=${page}&PageSize=${size}${apiUrl}`
+      `/api/Report/GetAirTicketingReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
     ],
     {
       enabled: !!apiUrl,
@@ -78,9 +79,14 @@ const AirTicketingReport = () => {
 
   //onSubmit
   const onSubmit = (data) => {
-    setApiUrl(
-      `&FromDate=${data.fromDate}&ToDate=${data.toDate}&BookingId=${data.bookingId}&UserId=${data.userId}&TicketNumber=${data.ticketNumber}&AirlinePNR=${data.airlinePNR}&SupplierPNR=${data.supplierPNR}`
-    );
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    if (searchQuery) {
+      setApiUrl(searchQuery);
+    }
   };
 
   return (
@@ -132,7 +138,6 @@ const AirTicketingReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -150,7 +155,6 @@ const AirTicketingReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            isQueryField
                           />
                         </div>
                       </div>
@@ -347,8 +351,8 @@ const AirTicketingReport = () => {
                         <th>Time</th>
                         <th>Date</th>
                         <th>Time</th>
-                        <th>Departure City</th>
-                        <th>Arrival City</th>
+                        <th>Date</th>
+                        <th>Time</th>
                         <th>Route</th>
                         <th>Category</th>
                         <th>Supplier PNR</th>
@@ -385,11 +389,21 @@ const AirTicketingReport = () => {
                               <td>{timeFormatter(data?.reissueDate)}</td>
                               <td>{dateFormatter(data?.refundDate)}</td>
                               <td>{timeFormatter(data?.refundDate)}</td>
-                              <td>{dateFormatter(data?.departureDate)}</td>
-                              <td>{timeFormatter(data?.departureDate)}</td>
-                              <td>{dateFormatter(data?.arrivalDate)}</td>
-                              <td>{timeFormatter(data?.arrivalDate)}</td>
-                              <td>{data?.route}</td>
+                              <td className="text-pre">
+                                {commaDate(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.departureDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaDate(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaTime(data?.arrivalDate)}
+                              </td>
+                              <td className="text-pre">
+                                {commaText(data?.route)}
+                              </td>
                               <td>{data?.category}</td>
                               <td>{data?.supplierPNR}</td>
                               <td>{data?.airLinePNR}</td>

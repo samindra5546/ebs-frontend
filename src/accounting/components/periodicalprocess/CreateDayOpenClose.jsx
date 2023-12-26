@@ -11,13 +11,41 @@ import usePost from '../../hooks/use-post.hook';
 import formatDate from '../../utils/formatDate';
 import CommonInputFields from '../common/CommonInputFields';
 import DayOpenCloseSchema from './validation/DayOpenSchema';
+import { BREADCRUMB_TEXT } from './../../utils/breadcrumbText';
+import { FORM_TEXTS } from './../../utils/formText';
 
 const CreateDayOpenClose = ({ refetch }) => {
   const [id, setId] = useState();
 
-  const { data: getOpenData } = useGET(
+  const { data: getOpenData, refetch: refetchDayOpenClose } = useGET(
     API.GetDayOpenClose + (id ? `branchId=${id}` : '')
   ); // Only add branchId if id is not null
+
+  const initDate = '0001-01-01T00:00:00';
+
+  const fnSetDefaultOpenDate = (openDate) => {
+    if (openDate) {
+      if (openDate.toString() !== initDate) {
+        return dateFormatter(openDate);
+      } else {
+        return dateFormatter(new Date());
+      }
+    } else {
+      return null;
+    }
+  };
+
+  const fnSetDefaultCloseDate = (closeDate) => {
+    if (closeDate) {
+      if (closeDate.toString() !== initDate) {
+        return dateFormatter(closeDate);
+      } else {
+        return null;
+      }
+    } else {
+      return null;
+    }
+  };
 
   const {
     handleSubmit,
@@ -28,30 +56,26 @@ const CreateDayOpenClose = ({ refetch }) => {
   } = useForm({
     resolver: yupResolver(DayOpenCloseSchema),
     defaultValues: {
-      closeDate: getOpenData
-        ? getOpenData.data?.dateToBeClosed
-          ? getOpenData?.data?.dateToBeClosed
-          : dateFormatter(new Date())
-        : '',
-      openDate: getOpenData
-        ? getOpenData.data?.dateToBeOpen
-          ? getOpenData?.data?.dateToBeOpen
-          : dateFormatter(new Date())
-        : ''
+      closeDate: fnSetDefaultCloseDate(getOpenData?.data?.dateToBeClosed ?? ''),
+      openDate: fnSetDefaultOpenDate(getOpenData?.data?.dateToBeOpen ?? '')
     }
   });
 
   const getSelectedValue = (obj) => {
-    if (!obj) return;
-    setId(obj?.id);
+    if (obj) {
+      setId(obj?.id);
+    } else {
+      setId(null);
+    }
   };
-
-  console.log(getOpenData);
 
   useEffect(() => {
     if (id) {
-      setValue('closeDate', getOpenData?.data?.dateToClose);
-      setValue('openDate', getOpenData?.data?.dateToBeOpen);
+      setValue('closeDate', getOpenData?.data?.dateToClose ?? '');
+      setValue('openDate', getOpenData?.data?.dateToBeOpen ?? '');
+    } else {
+      setValue('closeDate', '');
+      setValue('openDate', '');
     }
   }, [id, getOpenData]);
 
@@ -59,6 +83,7 @@ const CreateDayOpenClose = ({ refetch }) => {
     notifySuccess(message);
 
     refetch();
+    refetchDayOpenClose();
     refetchBranchSelect();
   };
 
@@ -92,12 +117,13 @@ const CreateDayOpenClose = ({ refetch }) => {
               <Col>
                 <fieldset
                   className="border  rounded"
-                  style={{ marginBottom: '2%', paddingLeft: '2%' }}>
+                  style={{ marginBottom: '2%', paddingLeft: '1%' }}>
                   <legend className="float-none w-auto fs-4 fw-bold">
-                    {'Day Open / Closing'}
+                    {BREADCRUMB_TEXT.pprocess.DAYOC_TXT}
                   </legend>
-                  <div className="  pt-3">
-                    <div className="col-lg-6">
+
+                  <div className="row pt-3">
+                    <div className="col-xl-4">
                       <CommonInputFields
                         label="Branch "
                         errors={errors}
@@ -117,7 +143,7 @@ const CreateDayOpenClose = ({ refetch }) => {
                       />
                     </div>
 
-                    <div className="col-lg-6">
+                    <div className="col-xl-4">
                       <CommonInputFields
                         label="Day To Close"
                         errors={errors}
@@ -130,9 +156,9 @@ const CreateDayOpenClose = ({ refetch }) => {
                       />
                     </div>
 
-                    <div className="col-lg-6">
+                    <div className="col-xl-4">
                       <CommonInputFields
-                        label="Day To Be Open "
+                        label="Day To Open "
                         errors={errors}
                         type="date"
                         placeholder="Open Date"
@@ -148,7 +174,7 @@ const CreateDayOpenClose = ({ refetch }) => {
             </Row>
             <div className="d-flex align-items-center justify-content-center pt-1 gap-3">
               <Button type="submit" variant="primary" className="mt-2">
-                Confirm
+                {FORM_TEXTS.SUBMIT}
               </Button>
 
               <button
@@ -156,8 +182,9 @@ const CreateDayOpenClose = ({ refetch }) => {
                 className="btn btn-danger mt-2"
                 onClick={() => {
                   reset();
+                  setId(null);
                 }}>
-                Clear
+                {FORM_TEXTS.CLEAR}
               </button>
             </div>
           </form>

@@ -14,17 +14,12 @@ import {
   setAccessToken,
   setRefreshToken
 } from '../../../utilities/localStorage';
+import { validateEmail } from '../../../utilities/validationUtils';
 
 //login schema
 const login_schema = yup
   .object({
-    email: yup
-      .string()
-      .required('Email is required')
-      .matches(
-        /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/,
-        'Valid email is required'
-      ),
+    email: validateEmail().required('Email is required'),
     password: yup.string().trim().required('Password is required')
   })
   .required();

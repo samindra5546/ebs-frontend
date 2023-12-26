@@ -32,7 +32,18 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   const [date, setDate] = useState();
 
   // For Form Data ....
-  const [formData, setFormData] = useState([]);
+  const initialFormData = {
+    holidayName: '',
+    holidayStartDate: null,
+    holidayEndDate: null,
+    noOfDays: 0,
+    branchId: [],
+    branchList: [],
+    financialYearId: fiscalYearId,
+    isDeleted: false
+  };
+
+  const [formData, setFormData] = useState([initialFormData]);
 
   // Holiday Data Calling FUnction
   const fetchExistingHolidayData = async (fid) => {
@@ -46,8 +57,8 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
         endDate: response?.data?.data?.financialYearEndDate
       });
 
-      const data = await response?.data?.data?.holidayList;
-      const newData = data?.map((item) => {
+      const holidayList = await response?.data?.data?.holidayList;
+      const newHolidayList = holidayList?.map((item) => {
         return {
           ...item,
           branchList: item?.branchList?.map((branch) => ({
@@ -58,7 +69,11 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
         };
       });
 
-      setFormData(data ? newData : ''); // Set the existing holiday data to the state
+      if (holidayList && holidayList?.length > 0) {
+        setFormData(newHolidayList);
+      } else {
+        setFormData([initialFormData]);
+      }
       setIsLoading(false);
     } catch (error) {
       console.error(error);
@@ -73,29 +88,18 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
       fetchExistingHolidayData(fiscalYearId);
     } else {
       // Initialize with a single empty object for adding new holidays
-      setFormData([
-        {
-          holidayName: '',
-          holidayStartDate: null,
-          holidayEndDate: null,
-          noOfDays: 1,
-          branchId: [],
-          branchList: [],
-          financialYearId: fiscalYearId
-        }
-      ]);
+      setFormData([initialFormData]);
     }
   }, [fiscalYearId]);
 
   // For Financial Dropdown .....
   const handleSelectChange = (obj) => {
-    // const selectedId = e.target.value;
     setFiscalId(obj?.id);
   };
 
   // For Branch DropDown and Multi Select API
   const { data: branchData } = useGET(
-    API.Branchdropdownyear + '?isActive=true'
+    API.Branchdropdownyear + '?isActive=true&includeHeadOffice=true'
   );
 
   let optionbranch = branchData?.data?.map((item) => ({
@@ -169,6 +173,8 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     control,
     formState: { errors },
     setValue,
+    setError,
+    clearErrors,
     reset
   } = useForm({
     resolver: yupResolver(Holiday_Array_validationSchema),
@@ -192,32 +198,48 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   );
 
   // For manual Validation ....
-  const validateHolidayRow = (rowData) => {
-    const errors = {
-      holidayName: validateHolidayName(rowData.holidayName),
-      holidayStartDate: validateDateField(
-        rowData.holidayStartDate,
-        rowData.holidayEndDate
-      ),
-      holidayEndDate: validateDateField(
-        rowData.holidayStartDate,
-        rowData.holidayEndDate
-      ),
-      noOfDays: validateNumberOfDays(rowData.noOfDays),
-      branchId: validateBranchId(rowData.branchId)
-    };
-    return errors;
-  };
+  const fnValidateFormData = () => {
+    const checkErrList = [];
 
-  const validateForm = () => {
-    const newValidationErrors = formData.map((item) =>
-      validateHolidayRow(item)
-    );
-    setValidationErrors(newValidationErrors);
+    formData.map((data, index) => {
+      if (
+        validateHolidayName({
+          value: data?.holidayName,
+          name: `holidays.${index}.holidayName`
+        })
+      ) {
+        checkErrList.push(true);
+      }
 
-    return !newValidationErrors.some((errors) =>
-      Object.values(errors).some((error) => error)
-    );
+      if (
+        validateStartDateField({
+          value: data?.holidayStartDate,
+          name: `holidays.${index}.holidayStartDate`
+        })
+      ) {
+        checkErrList.push(true);
+      }
+
+      if (
+        validateEndDateField({
+          value: data?.holidayEndDate,
+          name: `holidays.${index}.holidayEndDate`
+        })
+      ) {
+        checkErrList.push(true);
+      }
+
+      if (
+        validateNumberOfDays({
+          value: data?.noOfDays,
+          name: `holidays.${index}.noOfDays`
+        })
+      ) {
+        checkErrList.push(true);
+      }
+    });
+
+    return checkErrList;
   };
 
   const modifyFormDate = (formData) => {
@@ -231,62 +253,92 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   };
 
   const _handleSubmit = async () => {
-    try {
-      if (validateForm()) {
-        const modifiedFormData = modifyFormDate(formData);
+    const errorChecker = fnValidateFormData();
 
-        submitHoliday(modifiedFormData);
-        setValidationErrors([]);
-      }
-    } catch (validationError) {
-      console.error('Error submitting the form', validationError);
+    if (!errorChecker?.includes(true)) {
+      const modifiedFormData = modifyFormDate(formData);
+      submitHoliday(modifiedFormData);
     }
   };
 
   const handleClear = () => {
+    clearErrors();
     fetchExistingHolidayData(fiscalYearId);
   };
 
   // For Manual Validation .....
-  const validateDateField = (startDate, endDate) => {
-    if (!startDate) {
-      return 'Start Date is required';
-    }
-    if (!endDate) {
-      return 'End Date is required';
-    }
-    if (startDate > endDate) {
-      return 'End Date must be later than Start Date';
-    }
-
-    return '';
+  const setCustomErrMsg = (message) => {
+    return {
+      type: 'custom',
+      message
+    };
   };
 
-  const validateHolidayName = (name) => {
-    if (!name) {
+  // -- holiday name validation
+  const validateHolidayName = ({ value, name }) => {
+    if (!value) {
+      setError(name, setCustomErrMsg('Holiday Name is required'));
       return 'Holiday Name is required';
     }
-    if (name.length < 4) {
+
+    if (value.length < 4) {
+      setError(
+        name,
+        setCustomErrMsg('Holiday Name must be at least 4 characters long')
+      );
       return 'Holiday Name must be at least 4 characters long';
     }
+
+    clearErrors(name);
     return '';
   };
-  const validateBranchId = () => {};
-  const validateNumberOfDays = (days) => {
-    if (!days) {
+
+  // -- start date validation
+  const validateStartDateField = ({ value, name }) => {
+    if (!value) {
+      setError(name, setCustomErrMsg('Start Date is required'));
+      return 'Start Date is required';
+    }
+
+    // if (startDateValue > endDateValue) {
+    //   setError(endDateName, setCustomErrMsg('End Date must be later than Start Date'))
+    //   return 'End Date must be later than Start Date';
+    // }
+
+    clearErrors(name);
+    return '';
+  };
+
+  // -- end date validation
+  const validateEndDateField = ({ value, name }) => {
+    if (!value) {
+      setError(name, setCustomErrMsg('End Date is required'));
+      return 'End Date is required';
+    }
+
+    clearErrors(name);
+    return '';
+  };
+
+  // -- days count
+  const validateNumberOfDays = ({ value, name }) => {
+    if (!value) {
+      setError(name, setCustomErrMsg('Number of Days is required'));
       return 'Number of Days is required';
     }
+
+    clearErrors(name);
     return '';
   };
+
+  const validateBranchId = () => {};
 
   return (
     <div className="card-body">
       <div className="form-validation">
         <Form onSubmit={handleSubmit(_handleSubmit)}>
-          <div className="d-flex justify-content-center ">
-            <div
-              className="d-flex align-items-center"
-              style={{ width: '100%', maxWidth: '550px', marginLeft: '15px' }}>
+          <div className="row justify-content-center">
+            <div className="col-5">
               <CommonInputFields
                 label="Financial Year Name"
                 name={'financialYearName'}
@@ -302,6 +354,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
               />
             </div>
           </div>
+
           <div
             className="row justify-content-end px-4"
             style={{ marginTop: '25px' }}>
@@ -315,7 +368,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
           </div>
           <div className="row px-4" style={{ paddingBottom: '20px' }}>
             {isLoading && <CommonDataLoader />}
-            {formData.length > 0 ? (
+            {formData && formData?.length > 0 && (
               <>
                 <Table className="primary-table-bordered table-bordered mx-auto">
                   <thead className="thead-primary ">
@@ -331,287 +384,350 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
                   <tbody>
                     {/* Add new rows with input fields */}
-                    {formData.length > 0 &&
-                      formData?.map(
-                        (item, index) =>
-                          !item?.isDeleted && (
-                            <tr key={index}>
-                              <td>
-                                <Form.Control
-                                  type="text"
-                                  name={`holidays.${index}.holidayName`}
-                                  placeholder="Holiday Name"
-                                  value={formData[index]?.holidayName || ''}
-                                  onChange={(e) =>
-                                    handleHolidayNameChange(
-                                      index,
-                                      e.target.value
-                                    )
-                                  }
-                                />
+                    {formData?.map(
+                      (item, index) =>
+                        !item?.isDeleted && (
+                          <tr key={index}>
+                            {/* holiday name field */}
+                            <td>
+                              <Form.Control
+                                type="text"
+                                name={`holidays.${index}.holidayName`}
+                                placeholder="Holiday Name"
+                                value={formData[index]?.holidayName || ''}
+                                onChange={(e) => {
+                                  const holidayName = e.target.value;
+                                  handleHolidayNameChange(
+                                    index,
+                                    e.target.value
+                                  );
+                                  validateHolidayName({
+                                    value: holidayName,
+                                    name: `holidays.${index}.holidayName`
+                                  });
+                                }}
+                              />
 
-                                {validationErrors[index]?.holidayName && (
+                              {errors &&
+                                errors?.holidays?.[index]?.holidayName && (
                                   <p className="text-danger m-0">
-                                    {validationErrors[index]?.holidayName}
+                                    {errors?.holidays?.[index]?.holidayName
+                                      ?.message ?? ''}
                                   </p>
                                 )}
-                              </td>
-                              <td>
-                                <Controller
-                                  control={control}
-                                  name={`holidays.${index}.holidayStartDate`}
-                                  render={({ field }) => (
-                                    <DatePicker
-                                      {...field}
-                                      selected={
-                                        formData[index]?.holidayStartDate
-                                          ? new Date(
-                                              formData[index]?.holidayStartDate
-                                            )
-                                          : null
-                                      }
-                                      onChange={(date) => {
-                                        setFormData((prevFormData) => {
-                                          const newFormData = [...prevFormData];
-                                          newFormData[index].holidayStartDate =
-                                            date;
+                            </td>
 
-                                          if (date) {
-                                            const startDate = new Date(date);
-                                            const endDate = new Date(
-                                              newFormData[index].holidayEndDate
-                                            );
-
-                                            if (startDate > endDate) {
-                                              // If start date is after end date, set end date to start date and noOfDays to 1
-                                              newFormData[
-                                                index
-                                              ].holidayEndDate = date;
-                                              newFormData[index].noOfDays = 1;
-                                            } else {
-                                              newFormData[index].noOfDays =
-                                                differenceInDays(
-                                                  endDate,
-                                                  startDate
-                                                ) + 1;
-                                            }
-                                            newFormData[index].financialYearId =
-                                              fiscalYearId;
-                                          } else {
-                                            newFormData[index].holidayEndDate =
-                                              null;
-                                            newFormData[index].noOfDays = null;
-                                          }
-
-                                          return newFormData;
-                                        });
-                                      }}
-                                      dateFormat="dd-MMM-yyyy"
-                                      className="form-control"
-                                      placeholderText="Select Start Date"
-                                      autoComplete="off"
-                                      minDate={new Date(date?.startDate)}
-                                      maxDate={new Date(date?.endDate)}
-                                    />
-                                  )}
-                                />
-                                {validationErrors[index]?.holidayStartDate && (
-                                  <p className="text-danger m-0">
-                                    {validationErrors[index]?.holidayStartDate}
-                                  </p>
-                                )}
-                              </td>
-                              <td>
-                                <Controller
-                                  control={control}
-                                  name={`holidays.${index}.holidayEndDate`}
-                                  render={({ field }) => (
-                                    <DatePicker
-                                      {...field}
-                                      selected={
-                                        formData[index]?.holidayEndDate
-                                          ? new Date(
-                                              formData[index]?.holidayEndDate
-                                            )
-                                          : null
-                                      }
-                                      onChange={(date) => {
-                                        setFormData((prevFormData) => {
-                                          const newFormData = [...prevFormData];
-                                          newFormData[index].holidayEndDate =
-                                            date;
-
-                                          if (
-                                            newFormData[index]
-                                              .holidayStartDate &&
-                                            date
-                                          ) {
-                                            const startDate = new Date(
-                                              newFormData[
-                                                index
-                                              ].holidayStartDate
-                                            );
-                                            const endDate = new Date(date);
-
-                                            if (startDate > endDate) {
-                                              // If end date is before start date, set start date to end date and noOfDays to 1
-                                              newFormData[
-                                                index
-                                              ].holidayStartDate = date;
-                                              newFormData[index].noOfDays = 1;
-                                            } else {
-                                              newFormData[index].noOfDays =
-                                                differenceInDays(
-                                                  endDate,
-                                                  startDate
-                                                ) + 1;
-                                            }
-                                          }
-
-                                          return newFormData;
-                                        });
-                                      }}
-                                      dateFormat="dd-MMM-yyyy"
-                                      className="form-control"
-                                      placeholderText="Select End Date"
-                                      autoComplete="off"
-                                      minDate={
-                                        new Date(
-                                          formData[index]?.holidayStartDate
-                                        )
-                                      }
-                                      maxDate={new Date(date?.endDate)}
-                                      disabled={
-                                        !formData[index]?.holidayStartDate
-                                      }
-                                    />
-                                  )}
-                                />
-                                {validationErrors[index]?.holidayEndDate && (
-                                  <p className="text-danger m-0">
-                                    {validationErrors[index]?.holidayEndDate}
-                                  </p>
-                                )}
-                              </td>
-                              <td>
-                                <Form.Control
-                                  type="number"
-                                  placeholder="number of days"
-                                  value={Math.max(0, formData[index]?.noOfDays)} // Ensure noOfDays is non-negative
-                                  readOnly
-                                />
-                                {validationErrors[index]?.noOfDays && (
-                                  <p className="text-danger m-0">
-                                    {validationErrors[index]?.noOfDays}
-                                  </p>
-                                )}
-                              </td>
-
-                              <td>
-                                <Controller
-                                  className="form-control"
-                                  style={{
-                                    border: '1px solid #FFFFFF'
-                                  }}
-                                  name={`holidays.${index}.branchId`}
-                                  control={control}
-                                  render={({ field }) => (
-                                    <Select
-                                      {...field}
-                                      closeMenuOnSelect={false}
-                                      isMulti
-                                      options={optionbranch}
-                                      value={item?.branchList} // Use selectedBranchIds here
-                                      onChange={(selectOption) => {
-                                        const selectedIds = selectOption.map(
-                                          (option) => parseInt(option?.value)
-                                        );
-
-                                        // You can also update the formData if needed
-                                        setFormData((prevFormData) => {
-                                          const newFormData = [...prevFormData];
-                                          newFormData[index].branchId =
-                                            selectedIds;
-                                          newFormData[index].branchList =
-                                            selectOption;
-                                          return newFormData;
-                                        });
-                                      }}
-                                      styles={{
-                                        menuPortal: (provided) => ({
-                                          ...provided,
-                                          zIndex: 9999 // Set a higher zIndex value if needed
-                                        }),
-                                        menuPortalTarget: document.body // Render the menu in the body
-                                      }}
-                                    />
-                                  )}
-                                />
-                              </td>
-                              <td>
-                                <div
-                                  onClick={() => {
-                                    if (
-                                      formData.filter((item) => !item.isDeleted)
-                                        .length !== 1
-                                    ) {
-                                      handleRemoveRow(index, item.id);
+                            {/* start date field */}
+                            <td>
+                              <Controller
+                                control={control}
+                                name={`holidays.${index}.holidayStartDate`}
+                                render={({ field }) => (
+                                  <DatePicker
+                                    {...field}
+                                    selected={
+                                      formData[index]?.holidayStartDate
+                                        ? new Date(
+                                            formData[index]?.holidayStartDate
+                                          )
+                                        : null
                                     }
-                                  }}
-                                  style={{
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    display: 'flex',
-                                    color:
-                                      formData.filter((item) => !item.isDeleted)
-                                        .length === 1
-                                        ? 'gray'
-                                        : 'red',
-                                    cursor:
-                                      formData.filter((item) => !item.isDeleted)
-                                        .length === 1
-                                        ? 'default'
-                                        : 'pointer'
-                                  }}>
-                                  <MdRemoveCircle
-                                    style={{ width: '30px', height: '30px' }}
+                                    onChange={(date) => {
+                                      setFormData((prevFormData) => {
+                                        const newFormData = [...prevFormData];
+                                        newFormData[index].holidayStartDate =
+                                          date;
+
+                                        validateStartDateField({
+                                          value: date ? new Date(date) : null,
+                                          name: `holidays.${index}.holidayStartDate`
+                                        });
+
+                                        validateEndDateField({
+                                          value:
+                                            date ||
+                                            newFormData?.[index]?.holidayEndDate
+                                              ? new Date(
+                                                  newFormData?.[
+                                                    index
+                                                  ]?.holidayEndDate
+                                                )
+                                              : null,
+                                          name: `holidays.${index}.holidayEndDate`
+                                        });
+
+                                        if (date) {
+                                          const startDate = new Date(date);
+                                          const endDate = new Date(
+                                            newFormData[index].holidayEndDate
+                                          );
+
+                                          if (startDate > endDate) {
+                                            // If start date is after end date, set end date to start date and noOfDays to 1
+                                            newFormData[index].holidayEndDate =
+                                              date;
+
+                                            newFormData[index].noOfDays = 1;
+
+                                            validateEndDateField({
+                                              value: date,
+                                              name: `holidays.${index}.holidayEndDate`
+                                            });
+
+                                            validateNumberOfDays({
+                                              value: 1,
+                                              name: `holidays.${index}.noOfDays`
+                                            });
+                                          } else {
+                                            newFormData[index].noOfDays =
+                                              differenceInDays(
+                                                endDate,
+                                                startDate
+                                              ) + 1;
+
+                                            validateNumberOfDays({
+                                              value:
+                                                differenceInDays(
+                                                  endDate,
+                                                  startDate
+                                                ) + 1,
+                                              name: `holidays.${index}.noOfDays`
+                                            });
+                                          }
+                                          newFormData[index].financialYearId =
+                                            fiscalYearId;
+                                        } else {
+                                          newFormData[index].holidayEndDate =
+                                            null;
+                                          newFormData[index].noOfDays = null;
+
+                                          validateEndDateField({
+                                            value: null,
+                                            name: `holidays.${index}.holidayEndDate`
+                                          });
+
+                                          validateNumberOfDays({
+                                            value: null,
+                                            name: `holidays.${index}.noOfDays`
+                                          });
+                                        }
+
+                                        return newFormData;
+                                      });
+                                    }}
+                                    dateFormat="dd-MMM-yyyy"
+                                    className="form-control"
+                                    placeholderText="Select Start Date"
+                                    autoComplete="off"
+                                    minDate={new Date(date?.startDate)}
+                                    maxDate={new Date(date?.endDate)}
+                                    yearDropdownItemNumber={100}
+                                    scrollableYearDropdown={true}
+                                    showMonthDropdown
+                                    showYearDropdown
                                   />
-                                </div>
-                              </td>
-                            </tr>
-                          )
-                      )}
+                                )}
+                              />
+                              {errors &&
+                                errors?.holidays?.[index]?.holidayStartDate && (
+                                  <p className="text-danger m-0">
+                                    {errors?.holidays?.[index]?.holidayStartDate
+                                      ?.message ?? ''}
+                                  </p>
+                                )}
+                            </td>
+
+                            {/* end date field */}
+                            <td>
+                              <Controller
+                                control={control}
+                                name={`holidays.${index}.holidayEndDate`}
+                                render={({ field }) => (
+                                  <DatePicker
+                                    {...field}
+                                    selected={
+                                      formData[index]?.holidayEndDate
+                                        ? new Date(
+                                            formData[index]?.holidayEndDate
+                                          )
+                                        : null
+                                    }
+                                    onChange={(date) => {
+                                      setFormData((prevFormData) => {
+                                        const newFormData = [...prevFormData];
+                                        newFormData[index].holidayEndDate =
+                                          date;
+
+                                        validateEndDateField({
+                                          value: date ? date : null,
+                                          name: `holidays.${index}.holidayEndDate`
+                                        });
+
+                                        if (
+                                          newFormData[index].holidayStartDate &&
+                                          date
+                                        ) {
+                                          const startDate = new Date(
+                                            newFormData[index].holidayStartDate
+                                          );
+                                          const endDate = new Date(date);
+
+                                          if (startDate > endDate) {
+                                            // If end date is before start date, set start date to end date and noOfDays to 1
+                                            newFormData[
+                                              index
+                                            ].holidayStartDate = date;
+                                            newFormData[index].noOfDays = 1;
+                                          } else {
+                                            newFormData[index].noOfDays =
+                                              differenceInDays(
+                                                endDate,
+                                                startDate
+                                              ) + 1;
+
+                                            validateNumberOfDays({
+                                              value: (newFormData[
+                                                index
+                                              ].noOfDays =
+                                                differenceInDays(
+                                                  endDate,
+                                                  startDate
+                                                ) + 1),
+                                              name: `holidays.${index}.noOfDays`
+                                            });
+                                          }
+                                        }
+
+                                        return newFormData;
+                                      });
+                                    }}
+                                    dateFormat="dd-MMM-yyyy"
+                                    className="form-control"
+                                    placeholderText="Select End Date"
+                                    autoComplete="off"
+                                    minDate={
+                                      new Date(
+                                        formData[index]?.holidayStartDate
+                                      )
+                                    }
+                                    maxDate={new Date(date?.endDate)}
+                                    disabled={
+                                      !formData[index]?.holidayStartDate
+                                    }
+                                    yearDropdownItemNumber={100}
+                                    scrollableYearDropdown={true}
+                                    showMonthDropdown
+                                    showYearDropdown
+                                  />
+                                )}
+                              />
+                              {errors &&
+                                errors?.holidays?.[index]?.holidayEndDate && (
+                                  <p className="text-danger m-0">
+                                    {errors?.holidays?.[index]?.holidayEndDate
+                                      ?.message ?? ''}
+                                  </p>
+                                )}
+                            </td>
+
+                            {/* number of days field */}
+                            <td>
+                              <Form.Control
+                                type="number"
+                                placeholder="number of days"
+                                value={Math.max(0, formData[index]?.noOfDays)} // Ensure noOfDays is non-negative
+                                readOnly
+                              />
+                              {errors &&
+                                errors?.holidays?.[index]?.noOfDays && (
+                                  <p className="text-danger m-0">
+                                    {errors?.holidays?.[index]?.noOfDays
+                                      ?.message ?? ''}
+                                  </p>
+                                )}
+                            </td>
+
+                            {/* branches list field */}
+                            <td>
+                              <Controller
+                                className="form-control"
+                                style={{
+                                  border: '1px solid #FFFFFF'
+                                }}
+                                name={`holidays.${index}.branchId`}
+                                control={control}
+                                render={({ field }) => (
+                                  <Select
+                                    {...field}
+                                    closeMenuOnSelect={false}
+                                    isMulti
+                                    options={optionbranch}
+                                    value={item?.branchList} // Use selectedBranchIds here
+                                    onChange={(selectOption) => {
+                                      const selectedIds = selectOption.map(
+                                        (option) => parseInt(option?.value)
+                                      );
+
+                                      // You can also update the formData if needed
+                                      setFormData((prevFormData) => {
+                                        const newFormData = [...prevFormData];
+                                        newFormData[index].branchId =
+                                          selectedIds;
+                                        newFormData[index].branchList =
+                                          selectOption;
+                                        return newFormData;
+                                      });
+                                    }}
+                                    styles={{
+                                      menuPortal: (provided) => ({
+                                        ...provided,
+                                        zIndex: 9999 // Set a higher zIndex value if needed
+                                      }),
+                                      menuPortalTarget: document.body // Render the menu in the body
+                                    }}
+                                  />
+                                )}
+                              />
+                            </td>
+                            <td>
+                              <div
+                                onClick={() => {
+                                  if (
+                                    formData.filter((item) => !item.isDeleted)
+                                      .length !== 1
+                                  ) {
+                                    handleRemoveRow(index, item.id);
+                                  }
+                                }}
+                                style={{
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                  display: 'flex',
+                                  color:
+                                    formData.filter((item) => !item.isDeleted)
+                                      .length === 1
+                                      ? 'gray'
+                                      : 'red',
+                                  cursor:
+                                    formData.filter((item) => !item.isDeleted)
+                                      .length === 1
+                                      ? 'default'
+                                      : 'pointer'
+                                }}>
+                                <MdRemoveCircle
+                                  style={{ width: '30px', height: '30px' }}
+                                />
+                              </div>
+                            </td>
+                          </tr>
+                        )
+                    )}
                   </tbody>
                 </Table>
               </>
-            ) : (
-              <>
-                <div
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    justifyContent: 'center'
-                  }}>
-                  <div>
-                    <p
-                      style={{
-                        textAlign: 'center',
-                        fontSize: '30px',
-                        fontStyle: 'bold'
-                      }}>
-                      No Data Found !
-                    </p>
-                    <img
-                      src={SearchLoader}
-                      alt="loader"
-                      width={200}
-                      height={200}
-                    />
-                  </div>
-                </div>
-              </>
             )}
           </div>
+
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             {formData?.length < 1 ? (
               <LoadingButton disable={true}>

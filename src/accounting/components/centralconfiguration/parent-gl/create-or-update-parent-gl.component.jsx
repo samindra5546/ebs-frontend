@@ -29,7 +29,7 @@ import { allowOnlyIntegerNumber } from '../../../utils/commonFunc';
 import { FORM_TEXTS } from '../../../utils/formText';
 import SearchModal from '../../common/SearchModal';
 
-const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
+const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
   const [showModal, setShowModal] = useState(false);
 
   // All Function
@@ -48,7 +48,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
     defaultValues: {
       accStatus: true
     },
-    values: editItem ?? null
+    values: editItem || null
   });
 
   const onSuccess = (message) => {
@@ -93,19 +93,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
     setShowModal(false);
   };
 
-  const getItemFromParentGlTable = (obj) => {
-    obj?.accountNo && setValue('accParent', obj?.accountNo);
-
-    // set values on searchmodal actions
-    setValue('accTypeId', obj?.accTypeId);
-    setValue('accTypeName', obj?.accTypeName);
-    setValue('currencyCode', obj?.currencyCode);
-    setValue('currencyInformationId', obj?.currencyInformationId);
-    setValue('accParentId', obj?.id);
-    setValue('accParentName', obj?.accName);
-    setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
-  };
-
+  // autocomplete value from select
   const getSelectedValueAutoCom = (obj) => {
     obj &&
       Object.entries(obj).map(([key, value]) => {
@@ -114,12 +102,33 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
   };
 
   const getSelectedValueParentGlName = (obj) => {
+    if (!obj) return;
+
+    setValue('accParent', obj?.accountNo);
+    setValue('accParentName', obj?.accName);
     setValue('accTypeId', obj?.accTypeId);
     setValue('accTypeName', obj?.accTypeName);
     setValue('currencyCode', obj?.currencyCode);
     setValue('currencyInformationId', obj?.currencyInformationId);
     setValue('accParentId', obj?.id);
+    setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
+  };
+
+  // autocomplete value from modal-search
+  const getItemFromParentGlTable = (obj) => {
+    if (!obj) return;
+
+    setEditFn(null);
+
+    obj &&
+      Object.entries(obj).map(([key, value]) => {
+        setValue(key, value);
+      });
+
+    setValue('accParent', obj?.accountNo);
+    setValue('accName', '');
     setValue('accParentName', obj?.accName);
+    setValue('accountNo', '');
     setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
   };
 
@@ -216,6 +225,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
                       type={field?.type}
                       name={field?.name}
                       control={control}
+                      onUseMemo={false}
                       {...field}
                       {...(field?.name === 'accountNo'
                         ? {
@@ -235,8 +245,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch }) => {
                                 asyncOptionsUrl:
                                   API.ChartOfParentAccountGetByGLCodeAndTypeId +
                                   `?isActive=true&glCode=`,
-                                getSelectedValue: getSelectedValueParentGlName,
-                                onKeyPress: allowOnlyIntegerNumber
+                                getSelectedValue: getSelectedValueParentGlName
                               }
                             : null)}
                     />
