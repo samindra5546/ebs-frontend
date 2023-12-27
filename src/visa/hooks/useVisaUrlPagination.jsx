@@ -80,7 +80,7 @@ const useVisaUrlPagination = () => {
       if (data?.pageSize) {
         params.set('size', data?.pageSize);
       }
-      if (data?.totalElements) {
+      if (data?.totalElements !== undefined) {
         params.set('total', data?.totalElements);
       }
       return params;
@@ -105,4 +105,3 @@ const useVisaUrlPagination = () => {
 };
 
 export default useVisaUrlPagination;
-
