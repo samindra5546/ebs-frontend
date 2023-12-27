@@ -1,13 +1,13 @@
+import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
-import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
+import Swal from 'sweetalert2';
 import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
-import { useQuery } from '@tanstack/react-query';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import Swal from 'sweetalert2';
+import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
 import useCodUpdate from '../../hooks/useCodUpdate';
 
 const CodPayment = () => {
@@ -99,12 +99,12 @@ const CodPayment = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: isCashReceivedOptions,
-        isClearable: true,
-        defaultValue: 'false'
+        isClearable: true
       }
     },
     {
       name: 'codUserId',
+      label: 'COD User',
       controller: ReactSelectInputController,
       inputProps: {
         options: cashOnDeliveryUser,
@@ -173,6 +173,9 @@ const CodPayment = () => {
             show={true}
             searchFields={searchFields}
             setQueryFilters={setQueryFilters}
+            defaultValues={{
+              isCashHandOver: 'false'
+            }}
           />
         </div>
 
@@ -194,4 +197,3 @@ const CodPayment = () => {
 };
 
 export default CodPayment;
-
