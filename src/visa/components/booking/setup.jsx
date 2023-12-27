@@ -8,20 +8,19 @@ import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
 import CustomSearchable from '../../../tour/components/hook-form-components/CustomSearchable';
 import {
+  CustomAmountInput,
   CustomInput,
-  CustomSelect,
-  CustomAmountInput
+  CustomSelect
 } from '../../../tour/components/hook-form-components/index';
+import { useDebounce } from '../../../tour/hooks/useDebounce';
 import {
   useVisaPost,
   useVisaPut,
   useVisaQuery
 } from '../../visa-api/visaQueryClient';
-import { visaBookingDateFormatter } from '../../visa-utils/dateFormatter';
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
-import { useDebounce } from '../../../tour/hooks/useDebounce';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -866,7 +865,7 @@ const VisaBookingSetup = () => {
                         className="btn btn-primary"
                         type="button"
                         onClick={() => {
-                          append();
+                          append({}, { shouldFocus: false });
                         }}>
                         Add Traveler
                       </button>
@@ -905,3 +904,4 @@ const VisaBookingSetup = () => {
 };
 
 export default VisaBookingSetup;
+
