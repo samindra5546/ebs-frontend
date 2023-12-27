@@ -270,6 +270,7 @@ const VisaBookingSetup = () => {
     setValue('dateOfInquiry', data?.dateOfInquiry);
     setValue('countryName', data?.countryName);
     setValue('visaEntryTypeName', data?.visaEntryTypeName);
+    setValue('visaServiceName', data?.visaServiceName);
 
     if (bookingId && data?.visaBookingId == bookingId) {
       handler(data);
@@ -283,7 +284,6 @@ const VisaBookingSetup = () => {
     setValue('visaEntryType', data?.visaEntryTypeId);
     setValue('visaModeId', data?.visaModeId);
     setValue('visaTypeId', data?.visaTypeId);
-    setValue('visaServiceName', data?.visaServiceName);
     setValue('totalChargePerPersonInWeb', data?.totalChargePerPersonInWeb);
     setValue(
       'totalVisaFeeBooking',
