@@ -237,7 +237,7 @@ const VisaBookingSetup = () => {
   };
 
   const handleClaimPayment = (amount) => {
-    if (Number(amount) < 0) {
+    if (Number(amount) < 0.01) {
       toast.error('Claim amount must be a positive number');
       return;
     }
