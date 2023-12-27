@@ -39,10 +39,6 @@ const Coupon = () => {
     }
   );
 
-  //.........getting discount Type data.........//
-  const { data: { data: discountTypeData = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForCalculationTypes'
-  ]);
   //.........getting payment Method data.........//
   const { data: { data: paymentMethodOptions = [] } = {} } = useQuery([
     '/api/PaymentMethod/DropdownForPaymentMethods'
@@ -54,7 +50,6 @@ const Coupon = () => {
   ]);
 
   //discountType
-  let discountType = discountTypeData?.map((item = {}) => item?.id);
   let paymentMethods = paymentMethodOptions?.map((item = {}) => item?.id);
   let flighTypesId = flighTypes?.map((item = {}) => item?.id);
 
@@ -77,40 +72,22 @@ const Coupon = () => {
       .typeError('Must be a number type')
       .required('The field cannot be left blank.')
       .oneOf(flighTypesId ?? [], 'Must choose one option'),
-    discountType: yup
-      .string()
+    discountRate: yup
+      .number()
+      .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.')
-      .oneOf(discountType ?? [], 'Must choose one option'),
-    discountValue: yup
-      .string()
-      .test('isValue', 'Value type is not valid', (value, context) => {
-        return !!context.parent.discountType;
-      })
-      .test(
-        'greaterThanZero',
-        'Min 1 digit, Max input value 99, after Decimal point 2 digits.',
-        (value, context) => {
-          // Check the condition based on type
-          if (context.parent.discountType === 'P') {
-            return (
-              parseInt(value) > 0 &&
-              parseInt(value) < 100 &&
-              value.match(/^\d+(?:\.\d{1,2})?$/)
-            );
-          }
-          return true;
-        }
-      )
+      .min(1, 'Must be greater than zero.')
+      .max(50, 'Must be lower than 50 percent.'),
+    maximumDiscountAmount: yup
+      .number()
+      .typeError('The field cannot be left blank.')
+      .required('The field cannot be left blank.')
+      .min(1, 'Must be greater than zero.')
+      .max(20000, 'Must be lower than 20000.')
       .test(
         '2DigitAndMax16Num',
         'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
-        (value, context) => {
-          // Check the condition based on type
-          if (context.parent.discountType === 'F') {
-            return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
-          }
-          return true;
-        }
+        (value) => /^(?=.*\d)\d{1,16}(\.\d{1,2})?$/.test(`${value}`)
       ),
     validFrom: validateDate().required('Valid From is required'),
     validTo: validateDate()
@@ -226,8 +203,8 @@ const Coupon = () => {
     setFocus('code');
     setValue('id', data?.id);
     setValue('code', data.code);
-    setValue('discountType', `${data.discountType}`);
-    setValue('discountValue', parseFloat(data.discountValue));
+    setValue('discountRate', `${data.discountRate}`);
+    setValue('maximumDiscountAmount', parseFloat(data.maximumDiscountAmount));
     setValue('isActive', data.isActive);
     setValue('defaultPaymentMethodId', `${data.defaultPaymentMethodId}`);
     setValue('validFrom', data.validFrom);
@@ -310,28 +287,23 @@ const Coupon = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-discount-type-id">
-                          Discount type
+                          htmlFor="val-discountRate">
+                          Discount Rate (%)
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-discount-type-id"
-                            name="discountType"
-                            {...register('discountType')}>
-                            <option value={''} hidden>
-                              Select one
-                            </option>
-                            {discountTypeData?.map(({ name = '', id = '' }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
+                          <input
+                            type="number"
+                            step="any"
+                            className="form-control"
+                            id="val-discountRate"
+                            name="discountRate"
+                            placeholder="Enter discount rate"
+                            {...register('discountRate')}
+                          />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors?.discountType?.message}
+                              {errors?.discountRate?.message}
                             </p>
                           )}
                         </div>
@@ -340,8 +312,8 @@ const Coupon = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-discountValue">
-                          Discount Amount
+                          htmlFor="val-maximumDiscountAmount">
+                          Max Discount Amount
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -349,14 +321,14 @@ const Coupon = () => {
                             type="number"
                             step="any"
                             className="form-control"
-                            id="val-discountValue"
-                            name="discountValue"
-                            placeholder="Enter discount amount"
-                            {...register('discountValue')}
+                            id="val-maximumDiscountAmount"
+                            name="maximumDiscountAmount"
+                            placeholder="Enter maximum discount amount"
+                            {...register('maximumDiscountAmount')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.discountValue?.message}
+                              {errors.maximumDiscountAmount?.message}
                             </p>
                           )}
                         </div>
