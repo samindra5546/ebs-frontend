@@ -3,6 +3,7 @@ import DynamicDiscount from './components/Markup/DynamicDiscount/DynamicDiscount
 import B2CService from './pages/Features/B2CService';
 import TicketIssueReport from './pages/Reports/TicketIssueReport.jsx';
 import Blogs from './pages/Features/Blogs.jsx';
+import PaymentReceived from './pages/AdminPanel/General/Payment/PaymentReceived.jsx';
 const RBDWiseSalesReport = lazy(
   () => import('./pages/Reports/RBDWiseSalesReport.jsx')
 );
@@ -539,6 +540,10 @@ const FlightRoutes = [
   {
     path: 'blogs',
     element: <Blogs />
+  },
+  {
+    path: 'payment-received',
+    element: <PaymentReceived />
   }
 ];
 
