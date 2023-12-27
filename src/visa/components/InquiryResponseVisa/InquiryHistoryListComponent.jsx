@@ -2,7 +2,7 @@ import React, { Fragment, useState } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { dateFormatter } from '../../visa-utils/dateFormatter';
 import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
-import {  useVisaQuery } from '../../visa-api/visaQueryClient';
+import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import VisaInquiryCreateMailModal from '../visa-inquiry/VisaInquiryCreateMailModal';
 import { MailAction, EditAction } from '../common/CustomVisaTableActions';
 
@@ -163,7 +163,8 @@ const InquiryHistoryListComponent = ({
         {!dataLoading && (
           <CustomVisaTableClient
             columns={InquiryResponseListColumns}
-            data={data?.content}
+            data={data}
+            title="Inquiry History List"
           />
         )}
       </Fragment>

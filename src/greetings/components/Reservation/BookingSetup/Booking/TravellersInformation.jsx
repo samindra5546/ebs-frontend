@@ -1,9 +1,10 @@
 import React from 'react';
 import { useFieldArray, useFormState } from 'react-hook-form';
-import DatePickerController from '../../../../../flight/components/Common/FormComponents/DatePickerController';
-import FormInputLabel from '../../../../../flight/components/Common/FormComponents/FormInputLabel';
-import TextInputController from '../../../../../flight/components/Common/FormComponents/TextInputController';
+import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
+import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
+import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
+import { getCurrentDate } from '../../../../../utilities/dateFormatter';
 
 const TravellersInformation = ({ control }) => {
   const {
@@ -19,7 +20,8 @@ const TravellersInformation = ({ control }) => {
   const { errors: formErrors } = useFormState({
     control,
     name: 'bookingPassengers',
-    exact: true
+    exact: true,
+    keyName: 'filedId'
   });
 
   const formInputs = [
@@ -29,7 +31,11 @@ const TravellersInformation = ({ control }) => {
     },
     {
       name: 'dateOfBirth',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true,
+        max: getCurrentDate()
+      }
     },
     {
       name: 'passportNumber'
@@ -48,9 +54,9 @@ const TravellersInformation = ({ control }) => {
         </button>
       </div>
 
-      {bookingPassengers?.map((_, index) => {
+      {bookingPassengers?.map(({ filedId = '' }, index) => {
         return (
-          <div key={index} className="row">
+          <div key={filedId} className="row">
             {index !== 0 && <hr className="mt-3" />}
             <div className="col-xl-12 d-flex justify-content-between align-items-center mb-3">
               <h6 className="m-0">
@@ -111,3 +117,4 @@ const TravellersInformation = ({ control }) => {
 };
 
 export default TravellersInformation;
+

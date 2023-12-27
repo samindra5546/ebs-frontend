@@ -276,6 +276,10 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                           className="form-control"
                           placeholderText="dd MMM, yyyy"
                           disabled={data?.hasDependency}
+                          yearDropdownItemNumber={100}
+                          scrollableYearDropdown={true}
+                          showYearDropdown
+                          showMonthDropdown
                         />
                       );
                     }}
@@ -310,6 +314,10 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         className="form-control"
                         placeholderText="dd MMM, yyyy"
                         disabled={data?.hasDependency ? true : false}
+                        yearDropdownItemNumber={100}
+                        scrollableYearDropdown={true}
+                        showYearDropdown
+                        showMonthDropdown
                       />
                     )}
                   />

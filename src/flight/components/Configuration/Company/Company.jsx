@@ -3,12 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { validateEmail } from '../../../../utilities/validationUtils';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
 import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import ImageDropzone from '../../Common/ImageDropzone';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
@@ -404,7 +404,7 @@ const Company = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between flex-wrap gap-2">
               <h4 className="card-title">Companies List</h4>
-              <TableSearchBar />
+              <TableSearchBar placeholderText={'Enter Compnay Name'} />
             </div>
             <div className="card-body">
               <CompanyTable

@@ -3,7 +3,10 @@ import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import CustomLoading from '../../../../flight/components/SharedLayouts/CustomLoading';
-import { validateEmail } from '../../../../utilities/validationUtils';
+import {
+  validateDate,
+  validateEmail
+} from '../../../../utilities/validationUtils';
 import useGreetingsUpdate from '../../../hooks/useGreetingsUpdate';
 import BookingCustomerInfo from './Booking/BookingCustomerInfo';
 import BookingInfo from './Booking/BookingInfo';
@@ -25,7 +28,7 @@ const BookingInfoUpdateForm = ({
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
       flightNumber: yup.string().required('The field cannot be left blank.'),
-      flightDate: yup.string().required('The field cannot be left blank.'),
+      flightDate: validateDate().required('The field cannot be left blank.'),
       numberOfTravelers: yup
         .number()
         .typeError('The field cannot be left blank.')
@@ -34,7 +37,16 @@ const BookingInfoUpdateForm = ({
         .max(999, 'Number of travellers must not more than 3 digits'),
       serviceDescription: yup
         .string()
+        .max(2000, 'Service description cannot be more than 2000 characters')
         .required('The field cannot be left blank.'),
+      termsAndConditions: yup
+        .string()
+        .max(300, 'Terms and constions can not be more than 300 characters')
+        .notRequired(),
+      remarks: yup
+        .string()
+        .max(300, 'Terms and constions can not be more than 300 characters')
+        .notRequired(),
       airportCode: yup.string().required('The field cannot be left blank.'),
       totalSupplierCost: yup
         .number('The field cannot be left blank.')
@@ -92,7 +104,6 @@ const BookingInfoUpdateForm = ({
     });
 
   const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
-    payload['numberOfTravelers'] = bookingPassengers?.length;
     payload['bookingPassengers'] = bookingPassengers.map((pax) => ({
       ...pax,
       bookingId: bookingInfo?.id
@@ -153,3 +164,8 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
+
+
+
+
+

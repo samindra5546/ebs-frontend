@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import TicketModerationTable from './TicketModerationTable';
 import AdvanceFilterIcon from '../../Common/AdvanceFilter/AdvanceFilterIcon';
 import AdvanceFilter from '../../Common/AdvanceFilter/AdvanceFilter';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const TicketModeration = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =

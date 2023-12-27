@@ -53,11 +53,10 @@ const VisaPackageReport = () => {
       resolver: yupResolver(visaReportSchema)
     });
 
-     const [fromDate, toDate] = useWatch({
-       name: ['fromDate', 'toDate'],
-       control: control
-     });
-
+  const [fromDate, toDate] = useWatch({
+    name: ['fromDate', 'toDate'],
+    control: control
+  });
 
   // get all country name list
   const { refetch: packagesNameRefetch, data: reportCountryList } =
@@ -125,11 +124,13 @@ const VisaPackageReport = () => {
   };
   // Calculate min and max based on selected dates
   const minFromDate = toDate
-    ? moment(toDate).subtract(90, 'days').toDate()
+    ? moment(toDate).subtract(3, 'months').toDate()
     : null;
   const minToDate = fromDate ? moment(fromDate).toDate() : null;
   const maxFromDate = toDate ? moment(toDate).toDate() : null;
-  const maxToDate = fromDate ? moment(fromDate).add(90, 'days').toDate() : null;
+  const maxToDate = fromDate
+    ? moment(fromDate).add(3, 'months').toDate()
+    : null;
 
   const createRequestBody = (data) => {
     const packagesNameList = data?.packagesNameList
@@ -294,7 +295,7 @@ const VisaPackageReport = () => {
                 </div>
               </div>
               <div className="row mb-4">
-                <div className="col-xl-6">
+                <div className="col-xl-7">
                   <div className="form-group mx-3 row">
                     <label
                       htmlFor="inquiry_list"

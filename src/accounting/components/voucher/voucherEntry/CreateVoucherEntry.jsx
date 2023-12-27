@@ -36,8 +36,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
     reset,
     watch,
     setValue,
-    formState: { errors },
-    setError
+    getValues,
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(VoucherEnterSchema),
     defaultValues: {
@@ -226,6 +226,20 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
         accName: item?.accName
       })
     );
+
+    let checkEmptyAccNo = false;
+    transformTransactionDetails.filter((item) => {
+      if (!item.accountNo) {
+        checkEmptyAccNo = true;
+        return;
+      }
+    });
+
+    if (checkEmptyAccNo) {
+      toast.error(`Enter Account No`);
+      return;
+    }
+
     try {
       const res = tempId
         ? await accountingAxiosInstance.put(API.UpdateAccountingTemplate, {
@@ -307,6 +321,39 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
     }
   };
 
+  const fnMinValueDate = (transactionData) => {
+    const { backdateTransAllowed, activeYearFromDate } = transactionData ?? {};
+
+    if (backdateTransAllowed) {
+      return new Date(activeYearFromDate);
+    } else if (activeYearFromDate) {
+      return new Date(getValues('transDate'));
+    } else {
+      return new Date();
+    }
+  };
+
+  const fnMaxValueDate = () => {
+    const transactionDate = getValues('transDate');
+
+    if (transactionDate) {
+      return new Date(transactionDate);
+    } else {
+      return new Date();
+    }
+
+    //? remove this after solve
+    // transectiondate?.data?.activeYearToDate
+    //                         ? new Date(transectiondate?.data?.activeYearToDate)
+    //                         : new Date()
+  };
+
+  // Function to check if a date is weekend
+  const isWeekend = (date, weekend) => {
+    const abbreviatedDayName = format(date, 'EEE');
+    return !weekend.includes(abbreviatedDayName);
+  };
+
   useEffect(() => {
     !editItem?.id &&
       setValue(
@@ -323,12 +370,6 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
           : ''
       );
   }, [transDate?.data?.lastOpenDate]);
-
-  // Function to check if a date is weekend
-  const isWeekend = (date, weekend) => {
-    const abbreviatedDayName = format(date, 'EEE');
-    return !weekend.includes(abbreviatedDayName);
-  };
 
   const {
     data: transectiondate,
@@ -347,7 +388,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
           name: 'transNo',
           type: 'text',
           placeholder: 'Enter TXN code',
-          required: true,
+          required: false,
           disabled: true
         },
         {
@@ -355,7 +396,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
           name: 'transDate',
           type: 'date',
           placeholder: 'Enter TXN Date',
-          disabled: true
+          disabled: true,
+          required: true
         },
         {
           label: 'Value Date',
@@ -432,6 +474,17 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
 
     // Add more field objects for other types (daterange, select, radio, checkbox) here
   ];
+
+  const fnSetTemplatePlaceholder = (field) => {
+    if (field?.type === 'dropdown') {
+      const placeholder =
+        tempDropOptions?.length > 0 ? field?.placeholder : 'No template found!';
+
+      return placeholder;
+    } else {
+      return 'Enter Template Name';
+    }
+  };
 
   return (
     <div className="card-body">
@@ -734,6 +787,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           control={control}
                           {...field}
                           getSelectedValue={_handleChangeTemplate}
+                          placeholder={fnSetTemplatePlaceholder(field)}
                           // {...(field?.name === 'template' && {
                           //   getSelectedValue: _handleChangeTemplate,
                           // })}
@@ -779,18 +833,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                         control={control}
                         {...field}
                         {...(field?.name === 'clearingDate' && {
-                          minDate: transectiondate?.data?.backdateTransAllowed
-                            ? new Date()
-                            : transectiondate?.data?.activeYearFromDate
-                              ? new Date(
-                                  transectiondate?.data?.activeYearFromDate
-                                )
-                              : null,
-                          maxDate: transectiondate?.data?.activeYearToDate
-                            ? new Date(transectiondate?.data?.activeYearToDate)
-                            : null,
+                          minDate: fnMinValueDate(transectiondate?.data),
+                          maxDate: fnMaxValueDate(),
                           filterDate: (date) =>
-                            transectiondate?.data?.weekendTransAllowed
+                            !transectiondate?.data?.weekendTransAllowed
                               ? isWeekend(
                                   date,
                                   transectiondate?.data?.weekends.split(',')

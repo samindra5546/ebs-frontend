@@ -17,6 +17,8 @@ export default defineConfig({
     alias: {
       '@images': resolve('./src/images')
     }
+  },
+  define: {
+    'process.env': {}
   }
 });
-

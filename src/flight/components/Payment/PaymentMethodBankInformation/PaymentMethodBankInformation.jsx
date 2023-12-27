@@ -3,13 +3,13 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import PaymentMethodBankInformationTable from './PaymentMethodBankInformationTable';
 import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const PaymentMethodBankInformation = () => {
   const inputFormRef = useRef(null);

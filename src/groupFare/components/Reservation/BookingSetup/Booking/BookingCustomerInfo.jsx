@@ -1,6 +1,6 @@
 import React from 'react';
-import PhoneNumberInputController from '../../../../../flight/components/Common/FormComponents/PhoneNumberInputController';
-import SimpleFormBuilder from '../../../../../flight/components/Common/FormComponents/SimpleFormBuilder';
+import PhoneNumberInputController from '../../../../../common/components/FormComponents/PhoneNumberInputController';
+import SimpleFormBuilder from '../../../../../common/components/FormComponents/SimpleFormBuilder';
 
 const BookingCustomerInfo = ({ control }) => {
   const formInputs = [

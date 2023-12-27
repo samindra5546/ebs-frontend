@@ -34,7 +34,8 @@ const StepOne = ({
     control,
     getValues,
     reset,
-    formState: { errors }
+    formState: { errors },
+    trigger
   } = useForm({
     mode: 'all',
     resolver: yupResolver(packageStepOneSchema),
@@ -271,9 +272,13 @@ const StepOne = ({
                   defaultValue={stepOneData?.packageCategory}
                   name="packageCategory"
                   label="Package Category"
-                  options={categories?.filter(
-                    (i) => i.hajjUmrah == isHajjUmrahPackage
-                  )}
+                  options={categories?.filter((i) => {
+                    if (isEditMode) {
+                      return i.hajjUmrah == isHajjUmrahPackage;
+                    } else {
+                      return i.hajjUmrah == isHajjUmrahPackage && i.active;
+                    }
+                  })}
                   isRequired
                   isMultiSelect
                 />
@@ -285,9 +290,13 @@ const StepOne = ({
                   defaultValue={stepOneData?.packageTag}
                   name="packageTag"
                   label="Package Tag"
-                  options={tags?.filter(
-                    (i) => i.hajjUmrah == isHajjUmrahPackage
-                  )}
+                  options={tags?.filter((i) => {
+                    if (isEditMode) {
+                      return i.hajjUmrah == isHajjUmrahPackage;
+                    } else {
+                      return i.hajjUmrah == isHajjUmrahPackage && i.active;
+                    }
+                  })}
                   isRequired
                   isMultiSelect
                 />
@@ -612,10 +621,11 @@ const StepOne = ({
                   name="image"
                   errors={errors}
                   isEditMode={false}
+                  trigger={trigger}
                 />
                 {errors && (
                   <p className="text-danger m-0">
-                    {errors.image?.root?.message}
+                    {errors.image?.message || errors.image?.root?.message}
                   </p>
                 )}
               </div>

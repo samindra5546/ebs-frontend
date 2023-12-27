@@ -42,7 +42,7 @@ const LocationImageDropzone = ({
                 {!value ? (
                   <div className="dropzone__selector">
                     <p className="text-primary ">
-                      Drag and drop your image here...
+                      Drag and drop image from local device...
                     </p>
                     <p
                       className="text-primary "
@@ -103,3 +103,4 @@ const LocationImageDropzone = ({
 };
 
 export default LocationImageDropzone;
+

@@ -182,6 +182,11 @@ export const packageStepOneSchema = yup
           position: yup.string().required('Image position is required')
         })
       )
+      // .test(
+      //   'minimum-image-count',
+      //   'At least one image is required',
+      //   (images) => images?.findIndex((image) => !!image?.file?.path) !== -1
+      // )
       .test(
         'unique-cover-position',
         '* only one item can have the "COVER" position, and at least one item must have the "COVER" position with active status',
@@ -192,7 +197,7 @@ export const packageStepOneSchema = yup
           return coverCount === 1;
         }
       )
-      .min(1, 'Image must have at least 1 item'),
+      .min(1, 'At least one image is required'),
     brochurePath: yup
       .mixed()
       .nonNullable('Brochure is required')

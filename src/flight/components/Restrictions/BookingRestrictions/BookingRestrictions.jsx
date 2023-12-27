@@ -5,10 +5,11 @@ import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 
 import moment from 'moment';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
+import { validateDate } from '../../../../utilities/validationUtils';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
-import useUrlPagination from '../../../hooks/useUrlPagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import TripDetailsInputs from '../../Common/TripDetailsInputs';
 import TripDetailsRemarksStatus from '../../Common/TripDetailsRemarksStatus';
@@ -103,15 +104,10 @@ const bookingRestrictionSchema = yup.object().shape({
         ? schema.min(1, 'Destination Countries are required')
         : schema.notRequired()
     ),
-  validFrom: yup.string().required('Valid from date is required'),
-  validTo: yup
-    .string()
-    .required('Valid to date is required')
-    .when('validFrom', (value, schema) =>
-      value[0] instanceof Date && !isNaN(value[0])
-        ? schema.min(value[0], 'Valid to must be greater than valid from')
-        : schema
-    ),
+  validFrom: validateDate().required('Valid From is required'),
+  validTo: validateDate()
+    .required('Valid To is required')
+    .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
   isActive: yup.boolean().required('isActive is required'),
   remarks: yup.string()
 });
