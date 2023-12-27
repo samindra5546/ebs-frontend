@@ -8,10 +8,13 @@ import FilterFormBuilder from '../../../common/components/FormComponents/FilterF
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import { useQuery } from '@tanstack/react-query';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import Swal from 'sweetalert2';
+import useCodUpdate from '../../hooks/useCodUpdate';
 
 const CodPayment = () => {
   const [show, setShow] = useState(false);
   const [queryFilters, setQueryFilters] = useState('');
+  const [paymnetId, setPaymentId] = useState(null);
 
   const { page, size, rollbackPageByRecords, searchParam } = useUrlPagination();
 
@@ -52,17 +55,21 @@ const CodPayment = () => {
       field: 'airlinePNR'
     },
     {
-      field: 'userId',
+      field: 'codUserName',
       headerName: 'COD User ID?'
     },
     {
-      field: 'isCashReceived?'
+      field: 'isCashReceived',
+      headerName: 'Is Cash Received?',
+      renderCell: ({ value }) => (value ? 'Yes' : 'No')
     },
     {
-      field: 'cashReceivedBy?'
+      field: 'cashReceivedByUserName',
+      headerName: 'Cash Received By?'
     },
     {
-      field: 'cashReceivedDate?',
+      field: 'cashReceivedDate',
+      headerName: 'Cash Received Date?',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
@@ -72,12 +79,14 @@ const CodPayment = () => {
       field: 'action',
       headerClasses: 'text-center sticky-col-right w-10',
       bodyClasses: 'text-center sticky-col-right',
-      renderCell: () => {
+      renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <button
               className="btn btn-secondary shadow btn-xs sharp me-1"
-              title="Mark As Payment">
+              title="Mark As Payment"
+              onClick={() => handleIPaymentUpdate(row?.id)}
+              disabled={row?.isCashReceived}>
               <i className="fa-solid fa-money-check-dollar"></i>
             </button>
           </div>
@@ -88,6 +97,7 @@ const CodPayment = () => {
 
   const searchFields = [
     {
+      label: 'Is Cash Received',
       name: 'isCashHandOver',
       controller: ReactSelectInputController,
       inputProps: {
@@ -96,7 +106,7 @@ const CodPayment = () => {
       }
     },
     {
-      name: 'codUsers',
+      name: 'codUserId',
       controller: ReactSelectInputController,
       inputProps: {
         options: cashOnDeliveryUser,
@@ -107,7 +117,8 @@ const CodPayment = () => {
 
   const {
     data: { data: allCodPaymentData = {} } = {},
-    isLoading: allCodPaymentLoading
+    isLoading: allCodPaymentLoading,
+    refetch
   } = useQuery(
     [
       `/api/CashOnDeliveryPaymentReceive/GetPaymentReceiveList?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`,
@@ -119,6 +130,34 @@ const CodPayment = () => {
       }
     }
   );
+
+  const { mutateAsync: mutationAync } = useCodUpdate({
+    endpoint: `/api/CashOnDeliveryPaymentReceive/PaymentReceiveUpdateForComplete?RequestId=${paymnetId}`,
+    isMultiPart: true,
+    onSuccess: () => {
+      refetch();
+    }
+  });
+
+  const handleIPaymentUpdate = async (id) => {
+    if (!id) return;
+    setPaymentId(id);
+
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to mark this payment as received?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    if (isConfirmed) {
+      await mutationAync();
+    }
+    setPaymentId(null);
+  };
 
   const toggleFilterMenu = () => {
     setShow((prev) => {
