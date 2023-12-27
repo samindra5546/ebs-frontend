@@ -267,7 +267,7 @@ const InsuranceSupplier = () => {
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">
-            {!supplierForUpdate?.id ? 'Add' : 'Update'} Insurance Supplier
+            {!supplierForUpdate?.id ? 'Create' : 'Update'} Insurance Supplier
           </h4>
         </div>
         <div className="card-body">

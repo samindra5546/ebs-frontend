@@ -135,7 +135,7 @@ const SupplierTypes = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {!!supplierTypeId ? 'Update' : 'Add'} Supplier Type
+                {!!supplierTypeId ? 'Update' : 'Create'} Supplier Type
               </h4>
             </div>
             <div className="card-body">

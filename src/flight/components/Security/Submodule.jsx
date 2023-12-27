@@ -156,7 +156,7 @@ const Submodule = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {serviceId ? 'Update' : 'Add'} Submodule
+                {serviceId ? 'Update' : 'Create'} Submodule
               </h4>
             </div>
             <div className="card-body">
