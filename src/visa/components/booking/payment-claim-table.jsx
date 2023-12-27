@@ -9,6 +9,7 @@ import React from 'react';
 import { Table } from 'react-bootstrap';
 import TableLoaderSkeleton from '../../../tour/components/common/table/TableLoaderSkeleton';
 import TableEmptyMessage from '../../../tour/components/common/table/TableEmptyMessage';
+import { toast } from 'react-toastify';
 
 export const VisaBookingPaymentClaimTable = ({
   tableData,
@@ -113,7 +114,16 @@ export const VisaBookingPaymentClaimTable = ({
                         min={0}
                         placeholder="Enter Claim Amount"
                         value={claimAmount}
-                        onChange={(e) => setClaimAmount(e.target.value)}
+                        onChange={(e) => {
+                          const amount = e.target.value;
+                          if (amount > totalDue) {
+                            toast.warn(
+                              'Claim amount must be less than or equal to total due'
+                            );
+                            return;
+                          }
+                          setClaimAmount(amount);
+                        }}
                       />
                     </td>
                   </tr>
