@@ -23,7 +23,7 @@ export const VisaBookingPaymentClaimTable = ({
     return (
       <input
         className="form-control"
-        type="text"
+        type="number"
         value={claimAmount}
         onChange={(e) => {
           setClaimAmount && setClaimAmount(e.target.value);
@@ -109,7 +109,8 @@ export const VisaBookingPaymentClaimTable = ({
                     <td>
                       <input
                         className="form-control"
-                        type="text"
+                        type="number"
+                        min={0}
                         placeholder="Enter Claim Amount"
                         value={claimAmount}
                         onChange={(e) => setClaimAmount(e.target.value)}

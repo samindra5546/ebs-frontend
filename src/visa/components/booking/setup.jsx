@@ -21,6 +21,7 @@ import {
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
+import { toast } from 'react-toastify';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -236,6 +237,10 @@ const VisaBookingSetup = () => {
   };
 
   const handleClaimPayment = (amount) => {
+    if (Number(amount) < 0) {
+      toast.error('Claim amount must be a positive number');
+      return;
+    }
     const payload = {
       visaBookingId: bookingId,
       inquiryNumber: inquiryNumber?.inquiryNumber,
