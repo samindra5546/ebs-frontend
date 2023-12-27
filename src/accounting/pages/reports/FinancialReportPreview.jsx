@@ -11,6 +11,8 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
+import TableDataLoader from '../../components/common/TableDataLoader';
+import TableNoDataFound from '../../components/common/TableNoDataFound';
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
@@ -32,7 +34,7 @@ const FinancialReportPreview = () => {
   }
   const {
     data,
-    isLoading: ChartDataLoading,
+    isLoading: financialDataLoading,
     isError,
     error,
     refetch
@@ -171,7 +173,7 @@ const FinancialReportPreview = () => {
                 exportPdfAndSaveAsync(reportRef, 'Financial Report')
               }
               className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading}>
+              disabled={isLoading || financialDataLoading}>
               <BsFiletypePdf className="fs-3" />
             </button>
           </CommonTooltip>
@@ -180,7 +182,7 @@ const FinancialReportPreview = () => {
             <button
               onClick={handleExportExcel}
               className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading}>
+              disabled={isLoading || financialDataLoading}>
               <SiMicrosoftexcel className="fs-3" />
             </button>
           </CommonTooltip>
@@ -206,36 +208,32 @@ const FinancialReportPreview = () => {
             </tr> */}
               <tr>
                 <th className="p-2">Account Information</th>
-                <th className=""></th>
+                {/* <th className=""></th> */}
                 <th className="p-2 text-end">Amount ({transactionDate})</th>
                 <th className="p-2 text-end">Amount ({lastYearDate})</th>
               </tr>
             </thead>
+
             <tbody>
-              {renderRows(
+              {financialDataLoading && <TableDataLoader/>}
+              {!financialDataLoading && renderRows(
                 filteredByParentGlList(data?.data?.chartofAccountTree)
               )}
               {data?.data?.chartofAccountTree &&
                 !data?.data?.chartofAccountTree.length && (
-                  <tr className="text-center text-danger">
-                    <td colSpan={3}>No Data Available</td>
-                  </tr>
+                  <TableNoDataFound />
                 )}
                 
-                {/* present calculation */}
-              <tr>
-                <td className='p-2 fw-bold'>
-                  Present:
-                </td>
-
+               {!financialDataLoading && 
+               data?.data?.chartofAccountTree &&
+               <tr>
                 <td className="text-end fw-bold" colSpan={1}>
                   {queryParams?.reportType === "BS"
                     ? "Equity :"
-                    : data?.data?.presentDifference > 0
+                    : data?.data?.difference > 0
                     ? "Net Profit :"
                     : "Net Loss :"}
                 </td>
-                
                 <td colSpan={1} className="p-2 text-end fw-bold">
                   {data?.data?.presentDifference > 0
                     ? formatter.format(data?.data?.presentDifference ?? 0)
@@ -243,7 +241,6 @@ const FinancialReportPreview = () => {
                         Math.abs(data?.data?.presentDifference ?? 0),
                       )})`}
                 </td>
-
                 <td colSpan={2} className="p-2 text-end fw-bold">
                   {data?.data?.pastDifference > 0
                     ? formatter.format(data?.data?.pastDifference ?? 0)
@@ -251,38 +248,7 @@ const FinancialReportPreview = () => {
                         Math.abs(data?.data?.pastDifference) ?? 0,
                       )})`}
                 </td>
-              </tr>
-
-              {/* past calculation */}
-              <tr>
-                <td className='p-2 fw-bold'>
-                  Past:
-                </td>
-
-                <td className="text-end fw-bold" colSpan={1}>
-                  {queryParams?.reportType === 'BS'
-                    ? 'Equity :'
-                    : data?.data?.presentDifference > 0
-                      ? 'Net Profit :'
-                      : 'Net Loss :'}
-                </td>
-
-                <td colSpan={1} className="p-2 text-end fw-bold">
-                  {data?.data?.presentDifference > 0
-                    ? formatter.format(data?.data?.presentDifference ?? 0)
-                    : `(${formatter.format(
-                        Math.abs(data?.data?.presentDifference ?? 0)
-                      )})`}
-                </td>
-
-                <td colSpan={2} className="p-2 text-end fw-bold">
-                  {data?.data?.pastDifference > 0
-                    ? formatter.format(data?.data?.pastDifference ?? 0)
-                    : `(${formatter.format(
-                        Math.abs(data?.data?.pastDifference) ?? 0
-                      )})`}
-                </td>
-              </tr>
+              </tr>}
             </tbody>
           </Table>
         </div>
