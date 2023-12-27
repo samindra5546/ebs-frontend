@@ -83,27 +83,27 @@ export const DraggableTable = ({
               </tbody>
             )}
           </Table>
-          <div className="react__pagination">
-            {!!pageCount && (
-              <ReactPaginate
-                pageCount={pageCount}
-                onPageChange={handlePageClick}
-                activeClassName={'item active-pagination'}
-                breakClassName={'item break-me '}
-                breakLabel="..."
-                containerClassName={'pagination'}
-                disabledClassName={'disabled-page'}
-                disabledLinkClassName={'disabled-link'}
-                marginPagesDisplayed={4}
-                nextClassName={'item next'}
-                nextLabel={<MdNavigateNext size={25} />}
-                previousClassName={'item previous'}
-                previousLabel={<MdNavigateBefore size={25} />}
-                pageClassName={'item pagination-page '}
-                // forcePage={page - 1}
-              />
-            )}
-          </div>
+        </div>
+        <div className="react__pagination">
+          {!!pageCount && (
+            <ReactPaginate
+              pageCount={pageCount}
+              onPageChange={handlePageClick}
+              activeClassName={'item active-pagination'}
+              breakClassName={'item break-me '}
+              breakLabel="..."
+              containerClassName={'pagination'}
+              disabledClassName={'disabled-page'}
+              disabledLinkClassName={'disabled-link'}
+              marginPagesDisplayed={4}
+              nextClassName={'item next'}
+              nextLabel={<MdNavigateNext size={25} />}
+              previousClassName={'item previous'}
+              previousLabel={<MdNavigateBefore size={25} />}
+              pageClassName={'item pagination-page '}
+              // forcePage={page - 1}
+            />
+          )}
         </div>
       </div>
     </div>
