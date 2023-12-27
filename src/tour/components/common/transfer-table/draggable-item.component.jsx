@@ -3,7 +3,7 @@ import { CSS } from '@dnd-kit/utilities';
 import React from 'react';
 import { RxDragHandleHorizontal } from 'react-icons/rx';
 
-export const DraggableItem = ({ i, location }) => {
+export const DraggableItem = ({ i, item }) => {
   const {
     attributes,
     listeners,
@@ -13,7 +13,7 @@ export const DraggableItem = ({ i, location }) => {
     isDragging,
     isOver
   } = useSortable({
-    id: location?.sortOrder
+    id: item?.sortOrder
     // transition: {
     //   duration: 150, // milliseconds
     //   easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
@@ -48,7 +48,7 @@ export const DraggableItem = ({ i, location }) => {
       </td>
 
       <td {...attributes} {...listeners}>
-        {location?.locationName}
+        {item?.name}
       </td>
 
       <td className="text-center" {...attributes} {...listeners}>

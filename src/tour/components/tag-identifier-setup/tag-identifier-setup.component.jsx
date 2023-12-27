@@ -6,7 +6,7 @@ export const TagIdentifierSetup = () => {
   const [tagIdentifiers, setTagIdentifiers] = useState([]);
   const [selectedTagIdentifierId, setSelectedTagIdentifierId] = useState(null);
 
-  const { data: dataLocations } = useTourQuery(
+  const { data: dataLocations, isLoading: isFirstTableLoading } = useTourQuery(
     ['location-dropdown-data'],
     `/locations/locationDropdown`
   );
@@ -94,7 +94,7 @@ export const TagIdentifierSetup = () => {
           //       ) === -1
           // )
         }
-        primaryListUniqueKey="id"
+        isFirstTableLoading={isFirstTableLoading}
         secondTableTitle="Tag Sorted Locations"
         secondTableData={
           isTagSortedLocationsFetchSuccess
@@ -105,7 +105,6 @@ export const TagIdentifierSetup = () => {
               )
             : []
         }
-        secondaryListUniqueKey="locationId"
         isSecondTableLoading={isTagSortedLocationsLoading}
       />
     </div>
