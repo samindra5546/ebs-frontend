@@ -247,7 +247,7 @@ const SpecialOffers = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {specialOffersId ? 'Update' : 'Add'} Special Offers
+                {specialOffersId ? 'Update' : 'Create'} Special Offers
               </h4>
             </div>
             <div className="card-body">
@@ -255,6 +255,7 @@ const SpecialOffers = () => {
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
+                      {/* Special Offers Name */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -278,30 +279,7 @@ const SpecialOffers = () => {
                           )}
                         </div>
                       </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-description">
-                          Description
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <textarea
-                            className="form-txtarea form-control"
-                            id="val-description"
-                            name="val-description"
-                            rows="3"
-                            placeholder="Add description...."
-                            {...register('description')}></textarea>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.description?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
+                      {/* Platform Types */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -333,26 +311,7 @@ const SpecialOffers = () => {
                         </div>
                       </div>
 
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isActive">
-                          Status
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              defaultChecked
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id="isActive"
-                              {...register('isActive')}
-                            />
-                          </div>
-                        </div>
-                      </div>
-
+                      {/* Service Code */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -383,30 +342,7 @@ const SpecialOffers = () => {
                           )}
                         </div>
                       </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-web-url">
-                          Web URL
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="url"
-                            className="form-control"
-                            id="val-web-url"
-                            name="val-web-url"
-                            placeholder="Enter web URL"
-                            {...register('webUrl')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.webUrl?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                      {/* is trending  */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -431,6 +367,98 @@ const SpecialOffers = () => {
                           </div>
                         </div>
                       </div>
+                      {/* status  */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="isActive">
+                          Status
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              defaultChecked
+                              className="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="isActive"
+                              {...register('isActive')}
+                            />
+                            <label
+                              className="form-check-label"
+                              htmlFor="isTrending">
+                              Active
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
+                      {/* Web URL */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-web-url">
+                          Web URL
+                          <span className="text-danger ps-1">*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="url"
+                            className="form-control"
+                            id="val-web-url"
+                            name="val-web-url"
+                            placeholder="Enter web URL"
+                            {...register('webUrl')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.webUrl?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* Description */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-description">
+                          Description
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <textarea
+                            className="form-txtarea form-control"
+                            id="val-description"
+                            name="val-description"
+                            rows="3"
+                            placeholder="Type description here..."
+                            {...register('description')}></textarea>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.description?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* image  */}
+                      <div className="form-group mb-3 row">
+                        <label className="col-lg-4 col-form-label">
+                          Image
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-7">
+                          <ImageDropzone
+                            control={control}
+                            lengthInfo={`(Recommended size: Width: ${SpecialOfferImageWidth}px X Height: ${SpecialOfferImageHeight}px)`}
+                            aspectRatioInfo={6 / 2}
+                            registerName={'image'}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
+                      {/* action  */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!specialOffersId ? (
@@ -467,24 +495,6 @@ const SpecialOffers = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Image
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-8">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Recommended size: Width: ${SpecialOfferImageWidth}px X Height: ${SpecialOfferImageHeight}px)`}
-                            aspectRatioInfo={
-                              SpecialOfferImageWidth / SpecialOfferImageHeight
-                            }
-                            registerName={'image'}
-                          />
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 </form>
               </div>
@@ -517,4 +527,3 @@ const SpecialOffers = () => {
 };
 
 export default SpecialOffers;
-

@@ -200,7 +200,8 @@ const CodAssignInquiry = () => {
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">
-            {!codAssignForUpdate?.assignedUserId ? 'Add' : 'Update'} Assign User
+            {!codAssignForUpdate?.assignedUserId ? 'Create' : 'Update'} Assign
+            User
           </h4>
         </div>
         <div className="card-body">

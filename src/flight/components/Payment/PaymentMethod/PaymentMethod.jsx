@@ -248,7 +248,7 @@ const PaymentMethod = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {paymentMethodId ? 'Update' : 'Add'} Payment Method
+                {paymentMethodId ? 'Update' : 'Create'} Payment Method
               </h4>
             </div>
             <div className="card-body">

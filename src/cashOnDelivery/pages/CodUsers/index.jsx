@@ -265,7 +265,7 @@ const CodUsers = () => {
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">
-            {!codUserForUpdate?.id ? 'Add' : 'Update'} Cash on Delivery User
+            {!codUserForUpdate?.id ? 'Create' : 'Update'} Cash on Delivery User
           </h4>
         </div>
         <div className="card-body">
