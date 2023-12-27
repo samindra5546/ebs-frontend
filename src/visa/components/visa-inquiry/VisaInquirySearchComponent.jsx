@@ -9,7 +9,7 @@ import React from 'react';
 import { InquiryStatuses } from '../../../tour/components/tour-inquiry/InquiryStatuses';
 
 export const VisaInquirySearchComponent = ({
-  isModalOpen,
+  isModalOpen = false,
   setIsModalOpen,
   setSearchState,
   inquiryNumbers = [],
