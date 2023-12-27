@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
@@ -12,11 +11,10 @@ import Swal from 'sweetalert2';
 import useCodUpdate from '../../hooks/useCodUpdate';
 
 const CodPayment = () => {
-  const [show, setShow] = useState(false);
-  const [queryFilters, setQueryFilters] = useState('');
+  const [queryFilters, setQueryFilters] = useState('isCashHandOver=false');
   const [paymnetId, setPaymentId] = useState(null);
 
-  const { page, size, rollbackPageByRecords, searchParam } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   const { data: { data: cashOnDeliveryUser = [] } = {} } = useQuery([
     '/api/CashOnDeliveryUser/DropdownForCashOnDeliveryUsers'
@@ -24,11 +22,11 @@ const CodPayment = () => {
 
   const isCashReceivedOptions = [
     {
-      name: 'Yes',
+      name: 'Received',
       id: 'true'
     },
     {
-      name: 'No',
+      name: 'Not Received',
       id: 'false'
     }
   ];
@@ -56,20 +54,18 @@ const CodPayment = () => {
     },
     {
       field: 'codUserName',
-      headerName: 'COD User ID?'
+      headerName: 'COD User'
     },
     {
       field: 'isCashReceived',
-      headerName: 'Is Cash Received?',
-      renderCell: ({ value }) => (value ? 'Yes' : 'No')
+      renderCell: ({ value }) => (value ? 'Received' : 'Not Received')
     },
     {
       field: 'cashReceivedByUserName',
-      headerName: 'Cash Received By?'
+      headerName: 'Cash Received By'
     },
     {
       field: 'cashReceivedDate',
-      headerName: 'Cash Received Date?',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
@@ -81,15 +77,16 @@ const CodPayment = () => {
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
         return (
-          <div className="d-flex gap-1 justify-content-center">
-            <button
-              className="btn btn-secondary shadow btn-xs sharp me-1"
-              title="Mark As Payment"
-              onClick={() => handleIPaymentUpdate(row?.id)}
-              disabled={row?.isCashReceived}>
-              <i className="fa-solid fa-money-check-dollar"></i>
-            </button>
-          </div>
+          !row?.isCashReceived && (
+            <div className="d-flex gap-1 justify-content-center">
+              <button
+                className="btn btn-secondary shadow btn-xs sharp me-1"
+                title="Mark As Payment"
+                onClick={() => handleIPaymentUpdate(row?.id)}>
+                <i className="fa-solid fa-money-check-dollar"></i>
+              </button>
+            </div>
+          )
         );
       }
     }
@@ -102,7 +99,8 @@ const CodPayment = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: isCashReceivedOptions,
-        isClearable: true
+        isClearable: true,
+        defaultValue: 'false'
       }
     },
     {
@@ -112,6 +110,9 @@ const CodPayment = () => {
         options: cashOnDeliveryUser,
         isClearable: true
       }
+    },
+    {
+      name: 'bookingCode'
     }
   ];
 
@@ -121,7 +122,7 @@ const CodPayment = () => {
     refetch
   } = useQuery(
     [
-      `/api/CashOnDeliveryPaymentReceive/GetPaymentReceiveList?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`,
+      `/api/CashOnDeliveryPaymentReceive/GetPaymentReceiveList?PageNumber=${page}&PageSize=${size}&${queryFilters}`,
       queryFilters
     ],
     {
@@ -159,42 +160,17 @@ const CodPayment = () => {
     setPaymentId(null);
   };
 
-  const toggleFilterMenu = () => {
-    setShow((prev) => {
-      if (!prev) {
-        return true;
-      }
-
-      setQueryFilters('');
-      return false;
-    });
-  };
-
   return (
     <div>
-      <PageTitle activeMenu="COD Payment" motherMenu="Configuration" />
+      <PageTitle activeMenu="Payment Received" motherMenu="Configuration" />
 
       <div className="card">
         <div className="card-header d-block">
           <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">COD Payment</h4>
-            <div className="d-flex gap-2 align-items-center">
-              <TableSearchBar placeholderText="Booking Code" />
-              <button
-                className={`action-btn-rounded ${
-                  show ? 'bg-danger' : 'bg-primary'
-                }`}
-                onClick={toggleFilterMenu}>
-                <i
-                  className={`fa ${
-                    show ? 'fa-times' : 'fa-filter'
-                  } text-white fs-5 d-block`}
-                />
-              </button>
-            </div>
+            <h4 className="card-title">Payment Received</h4>
           </div>
           <FilterFormBuilder
-            show={show}
+            show={true}
             searchFields={searchFields}
             setQueryFilters={setQueryFilters}
           />
