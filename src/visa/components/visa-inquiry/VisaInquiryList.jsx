@@ -1,5 +1,5 @@
 import { createColumnHelper } from '@tanstack/react-table';
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { declineConfirmation } from '../../../tour/tour-utils/swal';
@@ -19,15 +19,19 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
+import useVisaUrlPagination from '../../hooks/useVisaUrlPagination';
+import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
+  const { page, size, setPage, setSize, setPagination } =
+    useVisaUrlPagination();
   const columnHelper = createColumnHelper();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [visaInquiryId, setVisaInquiryId] = useState(null);
   const [searchedResult, setSearchedResult] = useState([]);
   const [isSearchOn, setIsSearchOn] = useState(false);
+  const [searchParam, setSearchParam] = useState({});
   const initialSearchState = {
     inquiryId: null,
     name: null,
@@ -38,23 +42,26 @@ const VisaInquiryList = () => {
 
   const [searchState, setSearchState] = useState(initialSearchState);
 
-  const { mutate } = useVisaPost(
-    `/visaInquiries/search?page=${1}&size=${1000}`,
-    {
-      onSuccess: (data) => {
-        setIsModalOpen(false);
-        setSearchedResult(data?.data?.content);
-      }
+  const {
+    mutate,
+    data: allVisaInquiries,
+    isLoading: visaInquiriesLoading
+  } = useVisaPost(`/visaInquiries/search?page=${page}&size=${size}`, {
+    isDisableToaster: true,
+    onSuccess: (data) => {
+      const { content, ...rest } = data?.data;
+      setPagination(rest);
+      setIsModalOpen(false);
     }
-  );
+  });
 
   const {
     data: visaInquiries,
     isLoading: visaInquiryLoading,
     refetch: visaInquiryRefetch
   } = useVisaQuery(
-    [`visa-inquiry`],
-    `/visaInquiries?page=${1}&size=${1000}`
+    [`visa-inquiry`, page, size],
+    `/visaInquiries?page=${page}&size=${size}`
     // `/tourInquiries?page=${1}&size=${1000}`
   );
 
@@ -144,6 +151,18 @@ const VisaInquiryList = () => {
     fromDate: null,
     toDate: null
   };
+
+  const defaultParam = {
+    isAllNull: true,
+    requestId: null,
+    country: null,
+    visaModeId: null,
+    customerName: null,
+    status: null,
+    startDate: null,
+    endDate: null
+  };
+
   const {
     handleSubmit,
     control,
@@ -156,36 +175,44 @@ const VisaInquiryList = () => {
   });
 
   const onSubmit = (data) => {
-    const searchParam = {};
-    data?.inquiryNumber
-      ? (searchParam.requestId = data?.inquiryNumber?.map((item) => item?.id))
-      : (searchParam.requestId = null);
-    data?.country
-      ? (searchParam.countryId = data?.country?.map((item) => item?.id))
-      : (searchParam.countryId = null);
-    data?.mode
-      ? (searchParam.visaModeId = data?.mode)
-      : (searchParam.visaModeId = null);
-    data?.name
-      ? (searchParam.customerName = data?.name?.map((item) => item?.name))
-      : (searchParam.customerName = null);
-    data?.status
-      ? (searchParam.status = data?.status?.map((item) => item?.value))
-      : (searchParam.status = null);
+    const params = {};
+    data?.inquiryNumber && data?.inquiryNumbers?.length > 0
+      ? (params.requestId = data?.inquiryNumber?.map((item) => item?.id))
+      : (params.requestId = null);
+    data?.country && data?.country?.length > 0
+      ? (params.countryId = data?.country?.map((item) => item?.id))
+      : (params.countryId = null);
+    data?.mode ? (params.visaModeId = data?.mode) : (params.visaModeId = null);
+    data?.name && data?.name?.length > 0
+      ? (params.customerName = data?.name?.map((item) => item?.name))
+      : (params.customerName = null);
+    data?.status && data?.status?.length > 0
+      ? (params.status = data?.status?.map((item) => item?.value))
+      : (params.status = null);
     data?.fromDate
-      ? (searchParam.startDate = new Date(data?.fromDate).toISOString())
-      : (searchParam.startDate = null);
+      ? (params.startDate = new Date(data?.fromDate).toISOString())
+      : (params.startDate = null);
     data?.toDate
-      ? (searchParam.endDate = new Date(data?.toDate).toISOString())
-      : (searchParam.endDate = null);
-    mutate(searchParam);
+      ? (params.endDate = new Date(data?.toDate).toISOString())
+      : (params.endDate = null);
+    setSearchParam(params);
     setIsSearchOn(true);
+    setPage(1);
+    setSize(10);
+    mutate(params);
   };
 
+  const refetchSearchResult = () => {
+    isSearchOn ? mutate(searchParam) : mutate(defaultParam);
+  };
+
+  useEffect(() => {
+    refetchSearchResult();
+  }, [page, size, isSearchOn]);
   const resetForm = () => {
-    setSearchState(initialSearchState);
+    setPage(1);
+    setSize(10);
     reset(advanceSearchDefault);
-    setSearchedResult([]);
     setIsSearchOn(false);
   };
 
@@ -387,10 +414,11 @@ const VisaInquiryList = () => {
               <i className="fa fa-filter"></i>
             </Button>
           </div>
-          <CustomTourTableClient
+          <CustomVisaTableClient
             columns={VisaInquiryColumns}
-            data={isSearchOn ? searchedResult : visaInquiries?.content}
+            data={allVisaInquiries?.data?.content || []}
             title="Visa Inquiry List"
+            serverPagination
           />
         </>
       )}

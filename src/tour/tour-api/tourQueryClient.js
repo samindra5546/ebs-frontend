@@ -48,7 +48,9 @@ mutation function. */
 export const useTourPost = (apiEndPoint, options = {}, config) =>
   useMutation(
     (payload) =>
-      mutationToaster(tourBackEnd.post(apiEndPoint, payload, config)),
+      options?.isDisableToaster
+        ? tourBackEnd.post(apiEndPoint, payload, config)
+        : mutationToaster(tourBackEnd.post(apiEndPoint, payload, config)),
     {
       ...options,
       onSuccess: (res) => {
@@ -98,4 +100,3 @@ export const useTourPostFile = (apiEndPoint, options = {}, config) =>
       }
     }
   );
-

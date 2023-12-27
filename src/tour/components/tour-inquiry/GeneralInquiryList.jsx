@@ -4,7 +4,7 @@ import {
   useTourQuery
 } from '../../tour-api/tourQueryClient';
 import { createColumnHelper } from '@tanstack/react-table';
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { declineConfirmation } from '../../tour-utils/swal';
@@ -21,18 +21,14 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 
-const GeneralInquiryList = ({
-  allGeneralInquiries,
-  refetch,
-  isModalOpen,
-  setIsModalOpen
-}) => {
+const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   const navigate = useNavigate();
   const columnHelper = createColumnHelper();
   const [generalInquiryId, setGeneralInquiryId] = useState(null);
-  const [searchedResult, setSearchedResult] = useState([]);
   const [isSearchOn, setIsSearchOn] = useState(false);
-  const { page: page, size: size } = useTourUrlPagination();
+  const [searchParam, setSearchParam] = useState({});
+  const { page, size, setPage, setSize, setPagination } =
+    useTourUrlPagination();
   const [searchState, setSearchState] = useState({
     inquiryId: '',
     bookingNumber: '',
@@ -42,7 +38,6 @@ const GeneralInquiryList = ({
     location: '',
     inquiryStatus: ''
   });
-
   const customerTypes = {
     New: 'Pending',
     Lead: 'Reminder',
@@ -50,15 +45,24 @@ const GeneralInquiryList = ({
     Closed: 'Closed',
     Booked: 'Booked'
   };
-
-  console.log(searchState);
+  const defaultParam = {
+    isAllNull: true,
+    inquiryId: null,
+    inquiryLocation: null,
+    mobileNumber: null,
+    name: null,
+    packageId: null,
+    status: null,
+    startDate: null,
+    endDate: null
+  };
   //decline mutate
   const { mutate: generalInquiryDeclineMutate } = useTourPatch(
     `tourInquiries/decline/${generalInquiryId}`,
     {
       onSuccess: () => {
         Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success');
-        refetch();
+        refetchGeneralInquiryList();
         setGeneralInquiryId(null);
       }
     }
@@ -123,7 +127,7 @@ const GeneralInquiryList = ({
             value !== null &&
             value !== undefined &&
             Array.isArray(value) &&
-            !value.length === 0
+            value.length !== 0
           );
         });
         if (values.fromDate && !values.toDate) {
@@ -180,49 +184,62 @@ const GeneralInquiryList = ({
 
   const resetForm = () => {
     reset(advanceSearchDefault);
-    setSearchedResult([]);
+    setPage(1);
+    setSize(10);
     setIsSearchOn(false);
   };
 
-  const { mutate } = useTourPost(
+  const {
+    mutate,
+    data: allGeneralInquiries,
+    isLoading: generalInquiriesLoading
+  } = useTourPost(
     `/tourInquiries/generalInquiries/search?page=${page}&size=${size}`,
     {
+      isDisableToaster: true,
       onSuccess: (data) => {
+        const { content, ...rest } = data?.data;
+        setPagination(rest);
         setIsModalOpen(false);
-        setSearchedResult(data?.data?.content);
       }
     }
   );
   const onSubmit = (data) => {
-    console.log(searchState);
-    console.log(data);
-    const searchParam = {};
-    data?.inquiryNumber
-      ? (searchParam.inquiryId = data?.inquiryNumber?.map((item) => item?.id))
-      : (searchParam.inquiryId = null);
-    data?.location
-      ? (searchParam.inquiryLocation = data?.location?.map(
-          (item) => item?.value
-        ))
-      : (searchParam.inquiryLocation = null);
-    data?.mobile
-      ? (searchParam.mobileNumber = data?.mobile?.map((item) => item?.value))
-      : (searchParam.mobileNumber = null);
-    data?.name
-      ? (searchParam.name = data?.name?.map((item) => item?.value))
-      : (searchParam.name = null);
-    data?.status
-      ? (searchParam.status = data?.status?.map((item) => item?.value))
-      : (searchParam.status = null);
+    const params = {};
+    data?.inquiryNumber && data?.inquiryNumber?.length > 0
+      ? (params.inquiryId = data?.inquiryNumber?.map((item) => item?.id))
+      : (params.inquiryId = null);
+    data?.location && data?.location?.length > 0
+      ? (params.inquiryLocation = data?.location?.map((item) => item?.value))
+      : (params.inquiryLocation = null);
+    data?.mobile && data?.mobile?.length > 0
+      ? (params.mobileNumber = data?.mobile?.map((item) => item?.value))
+      : (params.mobileNumber = null);
+    data?.name && data?.name?.length > 0
+      ? (params.name = data?.name?.map((item) => item?.value))
+      : (params.name = null);
+    data?.status && data?.status?.length > 0
+      ? (params.status = data?.status?.map((item) => item?.value))
+      : (params.status = null);
     data?.fromDate
-      ? (searchParam.startDate = new Date(data?.fromDate).toISOString())
-      : (searchParam.startDate = null);
+      ? (params.startDate = new Date(data?.fromDate).toISOString())
+      : (params.startDate = null);
     data?.toDate
-      ? (searchParam.endDate = new Date(data?.toDate).toISOString())
-      : (searchParam.endDate = null);
-    mutate(searchParam);
+      ? (params.endDate = new Date(data?.toDate).toISOString())
+      : (params.endDate = null);
     setIsSearchOn(true);
+    setSearchParam(params);
+    setPage(1);
+    setSize(10);
+    mutate(params);
   };
+
+  const refetchGeneralInquiryList = () => {
+    isSearchOn ? mutate(searchParam) : mutate(defaultParam);
+  };
+  useEffect(() => {
+    refetchGeneralInquiryList();
+  }, [page, size, isSearchOn]);
 
   //action function
   const generalInquiryActionFn = (row) => {
@@ -370,12 +387,14 @@ const GeneralInquiryList = ({
         onSubmit={onSubmit}
         errors={errors}
       />
-      <CustomTourTableClient
-        columns={GeneralInquiryColumns}
-        data={isSearchOn ? searchedResult : allGeneralInquiries?.content}
-        title="General Inquiry List"
-        serverPagination={true}
-      />
+      {!generalInquiriesLoading && (
+        <CustomTourTableClient
+          columns={GeneralInquiryColumns}
+          data={allGeneralInquiries?.data?.content}
+          title="General Inquiry List"
+          serverPagination={true}
+        />
+      )}
     </Fragment>
   );
 };

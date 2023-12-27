@@ -11,7 +11,9 @@ export const AdvanceSearchBookingComponent = ({
   setIsModalOpen,
   setSearchState,
   setIsDateSelected,
+  isDateSelected,
   bookingDateSelected,
+  setBookingDateSelected,
   bookingNumbers = [],
   inquiryNumbers = [],
   inquiryLocations = [],
@@ -183,12 +185,14 @@ export const AdvanceSearchBookingComponent = ({
                         <div className="form-check form-check-inline cursor-pointer">
                           <input
                             className="form-check-input me-0"
-                            type="checkbox"
-                            value={bookingDateSelected}
+                            type="radio"
+                            value={false}
+                            defaultChecked={false}
                             checked={value === false}
                             onChange={() => {
                               onChange(false);
                               setIsDateSelected(true);
+                              setBookingDateSelected(true);
                             }}
                             id="isBookingDate1"
                           />
@@ -201,12 +205,14 @@ export const AdvanceSearchBookingComponent = ({
                         <div className="form-check form-check-inline cursor-pointer">
                           <input
                             className="form-check-input me-0"
-                            type="checkbox"
-                            value={!bookingDateSelected}
+                            type="radio"
+                            value={true}
                             checked={value === true}
+                            defaultChecked={false}
                             onChange={() => {
                               onChange(true);
                               setIsDateSelected(true);
+                              setBookingDateSelected(false);
                             }}
                             id="isBookingDate2"
                           />

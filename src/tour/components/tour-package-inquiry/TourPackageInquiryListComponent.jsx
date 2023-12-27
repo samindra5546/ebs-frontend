@@ -33,10 +33,15 @@ const TourPackageInquiryListComponent = () => {
   const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
-  const [queryState, setQueryState] = useState(0);
-  const [searchedResult, setSearchedResult] = useState([]);
   const [isSearchOn, setIsSearchOn] = useState(false);
-  const { page: page, size: size } = useTourUrlPagination();
+  const [searchParam, setSearchParam] = useState({});
+  const {
+    page: page,
+    size: size,
+    setPage,
+    setSize,
+    setPagination
+  } = useTourUrlPagination();
   const [searchState, setSearchState] = useState({
     inquiryId: '',
     bookingNumber: '',
@@ -46,6 +51,18 @@ const TourPackageInquiryListComponent = () => {
     location: '',
     inquiryStatus: ''
   });
+
+  const defaultParam = {
+    isAllNull: true,
+    inquiryId: null,
+    inquiryLocation: null,
+    mobileNumber: null,
+    name: null,
+    packageId: null,
+    status: null,
+    startDate: null,
+    endDate: null
+  };
 
   const { data: inquiryNumbers } = useTourQuery(
     [searchState?.inquiryId, hajjUmrahPackage],
@@ -111,7 +128,7 @@ const TourPackageInquiryListComponent = () => {
             value !== null &&
             value !== undefined &&
             Array.isArray(value) &&
-            !value.length === 0
+            value.length !== 0
           );
         });
         if (values.fromDate && !values.toDate) {
@@ -169,56 +186,72 @@ const TourPackageInquiryListComponent = () => {
 
   const resetForm = () => {
     reset(advanceSearchDefault);
-    setSearchedResult([]);
+    setPage(1);
+    setSize(10);
     setIsSearchOn(false);
   };
 
-  const { mutate } = useTourPost(
+  const {
+    mutate,
+    data: tourPackageInquiries,
+    isLoading: tourPackageInquiriesLoading
+  } = useTourPost(
     `/tourInquiries/tourPackageInquiries/search?page=${page}&size=${size}
     &isUmrah=${hajjUmrahPackage}`,
     {
+      isDisableToaster: true,
       onSuccess: (data) => {
+        const { content, ...rest } = data?.data;
+        setPagination(rest);
         setIsModalOpen(false);
-        setSearchedResult(data?.data?.content);
       }
     }
   );
   const onSubmit = (data) => {
-    const searchParam = {};
-    data?.inquiryNumber
-      ? (searchParam.inquiryId = data?.inquiryNumber?.map((item) => item?.id))
-      : (searchParam.inquiryId = null);
-    data?.location
-      ? (searchParam.inquiryLocation = data?.location?.map(
-          (item) => item?.value
-        ))
-      : (searchParam.inquiryLocation = null);
-    data?.mobile
-      ? (searchParam.mobileNumber = data?.mobile?.map((item) => item?.value))
-      : (searchParam.mobileNumber = null);
-    data?.name
-      ? (searchParam.name = data?.name?.map((item) => item?.value))
-      : (searchParam.name = null);
-    data?.package
-      ? (searchParam.packageId = data?.package?.map((item) => item?.id))
-      : (searchParam.packageId = null);
-    data?.status
-      ? (searchParam.status = data?.status?.map((item) => item?.value))
-      : (searchParam.status = null);
+    const params = {};
+    data?.inquiryNumber && data?.inquiryNumber?.length > 0
+      ? (params.inquiryId = data?.inquiryNumber?.map((item) => item?.id))
+      : (params.inquiryId = null);
+    data?.location && data?.location?.length > 0
+      ? (params.inquiryLocation = data?.location?.map((item) => item?.value))
+      : (params.inquiryLocation = null);
+    data?.mobile && data?.mobile?.length > 0
+      ? (params.mobileNumber = data?.mobile?.map((item) => item?.value))
+      : (params.mobileNumber = null);
+    data?.name && data?.name?.length > 0
+      ? (params.name = data?.name?.map((item) => item?.value))
+      : (params.name = null);
+    data?.package && data?.package?.length > 0
+      ? (params.packageId = data?.package?.map((item) => item?.id))
+      : (params.packageId = null);
+    data?.status && data?.status?.length > 0
+      ? (params.status = data?.status?.map((item) => item?.value))
+      : (params.status = null);
     data?.fromDate
-      ? (searchParam.startDate = new Date(data?.fromDate).toISOString())
-      : (searchParam.startDate = null);
+      ? (params.startDate = new Date(data?.fromDate).toISOString())
+      : (params.startDate = null);
     data?.toDate
-      ? (searchParam.endDate = new Date(data?.toDate).toISOString())
-      : (searchParam.endDate = null);
-    mutate(searchParam);
+      ? (params.endDate = new Date(data?.toDate).toISOString())
+      : (params.endDate = null);
     setIsSearchOn(true);
+    setSearchParam(params);
+    setPage(1);
+    setSize(10);
+    mutate(params);
   };
+
+  const refetchTourPackageInquiryList = () => {
+    isSearchOn ? mutate(searchParam) : mutate(defaultParam);
+  };
+  useEffect(() => {
+    refetchTourPackageInquiryList();
+  }, [page, size, isSearchOn, hajjUmrahPackage]);
 
   const handleRadioChange = () => {
     setHajjUmrahPackage((state) => !state);
     setIsSearchOn(false);
-    setSearchedResult([]);
+    setPage(1);
+    setSize(10);
   };
 
   const customerTypes = {
@@ -228,19 +261,6 @@ const TourPackageInquiryListComponent = () => {
     Closed: 'Closed',
     Booked: 'Booked'
   };
-
-  useEffect(() => {
-    setQueryState((state) => state + 1);
-  }, [hajjUmrahPackage]);
-
-  const {
-    data: packageInquiries,
-    isLoading: allPackageInquiriesLoading,
-    refetch: tourPackageRefetch
-  } = useTourQuery(
-    ['packageQueryManual', queryState],
-    `/tourInquiries/getAllInquiriesByInquiryFor?page=${page}&size=${size}&isUmrah=${hajjUmrahPackage}`
-  );
 
   // decline mutate
   const {
@@ -253,7 +273,7 @@ const TourPackageInquiryListComponent = () => {
         `Tour Package Inquiry has been declined.`,
         'success'
       );
-      tourPackageRefetch();
+      refetchTourPackageInquiryList();
       setTourPackageInquiryId(null);
     }
   });
@@ -475,10 +495,10 @@ const TourPackageInquiryListComponent = () => {
           onSubmit={onSubmit}
           errors={errors}
         />
-        {!allPackageInquiriesLoading && (
+        {!tourPackageInquiriesLoading && (
           <CustomTourTableClient
             columns={PackageInquiryColumns}
-            data={isSearchOn ? searchedResult : packageInquiries?.content}
+            data={tourPackageInquiries?.data?.content || []}
             title="Tour Package Inquiry List"
             serverPagination={true}
           />

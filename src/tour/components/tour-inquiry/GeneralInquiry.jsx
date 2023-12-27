@@ -6,24 +6,7 @@ import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { Button } from 'react-bootstrap';
 
 export const GeneralInquiry = () => {
-  const { page, size, setPage, setSize, rollbackPageByRecords } =
-    useTourUrlPagination();
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const {
-    data: generalInquiries,
-    isLoading: generalInquiriesLoading,
-    refetch: generalInquiryRefetch
-  } = useTourQuery(
-    [`general-inquiry`, page, size],
-    // `/tourInquiries?page=${page}&size=${size}`,
-    `/tourInquiries?page=${1}&size=${1000}`,
-    {
-      onSuccess: (data) => {
-        rollbackPageByRecords(data?.content);
-      }
-    }
-  );
 
   return (
     <Fragment>
@@ -44,15 +27,8 @@ export const GeneralInquiry = () => {
         <div className="col-lg-12">
           <div className="card">
             <GeneralInquiryList
-              allGeneralInquiries={generalInquiries}
-              refetch={generalInquiryRefetch}
-              allGeneralInquiriesLoading={generalInquiriesLoading}
               isModalOpen={isModalOpen}
               setIsModalOpen={setIsModalOpen}
-              // page={page}
-              // size={size}
-              // setPage={setPage}
-              // setSize={setSize}
             />
           </div>
         </div>
