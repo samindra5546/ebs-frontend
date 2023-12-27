@@ -7,12 +7,13 @@ import { prettyDateTime } from '../../../utilities/dateFormatter';
 import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import { useQuery } from '@tanstack/react-query';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const CodPayment = () => {
-  const [allCodPayment] = useState(null);
-  const [allCodPaymentLoading] = useState(null);
   const [show, setShow] = useState(false);
   const [queryFilters, setQueryFilters] = useState('');
+
+  const { page, size, rollbackPageByRecords, searchParam } = useUrlPagination();
 
   const { data: { data: cashOnDeliveryUser = [] } = {} } = useQuery([
     '/api/CashOnDeliveryUser/DropdownForCashOnDeliveryUsers'
@@ -75,9 +76,9 @@ const CodPayment = () => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
+              className="btn btn-secondary shadow btn-xs sharp me-1"
               title="Mark As Payment">
-              <i className="fas fa-edit"></i>
+              <i className="fa-solid fa-money-check-dollar"></i>
             </button>
           </div>
         );
@@ -103,6 +104,21 @@ const CodPayment = () => {
       }
     }
   ];
+
+  const {
+    data: { data: allCodPaymentData = {} } = {},
+    isLoading: allCodPaymentLoading
+  } = useQuery(
+    [
+      `/api/CashOnDeliveryPaymentReceive/GetPaymentReceiveList?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`,
+      queryFilters
+    ],
+    {
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      }
+    }
+  );
 
   const toggleFilterMenu = () => {
     setShow((prev) => {
@@ -148,13 +164,13 @@ const CodPayment = () => {
         <div className="card-body">
           <CustomTable
             columns={tableColumns}
-            data={allCodPayment?.data}
+            data={allCodPaymentData?.data}
             tableLoading={allCodPaymentLoading}
           />
 
           <TablePagination
-            totalPages={allCodPayment?.totalPages}
-            totalRecords={allCodPayment?.totalRecords}
+            totalPages={allCodPaymentData?.totalPages}
+            totalRecords={allCodPaymentData?.totalRecords}
           />
         </div>
       </div>
