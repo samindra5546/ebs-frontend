@@ -1,6 +1,4 @@
-import { createColumnHelper } from '@tanstack/react-table';
 import React, { useEffect, useState } from 'react';
-import { CustomTourTableClient } from '../CustomTourTableClient';
 import { DraggableTable } from './draggable-table.component';
 import { MainTable } from './main-table.component';
 
@@ -38,6 +36,20 @@ export const TransferTable = ({
     }
   }, [firstTableData, secondTableData]);
 
+  useEffect(() => {
+    setPrimaryList(
+      primaryList?.filter((primaryItem) => {
+        let isItemAlreadyChosen = false;
+        secondaryList?.forEach((secondaryItem) => {
+          if (primaryItem?.id === secondaryItem?.id) {
+            isItemAlreadyChosen = true;
+          }
+        });
+        return isItemAlreadyChosen ? false : true;
+      })
+    );
+  }, [secondaryList]);
+
   return (
     <div className="card">
       <div className="card-body">
@@ -46,26 +58,11 @@ export const TransferTable = ({
             <MainTable
               tableTitle={firstTableTitle}
               isFirstTableLoading={isFirstTableLoading}
-              tableData={primaryList?.filter((primaryItem) => {
-                let isItemAlreadyChosen = false;
-                secondaryList?.forEach((secondaryItem) => {
-                  if (primaryItem?.id === secondaryItem?.id) {
-                    isItemAlreadyChosen = true;
-                  }
-                });
-                return isItemAlreadyChosen ? false : true;
-              })}
+              tableData={primaryList}
               setPrimaryList={setPrimaryList}
             />
           </div>
           <div className="col-lg-2 d-flex flex-column gap-2 align-items-center justify-content-center">
-            <div className="text-center">
-              <button
-                onClick={() => {}}
-                className="btn btn-primary shadow btn-sm sharp me-1">
-                <i className="fa-solid fa-arrow-left"></i>
-              </button>
-            </div>
             <div className="text-center">
               <button
                 onClick={() => {
@@ -76,6 +73,13 @@ export const TransferTable = ({
                 }}
                 className="btn btn-primary shadow btn-sm sharp me-1">
                 <i className="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+            <div className="text-center">
+              <button
+                onClick={() => {}}
+                className="btn btn-primary shadow btn-sm sharp me-1">
+                <i className="fa-solid fa-arrow-left"></i>
               </button>
             </div>
           </div>

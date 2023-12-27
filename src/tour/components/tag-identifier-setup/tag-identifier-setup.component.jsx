@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { TransferTable } from '../common/transfer-table/transfer-table.component';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { TransferTable } from '../common/transfer-table/transfer-table.component';
 
 export const TagIdentifierSetup = () => {
   const [tagIdentifiers, setTagIdentifiers] = useState([]);

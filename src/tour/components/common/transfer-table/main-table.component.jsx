@@ -1,29 +1,25 @@
 import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
-import TableLoaderSkeleton from '../table/TableLoaderSkeleton';
-import TableEmptyMessage from '../table/TableEmptyMessage';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
+import TableEmptyMessage from '../table/TableEmptyMessage';
+import TableLoaderSkeleton from '../table/TableLoaderSkeleton';
 
 export const MainTable = ({
-  tableTitle = 'Primary Table',
+  tableTitle,
   isFirstTableLoading,
   tableData,
   setPrimaryList
 }) => {
-  function handleFirstTableSelection(data) {
+  function handleFirstTableItem(item, isChecked) {
     const itemIndex = tableData?.findIndex(
-      (primaryItem) => primaryItem?.id === data?.id
+      (primaryItem) => primaryItem?.id === item?.id
     );
     setPrimaryList((prev) => {
       const newArr = prev;
-      newArr[itemIndex].checked = !newArr[itemIndex].checked;
+      newArr[itemIndex].checked = isChecked;
       return newArr;
     });
-
-    // setSelectedItems((prev) => ({
-    //   primaryList: [...prev.primaryList, newItem]
-    // }));
   }
 
   /**
@@ -79,15 +75,17 @@ export const MainTable = ({
                         <td className="text-center">
                           <div>
                             <input
-                              defaultChecked={false}
                               className="form-check-input align-bottom"
                               role="switch"
                               type="checkbox"
-                              // checked={!!row?.original?.checked}
+                              defaultChecked={false}
+                              checked={item?.checked}
                               onChange={(e) => {
-                                if (e?.currentTarget?.checked) {
-                                  handleFirstTableSelection(item);
-                                }
+                                console.log(item);
+                                handleFirstTableItem(
+                                  item,
+                                  e?.currentTarget?.checked
+                                );
                               }}
                             />
                           </div>

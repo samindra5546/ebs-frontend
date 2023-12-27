@@ -1,18 +1,17 @@
-import React, { useState } from 'react';
-import { Table } from 'react-bootstrap';
-import TableLoaderSkeleton from '../../../../flight/components/SharedLayouts/TableLoaderSkeleton';
 import { DndContext, closestCenter } from '@dnd-kit/core';
 import {
-  arrayMove,
   SortableContext,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
-import { DraggableItem } from './draggable-item.component';
-import ReactPaginate from 'react-paginate';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
+import ReactPaginate from 'react-paginate';
+import TableLoaderSkeleton from '../../../../flight/components/SharedLayouts/TableLoaderSkeleton';
+import { DraggableItem } from './draggable-item.component';
 
 export const DraggableTable = ({
-  tableTitle = 'Sort Table',
+  tableTitle,
   tableItemsLoading = true,
   items = []
 }) => {
