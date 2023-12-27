@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
@@ -11,7 +11,9 @@ export const MainTable = ({
   tableData,
   setPrimaryList
 }) => {
+  const [checked, setChecked] = useState(false);
   function handleFirstTableItem(item, isChecked) {
+    setChecked((prev) => !prev);
     const itemIndex = tableData?.findIndex(
       (primaryItem) => primaryItem?.id === item?.id
     );
