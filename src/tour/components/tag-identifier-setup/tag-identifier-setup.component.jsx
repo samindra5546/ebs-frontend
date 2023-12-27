@@ -79,21 +79,7 @@ export const TagIdentifierSetup = () => {
       </div>
       <TransferTable
         firstTableTitle="All Locations"
-        firstTableData={
-          dataLocations
-          //   ?.filter(
-          //   (location) =>
-          //     dataLocationTagSorts
-          //       ?.filter(
-          //         (locationTag) =>
-          //           locationTag?.tagIdentifierId ===
-          //           parseInt(selectedTagIdentifierId)
-          //       )
-          //       ?.findIndex(
-          //         (locationTag) => locationTag?.locationId === location?.id
-          //       ) === -1
-          // )
-        }
+        firstTableData={dataLocations}
         isFirstTableLoading={isFirstTableLoading}
         secondTableTitle="Tag Sorted Locations"
         secondTableData={

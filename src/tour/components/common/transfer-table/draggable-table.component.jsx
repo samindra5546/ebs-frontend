@@ -3,7 +3,7 @@ import {
   SortableContext,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
@@ -14,16 +14,9 @@ export const DraggableTable = ({
   tableTitle,
   tableItemsLoading = true,
   items = [],
+  secondTableCheckedItems = [],
   setSecondTableCheckedItems = () => {}
 }) => {
-  const [checkedItems, setCheckedItems] = useState([]);
-
-  useEffect(() => {
-    if (checkedItems.length > 0) {
-      setSecondTableCheckedItems(checkedItems);
-    }
-  }, [checkedItems]);
-
   const handleDragEnd = ({ active, over }) => {
     if (active?.id !== over?.id) {
       // Do array move
@@ -84,8 +77,8 @@ export const DraggableTable = ({
                         key={i}
                         i={itemOffset + i}
                         item={item}
-                        checkedItems={checkedItems}
-                        setCheckedItems={setCheckedItems}
+                        checkedItems={secondTableCheckedItems}
+                        setCheckedItems={setSecondTableCheckedItems}
                       />
                     ))}
                   </SortableContext>

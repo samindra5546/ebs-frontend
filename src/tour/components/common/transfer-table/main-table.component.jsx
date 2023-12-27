@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
@@ -10,30 +10,9 @@ export const MainTable = ({
   isFirstTableLoading,
   tableData,
   setPrimaryList = () => {},
+  firstTableCheckedItems = [],
   setFirstTableCheckedItems = () => {}
 }) => {
-  const [checkedItems, setCheckedItems] = useState([]);
-
-  function handleFirstTableItem(item, isChecked) {
-    const itemIndex = tableData?.findIndex(
-      (primaryItem) => primaryItem?.id === item?.id
-    );
-    setPrimaryList((prev) => {
-      const newArr = prev;
-      newArr[itemIndex].checked = isChecked;
-      return newArr;
-    });
-  }
-
-  useEffect(() => {
-    if (checkedItems.length > 0) {
-      setFirstTableCheckedItems(checkedItems);
-    }
-  }, [checkedItems]);
-
-  /**
-   * Table Pagination
-   */
   const [itemOffset, setItemOffset] = useState(0);
   const itemsPerPage = 10;
   const endOffset = itemOffset + itemsPerPage;
@@ -89,23 +68,18 @@ export const MainTable = ({
                               type="checkbox"
                               defaultChecked={false}
                               checked={
-                                checkedItems?.findIndex(
+                                firstTableCheckedItems?.findIndex(
                                   (itemId) => itemId === item?.id
                                 ) !== -1
                               }
                               onChange={(e) => {
-                                // console.log(item);
-                                // handleFirstTableItem(
-                                //   item,
-                                //   e?.currentTarget?.checked
-                                // );
                                 if (e?.currentTarget?.checked === true) {
-                                  setCheckedItems((prev) => [
+                                  setFirstTableCheckedItems((prev) => [
                                     ...prev,
                                     item?.id
                                   ]);
                                 } else {
-                                  setCheckedItems((prev) =>
+                                  setFirstTableCheckedItems((prev) =>
                                     prev?.filter(
                                       (itemId) => itemId !== item?.id
                                     )
@@ -141,7 +115,6 @@ export const MainTable = ({
               previousClassName={'item previous'}
               previousLabel={<MdNavigateBefore size={25} />}
               pageClassName={'item pagination-page '}
-              // forcePage={page - 1}
             />
           )}
         </div>

@@ -35,6 +35,8 @@ export const TransferTable = ({
           // checked: false
         }))
       );
+      setFirstTableCheckedItems([]);
+      setSecondTableCheckedItems([]);
     }
   }, [firstTableData, secondTableData]);
 
@@ -69,6 +71,7 @@ export const TransferTable = ({
               isFirstTableLoading={isFirstTableLoading}
               tableData={primaryList}
               setPrimaryList={setPrimaryList}
+              firstTableCheckedItems={firstTableCheckedItems}
               setFirstTableCheckedItems={setFirstTableCheckedItems}
             />
           </div>
@@ -85,8 +88,8 @@ export const TransferTable = ({
                         ) !== -1
                     )
                   ]);
+                  setSecondTableCheckedItems(firstTableCheckedItems);
                   setFirstTableCheckedItems([]);
-                  setSecondTableCheckedItems([]);
                 }}
                 className="btn btn-primary shadow btn-sm sharp me-1"
                 disabled={firstTableCheckedItems?.length <= 0}>
@@ -104,7 +107,7 @@ export const TransferTable = ({
                         ) === -1
                     )
                   ]);
-                  setFirstTableCheckedItems([]);
+                  setFirstTableCheckedItems(secondTableCheckedItems);
                   setSecondTableCheckedItems([]);
                 }}
                 className="btn btn-primary shadow btn-sm sharp me-1"
@@ -118,6 +121,7 @@ export const TransferTable = ({
               tableTitle={secondTableTitle}
               items={secondaryList}
               tableItemsLoading={isSecondTableLoading}
+              secondTableCheckedItems={secondTableCheckedItems}
               setSecondTableCheckedItems={setSecondTableCheckedItems}
             />
           </div>

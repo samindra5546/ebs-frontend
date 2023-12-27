@@ -19,10 +19,6 @@ export const DraggableItem = ({
     isOver
   } = useSortable({
     id: item?.sortOrder
-    // transition: {
-    //   duration: 150, // milliseconds
-    //   easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
-    // }
   });
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -54,7 +50,6 @@ export const DraggableItem = ({
                   prev?.filter((itemId) => itemId !== item?.id)
                 );
               }
-              console.log(checkedItems);
             }}
           />
         </div>
