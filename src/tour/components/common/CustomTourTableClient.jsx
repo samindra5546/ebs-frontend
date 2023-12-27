@@ -84,7 +84,7 @@ export const CustomTourTableClient = ({
                             {(page - 1) * size + (idx + 1)}
                           </td>
                           {row.getVisibleCells().map((cell, idx) => (
-                            <td className="sticky-col-right" key={idx}>
+                            <td key={idx}>
                               {flexRender(
                                 cell.column.columnDef.cell,
                                 cell.getContext()
@@ -134,4 +134,3 @@ const TableSearchBar = ({ value, setValue }) => {
     </div>
   );
 };
-
