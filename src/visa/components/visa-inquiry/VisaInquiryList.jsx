@@ -29,7 +29,6 @@ const VisaInquiryList = () => {
   const columnHelper = createColumnHelper();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [visaInquiryId, setVisaInquiryId] = useState(null);
-  const [searchedResult, setSearchedResult] = useState([]);
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
   const initialSearchState = {
@@ -54,16 +53,6 @@ const VisaInquiryList = () => {
       setIsModalOpen(false);
     }
   });
-
-  const {
-    data: visaInquiries,
-    isLoading: visaInquiryLoading,
-    refetch: visaInquiryRefetch
-  } = useVisaQuery(
-    [`visa-inquiry`, page, size],
-    `/visaInquiries?page=${page}&size=${size}`
-    // `/tourInquiries?page=${1}&size=${1000}`
-  );
 
   const { data: inquiryNumbers } = useVisaQuery(
     [searchState?.inquiryId],
@@ -202,12 +191,12 @@ const VisaInquiryList = () => {
     mutate(params);
   };
 
-  const refetchSearchResult = () => {
+  const refetchVisaInquiries = () => {
     isSearchOn ? mutate(searchParam) : mutate(defaultParam);
   };
 
   useEffect(() => {
-    refetchSearchResult();
+    refetchVisaInquiries();
   }, [page, size, isSearchOn]);
   const resetForm = () => {
     setPage(1);
@@ -230,7 +219,7 @@ const VisaInquiryList = () => {
     {
       onSuccess: () => {
         Swal.fire('Declined!', `Visa Inquiry has been declined.`, 'success');
-        visaInquiryRefetch();
+        refetchVisaInquiries();
         setVisaInquiryId(null);
       }
     }
@@ -404,7 +393,7 @@ const VisaInquiryList = () => {
         motherMenu="Visa Service"
         pageContent="Visa Inquiry List"
       />
-      {!visaInquiryLoading && (
+      {!visaInquiriesLoading && (
         <>
           <div className="d-flex justify-content-end mb-4">
             <Button
@@ -414,12 +403,14 @@ const VisaInquiryList = () => {
               <i className="fa fa-filter"></i>
             </Button>
           </div>
-          <CustomVisaTableClient
-            columns={VisaInquiryColumns}
-            data={allVisaInquiries?.data?.content || []}
-            title="Visa Inquiry List"
-            serverPagination
-          />
+          {!visaInquiriesLoading && (
+            <CustomVisaTableClient
+              columns={VisaInquiryColumns}
+              data={allVisaInquiries?.data?.content || []}
+              title="Visa Inquiry List"
+              serverPagination
+            />
+          )}
         </>
       )}
     </Fragment>

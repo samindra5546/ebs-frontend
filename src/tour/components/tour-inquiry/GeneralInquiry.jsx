@@ -1,8 +1,6 @@
 import React, { Fragment, useState } from 'react';
 import TourPageTitle from '../common/TourPageTitle';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import GeneralInquiryList from './GeneralInquiryList';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { Button } from 'react-bootstrap';
 
 export const GeneralInquiry = () => {

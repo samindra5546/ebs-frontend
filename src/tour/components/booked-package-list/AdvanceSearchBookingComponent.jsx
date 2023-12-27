@@ -11,8 +11,6 @@ export const AdvanceSearchBookingComponent = ({
   setIsModalOpen,
   setSearchState,
   setIsDateSelected,
-  isDateSelected,
-  bookingDateSelected,
   setBookingDateSelected,
   bookingNumbers = [],
   inquiryNumbers = [],

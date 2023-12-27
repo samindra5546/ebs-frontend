@@ -1,4 +1,4 @@
-import { useMutation, useQuery, QueryClient } from '@tanstack/react-query';
+import { QueryClient, useMutation, useQuery } from '@tanstack/react-query';
 import tourBackEnd from './tourAxiosInstance';
 import mutationToaster from '../../tour/tour-api/tourMutationToaster';
 import FileSaver from 'file-saver';

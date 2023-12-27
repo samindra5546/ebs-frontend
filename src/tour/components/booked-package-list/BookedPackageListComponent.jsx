@@ -592,7 +592,6 @@ const BookedPackageListComponent = () => {
           setSearchState={setSearchState}
           isHajj={hajjUmrahPackage}
           setIsDateSelected={setIsDateSelected}
-          bookingDateSelected={bookingDateSelected}
           setBookingDateSelected={setBookingDateSelected}
           packageNames={packageNames}
           inquiryNumbers={inquiryNumbers}
