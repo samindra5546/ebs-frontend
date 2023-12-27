@@ -3,7 +3,7 @@ import {
   SortableContext,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
@@ -13,8 +13,17 @@ import { DraggableItem } from './draggable-item.component';
 export const DraggableTable = ({
   tableTitle,
   tableItemsLoading = true,
-  items = []
+  items = [],
+  setSecondTableCheckedItems = () => {}
 }) => {
+  const [checkedItems, setCheckedItems] = useState([]);
+
+  useEffect(() => {
+    if (checkedItems.length > 0) {
+      setSecondTableCheckedItems(checkedItems);
+    }
+  }, [checkedItems]);
+
   const handleDragEnd = ({ active, over }) => {
     if (active?.id !== over?.id) {
       // Do array move
@@ -53,7 +62,7 @@ export const DraggableTable = ({
                 <th scope="col" style={{ width: '3%' }}>
                   Select
                 </th>
-                <th scope="col">Location Name</th>
+                <th scope="col">Name</th>
                 <th scope="col" style={{ width: '3%' }}>
                   Move
                 </th>
@@ -70,11 +79,13 @@ export const DraggableTable = ({
                   <SortableContext
                     items={currentItems}
                     strategy={verticalListSortingStrategy}>
-                    {currentItems?.map((location = {}, i) => (
+                    {currentItems?.map((item = {}, i) => (
                       <DraggableItem
                         key={i}
                         i={itemOffset + i}
-                        item={location}
+                        item={item}
+                        checkedItems={checkedItems}
+                        setCheckedItems={setCheckedItems}
                       />
                     ))}
                   </SortableContext>
@@ -100,7 +111,6 @@ export const DraggableTable = ({
               previousClassName={'item previous'}
               previousLabel={<MdNavigateBefore size={25} />}
               pageClassName={'item pagination-page '}
-              // forcePage={page - 1}
             />
           )}
         </div>

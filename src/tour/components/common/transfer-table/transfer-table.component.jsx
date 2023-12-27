@@ -12,6 +12,8 @@ export const TransferTable = ({
 }) => {
   const [primaryList, setPrimaryList] = useState([]);
   const [secondaryList, setSecondaryList] = useState([]);
+  const [firstTableCheckedItems, setFirstTableCheckedItems] = useState([]);
+  const [secondTableCheckedItems, setSecondTableCheckedItems] = useState([]);
 
   useEffect(() => {
     if (firstTableData?.length > 0) {
@@ -19,8 +21,8 @@ export const TransferTable = ({
         firstTableData?.map((item) => ({
           id: item?.id,
           name: item?.name,
-          sortOrder: null,
-          checked: false
+          sortOrder: null
+          // checked: false
         }))
       );
     }
@@ -29,8 +31,8 @@ export const TransferTable = ({
         secondTableData?.map((item) => ({
           id: item?.locationId,
           name: item?.locationName,
-          sortOrder: item?.sortOrder,
-          checked: false
+          sortOrder: item?.sortOrder
+          // checked: false
         }))
       );
     }
@@ -38,15 +40,22 @@ export const TransferTable = ({
 
   useEffect(() => {
     setPrimaryList(
-      primaryList?.filter((primaryItem) => {
-        let isItemAlreadyChosen = false;
-        secondaryList?.forEach((secondaryItem) => {
-          if (primaryItem?.id === secondaryItem?.id) {
-            isItemAlreadyChosen = true;
-          }
-        });
-        return isItemAlreadyChosen ? false : true;
-      })
+      firstTableData
+        ?.filter((item) => {
+          let isItemAlreadyChosen = false;
+          secondaryList?.forEach((secondaryItem) => {
+            if (item?.id === secondaryItem?.id) {
+              isItemAlreadyChosen = true;
+            }
+          });
+          return isItemAlreadyChosen ? false : true;
+        })
+        ?.map((primaryItem) => ({
+          id: primaryItem?.id,
+          name: primaryItem?.name,
+          sortOrder: null
+          // checked: false
+        }))
     );
   }, [secondaryList]);
 
@@ -60,6 +69,7 @@ export const TransferTable = ({
               isFirstTableLoading={isFirstTableLoading}
               tableData={primaryList}
               setPrimaryList={setPrimaryList}
+              setFirstTableCheckedItems={setFirstTableCheckedItems}
             />
           </div>
           <div className="col-lg-2 d-flex flex-column gap-2 align-items-center justify-content-center">
@@ -68,17 +78,37 @@ export const TransferTable = ({
                 onClick={() => {
                   setSecondaryList((prev) => [
                     ...prev,
-                    ...primaryList.filter((primaryItem) => primaryItem?.checked)
+                    ...primaryList.filter(
+                      (primaryItem) =>
+                        firstTableCheckedItems?.findIndex(
+                          (itemId) => itemId === primaryItem?.id
+                        ) !== -1
+                    )
                   ]);
+                  setFirstTableCheckedItems([]);
+                  setSecondTableCheckedItems([]);
                 }}
-                className="btn btn-primary shadow btn-sm sharp me-1">
+                className="btn btn-primary shadow btn-sm sharp me-1"
+                disabled={firstTableCheckedItems?.length <= 0}>
                 <i className="fa-solid fa-arrow-right"></i>
               </button>
             </div>
             <div className="text-center">
               <button
-                onClick={() => {}}
-                className="btn btn-primary shadow btn-sm sharp me-1">
+                onClick={() => {
+                  setSecondaryList((prev) => [
+                    ...prev.filter(
+                      (secondaryItem) =>
+                        secondTableCheckedItems?.findIndex(
+                          (itemId) => itemId === secondaryItem?.id
+                        ) === -1
+                    )
+                  ]);
+                  setFirstTableCheckedItems([]);
+                  setSecondTableCheckedItems([]);
+                }}
+                className="btn btn-primary shadow btn-sm sharp me-1"
+                disabled={secondTableCheckedItems?.length <= 0}>
                 <i className="fa-solid fa-arrow-left"></i>
               </button>
             </div>
@@ -88,6 +118,7 @@ export const TransferTable = ({
               tableTitle={secondTableTitle}
               items={secondaryList}
               tableItemsLoading={isSecondTableLoading}
+              setSecondTableCheckedItems={setSecondTableCheckedItems}
             />
           </div>
         </div>

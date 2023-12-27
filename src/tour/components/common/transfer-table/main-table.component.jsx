@@ -9,11 +9,12 @@ export const MainTable = ({
   tableTitle,
   isFirstTableLoading,
   tableData,
-  setPrimaryList
+  setPrimaryList = () => {},
+  setFirstTableCheckedItems = () => {}
 }) => {
-  const [checked, setChecked] = useState(false);
+  const [checkedItems, setCheckedItems] = useState([]);
+
   function handleFirstTableItem(item, isChecked) {
-    setChecked((prev) => !prev);
     const itemIndex = tableData?.findIndex(
       (primaryItem) => primaryItem?.id === item?.id
     );
@@ -23,6 +24,12 @@ export const MainTable = ({
       return newArr;
     });
   }
+
+  useEffect(() => {
+    if (checkedItems.length > 0) {
+      setFirstTableCheckedItems(checkedItems);
+    }
+  }, [checkedItems]);
 
   /**
    * Table Pagination
@@ -81,13 +88,29 @@ export const MainTable = ({
                               role="switch"
                               type="checkbox"
                               defaultChecked={false}
-                              checked={item?.checked}
+                              checked={
+                                checkedItems?.findIndex(
+                                  (itemId) => itemId === item?.id
+                                ) !== -1
+                              }
                               onChange={(e) => {
-                                console.log(item);
-                                handleFirstTableItem(
-                                  item,
-                                  e?.currentTarget?.checked
-                                );
+                                // console.log(item);
+                                // handleFirstTableItem(
+                                //   item,
+                                //   e?.currentTarget?.checked
+                                // );
+                                if (e?.currentTarget?.checked === true) {
+                                  setCheckedItems((prev) => [
+                                    ...prev,
+                                    item?.id
+                                  ]);
+                                } else {
+                                  setCheckedItems((prev) =>
+                                    prev?.filter(
+                                      (itemId) => itemId !== item?.id
+                                    )
+                                  );
+                                }
                               }}
                             />
                           </div>

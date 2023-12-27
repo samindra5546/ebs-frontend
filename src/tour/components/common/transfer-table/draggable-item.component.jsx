@@ -3,7 +3,12 @@ import { CSS } from '@dnd-kit/utilities';
 import React from 'react';
 import { RxDragHandleHorizontal } from 'react-icons/rx';
 
-export const DraggableItem = ({ i, item }) => {
+export const DraggableItem = ({
+  i,
+  item,
+  checkedItems = [],
+  setCheckedItems = () => {}
+}) => {
   const {
     attributes,
     listeners,
@@ -36,12 +41,20 @@ export const DraggableItem = ({ i, item }) => {
         <div>
           <input
             defaultChecked={false}
+            checked={
+              checkedItems?.findIndex((itemId) => itemId === item?.id) !== -1
+            }
             className="form-check-input align-bottom"
             type="checkbox"
             onChange={(e) => {
-              if (e?.currentTarget?.checked) {
-                console.log(e?.currentTarget?.checked);
+              if (e?.currentTarget?.checked === true) {
+                setCheckedItems((prev) => [...prev, item?.id]);
+              } else {
+                setCheckedItems((prev) =>
+                  prev?.filter((itemId) => itemId !== item?.id)
+                );
               }
+              console.log(checkedItems);
             }}
           />
         </div>
