@@ -11,6 +11,7 @@ import {
 } from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { PACKAGE_BOOKING } from '../../constants/constants';
+import TableCellLargeText from '../common/TableCellLargeText';
 
 const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
   const navigate = useNavigate();
@@ -146,13 +147,7 @@ const GeneralInquiryList = ({ allGeneralInquiries, refetch }) => {
     }),
     columnHelper.accessor('requirement', {
       header: () => <span>Requirement</span>,
-      cell: (p) => (
-        <div
-          className="text-break d-flex justify-content-center"
-          style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
-        </div>
-      )
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     }),
     columnHelper.accessor('customerTypes', {
       header: () => <span>Customer Type</span>,
