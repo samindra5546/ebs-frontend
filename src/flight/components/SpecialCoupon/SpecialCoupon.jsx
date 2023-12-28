@@ -37,6 +37,14 @@ const SpecialCoupon = () => {
     }
   );
 
+  const { data: { data: couponForUpdate } = {} } = useQuery(
+    [`/api/SpecialCoupon/Get/${specialCouponId}`],
+    {
+      enabled: !!specialCouponId,
+      onSuccess: ({ data }) => setFormValues(data)
+    }
+  );
+
   //coupon create validation schema
   const couponCreateSchema = yup
     .object({
@@ -108,7 +116,6 @@ const SpecialCoupon = () => {
     setFocus,
     reset,
     watch,
-    clearErrors,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -117,30 +124,26 @@ const SpecialCoupon = () => {
 
   const onSubmit = (data) => {
     if (specialCouponId) {
-      couponUpdateMutate({
-        ...data,
-        id: specialCouponId
-      });
+      data['id'] = specialCouponId;
+      couponUpdateMutate(data);
     } else {
       couponAddMutate(data);
     }
   };
   // coupon update handler
-  const couponUpdateHandler = (data) => {
-    setSpecialCouponId(data?.id);
-    setFormValues(data);
-    setSingleCoupon(data);
+  const couponUpdateHandler = (id) => {
+    setSpecialCouponId(id);
   };
 
   const setFormValues = (data) => {
-    clearErrors();
+    reset();
     setValue('code', data?.code);
-    setValue('discountRate', `${data.discountRate}`);
-    setValue('maximumDiscountAmount', parseFloat(data.maximumDiscountAmount));
+    setValue('discountRate', `${data?.discountRate}`);
+    setValue('maximumDiscountAmount', parseFloat(data?.maximumDiscountAmount));
     setValue('validFrom', data?.validFrom);
     setValue('validTo', data?.validTo);
-    setValue('activationStart', data.activationStart);
-    setValue('activationEnd', data.activationEnd);
+    setValue('activationStart', data?.activationStart);
+    setValue('activationEnd', data?.activationEnd);
     setValue('maximumUseLimit', data?.maximumUseLimit);
     setValue('isAllowWithCoupon', data?.isAllowWithCoupon);
     setFocus('code');
@@ -161,7 +164,7 @@ const SpecialCoupon = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {specialCouponId ? 'Update' : 'Create'} Special Coupon
+                {couponForUpdate?.id ? 'Update' : 'Create'} Special Coupon
               </h4>
             </div>
             <div className="card-body">
@@ -373,7 +376,7 @@ const SpecialCoupon = () => {
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!specialCouponId ? (
+                          {!couponForUpdate?.id ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -388,11 +391,11 @@ const SpecialCoupon = () => {
                               {couponUpdateLoading ? 'Updating...' : 'Update'}
                             </button>
                           )}
-                          {specialCouponId && (
+                          {!!couponForUpdate?.id && (
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValues(singleSpecialCoupon);
+                                setFormValues(couponForUpdate);
                               }}
                               className="btn btn-info">
                               Reset
@@ -406,7 +409,7 @@ const SpecialCoupon = () => {
                               setSingleCoupon(null);
                             }}
                             className="btn btn-danger">
-                            {specialCouponId ? 'Cancel' : 'Reset'}
+                            {couponForUpdate?.id ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
