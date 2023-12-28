@@ -175,21 +175,21 @@ const AirTicketingReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="bookingId">
+                          htmlFor="BookingCode">
                           Booking ID
                         </label>
                         <div className="col-lg-12">
                           <input
                             type="text"
                             className="form-control"
-                            id="bookingId"
-                            name="bookingId"
+                            id="BookingCode"
+                            name="BookingCode"
                             placeholder="Enter Booking ID"
-                            {...register('bookingId')}
+                            {...register('BookingCode')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.bookingId?.message}
+                              {errors.BookingCode?.message}
                             </p>
                           )}
                         </div>
