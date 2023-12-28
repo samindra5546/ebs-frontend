@@ -69,7 +69,7 @@ const useTourUrlPagination = () => {
       if (data?.pageSize) {
         params.set('size', data?.pageSize);
       }
-      if (data?.totalElements) {
+      if (data?.totalElements !== undefined) {
         params.set('total', data?.totalElements);
       }
       return params;
@@ -82,7 +82,7 @@ const useTourUrlPagination = () => {
     searchParam,
     fromDate,
     toDate,
-    total, 
+    total,
     setFromDate,
     setToDate,
     setPage,

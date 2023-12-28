@@ -1,5 +1,5 @@
 import { createColumnHelper } from '@tanstack/react-table';
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { declineConfirmation } from '../../../tour/tour-utils/swal';
@@ -19,49 +19,67 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
+import useVisaUrlPagination from '../../hooks/useVisaUrlPagination';
+import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
+  const { page, size, setPage, setSize, setPagination } =
+    useVisaUrlPagination();
   const columnHelper = createColumnHelper();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [visaInquiryId, setVisaInquiryId] = useState(null);
-  const [searchedResult, setSearchedResult] = useState([]);
   const [isSearchOn, setIsSearchOn] = useState(false);
+  const [searchParam, setSearchParam] = useState({});
+  const initialSearchState = {
+    inquiryId: null,
+    name: null,
+    mode: null,
+    country: null,
+    status: null
+  };
 
-  const { mutate } = useVisaPost(
-    `/visaInquiries/search?page=${1}&size=${1000}`,
+  const [searchState, setSearchState] = useState(initialSearchState);
+
+  const { mutate, data: allVisaInquiries } = useVisaPost(
+    `/visaInquiries/search?page=${page}&size=${size}`,
     {
+      isDisableToaster: true,
       onSuccess: (data) => {
+        const { content, ...rest } = data?.data;
+        setPagination(rest);
         setIsModalOpen(false);
-        setSearchedResult(data?.data?.content);
       }
     }
   );
 
-  const {
-    data: visaInquiries,
-    isLoading: visaInquiryLoading,
-    refetch: visaInquiryRefetch
-  } = useVisaQuery(
-    [`visa-inquiry`],
-    `/visaInquiries?page=${1}&size=${1000}`
-    // `/tourInquiries?page=${1}&size=${1000}`
+  const { data: inquiryNumbers } = useVisaQuery(
+    [searchState?.inquiryId],
+    '/visaInquiries/inquiryNumbers/DropDown',
+    { enabled: isModalOpen },
+    { inquiryNumber: searchState.inquiryId }
+  );
+
+  const { data: contactNames } = useVisaQuery(
+    [searchState?.name],
+    '/visaInquiries/contactNames/DropDown',
+    {
+      enabled: isModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
+    { contactName: searchState.name }
   );
 
   const { data: modes } = useVisaQuery(
     ['modes'],
     '/countryWiseVisaService/visaMode/dropDown',
-    {
-      enabled: isModalOpen
-    }
+    { enabled: isModalOpen }
   );
   const { data: countries } = useVisaQuery(
-    ['countries'],
-    '/countryWiseVisaService/visaCountry/dropDown',
-    {
-      enabled: isModalOpen
-    }
+    [searchState?.country],
+    '/visaInquiries/countryNames/DropDown',
+    { enabled: isModalOpen },
+    { searchText: searchState?.country }
   );
 
   const advanceSearchSchema = yup
@@ -70,14 +88,19 @@ const VisaInquiryList = () => {
       country: yup.array().of(yup.object()).optional().nullable(),
       mode: yup.number().optional().nullable(),
       name: yup.array().of(yup.object()).optional().nullable(),
-      status: yup.number().optional().nullable(),
+      status: yup.array().of(yup.object()).optional().nullable(),
       fromDate: yup.string().nullable().optional(),
       toDate: yup.string().optional().nullable()
     })
     .test({
       test: function (values, schema) {
         const nonNullFields = Object.values(values).filter((value) => {
-          return value !== null && value !== undefined;
+          return (
+            value !== null &&
+            value !== undefined &&
+            Array.isArray(value) &&
+            value.length !== 0
+          );
         });
         if (values.fromDate && !values.toDate) {
           return schema.createError({
@@ -119,6 +142,18 @@ const VisaInquiryList = () => {
     fromDate: null,
     toDate: null
   };
+
+  const defaultParam = {
+    isAllNull: true,
+    requestId: null,
+    country: null,
+    visaModeId: null,
+    customerName: null,
+    status: null,
+    startDate: null,
+    endDate: null
+  };
+
   const {
     handleSubmit,
     control,
@@ -131,35 +166,44 @@ const VisaInquiryList = () => {
   });
 
   const onSubmit = (data) => {
-    const searchParam = {};
-    data?.inquiryNumber
-      ? (searchParam.requestId = data?.inquiryNumber?.map((item) => item?.id))
-      : (searchParam.requestId = null);
-    data?.country
-      ? (searchParam.countryId = data?.country?.map((item) => item?.id))
-      : (searchParam.countryId = null);
-    data?.mode
-      ? (searchParam.visaModeId = data?.mode)
-      : (searchParam.visaModeId = null);
-    data?.name
-      ? (searchParam.customerName = data?.name?.map((item) => item?.name))
-      : (searchParam.customerName = null);
-    data?.status
-      ? (searchParam.status = data?.status)
-      : (searchParam.status = null);
+    const params = {};
+    data?.inquiryNumber && data?.inquiryNumbers?.length > 0
+      ? (params.requestId = data?.inquiryNumber?.map((item) => item?.id))
+      : (params.requestId = null);
+    data?.country && data?.country?.length > 0
+      ? (params.countryId = data?.country?.map((item) => item?.id))
+      : (params.countryId = null);
+    data?.mode ? (params.visaModeId = data?.mode) : (params.visaModeId = null);
+    data?.name && data?.name?.length > 0
+      ? (params.customerName = data?.name?.map((item) => item?.name))
+      : (params.customerName = null);
+    data?.status && data?.status?.length > 0
+      ? (params.status = data?.status?.map((item) => item?.value))
+      : (params.status = null);
     data?.fromDate
-      ? (searchParam.startDate = new Date(data?.fromDate).toISOString())
-      : (searchParam.startDate = null);
+      ? (params.startDate = new Date(data?.fromDate).toISOString())
+      : (params.startDate = null);
     data?.toDate
-      ? (searchParam.endDate = new Date(data?.toDate).toISOString())
-      : (searchParam.endDate = null);
-    mutate(searchParam);
+      ? (params.endDate = new Date(data?.toDate).toISOString())
+      : (params.endDate = null);
+    setSearchParam(params);
     setIsSearchOn(true);
+    setPage(1);
+    setSize(10);
+    mutate(params);
   };
 
+  const refetchVisaInquiries = () => {
+    isSearchOn ? mutate(searchParam) : mutate(defaultParam);
+  };
+
+  useEffect(() => {
+    refetchVisaInquiries();
+  }, [page, size, isSearchOn]);
   const resetForm = () => {
+    setPage(1);
+    setSize(10);
     reset(advanceSearchDefault);
-    setSearchedResult([]);
     setIsSearchOn(false);
   };
 
@@ -177,7 +221,7 @@ const VisaInquiryList = () => {
     {
       onSuccess: () => {
         Swal.fire('Declined!', `Visa Inquiry has been declined.`, 'success');
-        visaInquiryRefetch();
+        refetchVisaInquiries();
         setVisaInquiryId(null);
       }
     }
@@ -334,7 +378,9 @@ const VisaInquiryList = () => {
       <VisaInquirySearchComponent
         isModalOpen={isModalOpen}
         setIsModalOpen={setIsModalOpen}
-        visaInquiries={visaInquiries}
+        setSearchState={setSearchState}
+        inquiryNumbers={inquiryNumbers}
+        contactNames={contactNames}
         modes={modes}
         countries={countries}
         control={control}
@@ -349,23 +395,21 @@ const VisaInquiryList = () => {
         motherMenu="Visa Service"
         pageContent="Visa Inquiry List"
       />
-      {!visaInquiryLoading && (
-        <>
-          <div className="d-flex justify-content-end mb-4">
-            <Button
-              variant="outline-secondary"
-              type="button"
-              onClick={() => setIsModalOpen(true)}>
-              <i className="fa fa-filter"></i>
-            </Button>
-          </div>
-          <CustomTourTableClient
-            columns={VisaInquiryColumns}
-            data={isSearchOn ? searchedResult : visaInquiries?.content}
-            title="Visa Inquiry List"
-          />
-        </>
-      )}
+
+      <div className="d-flex justify-content-end mb-4">
+        <Button
+          variant="outline-secondary"
+          type="button"
+          onClick={() => setIsModalOpen(true)}>
+          <i className="fa fa-filter"></i>
+        </Button>
+      </div>
+      <CustomVisaTableClient
+        columns={VisaInquiryColumns}
+        data={allVisaInquiries?.data?.content || []}
+        title="Visa Inquiry List"
+        serverPagination
+      />
     </Fragment>
   );
 };
