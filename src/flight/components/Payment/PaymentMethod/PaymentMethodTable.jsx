@@ -10,14 +10,13 @@ import Swal from 'sweetalert2';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 import PaymentMethodDraggableItem from './PaymentMethodDraggableItem';
-import useFlightDelete from '../../../hooks/useFlightDelete';
 
 const PaymentMethodTable = ({
   allPaymentMethods,
   size,
-  paymentMethodUpdateHandler,
   allPaymentMethodLoading,
   refetch,
   reset,
@@ -121,10 +120,13 @@ const PaymentMethodTable = ({
               Priority
             </th>
             <th scope="col" className="">
-              IsCash
+              Applicable For B2C
             </th>
             <th scope="col" className="">
-              IsBank
+              Is Cash
+            </th>
+            <th scope="col" className="">
+              Is Bank
             </th>
             <th scope="col" className="">
               Status
@@ -150,7 +152,7 @@ const PaymentMethodTable = ({
                     i={i}
                     key={i}
                     paymentMethod={paymentMethod}
-                    paymentMethodUpdateHandler={paymentMethodUpdateHandler}
+                    paymentMethodUpdateHandler={setPaymentMethodIdfromParent}
                     paymentMethodDeleteHandler={paymentMethodDeleteHandler}
                   />
                 ))}
