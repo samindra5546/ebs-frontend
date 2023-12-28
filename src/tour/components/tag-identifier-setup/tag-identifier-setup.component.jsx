@@ -42,10 +42,10 @@ export const TagIdentifierSetup = () => {
   const { mutate, isLoading } = useTourPost(`/tagIdentifiers/locationTagSorts`);
 
   const handleSubmit = (resultList = []) => {
-    console.log(
-      '📢[tag-identifier-setup.component.jsx:43]: resultList: ',
-      resultList
-    );
+    // console.log(
+    //   '📢[tag-identifier-setup.component.jsx:43]: resultList: ',
+    //   resultList
+    // );
     const payload = {
       tagIdentifierId: parseInt(selectedTagIdentifierId),
       sortOrderMappings: resultList?.map((item, idx) => ({
@@ -53,10 +53,10 @@ export const TagIdentifierSetup = () => {
         sortOrder: idx + 1
       }))
     };
-    console.log(
-      '📢[tag-identifier-setup.component.jsx:51]: payload: ',
-      payload
-    );
+    // console.log(
+    //   '📢[tag-identifier-setup.component.jsx:51]: payload: ',
+    //   payload
+    // );
   };
 
   return (

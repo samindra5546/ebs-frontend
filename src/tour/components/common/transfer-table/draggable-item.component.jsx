@@ -40,7 +40,7 @@ export const DraggableItem = ({
       <td {...attributes}>
         <div>
           <input
-            defaultChecked={false}
+            // defaultChecked={false}
             checked={
               checkedItems?.findIndex((itemId) => itemId === item?.id) !== -1
             }

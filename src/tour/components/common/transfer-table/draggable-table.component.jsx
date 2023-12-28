@@ -63,7 +63,26 @@ export const DraggableTable = ({
                   SL
                 </th>
                 <th scope="col" style={{ width: '3%' }}>
-                  Select
+                  <div className="d-flex gap-2 align-items-center">
+                    <input
+                      checked={
+                        items?.length &&
+                        secondTableCheckedItems?.length === items?.length
+                      }
+                      className="form-check-input mt-0"
+                      type="checkbox"
+                      onChange={(e) => {
+                        if (e?.currentTarget?.checked === true) {
+                          setSecondTableCheckedItems(
+                            items?.map((item) => item?.id)
+                          );
+                        } else {
+                          setSecondTableCheckedItems([]);
+                        }
+                      }}
+                    />
+                    Select
+                  </div>
                 </th>
                 <th scope="col">Name</th>
                 <th scope="col" style={{ width: '3%' }}>
@@ -99,7 +118,7 @@ export const DraggableTable = ({
         </div>
 
         {items?.length > 0 && (
-          <div className="d-flex gap-2 justify-content-between align-items-center">
+          <div className="d-flex gap-2 justify-content-between align-items-center mt-3">
             <div style={{ marginBottom: '1.25rem' }}>
               <select
                 value={itemsPerPage}
