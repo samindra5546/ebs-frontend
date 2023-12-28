@@ -38,6 +38,7 @@ import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
 import { DevTool } from '@hookform/devtools';
 import { numberFormat } from '../../tour-utils/numberFormat';
+import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 
 export const BookingFormBody = ({
   inquiryId,
@@ -105,7 +106,8 @@ export const BookingFormBody = ({
     childInformation,
     infantInformation,
     defaultMarkupType,
-    currentMarkupType
+    currentMarkupType,
+    journeyDate
   ] = useWatch({
     control,
     name: [
@@ -120,7 +122,8 @@ export const BookingFormBody = ({
       'childInformation',
       'infantInformation',
       'defaultMarkupType',
-      'currentMarkupType'
+      'currentMarkupType',
+      'journeyDate'
     ]
   });
 
@@ -841,13 +844,29 @@ export const BookingFormBody = ({
                 />
               </div>
               <div className="col-xl-6">
-                <TourDateInput
+                <div className="form-group mb-3 row">
+                  <label className="col-lg-4 col-form-label">
+                    Booking Date<span className="text-danger">&nbsp;*</span>
+                  </label>
+                  <div className="col-lg-6">
+                    <CustomDatePicker
+                      isRequired
+                      name="bookingDate"
+                      label="Booking Date"
+                      hideLabel
+                      control={control}
+                    />
+                  </div>
+                </div>
+
+                {/* <TourDateInput
                   isRequired
                   name="bookingDate"
                   label="Booking Date"
                   register={register}
                   errors={errors}
-                />
+                /> */}
+
                 <AppInput
                   isRequired
                   name="mobileNumber"
@@ -1035,7 +1054,23 @@ export const BookingFormBody = ({
                   control={control}
                 />
 
-                <TourDateInput
+                <div className="form-group mb-3 row">
+                  <label className="col-lg-4 col-form-label">
+                    Journey Date<span className="text-danger">&nbsp;*</span>
+                  </label>
+                  <div className="col-lg-6">
+                    <CustomDatePicker
+                      isRequired
+                      name="journeyDate"
+                      label="Journey Date"
+                      min={dateFormatter(new Date())}
+                      hideLabel
+                      control={control}
+                    />
+                  </div>
+                </div>
+
+                {/* <TourDateInput
                   name="journeyDate"
                   label="Journey Date"
                   placeholder="Enter journey date"
@@ -1044,7 +1079,7 @@ export const BookingFormBody = ({
                   isRequired
                   register={register}
                   errors={errors}
-                />
+                /> */}
 
                 <AppSelectControlled
                   items={packageModes}
@@ -2017,7 +2052,7 @@ export const BookingFormBody = ({
           </div>
         </div>
       </div>
-      <DevTool control={control} placement="bottom-left" />
+      {/* <DevTool control={control} placement="bottom-left" /> */}
     </form>
   );
 };
