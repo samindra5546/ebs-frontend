@@ -41,18 +41,17 @@ const VisaInquiryList = () => {
 
   const [searchState, setSearchState] = useState(initialSearchState);
 
-  const {
-    mutate,
-    data: allVisaInquiries,
-    isLoading: visaInquiriesLoading
-  } = useVisaPost(`/visaInquiries/search?page=${page}&size=${size}`, {
-    isDisableToaster: true,
-    onSuccess: (data) => {
-      const { content, ...rest } = data?.data;
-      setPagination(rest);
-      setIsModalOpen(false);
+  const { mutate, data: allVisaInquiries } = useVisaPost(
+    `/visaInquiries/search?page=${page}&size=${size}`,
+    {
+      isDisableToaster: true,
+      onSuccess: (data) => {
+        const { content, ...rest } = data?.data;
+        setPagination(rest);
+        setIsModalOpen(false);
+      }
     }
-  });
+  );
 
   const { data: inquiryNumbers } = useVisaQuery(
     [searchState?.inquiryId],
@@ -393,26 +392,21 @@ const VisaInquiryList = () => {
         motherMenu="Visa Service"
         pageContent="Visa Inquiry List"
       />
-      {!visaInquiriesLoading && (
-        <>
-          <div className="d-flex justify-content-end mb-4">
-            <Button
-              variant="outline-secondary"
-              type="button"
-              onClick={() => setIsModalOpen(true)}>
-              <i className="fa fa-filter"></i>
-            </Button>
-          </div>
-          {!visaInquiriesLoading && (
-            <CustomVisaTableClient
-              columns={VisaInquiryColumns}
-              data={allVisaInquiries?.data?.content || []}
-              title="Visa Inquiry List"
-              serverPagination
-            />
-          )}
-        </>
-      )}
+
+      <div className="d-flex justify-content-end mb-4">
+        <Button
+          variant="outline-secondary"
+          type="button"
+          onClick={() => setIsModalOpen(true)}>
+          <i className="fa fa-filter"></i>
+        </Button>
+      </div>
+      <CustomVisaTableClient
+        columns={VisaInquiryColumns}
+        data={allVisaInquiries?.data?.content || []}
+        title="Visa Inquiry List"
+        serverPagination
+      />
     </Fragment>
   );
 };

@@ -254,11 +254,7 @@ const BookedPackageListComponent = () => {
     setIsSearchOn(false);
   };
 
-  const {
-    mutate,
-    data: bookingData,
-    isLoading: bookingDataLoading
-  } = useTourPost(
+  const { mutate, data: bookingData } = useTourPost(
     `/tourBookings/search?isHajjUmrah=${hajjUmrahPackage}&page=${page}&size=${size}`,
     {
       isDisableToaster: true,
@@ -269,7 +265,6 @@ const BookedPackageListComponent = () => {
       }
     }
   );
-
   const onSubmit = (data) => {
     const params = {};
     data?.bookingNumber && data?.bookingNumber?.length > 0
@@ -607,14 +602,12 @@ const BookedPackageListComponent = () => {
           onSubmit={onSubmit}
           errors={errors}
         />
-        {!bookingDataLoading && (
-          <CustomTourTableClient
-            columns={BookedPackageColumns}
-            data={bookingData?.data?.content || []}
-            title="Booked Package List"
-            serverPagination
-          />
-        )}
+        <CustomTourTableClient
+          columns={BookedPackageColumns}
+          data={bookingData?.data?.content || []}
+          title="Booked Package List"
+          serverPagination
+        />
       </div>
 
       {!!showModal && (

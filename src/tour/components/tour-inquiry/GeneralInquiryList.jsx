@@ -189,11 +189,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     setIsSearchOn(false);
   };
 
-  const {
-    mutate,
-    data: allGeneralInquiries,
-    isLoading: generalInquiriesLoading
-  } = useTourPost(
+  const { mutate, data: allGeneralInquiries } = useTourPost(
     `/tourInquiries/generalInquiries/search?page=${page}&size=${size}`,
     {
       isDisableToaster: true,
@@ -387,14 +383,12 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
         onSubmit={onSubmit}
         errors={errors}
       />
-      {!generalInquiriesLoading && (
-        <CustomTourTableClient
-          columns={GeneralInquiryColumns}
-          data={allGeneralInquiries?.data?.content}
-          title="General Inquiry List"
-          serverPagination={true}
-        />
-      )}
+      <CustomTourTableClient
+        columns={GeneralInquiryColumns}
+        data={allGeneralInquiries?.data?.content}
+        title="General Inquiry List"
+        serverPagination={true}
+      />
     </Fragment>
   );
 };

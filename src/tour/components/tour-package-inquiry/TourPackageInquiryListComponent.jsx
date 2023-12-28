@@ -191,11 +191,7 @@ const TourPackageInquiryListComponent = () => {
     setIsSearchOn(false);
   };
 
-  const {
-    mutate,
-    data: tourPackageInquiries,
-    isLoading: tourPackageInquiriesLoading
-  } = useTourPost(
+  const { mutate, data: tourPackageInquiries } = useTourPost(
     `/tourInquiries/tourPackageInquiries/search?page=${page}&size=${size}
     &isUmrah=${hajjUmrahPackage}`,
     {
@@ -495,14 +491,12 @@ const TourPackageInquiryListComponent = () => {
           onSubmit={onSubmit}
           errors={errors}
         />
-        {!tourPackageInquiriesLoading && (
-          <CustomTourTableClient
-            columns={PackageInquiryColumns}
-            data={tourPackageInquiries?.data?.content || []}
-            title="Tour Package Inquiry List"
-            serverPagination={true}
-          />
-        )}
+        <CustomTourTableClient
+          columns={PackageInquiryColumns}
+          data={tourPackageInquiries?.data?.content || []}
+          title="Tour Package Inquiry List"
+          serverPagination={true}
+        />
       </div>
     </Fragment>
   );
