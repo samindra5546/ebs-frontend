@@ -129,7 +129,6 @@ const Coupon = () => {
     register,
     handleSubmit,
     setValue,
-    clearErrors,
     watch,
     setFocus,
     control,
@@ -152,6 +151,7 @@ const Coupon = () => {
     if (!couponId) {
       couponCreateMutate(data);
     } else {
+      data['id'] = couponId;
       updateCouponMutation(data);
     }
   };
@@ -188,8 +188,8 @@ const Coupon = () => {
     {
       enabled: !!couponId,
       cacheTime: 0,
-      onSuccess: (data) => {
-        couponUpdateHandler(data.data);
+      onSuccess: ({ data }) => {
+        setFormValues(data);
       }
     }
   );
@@ -200,6 +200,7 @@ const Coupon = () => {
   ]);
 
   const setFormValues = (data) => {
+    reset();
     setFocus('code');
     setValue('id', data?.id);
     setValue('code', data.code);
@@ -227,17 +228,12 @@ const Coupon = () => {
         };
       })
     );
-    clearErrors();
+
     setFocus('code');
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop
     });
-  };
-
-  const couponUpdateHandler = (data) => {
-    setCouponId(data?.id);
-    setFormValues(data);
   };
 
   return (
