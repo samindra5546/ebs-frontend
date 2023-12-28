@@ -19,6 +19,8 @@ import { configs } from '../../tour-configs/config';
 import CustomAmountInput from '../hook-form-components/CustomAmountInput';
 import { numberFormat } from '../../tour-utils/numberFormat';
 
+const dateFormat = 'YYYY-MM-DD';
+
 const StepFour = ({
   prevStep,
   formData,
@@ -185,12 +187,12 @@ const StepFour = ({
     stepOne.packageStartDate &&
       reqFormData.append(
         'packageStartDate',
-        new Date(stepOne.packageStartDate).toISOString()?.split('T')?.[0]
+        moment(stepOne.packageStartDate).format(dateFormat)
       );
     stepOne.packageEndDate &&
       reqFormData.append(
         'packageEndDate',
-        new Date(stepOne.packageEndDate).toISOString()?.split('T')?.[0]
+        moment(stepOne.packageEndDate).format(dateFormat)
       );
     reqFormData.append('countryId', stepOne?.countryId ?? 0);
     reqFormData.append('cityId', stepOne?.cityId ?? 0);
