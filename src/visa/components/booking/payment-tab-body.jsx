@@ -17,6 +17,8 @@ const VisaBookingPaymentTabBody = ({
   claimPayment
 }) => {
   const [claimAmount, setClaimAmount] = useState('');
+  const [claimAmountError, setClaimAmountError] = useState('');
+
   const [defaultState, setDefaultState] = useState({
     visaBookingId: paymentData?.claimGenerationBookingResponse?.id,
     inquiryNumber: paymentData?.claimGenerationBookingResponse?.inquiryNumber,
@@ -75,13 +77,15 @@ const VisaBookingPaymentTabBody = ({
               tableData={paymentData?.claimGenerationBookingResponse || []}
               claimAmount={claimAmount}
               setClaimAmount={setClaimAmount}
+              claimAmountError={claimAmountError}
+              setClaimAmountError={setClaimAmountError}
               clientPaymentFetchLoading={isPaymentsLoading}
             />
             <button
               className="btn btn-primary d-block"
               type="button"
               style={{ marginLeft: 'auto' }}
-              onClick={() => claimPayment(claimAmount)}
+              onClick={() => claimPayment(claimAmount, claimAmountError)}
               disabled={false}>
               Save
             </button>
@@ -115,3 +119,4 @@ const VisaBookingPaymentTabBody = ({
 };
 
 export default VisaBookingPaymentTabBody;
+
