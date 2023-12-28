@@ -18,6 +18,7 @@ import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkele
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 import moment from 'moment';
+import { formatNum } from '../../../utilities/helperUtils';
 
 const ReissueReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -422,9 +423,10 @@ const ReissueReport = () => {
                         <th>Supplier PNR</th>
                         <th>Public Gross Fare</th>
                         <th>Total Add-On Charge</th>
-                        <th>Previous Sub-Total</th>
-                        <th>Offer Discount</th>
-                        <th>Special Discount</th>
+                        <th>Convenience Charge</th>
+                        <th>Dynamic Discount</th>
+                        <th>Coupon Discount</th>
+                        <th>Special Coupon Discount</th>
                         <th>Public Net Fare</th>
                         <th>Reissue Ticket Number</th>
                         <th>Date</th>
@@ -444,6 +446,10 @@ const ReissueReport = () => {
                         <th>Supplier PNR</th>
                         <th>Re-issued Public Gross Fare</th>
                         <th>Reissued Add-ons</th>
+                        <th>Reissued Convenience Charge</th>
+                        <th>Reissued Dynamic Discount</th>
+                        <th>Reissued Coupon Discount</th>
+                        <th>Reissued Special Coupon Discount</th>
                         <th>Reissued Sub-Total</th>
                         <th>Public Price Difference</th>
                         <th>Total Re-Issue Penalty</th>
@@ -496,72 +502,13 @@ const ReissueReport = () => {
                               <td>{data?.supplier}</td>
                               <td>{data?.airLinePNR}</td>
                               <td>{data?.supplierPNR}</td>
-                              <td>
-                                {data?.publicGrossFare
-                                  ?.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  })
-                                  ?.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  })}
-                              </td>
-                              <td>
-                                {data?.totalAddOnCharge
-                                  ?.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  })
-                                  ?.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  })}
-                              </td>
-                              <td>
-                                {data?.previousSubTotal
-                                  ?.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  })
-                                  ?.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  })}
-                              </td>
-                              <td>
-                                {data?.offerDiscount
-                                  ?.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  })
-                                  ?.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  })}
-                              </td>
-                              <td>
-                                {data?.specialDiscount
-                                  ?.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  })
-                                  ?.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  })}
-                              </td>
-                              <td>
-                                {data?.publicNetFare
-                                  ?.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  })
-                                  ?.toLocaleString('en-US', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  })}
-                              </td>
+                              <td>{formatNum(data?.publicGrossFare)}</td>
+                              <td>{formatNum(data?.totalAddOnCharge)}</td>
+                              <td>{formatNum(data?.convenienceCharge)}</td>
+                              <td>{formatNum(data?.dynamicDiscount)}</td>
+                              <td>{formatNum(data?.couponDiscount)}</td>
+                              <td>{formatNum(data?.specialCouponDiscount)}</td>
+                              <td>{formatNum(data?.publicNetFare)}</td>
                               <td>{data?.reissueTicketNumber}</td>
                               <td>{dateFormatter(data?.reissueBookingDate)}</td>
                               <td>{timeFormatter(data?.reissueBookingDate)}</td>
@@ -583,74 +530,29 @@ const ReissueReport = () => {
                               <td>{data?.reissueAirLinePNR}</td>
                               <td>{data?.reissueSupplierPNR}</td>
                               <td>
-                                {data?.reissuedPublicGrossFare?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
+                                {formatNum(data?.reissuedPublicGrossFare)}
+                              </td>
+                              <td>{formatNum(data?.reissuedAddOns)}</td>
+                              <td>
+                                {formatNum(data?.reissuedConvenienceCharge)}
                               </td>
                               <td>
-                                {data?.reissuedAddOns?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
+                                {formatNum(data?.reissuedDynamicDiscount)}
                               </td>
+                              <td>{formatNum(data?.reissuedCouponDiscount)}</td>
                               <td>
-                                {data?.reissuedSubTotal?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
+                                {formatNum(data?.reissuedSpecialCouponDiscount)}
+                              </td>
+                              <td>{formatNum(data?.reissuedSubTotal)}</td>
+                              <td>{formatNum(data?.publicPriceDifference)}</td>
+                              <td>{formatNum(data?.totalReIssuePenalty)}</td>
+                              <td>
+                                {formatNum(
+                                  data?.firstTripServiceChargeforReIssue
                                 )}
                               </td>
-                              <td>
-                                {data?.publicPriceDifference?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.totalReIssuePenalty?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.firstTripServiceChargeforReIssue?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.otherChargesforReIssue?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.reIssueInvoiceAmount?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
+                              <td>{formatNum(data?.otherChargesforReIssue)}</td>
+                              <td>{formatNum(data?.reIssueInvoiceAmount)}</td>
                               <td>{data?.ticketStatus}</td>
                             </tr>
                           </Fragment>
