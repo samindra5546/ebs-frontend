@@ -206,7 +206,7 @@ export function getPackageBookingFormSchema() {
       journeyDate: yup
         .date()
         .transform((val, orig) => (orig == '' ? undefined : val))
-        .min(new Date().toLocaleDateString(), 'Select an upcoming date')
+        // .min(new Date().toLocaleDateString(), 'Select an upcoming date')
         .typeError('Invalid date')
         .required('Journey date is required'),
       isHajjUmrah: yup.boolean().notRequired(),
