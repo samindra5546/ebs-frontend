@@ -18,7 +18,11 @@ export const DraggableItem = ({
     isDragging,
     isOver
   } = useSortable({
-    id: item?.id
+    id: item?.id,
+    transition: {
+      duration: 150, // milliseconds
+      easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
+    }
   });
   const style = {
     transform: CSS.Transform.toString(transform),

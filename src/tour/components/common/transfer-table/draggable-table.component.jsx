@@ -117,7 +117,7 @@ export const DraggableTable = ({
               </select>
             </div>
 
-            <p>
+            <p className="text-center">
               Showing
               <b> {itemOffset + 1} </b>
               to

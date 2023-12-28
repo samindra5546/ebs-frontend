@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import { TransferTable } from '../common/transfer-table/transfer-table.component';
 
 export const TagIdentifierSetup = () => {
@@ -38,6 +38,26 @@ export const TagIdentifierSetup = () => {
       }
     }
   );
+
+  const { mutate, isLoading } = useTourPost(`/tagIdentifiers/locationTagSorts`);
+
+  const handleSubmit = (resultList = []) => {
+    console.log(
+      '📢[tag-identifier-setup.component.jsx:43]: resultList: ',
+      resultList
+    );
+    const payload = {
+      tagIdentifierId: parseInt(selectedTagIdentifierId),
+      sortOrderMappings: resultList?.map((item, idx) => ({
+        locationId: item?.id,
+        sortOrder: idx + 1
+      }))
+    };
+    console.log(
+      '📢[tag-identifier-setup.component.jsx:51]: payload: ',
+      payload
+    );
+  };
 
   return (
     <div>
@@ -92,6 +112,7 @@ export const TagIdentifierSetup = () => {
             : []
         }
         isSecondTableLoading={isTagSortedLocationsLoading}
+        onSubmit={handleSubmit}
       />
     </div>
   );

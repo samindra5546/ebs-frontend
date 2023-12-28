@@ -8,7 +8,8 @@ export const TransferTable = ({
   isFirstTableLoading = true,
   secondTableTitle = 'Selected Data',
   secondTableData = [],
-  isSecondTableLoading = true
+  isSecondTableLoading = true,
+  onSubmit = () => {}
 }) => {
   const [primaryList, setPrimaryList] = useState([]);
   const [secondaryList, setSecondaryList] = useState([]);
@@ -20,8 +21,8 @@ export const TransferTable = ({
       setPrimaryList(
         firstTableData?.map((item) => ({
           id: item?.id,
-          name: item?.name,
-          sortOrder: null
+          name: item?.name
+          // sortOrder: null
         }))
       );
     }
@@ -29,8 +30,8 @@ export const TransferTable = ({
       setSecondaryList(
         secondTableData?.map((item) => ({
           id: item?.locationId,
-          name: item?.locationName,
-          sortOrder: item?.sortOrder
+          name: item?.locationName
+          // sortOrder: item?.sortOrder
         }))
       );
       setFirstTableCheckedItems([]);
@@ -122,6 +123,15 @@ export const TransferTable = ({
               setSecondTableCheckedItems={setSecondTableCheckedItems}
             />
           </div>
+        </div>
+        <div className="text-center">
+          <button
+            onClick={() => {
+              onSubmit(secondaryList);
+            }}
+            className="btn btn-success shadow btn-sm sharp me-1">
+            Submit
+          </button>
         </div>
       </div>
     </div>

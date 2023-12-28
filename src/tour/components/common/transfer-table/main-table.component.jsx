@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
@@ -65,7 +65,7 @@ export const MainTable = ({
                               className="form-check-input align-bottom"
                               role="switch"
                               type="checkbox"
-                              defaultChecked={false}
+                              // defaultChecked={false}
                               checked={
                                 firstTableCheckedItems?.findIndex(
                                   (itemId) => itemId === item?.id
@@ -116,7 +116,7 @@ export const MainTable = ({
               </select>
             </div>
 
-            <p>
+            <p className="text-center">
               Showing
               <b> {itemOffset + 1} </b>
               to
