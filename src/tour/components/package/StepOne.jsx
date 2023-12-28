@@ -272,9 +272,13 @@ const StepOne = ({
                   defaultValue={stepOneData?.packageCategory}
                   name="packageCategory"
                   label="Package Category"
-                  options={categories?.filter(
-                    (i) => i.hajjUmrah == isHajjUmrahPackage
-                  )}
+                  options={categories?.filter((i) => {
+                    if (isEditMode) {
+                      return i.hajjUmrah == isHajjUmrahPackage;
+                    } else {
+                      return i.hajjUmrah == isHajjUmrahPackage && i.active;
+                    }
+                  })}
                   isRequired
                   isMultiSelect
                 />
@@ -286,9 +290,13 @@ const StepOne = ({
                   defaultValue={stepOneData?.packageTag}
                   name="packageTag"
                   label="Package Tag"
-                  options={tags?.filter(
-                    (i) => i.hajjUmrah == isHajjUmrahPackage
-                  )}
+                  options={tags?.filter((i) => {
+                    if (isEditMode) {
+                      return i.hajjUmrah == isHajjUmrahPackage;
+                    } else {
+                      return i.hajjUmrah == isHajjUmrahPackage && i.active;
+                    }
+                  })}
                   isRequired
                   isMultiSelect
                 />
@@ -616,7 +624,9 @@ const StepOne = ({
                   trigger={trigger}
                 />
                 {errors && (
-                  <p className="text-danger m-0">{errors.image?.message}</p>
+                  <p className="text-danger m-0">
+                    {errors.image?.message || errors.image?.root?.message}
+                  </p>
                 )}
               </div>
             )}
@@ -624,14 +634,6 @@ const StepOne = ({
         </div>
 
         <div className="d-flex justify-content-end align-items-center gap-2">
-          {/* Shourov Test */}
-          {/* <button
-            className="btn btn-success"
-            type="button"
-            onClick={() => console.log(errors)}>
-            Test Error
-          </button> */}
-          {/* End Shourov Test */}
           <button type="submit" className="btn btn-secondary float-end px-5">
             Continue
           </button>
@@ -642,3 +644,4 @@ const StepOne = ({
 };
 
 export default StepOne;
+

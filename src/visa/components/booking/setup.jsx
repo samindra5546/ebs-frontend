@@ -268,7 +268,7 @@ const VisaBookingSetup = () => {
     setBookingId(data?.visaBookingId);
 
     // depend on inquiry number
-    setValue('dateOfInquiry', visaBookingDateFormatter(data?.dateOfInquiry));
+    setValue('dateOfInquiry', data?.dateOfInquiry);
     setValue('countryName', data?.countryName);
     setValue('visaEntryTypeName', data?.visaEntryTypeName);
 
@@ -276,10 +276,7 @@ const VisaBookingSetup = () => {
       handler(data);
       return;
     }
-    setValue(
-      'preferredJourneyDate',
-      visaBookingDateFormatter(data?.preferredJourneyDate)
-    );
+    setValue('preferredJourneyDate', data?.preferredJourneyDate);
     setValue('contactName', data?.contactName);
     setValue('phoneNumber', data?.phoneNumber);
     setValue('email', data?.email);
@@ -309,14 +306,14 @@ const VisaBookingSetup = () => {
       typeof totalServiceChargeBooking === 'number'
         ? totalServiceChargeBooking
         : parseFloat(totalServiceChargeBooking) || 0;
-    const convinience = parseFloat(convinienceFeeBooking) || 0;
+    const convenience = parseFloat(convinienceFeeBooking) || 0;
     const courier = parseFloat(courierFeeBooking) || 0;
     const other = parseFloat(otherFeeBooking) || 0;
     const discount = parseFloat(discountInAmount) || 0;
 
     const supplier = parseFloat(totalSupplierCost) || 0;
 
-    const total = visaFee + serviceCharge + convinience + courier + other;
+    const total = visaFee + serviceCharge + convenience + courier + other;
     let netAmount = total;
 
     setValue('totalSellingPriceWithoutDiscBooking', total);
