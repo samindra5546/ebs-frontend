@@ -10,8 +10,6 @@ export const INSURANCE_ADMIN_BASE_URL =
 const insuranceAPI = axios.create({ baseURL: INSURANCE_ADMIN_BASE_URL });
 
 // inject Token Interceptors
-setTimeout(() => {
-  tokenInterceptorInjection(insuranceAPI);
-}, 0);
+tokenInterceptorInjection(insuranceAPI);
 
 export default insuranceAPI;

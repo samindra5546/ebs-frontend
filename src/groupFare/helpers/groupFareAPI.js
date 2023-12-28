@@ -10,8 +10,6 @@ export const GROUPFARE_ADMIN_BASE_URL =
 const groupFareAPI = axios.create({ baseURL: GROUPFARE_ADMIN_BASE_URL });
 
 // inject Token Interceptors
-setTimeout(() => {
-  tokenInterceptorInjection(groupFareAPI);
-}, 0);
+tokenInterceptorInjection(groupFareAPI);
 
 export default groupFareAPI;
