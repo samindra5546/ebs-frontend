@@ -34,6 +34,28 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
         .test('fileSize', 'Maximum file size 6MB', (value) => {
           return value?.size <= 6000000;
         })
+        .test(
+          'imageDimensions',
+          'Image dimensions must be 1920x360 px',
+          async (file) => {
+            console.log('try to test the image dimension');
+            if (!file) return true; // If no file is provided, don't perform the validation.
+            if (typeof file === 'string') return true;
+            const img = new Image();
+            img.src = URL.createObjectURL(file);
+            return new Promise((resolve) => {
+              img.onload = () => {
+                if (!img.width || !img.height) resolve(false); // Ensure that the width and height properties exist.
+
+                // Define your criteria for width and height here.
+                const width = 1920;
+                const height = 360;
+
+                resolve(img.width == width && img.height == height);
+              };
+            });
+          }
+        )
         .required('Country banner image is required')
     })
     .required();
@@ -61,6 +83,28 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
         .test('fileSize', 'Maximum file size 6MB', (value) => {
           return value?.size <= 6000000;
         })
+        .test(
+          'imageDimensions',
+          'Image dimensions must be 1920x360 px',
+          async (file) => {
+            console.log('try to test the image dimension');
+            if (!file) return true; // If no file is provided, don't perform the validation.
+            if (typeof file === 'string') return true;
+            const img = new Image();
+            img.src = URL.createObjectURL(file);
+            return new Promise((resolve) => {
+              img.onload = () => {
+                if (!img.width || !img.height) resolve(false); // Ensure that the width and height properties exist.
+
+                // Define your criteria for width and height here.
+                const width = 1920;
+                const height = 360;
+
+                resolve(img.width == width && img.height == height);
+              };
+            });
+          }
+        )
         .required('Country banner image is required')
     })
     .required();
@@ -448,3 +492,4 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
     </Fragment>
   );
 };
+
