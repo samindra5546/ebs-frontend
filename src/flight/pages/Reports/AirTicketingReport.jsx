@@ -6,13 +6,18 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  getCurrentDateTime,
+  timeFormatter
+} from '../../../utilities/dateFormatter';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
+import moment from 'moment';
 
 const AirTicketingReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -48,19 +53,21 @@ const AirTicketingReport = () => {
   );
 
   const filter_schema = yup.object({
-    fromDate: yup.string().trim().required('From date is required'),
+    fromDate: yup
+      .string()
+      .required('From date is required')
+      .test('minToday', 'From date can not gretaer than today', (value) => {
+        return moment(value).isSameOrBefore(moment(), 'day');
+      }),
     toDate: yup
       .string()
-      .trim()
       .required('To date is required')
       .test(
-        'greater than from data',
-        'To date must be greater than from date',
-        (value, context) => {
-          if (context?.parent?.fromDate > value) {
-            return false;
-          }
-          return true;
+        'minFromDate',
+        'To date can not gretaer than from date',
+        (value, schema) => {
+          if (!schema?.parent?.fromDate) return true;
+          return moment(value).isSameOrAfter(moment(schema?.parent?.fromDate));
         }
       )
   });
@@ -71,6 +78,7 @@ const AirTicketingReport = () => {
     handleSubmit,
     reset,
     control,
+    watch,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -138,6 +146,7 @@ const AirTicketingReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -155,6 +164,7 @@ const AirTicketingReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
+                            min={watch('fromDate')}
                           />
                         </div>
                       </div>
@@ -408,9 +418,24 @@ const AirTicketingReport = () => {
                               <td>{data?.supplierPNR}</td>
                               <td>{data?.airLinePNR}</td>
                               <td>{data?.carrier}</td>
-                              <td>{data?.baseFare}</td>
-                              <td>{data?.tax}</td>
-                              <td>{data?.grossFare}</td>
+                              <td>
+                                {data?.baseFare?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
+                              <td>
+                                {data?.tax?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
+                              <td>
+                                {data?.grossFare?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
                               <td>{data?.ticketStatus}</td>
                             </tr>
                           </Fragment>
