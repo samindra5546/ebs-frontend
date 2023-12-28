@@ -11,6 +11,7 @@ import {
   useTourQuery
 } from '../../tour-api/tourQueryClient';
 import { dateFormatter } from '../../tour-utils/dateFormatter';
+import { numberFormat } from '../../tour-utils/numberFormat';
 import { AppInput } from '../common/AppInput';
 import { TourDateInput } from '../common/TourDateInput';
 import { AppArrayInput } from '../common/app-array-input.component';
@@ -37,7 +38,6 @@ import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
 import { DevTool } from '@hookform/devtools';
-import { numberFormat } from '../../tour-utils/numberFormat';
 import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 
 export const BookingFormBody = ({
@@ -1406,7 +1406,6 @@ export const BookingFormBody = ({
             </div>
           </Fragment>
         ))}
-        {/* {adultInformation?.length > 0 && childInformation?.length > 0 && <hr />} */}
         {children.map((traveler, index) => (
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
@@ -1483,9 +1482,7 @@ export const BookingFormBody = ({
             </div>
           </Fragment>
         ))}
-        {/* {childInformation?.length > 0 && infantInformation?.length > 0 && (
-          <hr />
-        )} */}
+
         {infants.map((traveler, index) => (
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
@@ -1992,20 +1989,6 @@ export const BookingFormBody = ({
                 <div className="col-12 mt-3">
                   <div className="form-group mb-3 row gap-2">
                     <div className="d-flex justify-content-end gap-1">
-                      {/* Buttons for testing --> */}
-                      {/* <button
-                        type="button"
-                        className="btn btn-success"
-                        onClick={() => {
-                          // console.log('Form');
-                          // console.log(formWatch);
-                          console.log('Form Errors');
-                          console.log(errors);
-                        }}>
-                        Test Status
-                      </button> */}
-                      {/* <-- Buttons for testing */}
-
                       <button
                         type="submit"
                         className="btn btn-primary"
@@ -2052,7 +2035,6 @@ export const BookingFormBody = ({
           </div>
         </div>
       </div>
-      {/* <DevTool control={control} placement="bottom-left" /> */}
     </form>
   );
 };

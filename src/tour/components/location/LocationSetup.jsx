@@ -88,9 +88,7 @@ export const LocationSetup = () => {
     defaultValues: initialFormData
   });
 
-  const {
-    fields: tagSortFields
-  } = useFieldArray({
+  const { fields: tagSortFields } = useFieldArray({
     control,
     name: 'locationTagSorts'
   });
@@ -683,17 +681,18 @@ export const LocationSetup = () => {
                       </div>
                       <div
                         className={`col-xl-12 border border-2 rounded pb-0 pt-2 ${
-                          tagSortFields.length > 1 ? '' : 'd-none'
+                          tagSortFields.length > 0 ? '' : 'd-none'
                         }`}>
-                        {tagSortFields.length > 1 && tagSortFields.map((field, index) => (
-                          <LocationTagSorts
-                            key={index}
-                            index={index}
-                            register={register}
-                            locationTagSorts={locationTagSorts}
-                            tagIdentifierResponse={tagIdentifierResponse}
-                          />
-                        ))}
+                        {tagSortFields.length > 0 &&
+                          tagSortFields.map((field, index) => (
+                            <LocationTagSorts
+                              key={index}
+                              index={index}
+                              register={register}
+                              locationTagSorts={locationTagSorts}
+                              tagIdentifierResponse={tagIdentifierResponse}
+                            />
+                          ))}
                       </div>
                     </div>
                   </div>

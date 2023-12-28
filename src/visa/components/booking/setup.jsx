@@ -21,6 +21,7 @@ import {
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
+import { toast } from 'react-toastify';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -235,7 +236,12 @@ const VisaBookingSetup = () => {
     handler(event);
   };
 
-  const handleClaimPayment = (amount) => {
+  const handleClaimPayment = (amount, error) => {
+    if (error) return;
+    if (Number(amount) < 0.01) {
+      toast.error('Claim amount must be a positive number');
+      return;
+    }
     const payload = {
       visaBookingId: bookingId,
       inquiryNumber: inquiryNumber?.inquiryNumber,
@@ -270,6 +276,7 @@ const VisaBookingSetup = () => {
     setValue('dateOfInquiry', data?.dateOfInquiry);
     setValue('countryName', data?.countryName);
     setValue('visaEntryTypeName', data?.visaEntryTypeName);
+    setValue('visaServiceName', data?.visaServiceName);
 
     if (bookingId && data?.visaBookingId == bookingId) {
       handler(data);
@@ -283,7 +290,6 @@ const VisaBookingSetup = () => {
     setValue('visaEntryType', data?.visaEntryTypeId);
     setValue('visaModeId', data?.visaModeId);
     setValue('visaTypeId', data?.visaTypeId);
-    setValue('visaServiceName', data?.visaServiceName);
     setValue('totalChargePerPersonInWeb', data?.totalChargePerPersonInWeb);
     setValue(
       'totalVisaFeeBooking',
