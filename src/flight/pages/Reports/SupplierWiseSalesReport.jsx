@@ -102,8 +102,6 @@ const SupplierWiseSalesReport = () => {
     }
   };
 
-  const fromDate = watch('fromDate');
-
   const totalSalesAmount = allSuppliersReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainSalesAmount = data?.salesAmount;
@@ -209,7 +207,8 @@ const SupplierWiseSalesReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            min={fromDate}
+                            min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -542,4 +541,5 @@ const SupplierWiseSalesReport = () => {
 };
 
 export default SupplierWiseSalesReport;
+
 

@@ -91,8 +91,6 @@ const RBDWiseSalesReport = () => {
     }
   };
 
-  const fromDate = watch('fromDate');
-
   const totalSalesAmount = allRBDReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainSalesAmount = data?.salesAmount;
@@ -198,10 +196,8 @@ const RBDWiseSalesReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            min={fromDate?.toLocaleString('en-US', {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2
-                            })}
+                            min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -526,4 +522,5 @@ const RBDWiseSalesReport = () => {
 };
 
 export default RBDWiseSalesReport;
+
 

@@ -163,6 +163,7 @@ const VoidReport = () => {
                             name="toDate"
                             control={control}
                             min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
