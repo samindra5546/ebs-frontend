@@ -41,26 +41,27 @@ export const MainTable = ({
                   SL
                 </th>
                 <th scope="col" style={{ width: '1%' }} className="text-center">
-                  <div className="d-flex gap-2 align-items-center">
-                    <input
-                      checked={
-                        tableData?.length &&
-                        firstTableCheckedItems?.length === tableData?.length
+                  <input
+                    checked={
+                      tableData?.length &&
+                      firstTableCheckedItems?.length === tableData?.length
+                    }
+                    className="form-check-input"
+                    style={{
+                      marginTop: '2px',
+                      boxShadow: '0 0 2px rgba(255, 255, 255, 1)'
+                    }}
+                    type="checkbox"
+                    onChange={(e) => {
+                      if (e?.currentTarget?.checked === true) {
+                        setFirstTableCheckedItems(
+                          tableData?.map((item) => item?.id)
+                        );
+                      } else {
+                        setFirstTableCheckedItems([]);
                       }
-                      className="form-check-input mt-0"
-                      type="checkbox"
-                      onChange={(e) => {
-                        if (e?.currentTarget?.checked === true) {
-                          setFirstTableCheckedItems(
-                            tableData?.map((item) => item?.id)
-                          );
-                        } else {
-                          setFirstTableCheckedItems([]);
-                        }
-                      }}
-                    />
-                    Select
-                  </div>
+                    }}
+                  />
                 </th>
                 <th scope="col" style={{ width: '24%' }}>
                   Name
@@ -86,7 +87,6 @@ export const MainTable = ({
                               className="form-check-input align-bottom"
                               role="switch"
                               type="checkbox"
-                              // defaultChecked={false}
                               checked={
                                 firstTableCheckedItems?.findIndex(
                                   (itemId) => itemId === item?.id
