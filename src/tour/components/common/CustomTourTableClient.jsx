@@ -20,7 +20,6 @@ export const CustomTourTableClient = ({
   showPagination = true
 }) => {
   const [filtering, setFiltering] = React.useState('');
-
   const {
     page: serverPage,
     size: serverSize,

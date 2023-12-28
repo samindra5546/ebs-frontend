@@ -11,7 +11,7 @@ const TourTablePaginationClient = ({
   const {
     page: serverPage,
     size: serverSize,
-    total : serverTotal, 
+    total: serverTotal,
     setPage,
     setSize
   } = useTourUrlPagination();
@@ -25,8 +25,8 @@ const TourTablePaginationClient = ({
 
   const totalRecords = dataLength;
   const totalPages = serverPagination
-  ? Math.ceil(serverTotal / serverSize)
-  : tableInstance?.getPageCount();
+    ? Math.ceil(serverTotal / serverSize)
+    : tableInstance?.getPageCount();
 
   const showingFrom = page * size - size + 1;
   const showingTo = page * size > totalRecords ? totalRecords : page * size;
@@ -87,7 +87,7 @@ const TourTablePaginationClient = ({
                 pageCount={totalPages ?? 0}
                 onPageChange={({ selected }) => {
                   if (serverPagination) {
-                    setPage(selected);
+                    setPage(selected + 1);
                   } else {
                     tableInstance.setPageIndex(selected);
                   }
