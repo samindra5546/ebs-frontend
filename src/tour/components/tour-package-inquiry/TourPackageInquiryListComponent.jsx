@@ -14,6 +14,7 @@ import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { PACKAGE_BOOKING } from '../../constants/constants';
+import TableCellLargeText from '../common/TableCellLargeText';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -179,7 +180,8 @@ const TourPackageInquiryListComponent = () => {
       )
     }),
     columnHelper.accessor('requirement', {
-      header: () => <span>Requirement</span>
+      header: () => <span>Requirement</span>,
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     }),
     columnHelper.accessor('customerTypes', {
       header: () => <span>Customer Type</span>,
@@ -248,7 +250,7 @@ const TourPackageInquiryListComponent = () => {
                   onChange={handleRadioChange}
                   defaultChecked={!!state}
                   // checked={hajjUmrahPackage}
-                  style={{ height: '20px', width: '20px'  }}
+                  style={{ height: '20px', width: '20px' }}
                 />
                 <label htmlFor="hajj" className="ms-2">
                   <span style={{ fontSize: '18px' }}>Hajj Package</span>
