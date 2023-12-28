@@ -1,5 +1,8 @@
-import { useTourPatch, useTourQuery } from '../../tour-api/tourQueryClient';
-import moment from 'moment/moment';
+import {
+  useTourPatch,
+  useTourPost,
+  useTourQuery
+} from '../../tour-api/tourQueryClient';
 import declineConfirmation from '../../tour-utils/swal/decline-confirmation';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useState } from 'react';
@@ -14,6 +17,13 @@ import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { PACKAGE_BOOKING } from '../../constants/constants';
+import TableCellLargeText from '../common/TableCellLargeText';
+import { Button } from 'react-bootstrap';
+import * as yup from 'yup';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { AdvanceSearchComponentForInquiry } from '../tour-inquiry/AdvanceSearchComponentForInquiry';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -22,11 +32,232 @@ const TourPackageInquiryListComponent = () => {
   const columnHelper = createColumnHelper();
 
   const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
-  const [queryState, setQueryState] = useState(0);
+  const [isSearchOn, setIsSearchOn] = useState(false);
+  const [searchParam, setSearchParam] = useState({});
+  const {
+    page: page,
+    size: size,
+    setPage,
+    setSize,
+    setPagination
+  } = useTourUrlPagination();
+  const [searchState, setSearchState] = useState({
+    inquiryId: '',
+    bookingNumber: '',
+    name: '',
+    mobile: '',
+    package: '',
+    location: '',
+    inquiryStatus: ''
+  });
+
+  const defaultParam = {
+    isAllNull: true,
+    inquiryId: null,
+    inquiryLocation: null,
+    mobileNumber: null,
+    name: null,
+    packageId: null,
+    status: null,
+    startDate: null,
+    endDate: null
+  };
+
+  const { data: inquiryNumbers } = useTourQuery(
+    [searchState?.inquiryId, hajjUmrahPackage],
+    `tourInquiries/inquiryNumbers/dropDown`,
+    { enabled: isModalOpen },
+    {
+      inquiryNumber: searchState?.inquiryId,
+      inquiryType: 2,
+      isHajjUmrah: hajjUmrahPackage
+    }
+  );
+
+  const { data: locations } = useTourQuery(
+    [searchState?.location, hajjUmrahPackage],
+    `tourInquiries/inquiryLocations/dropDown`,
+    {
+      enabled: isModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
+    { inquiryLocation: searchState?.location, isHajjUmrah: hajjUmrahPackage }
+  );
+
+  const { data: names } = useTourQuery(
+    [searchState?.name, hajjUmrahPackage],
+    `tourInquiries/names/dropDown`,
+    {
+      enabled: isModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
+    { name: searchState?.name, inquiryType: 2, isHajjUmrah: hajjUmrahPackage }
+  );
+
+  const { data: mobileNumbers } = useTourQuery(
+    [searchState?.mobile, hajjUmrahPackage],
+    `tourInquiries/mobileNumbers/dropDown`,
+    {
+      enabled: isModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
+    {
+      mobileNumber: searchState?.mobile,
+      inquiryType: 2,
+      isHajjUmrah: hajjUmrahPackage
+    }
+  );
+
+  const { data: packageNames } = useTourQuery(
+    [searchState?.package, hajjUmrahPackage],
+    `tourPackages/packageNames/DropDown`,
+    { enabled: isModalOpen },
+    {
+      packageName: searchState?.package,
+      isHajjUmrah: hajjUmrahPackage
+    }
+  );
+
+  const advanceSearchSchema = yup
+    .object({
+      inquiryNumber: yup.array().of(yup.object()).optional().nullable(),
+      location: yup.array().of(yup.object()).optional().nullable(),
+      mobile: yup.array().of(yup.object()).optional().nullable(),
+      name: yup.array().of(yup.object()).optional().nullable(),
+      package: yup.array().of(yup.object()).optional().nullable(),
+      status: yup.array().of(yup.object()).optional().nullable(),
+      fromDate: yup.string().nullable().optional(),
+      toDate: yup.string().optional().nullable()
+    })
+    .test({
+      test: function (values, schema) {
+        const nonNullFields = Object.values(values).filter((value) => {
+          return (
+            value !== null &&
+            value !== undefined &&
+            Array.isArray(value) &&
+            value.length !== 0
+          );
+        });
+        if (values.fromDate && !values.toDate) {
+          return schema.createError({
+            path: 'toDate',
+            message: `'To Date' cannot be blank when 'From Date' is set`
+          });
+        } else if (values.toDate && !values.fromDate) {
+          if (!values.fromDate) {
+            return schema.createError({
+              path: 'fromDate',
+              message: `'From Date' cannot be blank when 'To Date' is set`
+            });
+          }
+        } else if (values.fromDate && values.toDate) {
+          let fromDate = new Date(values.fromDate);
+          let toDate = new Date(values.toDate);
+          if (fromDate > toDate) {
+            return schema.createError({
+              path: 'fromDate',
+              message: `'From Date' cannot be larger than 'To Date'`
+            });
+          }
+        } else if (nonNullFields.length === 0) {
+          return schema.createError({
+            path: 'search',
+            message: 'At least one field must be filled'
+          });
+        }
+        return true;
+      }
+    });
+
+  const advanceSearchDefault = {
+    inquiryNumber: null,
+    location: null,
+    mobile: null,
+    name: null,
+    package: null,
+    status: null,
+    fromDate: null,
+    toDate: null
+  };
+
+  const {
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors }
+  } = useForm({
+    mode: 'all',
+    resolver: yupResolver(advanceSearchSchema),
+    defaultValues: advanceSearchDefault
+  });
+
+  const resetForm = () => {
+    reset(advanceSearchDefault);
+    setPage(1);
+    setSize(10);
+    setIsSearchOn(false);
+  };
+
+  const { mutate, data: tourPackageInquiries } = useTourPost(
+    `/tourInquiries/tourPackageInquiries/search?page=${page}&size=${size}
+    &isUmrah=${hajjUmrahPackage}`,
+    {
+      isDisableToaster: true,
+      onSuccess: (data) => {
+        const { content, ...rest } = data?.data;
+        setPagination(rest);
+        setIsModalOpen(false);
+      }
+    }
+  );
+  const onSubmit = (data) => {
+    const params = {};
+    data?.inquiryNumber && data?.inquiryNumber?.length > 0
+      ? (params.inquiryId = data?.inquiryNumber?.map((item) => item?.id))
+      : (params.inquiryId = null);
+    data?.location && data?.location?.length > 0
+      ? (params.inquiryLocation = data?.location?.map((item) => item?.value))
+      : (params.inquiryLocation = null);
+    data?.mobile && data?.mobile?.length > 0
+      ? (params.mobileNumber = data?.mobile?.map((item) => item?.value))
+      : (params.mobileNumber = null);
+    data?.name && data?.name?.length > 0
+      ? (params.name = data?.name?.map((item) => item?.value))
+      : (params.name = null);
+    data?.package && data?.package?.length > 0
+      ? (params.packageId = data?.package?.map((item) => item?.id))
+      : (params.packageId = null);
+    data?.status && data?.status?.length > 0
+      ? (params.status = data?.status?.map((item) => item?.value))
+      : (params.status = null);
+    data?.fromDate
+      ? (params.startDate = new Date(data?.fromDate).toISOString())
+      : (params.startDate = null);
+    data?.toDate
+      ? (params.endDate = new Date(data?.toDate).toISOString())
+      : (params.endDate = null);
+    setIsSearchOn(true);
+    setSearchParam(params);
+    setPage(1);
+    setSize(10);
+    mutate(params);
+  };
+
+  const refetchTourPackageInquiryList = () => {
+    isSearchOn ? mutate(searchParam) : mutate(defaultParam);
+  };
+  useEffect(() => {
+    refetchTourPackageInquiryList();
+  }, [page, size, isSearchOn, hajjUmrahPackage]);
 
   const handleRadioChange = () => {
     setHajjUmrahPackage((state) => !state);
+    setIsSearchOn(false);
+    setPage(1);
+    setSize(10);
   };
 
   const customerTypes = {
@@ -36,19 +267,6 @@ const TourPackageInquiryListComponent = () => {
     Closed: 'Closed',
     Booked: 'Booked'
   };
-
-  useEffect(() => {
-    setQueryState((state) => state + 1);
-  }, [hajjUmrahPackage]);
-
-  const {
-    data: packageInquiries,
-    isLoading: allPackageInquiriesLoading,
-    refetch: tourPackageRefetch
-  } = useTourQuery(
-    ['packageQueryManual', queryState],
-    `/tourInquiries/getAllInquiriesByInquiryFor?page=${1}&size=${1000}&isUmrah=${hajjUmrahPackage}`
-  );
 
   // decline mutate
   const {
@@ -61,7 +279,7 @@ const TourPackageInquiryListComponent = () => {
         `Tour Package Inquiry has been declined.`,
         'success'
       );
-      tourPackageRefetch();
+      refetchTourPackageInquiryList();
       setTourPackageInquiryId(null);
     }
   });
@@ -179,7 +397,8 @@ const TourPackageInquiryListComponent = () => {
       )
     }),
     columnHelper.accessor('requirement', {
-      header: () => <span>Requirement</span>
+      header: () => <span>Requirement</span>,
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     }),
     columnHelper.accessor('customerTypes', {
       header: () => <span>Customer Type</span>,
@@ -247,8 +466,7 @@ const TourPackageInquiryListComponent = () => {
                   value={true}
                   onChange={handleRadioChange}
                   defaultChecked={!!state}
-                  // checked={hajjUmrahPackage}
-                  style={{ height: '20px', width: '20px'  }}
+                  style={{ height: '20px', width: '20px' }}
                 />
                 <label htmlFor="hajj" className="ms-2">
                   <span style={{ fontSize: '18px' }}>Hajj Package</span>
@@ -258,14 +476,38 @@ const TourPackageInquiryListComponent = () => {
           </div>
         </div>
       </div>
+      <div className="d-flex justify-content-end mb-4">
+        <Button
+          variant="outline-secondary"
+          type="button"
+          onClick={() => setIsModalOpen(true)}>
+          <i className="fa fa-filter"></i>
+        </Button>
+      </div>
       <div>
-        {!allPackageInquiriesLoading && (
-          <CustomTourTableClient
-            columns={PackageInquiryColumns}
-            data={packageInquiries?.content}
-            title="Tour Package Inquiry List"
-          />
-        )}
+        <AdvanceSearchComponentForInquiry
+          isModalOpen={isModalOpen}
+          setIsModalOpen={setIsModalOpen}
+          setSearchState={setSearchState}
+          isTour={true}
+          isHajj={hajjUmrahPackage}
+          packageNames={packageNames}
+          inquiryNumbers={inquiryNumbers}
+          inquiryLocations={locations}
+          customerNames={names}
+          contactNumbers={mobileNumbers}
+          control={control}
+          resetForm={resetForm}
+          handleSubmit={handleSubmit}
+          onSubmit={onSubmit}
+          errors={errors}
+        />
+        <CustomTourTableClient
+          columns={PackageInquiryColumns}
+          data={tourPackageInquiries?.data?.content || []}
+          title="Tour Package Inquiry List"
+          serverPagination={true}
+        />
       </div>
     </Fragment>
   );

@@ -5,6 +5,7 @@ import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
 import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import { DeleteAction, EditAction } from '../common/CustomVisaTableActions';
+import TableCellLargeText from '../../../tour/components/common/TableCellLargeText';
 
 export const VisaTypeListComponent = () => {
   const navigate = useNavigate();
@@ -46,13 +47,7 @@ export const VisaTypeListComponent = () => {
     }),
     columnHelper.accessor('description', {
       header: () => <span>Type Description</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     }),
 
     columnHelper.accessor('isActive', {
