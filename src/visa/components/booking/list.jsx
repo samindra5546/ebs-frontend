@@ -54,10 +54,10 @@ const VisaBookingList = () => {
     setPagination
   } = useVisaUrlPagination();
 
-  const queries = {
+  const [queries, setQueries] = useState({
     pageNumber: page,
     pageSize: size
-  };
+  });
 
   const navigate = useNavigate();
   const { mutate, data, isLoading } = useVisaPost(`/visaBooking/getAll`, {
@@ -129,38 +129,55 @@ const VisaBookingList = () => {
   };
 
   const onSubmit = (data) => {
+    const formData = { pageNumber: 1, pageSize: 10 };
     if (data?.inquiryNumber)
-      queries.requestId = data?.inquiryNumber?.map((item) => item?.id);
+      formData.requestId = data?.inquiryNumber?.map((item) => item?.id);
     if (data?.service)
-      queries.visaServiceName = data?.service?.map((item) => item?.id);
-    if (data?.mode) queries.visaModeId = data?.mode?.map((item) => item?.id);
+      formData.visaServiceName = data?.service?.map((item) => item?.id);
+    if (data?.mode) formData.visaModeId = data?.mode?.map((item) => item?.id);
     if (data?.country)
-      queries.countryId = data?.country?.map((item) => item?.id);
+      formData.countryId = data?.country?.map((item) => item?.id);
     if (data?.customerName?.name)
-      queries.customerName = data?.customerName?.name;
+      formData.customerName = data?.customerName?.name;
     if (data?.fromDate)
-      queries.fromDate = new Date(data?.fromDate).toISOString();
-    if (data?.toDate) queries.toDate = new Date(data?.toDate).toISOString();
-    if (data?.status) queries.paymentStatus = data?.status;
+      formData.fromDate = new Date(data?.fromDate).toISOString();
+    if (data?.toDate) formData.toDate = new Date(data?.toDate).toISOString();
+    if (data?.status) formData.paymentStatus = data?.status;
     if (
       typeof data?.isBookingDate === 'boolean' &&
       data?.isBookingDate === false
     ) {
-      queries.isBookingDate = false;
+      formData.isBookingDate = false;
     } else if (
       typeof data?.isBookingDate === 'boolean' &&
       data?.isBookingDate === true
     ) {
-      queries.isBookingDate = true;
+      formData.isBookingDate = true;
     }
+    setQueries(() => {
+      mutate(formData);
 
-    mutate(queries);
+      return formData;
+    });
   };
 
   const refetchVisaBookingList = () => mutate(queries);
 
+  const handleReset = () => {
+    reset();
+    setQueries(() => {
+      const data = { pageNumber: 1, pageSize: 10 };
+      mutate(data);
+      return data;
+    });
+  };
+
   useEffect(() => {
-    refetchVisaBookingList();
+    setQueries((prevState) => {
+      const updatedState = { ...prevState, pageNumber: page, pageSize: size };
+      mutate(updatedState);
+      return updatedState;
+    });
   }, [page, size]);
 
   return (
@@ -196,10 +213,7 @@ const VisaBookingList = () => {
           <Modal.Header>
             <Modal.Title>Advance Search</Modal.Title>
             <IoIosCloseCircleOutline
-              onClick={() => {
-                reset();
-                refetchVisaBookingList();
-              }}
+              onClick={handleReset}
               style={{
                 width: '32px',
                 height: '32px',
@@ -436,10 +450,7 @@ const VisaBookingList = () => {
               <Button
                 variant="outline-secondary"
                 className="px-5"
-                onClick={() => {
-                  reset();
-                  refetchVisaBookingList();
-                }}
+                onClick={handleReset}
                 disabled={isLoading}>
                 Reset
               </Button>
