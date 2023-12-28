@@ -305,6 +305,28 @@ export const BookingFormBody = ({
   // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
     if ((fetchedFormData?.id || fetchedFormData?.tourInquiryId) && locations) {
+      if (inquiryId) {
+        // Package Cost Price, Current Markup and Discount will not be set for inquiry
+        if ('packageTotalCostPrice' in fetchedFormData) {
+          delete fetchedFormData.packageTotalCostPrice;
+        }
+        if ('currentMarkup' in fetchedFormData) {
+          delete fetchedFormData.currentMarkup;
+        }
+        if ('isCurrentMarkUpBookingInPercentage' in fetchedFormData) {
+          delete fetchedFormData.isCurrentMarkUpBookingInPercentage;
+        }
+        if ('isPackageCurrentMarkUpInPercentage' in fetchedFormData) {
+          delete fetchedFormData.isPackageCurrentMarkUpInPercentage;
+        }
+        if ('discount' in fetchedFormData) {
+          delete fetchedFormData.discount;
+        }
+        if ('isDiscountInPercentage' in fetchedFormData) {
+          delete fetchedFormData.isDiscountInPercentage;
+        }
+      }
+
       setPackageBookingForm(fetchedFormData, setValue, locations);
       setNonInputPaymentValues((prev) => ({
         ...prev,
@@ -1960,8 +1982,8 @@ export const BookingFormBody = ({
                             ? 'Updating...'
                             : 'Update'
                           : tourPostLoading
-                          ? 'Saving...'
-                          : 'Save'}
+                            ? 'Saving...'
+                            : 'Save'}
                       </button>
 
                       {bookingId ? (
