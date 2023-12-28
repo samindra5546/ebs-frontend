@@ -183,9 +183,15 @@ const StepFour = ({
       stepOne.packageCategory?.map((category) => category.value)
     );
     stepOne.packageStartDate &&
-      reqFormData.append('packageStartDate', stepOne.packageStartDate);
+      reqFormData.append(
+        'packageStartDate',
+        new Date(stepOne.packageStartDate).toISOString()?.split('T')?.[0]
+      );
     stepOne.packageEndDate &&
-      reqFormData.append('packageEndDate', stepOne.packageEndDate);
+      reqFormData.append(
+        'packageEndDate',
+        new Date(stepOne.packageEndDate).toISOString()?.split('T')?.[0]
+      );
     reqFormData.append('countryId', stepOne?.countryId ?? 0);
     reqFormData.append('cityId', stepOne?.cityId ?? 0);
     reqFormData.append('videoLink', stepOne?.videoLink ?? '');
