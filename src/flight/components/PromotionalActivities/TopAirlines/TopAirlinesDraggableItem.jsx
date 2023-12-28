@@ -9,6 +9,7 @@ const TopAirlinesDraggableItem = ({
   topAirlineUpdateHandler,
   topAirlineDeleteHandler
 }) => {
+  console.log('📢[TopAirlinesDraggableItem.jsx:9]: topAirline: ', topAirline);
   const {
     attributes,
     listeners,
