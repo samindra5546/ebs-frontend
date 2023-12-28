@@ -31,7 +31,9 @@ export const MainTable = ({
         <h4 className="card-title">{tableTitle}</h4>
       </div>
       <div className="card-body" style={{ paddingTop: '10px' }}>
-        <div className="custom-tour-table-container">
+        <div
+          className="custom-tour-table-container"
+          style={{ borderBottom: '1px solid #0002' }}>
           <Table responsive className="primary-table-bordered table-bordered">
             <thead className="thead-primary">
               <tr>
