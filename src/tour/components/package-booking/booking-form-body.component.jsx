@@ -13,7 +13,6 @@ import {
 import { dateFormatter } from '../../tour-utils/dateFormatter';
 import { numberFormat } from '../../tour-utils/numberFormat';
 import { AppInput } from '../common/AppInput';
-import { TourDateInput } from '../common/TourDateInput';
 import { AppArrayInput } from '../common/app-array-input.component';
 import { AppSelectControlled } from '../common/app-select-controlled.component';
 import { AppTextarea } from '../common/app-textarea.component';
@@ -21,6 +20,7 @@ import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.componen
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
 import { reactSelectStyles } from '../common/searchable-select.component';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
+import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import {
   getAdultsArray,
@@ -37,8 +37,6 @@ import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
-import { DevTool } from '@hookform/devtools';
-import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 
 export const BookingFormBody = ({
   inquiryId,
