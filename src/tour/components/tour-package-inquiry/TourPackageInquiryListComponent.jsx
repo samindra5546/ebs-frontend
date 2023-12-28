@@ -67,7 +67,7 @@ const TourPackageInquiryListComponent = () => {
   const { data: inquiryNumbers } = useTourQuery(
     [searchState?.inquiryId, hajjUmrahPackage],
     `tourInquiries/inquiryNumbers/dropDown`,
-    {},
+    { enabled: isModalOpen },
     {
       inquiryNumber: searchState?.inquiryId,
       inquiryType: 2,
