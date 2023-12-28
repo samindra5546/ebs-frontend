@@ -17,6 +17,7 @@ import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { PACKAGE_BOOKING } from '../../constants/constants';
+import TableCellLargeText from '../common/TableCellLargeText';
 import { Button } from 'react-bootstrap';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
@@ -396,7 +397,8 @@ const TourPackageInquiryListComponent = () => {
       )
     }),
     columnHelper.accessor('requirement', {
-      header: () => <span>Requirement</span>
+      header: () => <span>Requirement</span>,
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     }),
     columnHelper.accessor('customerTypes', {
       header: () => <span>Customer Type</span>,

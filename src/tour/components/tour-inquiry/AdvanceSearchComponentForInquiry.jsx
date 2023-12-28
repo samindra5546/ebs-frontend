@@ -211,7 +211,7 @@ export const AdvanceSearchComponentForInquiry = ({
               variant="outline-secondary"
               className="px-5"
               type="reset"
-              onClick={() => resetForm()}>
+              onClick={resetForm}>
               Reset
             </Button>
           </div>

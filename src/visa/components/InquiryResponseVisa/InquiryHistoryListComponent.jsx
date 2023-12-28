@@ -5,6 +5,7 @@ import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import VisaInquiryCreateMailModal from '../visa-inquiry/VisaInquiryCreateMailModal';
 import { MailAction, EditAction } from '../common/CustomVisaTableActions';
+import TableCellLargeText from '../../../tour/components/common/TableCellLargeText';
 
 const InquiryHistoryListComponent = ({
   data,
@@ -109,13 +110,7 @@ const InquiryHistoryListComponent = ({
     }),
     columnHelper.accessor('responseText', {
       header: () => <span>Response Text</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     }),
     columnHelper.accessor('nextReminderDate', {
       header: () => <span>Next Reminder Date</span>,

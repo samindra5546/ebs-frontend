@@ -15,6 +15,7 @@ import {
 } from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { PACKAGE_BOOKING } from '../../constants/constants';
+import TableCellLargeText from '../common/TableCellLargeText';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -345,13 +346,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     }),
     columnHelper.accessor('requirement', {
       header: () => <span>Requirement</span>,
-      cell: (p) => (
-        <div
-          className="text-break d-flex justify-content-center"
-          style={{ whiteSpace: 'pre-line' }}>
-          {p.getValue()}
-        </div>
-      )
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     }),
     columnHelper.accessor('customerTypes', {
       header: () => <span>Customer Type</span>,
@@ -394,7 +389,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       />
       <CustomTourTableClient
         columns={GeneralInquiryColumns}
-        data={allGeneralInquiries?.data?.content}
+        data={allGeneralInquiries?.data?.content || []}
         title="General Inquiry List"
         serverPagination={true}
       />
