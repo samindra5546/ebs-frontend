@@ -22,7 +22,6 @@ export const TransferTable = ({
           id: item?.id,
           name: item?.name,
           sortOrder: null
-          // checked: false
         }))
       );
     }
@@ -32,7 +31,6 @@ export const TransferTable = ({
           id: item?.locationId,
           name: item?.locationName,
           sortOrder: item?.sortOrder
-          // checked: false
         }))
       );
       setFirstTableCheckedItems([]);
@@ -56,7 +54,6 @@ export const TransferTable = ({
           id: primaryItem?.id,
           name: primaryItem?.name,
           sortOrder: null
-          // checked: false
         }))
     );
   }, [secondaryList]);
@@ -120,6 +117,7 @@ export const TransferTable = ({
             <DraggableTable
               tableTitle={secondTableTitle}
               items={secondaryList}
+              setSecondaryList={setSecondaryList}
               tableItemsLoading={isSecondTableLoading}
               secondTableCheckedItems={secondTableCheckedItems}
               setSecondTableCheckedItems={setSecondTableCheckedItems}

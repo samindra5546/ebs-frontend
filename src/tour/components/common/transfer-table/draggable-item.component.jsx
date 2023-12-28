@@ -18,7 +18,7 @@ export const DraggableItem = ({
     isDragging,
     isOver
   } = useSortable({
-    id: item?.sortOrder
+    id: item?.id
   });
   const style = {
     transform: CSS.Transform.toString(transform),

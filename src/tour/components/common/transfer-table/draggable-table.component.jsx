@@ -1,6 +1,7 @@
 import { DndContext, closestCenter } from '@dnd-kit/core';
 import {
   SortableContext,
+  arrayMove,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
 import React, { useState } from 'react';
@@ -14,12 +15,21 @@ export const DraggableTable = ({
   tableTitle,
   tableItemsLoading = true,
   items = [],
+  setSecondaryList = () => {},
   secondTableCheckedItems = [],
   setSecondTableCheckedItems = () => {}
 }) => {
   const handleDragEnd = ({ active, over }) => {
     if (active?.id !== over?.id) {
-      // Do array move
+      setSecondaryList((prev) => {
+        const activeItemArrayIndex = prev?.findIndex(
+          (item) => item?.id === active?.id
+        );
+        const overItemArrayIndex = prev?.findIndex(
+          (item) => item?.id === over?.id
+        );
+        return arrayMove(prev, activeItemArrayIndex, overItemArrayIndex);
+      });
     }
   };
 
