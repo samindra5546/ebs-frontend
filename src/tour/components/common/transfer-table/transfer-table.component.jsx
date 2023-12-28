@@ -67,7 +67,6 @@ export const TransferTable = ({
               tableTitle={firstTableTitle}
               isFirstTableLoading={isFirstTableLoading}
               tableData={primaryList}
-              setPrimaryList={setPrimaryList}
               firstTableCheckedItems={firstTableCheckedItems}
               setFirstTableCheckedItems={setFirstTableCheckedItems}
             />

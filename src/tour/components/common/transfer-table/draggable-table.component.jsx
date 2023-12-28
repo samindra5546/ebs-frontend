@@ -37,15 +37,15 @@ export const DraggableTable = ({
    * Table Pagination
    */
   const [itemOffset, setItemOffset] = useState(0);
-  const itemsPerPage = 10;
-  const endOffset = itemOffset + itemsPerPage;
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const endOffset = parseInt(itemOffset) + parseInt(itemsPerPage);
 
   const currentItems = items?.slice(itemOffset, endOffset);
 
   const pageCount = Math.ceil(items?.length / itemsPerPage);
 
-  const handlePageClick = (event) => {
-    const newOffset = (event.selected * itemsPerPage) % items?.length;
+  const handlePageClick = (selectedPageNumber) => {
+    const newOffset = (selectedPageNumber * itemsPerPage) % items?.length;
     setItemOffset(newOffset);
   };
 
@@ -97,26 +97,58 @@ export const DraggableTable = ({
             )}
           </Table>
         </div>
-        <div className="react__pagination">
-          {!!pageCount && (
-            <ReactPaginate
-              pageCount={pageCount}
-              onPageChange={handlePageClick}
-              activeClassName={'item active-pagination'}
-              breakClassName={'item break-me '}
-              breakLabel="..."
-              containerClassName={'pagination'}
-              disabledClassName={'disabled-page'}
-              disabledLinkClassName={'disabled-link'}
-              marginPagesDisplayed={4}
-              nextClassName={'item next'}
-              nextLabel={<MdNavigateNext size={25} />}
-              previousClassName={'item previous'}
-              previousLabel={<MdNavigateBefore size={25} />}
-              pageClassName={'item pagination-page '}
-            />
-          )}
-        </div>
+
+        {items?.length > 0 && (
+          <div className="d-flex gap-2 justify-content-between align-items-center">
+            <div style={{ marginBottom: '1.25rem' }}>
+              <select
+                value={itemsPerPage}
+                name="page"
+                id="page"
+                className="form-select"
+                onChange={(e) => {
+                  setItemsPerPage(e.currentTarget.value);
+                  handlePageClick(0);
+                }}>
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={50}>50</option>
+                <option value={100}>100</option>
+              </select>
+            </div>
+
+            <p>
+              Showing
+              <b> {itemOffset + 1} </b>
+              to
+              <b> {itemOffset + currentItems?.length} </b>
+              of
+              <b> {items?.length} </b>
+              records
+            </p>
+
+            <div className="react__pagination">
+              {!!pageCount && (
+                <ReactPaginate
+                  pageCount={pageCount}
+                  onPageChange={(e) => handlePageClick(e.selected)}
+                  activeClassName={'item active-pagination'}
+                  breakClassName={'item break-me '}
+                  breakLabel="..."
+                  containerClassName={'pagination'}
+                  disabledClassName={'disabled-page'}
+                  disabledLinkClassName={'disabled-link'}
+                  marginPagesDisplayed={4}
+                  nextClassName={'item next'}
+                  nextLabel={<MdNavigateNext size={25} />}
+                  previousClassName={'item previous'}
+                  previousLabel={<MdNavigateBefore size={25} />}
+                  pageClassName={'item pagination-page '}
+                />
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
