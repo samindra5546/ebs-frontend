@@ -211,7 +211,7 @@ export const LocationSetup = () => {
           `locationTagSorts[${index}].tagIdentifierId`,
           item.tagIdentifierId
         );
-        setValue(`locationTagSorts[${index}].sortOrder`, item.sortOrder);
+        setValue(`locationTagSorts[${index}].sortOrder`, item?.sortOrder);
       });
     }
 
