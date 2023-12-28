@@ -78,21 +78,30 @@ const TourPackageInquiryListComponent = () => {
   const { data: locations } = useTourQuery(
     [searchState?.location, hajjUmrahPackage],
     `tourInquiries/inquiryLocations/dropDown`,
-    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    {
+      enabled: isModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
     { inquiryLocation: searchState?.location, isHajjUmrah: hajjUmrahPackage }
   );
 
   const { data: names } = useTourQuery(
     [searchState?.name, hajjUmrahPackage],
     `tourInquiries/names/dropDown`,
-    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    {
+      enabled: isModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
     { name: searchState?.name, inquiryType: 2, isHajjUmrah: hajjUmrahPackage }
   );
 
   const { data: mobileNumbers } = useTourQuery(
     [searchState?.mobile, hajjUmrahPackage],
     `tourInquiries/mobileNumbers/dropDown`,
-    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    {
+      enabled: isModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
     {
       mobileNumber: searchState?.mobile,
       inquiryType: 2,
@@ -103,7 +112,7 @@ const TourPackageInquiryListComponent = () => {
   const { data: packageNames } = useTourQuery(
     [searchState?.package, hajjUmrahPackage],
     `tourPackages/packageNames/DropDown`,
-    {},
+    { enabled: isModalOpen },
     {
       packageName: searchState?.package,
       isHajjUmrah: hajjUmrahPackage

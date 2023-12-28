@@ -56,26 +56,29 @@ const VisaInquiryList = () => {
   const { data: inquiryNumbers } = useVisaQuery(
     [searchState?.inquiryId],
     '/visaInquiries/inquiryNumbers/DropDown',
-    {},
+    { enabled: isModalOpen },
     { inquiryNumber: searchState.inquiryId }
   );
 
   const { data: contactNames } = useVisaQuery(
     [searchState?.name],
     '/visaInquiries/contactNames/DropDown',
-    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    {
+      enabled: isModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
     { contactName: searchState.name }
   );
 
   const { data: modes } = useVisaQuery(
     ['modes'],
     '/countryWiseVisaService/visaMode/dropDown',
-    {}
+    { enabled: isModalOpen }
   );
   const { data: countries } = useVisaQuery(
     [searchState?.country],
     '/visaInquiries/countryNames/DropDown',
-    {},
+    { enabled: isModalOpen },
     { searchText: searchState?.country }
   );
 

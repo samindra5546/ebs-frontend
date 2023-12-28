@@ -81,7 +81,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   const { data: inquiryNumbers } = useTourQuery(
     [searchState?.inquiryId],
     `tourInquiries/inquiryNumbers/dropDown`,
-    {},
+    { enabled: isModalOpen },
     {
       inquiryNumber: searchState?.inquiryId,
       inquiryType: 1,
@@ -92,21 +92,30 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   const { data: locations } = useTourQuery(
     [searchState?.location],
     `tourInquiries/inquiryLocations/dropDown`,
-    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    {
+      enabled: isModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
     { inquiryLocation: searchState?.location, isHajjUmrah: false }
   );
 
   const { data: names } = useTourQuery(
     [searchState?.name],
     `tourInquiries/names/dropDown`,
-    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    {
+      enabled: isModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
     { name: searchState?.name, inquiryType: 1, isHajjUmrah: false }
   );
 
   const { data: mobileNumbers } = useTourQuery(
     [searchState?.mobile],
     `tourInquiries/mobileNumbers/dropDown`,
-    { select: (res) => res.map((item) => ({ label: item, value: item })) },
+    {
+      enabled: isModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
     { mobileNumber: searchState?.mobile, inquiryType: 1, isHajjUmrah: false }
   );
 
