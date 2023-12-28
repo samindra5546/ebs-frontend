@@ -18,6 +18,7 @@ import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkele
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 import moment from 'moment';
+import { formatNum } from '../../../utilities/helperUtils';
 
 const AirTicketingReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -174,21 +175,21 @@ const AirTicketingReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="bookingId">
+                          htmlFor="BookingCode">
                           Booking ID
                         </label>
                         <div className="col-lg-12">
                           <input
                             type="text"
                             className="form-control"
-                            id="bookingId"
-                            name="bookingId"
+                            id="BookingCode"
+                            name="BookingCode"
                             placeholder="Enter Booking ID"
-                            {...register('bookingId')}
+                            {...register('BookingCode')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.bookingId?.message}
+                              {errors.BookingCode?.message}
                             </p>
                           )}
                         </div>
@@ -418,24 +419,9 @@ const AirTicketingReport = () => {
                               <td>{data?.supplierPNR}</td>
                               <td>{data?.airLinePNR}</td>
                               <td>{data?.carrier}</td>
-                              <td>
-                                {data?.baseFare?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.tax?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.grossFare?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
+                              <td>{formatNum(data?.baseFare)}</td>
+                              <td>{formatNum(data?.tax)}</td>
+                              <td>{formatNum(data?.grossFare)}</td>
                               <td>{data?.ticketStatus}</td>
                             </tr>
                           </Fragment>

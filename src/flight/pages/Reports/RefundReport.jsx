@@ -18,6 +18,7 @@ import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkele
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaText } from '../../helpers/utilities';
 import moment from 'moment';
+import { formatNum } from '../../../utilities/helperUtils';
 
 const RefundReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -376,8 +377,10 @@ const RefundReport = () => {
                         <th>Tax</th>
                         <th>Public Gross Fare</th>
                         <th>Add-Ons</th>
-                        <th>Offer Discount</th>
-                        <th>Special Discount</th>
+                        <th>Convenience Charge</th>
+                        <th>Dynamic Discount</th>
+                        <th>Coupon Discount</th>
+                        <th>Special Coupon Discount</th>
                         <th>Public Net Fare</th>
                         <th>Refunded Price</th>
                         <th>Public Refund Penalty</th>
@@ -437,96 +440,24 @@ const RefundReport = () => {
                               <td>{data?.supplier}</td>
                               <td>{data?.airLinePNR}</td>
                               <td>{data?.supplierPNR}</td>
+                              <td>{formatNum(data?.publicBaseFare)}</td>
+                              <td>{formatNum(data?.tax)}</td>
+                              <td>{formatNum(data?.publicGrossFare)}</td>
+                              <td>{formatNum(data?.addOns)}</td>
+                              <td>{formatNum(data?.convenienceCharge)}</td>
+                              <td>{formatNum(data?.dynamicDiscount)}</td>
+                              <td>{formatNum(data?.couponDiscount)}</td>
+                              <td>{formatNum(data?.specialCouponDiscount)}</td>
+                              <td>{formatNum(data?.publicNetFare)}</td>
+                              <td>{formatNum(data?.refundPrice)}</td>
+                              <td>{formatNum(data?.publicRefundPenalty)}</td>
                               <td>
-                                {data?.base?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.tax?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.publicGrossFare?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
+                                {formatNum(
+                                  data?.firstTripServiceChargeforRefund
                                 )}
                               </td>
-                              <td>
-                                {data?.addOns?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.offerDiscount?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.specialDiscount?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.publicNetFare?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.refundPrice?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.publicRefundPenalty?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.firstTripServiceChargeforRefund?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.otherChargesforRefund?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.totalRefundValue?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
+                              <td>{formatNum(data?.otherChargesforRefund)}</td>
+                              <td>{formatNum(data?.totalRefundValue)}</td>
                               <td>{data?.refundType}</td>
                             </tr>
                           </Fragment>

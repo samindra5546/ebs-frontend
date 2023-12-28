@@ -13,6 +13,7 @@ import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkele
 import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import { formatNum } from '../../../utilities/helperUtils';
 
 const AirlineWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -410,12 +411,7 @@ const AirlineWiseSalesReport = () => {
                             <tr className="fw-bold">
                               <td>{data?.airlinesCode}</td>
                               <td></td>
-                              <td>
-                                {data?.salesAmount?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
+                              <td>{formatNum(data?.salesAmount)}</td>
                               <td>{data?.salesContribution}%</td>
                               <td>{data?.numberOfTicket}</td>
                               <td>{data?.sumOfTicketCount}%</td>
