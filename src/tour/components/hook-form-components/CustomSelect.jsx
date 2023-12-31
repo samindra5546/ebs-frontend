@@ -69,12 +69,23 @@ const CustomSelect = ({
                       ? (event) => handleChange(event, field.onChange)
                       : field.onChange
                   }
+                  onFocus={(e) => {
+                    e.target.classList.contains('text-muted') &&
+                      e.target.classList.remove('text-muted');
+                  }}
+                  onBlur={(e) => {
+                    e.target.value == '' &&
+                      e.target.classList.add('text-muted');
+                    field.onBlur(e);
+                  }}
                   {...conditions}
                   type="select"
                   className={`form-select ${
                     error?.message && 'border-danger'
-                  }`}>
-                  <option value="">{placeholder || `--Select--`}</option>
+                  } ${!field.value && 'text-muted'}`}>
+                  <option value="" selected disabled hidden>
+                    {placeholder || `Select...`}
+                  </option>
                   {options?.length > 0 &&
                     options.map((item, index) => {
                       const value = 'value' in item ? item.value : item?.id;

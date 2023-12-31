@@ -119,6 +119,9 @@ export function getPackageBookingFormSchema() {
     })
   );
 
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
   return yup.object().shape(
     {
       // booking customer info
@@ -175,7 +178,7 @@ export function getPackageBookingFormSchema() {
       packageFor: yup.number().required('Package for is required'),
       noOfNights: yup
         .number()
-        .min(0, 'Minimum number of nights is 0')
+        .min(1, 'Minimum number of nights is 1')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid data')
         .when(['activityDuration'], {
@@ -185,7 +188,7 @@ export function getPackageBookingFormSchema() {
         }),
       noOfDays: yup
         .number()
-        .min(1, 'Minimum number of days is 1')
+        .min(2, 'Minimum number of days is 2')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid data')
         .when(['activityDuration'], {
@@ -206,7 +209,7 @@ export function getPackageBookingFormSchema() {
       journeyDate: yup
         .date()
         .transform((val, orig) => (orig == '' ? undefined : val))
-        .min(new Date().toLocaleDateString(), 'Select an upcoming date')
+        .min(today, 'Journey date can not be any previous date')
         .typeError('Invalid date')
         .required('Journey date is required'),
       isHajjUmrah: yup.boolean().notRequired(),

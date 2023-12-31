@@ -11,8 +11,8 @@ import {
   useTourQuery
 } from '../../tour-api/tourQueryClient';
 import { dateFormatter } from '../../tour-utils/dateFormatter';
+import { numberFormat } from '../../tour-utils/numberFormat';
 import { AppInput } from '../common/AppInput';
-import { TourDateInput } from '../common/TourDateInput';
 import { AppArrayInput } from '../common/app-array-input.component';
 import { AppSelectControlled } from '../common/app-select-controlled.component';
 import { AppTextarea } from '../common/app-textarea.component';
@@ -20,6 +20,7 @@ import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.componen
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
 import { reactSelectStyles } from '../common/searchable-select.component';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
+import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import {
   getAdultsArray,
@@ -36,8 +37,6 @@ import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
-import { DevTool } from '@hookform/devtools';
-import { numberFormat } from '../../tour-utils/numberFormat';
 
 export const BookingFormBody = ({
   inquiryId,
@@ -105,7 +104,8 @@ export const BookingFormBody = ({
     childInformation,
     infantInformation,
     defaultMarkupType,
-    currentMarkupType
+    currentMarkupType,
+    journeyDate
   ] = useWatch({
     control,
     name: [
@@ -120,7 +120,8 @@ export const BookingFormBody = ({
       'childInformation',
       'infantInformation',
       'defaultMarkupType',
-      'currentMarkupType'
+      'currentMarkupType',
+      'journeyDate'
     ]
   });
 
@@ -305,6 +306,28 @@ export const BookingFormBody = ({
   // This initially sets data to the form based on the inquiry/booking response
   useEffect(() => {
     if ((fetchedFormData?.id || fetchedFormData?.tourInquiryId) && locations) {
+      if (inquiryId) {
+        // Package Cost Price, Current Markup and Discount will not be set for inquiry
+        if ('packageTotalCostPrice' in fetchedFormData) {
+          delete fetchedFormData.packageTotalCostPrice;
+        }
+        if ('currentMarkup' in fetchedFormData) {
+          delete fetchedFormData.currentMarkup;
+        }
+        if ('isCurrentMarkUpBookingInPercentage' in fetchedFormData) {
+          delete fetchedFormData.isCurrentMarkUpBookingInPercentage;
+        }
+        if ('isPackageCurrentMarkUpInPercentage' in fetchedFormData) {
+          delete fetchedFormData.isPackageCurrentMarkUpInPercentage;
+        }
+        if ('discount' in fetchedFormData) {
+          delete fetchedFormData.discount;
+        }
+        if ('isDiscountInPercentage' in fetchedFormData) {
+          delete fetchedFormData.isDiscountInPercentage;
+        }
+      }
+
       setPackageBookingForm(fetchedFormData, setValue, locations);
       setNonInputPaymentValues((prev) => ({
         ...prev,
@@ -819,13 +842,29 @@ export const BookingFormBody = ({
                 />
               </div>
               <div className="col-xl-6">
-                <TourDateInput
+                <div className="form-group mb-3 row">
+                  <label className="col-lg-4 col-form-label">
+                    Booking Date<span className="text-danger">&nbsp;*</span>
+                  </label>
+                  <div className="col-lg-6">
+                    <CustomDatePicker
+                      isRequired
+                      name="bookingDate"
+                      label="Booking Date"
+                      hideLabel
+                      control={control}
+                    />
+                  </div>
+                </div>
+
+                {/* <TourDateInput
                   isRequired
                   name="bookingDate"
                   label="Booking Date"
                   register={register}
                   errors={errors}
-                />
+                /> */}
+
                 <AppInput
                   isRequired
                   name="mobileNumber"
@@ -1013,7 +1052,23 @@ export const BookingFormBody = ({
                   control={control}
                 />
 
-                <TourDateInput
+                <div className="form-group mb-3 row">
+                  <label className="col-lg-4 col-form-label">
+                    Journey Date<span className="text-danger">&nbsp;*</span>
+                  </label>
+                  <div className="col-lg-6">
+                    <CustomDatePicker
+                      isRequired
+                      name="journeyDate"
+                      label="Journey Date"
+                      min={dateFormatter(new Date())}
+                      hideLabel
+                      control={control}
+                    />
+                  </div>
+                </div>
+
+                {/* <TourDateInput
                   name="journeyDate"
                   label="Journey Date"
                   placeholder="Enter journey date"
@@ -1022,7 +1077,7 @@ export const BookingFormBody = ({
                   isRequired
                   register={register}
                   errors={errors}
-                />
+                /> */}
 
                 <AppSelectControlled
                   items={packageModes}
@@ -1349,7 +1404,6 @@ export const BookingFormBody = ({
             </div>
           </Fragment>
         ))}
-        {/* {adultInformation?.length > 0 && childInformation?.length > 0 && <hr />} */}
         {children.map((traveler, index) => (
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
@@ -1426,9 +1480,7 @@ export const BookingFormBody = ({
             </div>
           </Fragment>
         ))}
-        {/* {childInformation?.length > 0 && infantInformation?.length > 0 && (
-          <hr />
-        )} */}
+
         {infants.map((traveler, index) => (
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
@@ -1935,20 +1987,6 @@ export const BookingFormBody = ({
                 <div className="col-12 mt-3">
                   <div className="form-group mb-3 row gap-2">
                     <div className="d-flex justify-content-end gap-1">
-                      {/* Buttons for testing --> */}
-                      {/* <button
-                        type="button"
-                        className="btn btn-success"
-                        onClick={() => {
-                          // console.log('Form');
-                          // console.log(formWatch);
-                          console.log('Form Errors');
-                          console.log(errors);
-                        }}>
-                        Test Status
-                      </button> */}
-                      {/* <-- Buttons for testing */}
-
                       <button
                         type="submit"
                         className="btn btn-primary"
@@ -1960,8 +1998,8 @@ export const BookingFormBody = ({
                             ? 'Updating...'
                             : 'Update'
                           : tourPostLoading
-                          ? 'Saving...'
-                          : 'Save'}
+                            ? 'Saving...'
+                            : 'Save'}
                       </button>
 
                       {bookingId ? (
@@ -1995,7 +2033,6 @@ export const BookingFormBody = ({
           </div>
         </div>
       </div>
-      <DevTool control={control} placement="bottom-left" />
     </form>
   );
 };

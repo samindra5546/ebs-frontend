@@ -36,6 +36,8 @@ export const TravellerStatusSetup = () => {
 	const [isManualSearch, setIsManualSearch] = useState(false);
 	const dashedPlaceholder = "---------------";
 	const mailData = {};
+	const cancelStatusCode = 6;
+	const mailEligibleStatusCode = [3, 4, 5, 6];
 
 	const customReactSelectStyles = {
 		control: (defaultStyles) => ({
@@ -183,10 +185,13 @@ export const TravellerStatusSetup = () => {
 
 	const handleBookingStatusUpdateSubmit = () => {
 		if (selectedInquiryNumber) {
+			if (parseInt(selectedBookingStatus) === cancelStatusCode) {
+				travelerTableRef.current.applyToAllTravellerStatus(cancelStatusCode);
+			}
 			const data = {};
 			data.bookingId = bookingId;
-			data.bookingStatus = selectedBookingStatus;
-			data.travellersStatus = []
+			data.bookingStatus = parseInt(selectedBookingStatus);
+			data.travellersStatus = [];
 			for (let key of currentTravellerStatus.keys()) {
 				const value = currentTravellerStatus.get(key);
 				data.travellersStatus.push({travellerId: key, status: value})
@@ -506,6 +511,8 @@ export const TravellerStatusSetup = () => {
 							bookingStatusList={bookingStatusList}
 							mailData={mailData}
 							prepareMailData={prepareMailData}
+							initialBookingStatus={initialBookingStatus}
+							mailEligibleStatusCode={mailEligibleStatusCode}
 							selectedInquiryNumber={selectedInquiryNumber}
 							customerRemarksRef={customerRemarksRef}
 							travellerList={travellerList}
