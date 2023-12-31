@@ -97,7 +97,7 @@ const GreetingsInquiryList = () => {
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Response"
               onClick={() =>
-                navigate(`/greetings-inquiry-list/response/${row?.id}`)
+                navigate(`/greetings-inquiry-request-response/${row?.id}`)
               }>
               <i className="fas fa-reply"></i>
             </button>

@@ -31,7 +31,7 @@ const GroupFareRoutes = [
     element: <GroupFareInquiryList />
   },
   {
-    path: 'group-fare-inquiry-list/response/:inquiryId',
+    path: 'group-fare-inquiry-request-response/:inquiryId',
     element: <GroupFareInquiryRequestResponse />
   },
   {

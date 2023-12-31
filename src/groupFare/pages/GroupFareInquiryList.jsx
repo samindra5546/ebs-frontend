@@ -112,7 +112,7 @@ const GroupFareInquiryList = () => {
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Response"
               onClick={() =>
-                navigate(`/group-fare-inquiry-list/response/${row?.id}`)
+                navigate(`/group-fare-inquiry-request-response/${row?.id}`)
               }>
               <i className="fas fa-reply"></i>
             </button>
