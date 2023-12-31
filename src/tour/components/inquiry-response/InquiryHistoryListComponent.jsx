@@ -55,7 +55,6 @@ const InquiryHistoryListComponent = ({
     setValue('nextReminderDate', data?.nextReminderDate);
     setValue('inquiryStatus', data?.inquiryStatus);
     setValue('tourInquiryId', data?.tourInquiry?.id);
-    // setValue('responseDate', data?.responseDate);
   };
 
   const columnHelper = createColumnHelper();

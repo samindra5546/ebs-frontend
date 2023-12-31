@@ -114,6 +114,8 @@ const InquirySetup = () => {
 
   const handleInputChange = (inputValue) => {
     setInquiryNumber(inputValue);
+    setValue('responseText', '');
+    setValue('nextReminderDate', '');
   };
 
   // single inquiry Response By Id
@@ -649,6 +651,7 @@ const InquirySetup = () => {
                                 </div>
                                 <div className="border-primary">
                                   <button
+                                    type="button"
                                     style={{
                                       backgroundColor: '#FFFFFF',
                                       color: '#362465',
