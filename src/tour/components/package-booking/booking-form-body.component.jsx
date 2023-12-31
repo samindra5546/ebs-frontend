@@ -331,9 +331,9 @@ export const BookingFormBody = ({
       setPackageBookingForm(fetchedFormData, setValue, locations);
       setNonInputPaymentValues((prev) => ({
         ...prev,
-        perPersonCostPrice: parseFloat(
-          fetchedFormData?.perPersonCost?.toFixed(2)
-        ),
+        perPersonCostPrice:
+          fetchedFormData?.perPersonCost &&
+          parseFloat(fetchedFormData?.perPersonCost?.toFixed(2)),
         totalPackageSalesPriceAfterDiscount: fetchedFormData?.packageNetPrice
           ? Math.ceil(fetchedFormData?.packageNetPrice)
           : null,
@@ -590,7 +590,8 @@ export const BookingFormBody = ({
         setTourPackageFormSection(modifiedData, setValue, locations, trigger);
         setNonInputPaymentValues((prev) => ({
           ...prev,
-          perPersonCostPrice: parseFloat(data?.perPersonCost?.toFixed(2))
+          perPersonCostPrice:
+            data?.perPersonCost && parseFloat(data?.perPersonCost?.toFixed(2))
         }));
         setNonInputVariables((prev) => ({
           ...prev,
@@ -730,7 +731,9 @@ export const BookingFormBody = ({
     if (dataGeneralPolicy?.defaultMarkup) {
       setNonInputPaymentValues((prev) => ({
         ...prev,
-        defaultMarkup: parseFloat(dataGeneralPolicy?.defaultMarkup?.toFixed(2))
+        defaultMarkup:
+          dataGeneralPolicy?.defaultMarkup &&
+          parseFloat(dataGeneralPolicy?.defaultMarkup?.toFixed(2))
       }));
 
       setValue(
