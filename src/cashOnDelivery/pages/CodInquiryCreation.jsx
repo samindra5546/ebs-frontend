@@ -34,8 +34,26 @@ const CodInquiryCreation = () => {
         .number()
         .typeError('Cabin class is required')
         .required('Cabin class is required'),
-      originAirportCode: yup.string().required('From airport is required'),
-      destinationAirportCode: yup.string().required('To airport is required'),
+      originAirportCode: yup
+        .string()
+        .required('From airport is required')
+        .test(
+          'notSame',
+          'Origin and Destination can not be same',
+          (value, context) => {
+            return context?.parent?.destinationAirportCode !== value;
+          }
+        ),
+      destinationAirportCode: yup
+        .string()
+        .required('To airport is required')
+        .test(
+          'notSame',
+          'Origin and Destination can not be same',
+          (value, context) => {
+            return context?.parent?.originAirportCode !== value;
+          }
+        ),
       journeyDate: validateDate().required('Journey date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
@@ -273,3 +291,4 @@ const CodInquiryCreation = () => {
 };
 
 export default CodInquiryCreation;
+

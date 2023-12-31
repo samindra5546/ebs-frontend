@@ -51,8 +51,26 @@ const CodInquiryRequestResponse = () => {
         .number()
         .typeError('Cabin class is required')
         .required('Cabin class is required'),
-      originAirportCode: yup.string().required('From airport is required'),
-      destinationAirportCode: yup.string().required('To airport is required'),
+      originAirportCode: yup
+        .string()
+        .required('From airport is required')
+        .test(
+          'notSame',
+          'Origin and Destination can not be same',
+          (value, context) => {
+            return context?.parent?.destinationAirportCode !== value;
+          }
+        ),
+      destinationAirportCode: yup
+        .string()
+        .required('To airport is required')
+        .test(
+          'notSame',
+          'Origin and Destination can not be same',
+          (value, context) => {
+            return context?.parent?.originAirportCode !== value;
+          }
+        ),
       journeyDate: validateDate().required('Journey date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
@@ -88,7 +106,7 @@ const CodInquiryRequestResponse = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, reset } = useForm({
+  const { control, handleSubmit, setValue, reset, watch } = useForm({
     resolver: yupResolver(inquiryResponseSchema),
     mode: 'all',
     defaultValues: { cashOnDeliveryInquiryResponses: { id: 0 } }
@@ -229,7 +247,9 @@ const CodInquiryRequestResponse = () => {
     {
       name: 'cashOnDeliveryInquiryResponses.nextReminderDate',
       label: 'Next Reminder Date',
-      required: true,
+      required:
+        watch('cashOnDeliveryInquiryResponses.inquiryStatus') !==
+        `${INQUIRY_CLOSED_STATUS}`,
       controller: DatePickerController,
       inputProps: {
         min: getCurrentDateTime()
@@ -506,3 +526,5 @@ const CodInquiryRequestResponse = () => {
 };
 
 export default CodInquiryRequestResponse;
+
+

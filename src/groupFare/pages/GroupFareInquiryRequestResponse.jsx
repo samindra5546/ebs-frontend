@@ -46,10 +46,26 @@ const GroupFareInquiryRequestResponse = () => {
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
     .object({
-      originAirportCode: yup.string().required('Origin airport is required'),
+      originAirportCode: yup
+        .string()
+        .required('From airport is required')
+        .test(
+          'notSame',
+          'Origin and Destination can not be same',
+          (value, context) => {
+            return context?.parent?.destinationAirportCode !== value;
+          }
+        ),
       destinationAirportCode: yup
         .string()
-        .required('Destination airport is required'),
+        .required('To airport is required')
+        .test(
+          'notSame',
+          'Origin and Destination can not be same',
+          (value, context) => {
+            return context?.parent?.originAirportCode !== value;
+          }
+        ),
       cabinClassId: yup
         .number('Class is required')
         .transform((p, o) => (o === '' ? null : p))
@@ -236,7 +252,9 @@ const GroupFareInquiryRequestResponse = () => {
     {
       name: 'inquiryResponseDto.nextReminderDate',
       label: 'Next Reminder Date',
-      required: true,
+      required:
+        watch('inquiryResponseDto.inquiryStatus') !==
+        `${INQUIRY_CLOSED_STATUS}`,
       controller: DatePickerController,
       inputProps: {
         min: getCurrentDate(),
@@ -504,3 +522,4 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
+

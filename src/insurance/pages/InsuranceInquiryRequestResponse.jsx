@@ -78,7 +78,7 @@ const InsuranceInquiryRequestResponse = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, reset } = useForm({
+  const { control, handleSubmit, setValue, reset, watch } = useForm({
     resolver: yupResolver(inquiryResponseSchema),
     mode: 'all',
     defaultValues: { inquiryResponseDto: { id: 0 } }
@@ -170,7 +170,9 @@ const InsuranceInquiryRequestResponse = () => {
     {
       name: 'inquiryResponseDto.nextReminderDate',
       label: 'Next Reminder Date',
-      required: true,
+      required:
+        watch('inquiryResponseDto.inquiryStatus') !==
+        `${INQUIRY_CLOSED_STATUS}`,
       controller: DatePickerController
     },
     {
@@ -401,3 +403,4 @@ const InsuranceInquiryRequestResponse = () => {
 };
 
 export default InsuranceInquiryRequestResponse;
+
