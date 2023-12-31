@@ -98,7 +98,7 @@ const GroupFareInquiryList = () => {
     },
     {
       field: 'inquiryStatusName',
-      headerName: 'Status'
+      headerName: 'Inquiry Status'
     },
     {
       field: 'action',
