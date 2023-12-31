@@ -13,6 +13,8 @@ export const TravellerStatusTable = forwardRef(({
 	bookingStatusList,
 	mailData,
 	prepareMailData,
+	initialBookingStatus,
+	mailEligibleStatusCode,
 	selectedInquiryNumber,
 	customerRemarksRef,
 	initialTravellerStatus,
@@ -153,7 +155,7 @@ export const TravellerStatusTable = forwardRef(({
 									prepareMailData();
 									setShowMailModal(true);
 								}}
-								className={`btn btn-primary ${(!bookingId || customerRemarksRef?.current?.value?.length > 300) ? 'disabled' : ''}`}>
+								className={`btn btn-primary ${(!mailEligibleStatusCode.includes(initialBookingStatus) || customerRemarksRef?.current?.value?.length > 300) ? 'disabled' : ''}`}>
 								Send Mail
 							</button>
 						</div>
