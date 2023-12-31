@@ -112,37 +112,18 @@ const dynamicDiscountSchema = yup.object().shape({
         ? schema.min(1, 'Destination Countries are required')
         : schema.notRequired()
     ),
-  discountType: yup.string().oneOf(['F', 'P'], 'Discount type is required'),
-  discountValue: yup
+  discountRate: yup
+    .number()
+    .typeError('The field cannot be left blank.')
+    .required('The field cannot be left blank.')
+    .min(1, 'Must be greater than zero.')
+    .max(50, 'Must be lower than 50 percent.'),
+  maximumDiscountAmount: yup
     .string()
-    .test('isValue', 'Value type is not selected', (value, context) => {
-      return !!context.parent.discountValue;
-    })
-    .test(
-      'greaterThanZero',
-      'Min 1 digit, Max input value 99, after Decimal point 2 digits.',
-      (value, context) => {
-        // Check the condition based on type
-        if (context.parent.discountType === 'P') {
-          return (
-            parseInt(value) > 0 &&
-            parseInt(value) < 100 &&
-            value.match(/^\d+(?:\.\d{1,2})?$/)
-          );
-        }
-        return true;
-      }
-    )
-    .test(
-      '2DigitAndMax16Num',
-      'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
-      (value, context) => {
-        // Check the condition based on type
-        if (context.parent.discountType === 'F') {
-          return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
-        }
-        return true;
-      }
+    .required('The field cannot be left blank.')
+    .matches(
+      /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/,
+      'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
     ),
   validFrom: validateDate().required('Valid From is required'),
   validTo: validateDate()

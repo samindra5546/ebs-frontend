@@ -396,7 +396,7 @@ const BranchSetup = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {branchId ? 'Update' : 'Add'} Branch
+                {branchId ? 'Update' : 'Create'} Branch
               </h4>
             </div>
             <div className="card-body">

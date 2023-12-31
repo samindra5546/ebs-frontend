@@ -1,14 +1,16 @@
 import moment from 'moment';
 
 export const dateFormatter = (date) => {
-  return date && moment(date).format('DD MMM, YYYY');
+  return !!date && moment(date).format('DD MMM, YYYY');
 };
 
 export const timeFormatter = (date) => {
-  return date && moment(date?.slice(0, 19)).format('HH:mm');
+  return !!date && moment(date?.slice(0, 19)).format('HH:mm');
 };
 
 export const prettyDateTime = (date, descriptive = false) => {
+  if (!date) return '';
+
   // expects incoming date in this format: 2023-08-31 15:30:00
   const momentDate = moment(date?.slice(0, 19));
 

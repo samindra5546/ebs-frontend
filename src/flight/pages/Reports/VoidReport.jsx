@@ -1,23 +1,24 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import {
   dateFormatter,
   getCurrentDateTime,
   timeFormatter
 } from '../../../utilities/dateFormatter';
+import { formatNum } from '../../../utilities/helperUtils';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import moment from 'moment';
 
 const VoidReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -162,6 +163,7 @@ const VoidReport = () => {
                             name="toDate"
                             control={control}
                             min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -374,8 +376,10 @@ const VoidReport = () => {
                         <th>Tax</th>
                         <th>Public Gross Fare</th>
                         <th>Add-Ons</th>
-                        <th>Offer Discount</th>
-                        <th>Special Discount</th>
+                        <th>Convenience Charge</th>
+                        <th>Dynamic Discount</th>
+                        <th>Coupon Discount</th>
+                        <th>Special Coupon Discount</th>
                         <th>Public Net Fare</th>
                         <th>Refunded Price</th>
                         <th>Public Refund Penalty</th>
@@ -435,96 +439,24 @@ const VoidReport = () => {
                               <td>{data?.supplier}</td>
                               <td>{data?.airLinePNR}</td>
                               <td>{data?.supplierPNR}</td>
+                              <td>{formatNum(data?.publicBaseFare)}</td>
+                              <td>{formatNum(data?.tax)}</td>
+                              <td>{formatNum(data?.publicGrossFare)}</td>
+                              <td>{formatNum(data?.addOns)}</td>
+                              <td>{formatNum(data?.convenienceCharge)}</td>
+                              <td>{formatNum(data?.dynamicDiscount)}</td>
+                              <td>{formatNum(data?.couponDiscount)}</td>
+                              <td>{formatNum(data?.specialCouponDiscount)}</td>
+                              <td>{formatNum(data?.publicNetFare)}</td>
+                              <td>{formatNum(data?.refundPrice)}</td>
+                              <td>{formatNum(data?.publicRefundPenalty)}</td>
                               <td>
-                                {data?.publicBaseFare?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.tax?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.publicGrossFare?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
+                                {formatNum(
+                                  data?.firstTripServiceChargeforRefund
                                 )}
                               </td>
-                              <td>
-                                {data?.addOns?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.offerDiscount?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.specialDiscount?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.publicNetFare?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.refundPrice?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.publicRefundPenalty?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.firstTripServiceChargeforRefund?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.otherChargesforRefund?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.totalRefundValue?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
+                              <td>{formatNum(data?.otherChargesforRefund)}</td>
+                              <td>{formatNum(data?.totalRefundValue)}</td>
                               <td>{data?.ticketStatus}</td>
                             </tr>
                           </Fragment>

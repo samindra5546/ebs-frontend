@@ -165,7 +165,9 @@ const Users = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">{userId ? 'Update' : 'Add'} User</h4>
+              <h4 className="card-title">
+                {userId ? 'Update' : 'Create'} User
+              </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">

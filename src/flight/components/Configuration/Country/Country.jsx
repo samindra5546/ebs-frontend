@@ -132,7 +132,7 @@ const Country = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {countryUpdate?.id ? 'Update' : 'Add'} Country
+                {countryUpdate?.id ? 'Update' : 'Create'} Country
               </h4>
             </div>
             <div className="card-body">
