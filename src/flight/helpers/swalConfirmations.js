@@ -35,3 +35,15 @@ export const saveConfirmation = () => {
     confirmButtonText: 'Yes!'
   });
 };
+
+export const tansactionConfirmation = () => {
+  return Swal.fire({
+    title: 'Are you sure ?',
+    text: 'Do you want to retry this transaction?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#9568FF',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Yes'
+  });
+};

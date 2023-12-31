@@ -4,6 +4,7 @@ import B2CService from './pages/Features/B2CService';
 import TicketIssueReport from './pages/Reports/TicketIssueReport.jsx';
 import Blogs from './pages/Features/Blogs.jsx';
 import PaymentReceived from './pages/AdminPanel/General/Payment/PaymentReceived.jsx';
+import PaymentTransaction from './pages/AdminPanel/General/Payment/PaymentTransaction.jsx';
 const RBDWiseSalesReport = lazy(
   () => import('./pages/Reports/RBDWiseSalesReport.jsx')
 );
@@ -544,6 +545,10 @@ const FlightRoutes = [
   {
     path: 'payment-received',
     element: <PaymentReceived />
+  },
+  {
+    path: 'payment-transaction',
+    element: <PaymentTransaction />
   }
 ];
 
