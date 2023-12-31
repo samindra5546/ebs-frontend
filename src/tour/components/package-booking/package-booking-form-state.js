@@ -175,7 +175,7 @@ export function getPackageBookingFormSchema() {
       packageFor: yup.number().required('Package for is required'),
       noOfNights: yup
         .number()
-        .min(0, 'Minimum number of nights is 0')
+        .min(1, 'Minimum number of nights is 1')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid data')
         .when(['activityDuration'], {
@@ -185,7 +185,7 @@ export function getPackageBookingFormSchema() {
         }),
       noOfDays: yup
         .number()
-        .min(1, 'Minimum number of days is 1')
+        .min(2, 'Minimum number of days is 2')
         .transform((val, orig) => (orig == '' ? undefined : val))
         .typeError('Invalid data')
         .when(['activityDuration'], {
