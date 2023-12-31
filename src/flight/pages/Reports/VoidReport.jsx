@@ -5,8 +5,11 @@ import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
-import { validateDate } from '../../../utilities/validationUtils';
+import {
+  dateFormatter,
+  getCurrentDateTime,
+  timeFormatter
+} from '../../../utilities/dateFormatter';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
@@ -14,6 +17,7 @@ import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkele
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import moment from 'moment';
 
 const VoidReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -46,10 +50,23 @@ const VoidReport = () => {
   );
 
   const filter_schema = yup.object({
-    fromDate: validateDate().required('From date is required'),
-    toDate: validateDate()
+    fromDate: yup
+      .string()
+      .required('From date is required')
+      .test('minToday', 'From date can not gretaer than today', (value) => {
+        return moment(value).isSameOrBefore(moment(), 'day');
+      }),
+    toDate: yup
+      .string()
       .required('To date is required')
-      .min(yup.ref('fromDate'), 'To date must be greater than from date')
+      .test(
+        'minFromDate',
+        'To date can not gretaer than from date',
+        (value, schema) => {
+          if (!schema?.parent?.fromDate) return true;
+          return moment(value).isSameOrAfter(moment(schema?.parent?.fromDate));
+        }
+      )
   });
 
   //  Hook form for  validation  and  form  handling //
@@ -58,6 +75,7 @@ const VoidReport = () => {
     handleSubmit,
     reset,
     control,
+    watch,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -125,6 +143,7 @@ const VoidReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -142,6 +161,7 @@ const VoidReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
+                            min={watch('fromDate')}
                           />
                         </div>
                       </div>
@@ -415,18 +435,96 @@ const VoidReport = () => {
                               <td>{data?.supplier}</td>
                               <td>{data?.airLinePNR}</td>
                               <td>{data?.supplierPNR}</td>
-                              <td>{data?.base}</td>
-                              <td>{data?.tax}</td>
-                              <td>{data?.publicGrossFare}</td>
-                              <td>{data?.addOns}</td>
-                              <td>{data?.offerDiscount}</td>
-                              <td>{data?.specialDiscount}</td>
-                              <td>{data?.publicNetFare}</td>
-                              <td>{data?.refundPrice}</td>
-                              <td>{data?.publicRefundPenalty}</td>
-                              <td>{data?.firstTripServiceChargeforRefund}</td>
-                              <td>{data?.otherChargesforRefund}</td>
-                              <td>{data?.totalRefundValue}</td>
+                              <td>
+                                {data?.publicBaseFare?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
+                              <td>
+                                {data?.tax?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
+                              <td>
+                                {data?.publicGrossFare?.toLocaleString(
+                                  'en-US',
+                                  {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                  }
+                                )}
+                              </td>
+                              <td>
+                                {data?.addOns?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
+                              <td>
+                                {data?.offerDiscount?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
+                              <td>
+                                {data?.specialDiscount?.toLocaleString(
+                                  'en-US',
+                                  {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                  }
+                                )}
+                              </td>
+                              <td>
+                                {data?.publicNetFare?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
+                              <td>
+                                {data?.refundPrice?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
+                              <td>
+                                {data?.publicRefundPenalty?.toLocaleString(
+                                  'en-US',
+                                  {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                  }
+                                )}
+                              </td>
+                              <td>
+                                {data?.firstTripServiceChargeforRefund?.toLocaleString(
+                                  'en-US',
+                                  {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                  }
+                                )}
+                              </td>
+                              <td>
+                                {data?.otherChargesforRefund?.toLocaleString(
+                                  'en-US',
+                                  {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                  }
+                                )}
+                              </td>
+                              <td>
+                                {data?.totalRefundValue?.toLocaleString(
+                                  'en-US',
+                                  {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                  }
+                                )}
+                              </td>
                               <td>{data?.ticketStatus}</td>
                             </tr>
                           </Fragment>

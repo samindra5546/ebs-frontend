@@ -27,6 +27,7 @@ const InquirySetup = () => {
   const [isClosed, setIsClosed] = useState(false);
   const [latestResponseRow, setLatestResponseRow] = useState('');
   const inputFormRef = useRef(null);
+  const [selectedInquiryHistory, setSelectedInquiryHistory] = useState({});
 
   //getting the state value from general inquiry list
   const location = useLocation();
@@ -534,7 +535,7 @@ const InquirySetup = () => {
                               </div>
                             </div>
 
-                            {watch('inquiryStatus') != 5 && (
+                            {watch('inquiryStatus') !== 5 && (
                               <div className="col-xl-12">
                                 <div className="row">
                                   <div className="col-lg-12">
@@ -659,11 +660,20 @@ const InquirySetup = () => {
                                       fontWeight: 'bold'
                                     }}
                                     onClick={() => {
-                                      reset({
-                                        responseText: '',
-                                        nextReminderDate: '',
-                                        inquiryStatus: 2
-                                      });
+                                      latestResponseRow
+                                        ? reset({
+                                            responseText:
+                                              selectedInquiryHistory?.responseText,
+                                            nextReminderDate:
+                                              selectedInquiryHistory?.nextReminderDate,
+                                            inquiryStatus:
+                                              selectedInquiryHistory?.inquiryStatus
+                                          })
+                                        : reset({
+                                            responseText: '',
+                                            nextReminderDate: '',
+                                            inquiryStatus: 2
+                                          });
                                     }}
                                     className="btn">
                                     RESET
@@ -686,11 +696,11 @@ const InquirySetup = () => {
       <Fragment>
         <div className="">
           <InquiryHistoryListComponent
-            latestResponseRow={latestResponseRow}
             setLatestResponseRow={setLatestResponseRow}
             setValue={setValue}
             dataLoading={inquiryHistoryListLoading}
             data={inquiryHistoryListById}
+            setSelectedInquiryHistory={setSelectedInquiryHistory}
           />
         </div>
       </Fragment>

@@ -4,15 +4,15 @@ import { dateFormatter } from '../../visa-utils/dateFormatter';
 import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import VisaInquiryCreateMailModal from '../visa-inquiry/VisaInquiryCreateMailModal';
-import { MailAction, EditAction } from '../common/CustomVisaTableActions';
+import { EditAction, MailAction } from '../common/CustomVisaTableActions';
 import TableCellLargeText from '../../../tour/components/common/TableCellLargeText';
 
 const InquiryHistoryListComponent = ({
   data,
   dataLoading,
   setValue,
-  latestResponseRow,
-  setLatestResponseRow
+  setLatestResponseRow,
+  setSelectedInquiryHistory
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [emailbodycallingId, setEmailbodycallingId] = useState('');
@@ -50,6 +50,7 @@ const InquiryHistoryListComponent = ({
   };
 
   const firstRowEditFn = (data) => {
+    setSelectedInquiryHistory(data);
     setLatestResponseRow(data?.id);
     setValue('responseText', data?.responseText);
     setValue('nextReminderDate', data?.nextReminderDate);
