@@ -97,7 +97,6 @@ const RouteWiseSalesReport = () => {
     }
   };
 
-  const fromDate = watch('fromDate');
 
   const totalSalesAmount = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
@@ -204,7 +203,8 @@ const RouteWiseSalesReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            min={fromDate}
+                            min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -457,4 +457,5 @@ const RouteWiseSalesReport = () => {
 };
 
 export default RouteWiseSalesReport;
+
 

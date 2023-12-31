@@ -140,6 +140,7 @@ const FlownTicketReport = () => {
                           className="col-lg-12 col-form-label"
                           htmlFor="fromDate">
                           From Date
+                          <small className="fs-12">(Flight Date)</small>
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
@@ -157,7 +158,7 @@ const FlownTicketReport = () => {
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="toDate ">
-                          To Date
+                          To Date<small className="fs-12">(Flight Date)</small>
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
@@ -165,6 +166,7 @@ const FlownTicketReport = () => {
                             name="toDate"
                             control={control}
                             min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>

@@ -82,6 +82,10 @@ const BookingInfoUpdateForm = ({
   });
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
+    window.scrollTo({
+      behavior: 'smooth',
+      top: 0
+    });
     data['bookingPassengers'] = !bookingPassengers?.length
       ? [{ id: 0 }]
       : bookingPassengers;
@@ -164,8 +168,4 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
-
-
-
-
 
