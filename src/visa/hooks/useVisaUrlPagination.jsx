@@ -1,6 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
 import { fromDateTime, toDateTime } from '../../utilities/dateFormatter';
-import { useState } from 'react';
 
 const useVisaUrlPagination = () => {
   const [queryParams, setQueryParams] = useSearchParams();
@@ -62,12 +61,12 @@ const useVisaUrlPagination = () => {
   };
 
   /**
-    {
-      pageNumber: 0,
-      pageSize: 10,
-      totalPages: 0,
-      totalElements: 0
-    }
+   {
+   pageNumber: 0,
+   pageSize: 10,
+   totalPages: 0,
+   totalElements: 0
+   }
    */
 
   const setPagination = (data) => {
@@ -80,7 +79,7 @@ const useVisaUrlPagination = () => {
       if (data?.pageSize) {
         params.set('size', data?.pageSize);
       }
-      if (data?.totalElements) {
+      if (data?.totalElements !== undefined) {
         params.set('total', data?.totalElements);
       }
       return params;
@@ -105,4 +104,3 @@ const useVisaUrlPagination = () => {
 };
 
 export default useVisaUrlPagination;
-

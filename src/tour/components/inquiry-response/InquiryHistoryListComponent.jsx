@@ -5,6 +5,7 @@ import { dateFormatter } from '../../../utilities/dateFormatter';
 import { MailAction, EditAction } from '../common/CustomTourTableActions';
 import { createColumnHelper } from '@tanstack/react-table';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
+import TableCellLargeText from '../common/TableCellLargeText';
 
 const InquiryHistoryListComponent = ({
   data,
@@ -94,13 +95,7 @@ const InquiryHistoryListComponent = ({
     }),
     columnHelper.accessor('responseText', {
       header: () => <span>Response Text</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     }),
     columnHelper.accessor('nextReminderDate', {
       header: () => <span>Next Reminder Date</span>,
