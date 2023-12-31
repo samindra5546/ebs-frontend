@@ -4,7 +4,9 @@ import B2CService from './pages/Features/B2CService';
 import TicketIssueReport from './pages/Reports/TicketIssueReport.jsx';
 import Blogs from './pages/Features/Blogs.jsx';
 import PaymentReceived from './pages/AdminPanel/General/Payment/PaymentReceived.jsx';
-import PaymentSummaryReport from './pages/AdminPanel/General/Payment/PaymentSummaryReport.jsx';
+const PaymentSummaryReport = lazy(
+  () => import('./pages/AdminPanel/General/Payment/PaymentSummaryReport.jsx')
+);
 const RBDWiseSalesReport = lazy(
   () => import('./pages/Reports/RBDWiseSalesReport.jsx')
 );

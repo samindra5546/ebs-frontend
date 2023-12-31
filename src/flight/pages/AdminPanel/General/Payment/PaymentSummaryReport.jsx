@@ -9,7 +9,6 @@ import FilterFormBuilder from '../../../../../common/components/FormComponents/F
 import CustomTable from '../../../../components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../../components/Common/TableComponents/TablePagination';
 import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
-import * as yup from 'yup';
 
 const PaymentSummaryReport = () => {
   const [queryFilters, setQueryFilters] = useState();
