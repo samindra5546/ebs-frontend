@@ -1,8 +1,29 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PageTitle from '../../../../components/SharedLayouts/PageTitle';
 import PaymentReceivedHeader from '../../../../components/General/Payment/PaymentReceivedHeader';
+import PaymentReceivedDetails from '../../../../components/General/Payment/PaymentReceivedDetails';
+import { useQuery } from '@tanstack/react-query';
+import { toast } from 'react-toastify';
 
 const PaymentReceived = () => {
+  const [serviceId, setServiceId] = useState('');
+  const [bookingId, setBookingId] = useState('');
+  const [query, setQuery] = useState('');
+
+  //.........getting payment Received Info Data.........//
+  const {
+    data: { data: paymentReceivedInfoData = {} } = {},
+    isFetching: isLoading,
+    refetch: paymentReceivedInfoRefetch
+  } = useQuery([`/api/PaymentReceive/GetBookingInfo?${query}`, query], {
+    enabled: !!query,
+    onError: (error) => {
+      setQuery('');
+      setServiceId('');
+      setBookingId('');
+      toast.error(error.response.data.message);
+    }
+  });
   return (
     <>
       <PageTitle activeMenu="Payment Received" motherMenu="Payment" />
@@ -12,9 +33,28 @@ const PaymentReceived = () => {
           <h4 className="card-title">Payment Received</h4>
         </div>
         <div className="card-body py-3">
-          <PaymentReceivedHeader />
+          <PaymentReceivedHeader
+            setServiceId={setServiceId}
+            setBookingId={setBookingId}
+            setQuery={setQuery}
+            customerInfoData={paymentReceivedInfoData}
+            customerInfoLoading={isLoading}
+          />
         </div>
       </div>
+      {Object.keys(paymentReceivedInfoData).length > 0 &&
+        query.length > 0 &&
+        bookingId.length > 0 &&
+        serviceId.length > 0 && (
+          <PaymentReceivedDetails
+            serviceId={serviceId}
+            bookingOrRequestID={bookingId}
+            setServiceId={setServiceId}
+            setBookingId={setBookingId}
+            setQuery={setQuery}
+            refetch={paymentReceivedInfoRefetch}
+          />
+        )}
     </>
   );
 };

@@ -1,11 +1,12 @@
 import React from 'react';
 import { Table } from 'react-bootstrap';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 
-const PaymentReceivedInforTable = ({ data = {}, dataLoading }) => {
+const PaymentReceivedInforTable = ({ data }) => {
   return (
     <>
-      <h4 className="fs-4 mb-3">Payment Received Details:</h4>
+      <h4 className="fs-4 mb-3">Customer Details</h4>
       <Table responsive className="primary-table-bordered table-container">
         <thead className="thead-primary">
           <tr>
@@ -33,12 +34,8 @@ const PaymentReceivedInforTable = ({ data = {}, dataLoading }) => {
           </tr>
         </thead>
         <tbody>
-          {dataLoading ? (
-            <tr>
-              <td colSpan={99}>
-                <p className="text-primary fs-5 my-2 text-center">Loading...</p>
-              </td>
-            </tr>
+          {Object.keys(data).length === 0 ? (
+            <TableEmptyMessage />
           ) : (
             <tr>
               <td className="">
