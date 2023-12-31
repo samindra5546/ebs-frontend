@@ -7,6 +7,7 @@ import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
 import { DeleteAction, EditAction } from '../common/CustomTourTableActions';
 import { deleteConfirmation } from '../../tour-utils/swal';
+import TableCellLargeText from '../common/TableCellLargeText';
 
 const PackageCategoryListComponent = () => {
   const navigate = useNavigate();
@@ -74,13 +75,7 @@ const PackageCategoryListComponent = () => {
     }),
     columnHelper.accessor('description', {
       header: () => <span>Category Description</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     }),
     columnHelper.accessor('iconPath', {
       header: () => <span>Icon</span>,

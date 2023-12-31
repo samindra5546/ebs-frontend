@@ -134,4 +134,3 @@ const TableSearchBar = ({ value, setValue }) => {
     </div>
   );
 };
-

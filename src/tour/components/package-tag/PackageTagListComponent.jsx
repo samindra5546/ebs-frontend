@@ -6,6 +6,7 @@ import Swal from 'sweetalert2';
 import TourPageTitle from '../common/TourPageTitle';
 import { DeleteAction, EditAction } from '../common/CustomTourTableActions';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
+import TableCellLargeText from '../common/TableCellLargeText';
 
 const PackageTagListComponent = () => {
   const navigate = useNavigate();
@@ -47,13 +48,7 @@ const PackageTagListComponent = () => {
     }),
     columnHelper.accessor('tagDescription', {
       header: () => <span>Description</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     }),
     columnHelper.accessor('tagIdentifierName', {
       header: () => <span>Tag Identifier</span>

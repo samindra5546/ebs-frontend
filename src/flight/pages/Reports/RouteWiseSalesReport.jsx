@@ -12,6 +12,7 @@ import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage'
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import useFlightCreate from '../../hooks/useFlightCreate';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
 
 const RouteWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -184,6 +185,7 @@ const RouteWiseSalesReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -201,6 +203,7 @@ const RouteWiseSalesReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
+                            min={fromDate}
                           />
                         </div>
                       </div>
@@ -354,23 +357,62 @@ const RouteWiseSalesReport = () => {
                             <tr className="fw-bold">
                               <td>{data?.route}</td>
                               <td></td>
-                              <td>{data?.salesAmount?.toFixed(2)}</td>
+                              <td>
+                                {data?.salesAmount?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
                               <td>{data?.salesContribution?.toFixed(2)}%</td>
-                              <td>{data?.numberOfTicket?.toFixed(2)}</td>
+                              <td>
+                                {data?.numberOfTicket?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
                               <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
-                              <td>{data?.totalSegment?.toFixed(2)}</td>
+                              <td>
+                                {data?.totalSegment?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
                             </tr>
                             {data?.detailsList.map((details) => (
                               <tr key={details.airlinesCode}>
                                 <td></td>
                                 <td>{details.airlinesCode || ''}</td>
-                                <td>{details.salesAmount?.toFixed(2)}</td>
+                                <td>
+                                  {details.salesAmount?.toLocaleString(
+                                    'en-US',
+                                    {
+                                      minimumFractionDigits: 2,
+                                      maximumFractionDigits: 2
+                                    }
+                                  )}
+                                </td>
                                 <td>
                                   {details.salesContribution?.toFixed(2)}%
                                 </td>
-                                <td>{details.numberOfTicket?.toFixed(2)}</td>
+                                <td>
+                                  {details.numberOfTicket?.toLocaleString(
+                                    'en-US',
+                                    {
+                                      minimumFractionDigits: 2,
+                                      maximumFractionDigits: 2
+                                    }
+                                  )}
+                                </td>
                                 <td>{details.sumOfTicketCount?.toFixed(2)}%</td>
-                                <td>{details.totalSegment?.toFixed(2)}</td>
+                                <td>
+                                  {details.totalSegment?.toLocaleString(
+                                    'en-US',
+                                    {
+                                      minimumFractionDigits: 2,
+                                      maximumFractionDigits: 2
+                                    }
+                                  )}
+                                </td>
                               </tr>
                             ))}
                           </>
@@ -381,11 +423,26 @@ const RouteWiseSalesReport = () => {
                           <td colSpan={2} className="text-end">
                             Grand Total:
                           </td>
-                          <td>{totalSalesAmount?.toFixed(2)}</td>
+                          <td>
+                            {totalSalesAmount?.toLocaleString('en-US', {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2
+                            })}
+                          </td>
                           <td>{Math.round(totalSalesContribution)}%</td>
-                          <td>{totalNumberOfTicket?.toFixed(2)}</td>
+                          <td>
+                            {totalNumberOfTicket?.toLocaleString('en-US', {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2
+                            })}
+                          </td>
                           <td>{Math.round(totalSumOfTicketCount)}%</td>
-                          <td>{grandTotalSegment?.toFixed(2)}</td>
+                          <td>
+                            {grandTotalSegment?.toLocaleString('en-US', {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2
+                            })}
+                          </td>
                         </tr>
                       )}
                     </tbody>
@@ -401,3 +458,4 @@ const RouteWiseSalesReport = () => {
 };
 
 export default RouteWiseSalesReport;
+

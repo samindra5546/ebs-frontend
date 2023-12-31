@@ -56,6 +56,12 @@ const CustomAmountInput = ({
                 onChange={
                   onChange ? (e) => onChange(e, field.onChange) : field.onChange
                 }
+                onFocus={(e) =>
+                  e.target?.value == 0 ? field.onChange('') : null
+                }
+                onBlur={(e) =>
+                  e.target?.value == '' ? field.onChange(0) : null
+                }
                 type={isFormattedValue ? 'text' : 'number'}
                 id={name}
                 className={`form-control text-end ${
