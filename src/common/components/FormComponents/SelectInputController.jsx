@@ -6,6 +6,7 @@ const SelectInputController = ({
   name = '',
   defaultValue = '',
   options = [],
+  readOnly = false,
   hideErrorMessage = false
 }) => {
   const SelectOptions = useCallback(
@@ -41,6 +42,7 @@ const SelectInputController = ({
       control={control}
       name={name}
       defaultValue={defaultValue}
+      disabled={readOnly}
       render={({ field, fieldState: { error } }) => (
         <Fragment>
           {SelectOptions(field)}

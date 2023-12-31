@@ -108,7 +108,8 @@ const VoucherWiseParticularMap = () => {
 
   const { data, isLoading, isError, error, refetch } = useGET(
     GET_VOUCHER_WISE_PARTICULAR_MAP_API +
-      `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+      "ServiceId=6&ServiceId=7&ServiceId=8&ServiceId=9&ServiceId=10&ServiceId=11" +
+      `&PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues
   );
 

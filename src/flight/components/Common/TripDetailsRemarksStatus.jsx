@@ -8,7 +8,7 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
       <div className="col-xl-6">
         <div className="form-group mb-3 row">
           <label className="col-lg-4 col-form-label" htmlFor="val-validFrom">
-            Valid From
+            Valid From<small className="fs-12">(Flight Date)</small>
             <span className="text-danger">&nbsp;*</span>
           </label>
           <div className="col-lg-6">
@@ -44,7 +44,7 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
           <label
             className="col-lg-4 col-form-label"
             htmlFor="val-activationStart">
-            Activation Start
+            Activation Start<small className="fs-12"> (Search Date)</small>
           </label>
           <div className="col-lg-6">
             <DatePickerController

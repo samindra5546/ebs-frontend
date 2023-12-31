@@ -67,6 +67,17 @@ const PaymentMethodDraggableItem = ({
       </td>
 
       <td {...attributes} {...listeners}>
+        {paymentMethod?.isApplicableForB2CUser ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Yes
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> No
+          </div>
+        )}
+      </td>
+      <td {...attributes} {...listeners}>
         {paymentMethod?.isCash ? (
           <div className="d-flex align-items-center">
             <i className="fa fa-circle text-success me-1"></i> Yes
@@ -102,7 +113,7 @@ const PaymentMethodDraggableItem = ({
       <td>
         <div className="d-flex gap-1 justify-content-center ">
           <button
-            onClick={() => paymentMethodUpdateHandler(paymentMethod)}
+            onClick={() => paymentMethodUpdateHandler(paymentMethod?.id)}
             className="btn btn-primary shadow btn-xs sharp me-1">
             <i className="fas fa-pencil-alt"></i>
           </button>

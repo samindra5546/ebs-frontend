@@ -31,7 +31,7 @@ const GreetingsRoutes = [
     element: <GreetingsInquiryList />
   },
   {
-    path: 'greetings-inquiry-list/response/:inquiryId',
+    path: 'greetings-inquiry-request-response/:inquiryId',
     element: <GreetingsInquiryRequestResponse />
   },
   {
@@ -57,4 +57,3 @@ const GreetingsRoutes = [
 ];
 
 export default GreetingsRoutes;
-

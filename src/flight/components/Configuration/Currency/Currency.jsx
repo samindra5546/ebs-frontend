@@ -135,7 +135,7 @@ const Currency = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {currencyUpdate?.id ? 'Update' : 'Add'} Currency
+                {currencyUpdate?.id ? 'Update' : 'Create'} Currency
               </h4>
             </div>
             <div className="card-body">

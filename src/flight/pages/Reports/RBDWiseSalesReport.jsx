@@ -6,12 +6,13 @@ import { Controller, useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import { formatNum } from '../../../utilities/helperUtils';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import useFlightCreate from '../../hooks/useFlightCreate';
-import { getCurrentDateTime } from '../../../utilities/dateFormatter';
 
 const RBDWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -89,9 +90,6 @@ const RBDWiseSalesReport = () => {
       allRBDReportsDataMutate(payload);
     }
   };
-
-  const fromDate = watch('fromDate');
-  const toDate = watch('toDate');
 
   const totalSalesAmount = allRBDReportsData?.data?.data?.reduce(
     (sum, data) => {
@@ -198,10 +196,8 @@ const RBDWiseSalesReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            min={fromDate?.toLocaleString('en-US', {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2
-                            })}
+                            min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -230,7 +226,6 @@ const RBDWiseSalesReport = () => {
                                 classNamePrefix="select"
                                 placeholder="Select one or more"
                                 {...field}
-                                isDisabled={!fromDate || !toDate}
                               />
                             )}
                           />
@@ -246,21 +241,36 @@ const RBDWiseSalesReport = () => {
                           High/Low
                         </label>
                         <div className="col-lg-12">
-                          <select
-                            className="form-select"
-                            id="filterTypeId"
-                            name="filterTypeId"
-                            {...register('filterTypeId')}
-                            disabled={!fromDate || !toDate}>
-                            <option value={''} hidden>
-                              Select one
-                            </option>
-                            {lowToHighData?.map(({ name = '', id = '' }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
+                          <Controller
+                            control={control}
+                            name={'filterTypeId'}
+                            defaultValue={[]}
+                            render={({ field }) => (
+                              <Select
+                                menuShouldScrollIntoView
+                                isClearable
+                                inputId={'filterTypeId'}
+                                options={lowToHighData}
+                                getOptionLabel={(option) => option?.name}
+                                getOptionValue={(option) => option?.id}
+                                classNamePrefix="select"
+                                placeholder="Select one or more"
+                                value={
+                                  field?.value === 0 || field?.value === 1
+                                    ? {
+                                        id: field?.value,
+                                        name: lowToHighData?.find(
+                                          (o) => o?.id === field?.value
+                                        )?.name
+                                      }
+                                    : null
+                                }
+                                onChange={(value) => {
+                                  field.onChange(value?.id);
+                                }}
+                              />
+                            )}
+                          />
                         </div>
                       </div>
                     </div>
@@ -326,26 +336,11 @@ const RBDWiseSalesReport = () => {
                               <td></td>
                               <td></td>
                               <td></td>
-                              <td>
-                                {data?.salesAmount?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
+                              <td>{formatNum(data?.salesAmount)}</td>
                               <td>{data?.salesContribution?.toFixed(2)}%</td>
-                              <td>
-                                {data?.numberOfTicket?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
+                              <td>{formatNum(data?.numberOfTicket)}</td>
                               <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
-                              <td>
-                                {data?.totalSegment?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
+                              <td>{formatNum(data?.totalSegment)}</td>
                             </tr>
                             {data?.detailsListByCabinClass.map(
                               (details, idx) => (
@@ -527,4 +522,3 @@ const RBDWiseSalesReport = () => {
 };
 
 export default RBDWiseSalesReport;
-

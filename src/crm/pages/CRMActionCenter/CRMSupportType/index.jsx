@@ -174,7 +174,9 @@ const CRMSupportType = () => {
 
       <div className="card">
         <div className="card-header">
-          <h4 className="card-title">Add Support Type</h4>
+          <h4 className="card-title">
+            {supportTypeForUpdate?.id ? 'Update' : 'Add'} Support Type
+          </h4>
         </div>
         <div className="card-body">
           <form onSubmit={handleSubmit(handleFormSubmit)}>

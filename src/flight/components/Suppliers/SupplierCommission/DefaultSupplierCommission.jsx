@@ -187,7 +187,7 @@ const DefaultSupplierCommission = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {supplierCommissionId ? 'Update' : 'Add'} Default Supplier
+                {supplierCommissionId ? 'Update' : 'Create'} Default Supplier
                 Commission
               </h4>
             </div>
