@@ -9,6 +9,7 @@ import TablePagination from '../../Common/TableComponents/TablePagination';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import Swal from 'sweetalert2';
 import { tansactionConfirmation } from '../../../helpers/swalConfirmations';
+import copyToClipboard from '../../../helpers/copyToClipboard';
 
 const PaymentTransactionTable = ({
   data,
@@ -51,6 +52,44 @@ const PaymentTransactionTable = ({
 
     { field: 'voucherTypeCode', headerName: <>Voucher Code</> },
     { field: 'voucherTypeName', headerName: <>Voucher Name</> },
+    {
+      field: 'requestBody',
+      headerName: 'Request Body',
+      renderCell: ({ value }) => {
+        return value ? (
+          <div className="d-flex gap-2 align-items-center">
+            <span>{value ? value?.slice(0, 12) + '...' : 'N/A'}</span>
+            <button
+              title="Click to copy"
+              onClick={() => copyToClipboard(value)}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fa-solid fa-copy"></i>
+            </button>
+          </div>
+        ) : (
+          'N/A'
+        );
+      }
+    },
+    {
+      field: 'responseBody',
+      headerName: 'Response Body',
+      renderCell: ({ value }) => {
+        return value ? (
+          <div className="d-flex gap-2 align-items-center">
+            <span>{value ? value?.slice(0, 12) + '...' : 'N/A'}</span>
+            <button
+              title="Click to copy"
+              onClick={() => copyToClipboard(value)}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fa-solid fa-copy"></i>
+            </button>
+          </div>
+        ) : (
+          'N/A'
+        );
+      }
+    },
 
     {
       field: 'remarks',
