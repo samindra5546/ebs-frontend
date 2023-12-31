@@ -69,7 +69,7 @@ export const packageStepOneSchema = yup
             .required('No of nights is required')
       }),
     noOfDays: yup
-      .string()
+      .number()
       .nullable()
       .when('packageMode', {
         is: (v) => v == 'NIGHT_STAY',
