@@ -97,7 +97,7 @@ const GroupFareInquiryList = () => {
       renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'inquiryStatus',
+      field: 'inquiryStatusName',
       headerName: 'Status'
     },
     {
