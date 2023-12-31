@@ -38,7 +38,7 @@ export const RefundPolicy = () => {
       .string()
       .trim()
       .min(1, 'Name cannot be empty.')
-      .max(500, 'Name cannot exceed 500 characters')
+      .max(255, 'Name cannot exceed 500 characters')
       .required('Policy Name is required'),
     description: yup.string().trim(),
     status: yup.boolean(),
@@ -261,7 +261,6 @@ export const RefundPolicy = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            
             <div className="card-body">
               <div className="form-validation">
                 <form
