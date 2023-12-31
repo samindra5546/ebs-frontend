@@ -68,12 +68,18 @@ const BookingInfoUpdateForm = ({
     })
     .required();
 
-  const { control, setValue, reset } = useForm({
+  const { control, setValue, reset, clearErrors } = useForm({
     mode: 'all',
     resolver: yupResolver(bookingInfoUpdateSchema)
   });
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
+    clearErrors();
+    window.scrollTo({
+      behavior: 'smooth',
+      top: 0
+    });
+
     const bookingPassengersData = !bookingPassengers?.length
       ? [{ id: 0 }]
       : bookingPassengers;
@@ -160,3 +166,4 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
+

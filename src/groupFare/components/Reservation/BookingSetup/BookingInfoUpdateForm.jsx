@@ -120,6 +120,11 @@ const BookingInfoUpdateForm = ({
   }, [watch('tripType')]);
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
+    clearErrors();
+    window.scrollTo({
+      behavior: 'smooth',
+      top: 0
+    });
     const bookingPassengersData = !bookingPassengers?.length
       ? [{ id: 0 }]
       : bookingPassengers;
