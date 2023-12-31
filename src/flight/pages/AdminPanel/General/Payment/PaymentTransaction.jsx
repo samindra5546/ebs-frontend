@@ -5,6 +5,7 @@ import TableSearchBar from '../../../../components/Common/TableComponents/TableS
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import { useQuery } from '@tanstack/react-query';
 import PaymentTransactionTable from '../../../../components/Payment/PaymentTransaction/PaymentTransactionTable';
+import { convertToTitleCase } from '../../../../../utilities/helperUtils';
 
 const PaymentTransaction = () => {
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
@@ -48,14 +49,14 @@ const PaymentTransaction = () => {
             <div>
               <select
                 className="form-select"
-                id="val-markupType"
+                id="val-service"
                 onChange={(e) => setServiceId(e.target.value)}>
                 <option value="">All</option>
                 {b2CServiceCodeData?.length ? (
                   b2CServiceCodeData.map(
                     ({ name = '', id = 0, hidden = false }) => (
                       <option value={id} key={id} hidden={hidden}>
-                        {name}
+                        {convertToTitleCase(name)}
                       </option>
                     )
                   )
@@ -69,14 +70,14 @@ const PaymentTransaction = () => {
             <div>
               <select
                 className="form-select"
-                id="val-markupType"
+                id="val-status"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}>
                 {transactionPostingStatusData?.length ? (
                   transactionPostingStatusData.map(
                     ({ name = '', id = 0, hidden = false }) => (
                       <option value={id} key={id} hidden={hidden}>
-                        {name}
+                        {convertToTitleCase(name)}
                       </option>
                     )
                   )
