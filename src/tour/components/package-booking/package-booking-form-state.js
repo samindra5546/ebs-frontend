@@ -119,6 +119,9 @@ export function getPackageBookingFormSchema() {
     })
   );
 
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
   return yup.object().shape(
     {
       // booking customer info
@@ -206,7 +209,7 @@ export function getPackageBookingFormSchema() {
       journeyDate: yup
         .date()
         .transform((val, orig) => (orig == '' ? undefined : val))
-        // .min(new Date().toLocaleDateString(), 'Select an upcoming date')
+        .min(today, 'Journey date can not be any previous date')
         .typeError('Invalid date')
         .required('Journey date is required'),
       isHajjUmrah: yup.boolean().notRequired(),
