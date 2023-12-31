@@ -6,13 +6,14 @@ import { Controller, useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import { formatNum } from '../../../utilities/helperUtils';
 import { validateDate } from '../../../utilities/validationUtils';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import useFlightCreate from '../../hooks/useFlightCreate';
-import { getCurrentDateTime } from '../../../utilities/dateFormatter';
 
 const RouteWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -86,7 +87,8 @@ const RouteWiseSalesReport = () => {
       toDate,
       tripTypeIds: tripTypeIds.map((item) => item.id),
       flightTypeIds: flightTypeIds.map((item) => item.id),
-      filterTypeId: filterTypeId ? parseInt(filterTypeId) : null
+      filterTypeId:
+        filterTypeId === 0 || filterTypeId === 1 ? parseInt(filterTypeId) : null
     };
 
     if (fromDate && toDate) {
@@ -94,9 +96,6 @@ const RouteWiseSalesReport = () => {
       allRoutesReportsDataMutate(payload);
     }
   };
-
-  const fromDate = watch('fromDate');
-  const toDate = watch('toDate');
 
   const totalSalesAmount = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
@@ -203,7 +202,8 @@ const RouteWiseSalesReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            min={fromDate}
+                            min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -233,7 +233,6 @@ const RouteWiseSalesReport = () => {
                                 classNamePrefix="select"
                                 placeholder="Select one or more"
                                 {...field}
-                                isDisabled={!fromDate || !toDate}
                               />
                             )}
                           />
@@ -264,7 +263,6 @@ const RouteWiseSalesReport = () => {
                                 classNamePrefix="select"
                                 placeholder="Select one or more"
                                 {...field}
-                                isDisabled={!fromDate || !toDate}
                               />
                             )}
                           />
@@ -280,21 +278,36 @@ const RouteWiseSalesReport = () => {
                           High/Low
                         </label>
                         <div className="col-lg-12">
-                          <select
-                            className="form-select"
-                            id="filterTypeId"
-                            name="filterTypeId"
-                            {...register('filterTypeId')}
-                            disabled={!fromDate || !toDate}>
-                            <option value={''} hidden>
-                              Select one
-                            </option>
-                            {lowToHighData?.map(({ name = '', id = '' }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
+                          <Controller
+                            control={control}
+                            name={'filterTypeId'}
+                            defaultValue={[]}
+                            render={({ field }) => (
+                              <Select
+                                menuShouldScrollIntoView
+                                isClearable
+                                inputId={'filterTypeId'}
+                                options={lowToHighData}
+                                getOptionLabel={(option) => option?.name}
+                                getOptionValue={(option) => option?.id}
+                                classNamePrefix="select"
+                                placeholder="Select one or more"
+                                value={
+                                  field?.value === 0 || field?.value === 1
+                                    ? {
+                                        id: field?.value,
+                                        name: lowToHighData?.find(
+                                          (o) => o?.id === field?.value
+                                        )?.name
+                                      }
+                                    : null
+                                }
+                                onChange={(value) => {
+                                  field.onChange(value?.id);
+                                }}
+                              />
+                            )}
+                          />
                         </div>
                       </div>
                     </div>
@@ -357,26 +370,11 @@ const RouteWiseSalesReport = () => {
                             <tr className="fw-bold">
                               <td>{data?.route}</td>
                               <td></td>
-                              <td>
-                                {data?.salesAmount?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
+                              <td>{formatNum(data?.salesAmount)}</td>
                               <td>{data?.salesContribution?.toFixed(2)}%</td>
-                              <td>
-                                {data?.numberOfTicket?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
+                              <td>{formatNum(data?.numberOfTicket)}</td>
                               <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
-                              <td>
-                                {data?.totalSegment?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
+                              <td>{formatNum(data?.totalSegment)}</td>
                             </tr>
                             {data?.detailsList.map((details) => (
                               <tr key={details.airlinesCode}>
@@ -458,4 +456,3 @@ const RouteWiseSalesReport = () => {
 };
 
 export default RouteWiseSalesReport;
-

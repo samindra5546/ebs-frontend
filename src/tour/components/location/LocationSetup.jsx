@@ -378,7 +378,7 @@ export const LocationSetup = () => {
               <div className="card">
                 <div className="card-header">
                   <h4 className="card-title">
-                    {locationSetupId ? 'Update' : 'Add'} Location Info
+                    {locationSetupId ? 'Update' : 'Create'} Location Info
                   </h4>
                 </div>
 
@@ -735,7 +735,7 @@ export const LocationSetup = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="fs-3 fst-normal">
-                {locationSetupId ? 'Update' : 'Add'} Point of Interest
+                {locationSetupId ? 'Update' : 'Create'} Point of Interest
               </h4>
 
               <div className="form-check form-switch">

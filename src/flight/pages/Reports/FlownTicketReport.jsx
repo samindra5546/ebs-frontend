@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -11,13 +12,13 @@ import {
   getCurrentDateTime,
   timeFormatter
 } from '../../../utilities/dateFormatter';
+import { formatNum } from '../../../utilities/helperUtils';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
-import moment from 'moment';
 
 const FlownTicketReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -139,6 +140,7 @@ const FlownTicketReport = () => {
                           className="col-lg-12 col-form-label"
                           htmlFor="fromDate">
                           From Date
+                          <small className="fs-12">(Flight Date)</small>
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
@@ -156,7 +158,7 @@ const FlownTicketReport = () => {
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="toDate ">
-                          To Date
+                          To Date<small className="fs-12">(Flight Date)</small>
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
@@ -164,6 +166,7 @@ const FlownTicketReport = () => {
                             name="toDate"
                             control={control}
                             min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -429,69 +432,15 @@ const FlownTicketReport = () => {
                               <td>{data?.supplier}</td>
                               <td>{data?.airLinePNR}</td>
                               <td>{data?.supplierPNR}</td>
-                              <td>
-                                {data?.base?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.tax?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.grossFare?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.addOns?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.convenienceCharge?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.dynamicDiscount?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.couponDiscount?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
-                              <td>
-                                {data?.specialCouponDiscount?.toLocaleString(
-                                  'en-US',
-                                  {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                  }
-                                )}
-                              </td>
-                              <td>
-                                {data?.netFare?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
+                              <td>{formatNum(data?.base)}</td>
+                              <td>{formatNum(data?.tax)}</td>
+                              <td>{formatNum(data?.grossFare)}</td>
+                              <td>{formatNum(data?.addOns)}</td>
+                              <td>{formatNum(data?.convenienceCharge)}</td>
+                              <td>{formatNum(data?.dynamicDiscount)}</td>
+                              <td>{formatNum(data?.couponDiscount)}</td>
+                              <td>{formatNum(data?.specialCouponDiscount)}</td>
+                              <td>{formatNum(data?.netFare)}</td>
                               <td>{data?.ticketStatus}</td>
                             </tr>
                           </Fragment>

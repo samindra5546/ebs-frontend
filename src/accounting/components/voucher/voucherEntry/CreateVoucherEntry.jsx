@@ -18,10 +18,13 @@ import toWords from '../../../utils/numberToWordsBD';
 import VoucherEnterSchema from '../../centralconfiguration/validation/VocherEnterSchema';
 import CommonInputFields, { Label } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
+import Swal from "sweetalert2";
+
 function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
   const [tempId, setTempId] = useState();
+
   const {
     data: { data: tempDropOptions } = {},
     refetch: tempDropOptionsRefetch
@@ -85,8 +88,14 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   });
 
   // add transaction success function
-  const onSuccess = (message) => {
-    notifySuccess(message);
+  const onSuccess = (message, data) => {
+    // notifySuccess(message);
+    Swal.fire({
+      title: `Transaction No: ${data?.refNo ?? "-0-"}`,
+      text: message,
+      icon: 'success'
+    });
+
     reset();
     closebtn();
     refetch();

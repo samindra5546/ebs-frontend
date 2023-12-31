@@ -37,10 +37,24 @@ const BookingInfoUpdateForm = ({
       }),
       originAirportCode: yup
         .string()
-        .required('The field cannot be left blank.'),
+        .required('The field cannot be left blank.')
+        .test(
+          'notSame',
+          'Origin and Destination can not be same',
+          (value, context) => {
+            return context?.parent?.destinationAirportCode !== value;
+          }
+        ),
       destinationAirportCode: yup
         .string()
-        .required('The field cannot be left blank.'),
+        .required('The field cannot be left blank.')
+        .test(
+          'notSame',
+          'Origin and Destination can not be same',
+          (value, context) => {
+            return context?.parent?.originAirportCode !== value;
+          }
+        ),
       supplierId: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
@@ -77,17 +91,14 @@ const BookingInfoUpdateForm = ({
       totalSellingPrice: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
-        .max(
-          9999999999999999n,
-          'Total Supplier Cost can not more than 16 digit'
-        )
+        .max(9999999999999999n, 'Total Selling Pricecan not more than 16 digit')
         .required('The field cannot be left blank.'),
       totalDiscount: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .max(
-          9999999999999999n,
-          'Total Supplier Cost can not more than 16 digit'
+          yup.ref('totalSellingPrice'),
+          'Discount cannot be greater than selling price'
         )
         .required('The field cannot be left blank.'),
       bookingPassengers: yup
@@ -120,6 +131,11 @@ const BookingInfoUpdateForm = ({
   }, [watch('tripType')]);
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
+    clearErrors();
+    window.scrollTo({
+      behavior: 'smooth',
+      top: 0
+    });
     const bookingPassengersData = !bookingPassengers?.length
       ? [{ id: 0 }]
       : bookingPassengers;
@@ -146,7 +162,6 @@ const BookingInfoUpdateForm = ({
     });
 
   const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
-    payload['numberOfTravelers'] = bookingPassengers?.length;
     payload['bookingPassengers'] = bookingPassengers.map((pax) => ({
       ...pax,
       bookingId: bookingInfo?.id
@@ -207,4 +222,3 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
-
