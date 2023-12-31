@@ -12,6 +12,7 @@ const CodInquiryRequestResponse = lazy(
 const CodInquiryCreation = lazy(() => import('./pages/CodInquiryCreation'));
 const CodAssignInquiry = lazy(() => import('./pages/CodAssignInquiry'));
 const CodUsers = lazy(() => import('./pages/CodUsers'));
+const CodPayment = lazy(() => import('./pages/CodPayment'));
 //#endregion
 
 const CodRoutes = [
@@ -38,6 +39,10 @@ const CodRoutes = [
   {
     path: 'cod-users',
     element: <CodUsers />
+  },
+  {
+    path: 'cod-payment',
+    element: <CodPayment />
   }
 ];
 

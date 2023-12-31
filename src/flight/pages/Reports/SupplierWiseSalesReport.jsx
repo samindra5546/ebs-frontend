@@ -11,6 +11,7 @@ import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage'
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import useFlightCreate from '../../hooks/useFlightCreate';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
 
 const SupplierWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -90,7 +91,8 @@ const SupplierWiseSalesReport = () => {
       tripTypeIds: tripTypeIds.map((item) => item.id),
       flightTypeIds: flightTypeIds.map((item) => item.id),
       supplierIds: supplierIds.map((item) => item.id),
-      filterTypeId: filterTypeId ? parseInt(filterTypeId) : null
+      filterTypeId:
+        filterTypeId === 0 || filterTypeId === 1 ? parseInt(filterTypeId) : null
     };
 
     if (fromDate && toDate) {
@@ -100,7 +102,6 @@ const SupplierWiseSalesReport = () => {
   };
 
   const fromDate = watch('fromDate');
-  const toDate = watch('toDate');
 
   const totalSalesAmount = allSuppliersReportsData?.data?.data?.reduce(
     (sum, data) => {
@@ -189,6 +190,7 @@ const SupplierWiseSalesReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -206,6 +208,7 @@ const SupplierWiseSalesReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
+                            min={fromDate}
                           />
                         </div>
                       </div>
@@ -234,7 +237,6 @@ const SupplierWiseSalesReport = () => {
                                 classNamePrefix="select"
                                 placeholder="Select one or more"
                                 {...field}
-                                isDisabled={!fromDate || !toDate}
                               />
                             )}
                           />
@@ -265,7 +267,6 @@ const SupplierWiseSalesReport = () => {
                                 classNamePrefix="select"
                                 placeholder="Select one or more"
                                 {...field}
-                                isDisabled={!fromDate || !toDate}
                               />
                             )}
                           />
@@ -296,7 +297,6 @@ const SupplierWiseSalesReport = () => {
                                 classNamePrefix="select"
                                 placeholder="Select one or more"
                                 {...field}
-                                isDisabled={!fromDate || !toDate}
                               />
                             )}
                           />
@@ -312,21 +312,36 @@ const SupplierWiseSalesReport = () => {
                           High/Low
                         </label>
                         <div className="col-lg-12">
-                          <select
-                            className="form-select"
-                            id="filterTypeId"
-                            name="filterTypeId"
-                            {...register('filterTypeId')}
-                            disabled={!fromDate || !toDate}>
-                            <option value={''} hidden>
-                              Select one
-                            </option>
-                            {lowToHighData?.map(({ name = '', id = '' }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
+                          <Controller
+                            control={control}
+                            name={'filterTypeId'}
+                            defaultValue={[]}
+                            render={({ field }) => (
+                              <Select
+                                menuShouldScrollIntoView
+                                isClearable
+                                inputId={'filterTypeId'}
+                                options={lowToHighData}
+                                getOptionLabel={(option) => option?.name}
+                                getOptionValue={(option) => option?.id}
+                                classNamePrefix="select"
+                                placeholder="Select one or more"
+                                value={
+                                  field?.value === 0 || field?.value === 1
+                                    ? {
+                                        id: field?.value,
+                                        name: lowToHighData?.find(
+                                          (o) => o?.id === field?.value
+                                        )?.name
+                                      }
+                                    : null
+                                }
+                                onChange={(value) => {
+                                  field.onChange(value?.id);
+                                }}
+                              />
+                            )}
+                          />
                         </div>
                       </div>
                     </div>
@@ -392,11 +407,26 @@ const SupplierWiseSalesReport = () => {
                               <td>{data?.supplierName}</td>
                               <td></td>
                               <td></td>
-                              <td>{data?.salesAmount?.toFixed(2)}</td>
+                              <td>
+                                {data?.salesAmount?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
                               <td>{data?.salesContribution?.toFixed(2)}%</td>
-                              <td>{data?.numberOfTicket?.toFixed(2)}</td>
+                              <td>
+                                {data?.numberOfTicket?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
                               <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
-                              <td>{data?.totalSegment?.toFixed(2)}</td>
+                              <td>
+                                {data?.totalSegment?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
                             </tr>
                             {data?.detailsListByCode.map((details, idx) => (
                               <Fragment key={idx}>
@@ -405,17 +435,39 @@ const SupplierWiseSalesReport = () => {
                                     <td></td>
                                     <td>{details.airlinesCode}</td>
                                     <td></td>
-                                    <td>{details.salesAmount?.toFixed(2)}</td>
+                                    <td>
+                                      {details.salesAmount?.toLocaleString(
+                                        'en-US',
+                                        {
+                                          minimumFractionDigits: 2,
+                                          maximumFractionDigits: 2
+                                        }
+                                      )}
+                                    </td>
                                     <td>
                                       {details.salesContribution?.toFixed(2)}%
                                     </td>
                                     <td>
-                                      {details.numberOfTicket?.toFixed(2)}
+                                      {details.numberOfTicket?.toLocaleString(
+                                        'en-US',
+                                        {
+                                          minimumFractionDigits: 2,
+                                          maximumFractionDigits: 2
+                                        }
+                                      )}
                                     </td>
                                     <td>
                                       {details.sumOfTicketCount?.toFixed(2)}%
                                     </td>
-                                    <td>{details.totalSegment?.toFixed(2)}</td>
+                                    <td>
+                                      {details.totalSegment?.toLocaleString(
+                                        'en-US',
+                                        {
+                                          minimumFractionDigits: 2,
+                                          maximumFractionDigits: 2
+                                        }
+                                      )}
+                                    </td>
                                   </tr>
                                   {details?.detailsListByRoute?.map((d, id) => (
                                     <Fragment key={id}>
@@ -424,11 +476,35 @@ const SupplierWiseSalesReport = () => {
                                           <td></td>
                                           <td></td>
                                           <td>{d.route}</td>
-                                          <td>{d.salesAmount}</td>
+                                          <td>
+                                            {d.salesAmount?.toLocaleString(
+                                              'en-US',
+                                              {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                              }
+                                            )}
+                                          </td>
                                           <td>{d.salesContribution}%</td>
-                                          <td>{d.numberOfTicket}</td>
+                                          <td>
+                                            {d.numberOfTicket?.toLocaleString(
+                                              'en-US',
+                                              {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                              }
+                                            )}
+                                          </td>
                                           <td>{d.sumOfTicketCount}%</td>
-                                          <td>{d.totalSegment}</td>
+                                          <td>
+                                            {d.totalSegment?.toLocaleString(
+                                              'en-US',
+                                              {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                              }
+                                            )}
+                                          </td>
                                         </tr>
                                       </>
                                     </Fragment>
@@ -445,11 +521,26 @@ const SupplierWiseSalesReport = () => {
                             Total Result:
                           </td>
                           <td></td>
-                          <td>{totalSalesAmount?.toFixed(2)}</td>
+                          <td>
+                            {totalSalesAmount?.toLocaleString('en-US', {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2
+                            })}
+                          </td>
                           <td>{Math.round(totalSalesContribution)}%</td>
-                          <td>{totalNumberOfTicket?.toFixed(2)}</td>
+                          <td>
+                            {totalNumberOfTicket?.toLocaleString('en-US', {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2
+                            })}
+                          </td>
                           <td>{Math.round(totalSumOfTicketCount)}%</td>
-                          <td>{grandTotalSegment?.toFixed(2)}</td>
+                          <td>
+                            {grandTotalSegment?.toLocaleString('en-US', {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2
+                            })}
+                          </td>
                         </tr>
                       )}
                     </tbody>
@@ -465,3 +556,4 @@ const SupplierWiseSalesReport = () => {
 };
 
 export default SupplierWiseSalesReport;
+

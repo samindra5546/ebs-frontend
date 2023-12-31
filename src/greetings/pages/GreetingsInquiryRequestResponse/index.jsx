@@ -187,6 +187,7 @@ const GreetingsInquiryRequestResponse = () => {
       'customerName',
       'email',
       'phone',
+      'phoneCountryCode',
       'flightNumber',
       'flightDate',
       'numberOfTravelers',
@@ -307,12 +308,10 @@ const GreetingsInquiryRequestResponse = () => {
     }
   });
 
-  const handleFormSubmit = ({ phoneCountryCode, phone, ...data }) => {
+  const handleFormSubmit = ({ ...data }) => {
     data['inquiryRegistration'].id = inquiryRequestDetails?.id;
     data['inquiryResponse'].bookingId = inquiryRequestDetails?.id;
-    data['inquiryRegistration'].phone = phone;
-    data['inquiryRegistration'].phoneCountryCode = phoneCountryCode;
-
+    
     inquiryResponseMutation(data);
   };
 

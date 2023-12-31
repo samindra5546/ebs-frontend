@@ -299,6 +299,7 @@ const SpecialCoupon = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-validFrom">
                           Valid From
+                          <small className="fs-12"> (Flight Date)</small>
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -337,6 +338,7 @@ const SpecialCoupon = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-activationStart">
                           Activation Start
+                          <small className="fs-12"> (Search Date)</small>
                         </label>
                         <div className="col-lg-6">
                           <DatePickerController
