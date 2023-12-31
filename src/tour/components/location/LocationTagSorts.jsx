@@ -21,11 +21,11 @@ const LocationTagSorts = ({
               className="form-select"
               defaultValue=""
               {...register(`locationTagSorts.${index}.tagIdentifierId`)}>
-              <option value="" hidden>--Select--</option>
+              <option value="" hidden>
+                --Select--
+              </option>
               {tagIdentifierResponse?.map((item) => (
-                <option
-                  key={item.id}
-                  value={item.id}>
+                <option key={item.id} value={item.id}>
                   {item.name}
                 </option>
               ))}
@@ -45,11 +45,13 @@ const LocationTagSorts = ({
                 className="form-select disabled"
                 defaultValue=""
                 {...register(`locationTagSorts.${index}.sortOrder`)}>
-                <option value="" hidden>--Select--</option>
+                <option value="" hidden>
+                  --Select--
+                </option>
                 <option
-                  key={locationTagSorts?.[index].sortOrder}
-                  value={locationTagSorts?.[index].sortOrder}>
-                  {locationTagSorts?.[index].sortOrder}
+                  key={locationTagSorts?.[index]?.sortOrder}
+                  value={locationTagSorts?.[index]?.sortOrder}>
+                  {locationTagSorts?.[index]?.sortOrder}
                 </option>
               </select>
             </div>

@@ -65,7 +65,7 @@ export const packageStepOneSchema = yup
         is: (v) => v == 'NIGHT_STAY',
         then: (schema) =>
           schema
-            .min(0, 'Minimum value should be 0 Night ')
+            .min(1, 'Minimum value should be 1 Night ')
             .required('No of nights is required')
       }),
     noOfDays: yup
@@ -75,10 +75,10 @@ export const packageStepOneSchema = yup
         is: (v) => v == 'NIGHT_STAY',
         then: (schema) =>
           schema
-            .min(0, 'Minimum value should be 0 Night ')
+            .min(2, 'Minimum value should be 2 Days ')
             .max(
               configs.MAX_INPUT_DIGIT,
-              `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+              `Maximum value should be ${configs.MAX_INPUT_DIGIT} days`
             )
             .required('No of days is required')
       }),

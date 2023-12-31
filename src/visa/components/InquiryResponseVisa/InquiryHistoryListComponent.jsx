@@ -5,6 +5,7 @@ import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import VisaInquiryCreateMailModal from '../visa-inquiry/VisaInquiryCreateMailModal';
 import { MailAction, EditAction } from '../common/CustomVisaTableActions';
+import TableCellLargeText from '../../../tour/components/common/TableCellLargeText';
 
 const InquiryHistoryListComponent = ({
   data,
@@ -42,32 +43,18 @@ const InquiryHistoryListComponent = ({
       }
     }
   );
-  // get 1st row history data
-  const {
-    isLoading: latestResonseRowLoading,
-    refetch: latestResonseRowRefetch,
-    data: latestResonseRowData
-  } = useVisaQuery(
-    ['inquiryResponseById', latestResponseRow],
-    `/visaInquiryResponse/visaInquiryResponse?id=${latestResponseRow}`,
-
-    {
-      enabled: !!latestResponseRow,
-      onSuccess: (data) => {
-        setValue('responseText', data?.responseText);
-        setValue('nextReminderDate', data?.nextReminderDate);
-        setValue('inquiryStatus', data?.inquiryStatus);
-      }
-    }
-  );
 
   const mailHandler = (item) => {
     setEmailbodycallingId(item?.id);
     setShowModal(true);
   };
 
-  const firstRowEditFn = (item) => {
-    setLatestResponseRow(item);
+  const firstRowEditFn = (data) => {
+    setLatestResponseRow(data?.id);
+    setValue('responseText', data?.responseText);
+    setValue('nextReminderDate', data?.nextReminderDate);
+    setValue('inquiryStatus', data?.inquiryStatus);
+    setValue('visaServiceInquiryId', data?.visaServiceInquiryId);
   };
 
   const columnHelper = createColumnHelper();
@@ -80,7 +67,7 @@ const InquiryHistoryListComponent = ({
             {row.index === 0 && row.original.inquiryStatus !== 5 && (
               <EditAction
                 onCLick={() => {
-                  firstRowEditFn(row?.original.id);
+                  firstRowEditFn(row?.original);
                 }}
               />
             )}
@@ -109,13 +96,7 @@ const InquiryHistoryListComponent = ({
     }),
     columnHelper.accessor('responseText', {
       header: () => <span>Response Text</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
+      cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
     }),
     columnHelper.accessor('nextReminderDate', {
       header: () => <span>Next Reminder Date</span>,

@@ -12,6 +12,7 @@ import { CustomTourTableClient } from '../common/CustomTourTableClient';
 // import { LocationColumns } from '../common/CustomTourTableColumns';
 import TourPageTitle from '../common/TourPageTitle';
 import { useNavigate } from 'react-router-dom';
+import TableCellLargeText from '../common/TableCellLargeText';
 
 const LocationListComponent = () => {
   const columnHelper = createColumnHelper();
@@ -55,7 +56,7 @@ const LocationListComponent = () => {
     }),
     columnHelper.accessor('description', {
       header: () => <span>Description</span>,
-      cell: (props) => <CustomCell props={props} />
+      cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
     }),
     columnHelper.accessor('latitude', {
       header: () => <span>Latitude</span>
@@ -65,7 +66,7 @@ const LocationListComponent = () => {
     }),
     columnHelper.accessor('weather', {
       header: () => <span>Weather Information</span>,
-      cell: (props) => <CustomCell props={props} />
+      cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
     }),
     columnHelper.accessor('localCurrency', {
       header: () => <span>Local Currency</span>
