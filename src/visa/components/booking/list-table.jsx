@@ -38,7 +38,6 @@ const VisaBookingActionColumn = (props) => {
     `/visaBooking/cancleVisaBooking?id=${props?.getValue()}`,
     {
       onSuccess: (res) => {
-        console.log({ res });
         setShouldGetCancellationEmail(true);
         Swal.fire('Cancelled!', `Visa booking has been cancelled.`, 'success');
       }
