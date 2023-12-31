@@ -12,9 +12,7 @@ import { saveConfirmation } from '../../../helpers/swalConfirmations';
 const PaymentReceivedDetails = ({
   serviceId = '',
   bookingOrRequestID = '',
-  setQuery,
-  setServiceId,
-  setBookingId
+  refetch
 }) => {
   const {
     mutate: paymentReceivedDetailsMutate,
@@ -23,9 +21,8 @@ const PaymentReceivedDetails = ({
     endpoint: '/api/PaymentReceive/PaymentReceiveAdd',
     isMultiPart: true,
     onSuccess: () => {
-      setQuery('');
-      setServiceId('');
-      setBookingId('');
+      refetch();
+      reset();
     }
   });
   //.........getting payment Method Data.........//

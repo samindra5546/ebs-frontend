@@ -13,7 +13,8 @@ const PaymentReceived = () => {
   //.........getting payment Received Info Data.........//
   const {
     data: { data: paymentReceivedInfoData = {} } = {},
-    isFetching: isLoading
+    isFetching: isLoading,
+    refetch: paymentReceivedInfoRefetch
   } = useQuery([`/api/PaymentReceive/GetBookingInfo?${query}`, query], {
     enabled: !!query,
     onError: (error) => {
@@ -51,6 +52,7 @@ const PaymentReceived = () => {
             setServiceId={setServiceId}
             setBookingId={setBookingId}
             setQuery={setQuery}
+            refetch={paymentReceivedInfoRefetch}
           />
         )}
     </>
