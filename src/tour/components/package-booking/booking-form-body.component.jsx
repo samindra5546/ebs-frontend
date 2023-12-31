@@ -477,7 +477,7 @@ export const BookingFormBody = ({
       journeyDate: dateFormatter(data?.journeyDate),
       isHajjUmrahPackage: data?.isHajjUmrah,
       tourDescription: data?.tourDescription,
-      packageBookingMethod: 1, // 1 for inquiry-based booking
+      packageBookingMethod: data?.tourPackageId ? 2 : 1, // 1 for inquiry-based booking
       refundPolicyId: data?.refundPolicyId,
       otherPolicy: data?.otherPolicy,
       noOfTravellers: nonInputVariables?.noOfTravelers,
@@ -1998,8 +1998,8 @@ export const BookingFormBody = ({
                             ? 'Updating...'
                             : 'Update'
                           : tourPostLoading
-                            ? 'Saving...'
-                            : 'Save'}
+                          ? 'Saving...'
+                          : 'Save'}
                       </button>
 
                       {bookingId ? (
@@ -2036,3 +2036,4 @@ export const BookingFormBody = ({
     </form>
   );
 };
+
