@@ -166,7 +166,8 @@ const GreetingsInquiryRequestResponse = () => {
     {
       name: 'inquiryResponse.nextReminderDate',
       label: 'Next Reminder Date',
-      required: true,
+      required:
+        watch('inquiryResponse.inquiryStatus') !== `${INQUIRY_CLOSED_STATUS}`,
       controller: DatePickerController,
       inputProps: {
         min: getCurrentDateTime(),
@@ -441,3 +442,4 @@ const GreetingsInquiryRequestResponse = () => {
 };
 
 export default GreetingsInquiryRequestResponse;
+

@@ -106,7 +106,7 @@ const CodInquiryRequestResponse = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, reset } = useForm({
+  const { control, handleSubmit, setValue, reset, watch } = useForm({
     resolver: yupResolver(inquiryResponseSchema),
     mode: 'all',
     defaultValues: { cashOnDeliveryInquiryResponses: { id: 0 } }
@@ -247,7 +247,9 @@ const CodInquiryRequestResponse = () => {
     {
       name: 'cashOnDeliveryInquiryResponses.nextReminderDate',
       label: 'Next Reminder Date',
-      required: true,
+      required:
+        watch('cashOnDeliveryInquiryResponses.inquiryStatus') !==
+        `${INQUIRY_CLOSED_STATUS}`,
       controller: DatePickerController,
       inputProps: {
         min: getCurrentDateTime()
@@ -524,4 +526,5 @@ const CodInquiryRequestResponse = () => {
 };
 
 export default CodInquiryRequestResponse;
+
 
