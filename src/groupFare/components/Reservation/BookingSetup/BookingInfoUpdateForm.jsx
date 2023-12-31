@@ -37,10 +37,24 @@ const BookingInfoUpdateForm = ({
       }),
       originAirportCode: yup
         .string()
-        .required('The field cannot be left blank.'),
+        .required('The field cannot be left blank.')
+        .test(
+          'notSame',
+          'Origin and Destination can not be same',
+          (value, context) => {
+            return context?.parent?.destinationAirportCode !== value;
+          }
+        ),
       destinationAirportCode: yup
         .string()
-        .required('The field cannot be left blank.'),
+        .required('The field cannot be left blank.')
+        .test(
+          'notSame',
+          'Origin and Destination can not be same',
+          (value, context) => {
+            return context?.parent?.originAirportCode !== value;
+          }
+        ),
       supplierId: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')

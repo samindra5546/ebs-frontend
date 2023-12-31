@@ -10,14 +10,8 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import {
-  getCurrentDate,
-  prettyDateTime
-} from '../../utilities/dateFormatter';
-import {
-  validateDate,
-  validateEmail
-} from '../../utilities/validationUtils';
+import { getCurrentDate, prettyDateTime } from '../../utilities/dateFormatter';
+import { validateDate, validateEmail } from '../../utilities/validationUtils';
 import SendInquiryRegistrationEmail from '../components/Inquiry/Registration/SendInquiryRegistrationEmail';
 import useCodCreate from '../hooks/useCodCreate';
 import useCodUpdate from '../hooks/useCodUpdate';
@@ -40,8 +34,26 @@ const CodInquiryCreation = () => {
         .number()
         .typeError('Cabin class is required')
         .required('Cabin class is required'),
-      originAirportCode: yup.string().required('From airport is required'),
-      destinationAirportCode: yup.string().required('To airport is required'),
+      originAirportCode: yup
+        .string()
+        .required('From airport is required')
+        .test(
+          'notSame',
+          'Origin and Destination can not be same',
+          (value, context) => {
+            return context?.parent?.destinationAirportCode !== value;
+          }
+        ),
+      destinationAirportCode: yup
+        .string()
+        .required('To airport is required')
+        .test(
+          'notSame',
+          'Origin and Destination can not be same',
+          (value, context) => {
+            return context?.parent?.originAirportCode !== value;
+          }
+        ),
       journeyDate: validateDate().required('Journey date is required'),
       numberOfTravelers: yup
         .number('Number of travellers is required')
@@ -279,3 +291,4 @@ const CodInquiryCreation = () => {
 };
 
 export default CodInquiryCreation;
+
