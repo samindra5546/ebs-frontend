@@ -11,6 +11,7 @@ import SelectInputController from '../../common/components/FormComponents/Select
 import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
 import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
@@ -22,12 +23,14 @@ import {
 import { validateDate } from '../../utilities/validationUtils';
 import SendInquiryResponseEmail from '../components/Inquiry/Response/SendInquiryResponseEmail';
 import useInsuranceUpdate from '../hooks/useInsuranceUpdate';
-import useUrlPagination from '../../common/hooks/useUrlPagination';
+
+const INQUIRY_CLOSED_STATUS = 4;
 
 const InsuranceInquiryRequestResponse = () => {
   const [idForEmail, setIdForEmail] = useState(false);
   const { page, size } = useUrlPagination();
   const { inquiryId } = useParams();
+  const [responseForUpdate, setResponseForUpdate] = useState(null);
 
   //#region Inquiry Response Forms
   const inquiryResponseSchema = yup
@@ -58,9 +61,18 @@ const InsuranceInquiryRequestResponse = () => {
             .trim()
             .required('Response message is required')
             .max(200, 'Response message should be less than 200 characters'),
-          nextReminderDate: validateDate()
-            .required('Next reminder date is required')
-            .min(getCurrentDateTime(), 'Must be greater than current date time')
+          nextReminderDate: yup
+            .string()
+            .when('inquiryStatus', (value, schema) =>
+              value[0] !== INQUIRY_CLOSED_STATUS
+                ? validateDate()
+                    .required('Next reminder date is required')
+                    .min(
+                      getCurrentDateTime(),
+                      'Must be greater than current date time'
+                    )
+                : schema.notRequired()
+            )
         })
         .required()
     })
@@ -260,7 +272,11 @@ const InsuranceInquiryRequestResponse = () => {
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Edit"
-              onClick={() => setInquiryResponseFormValues(row)}>
+              disabled={row?.id === responseForUpdate?.id}
+              onClick={() => {
+                setResponseForUpdate(row);
+                setInquiryResponseFormValues(row);
+              }}>
               <i className="fas fa-edit"></i>
             </button>
             <button
@@ -282,6 +298,7 @@ const InsuranceInquiryRequestResponse = () => {
 
   const handleFormReset = () => {
     reset();
+    setResponseForUpdate(null);
     setFormValues(inquiryRequestDetails);
   };
 
@@ -329,12 +346,25 @@ const InsuranceInquiryRequestResponse = () => {
                 isSingleColumn
                 control={control}
                 formInputs={formInputs}
+                disableInputs={
+                  inquiryRequestDetails?.inquiryStatus ===
+                    INQUIRY_CLOSED_STATUS && !responseForUpdate?.id
+                }
               />
 
               <SimpleFormActions
                 isSingleColumn
+                saveText="Save Response"
                 onFormReset={handleFormReset}
+                onUpdateReset={() =>
+                  setInquiryResponseFormValues(responseForUpdate)
+                }
+                isUpdating={responseForUpdate?.id}
                 isLoading={inquiryResponseMutationLoading}
+                disableActions={
+                  inquiryRequestDetails?.inquiryStatus ===
+                    INQUIRY_CLOSED_STATUS && !responseForUpdate?.id
+                }
               />
             </form>
           )}

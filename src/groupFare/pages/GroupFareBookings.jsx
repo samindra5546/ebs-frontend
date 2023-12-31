@@ -27,9 +27,14 @@ const GroupFareBookings = () => {
     '/api/Common/DropdownForAirports'
   ]);
 
-  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
-    '/api/Inquiry/DropdownForInquiryResponseStatus'
+  const { data: { data: paymentStatus = [] } = {} } = useQuery([
+    '/api/Booking/GetDropdownForPaymentStatus'
   ]);
+
+  const paymentStatusOptions = paymentStatus.map((item) => ({
+    id: item?.id,
+    name: convertToTitleCase(item?.name)
+  }));
 
   const searchFields = [
     {
@@ -57,7 +62,7 @@ const GroupFareBookings = () => {
       name: 'PaymentStatus',
       controller: SelectInputController,
       inputProps: {
-        options: inquiryResponseStatus
+        options: paymentStatusOptions
       }
     }
   ];

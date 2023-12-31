@@ -11,6 +11,7 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter, prettyDateTime } from '../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../utilities/helperUtils';
 import greetingsAPI from '../helpers/greetingsAPI';
 import useGreetingsCreate from '../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../hooks/useGreetingsUpdate';
@@ -22,9 +23,14 @@ const GreetingsBookings = () => {
   const navigate = useNavigate();
 
   //#region Greetings Booking Queries
-  const { data: { data: paymentStatusOptions = [] } = {} } = useQuery([
+  const { data: { data: paymentStatus = [] } = {} } = useQuery([
     '/api/Booking/GetDropdownForPaymentStatus'
   ]);
+
+  const paymentStatusOptions = paymentStatus.map((item) => ({
+    id: item?.id,
+    name: convertToTitleCase(item?.name)
+  }));
 
   const { data: { data: assigneesOptions = [] } = {} } = useQuery([
     '/api/Assignee/DropdownForGreetingAssignees'
