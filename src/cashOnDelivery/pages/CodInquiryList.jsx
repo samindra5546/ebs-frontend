@@ -2,18 +2,18 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
-import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
+import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import {
   dateFormatter,
   prettyDateTime
-} from '../../../utilities/dateFormatter';
-import codAPI from '../../helpers/codAPI';
-import useCodCreate from '../../hooks/useCodCreate';
-import useCodUpdate from '../../hooks/useCodUpdate';
+} from '../../utilities/dateFormatter';
+import codAPI from '../helpers/codAPI';
+import useCodCreate from '../hooks/useCodCreate';
+import useCodUpdate from '../hooks/useCodUpdate';
 
 const CodInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);

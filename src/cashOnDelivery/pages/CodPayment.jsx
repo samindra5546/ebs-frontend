@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
-import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
-import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
-import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
-import useCodUpdate from '../../hooks/useCodUpdate';
+import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
+import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { prettyDateTime } from '../../utilities/dateFormatter';
+import useCodUpdate from '../hooks/useCodUpdate';
 
 const CodPayment = () => {
   const [queryFilters, setQueryFilters] = useState('isCashHandOver=false');

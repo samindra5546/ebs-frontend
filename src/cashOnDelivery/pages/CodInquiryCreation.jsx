@@ -1,26 +1,26 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
-import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import FormInputLabel from '../../../common/components/FormComponents/FormInputLabel';
-import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
-import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
-import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
-import useValidatedForm from '../../../common/hooks/useValidatedForm';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
+import PhoneNumberInputController from '../../common/components/FormComponents/PhoneNumberInputController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
+import useValidatedForm from '../../common/hooks/useValidatedForm';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import {
   getCurrentDate,
   prettyDateTime
-} from '../../../utilities/dateFormatter';
+} from '../../utilities/dateFormatter';
 import {
   validateDate,
   validateEmail
-} from '../../../utilities/validationUtils';
-import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
-import useCodCreate from '../../hooks/useCodCreate';
-import useCodUpdate from '../../hooks/useCodUpdate';
+} from '../../utilities/validationUtils';
+import SendInquiryRegistrationEmail from '../components/Inquiry/Registration/SendInquiryRegistrationEmail';
+import useCodCreate from '../hooks/useCodCreate';
+import useCodUpdate from '../hooks/useCodUpdate';
 
 const CodInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);

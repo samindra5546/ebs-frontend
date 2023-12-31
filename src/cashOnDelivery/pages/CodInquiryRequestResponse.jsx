@@ -4,26 +4,26 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
-import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
-import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
-import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
-import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
-import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import PhoneNumberInputController from '../../common/components/FormComponents/PhoneNumberInputController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
+import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
+import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
+import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import {
   getCurrentDateTime,
   prettyDateTime
-} from '../../../utilities/dateFormatter';
-import { validateDate } from '../../../utilities/validationUtils';
-import InquiryRequestSearch from '../../components/Inquiry/Response/InquiryRequestSearch';
-import SendInquiryResponseEmail from '../../components/Inquiry/Response/SendInquiryResponseEmail';
-import useCodUpdate from '../../hooks/useCodUpdate';
+} from '../../utilities/dateFormatter';
+import { validateDate } from '../../utilities/validationUtils';
+import InquiryRequestSearch from '../components/Inquiry/Response/InquiryRequestSearch';
+import SendInquiryResponseEmail from '../components/Inquiry/Response/SendInquiryResponseEmail';
+import useCodUpdate from '../hooks/useCodUpdate';
 
 const CodInquiryRequestResponse = () => {
   const [idForEmail, setIdForEmail] = useState(false);
