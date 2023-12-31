@@ -40,11 +40,7 @@ const VisaBookingActionColumn = (props) => {
       onSuccess: (res) => {
         console.log({ res });
         setShouldGetCancellationEmail(true);
-        Swal.fire(
-          'Declined!',
-          `Tour Package Inquiry has been declined.`,
-          'success'
-        );
+        Swal.fire('Declined!', `Visa booking has been cancelled.`, 'success');
       }
     }
   );
@@ -140,7 +136,8 @@ export const VisaBookingListColumns = [
     header: () => <span>Visa Entry Type</span>
   }),
   columnHelper.accessor('noOfTravellers', {
-    header: () => <span>Number of Travelers</span>
+    header: () => <span>Number of Travelers</span>,
+    cell: (data) => <div className="text-end">{data.getValue()}</div>
   }),
   columnHelper.accessor('nameOfCustomer', {
     header: () => <span>Name of Customer</span>
@@ -149,13 +146,16 @@ export const VisaBookingListColumns = [
     header: () => <span>Contact Info</span>
   }),
   columnHelper.accessor('netServiceAmountAfterDiscBooking', {
-    header: () => <span>Total Service Amount</span>
+    header: () => <span>Total Service Amount</span>,
+    cell: (data) => <div className="text-end">{data.getValue()}</div>
   }),
   columnHelper.accessor('totalPaid', {
-    header: () => <span>Total Paid</span>
+    header: () => <span>Total Paid</span>,
+    cell: (data) => <div className="text-end">{data.getValue()}</div>
   }),
   columnHelper.accessor('totalDue', {
-    header: () => <span>Total Due</span>
+    header: () => <span>Total Due</span>,
+    cell: (data) => <div className="text-end">{data.getValue()}</div>
   }),
   columnHelper.accessor('visaBookingStatus', {
     header: () => <span>Status</span>

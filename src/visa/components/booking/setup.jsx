@@ -792,7 +792,6 @@ const VisaBookingSetup = () => {
                       name="discountInAmount"
                       defaultValue=""
                       label="Discount in Amount  :"
-                      placeholder={0}
                     />
                     <CustomAmountInput
                       control={control}
