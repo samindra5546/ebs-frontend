@@ -136,6 +136,11 @@ const GreetingsBookings = () => {
       headerName: 'Booking Status'
     },
     {
+      field: 'paymentStatusName',
+      headerName: 'Payment Status',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
       field: 'action',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',

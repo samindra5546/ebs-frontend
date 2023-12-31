@@ -11,7 +11,6 @@ import TablePagination from '../../flight/components/Common/TableComponents/Tabl
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter, prettyDateTime } from '../../utilities/dateFormatter';
-import { convertToTitleCase } from '../../utilities/helperUtils';
 import greetingsAPI from '../helpers/greetingsAPI';
 import useGreetingsCreate from '../hooks/useGreetingsCreate';
 
@@ -98,7 +97,7 @@ const GreetingsInquiryList = () => {
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Response"
               onClick={() =>
-                navigate(`/greetings-inquiry-list/response/${row?.id}`)
+                navigate(`/greetings-inquiry-request-response/${row?.id}`)
               }>
               <i className="fas fa-reply"></i>
             </button>
@@ -121,14 +120,9 @@ const GreetingsInquiryList = () => {
   ];
 
   //#region Inquiry List Queries
-  const { data: { data: paymentStatusOptions = [] } = {} } = useQuery([
-    '/api/Booking/GetDropdownForPaymentStatus'
+  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
+    '/api/Inquiry/DropdownForInquiryResponseStatus'
   ]);
-
-  const mappedPaymentStatus = paymentStatusOptions?.map((item) => ({
-    id: item?.id,
-    name: convertToTitleCase(item?.name)
-  }));
 
   const searchFields = [
     {
@@ -146,10 +140,10 @@ const GreetingsInquiryList = () => {
       controller: DatePickerController
     },
     {
-      name: 'PaymentStatus',
+      name: 'InquiryStatus',
       controller: SelectInputController,
       inputProps: {
-        options: mappedPaymentStatus
+        options: inquiryResponseStatus
       }
     }
   ];
