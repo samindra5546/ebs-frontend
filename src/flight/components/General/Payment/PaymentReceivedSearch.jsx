@@ -15,15 +15,17 @@ const PaymentReceivedSearch = ({
 }) => {
   return (
     <div id="payment-received-search" className="mb-4">
-      <form className="form-group row" onSubmit={handleSubmit(onSubmit)}>
+      <form
+        className="form-group row flex-wrap "
+        onSubmit={handleSubmit(onSubmit)}>
         {/* service  */}
         <div className="col-xl-4">
           <div className="form-group mb-3 row">
-            <label className="col-lg-12 col-form-label" htmlFor="val-email">
-              Select Service
+            <label className="col-lg-4 col-form-label" htmlFor="val-email">
+              Service
               <span className="text-danger">&nbsp;*</span>
             </label>
-            <div className="col-lg-12">
+            <div className="col-lg-8">
               <SelectInputController
                 control={control}
                 name="ServiceId"
@@ -35,13 +37,13 @@ const PaymentReceivedSearch = ({
         </div>
 
         {/* booking id  */}
-        <div className="col-xl-4">
+        <div className="col-xl-5">
           <div className="form-group mb-3 row">
-            <label className="col-lg-12 col-form-label" htmlFor="val-email">
-              Booking/Request Id
+            <label className="col-lg-4 col-form-label" htmlFor="val-email">
+              Booking/Request
               <span className="text-danger">&nbsp;*</span>
             </label>
-            <div className="col-lg-12">
+            <div className="col-lg-8">
               <TextInputController
                 control={control}
                 name="BookingOrRequestID"
@@ -52,7 +54,7 @@ const PaymentReceivedSearch = ({
         </div>
 
         {/* action button  */}
-        <div className="col-xl-6">
+        <div className="col-xl-2">
           <div className="form-group d-flex gap-2 mb-3 align-items-end">
             <button
               type="submit"
