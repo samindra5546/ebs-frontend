@@ -12,6 +12,7 @@ import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage'
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import useFlightCreate from '../../hooks/useFlightCreate';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
 
 const AirlineWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -196,6 +197,7 @@ const AirlineWiseSalesReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -213,6 +215,7 @@ const AirlineWiseSalesReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
+                            min={fromDate}
                           />
                         </div>
                       </div>
@@ -397,7 +400,12 @@ const AirlineWiseSalesReport = () => {
                             <tr className="fw-bold">
                               <td>{data?.airlinesCode}</td>
                               <td></td>
-                              <td>{data?.salesAmount?.toFixed(2)}</td>
+                              <td>
+                                {data?.salesAmount?.toLocaleString('en-US', {
+                                  minimumFractionDigits: 2,
+                                  maximumFractionDigits: 2
+                                })}
+                              </td>
                               <td>{data?.salesContribution}%</td>
                               <td>{data?.numberOfTicket}</td>
                               <td>{data?.sumOfTicketCount}%</td>
@@ -407,11 +415,35 @@ const AirlineWiseSalesReport = () => {
                               <tr key={details.route}>
                                 <td></td>
                                 <td>{details.route}</td>
-                                <td>{details.salesAmount?.toFixed(2)}</td>
+                                <td>
+                                  {details.salesAmount?.toLocaleString(
+                                    'en-US',
+                                    {
+                                      minimumFractionDigits: 2,
+                                      maximumFractionDigits: 2
+                                    }
+                                  )}
+                                </td>
                                 <td>{details.salesContribution}%</td>
-                                <td>{details.numberOfTicket}</td>
+                                <td>
+                                  {details.numberOfTicket?.toLocaleString(
+                                    'en-US',
+                                    {
+                                      minimumFractionDigits: 2,
+                                      maximumFractionDigits: 2
+                                    }
+                                  )}
+                                </td>
                                 <td>{details.sumOfTicketCount}%</td>
-                                <td>{details.totalSegment}</td>
+                                <td>
+                                  {details.totalSegment?.toLocaleString(
+                                    'en-US',
+                                    {
+                                      minimumFractionDigits: 2,
+                                      maximumFractionDigits: 2
+                                    }
+                                  )}
+                                </td>
                               </tr>
                             ))}
                           </>
@@ -422,11 +454,26 @@ const AirlineWiseSalesReport = () => {
                           <td colSpan={2} className="text-end">
                             Grand Total:
                           </td>
-                          <td>{totalSalesAmount?.toFixed(2)}</td>
+                          <td>
+                            {totalSalesAmount?.toLocaleString('en-US', {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2
+                            })}
+                          </td>
                           <td>{Math.round(totalSalesContribution)}%</td>
-                          <td>{totalNumberOfTicket?.toFixed(2)}</td>
+                          <td>
+                            {totalNumberOfTicket?.toLocaleString('en-US', {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2
+                            })}
+                          </td>
                           <td>{Math.round(totalSumOfTicketCount)}%</td>
-                          <td>{grandTotalSegment?.toFixed(2)}</td>
+                          <td>
+                            {grandTotalSegment?.toLocaleString('en-US', {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2
+                            })}
+                          </td>
                         </tr>
                       )}
                     </tbody>
@@ -442,3 +489,4 @@ const AirlineWiseSalesReport = () => {
 };
 
 export default AirlineWiseSalesReport;
+
