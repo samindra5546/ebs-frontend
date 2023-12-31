@@ -57,4 +57,3 @@ const GroupFareRoutes = [
 ];
 
 export default GroupFareRoutes;
-

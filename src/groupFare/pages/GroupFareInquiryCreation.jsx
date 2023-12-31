@@ -1,31 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useEffect, useState } from 'react';
 import * as yup from 'yup';
-import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import FormInputLabel from '../../../common/components/FormComponents/FormInputLabel';
-import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
-import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
-import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import flightAPI from '../../../flight/helpers/flightAPI';
-import {
-  getCurrentDate,
-  prettyDateTime
-} from '../../../utilities/dateFormatter';
-import {
-  convertToTitleCase,
-  scrollToForm
-} from '../../../utilities/helperUtils';
-import {
-  validateDate,
-  validateEmail
-} from '../../../utilities/validationUtils';
-import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
-import useGroupFareCreate from '../../hooks/useGroupFareCreate';
-import useGroupFareUpdate from '../../hooks/useGroupFareUpdate';
-import useValidatedForm from '../../../common/hooks/useValidatedForm';
+import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
+import PhoneNumberInputController from '../../common/components/FormComponents/PhoneNumberInputController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
+import useValidatedForm from '../../common/hooks/useValidatedForm';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import flightAPI from '../../flight/helpers/flightAPI';
+import { getCurrentDate, prettyDateTime } from '../../utilities/dateFormatter';
+import { convertToTitleCase, scrollToForm } from '../../utilities/helperUtils';
+import { validateDate, validateEmail } from '../../utilities/validationUtils';
+import SendInquiryRegistrationEmail from '../components/Inquiry/Registration/SendInquiryRegistrationEmail';
+import useGroupFareCreate from '../hooks/useGroupFareCreate';
+import useGroupFareUpdate from '../hooks/useGroupFareUpdate';
 
 const GroupFareInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
