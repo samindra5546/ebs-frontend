@@ -263,9 +263,7 @@ const TourPackageInquiryListComponent = () => {
 
   const handleRadioChange = () => {
     setHajjUmrahPackage((state) => !state);
-    setIsSearchOn(false);
-    setPage(1);
-    setSize(10);
+    resetForm();
   };
 
   // decline mutate

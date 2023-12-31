@@ -48,8 +48,7 @@ export const MailAction = ({ onCLick }) => {
             Mail
           </Tooltip>
         }>
-        <button
-          className="btn btn-info shadow btn-xs sharp me-1">
+        <button className="btn btn-info shadow btn-xs sharp me-1">
           <i className="fas fa-envelope"></i>
         </button>
       </OverlayTrigger>
@@ -80,7 +79,7 @@ export const DeclineAction = ({ onCLick }) => {
         placement="top"
         overlay={
           <Tooltip placement="top" className="in" id="tooltip-top">
-            Decline
+            Cancel
           </Tooltip>
         }>
         <button className="btn btn-danger shadow btn-xs sharp">
@@ -90,8 +89,6 @@ export const DeclineAction = ({ onCLick }) => {
     </div>
   );
 };
-
-
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
   const { mutate: deleteMutate, isLoading: deleteLoading } = useTourDelete(
