@@ -28,12 +28,15 @@ import InquiryRequestSearch from '../components/Inquiry/Response/InquiryRequestS
 import SendInquiryResponseEmail from '../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGroupFareUpdate from '../hooks/useGroupFareUpdate';
 
+const INQUIRY_CLOSED_STATUS = 4;
+
 const GroupFareInquiryRequestResponse = () => {
   const { inquiryId = 0 } = useParams();
   const [idForEmail, setIdForEmail] = useState(false);
   const { page, size } = useUrlPagination();
   const [bookingIdQuery, setBookingIdQuery] = useState(inquiryId);
   const [bookingCodeQuery, setBookingCodeQuery] = useState('');
+  const [responseForUpdate, setResponseForUpdate] = useState(null);
 
   const handleBookingCodeChange = (code = '') => {
     setBookingCodeQuery(code);
@@ -80,9 +83,18 @@ const GroupFareInquiryRequestResponse = () => {
             .trim()
             .required('Response message is required')
             .max(200, 'Response message should be less than 200 characters'),
-          nextReminderDate: validateDate()
-            .required('Next reminder date is required')
-            .min(getCurrentDateTime(), 'Must be greater than current date time')
+          nextReminderDate: yup
+            .string()
+            .when('inquiryStatus', (value, schema) =>
+              value[0] !== INQUIRY_CLOSED_STATUS
+                ? validateDate()
+                    .required('Next reminder date is required')
+                    .min(
+                      getCurrentDateTime(),
+                      'Must be greater than current date time'
+                    )
+                : schema.notRequired()
+            )
         })
         .required()
     })
@@ -333,7 +345,11 @@ const GroupFareInquiryRequestResponse = () => {
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Edit"
-              onClick={() => setInquiryResponseFormValues(row)}>
+              disabled={row?.id === responseForUpdate?.id}
+              onClick={() => {
+                setResponseForUpdate(row);
+                setInquiryResponseFormValues(row);
+              }}>
               <i className="fas fa-edit"></i>
             </button>
             <button
@@ -355,6 +371,7 @@ const GroupFareInquiryRequestResponse = () => {
 
   const handleFormReset = () => {
     reset();
+    setResponseForUpdate(null);
     setFormValues(inquiryRequestDetails);
   };
 
@@ -427,12 +444,25 @@ const GroupFareInquiryRequestResponse = () => {
                         isSingleColumn
                         control={control}
                         formInputs={formInputs}
+                        disableInputs={
+                          inquiryRequestDetails?.inquiryStatus ===
+                            INQUIRY_CLOSED_STATUS && !responseForUpdate?.id
+                        }
                       />
 
                       <SimpleFormActions
                         isSingleColumn
+                        saveText="Save Response"
                         onFormReset={handleFormReset}
+                        onUpdateReset={() =>
+                          setInquiryResponseFormValues(responseForUpdate)
+                        }
+                        isUpdating={responseForUpdate?.id}
                         isLoading={inquiryResponseMutationLoading}
+                        disableActions={
+                          inquiryRequestDetails?.inquiryStatus ===
+                            INQUIRY_CLOSED_STATUS && !responseForUpdate?.id
+                        }
                       />
                     </form>
                   )}
