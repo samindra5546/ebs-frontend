@@ -1,9 +1,9 @@
-import { Tooltip, OverlayTrigger } from 'react-bootstrap';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 
 const TableCellLargeText = ({ cellValue }) => {
   return (
     <>
-      {cellValue.length > 50 ? (
+      {cellValue?.length > 50 ? (
         <OverlayTrigger
           placement="top"
           overlay={

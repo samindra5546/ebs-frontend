@@ -207,7 +207,7 @@ const VisaInquiryList = () => {
     setIsSearchOn(false);
   };
 
-  const customerTypes = {
+  const statusMapping = {
     New: 'Pending',
     Lead: 'Reminder',
     Declined: 'Declined',
@@ -343,16 +343,6 @@ const VisaInquiryList = () => {
     columnHelper.accessor('visaModeName', {
       header: () => <span>Visa Mode</span>
     }),
-    columnHelper.accessor('customerTypes', {
-      header: () => <span>Customer Type</span>,
-      cell: ({ row }) => {
-        return (
-          <div className="class-for-name d-flex gap-1 justify-content-center">
-            {customerTypes[row.original.inquiryStatus]}
-          </div>
-        );
-      }
-    }),
     columnHelper.accessor('nextReminderDate', {
       header: () => <span>Next Reminder Date</span>,
       cell: (p) => (
@@ -363,8 +353,25 @@ const VisaInquiryList = () => {
         </div>
       )
     }),
+    columnHelper.accessor('customerTypes', {
+      header: () => <span>Customer Type</span>,
+      cell: ({ row }) => {
+        return (
+          <div className="class-for-name d-flex gap-1 justify-content-center">
+            {row.original.inquiryStatus}
+          </div>
+        );
+      }
+    }),
     columnHelper.accessor('inquiryStatus', {
-      header: () => <span>Status</span>
+      header: () => <span>Status</span>,
+      cell: ({ row }) => {
+        return (
+          <div className="class-for-name d-flex gap-1 justify-content-center">
+            {statusMapping[row.original.inquiryStatus]}
+          </div>
+        );
+      }
     }),
 
     columnHelper.accessor('id', {
