@@ -12,8 +12,7 @@ import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection
 **/
 
 const PROD_ACCOUNTING_ADMIN_BASE_URL =
-  import.meta.env.VITE_ACCOUNTING_ADMIN_PROD_URL ??
-  'http://192.168.145.195:6060';
+  import.meta.env.VITE_ACCOUNTING_ADMIN_PROD_URL ?? 'http://18.138.20.165:6300';
 
 export const ACCOUNTING_ADMIN_BASE_URL =
   import.meta.env.VITE_ACCOUNTING_ADMIN_BASE_URL ??
