@@ -2,21 +2,18 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import FilterFormBuilder from '../../../common/components/FormComponents/FilterFormBuilder';
-import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
-import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import {
-  dateFormatter,
-  prettyDateTime
-} from '../../../utilities/dateFormatter';
-import greetingsAPI from '../../helpers/greetingsAPI';
-import useGreetingsCreate from '../../hooks/useGreetingsCreate';
-import useGreetingsUpdate from '../../hooks/useGreetingsUpdate';
+import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
+import SelectInputController from '../../common/components/FormComponents/SelectInputController';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
+import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { dateFormatter, prettyDateTime } from '../../utilities/dateFormatter';
+import greetingsAPI from '../helpers/greetingsAPI';
+import useGreetingsCreate from '../hooks/useGreetingsCreate';
+import useGreetingsUpdate from '../hooks/useGreetingsUpdate';
 
 const GreetingsBookings = () => {
   const { page, size, searchParam } = useUrlPagination();
@@ -272,4 +269,3 @@ const GreetingsBookings = () => {
 };
 
 export default GreetingsBookings;
-
