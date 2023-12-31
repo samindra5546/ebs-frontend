@@ -110,7 +110,7 @@ function VoucherReview() {
     downloadExcel(apiEndpoint, searchValue, fileName);
   };
 
-  //table heading
+  //table heading 
   const headings = [
     { label: 'TXN No', className: 'w-25', key: 'transNo' },
     {
@@ -149,7 +149,7 @@ function VoucherReview() {
         return (
           <Form.Check
             checked={postData.some(
-              (post) => post?.transNo === item?.transNo.trim()
+              (post) => post?.transNo === item?.transNo?.trim()
             )}
             onChange={(e) => {
               if (e.target.checked) {
@@ -159,7 +159,7 @@ function VoucherReview() {
                 ) {
                   setPostDate((postData) => [
                     ...postData,
-                    { transNo: item?.transNo.trim() }
+                    { transNo: item?.transNo?.trim() }
                   ]);
                 }
               } else {
@@ -167,7 +167,7 @@ function VoucherReview() {
                 setPostDate((postData) => {
                   const newPostData = [...postData];
                   return newPostData?.filter(
-                    (post) => post?.transNo !== item?.transNo.trim()
+                    (post) => post?.transNo !== item?.transNo?.trim()
                   );
                 });
               }

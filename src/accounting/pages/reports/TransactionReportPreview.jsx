@@ -12,6 +12,7 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
+import TableNoDataFound from '../../components/common/TableNoDataFound';
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
@@ -33,7 +34,7 @@ const TransactionReportPreview = () => {
   }
   const {
     data,
-    isLoading: ChartDataLoading,
+    isLoading: transactionDataLoading,
     isError,
     error,
     refetch
@@ -129,7 +130,7 @@ const TransactionReportPreview = () => {
                   exportPdfAndSaveAsync(reportRef, 'Transaction Report')
                 }
                 className={`btn btn-success shadow sharp me-1`}
-                disabled={isLoading}>
+                disabled={isLoading || transactionDataLoading}>
                 <BsFiletypePdf className="fs-3" />
               </button>
             </CommonTooltip>
@@ -138,7 +139,7 @@ const TransactionReportPreview = () => {
               <button
                 onClick={handleExportExcel}
                 className={`btn btn-info shadow sharp me-1`}
-                disabled={isLoading}>
+                disabled={isLoading || transactionDataLoading}>
                 <SiMicrosoftexcel className="fs-3" />
               </button>
             </CommonTooltip>
@@ -194,6 +195,7 @@ const TransactionReportPreview = () => {
                       </thead>
                     </Table>
                     <CommonTable
+                      isLoading={transactionDataLoading}
                       headings={headingsVoucherDetails}
                       data={voucher?.transactionDetails}
                       page={0}
@@ -264,10 +266,9 @@ const TransactionReportPreview = () => {
                   </td>
                 </tr>
               </thead>
+              
               <tbody>
-                <tr>
-                  <td className="text-danger text-center">No Data Found</td>
-                </tr>
+                <TableNoDataFound />
               </tbody>
             </Table>
           )}

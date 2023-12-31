@@ -15,6 +15,8 @@ import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 import { FORM_TEXTS } from '../../utils/formText';
+import TableDataLoader from '../../components/common/TableDataLoader';
+import TableNoDataFound from '../../components/common/TableNoDataFound';
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
@@ -43,7 +45,7 @@ const CashFlowReportPreview = () => {
 
   const {
     data,
-    isLoading: ChartDataLoading,
+    isLoading: cashFlowDataLoading,
     isError,
     error,
     refetch
@@ -53,12 +55,12 @@ const CashFlowReportPreview = () => {
     Boolean(Object.values(queryParams).length)
   );
 
-  const tableData = data?.data?.data ?? [];
+  const tableData = data?.data?.data ??  [];
 
   const transactionDate = formatDatewithMonth(data?.data?.previousYear);
 
   const lastYearDate = formatDatewithMonth(data?.data?.presentYear);
-
+ 
   const fnRenderRows = (tData) => {
     const fnCheckIsHeading = (status) => {
       if (status === 'H') {
@@ -137,11 +139,7 @@ const CashFlowReportPreview = () => {
       );
     } else {
       return (
-        <tr>
-          <td colSpan={3} className="text-center text-danger">
-            No Data Found!
-          </td>
-        </tr>
+        <TableNoDataFound/>
       );
     }
   };
@@ -203,7 +201,7 @@ const CashFlowReportPreview = () => {
                 exportPdfAndSaveAsync(reportRef, CASHFLOW_REPORT_TXT)
               }
               className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading}>
+              disabled={isLoading || cashFlowDataLoading}>
               <BsFiletypePdf className="fs-3" />
             </button>
           </CommonTooltip>
@@ -212,7 +210,7 @@ const CashFlowReportPreview = () => {
             <button
               onClick={handleExportExcel}
               className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading}>
+              disabled={isLoading || cashFlowDataLoading}>
               <SiMicrosoftexcel className="fs-3" />
             </button>
           </CommonTooltip>
@@ -240,7 +238,11 @@ const CashFlowReportPreview = () => {
                 <th className="p-2 text-end">Amount ({lastYearDate})</th>
               </tr>
             </thead>
-            <tbody>{fnRenderRows(tableData)}</tbody>
+            
+            <tbody>
+              {cashFlowDataLoading && <TableDataLoader/>}
+              {!cashFlowDataLoading && fnRenderRows(tableData)}
+            </tbody>
           </Table>
         </div>
       </div>
