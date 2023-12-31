@@ -10,8 +10,6 @@ export const CRM_ADMIN_BASE_URL =
 const crmAPI = axios.create({ baseURL: CRM_ADMIN_BASE_URL });
 
 // inject Token Interceptors
-setTimeout(() => {
-  tokenInterceptorInjection(crmAPI);
-}, 0);
+tokenInterceptorInjection(crmAPI);
 
 export default crmAPI;

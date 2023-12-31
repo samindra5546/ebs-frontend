@@ -13,7 +13,8 @@ const ReactSelectInputController = ({
   defaultValue = isMulti ? [] : '',
   hideErrorMessage = false,
   labelKey = 'name',
-  valueKey = 'id'
+  valueKey = 'id',
+  isClearable = false
 }) => {
   return (
     <Controller
@@ -52,6 +53,7 @@ const ReactSelectInputController = ({
               onChange={handleSelectChange}
               value={!value ? value : selectedOption}
               menuPortalTarget={document?.body}
+              isClearable={isClearable}
             />
 
             {!hideErrorMessage && !!error && (

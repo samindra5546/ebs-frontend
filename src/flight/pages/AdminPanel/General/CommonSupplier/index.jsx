@@ -314,7 +314,7 @@ const CommonSupplier = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {supplierForUpdate?.id ? 'Update' : 'Add'} Common Supplier
+                {supplierForUpdate?.id ? 'Update' : 'Create'} Common Supplier
               </h4>
             </div>
             <div className="card-body">

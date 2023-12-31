@@ -190,7 +190,7 @@ const DefaultMarkup = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {markUpId ? 'Update' : 'Add'} Default Markup
+                {markUpId ? 'Update' : 'Create'} Default Markup
               </h4>
             </div>
             <div className="card-body">

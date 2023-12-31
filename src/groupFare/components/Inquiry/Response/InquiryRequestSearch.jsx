@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
-import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
 
 const InquiryRequestSearch = ({
   bookingCodeQuery = '',
@@ -46,7 +46,7 @@ const InquiryRequestSearch = ({
               />
             </div>
             <div className={'col-lg-2'}>
-              <button type="submit" className="btn btn-primary w-100">
+              <button type="submit" className="btn btn-primary">
                 Search
               </button>
             </div>
@@ -73,4 +73,3 @@ const InquiryRequestSearch = ({
 };
 
 export default InquiryRequestSearch;
-

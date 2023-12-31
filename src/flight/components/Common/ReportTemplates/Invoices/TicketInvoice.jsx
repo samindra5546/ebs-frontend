@@ -177,7 +177,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                   </tr>
                 )}
 
-                {!!invoiceData?.totalGatewayCharge && (
+                {/* {!!invoiceData?.totalGatewayCharge && (
                   <tr>
                     <td colSpan={3}></td>
                     <td colSpan={2}>
@@ -191,7 +191,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                       </p>
                     </td>
                   </tr>
-                )}
+                )} */}
 
                 {!!invoiceData?.totalCouponAmount && (
                   <tr>
