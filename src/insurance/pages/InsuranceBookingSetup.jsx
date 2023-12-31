@@ -2,11 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
-import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import BookingInfoUpdateForm from '../../components/Reservation/BookingSetup/BookingInfoUpdateForm';
-import BookingPaymentRegistry from '../../components/Reservation/BookingSetup/BookingPaymentRegistry';
-import BookingRequestSearch from '../../components/Reservation/BookingSetup/BookingRequestSearch';
+import CustomLoading from '../../flight/components/SharedLayouts/CustomLoading';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import BookingInfoUpdateForm from '../components/Reservation/BookingSetup/BookingInfoUpdateForm';
+import BookingPaymentRegistry from '../components/Reservation/BookingSetup/BookingPaymentRegistry';
+import BookingRequestSearch from '../components/Reservation/BookingSetup/BookingRequestSearch';
 
 const InsuranceBookingSetup = () => {
   const { bookingId = 0 } = useParams();

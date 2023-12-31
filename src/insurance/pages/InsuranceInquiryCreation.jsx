@@ -1,22 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
-import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import FormInputLabel from '../../../common/components/FormComponents/FormInputLabel';
-import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
-import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
-import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
-import {
-  validateDate,
-  validateEmail
-} from '../../../utilities/validationUtils';
-import SendInquiryRegistrationEmail from '../../components/Inquiry/Registration/SendInquiryRegistrationEmail';
-import useInsuranceCreate from '../../hooks/useInsuranceCreate';
-import useInsuranceUpdate from '../../hooks/useInsuranceUpdate';
-import useValidatedForm from '../../../common/hooks/useValidatedForm';
+import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../common/components/FormComponents/FormInputLabel';
+import PhoneNumberInputController from '../../common/components/FormComponents/PhoneNumberInputController';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import SimpleFormActions from '../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import { prettyDateTime } from '../../utilities/dateFormatter';
+import { validateDate, validateEmail } from '../../utilities/validationUtils';
+import SendInquiryRegistrationEmail from '../components/Inquiry/Registration/SendInquiryRegistrationEmail';
+import useInsuranceCreate from '../hooks/useInsuranceCreate';
+import useInsuranceUpdate from '../hooks/useInsuranceUpdate';
+import useValidatedForm from '../../common/hooks/useValidatedForm';
 
 const InsuranceInquiryCreation = () => {
   const [showEmailModal, setShowEmailModal] = useState(false);
