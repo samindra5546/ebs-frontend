@@ -1,15 +1,15 @@
 import React from 'react';
+import Swal from 'sweetalert2';
 import {
   dateFormatter,
   timeFormatter
 } from '../../../../utilities/dateFormatter';
+import copyToClipboard from '../../../helpers/copyToClipboard';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import { tansactionConfirmation } from '../../../helpers/swalConfirmations';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import Swal from 'sweetalert2';
-import { tansactionConfirmation } from '../../../helpers/swalConfirmations';
-import copyToClipboard from '../../../helpers/copyToClipboard';
 
 const PaymentTransactionTable = ({
   data,
