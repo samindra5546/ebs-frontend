@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
-import Swal from 'sweetalert2';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
-import { prettyDateTime } from '../../../../../utilities/dateFormatter';
+import { dateFormatter } from '../../../../../utilities/dateFormatter';
 import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
 import PageTitle from '../../../../components/SharedLayouts/PageTitle';
 import FilterFormBuilder from '../../../../../common/components/FormComponents/FilterFormBuilder';
@@ -11,16 +10,14 @@ import TablePagination from '../../../../components/Common/TableComponents/Table
 import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
 
 const PaymentSummaryReport = () => {
-  const [queryFilters, setQueryFilters] = useState();
-  const [paymnetId, setPaymentId] = useState(null);
-  console.log(paymnetId);
+  const [queryFilters, setQueryFilters] = useState('serviceId=0');
   const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   const { data: { data: allServices = [] } = {} } = useQuery([
-    '/api/Payment/allServices'
+    '/api/PaymentReceive/GetDropdownForService'
   ]);
   const { data: { data: allStatus = [] } = {} } = useQuery([
-    '/api/Payment/allStatus'
+    '/api/PaymentReceive/GetDropdownForPaymentStatus'
   ]);
 
   const tableColumns = [
@@ -32,69 +29,52 @@ const PaymentSummaryReport = () => {
       renderCell: ({ index }) => index + 1
     },
     {
-      field: 'bookingId'
-    },
-    {
-      field: 'bookingDate',
-      renderCell: ({ value }) => prettyDateTime(value, true)
+      field: 'requestCode',
+      headerName: 'bookingId'
     },
     {
       field: 'serviceName'
     },
     {
       field: 'bookingDate',
-      renderCell: ({ value }) => prettyDateTime(value, true)
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
       field: 'supplierName'
     },
     {
-      field: 'numberOfTravellers'
+      field: 'numberOfTravelers'
     },
     {
       field: 'customerName',
       headerName: 'Name of Customer (Booking)'
     },
     {
-      field: 'contact',
+      field: 'phone',
       headerName: 'Contact Info (Booking)'
     },
     {
-      field: 'totalServiceAmount'
+      field: 'netInvoiceAmount',
+      headerName: 'totalServiceAmount'
     },
     {
-      field: 'totalPaid'
+      field: 'totalPaidAmount',
+      headerName: 'Total Paid'
     },
     {
-      field: 'totalDue'
+      field: 'totalDueAmount',
+      headerName: 'totalDue'
     },
     {
-      field: 'supplierPayment'
+      field: 'totalSupplierCost',
+      headerName: 'supplierPayment'
     },
     {
       field: 'grossMargin'
     },
     {
-      field: 'status'
-    },
-    {
-      field: 'action',
-      headerClasses: 'text-center sticky-col-right w-10',
-      bodyClasses: 'text-center sticky-col-right',
-      renderCell: ({ row }) => {
-        return (
-          !row?.isCashReceived && (
-            <div className="d-flex gap-1 justify-content-center">
-              <button
-                className="btn btn-secondary shadow btn-xs sharp me-1"
-                title="Mark As Payment"
-                onClick={() => handleIPaymentUpdate(row?.id)}>
-                <i className="fa-solid fa-money-check-dollar"></i>
-              </button>
-            </div>
-          )
-        );
-      }
+      field: 'paymentStatus',
+      headerName: 'Status'
     }
   ];
 
@@ -110,20 +90,29 @@ const PaymentSummaryReport = () => {
       }
     },
     {
-      name: 'requestId',
+      name: 'BookingOrRequestID',
       inputProps: {
         required: true
       }
     },
     {
-      name: 'bookingDate',
+      name: 'fromDate',
+      headerName: 'From Date (Booking)',
       controller: DatePickerController,
       inputProps: {
         required: true
       }
     },
     {
-      name: 'status',
+      name: 'toDate',
+      headerName: 'To Date (Boooking)',
+      controller: DatePickerController,
+      inputProps: {
+        required: true
+      }
+    },
+    {
+      name: 'BookingStatus',
       controller: ReactSelectInputController,
       inputProps: {
         options: allStatus,
@@ -137,7 +126,7 @@ const PaymentSummaryReport = () => {
     isLoading: allCodPaymentLoading
   } = useQuery(
     [
-      `/api/CashOnDeliveryPaymentReceive/GetPaymentReceiveList?PageNumber=${page}&PageSize=${size}&${queryFilters}`,
+      `/api/PaymentReceive/GetPaymentSummaryReport?PageNumber=${page}&PageSize=${size}&${queryFilters}`,
       queryFilters
     ],
     {
@@ -146,26 +135,6 @@ const PaymentSummaryReport = () => {
       }
     }
   );
-
-  const handleIPaymentUpdate = async (id) => {
-    if (!id) return;
-    setPaymentId(id);
-
-    const { isConfirmed } = await Swal.fire({
-      title: 'Do you want to mark this payment as received?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes',
-      cancelButtonText: 'No'
-    });
-
-    if (isConfirmed) {
-      //   await mutationAync();
-    }
-    setPaymentId(null);
-  };
 
   return (
     <div>
@@ -201,5 +170,4 @@ const PaymentSummaryReport = () => {
 };
 
 export default PaymentSummaryReport;
-
 
