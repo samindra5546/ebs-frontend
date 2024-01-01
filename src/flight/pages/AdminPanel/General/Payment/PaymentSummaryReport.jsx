@@ -100,7 +100,8 @@ const PaymentSummaryReport = () => {
       headerName: 'From Date (Booking)',
       controller: DatePickerController,
       inputProps: {
-        required: true
+        required: true,
+        dateOnly: true
       }
     },
     {
@@ -108,7 +109,8 @@ const PaymentSummaryReport = () => {
       headerName: 'To Date (Boooking)',
       controller: DatePickerController,
       inputProps: {
-        required: true
+        required: true,
+        dateOnly: true
       }
     },
     {
