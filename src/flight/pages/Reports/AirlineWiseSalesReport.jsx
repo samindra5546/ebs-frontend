@@ -6,13 +6,14 @@ import { Controller, useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import { formatNum } from '../../../utilities/helperUtils';
 import { validateDate } from '../../../utilities/validationUtils';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import useFlightCreate from '../../hooks/useFlightCreate';
-import { getCurrentDateTime } from '../../../utilities/dateFormatter';
 
 const AirlineWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -93,7 +94,10 @@ const AirlineWiseSalesReport = () => {
       toDate,
       tripTypeIds: tripTypeIds.map((item) => item.id),
       flightTypeIds: flightTypeIds.map((item) => item.id),
-      filterTypeId: filterTypeId ? parseInt(filterTypeId) : null,
+      filterTypeId:
+        filterTypeId === 0 || filterTypeId === 1
+          ? parseInt(filterTypeId)
+          : null,
       airlineIds: airlinesIds.map((item) => item.id)
     };
 
@@ -104,16 +108,11 @@ const AirlineWiseSalesReport = () => {
   };
 
   const fromDate = watch('fromDate');
-  const toDate = watch('toDate');
 
   const totalSalesAmount = allAirlinesReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainSalesAmount = data?.salesAmount;
-      const detailsSalesAmount = data?.detailsList.reduce(
-        (detailsSum, details) => detailsSum + details.salesAmount,
-        0
-      );
-      return sum + mainSalesAmount + detailsSalesAmount;
+      return sum + mainSalesAmount;
     },
     0
   );
@@ -244,7 +243,6 @@ const AirlineWiseSalesReport = () => {
                                 classNamePrefix="select"
                                 placeholder="Select one or more"
                                 {...field}
-                                isDisabled={!fromDate || !toDate}
                               />
                             )}
                           />
@@ -275,7 +273,6 @@ const AirlineWiseSalesReport = () => {
                                 classNamePrefix="select"
                                 placeholder="Select one or more"
                                 {...field}
-                                isDisabled={!fromDate || !toDate}
                               />
                             )}
                           />
@@ -306,14 +303,13 @@ const AirlineWiseSalesReport = () => {
                                 classNamePrefix="select"
                                 placeholder="Select one or more"
                                 {...field}
-                                isDisabled={!fromDate || !toDate}
                               />
                             )}
                           />
                         </div>
                       </div>
                     </div>
-                    {/* high/log // filterType  */}
+                    {/* high/low // filterType  */}
                     <div className="col-xl-4">
                       <div className="form-group mb-3 row">
                         <label
@@ -322,21 +318,36 @@ const AirlineWiseSalesReport = () => {
                           High/Low
                         </label>
                         <div className="col-lg-12">
-                          <select
-                            className="form-select"
-                            id="filterTypeId"
-                            name="filterTypeId"
-                            {...register('filterTypeId')}
-                            disabled={!fromDate || !toDate}>
-                            <option value={''} hidden>
-                              Select one
-                            </option>
-                            {lowToHighData?.map(({ name = '', id = '' }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
+                          <Controller
+                            control={control}
+                            name={'filterTypeId'}
+                            defaultValue={[]}
+                            render={({ field }) => (
+                              <Select
+                                menuShouldScrollIntoView
+                                isClearable
+                                inputId={'filterTypeId'}
+                                options={lowToHighData}
+                                getOptionLabel={(option) => option?.name}
+                                getOptionValue={(option) => option?.id}
+                                classNamePrefix="select"
+                                placeholder="Select one or more"
+                                value={
+                                  field?.value === 0 || field?.value === 1
+                                    ? {
+                                        id: field?.value,
+                                        name: lowToHighData?.find(
+                                          (o) => o?.id === field?.value
+                                        )?.name
+                                      }
+                                    : null
+                                }
+                                onChange={(value) => {
+                                  field.onChange(value?.id);
+                                }}
+                              />
+                            )}
+                          />
                         </div>
                       </div>
                     </div>
@@ -400,12 +411,7 @@ const AirlineWiseSalesReport = () => {
                             <tr className="fw-bold">
                               <td>{data?.airlinesCode}</td>
                               <td></td>
-                              <td>
-                                {data?.salesAmount?.toLocaleString('en-US', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2
-                                })}
-                              </td>
+                              <td>{formatNum(data?.salesAmount)}</td>
                               <td>{data?.salesContribution}%</td>
                               <td>{data?.numberOfTicket}</td>
                               <td>{data?.sumOfTicketCount}%</td>
@@ -489,4 +495,3 @@ const AirlineWiseSalesReport = () => {
 };
 
 export default AirlineWiseSalesReport;
-

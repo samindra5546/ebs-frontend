@@ -10,8 +10,6 @@ export const GREETINGS_ADMIN_BASE_URL =
 const greetingsAPI = axios.create({ baseURL: GREETINGS_ADMIN_BASE_URL });
 
 // inject Token Interceptors
-setTimeout(() => {
-  tokenInterceptorInjection(greetingsAPI);
-}, 0);
+tokenInterceptorInjection(greetingsAPI);
 
 export default greetingsAPI;

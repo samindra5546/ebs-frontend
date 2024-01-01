@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useUserContext } from '../../../context/UserProvider';
@@ -7,6 +7,8 @@ import { dateFormatter } from '../../../utilities/dateFormatter';
 import { FORM_TEXTS } from '../../utils/formText';
 import TrailBalanceReportSchema from '../centralconfiguration/validation/trailbalancevalidationschema';
 import CommonInputFields from '../common/CommonInputFields';
+import useGET from '../../hooks/use-get.hook';
+import { API } from '../../api/endpoints';
 
 const { PREVIEW, CLEAR } = FORM_TEXTS;
 
@@ -14,6 +16,8 @@ const CreateTrailbalanceReport = ({ fields }) => {
   const { userData } = useUserContext();
 
   const [isDisable, setIsDisable] = useState(false);
+  
+  const {data: branchData} = useGET(API.Branchdropdownyear);
 
   const {
     register,
@@ -53,6 +57,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
 
   const getSelectedValue = (obj) => {
     setValue('branchName', obj?.name ?? '');
+    setValue('branchId', obj?.id ?? '');
 
     if (obj?.name) {
       setIsDisable(false);
@@ -66,6 +71,14 @@ const CreateTrailbalanceReport = ({ fields }) => {
     const fLabel = `${label.name} - ${label.code}`;
     return fLabel;
   };
+
+  // side-effects
+  useEffect(() => {
+    if (branchData) {
+      const defaultBranch = branchData?.data?.[0];
+      getSelectedValue(defaultBranch);
+    }
+  }, [branchData])
 
   return (
     <div className="card-body">

@@ -1,14 +1,14 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
-import { PolicyTypeTable } from './PolicyTypeTable';
 import { useLocation, useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import * as yup from 'yup';
+import { useTourPost, useTourPut } from '../../tour-api/tourQueryClient';
+import { CreateOrBackToList } from '../common/CustomTourTableActions';
 import TourPageTitle from '../common/TourPageTitle';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
-import { CreateOrBackToList } from '../common/CustomTourTableActions';
-import Swal from 'sweetalert2';
-import { useTourPost, useTourPut } from '../../tour-api/tourQueryClient';
+import { PolicyTypeTable } from './PolicyTypeTable';
 
 export const RefundPolicy = () => {
   const { state } = useLocation();
@@ -261,6 +261,13 @@ export const RefundPolicy = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
+            <div className="card-header">
+              <h1
+                className="card-title fw-bold fs-24"
+                style={{ color: '#362465' }}>
+                {refundPolicyId ? 'Update' : 'Create'} Refund Policy
+              </h1>
+            </div>
             <div className="card-body">
               <div className="form-validation">
                 <form
@@ -408,3 +415,4 @@ export const RefundPolicy = () => {
     </Fragment>
   );
 };
+

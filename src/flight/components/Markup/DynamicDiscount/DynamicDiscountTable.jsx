@@ -1,9 +1,9 @@
 import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
-import { prettyDateTime } from '../../../../utilities/dateFormatter';
 
 const DynamicDiscountTable = ({
   data,
@@ -26,8 +26,11 @@ const DynamicDiscountTable = ({
             <th scope="col" className="w-25">
               Discount Code
             </th>
-            <th scope="col" className="w-25">
-              Type
+            <th scope="col" className="">
+              Discount Rate
+            </th>
+            <th scope="col" className="">
+              Maximum Discount
             </th>
             <th scope="col" className="w-25">
               Valid From
@@ -63,8 +66,9 @@ const DynamicDiscountTable = ({
                   </th>
                   <td>{markup?.name}</td>
                   <td>{markup?.discountCode}</td>
+                  <td>{markup?.discountRate}%</td>
                   <td>
-                    {markup?.discountType === 'P' ? 'Percentage' : 'Flat'}
+                    {markup?.maximumDiscountAmount?.toLocaleString('en-IN')}
                   </td>
                   <td>{prettyDateTime(markup?.validFrom)}</td>
                   <td>{prettyDateTime(markup?.validTo)}</td>

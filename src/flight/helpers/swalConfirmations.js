@@ -23,3 +23,27 @@ export const deleteConfirmation = () => {
     confirmButtonText: 'Yes, delete it!'
   });
 };
+
+export const saveConfirmation = () => {
+  return Swal.fire({
+    title: 'Are you sure ?',
+    text: 'Do you really want to save the data ?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#9568FF',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Yes!'
+  });
+};
+
+export const tansactionConfirmation = () => {
+  return Swal.fire({
+    title: 'Are you sure ?',
+    text: 'Do you want to retry this transaction?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#9568FF',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Yes'
+  });
+};
