@@ -18,6 +18,8 @@ export const TransferTable = ({
   const [firstTableCheckedItems, setFirstTableCheckedItems] = useState([]);
   const [secondTableCheckedItems, setSecondTableCheckedItems] = useState([]);
 
+  const [reRenderFirstTable, setReRenderFirstTable] = useState(true);
+
   useEffect(() => {
     if (Array.isArray(firstTableData)) {
       setPrimaryList(
@@ -57,6 +59,7 @@ export const TransferTable = ({
           sortOrder: null
         }))
     );
+    setReRenderFirstTable((prev) => !prev);
   }, [secondaryList]);
 
   return (
@@ -65,6 +68,7 @@ export const TransferTable = ({
         <div className="row mb-3">
           <div className="col-lg-5">
             <MainTable
+              key={reRenderFirstTable}
               tableTitle={firstTableTitle}
               isFirstTableLoading={isFirstTableLoading}
               tableData={primaryList}

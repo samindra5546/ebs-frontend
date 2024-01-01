@@ -37,7 +37,7 @@ export const DraggableTable = ({
    * Table Pagination
    */
   const [itemOffset, setItemOffset] = useState(0);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [itemsPerPage, setItemsPerPage] = useState(50);
   const endOffset = parseInt(itemOffset) + parseInt(itemsPerPage);
 
   const currentItems = items?.slice(itemOffset, endOffset);
