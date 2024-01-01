@@ -112,6 +112,7 @@ const SearchModal = ({
       `?accountCriteria=${criteria}
       &pageNumber=${search ? 1 : page}
       &pageSize=${pagesize}
+      ${criteria === "c" ? "&showHeadOffice=true" : ''}
     ` +
       `${params ? params : ''}`
   );
