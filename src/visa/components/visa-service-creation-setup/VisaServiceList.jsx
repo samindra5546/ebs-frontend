@@ -118,13 +118,6 @@ const VisaServiceList = () => {
     mutate(newObject);
   };
 
-  // //updated visa service name
-  // const {
-  //   data: inheritFromVisaNameList,
-  //   isLoading: inheritFromVisaNameListLoading,
-  //   refetch: inheritFromVisaNameRefetch
-  // } = useVisaQuery([`inherit-from + ${inheritFromText}`]);
-
   //action function
   const countryWiseVisaListAction = (row) => {
     return countryWiseVisaServiceListLoading ? (
@@ -250,7 +243,13 @@ const VisaServiceList = () => {
 
   const handleReset = () => {
     reset();
-    mutate(searchData);
+    mutate({
+      serviceIds: [],
+      countryIds: [],
+      modeIds: [],
+      entryTypeIds: []
+      // isActive: true
+    });
   };
 
   return (
