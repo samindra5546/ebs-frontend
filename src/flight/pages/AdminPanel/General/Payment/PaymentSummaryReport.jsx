@@ -169,12 +169,12 @@ const PaymentSummaryReport = () => {
 
   return (
     <div>
-      <PageTitle activeMenu="Payment Received" motherMenu="Configuration" />
+      <PageTitle activeMenu="Payment Summary Report" motherMenu="Payment" />
 
       <div className="card">
         <div className="card-header d-block">
           <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">Payment Received</h4>
+            <h4 className="card-title">Payment Summary Report</h4>
           </div>
           <FilterFormBuilder
             show={true}
@@ -201,4 +201,5 @@ const PaymentSummaryReport = () => {
 };
 
 export default PaymentSummaryReport;
+
 
