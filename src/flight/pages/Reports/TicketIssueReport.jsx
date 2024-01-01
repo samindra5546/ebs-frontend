@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -18,9 +18,11 @@ import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkele
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 import moment from 'moment';
+import flightAPI from '../../helpers/flightAPI';
+import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 
 const TicketIssueReport = () => {
-  const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const { page, size } = useUrlPagination();
 
   const title = 'Ticket Issue Report';
   const [apiUrl, setApiUrl] = useState('');
@@ -40,15 +42,23 @@ const TicketIssueReport = () => {
   };
 
   //getting report data
-  const { isLoading: allDataLoading, data: allData } = useQuery(
-    [
-      `/api/Report/GetTicketIssueReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
-    ],
+
+  const {
+    data: { data: allData = {} } = {},
+    mutate: ticketInfoMutation,
+    isLoading: allDataLoading
+  } = useMutation(
+    (payload) => {
+      const searchQuery = Object.entries(payload)
+        .filter((query = []) => Boolean(query[1]))
+        .map(([key, value]) => `${key}=${value}`)
+        .join('&');
+      return flightAPI(
+        `/api/Report/GetTicketIssueReport?PageNumber=${page}&PageSize=${size}&${searchQuery}`
+      );
+    },
     {
-      enabled: !!apiUrl,
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-      }
+      onError: handleOnErrorValidationMessage
     }
   );
 
@@ -87,6 +97,7 @@ const TicketIssueReport = () => {
 
   //onSubmit
   const onSubmit = (data) => {
+    ticketInfoMutation(data);
     const searchQuery = Object.entries(data)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
