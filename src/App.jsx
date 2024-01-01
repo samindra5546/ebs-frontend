@@ -1,6 +1,7 @@
 import { lazy } from '@loadable/component';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import './scss/main.scss';
+import './rsuite.less';
 
 //outlets
 import AppOutlet from './outlets/AppOutlet';
@@ -29,8 +30,8 @@ import TourRoutes from './tour/Routes';
 import VisaRoutes from './visa/VisaRoutes';
 
 //#region Lazy imports
-const ChangeDefaultPassword = lazy(
-  () => import('./common/pages/Auth/ChangeDefaultPassword')
+const ChangeDefaultPassword = lazy(() =>
+  import('./common/pages/Auth/ChangeDefaultPassword')
 );
 
 // auth
@@ -39,8 +40,8 @@ const ChangePassword = lazy(() => import('./common/pages/Auth/ChangePassword'));
 
 //not found page
 const Error404 = lazy(() => import('./common/pages/Error/Error404'));
-const ErrorComponent = lazy(
-  () => import('./common/pages/Error/ErrorComponent')
+const ErrorComponent = lazy(() =>
+  import('./common/pages/Error/ErrorComponent')
 );
 
 // dashboard
@@ -120,8 +121,8 @@ const MainApp = () => {
               path: '',
               element: <VisaAdminOutlet />,
               children: VisaRoutes
-            },{
-    
+            },
+            {
               element: <CRMOutlet />,
               children: CRMRoutes
             },
