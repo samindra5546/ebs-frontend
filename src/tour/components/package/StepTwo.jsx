@@ -70,10 +70,7 @@ const StepTwo = ({
         .min(yup.ref('infantMin'), 'Max value greater than min value'),
       noOfPeopleForDisplay: yup
         .string()
-        .max(
-          configs.MAX_INPUT_TEXT,
-          `Maximum character should be ${configs.MAX_INPUT_TEXT}`
-        )
+        .max(30, `Maximum character should be 30`)
         .optional()
         .typeError('Must be a string'),
 

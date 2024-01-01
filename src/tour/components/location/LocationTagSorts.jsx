@@ -1,63 +1,44 @@
 import React from 'react';
 
 const LocationTagSorts = ({
-  index,
-  register,
   tagIdentifierResponse,
   locationTagSorts
 }) => {
   return (
     <div className="row mb-4 mb-lg-3 mt-lg-1">
-      <div className="row col-lg-12 mb-lg-0">
-        <div className="form-group row col-lg-6">
-          <label
-            className="col-lg-4 col-form-label"
-            htmlFor={`locationTagSorts.${index}.tagIdentifierId`}>
-            Tag Identifier
-          </label>
-          <div className="col-lg-7">
-            <select
-              disabled
-              className="form-select"
-              defaultValue=""
-              {...register(`locationTagSorts.${index}.tagIdentifierId`)}>
-              <option value="" hidden>
-                --Select--
-              </option>
-              {tagIdentifierResponse?.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
+      {locationTagSorts.map(tagSort => (
+        <div className="row col-lg-12 mt-2 mb-2">
+          <div className="form-group row col-lg-6">
+            <label className="col-lg-4 col-form-label">
+              Tag Identifier
+            </label>
+            <div className="col-lg-7">
+              {tagIdentifierResponse?.map(tag => (tag.id === tagSort.tagIdentifierId) && (
+                <input
+                  disabled
+                  type='text'
+                  className='form-control'
+                  value={tag?.name}
+                />
               ))}
-            </select>
+            </div>
+          </div>
+          <div className="form-group row col-lg-6">
+            <label
+              className="col-5 col-lg-4 offset-lg-1 offset-sm-0 col-form-label">
+              Sort Order
+            </label>
+            <div className="col-lg-7">
+              <input
+                disabled
+                type='text'
+                className='form-control'
+                value={tagSort?.sortOrder}
+              />
+            </div>
           </div>
         </div>
-        <div className="form-group row col-lg-6">
-          <label
-            className="col-5 col-lg-4  offset-lg-1 offset-sm-0 col-form-label"
-            htmlFor={`locationTagSorts.${index}.sortOrder`}>
-            Sort Order
-          </label>
-          {locationTagSorts && (
-            <div className="col-lg-7">
-              <select
-                disabled
-                className="form-select disabled"
-                defaultValue=""
-                {...register(`locationTagSorts.${index}.sortOrder`)}>
-                <option value="" hidden>
-                  --Select--
-                </option>
-                <option
-                  key={locationTagSorts?.[index]?.sortOrder}
-                  value={locationTagSorts?.[index]?.sortOrder}>
-                  {locationTagSorts?.[index]?.sortOrder}
-                </option>
-              </select>
-            </div>
-          )}
-        </div>
-      </div>
+      ))}
     </div>
   );
 };

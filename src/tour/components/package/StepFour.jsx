@@ -172,8 +172,10 @@ const StepFour = ({
     reqFormData.append('tourAudienceId', stepOne.suitableFor);
     reqFormData.append('travelMode', stepOne.travelMode);
     reqFormData.append('packageBookingMethod', stepOne.packageBookingMethod);
-    stepOne.noOfNights && reqFormData.append('noOfNights', stepOne.noOfNights);
-    stepOne.noOfDays && reqFormData.append('noOfDays', stepOne.noOfDays);
+    stepOne.noOfNights &&
+      reqFormData.append('noOfNights', Number(stepOne.noOfNights));
+    stepOne.noOfDays &&
+      reqFormData.append('noOfDays', Number(stepOne.noOfDays));
     reqFormData.append('salesChannel', stepOne.salesChannel);
     reqFormData.append('isHajjUmrahPackage', stepOne.isHajjUmrahPackage);
     reqFormData.append(
