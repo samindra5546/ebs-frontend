@@ -1,12 +1,10 @@
 import { Button, Modal } from 'react-bootstrap';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
 import FormLabel from '../../../tour/components/common/FormLabel';
-import {
-  CustomInput,
-  CustomSelect
-} from '../../../tour/components/hook-form-components';
+import { CustomSelect } from '../../../tour/components/hook-form-components';
 import React from 'react';
 import { InquiryStatuses } from '../../../tour/components/tour-inquiry/InquiryStatuses';
+import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
 
 export const VisaInquirySearchComponent = ({
   isModalOpen = false,
@@ -126,7 +124,7 @@ export const VisaInquirySearchComponent = ({
               <div className="row mt-1">
                 <div className="col-lg-6">
                   <FormLabel title="From Date" />
-                  <CustomInput
+                  <CustomDatePicker
                     control={control}
                     name="fromDate"
                     type="date"
@@ -135,7 +133,7 @@ export const VisaInquirySearchComponent = ({
                 </div>
                 <div className="col-lg-6">
                   <FormLabel title="To Date" />
-                  <CustomInput
+                  <CustomDatePicker
                     control={control}
                     name="toDate"
                     type="date"

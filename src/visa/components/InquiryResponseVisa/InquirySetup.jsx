@@ -40,6 +40,7 @@ const InquirySetup = () => {
       setValue('visaServiceInquiryId', stateData?.selectedData);
       setUrlPath(stateData?.path);
     }
+    setValue('nextReminderDate', moment(new Date()).toDate());
   }, []);
 
   //STYLE
@@ -116,7 +117,7 @@ const InquirySetup = () => {
   const handleInputChange = (inputValue) => {
     setInquiryNumber(inputValue);
     setValue('responseText', '');
-    setValue('nextReminderDate', '');
+    setValue('nextReminderDate', moment(new Date()).toDate());
   };
 
   // single inquiry Response By Id
@@ -170,8 +171,8 @@ const InquirySetup = () => {
   const { mutate: responseUpdate, isLoading: responseUpdateLoading } =
     useVisaPut(`/visaInquiryResponse/${latestResponseRow}`, {
       onSuccess: () => {
-        // responseHistoryRefetch();
         setValue('responseText', '');
+        setLatestResponseRow('');
         if (watch('inquiryStatus') == 5) {
           setIsClosed(true);
         } else {
@@ -186,19 +187,15 @@ const InquirySetup = () => {
       .local()
       .format('YYYY-MM-DDTHH:mm:ss.SSS');
     data.nextReminderDate = formattedNextReminderDate;
-    const {
-      responseText,
-      responseDate,
-      inquiryStatus,
-      nextReminderDate,
-      visaServiceInquiryId
-    } = data;
+
+    const formattedResponseDate = moment
+      .utc(new Date())
+      .local()
+      .format('YYYY-MM-DDTHH:mm:ss.SSS');
+    data.responseDate = formattedResponseDate;
     const newObject = {
-      responseText,
-      responseDate,
-      inquiryStatus,
-      nextReminderDate,
-      visaServiceInquiryId
+      ...data,
+      visaServiceInquiryId: selectedInquiryId
     };
     {
       !latestResponseRow
@@ -671,8 +668,12 @@ const InquirySetup = () => {
                                           })
                                         : reset({
                                             responseText: '',
-                                            nextReminderDate: '',
-                                            inquiryStatus: 2
+                                            nextReminderDate: moment(
+                                              new Date()
+                                            ).toDate(),
+                                            inquiryStatus: 2,
+                                            latestResponseRow:
+                                              setLatestResponseRow('')
                                           });
                                     }}
                                     className="btn">

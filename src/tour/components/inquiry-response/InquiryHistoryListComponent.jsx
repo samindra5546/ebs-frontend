@@ -11,8 +11,8 @@ const InquiryHistoryListComponent = ({
   data,
   dataLoading,
   setValue,
-  latestResponseRow,
-  setLatestResponseRow
+  setLatestResponseRow,
+  setSelectedInquiryHistory
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [emailbodycallingId, setEmailbodycallingId] = useState('');
@@ -50,6 +50,7 @@ const InquiryHistoryListComponent = ({
   };
 
   const firstRowEditFn = (data) => {
+    setSelectedInquiryHistory(data);
     setLatestResponseRow(data?.id);
     setValue('responseText', data?.responseText);
     setValue('nextReminderDate', data?.nextReminderDate);
