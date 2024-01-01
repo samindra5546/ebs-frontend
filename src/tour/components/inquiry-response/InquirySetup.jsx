@@ -27,6 +27,7 @@ const InquirySetup = () => {
   const [isClosed, setIsClosed] = useState(false);
   const [latestResponseRow, setLatestResponseRow] = useState('');
   const inputFormRef = useRef(null);
+  const [selectedInquiryHistory, setSelectedInquiryHistory] = useState({});
 
   //getting the state value from general inquiry list
   const location = useLocation();
@@ -39,6 +40,7 @@ const InquirySetup = () => {
       setValue('tourInquiryId', stateData?.selectedData);
       setUrlPath(stateData?.path);
     }
+    setValue('nextReminderDate', moment(new Date()).toDate());
   }, []);
 
   //STYLE
@@ -115,7 +117,7 @@ const InquirySetup = () => {
   const handleInputChange = (inputValue) => {
     setInquiryNumber(inputValue);
     setValue('responseText', '');
-    setValue('nextReminderDate', '');
+    setValue('nextReminderDate', moment(new Date()).toDate());
   };
 
   // single inquiry Response By Id
@@ -171,6 +173,8 @@ const InquirySetup = () => {
     useTourPut(`/tourInquiryResponses/inquiryResponse/${latestResponseRow}`, {
       onSuccess: () => {
         responseHistoryRefetch();
+        setValue('responseText', '');
+        setLatestResponseRow('');
         if (watch('inquiryStatus') == 5) {
           setIsClosed(true);
         } else {
@@ -185,19 +189,16 @@ const InquirySetup = () => {
       .local()
       .format('YYYY-MM-DDTHH:mm:ss.SSS');
     data.nextReminderDate = formattedNextReminderDate;
-    const {
-      responseText,
-      responseDate,
-      inquiryStatus,
-      nextReminderDate,
-      tourInquiryId
-    } = data;
+
+    const formattedResponseDate = moment
+      .utc(new Date())
+      .local()
+      .format('YYYY-MM-DDTHH:mm:ss.SSS');
+    data.responseDate = formattedResponseDate;
+
     const newObject = {
-      responseText,
-      responseDate,
-      inquiryStatus,
-      nextReminderDate,
-      tourInquiryId
+      ...data,
+      tourInquiryId: selectedInquiryId
     };
     {
       !latestResponseRow
@@ -564,11 +565,24 @@ const InquirySetup = () => {
                                     fontWeight: 'bold'
                                   }}
                                   onClick={() => {
-                                    reset({
-                                      responseText: '',
-                                      nextReminderDate: '',
-                                      inquiryStatus: 2
-                                    });
+                                    latestResponseRow
+                                      ? reset({
+                                          responseText:
+                                            selectedInquiryHistory?.responseText,
+                                          nextReminderDate:
+                                            selectedInquiryHistory?.nextReminderDate,
+                                          inquiryStatus:
+                                            selectedInquiryHistory?.inquiryStatus
+                                        })
+                                      : reset({
+                                          responseText: '',
+                                          nextReminderDate: moment(
+                                            new Date()
+                                          ).toDate(),
+                                          inquiryStatus: 2,
+                                          latestResponseRow:
+                                            setLatestResponseRow('')
+                                        });
                                   }}
                                   className="btn">
                                   RESET
@@ -592,9 +606,9 @@ const InquirySetup = () => {
           <InquiryHistoryListComponent
             dataLoading={inquiryHistoryListLoading}
             data={inquiryHistoryListById}
-            latestResponseRow={latestResponseRow}
             setLatestResponseRow={setLatestResponseRow}
             setValue={setValue}
+            setSelectedInquiryHistory={setSelectedInquiryHistory}
           />
         </div>
       </Fragment>
