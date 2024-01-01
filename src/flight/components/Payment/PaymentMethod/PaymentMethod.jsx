@@ -227,7 +227,7 @@ const PaymentMethod = () => {
     setValue('paymentGatewayChannel', `${data.paymentGatewayChannel}`);
     setValue('paymentGatewayCardType', `${data.paymentGatewayCardType}`);
     setValue('gatewayChargeRate', `${data.gatewayChargeRate}`);
-    setValue('isApplicableForB2CUser', `${data.isApplicableForB2CUser}`);
+    setValue('isApplicableForB2CUser', data.isApplicableForB2CUser);
     setValue('isCash', data.isCash);
     setValue('isActive', data.isActive);
     setValue('isBank', data.isBank);
