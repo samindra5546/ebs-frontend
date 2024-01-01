@@ -40,6 +40,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
     watch,
     setValue,
     getValues,
+    clearErrors,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(VoucherEnterSchema),
@@ -172,6 +173,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   const getItemFromParentGlTable = (item) => {
     setValue(`${modalName}.accountNo`, item?.accountNo);
     setValue(`${modalName}.accName`, item?.accName);
+    clearErrors([`${modalName}.accountNo`, `${modalName}.accName`]);
   };
 
   const getSelectedValueGlName = (obj, index) => {
