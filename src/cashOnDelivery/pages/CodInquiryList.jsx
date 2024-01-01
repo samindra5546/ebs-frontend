@@ -1,0 +1,238 @@
+import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
+import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
+import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
+import {
+  dateFormatter,
+  prettyDateTime
+} from '../../utilities/dateFormatter';
+import codAPI from '../helpers/codAPI';
+import useCodCreate from '../hooks/useCodCreate';
+import useCodUpdate from '../hooks/useCodUpdate';
+
+const CodInquiryList = () => {
+  const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
+  const { page, size, searchParam } = useUrlPagination();
+  const navigate = useNavigate();
+
+  const tableColumns = [
+    {
+      field: 'codBookingId',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'customerName',
+      headerName: 'Personal Info',
+      renderCell: ({ value, row }) => (
+        <>
+          {value}
+          {!!row?.email && (
+            <>
+              <br />
+              <small>{row.email}</small>
+            </>
+          )}
+        </>
+      )
+    },
+    {
+      field: 'requestDate',
+      headerName: 'Date Of Inquiry',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'requestCode',
+      headerName: 'Request Id'
+    },
+    {
+      field: 'phone',
+      headerName: 'Contact Number'
+    },
+    {
+      field: 'deliveryAddress'
+    },
+    {
+      field: 'flightTypeName',
+      headerName: 'Flight Type'
+    },
+    {
+      field: 'cabinClassName',
+      headerName: 'Cabin Class'
+    },
+    {
+      field: 'tripTypeName',
+      headerName: 'Trip Type'
+    },
+    {
+      field: 'journeyDate',
+      renderCell: ({ value }) => dateFormatter(value, true)
+    },
+    {
+      field: 'returnDate',
+      renderCell: ({ value }) => dateFormatter(value, true)
+    },
+    {
+      field: 'numberOfTravelers',
+      headerName: 'Traverlers Number',
+      bodyClasses: 'text-center'
+    },
+    {
+      field: 'ticketClass'
+    },
+    {
+      field: 'customerTypeName'
+    },
+    {
+      field: 'nextReminderDate',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'customerStatusName'
+    },
+    {
+      field: 'inquiryStatusName'
+    },
+    {
+      field: 'action',
+      headerName: 'Action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="Response"
+              onClick={() => navigate(`/cod-inquiry-list/response/${row?.id}`)}>
+              <i className="fas fa-reply"></i>
+            </button>
+            <button
+              className="btn btn-info shadow btn-xs sharp me-1"
+              title="Assign"
+              onClick={() => navigate(`/cod-assign?inquiryId=${row?.id}`)}>
+              <i className="fas fa-user-plus"></i>
+            </button>
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              title="Decline"
+              disabled={inquiryIdForDecline === row?.id}
+              onClick={() => handleInquiryDecline(row?.id)}>
+              <i className="fas fa-times"></i>
+            </button>
+          </div>
+        );
+      }
+    }
+  ];
+
+  //#region Inquiry List Queries
+  const {
+    data: { data: allInquiries = {} } = {},
+    isLoading: allInquiriesLoading,
+    refetch: allInquiriesRefetch
+  } = useQuery([
+    `/api/CashOnDeliveryInquiry/GetCashOnDeliveryInquiryList?PageNumber=${page}&PageSize=${size}&RequestCode=${searchParam}`
+  ]);
+  //#endregion
+
+  //#region Inquiry List Mutations
+  const { mutateAsync: inquiryDeclineMutationAsync } = useCodUpdate({
+    endpoint: `/api/CashOnDeliveryInquiry/CODInqueryStatusUpdateForDeclined?RequestId=${inquiryIdForDecline}`,
+    onSuccess: () => {
+      allInquiriesRefetch();
+    }
+  });
+
+  const { mutateAsync: emailEticketMutationAsync } = useCodCreate({
+    endpoint: '/api/Email/SendEmail',
+    isMultiPart: true,
+    onSuccess: () => {}
+  });
+
+  const handleInquiryDecline = async (id) => {
+    if (!id) return;
+    setInquiryIdForDecline(id);
+
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to decline the request?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    if (isConfirmed) {
+      await inquiryDeclineMutationAsync();
+      await handleDeclineMailSend(id);
+    }
+
+    setInquiryIdForDecline(null);
+  };
+
+  const handleDeclineMailSend = async (id) => {
+    try {
+      const { data } = await codAPI(
+        `/api/Email/GetCODEmailInfoForInquiryDecline?inquiryId=${id}`
+      );
+
+      const payload = {};
+      payload['subject'] = data?.data?.subject;
+      payload['body'] = data?.data?.htmlBody;
+      payload['to'] = data?.data?.to;
+      payload['cc'] = data?.data?.cc;
+
+      await emailEticketMutationAsync(payload);
+    } catch (error) {
+      Swal.fire({
+        title: 'Something went wrong',
+        text:
+          error?.response?.data?.message ??
+          'Email template not found, Please set the template.',
+        icon: 'error'
+      });
+    }
+  };
+  //#endregion
+
+  return (
+    <div>
+      <PageTitle activeMenu="Inquiry List" motherMenu="Inquiry & Bookings" />
+
+      <div className="card">
+        <div className="card-header d-block">
+          <div className="d-flex justify-content-between gap-2">
+            <h4 className="card-title">Inquiry List</h4>
+            <div className="d-flex gap-2 align-items-center">
+              <TableSearchBar placeholderText="Enter Request ID" />
+            </div>
+          </div>
+        </div>
+
+        <div className="card-body table-container">
+          <CustomTable
+            columns={tableColumns}
+            data={allInquiries?.data}
+            tableLoading={allInquiriesLoading}
+          />
+
+          <TablePagination
+            totalPages={allInquiries?.totalPages}
+            totalRecords={allInquiries?.totalRecords}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CodInquiryList;

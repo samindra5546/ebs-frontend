@@ -34,7 +34,7 @@ const LedgerReportPreview = () => {
   console.log(queryParams, 'queryParams');
   const {
     data,
-    isLoading: ChartDataLoading,
+    isLoading: ledgerDataLoading,
     isError,
     error,
     refetch
@@ -186,6 +186,7 @@ const LedgerReportPreview = () => {
           {data?.data?.length > 0 && (
             <div>
               <CommonTable
+                isLoading={ledgerDataLoading}
                 headings={headingsLedgerReports}
                 data={data?.data}
                 page={0}

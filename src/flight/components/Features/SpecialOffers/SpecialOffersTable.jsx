@@ -109,7 +109,21 @@ const SpecialOffersTable = ({
                     <td>{description}</td>
                     <td>{serviceCodeName}</td>
                     <td>{platformTypeName}</td>
-                    <td>{webUrl}</td>
+
+                    <td>
+                      {webUrl ? (
+                        <a
+                          href={webUrl}
+                          target="_blank"
+                          className="d-flex gap-2 align-items-center"
+                          rel="noreferrer">
+                          Click to View
+                          <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                        </a>
+                      ) : (
+                        'N/A'
+                      )}
+                    </td>
                     <td>
                       <img
                         src={imageUrl}

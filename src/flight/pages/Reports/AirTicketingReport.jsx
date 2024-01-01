@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -11,13 +12,13 @@ import {
   getCurrentDateTime,
   timeFormatter
 } from '../../../utilities/dateFormatter';
+import { formatNum } from '../../../utilities/helperUtils';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
-import moment from 'moment';
 
 const AirTicketingReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -165,6 +166,7 @@ const AirTicketingReport = () => {
                             name="toDate"
                             control={control}
                             min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -174,21 +176,21 @@ const AirTicketingReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="bookingId">
+                          htmlFor="BookingCode">
                           Booking ID
                         </label>
                         <div className="col-lg-12">
                           <input
                             type="text"
                             className="form-control"
-                            id="bookingId"
-                            name="bookingId"
+                            id="BookingCode"
+                            name="BookingCode"
                             placeholder="Enter Booking ID"
-                            {...register('bookingId')}
+                            {...register('BookingCode')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.bookingId?.message}
+                              {errors.BookingCode?.message}
                             </p>
                           )}
                         </div>
@@ -436,6 +438,9 @@ const AirTicketingReport = () => {
                                   maximumFractionDigits: 2
                                 })}
                               </td>
+                              <td>{formatNum(data?.baseFare)}</td>
+                              <td>{formatNum(data?.tax)}</td>
+                              <td>{formatNum(data?.grossFare)}</td>
                               <td>{data?.ticketStatus}</td>
                             </tr>
                           </Fragment>

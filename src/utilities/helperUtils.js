@@ -30,3 +30,14 @@ export const scrollToForm = () => {
     });
   }
 };
+
+export const formatNum = (number) => {
+  return (
+    number !== null &&
+    number !== undefined &&
+    number.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })
+  );
+};

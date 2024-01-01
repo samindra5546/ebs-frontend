@@ -59,7 +59,11 @@ const BookingInfoUpdateForm = ({
       totalDiscount: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
-        .required('The field cannot be left blank.'),
+        .required('The field cannot be left blank.')
+        .max(
+          yup.ref('totalSellingPrice'),
+          'Discount cannot be greater than selling price'
+        ),
       bookingPassengers: yup
         .array()
         .of(
@@ -82,6 +86,10 @@ const BookingInfoUpdateForm = ({
   });
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
+    window.scrollTo({
+      behavior: 'smooth',
+      top: 0
+    });
     data['bookingPassengers'] = !bookingPassengers?.length
       ? [{ id: 0 }]
       : bookingPassengers;
@@ -164,8 +172,3 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
-
-
-
-
-

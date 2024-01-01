@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
+import { prettyDateTime } from '../../../utilities/dateFormatter';
 import flightAPI from '../../helpers/flightAPI';
 import { deleteConfirmation } from '../../helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
@@ -9,7 +10,6 @@ import TablePagination from '../Common/TableComponents/TablePagination';
 import Loader from '../SharedLayouts/Loader';
 import TableEmptyMessage from '../SharedLayouts/TableEmptyMessage';
 import { notifySuccess } from '../SharedLayouts/Toaster';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
 
 const SpecialCouponTable = ({
   allCoupons,
@@ -70,10 +70,10 @@ const SpecialCouponTable = ({
                 Code
               </th>
               <th scope="col" className="">
-                Discount Type
+                Discount Rate
               </th>
               <th scope="col" className="">
-                Discount Value
+                Maximum Discount
               </th>
               <th scope="col" className="">
                 Valid From
@@ -106,12 +106,12 @@ const SpecialCouponTable = ({
               allCoupons?.data?.data?.map((item, idx) => {
                 const {
                   code,
-                  discountValue,
+                  discountRate,
+                  maximumDiscountAmount,
                   validFrom,
                   validTo,
                   maximumUseLimit,
                   id: coupon_id,
-                  discountTypeName,
                   isAllowWithCoupon,
                   activationStart,
                   activationEnd
@@ -122,8 +122,8 @@ const SpecialCouponTable = ({
                       {(page - 1) * size + (idx + 1)}
                     </th>
                     <td>{code}</td>
-                    <td>{discountTypeName}</td>
-                    <td>{discountValue?.toLocaleString('en-IN')}</td>
+                    <td>{discountRate}%</td>
+                    <td>{maximumDiscountAmount?.toLocaleString('en-IN')}</td>
                     <td>{prettyDateTime(validFrom, true)}</td>
                     <td>{prettyDateTime(validTo, true)}</td>
                     <td>{prettyDateTime(activationStart, true)}</td>
@@ -143,7 +143,7 @@ const SpecialCouponTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => couponUpdateHandler(item)}
+                          onClick={() => couponUpdateHandler(coupon_id)}
                           className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-pencil-alt"></i>
                         </button>
