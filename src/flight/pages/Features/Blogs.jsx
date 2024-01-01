@@ -163,7 +163,7 @@ const Blogs = () => {
     setValue('headerName', data.headerName);
     setValue('contentBody', `${data.contentBody}`);
     setValue('webBannerImage', `${data.webBannerPath}`);
-    setValue('mobileBannerImage', data.webBannerPath);
+    setValue('mobileBannerImage', data.mobileBannerPath);
     setFocus('headerName');
     window.scrollTo({
       behavior: 'smooth',
