@@ -207,6 +207,14 @@ const VisaInquiryList = () => {
     setIsSearchOn(false);
   };
 
+  const customerTypeMapping = {
+    New: 'New',
+    Lead: 'Lead',
+    Declined: 'Lead',
+    Closed: 'Lead',
+    Booked: 'Lead'
+  };
+
   const statusMapping = {
     New: 'Pending',
     Lead: 'Reminder',
@@ -358,7 +366,7 @@ const VisaInquiryList = () => {
       cell: ({ row }) => {
         return (
           <div className="class-for-name d-flex gap-1 justify-content-center">
-            {row.original.inquiryStatus}
+            {customerTypeMapping[row.original.inquiryStatus]}
           </div>
         );
       }
