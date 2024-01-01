@@ -1,5 +1,6 @@
 import React, { Fragment, useCallback } from 'react';
 import { Controller } from 'react-hook-form';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 
 const SelectInputController = ({
   control = {},
@@ -23,7 +24,7 @@ const SelectInputController = ({
           {options?.length ? (
             options.map(({ name = '', id = 0, hidden = false }) => (
               <option value={id} key={id} hidden={hidden}>
-                {name}
+                {convertToTitleCase(name)}
               </option>
             ))
           ) : (

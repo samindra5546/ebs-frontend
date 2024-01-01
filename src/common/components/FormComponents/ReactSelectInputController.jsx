@@ -2,6 +2,7 @@ import React, { Fragment, useMemo } from 'react';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import { FixedSizeList as List } from 'react-window';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 
 const ReactSelectInputController = ({
   control = {},
@@ -46,7 +47,9 @@ const ReactSelectInputController = ({
               components={{ MenuList: VirtualizedReactSelectMenu }}
               isDisabled={readOnly}
               options={options}
-              getOptionLabel={(option) => option?.[labelKey]}
+              getOptionLabel={(option) =>
+                convertToTitleCase(option?.[labelKey])
+              }
               getOptionValue={(option) => option?.[valueKey]}
               classNamePrefix="select"
               placeholder={isMulti ? 'Select one or more' : '--- Select ---'}
