@@ -177,7 +177,7 @@ export const PackageTag = () => {
     if (state) {
       packageTagUpdateHandler(state);
     }
-  }, [state]);
+  }, [state, tagIdentifierList]);
 
   return (
     <Fragment>
