@@ -97,11 +97,13 @@ export const TagIdentifierSetup = () => {
         secondTableTitle="Tag Sorted Locations"
         secondTableData={
           isTagSortedLocationsFetchSuccess
-            ? dataTagSortedLocations?.filter(
-                (locationTag) =>
-                  locationTag?.tagIdentifierId ===
-                  parseInt(selectedTagIdentifierId)
-              )
+            ? dataTagSortedLocations
+                ?.filter(
+                  (locationTag) =>
+                    locationTag?.tagIdentifierId ===
+                    parseInt(selectedTagIdentifierId)
+                )
+                ?.filter((location) => location?.locationId)
             : []
         }
         isSecondTableLoading={isTagSortedLocationsLoading}
