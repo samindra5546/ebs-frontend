@@ -19,7 +19,7 @@ export const TransferTable = ({
   const [secondTableCheckedItems, setSecondTableCheckedItems] = useState([]);
 
   useEffect(() => {
-    if (firstTableData?.length > 0) {
+    if (Array.isArray(firstTableData)) {
       setPrimaryList(
         firstTableData?.map((item) => ({
           id: item?.id,
@@ -27,7 +27,7 @@ export const TransferTable = ({
         }))
       );
     }
-    if (secondTableData?.length > 0) {
+    if (Array.isArray(secondTableData)) {
       setSecondaryList(
         secondTableData?.map((item) => ({
           id: item?.locationId,
