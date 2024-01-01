@@ -442,7 +442,6 @@ const StepOne = ({
                         <CustomDatePicker
                           control={control}
                           name="packageStartDate"
-                          min={isEditMode ? null : new Date()}
                           readOnly={isEditMode}
                           dateOnly
                           hideLabel
