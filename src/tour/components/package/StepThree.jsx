@@ -52,7 +52,8 @@ const StepThree = ({
         description: yup
           .string()
           .max(250, 'Itinerary description must be at most 250 characters')
-          .optional(),
+          .optional()
+          .nullable(),
         itineraryContents: yup
           .array()
           .of(
