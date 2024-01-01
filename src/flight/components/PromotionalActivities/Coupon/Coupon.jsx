@@ -82,7 +82,7 @@ const Coupon = () => {
       .string()
       .required('The field cannot be left blank.')
       .matches(
-        /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/,
+        /^(?=.*\d)(?=.*[1-9])\d{1,16}(?:\.\d{1,2})?$/,
         'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
       ),
     validFrom: validateDate().required('Valid From is required'),
@@ -179,16 +179,13 @@ const Coupon = () => {
     );
 
   //.........getting single coupon data.........//
-  const { data: couponSingleData, refetch: singleDataRefetch } = useQuery(
-    [`/api/Coupon/Get/${couponId}`],
-    {
-      enabled: !!couponId,
-      cacheTime: 0,
-      onSuccess: ({ data }) => {
-        setFormValues(data);
-      }
+  const { data: couponSingleData } = useQuery([`/api/Coupon/Get/${couponId}`], {
+    enabled: !!couponId,
+    cacheTime: 0,
+    onSuccess: ({ data }) => {
+      setFormValues(data);
     }
-  );
+  });
 
   //.........getting  payment Method card information data.........//
   const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
@@ -397,7 +394,6 @@ const Coupon = () => {
                         <div className="col-lg-6">
                           <div className="form-check form-switch">
                             <input
-                              defaultChecked
                               className="form-check-input"
                               type="checkbox"
                               role="switch"
@@ -409,6 +405,12 @@ const Coupon = () => {
                               htmlFor="isActive">
                               Active
                             </label>
+
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors.isActive?.message}
+                              </p>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -555,7 +557,7 @@ const Coupon = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                singleDataRefetch();
+                                setFormValues(couponSingleData);
                               }}
                               className="btn btn-info">
                               Reset
