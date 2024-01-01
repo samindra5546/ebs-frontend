@@ -43,7 +43,8 @@ const ShowSearchList = ({
     {
       icon: <AiOutlineSelect color="#610EC8" fontWeight={'800'} size={16} />,
       handler: handleEdit,
-      bgColor: '#EDE1FC'
+      bgColor: '#EDE1FC',
+      tooltip: 'select'
     }
   ];
 
