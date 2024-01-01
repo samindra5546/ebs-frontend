@@ -183,6 +183,14 @@ const TourPackageInquiryListComponent = () => {
     toDate: null
   };
 
+  const statusMapping = {
+    New: 'Pending',
+    Lead: 'Reminder',
+    Declined: 'Declined',
+    Closed: 'Closed',
+    Booked: 'Booked'
+  };
+
   const {
     handleSubmit,
     control,
@@ -255,17 +263,7 @@ const TourPackageInquiryListComponent = () => {
 
   const handleRadioChange = () => {
     setHajjUmrahPackage((state) => !state);
-    setIsSearchOn(false);
-    setPage(1);
-    setSize(10);
-  };
-
-  const customerTypes = {
-    New: 'Pending',
-    Lead: 'Reminder',
-    Declined: 'Declined',
-    Closed: 'Closed',
-    Booked: 'Booked'
+    resetForm();
   };
 
   // decline mutate
@@ -404,19 +402,18 @@ const TourPackageInquiryListComponent = () => {
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
         return (
-          <div className="class-for-name  d-flex gap-1 justify-content-center">
-            {customerTypes[row.original.inquiryStatus]}
+          <div className="class-for-name d-flex gap-1 justify-content-center">
+            {row.original.inquiryStatus}
           </div>
         );
       }
     }),
-    //
     columnHelper.accessor('inquiryStatus', {
       header: () => <span>Status</span>,
       cell: ({ row }) => {
         return (
-          <div className="class-for-name  d-flex gap-1 justify-content-center">
-            {row.original.inquiryStatus}
+          <div className="class-for-name d-flex gap-1 justify-content-center">
+            {statusMapping[row.original.inquiryStatus]}
           </div>
         );
       }

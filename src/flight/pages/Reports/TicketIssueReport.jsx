@@ -6,14 +6,18 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
-import { validateDate } from '../../../utilities/validationUtils';
+import {
+  dateFormatter,
+  getCurrentDateTime,
+  timeFormatter
+} from '../../../utilities/dateFormatter';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
+import moment from 'moment';
 
 const TicketIssueReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -49,10 +53,23 @@ const TicketIssueReport = () => {
   );
 
   const filter_schema = yup.object({
-    fromDate: validateDate().required('From date is required'),
-    toDate: validateDate()
+    fromDate: yup
+      .string()
+      .required('From date is required')
+      .test('minToday', 'From date can not gretaer than today', (value) => {
+        return moment(value).isSameOrBefore(moment(), 'day');
+      }),
+    toDate: yup
+      .string()
       .required('To date is required')
-      .min(yup.ref('fromDate'), 'To date must be greater than from date')
+      .test(
+        'minFromDate',
+        'To date can not gretaer than from date',
+        (value, schema) => {
+          if (!schema?.parent?.fromDate) return true;
+          return moment(value).isSameOrAfter(moment(schema?.parent?.fromDate));
+        }
+      )
   });
 
   //  Hook form for  validation  and  form  handling //
@@ -61,6 +78,7 @@ const TicketIssueReport = () => {
     handleSubmit,
     reset,
     control,
+    watch,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -130,6 +148,7 @@ const TicketIssueReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -147,6 +166,7 @@ const TicketIssueReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
+                            min={watch('fromDate')}
                           />
                         </div>
                       </div>
@@ -541,3 +561,4 @@ const TicketIssueReport = () => {
 };
 
 export default TicketIssueReport;
+

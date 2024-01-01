@@ -88,11 +88,6 @@ export const LocationSetup = () => {
     defaultValues: initialFormData
   });
 
-  const { fields: tagSortFields } = useFieldArray({
-    control,
-    name: 'locationTagSorts'
-  });
-
   const convertToFormData = async (poiImages, locationImages, jsonObject) => {
     const formData = new FormData();
 
@@ -199,20 +194,7 @@ export const LocationSetup = () => {
     setValue('cityId', data?.city?.id);
 
     if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
-      if (data.locationTagSorts.length === 0) {
-        tagSortFields.length = 1;
-      } else {
-        tagSortFields.length = 0;
-      }
       setLocationTagSorts(data.locationTagSorts);
-      tagSortFields.push(...data.locationTagSorts);
-      data.locationTagSorts.map((item, index) => {
-        setValue(
-          `locationTagSorts[${index}].tagIdentifierId`,
-          item.tagIdentifierId
-        );
-        setValue(`locationTagSorts[${index}].sortOrder`, item?.sortOrder);
-      });
     }
 
     if (
@@ -681,18 +663,12 @@ export const LocationSetup = () => {
                       </div>
                       <div
                         className={`col-xl-12 border border-2 rounded pb-0 pt-2 ${
-                          tagSortFields.length > 0 ? '' : 'd-none'
+                          locationTagSorts.length > 0 ? '' : 'd-none'
                         }`}>
-                        {tagSortFields.length > 0 &&
-                          tagSortFields.map((field, index) => (
-                            <LocationTagSorts
-                              key={index}
-                              index={index}
-                              register={register}
-                              locationTagSorts={locationTagSorts}
-                              tagIdentifierResponse={tagIdentifierResponse}
-                            />
-                          ))}
+                        <LocationTagSorts
+                          locationTagSorts={locationTagSorts}
+                          tagIdentifierResponse={tagIdentifierResponse}
+                        />
                       </div>
                     </div>
                   </div>

@@ -27,6 +27,7 @@ const InquirySetup = () => {
   const [isClosed, setIsClosed] = useState(false);
   const [latestResponseRow, setLatestResponseRow] = useState('');
   const inputFormRef = useRef(null);
+  const [selectedInquiryHistory, setSelectedInquiryHistory] = useState({});
 
   //getting the state value from general inquiry list
   const location = useLocation();
@@ -39,6 +40,7 @@ const InquirySetup = () => {
       setValue('visaServiceInquiryId', stateData?.selectedData);
       setUrlPath(stateData?.path);
     }
+    setValue('nextReminderDate', moment(new Date()).toDate());
   }, []);
 
   //STYLE
@@ -114,6 +116,8 @@ const InquirySetup = () => {
 
   const handleInputChange = (inputValue) => {
     setInquiryNumber(inputValue);
+    setValue('responseText', '');
+    setValue('nextReminderDate', moment(new Date()).toDate());
   };
 
   // single inquiry Response By Id
@@ -167,8 +171,8 @@ const InquirySetup = () => {
   const { mutate: responseUpdate, isLoading: responseUpdateLoading } =
     useVisaPut(`/visaInquiryResponse/${latestResponseRow}`, {
       onSuccess: () => {
-        // responseHistoryRefetch();
         setValue('responseText', '');
+        setLatestResponseRow('');
         if (watch('inquiryStatus') == 5) {
           setIsClosed(true);
         } else {
@@ -183,19 +187,15 @@ const InquirySetup = () => {
       .local()
       .format('YYYY-MM-DDTHH:mm:ss.SSS');
     data.nextReminderDate = formattedNextReminderDate;
-    const {
-      responseText,
-      responseDate,
-      inquiryStatus,
-      nextReminderDate,
-      visaServiceInquiryId
-    } = data;
+
+    const formattedResponseDate = moment
+      .utc(new Date())
+      .local()
+      .format('YYYY-MM-DDTHH:mm:ss.SSS');
+    data.responseDate = formattedResponseDate;
     const newObject = {
-      responseText,
-      responseDate,
-      inquiryStatus,
-      nextReminderDate,
-      visaServiceInquiryId
+      ...data,
+      visaServiceInquiryId: selectedInquiryId
     };
     {
       !latestResponseRow
@@ -532,7 +532,7 @@ const InquirySetup = () => {
                               </div>
                             </div>
 
-                            {watch('inquiryStatus') != 5 && (
+                            {watch('inquiryStatus') !== 5 && (
                               <div className="col-xl-12">
                                 <div className="row">
                                   <div className="col-lg-12">
@@ -649,6 +649,7 @@ const InquirySetup = () => {
                                 </div>
                                 <div className="border-primary">
                                   <button
+                                    type="button"
                                     style={{
                                       backgroundColor: '#FFFFFF',
                                       color: '#362465',
@@ -656,11 +657,24 @@ const InquirySetup = () => {
                                       fontWeight: 'bold'
                                     }}
                                     onClick={() => {
-                                      reset({
-                                        responseText: '',
-                                        nextReminderDate: '',
-                                        inquiryStatus: 2
-                                      });
+                                      latestResponseRow
+                                        ? reset({
+                                            responseText:
+                                              selectedInquiryHistory?.responseText,
+                                            nextReminderDate:
+                                              selectedInquiryHistory?.nextReminderDate,
+                                            inquiryStatus:
+                                              selectedInquiryHistory?.inquiryStatus
+                                          })
+                                        : reset({
+                                            responseText: '',
+                                            nextReminderDate: moment(
+                                              new Date()
+                                            ).toDate(),
+                                            inquiryStatus: 2,
+                                            latestResponseRow:
+                                              setLatestResponseRow('')
+                                          });
                                     }}
                                     className="btn">
                                     RESET
@@ -683,11 +697,11 @@ const InquirySetup = () => {
       <Fragment>
         <div className="">
           <InquiryHistoryListComponent
-            latestResponseRow={latestResponseRow}
             setLatestResponseRow={setLatestResponseRow}
             setValue={setValue}
             dataLoading={inquiryHistoryListLoading}
             data={inquiryHistoryListById}
+            setSelectedInquiryHistory={setSelectedInquiryHistory}
           />
         </div>
       </Fragment>

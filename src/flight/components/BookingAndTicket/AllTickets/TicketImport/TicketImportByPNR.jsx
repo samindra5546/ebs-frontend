@@ -197,11 +197,10 @@ const TicketImportByPNR = () => {
           : 'TicketStatusUpdateForIssue'
       }`,
       onSuccess: ({ data }) => {
-        console.log(data?.data?.bookingId);
         navigate(
           `/${
             isReissue ? 'reissued-tickets' : 'manually-issued-tickets'
-          }/invoice-registry/${data?.data?.bookingId}`,
+          }/invoice-registry/${data?.data?.id}`,
           {
             replace: true
           }

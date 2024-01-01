@@ -4,15 +4,15 @@ import { dateFormatter } from '../../visa-utils/dateFormatter';
 import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import VisaInquiryCreateMailModal from '../visa-inquiry/VisaInquiryCreateMailModal';
-import { MailAction, EditAction } from '../common/CustomVisaTableActions';
+import { EditAction, MailAction } from '../common/CustomVisaTableActions';
 import TableCellLargeText from '../../../tour/components/common/TableCellLargeText';
 
 const InquiryHistoryListComponent = ({
   data,
   dataLoading,
   setValue,
-  latestResponseRow,
-  setLatestResponseRow
+  setLatestResponseRow,
+  setSelectedInquiryHistory
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [emailbodycallingId, setEmailbodycallingId] = useState('');
@@ -43,32 +43,19 @@ const InquiryHistoryListComponent = ({
       }
     }
   );
-  // get 1st row history data
-  const {
-    isLoading: latestResonseRowLoading,
-    refetch: latestResonseRowRefetch,
-    data: latestResonseRowData
-  } = useVisaQuery(
-    ['inquiryResponseById', latestResponseRow],
-    `/visaInquiryResponse/visaInquiryResponse?id=${latestResponseRow}`,
-
-    {
-      enabled: !!latestResponseRow,
-      onSuccess: (data) => {
-        setValue('responseText', data?.responseText);
-        setValue('nextReminderDate', data?.nextReminderDate);
-        setValue('inquiryStatus', data?.inquiryStatus);
-      }
-    }
-  );
 
   const mailHandler = (item) => {
     setEmailbodycallingId(item?.id);
     setShowModal(true);
   };
 
-  const firstRowEditFn = (item) => {
-    setLatestResponseRow(item);
+  const firstRowEditFn = (data) => {
+    setSelectedInquiryHistory(data);
+    setLatestResponseRow(data?.id);
+    setValue('responseText', data?.responseText);
+    setValue('nextReminderDate', data?.nextReminderDate);
+    setValue('inquiryStatus', data?.inquiryStatus);
+    setValue('visaServiceInquiryId', data?.visaServiceInquiryId);
   };
 
   const columnHelper = createColumnHelper();
@@ -81,7 +68,7 @@ const InquiryHistoryListComponent = ({
             {row.index === 0 && row.original.inquiryStatus !== 5 && (
               <EditAction
                 onCLick={() => {
-                  firstRowEditFn(row?.original.id);
+                  firstRowEditFn(row?.original);
                 }}
               />
             )}

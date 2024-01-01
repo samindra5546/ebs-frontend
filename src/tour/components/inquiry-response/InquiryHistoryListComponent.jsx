@@ -2,12 +2,18 @@ import React, { Fragment, useState } from 'react';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import VisaInquiryCreateMailModal from '../../../visa/components/visa-inquiry/VisaInquiryCreateMailModal';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import { MailAction } from '../common/CustomTourTableActions';
+import { MailAction, EditAction } from '../common/CustomTourTableActions';
 import { createColumnHelper } from '@tanstack/react-table';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TableCellLargeText from '../common/TableCellLargeText';
 
-const InquiryHistoryListComponent = ({ data, dataLoading }) => {
+const InquiryHistoryListComponent = ({
+  data,
+  dataLoading,
+  setValue,
+  setLatestResponseRow,
+  setSelectedInquiryHistory
+}) => {
   const [showModal, setShowModal] = useState(false);
   const [emailbodycallingId, setEmailbodycallingId] = useState('');
   const [mailData, setMailData] = useState({});
@@ -42,12 +48,30 @@ const InquiryHistoryListComponent = ({ data, dataLoading }) => {
     setEmailbodycallingId(item?.id);
     setShowModal(true);
   };
+
+  const firstRowEditFn = (data) => {
+    setSelectedInquiryHistory(data);
+    setLatestResponseRow(data?.id);
+    setValue('responseText', data?.responseText);
+    setValue('nextReminderDate', data?.nextReminderDate);
+    setValue('inquiryStatus', data?.inquiryStatus);
+    setValue('tourInquiryId', data?.tourInquiry?.id);
+  };
+
   const columnHelper = createColumnHelper();
 
   const responseListFunc = (row) => {
     return (
       <>
         <div className="d-flex gap-1 justify-content-center">
+          {row.index === 0 && row.original.inquiryStatus !== 5 && (
+            <EditAction
+              onCLick={() => {
+                firstRowEditFn(row?.original);
+              }}
+            />
+          )}
+
           <MailAction
             onCLick={() => {
               mailHandler(row?.original);

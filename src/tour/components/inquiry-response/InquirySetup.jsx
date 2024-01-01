@@ -7,7 +7,11 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
+import {
+  useTourPost,
+  useTourPut,
+  useTourQuery
+} from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import formatDate from '../common/dateFormatter';
 import CustomDatePicker from '../hook-form-components/CustomDatePicker';
@@ -21,7 +25,9 @@ const InquirySetup = () => {
   const [urlPath, setUrlPath] = useState('');
   const [inquiryNumber, setInquiryNumber] = useState('');
   const [isClosed, setIsClosed] = useState(false);
+  const [latestResponseRow, setLatestResponseRow] = useState('');
   const inputFormRef = useRef(null);
+  const [selectedInquiryHistory, setSelectedInquiryHistory] = useState({});
 
   //getting the state value from general inquiry list
   const location = useLocation();
@@ -34,6 +40,7 @@ const InquirySetup = () => {
       setValue('tourInquiryId', stateData?.selectedData);
       setUrlPath(stateData?.path);
     }
+    setValue('nextReminderDate', moment(new Date()).toDate());
   }, []);
 
   //STYLE
@@ -68,7 +75,8 @@ const InquirySetup = () => {
           yup
             .date()
             .min(new Date(), 'Next Reminder Date has to be upcoming days')
-            .required('Date is required for Reminder status'),
+            .required('Date is required for Reminder status')
+            .typeError('Put a valid next reminder date'),
         otherwise: () => yup.date().notRequired()
       })
     })
@@ -108,6 +116,8 @@ const InquirySetup = () => {
 
   const handleInputChange = (inputValue) => {
     setInquiryNumber(inputValue);
+    setValue('responseText', '');
+    setValue('nextReminderDate', moment(new Date()).toDate());
   };
 
   // single inquiry Response By Id
@@ -158,27 +168,43 @@ const InquirySetup = () => {
       }
     });
 
+  // updtae 1sr row history data
+  const { mutate: responseUpdate, isLoading: responseUpdateLoading } =
+    useTourPut(`/tourInquiryResponses/inquiryResponse/${latestResponseRow}`, {
+      onSuccess: () => {
+        responseHistoryRefetch();
+        setValue('responseText', '');
+        setLatestResponseRow('');
+        if (watch('inquiryStatus') == 5) {
+          setIsClosed(true);
+        } else {
+          setIsClosed(false);
+        }
+      }
+    });
+
   const onSubmit = (data) => {
     const formattedNextReminderDate = moment
       .utc(data?.nextReminderDate || new Date())
       .local()
       .format('YYYY-MM-DDTHH:mm:ss.SSS');
     data.nextReminderDate = formattedNextReminderDate;
-    const {
-      responseText,
-      responseDate,
-      inquiryStatus,
-      nextReminderDate,
-      tourInquiryId
-    } = data;
+
+    const formattedResponseDate = moment
+      .utc(new Date())
+      .local()
+      .format('YYYY-MM-DDTHH:mm:ss.SSS');
+    data.responseDate = formattedResponseDate;
+
     const newObject = {
-      responseText,
-      responseDate,
-      inquiryStatus,
-      nextReminderDate,
-      tourInquiryId
+      ...data,
+      tourInquiryId: selectedInquiryId
     };
-    inquiryResponseAdd(newObject);
+    {
+      !latestResponseRow
+        ? inquiryResponseAdd(newObject)
+        : responseUpdate(newObject);
+    }
   };
 
   return (
@@ -245,6 +271,7 @@ const InquirySetup = () => {
                                 setSelectedInquiryId(e.value);
                                 setValue('tourInquiryId', e.value);
                                 setIsClosed(false);
+                                setLatestResponseRow('');
                               }}
                               onInputChange={handleInputChange}
                               styles={customReactSelectStyles}
@@ -503,16 +530,64 @@ const InquirySetup = () => {
 
                           {!isClosed && (
                             <div className="d-flex justify-content-end">
-                              <button
-                                type="submit"
-                                style={{
-                                  backgroundColor: '#362465',
-                                  color: 'white',
-                                  marginRight: '5px'
-                                }}
-                                className="btn">
-                                Save Response
-                              </button>
+                              <div>
+                                {!latestResponseRow ? (
+                                  <button
+                                    type="submit"
+                                    style={{
+                                      backgroundColor: '#362465',
+                                      color: 'white',
+                                      marginRight: '5px'
+                                    }}
+                                    className="btn">
+                                    Save Response
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="submit"
+                                    style={{
+                                      backgroundColor: '#362465',
+                                      color: 'white',
+                                      marginRight: '5px'
+                                    }}
+                                    className="btn">
+                                    Update Response
+                                  </button>
+                                )}
+                              </div>
+                              <div className="border-primary">
+                                <button
+                                  type="button"
+                                  style={{
+                                    backgroundColor: '#FFFFFF',
+                                    color: '#362465',
+                                    border: '1px solid #777777',
+                                    fontWeight: 'bold'
+                                  }}
+                                  onClick={() => {
+                                    latestResponseRow
+                                      ? reset({
+                                          responseText:
+                                            selectedInquiryHistory?.responseText,
+                                          nextReminderDate:
+                                            selectedInquiryHistory?.nextReminderDate,
+                                          inquiryStatus:
+                                            selectedInquiryHistory?.inquiryStatus
+                                        })
+                                      : reset({
+                                          responseText: '',
+                                          nextReminderDate: moment(
+                                            new Date()
+                                          ).toDate(),
+                                          inquiryStatus: 2,
+                                          latestResponseRow:
+                                            setLatestResponseRow('')
+                                        });
+                                  }}
+                                  className="btn">
+                                  RESET
+                                </button>
+                              </div>
                             </div>
                           )}
                         </>
@@ -531,6 +606,9 @@ const InquirySetup = () => {
           <InquiryHistoryListComponent
             dataLoading={inquiryHistoryListLoading}
             data={inquiryHistoryListById}
+            setLatestResponseRow={setLatestResponseRow}
+            setValue={setValue}
+            setSelectedInquiryHistory={setSelectedInquiryHistory}
           />
         </div>
       </Fragment>

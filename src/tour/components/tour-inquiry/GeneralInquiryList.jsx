@@ -39,7 +39,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     location: '',
     inquiryStatus: ''
   });
-  const customerTypes = {
+  const statusMapping = {
     New: 'Pending',
     Lead: 'Reminder',
     Declined: 'Declined',
@@ -353,13 +353,20 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       cell: ({ row }) => {
         return (
           <div className="class-for-name d-flex gap-1 justify-content-center">
-            {customerTypes[row.original.inquiryStatus]}
+            {row.original.inquiryStatus}
           </div>
         );
       }
     }),
     columnHelper.accessor('inquiryStatus', {
-      header: () => <span>Status</span>
+      header: () => <span>Status</span>,
+      cell: ({ row }) => {
+        return (
+          <div className="class-for-name d-flex gap-1 justify-content-center">
+            {statusMapping[row.original.inquiryStatus]}
+          </div>
+        );
+      }
     }),
 
     columnHelper.accessor('id', {

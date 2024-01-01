@@ -56,30 +56,24 @@ export const packageStepOneSchema = yup
       .number()
       .transform((val, orig) => (orig == '' ? 0 : val))
       .nullable()
-      .max(
-        configs.MAX_INPUT_DIGIT,
-        `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
-      )
+      .max(32766, `Maximum value should be 32766 nights`)
       .typeError('No of night should be number')
       .when('packageMode', {
         is: (v) => v == 'NIGHT_STAY',
         then: (schema) =>
           schema
-            .min(0, 'Minimum value should be 0 Night ')
+            .min(1, 'Minimum value should be 1 Night ')
             .required('No of nights is required')
       }),
     noOfDays: yup
-      .string()
+      .number()
       .nullable()
       .when('packageMode', {
         is: (v) => v == 'NIGHT_STAY',
         then: (schema) =>
           schema
-            .min(0, 'Minimum value should be 0 Night ')
-            .max(
-              configs.MAX_INPUT_DIGIT,
-              `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
-            )
+            .min(2, 'Minimum value should be 2 Days ')
+            .max(32767, `Maximum value should be 32767 days`)
             .required('No of days is required')
       }),
     activityDuration: yup
