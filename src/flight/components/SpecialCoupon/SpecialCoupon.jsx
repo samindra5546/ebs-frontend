@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -19,7 +20,6 @@ const SpecialCoupon = () => {
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [singleSpecialCoupon, setSingleCoupon] = useState({});
 
   //getting all coupons data
   const {
@@ -44,6 +44,8 @@ const SpecialCoupon = () => {
       onSuccess: ({ data }) => setFormValues(data)
     }
   );
+
+  console.log(moment(couponForUpdate?.validFrom).toISOString());
 
   //coupon create validation schema
   const couponCreateSchema = yup
@@ -306,10 +308,13 @@ const SpecialCoupon = () => {
                             id="val-validFrom"
                             name={'validFrom'}
                             control={control}
+                            readOnly={moment(
+                              couponForUpdate?.validFrom
+                            ).isBefore(moment())}
                             min={
-                              !singleSpecialCoupon?.id
+                              !couponForUpdate?.id
                                 ? getCurrentDateTime()
-                                : singleSpecialCoupon?.validFrom
+                                : couponForUpdate?.validFrom
                             }
                           />
                         </div>
@@ -344,6 +349,10 @@ const SpecialCoupon = () => {
                             id="val-activationStart"
                             name={'activationStart'}
                             control={control}
+                            readOnly={moment(
+                              couponForUpdate?.activationStart ??
+                                couponForUpdate?.validFrom
+                            ).isBefore(moment())}
                             min={getCurrentDateTime()}
                             max={watch('validFrom')}
                           />
@@ -402,7 +411,6 @@ const SpecialCoupon = () => {
                             onClick={() => {
                               reset();
                               setSpecialCouponId('');
-                              setSingleCoupon(null);
                             }}
                             className="btn btn-danger">
                             {couponForUpdate?.id ? 'Cancel' : 'Reset'}
