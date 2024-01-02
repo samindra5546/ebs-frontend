@@ -117,14 +117,23 @@ const dynamicDiscountSchema = yup.object().shape({
     .typeError('The field cannot be left blank.')
     .required('The field cannot be left blank.')
     .min(1, 'Must be greater than zero.')
-    .max(50, 'Must be lower than 50 percent.'),
+    .max(50, 'Must be lower than 50 percent.')
+    .test({
+      name: 'is-decimal',
+      message: 'Should have at most two decimal places',
+      test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+    }),
   maximumDiscountAmount: yup
-    .string()
+    .number()
+    .typeError('The field cannot be left blank.')
     .required('The field cannot be left blank.')
-    .matches(
-      /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/,
-      'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
-    ),
+    .min(1, 'Must be greater than zero.')
+    .max(20000, 'Must be lower than 20000 percent.')
+    .test({
+      name: 'is-decimal',
+      message: 'Should have at most two decimal places',
+      test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+    }),
   validFrom: validateDate().required('Valid From is required'),
   validTo: validateDate()
     .required('Valid To is required')
