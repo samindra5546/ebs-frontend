@@ -5,7 +5,7 @@ import {
   timeFormatter
 } from '../../../../utilities/dateFormatter';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import { tansactionConfirmation } from '../../../helpers/swalConfirmations';
+import { emailConfirmation } from '../../../helpers/swalConfirmations';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 
@@ -52,6 +52,15 @@ const PaymentReceivedAllTable = ({
       headerName: <>Booking Contact No </>
     },
     {
+      field: 'bookingDate',
+      headerName: <>Booking Date</>,
+      renderCell: ({ value }) => (
+        <>
+          {dateFormatter(value)} :{timeFormatter(value)}
+        </>
+      )
+    },
+    {
       field: 'paymentDate',
       headerName: <>Payment Date</>,
       renderCell: ({ value }) => (
@@ -73,12 +82,10 @@ const PaymentReceivedAllTable = ({
         <div className="d-flex gap-1 justify-content-center">
           <button
             className="btn btn-primary shadow btn-xs sharp me-1"
-            title="Assign to me"
+            title="Email"
             disabled={row?.transactionNumber}
-            onClick={() =>
-              paymentTransactionHandler(row?.transactionRequestId)
-            }>
-            <i className="fa-solid fa-rotate-right"></i>
+            onClick={() => emailHandler(row?.id)}>
+            <i className="fa-solid fa-paper-plane"></i>
           </button>
         </div>
       )
@@ -99,11 +106,11 @@ const PaymentReceivedAllTable = ({
   });
 
   // Handler
-  const paymentTransactionHandler = (transactionRequestId) => {
-    if (transactionRequestId) {
-      tansactionConfirmation().then((result) => {
+  const emailHandler = (paymentReceivedId) => {
+    if (paymentReceivedId) {
+      emailConfirmation().then((result) => {
         if (result.isConfirmed) {
-          //   paymentTransactionMutate({ transactionRequestId });
+          //   paymentTransactionMutate({ paymentReceivedId });
         }
       });
     }

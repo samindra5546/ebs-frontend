@@ -121,7 +121,7 @@ const PaymentTransactionTable = ({
         <div className="d-flex gap-1 justify-content-center">
           <button
             className="btn btn-primary shadow btn-xs sharp me-1"
-            title="Assign to me"
+            title="Retry transaction"
             disabled={row?.transactionNumber}
             onClick={() =>
               paymentTransactionHandler(row?.transactionRequestId)
