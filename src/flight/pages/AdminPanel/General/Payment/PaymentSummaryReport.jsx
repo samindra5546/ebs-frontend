@@ -8,6 +8,7 @@ import FilterFormBuilder from '../../../../../common/components/FormComponents/F
 import CustomTable from '../../../../components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../../components/Common/TableComponents/TablePagination';
 import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
+import { downloadExcelCsvFile } from '../../../../helpers/downloadExelCsvFile';
 
 const PaymentSummaryReport = () => {
   const [queryFilters, setQueryFilters] = useState('serviceId=0');
@@ -19,6 +20,29 @@ const PaymentSummaryReport = () => {
   const { data: { data: allStatus = [] } = {} } = useQuery([
     '/api/PaymentReceive/GetDropdownForPaymentStatus'
   ]);
+
+  const [downloadTypes] = useState([
+    { id: 'excel', name: 'Excel' },
+    { id: 'csv', name: 'CSV' }
+  ]);
+  
+  const inputString = queryFilters;
+  const keyValuePairs = inputString.split('&');
+  const resultObject = {};
+  keyValuePairs.forEach((pair) => {
+    const [key, value] = pair.split('=');
+    resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
+  });
+  
+  //download exel/CSV file handler
+  const reportDonwloadhandler = (downloadType) => {
+    downloadExcelCsvFile({
+      payload: { ...resultObject, type: downloadType },
+      apiEndoint: '/api/Report/GetRouteWiseSalesReportExport',
+      fileName: 'Routes_WiseSalesReports',
+      type: downloadType
+    });
+  };
 
   const tableColumns = [
     {
@@ -146,6 +170,28 @@ const PaymentSummaryReport = () => {
         <div className="card-header d-block">
           <div className="d-flex justify-content-between gap-2">
             <h4 className="card-title">Payment Summary Report</h4>
+            <div className="form-group  d-flex gap-2">
+              <div className="">
+                <select
+                  className="form-select"
+                  id="downloadType"
+                  name="downloadType"
+                  disabled={!allCodPaymentData?.data}
+                  value={''}
+                  onChange={(e) => {
+                    reportDonwloadhandler(e.target.value);
+                  }}>
+                  <option value={''} hidden>
+                    Download As
+                  </option>
+                  {downloadTypes?.map(({ name = '', id = '' }) => (
+                    <option value={id} key={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
           </div>
           <FilterFormBuilder
             show={true}
@@ -172,4 +218,5 @@ const PaymentSummaryReport = () => {
 };
 
 export default PaymentSummaryReport;
+
 
