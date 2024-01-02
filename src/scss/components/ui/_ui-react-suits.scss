@@ -1,21 +1,27 @@
 .rs-custom-date-picker-date {
-  border: 1px solid $primary;
-  border-radius: 0.625rem;
+  border: 1px solid $primary !important;
+  border-radius: 0.625rem !important;
+  height: 2.5rem !important;
 
   .rs-btn-disabled {
     background-color: #e9ecef !important;
   }
 
+  .rs-input-group {
+    border: unset !important;
+    border-radius: 0.625rem !important;
+  }
+
   .rs-picker-toggle {
-    justify-content: start;
-    border-radius: 0.625rem;
-    background-color: $white;
-    padding: 0.52rem 0.75rem;
-    height: 2.5rem !important;
+    justify-content: start !important;
+    border-radius: 0.625rem !important;
+    background-color: $white !important;
+    padding: 0.52rem 0.75rem !important;
+    max-height: 2.375rem !important;
 
     &-placeholder,
     &-value {
-      font-size: 14px;
+      font-size: 14px !important;
     }
     &-value {
       color: $black !important;
@@ -23,9 +29,9 @@
   }
 
   .rs-picker-toggle-active {
-    background-color: $input-focus-bg;
+    background-color: $input-focus-bg !important ;
     box-shadow: 0 0 0 0.35rem rgba(149, 104, 255, 0.25) !important;
-    outline: 0;
+    outline: 0 !important;
   }
 }
 
@@ -43,9 +49,10 @@
 
     &-caret.rs-icon,
     &-clean.rs-btn-close {
-      top: 10px;
-      height: 18px;
-      width: 18px;
+      top: 10px !important;
+      height: 18px !important;
+      width: 18px !important;
+      line-height: unset !important;
     }
   }
 }

@@ -23,7 +23,8 @@ const TextInputController = ({
       control={control}
       name={name}
       defaultValue={defaultValue}
-      render={({ field, fieldState: { error } }) => (
+      disabled={readOnly}
+      render={({ field: { value, ...field }, fieldState: { error } }) => (
         <Fragment>
           <input
             type={type}
@@ -31,7 +32,7 @@ const TextInputController = ({
             id={`input-${name}`}
             placeholder={placeholder ?? getPlaceholderTextFromName(name)}
             {...field}
-            readOnly={readOnly}
+            value={value ?? ''}
             min={min}
             max={type === 'number' ? max : null}
             maxLength={type === 'text' ? max : null}
@@ -49,3 +50,4 @@ const TextInputController = ({
 };
 
 export default TextInputController;
+
