@@ -52,10 +52,12 @@ const VisaInquiryList = () => {
   } = useVisaPost(`/visaInquiries/search?page=${page}&size=${size}`, {
     isDisableToaster: true,
     onSuccess: (data) => {
-      const { content, ...rest } = data?.data;
-      setPagination(rest);
-      if (isSearchOn) {
-        setIsModalOpen(false);
+      if (data?.data) {
+        const { content, ...rest } = data?.data;
+        setPagination(rest);
+        if (isSearchOn) {
+          setIsModalOpen(false);
+        }
       }
     }
   });
