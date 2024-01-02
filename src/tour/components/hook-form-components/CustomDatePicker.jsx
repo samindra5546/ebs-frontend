@@ -76,7 +76,7 @@ const CustomDatePicker = ({
                   placeholder={
                     dateOnly ? 'DD MMM, YYYY' : 'DD MMM, YYYY - HH:MM'
                   }
-                  classPrefix="date-picker"
+                  // classPrefix="date-picker"
                   format={dateOnly ? 'dd MMM, yyyy' : 'dd MMM, yyyy - HH:mm'}
                   shouldDisableDate={handleDateDisable}
                   value={isValidDate ? dateValue.toDate() : null}
