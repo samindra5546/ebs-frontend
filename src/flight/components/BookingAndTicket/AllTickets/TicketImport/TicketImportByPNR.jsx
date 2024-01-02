@@ -66,7 +66,7 @@ const TicketImportByPNR = () => {
     ticketStatus: yup.string().required('Ticket Status is required'),
     ticketIssueDate: validateDate()
       .required('Ticket Issue Date is required')
-      .max(getCurrentDateTime(), 'Cannot be greater than current date time'),
+      .max(getCurrentDateTime(), 'Must be less than current date time'),
     supplierPNR: yup.string().required('Supplier PNR is required'),
     airlinePNR: yup.string().required('Airline PNR is required'),
     tripTypeId: yup.number().typeError('Trip Type is required'),
