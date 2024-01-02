@@ -493,6 +493,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
           onClose={handleCloseModal}
           size={'lg'}
           criteria={'c'}
+          showHeadOffice={true}
           status={true}
           getItemFromParentGlTable={getItemFromParentGlTable}
         />
