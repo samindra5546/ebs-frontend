@@ -263,12 +263,17 @@ const BookedPackageListComponent = () => {
     setIsSearchOn(false);
   };
 
-  const { mutate, data: bookingData } = useTourPost(
+  const {
+    mutate,
+    data: bookingData,
+    status
+  } = useTourPost(
     `/tourBookings/search?isHajjUmrah=${hajjUmrahPackage}&page=${page}&size=${size}`,
     {
       isDisableToaster: true,
       onSuccess: (data) => {
-        const { content, ...rest } = data?.data;
+        const response = data.data;
+        const { content, ...rest } = response;
         setPagination(rest);
         setIsModalOpen(false);
       }
@@ -587,35 +592,15 @@ const BookedPackageListComponent = () => {
           <i className="fa fa-filter"></i>
         </Button>
       </div>
-      <div>
-        <AdvanceSearchBookingComponent
-          isModalOpen={isModalOpen}
-          setIsModalOpen={setIsModalOpen}
-          setSearchState={setSearchState}
-          isHajj={hajjUmrahPackage}
-          setIsDateSelected={setIsDateSelected}
-          setBookingDateSelected={setBookingDateSelected}
-          packageNames={packageNames}
-          inquiryNumbers={inquiryNumbers}
-          bookingNumbers={bookingNumbers}
-          inquiryLocations={locations}
-          customerNames={names}
-          contactNumbers={mobileNumbers}
-          bookingStatuses={bookingStatuses}
-          paymentStatuses={paymentStatuses}
-          control={control}
-          resetForm={resetForm}
-          handleSubmit={handleSubmit}
-          onSubmit={onSubmit}
-          errors={errors}
-        />
+
+      {status === 'success' && (
         <CustomTourTableClient
           columns={BookedPackageColumns}
           data={bookingData?.data?.content || []}
           title="Booked Package List"
           serverPagination
         />
-      </div>
+      )}
 
       {!!showModal && (
         <BookingInvoiceModal
@@ -625,6 +610,28 @@ const BookedPackageListComponent = () => {
           show={showModal}
         />
       )}
+
+      <AdvanceSearchBookingComponent
+        isModalOpen={isModalOpen}
+        setIsModalOpen={setIsModalOpen}
+        setSearchState={setSearchState}
+        isHajj={hajjUmrahPackage}
+        setIsDateSelected={setIsDateSelected}
+        setBookingDateSelected={setBookingDateSelected}
+        packageNames={packageNames}
+        inquiryNumbers={inquiryNumbers}
+        bookingNumbers={bookingNumbers}
+        inquiryLocations={locations}
+        customerNames={names}
+        contactNumbers={mobileNumbers}
+        bookingStatuses={bookingStatuses}
+        paymentStatuses={paymentStatuses}
+        control={control}
+        resetForm={resetForm}
+        handleSubmit={handleSubmit}
+        onSubmit={onSubmit}
+        errors={errors}
+      />
 
       {showCancellationMailModal && (
         <MailConfig
