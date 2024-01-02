@@ -7,7 +7,7 @@ import {
   DeleteAction,
   EditAction
 } from '../common/CustomTourTableActions';
-import { CustomTourTableClient } from '../common/CustomTourTableClient'; // import { LocationColumns } from '../common/CustomTourTableColumns';
+import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
 import { useNavigate } from 'react-router-dom';
 import TableCellLargeText from '../common/TableCellLargeText';

@@ -275,7 +275,8 @@ const BookedPackageListComponent = () => {
     {
       isDisableToaster: true,
       onSuccess: (data) => {
-        const { content, ...rest } = data?.data;
+        const response = data?.data;
+        const { content, ...rest } = response;
         setPagination(rest);
         if (isSearchOn) {
           setIsSearchModalOpen(false);
