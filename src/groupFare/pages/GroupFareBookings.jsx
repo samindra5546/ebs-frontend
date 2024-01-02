@@ -146,6 +146,11 @@ const GroupFareBookings = () => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
+      field: 'bookingStatusName',
+      headerName: 'Booking Status',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
       field: 'action',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
