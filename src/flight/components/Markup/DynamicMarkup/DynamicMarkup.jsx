@@ -6,7 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
-import { validateDate } from '../../../../utilities/validationUtils';
+import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
@@ -136,10 +136,6 @@ const dynamicMarkupSchema = yup.object().shape({
         return true;
       }
     ),
-  validFrom: validateDate().required('Valid From is required'),
-  validTo: validateDate()
-    .required('Valid To is required')
-    .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
   isActive: yup.boolean().required('isActive is required'),
   remarks: yup.string()
 });
@@ -164,11 +160,6 @@ const DynamicMarkup = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
-    mode: 'all',
-    resolver: yupResolver(dynamicMarkupSchema)
-  });
-
   const {
     refetch: refetchAllDynamicMarkups,
     isLoading: isAllDynamicMarkupsLoading,
@@ -190,6 +181,17 @@ const DynamicMarkup = () => {
       enabled: !!markupForUpdateId
     }
   );
+
+  const dynamicDiscountSchemaWithDates =
+    validAndActivationValidationSchemaInject(
+      dynamicMarkupSchema,
+      dynamicMarkupForUpdate
+    );
+
+  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
+    mode: 'all',
+    resolver: yupResolver(dynamicDiscountSchemaWithDates)
+  });
 
   const setFormValues = () => {
     setActiveFields({

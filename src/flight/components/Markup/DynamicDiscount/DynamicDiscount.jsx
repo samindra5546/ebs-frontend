@@ -6,7 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
-import { validateDate } from '../../../../utilities/validationUtils';
+import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
@@ -134,10 +134,6 @@ const dynamicDiscountSchema = yup.object().shape({
       message: 'Should have at most two decimal places',
       test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
     }),
-  validFrom: validateDate().required('Valid From is required'),
-  validTo: validateDate()
-    .required('Valid To is required')
-    .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
   isActive: yup.boolean().required('isActive is required'),
   remarks: yup.string()
 });
@@ -162,11 +158,6 @@ const DynamicDiscount = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
-    mode: 'all',
-    resolver: yupResolver(dynamicDiscountSchema)
-  });
-
   const {
     refetch: refetchAllDynamicDiscounts,
     isLoading: isAllDynamicDiscountsLoading,
@@ -188,6 +179,17 @@ const DynamicDiscount = () => {
       enabled: !!discountForUpdateId
     }
   );
+
+  const dynamicDiscountSchemaWithDates =
+    validAndActivationValidationSchemaInject(
+      dynamicDiscountSchema,
+      dynamicDiscountForUpdate
+    );
+
+  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
+    mode: 'all',
+    resolver: yupResolver(dynamicDiscountSchemaWithDates)
+  });
 
   const setFormValues = () => {
     setActiveFields({

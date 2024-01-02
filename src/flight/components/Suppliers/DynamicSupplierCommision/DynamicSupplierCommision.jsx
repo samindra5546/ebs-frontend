@@ -4,8 +4,9 @@ import moment from 'moment';
 import React, { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
-import { validateDate } from '../../../../utilities/validationUtils';
+import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
@@ -14,7 +15,6 @@ import TripDetailsRemarksStatus from '../../Common/TripDetailsRemarksStatus';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import DynamicSupplierCommisionInputExtras from './DynamicMarkupInputExtras';
 import DynamicSupplierCommisionTable from './DynamicMarkupTable';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const FLAG_TYPES = ['None', 'All', 'Only', 'AllExcept'];
 const REQUIRED_FLAG_TYPES = ['Only', 'AllExcept'];
@@ -136,10 +136,6 @@ const dynamicSupplierCommissionSchema = yup.object().shape({
         return true;
       }
     ),
-  validFrom: validateDate().required('Valid From is required'),
-  validTo: validateDate()
-    .required('Valid To is required')
-    .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
   isActive: yup.boolean().required('isActive is required'),
   remarks: yup.string()
 });
@@ -166,11 +162,6 @@ const DynamicSupplierCommision = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
-    mode: 'all',
-    resolver: yupResolver(dynamicSupplierCommissionSchema)
-  });
-
   const {
     refetch: refetchAllDynamicSupplierCommissions,
     isLoading: isAllDynamicSupplierCommissionsLoading,
@@ -193,6 +184,17 @@ const DynamicSupplierCommision = () => {
         enabled: !!supplierCommissionForUpdateId
       }
     );
+
+  const dynamicDiscountSchemaWithDates =
+    validAndActivationValidationSchemaInject(
+      dynamicSupplierCommissionSchema,
+      dynamicSupplierCommissionForUpdate
+    );
+
+  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
+    mode: 'all',
+    resolver: yupResolver(dynamicDiscountSchemaWithDates)
+  });
 
   const setFormValues = () => {
     setActiveFields({
