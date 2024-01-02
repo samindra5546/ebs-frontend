@@ -1,3 +1,4 @@
+import moment from 'moment';
 import { Controller } from 'react-hook-form';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import { getCurrentDateTime } from '../../../utilities/dateFormatter';
@@ -8,7 +9,8 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
       <div className="col-xl-6">
         <div className="form-group mb-3 row">
           <label className="col-lg-4 col-form-label" htmlFor="val-validFrom">
-            Valid From<small className="fs-12">(Flight Date)</small>
+            Valid From
+            <small className="fs-12"> (Flight Date)</small>
             <span className="text-danger">&nbsp;*</span>
           </label>
           <div className="col-lg-6">
@@ -16,15 +18,12 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
               id="val-validFrom"
               name={'validFrom'}
               control={control}
-              min={
-                !updateHanderData?.id
-                  ? getCurrentDateTime()
-                  : updateHanderData?.validFrom
-              }
+              readOnly={moment(updateHanderData?.validFrom).isBefore(moment())}
+              min={getCurrentDateTime()}
             />
           </div>
         </div>
-
+        {/* Valid to date input */}
         <div className="form-group mb-3 row">
           <label className="col-lg-4 col-form-label" htmlFor="val-validTo">
             Valid To
@@ -35,28 +34,33 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
               id="val-validTo"
               name={'validTo'}
               control={control}
+              readOnly={moment(updateHanderData?.validTo).isBefore(moment())}
               min={watch('validFrom') || getCurrentDateTime()}
             />
           </div>
         </div>
-
+        {/* Activation start date input */}
         <div className="form-group mb-3 row">
           <label
             className="col-lg-4 col-form-label"
             htmlFor="val-activationStart">
-            Activation Start<small className="fs-12"> (Search Date)</small>
+            Activation Start
+            <small className="fs-12"> (Search Date)</small>
           </label>
           <div className="col-lg-6">
             <DatePickerController
               id="val-activationStart"
               name={'activationStart'}
               control={control}
+              readOnly={moment(
+                updateHanderData?.activationStart ?? updateHanderData?.validFrom
+              ).isBefore(moment())}
               min={getCurrentDateTime()}
               max={watch('validFrom')}
             />
           </div>
         </div>
-
+        {/* Activation end date input */}
         <div className="form-group mb-3 row">
           <label
             className="col-lg-4 col-form-label"
@@ -68,6 +72,9 @@ const TripDetailsRemarksStatus = ({ control, watch, updateHanderData }) => {
               id="val-activationEnd"
               name={'activationEnd'}
               control={control}
+              readOnly={moment(
+                updateHanderData?.activationEnd ?? updateHanderData?.validTo
+              ).isBefore(moment())}
               min={watch('activationStart') || getCurrentDateTime()}
               max={watch('validTo')}
             />

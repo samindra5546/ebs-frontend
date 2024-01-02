@@ -7,7 +7,7 @@ import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { getCurrentDateTime } from '../../../utilities/dateFormatter';
-import { validateDate } from '../../../utilities/validationUtils';
+import { validAndActivationValidationSchemaInject } from '../../helpers/commonValidationSchemas';
 import flightAPI from '../../helpers/flightAPI';
 import mutationToaster from '../../helpers/mutationToaster';
 import TableSearchBar from '../Common/TableComponents/TableSearchBar';
@@ -45,10 +45,8 @@ const SpecialCoupon = () => {
     }
   );
 
-  console.log(moment(couponForUpdate?.validFrom).toISOString());
-
   //coupon create validation schema
-  const couponCreateSchema = yup
+  const couponSchema = yup
     .object({
       code: yup
         .string()
@@ -61,18 +59,23 @@ const SpecialCoupon = () => {
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.')
         .min(1, 'Must be greater than zero.')
-        .max(10, 'Must be lower than 10 percent.'),
+        .max(10, 'Must be lower than 10 percent.')
+        .test({
+          name: 'is-decimal',
+          message: 'Should have at most two decimal places',
+          test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+        }),
       maximumDiscountAmount: yup
-        .string()
+        .number()
+        .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.')
-        .matches(
-          /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/,
-          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
-        ),
-      validFrom: validateDate().required('Valid From is required'),
-      validTo: validateDate()
-        .required('Valid To is required')
-        .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
+        .min(1, 'Must be greater than zero.')
+        .max(10000, 'Must be lower than 10000 percent.')
+        .test({
+          name: 'is-decimal',
+          message: 'Should have at most two decimal places',
+          test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+        }),
       maximumUseLimit: yup
         .string()
         .required('Maximum use limit is required')
@@ -91,6 +94,7 @@ const SpecialCoupon = () => {
       }
     }
   );
+
   // coupon update mutation
   const { mutate: couponUpdateMutate, isLoading: couponUpdateLoading } =
     useMutation(
@@ -105,6 +109,11 @@ const SpecialCoupon = () => {
       }
     );
 
+  const couponUpdateSchema = validAndActivationValidationSchemaInject(
+    couponSchema,
+    couponForUpdate
+  );
+
   // coupon submit form
   const {
     control,
@@ -117,7 +126,10 @@ const SpecialCoupon = () => {
     formState: { errors }
   } = useForm({
     mode: 'all',
-    resolver: yupResolver(couponCreateSchema)
+    resolver: yupResolver(couponUpdateSchema),
+    defaultValues: {
+      isAllowWithCoupon: true
+    }
   });
 
   const onSubmit = (data) => {
@@ -282,7 +294,6 @@ const SpecialCoupon = () => {
                               className="form-check-input"
                               role="switch"
                               type="checkbox"
-                              defaultChecked={true}
                               {...register('isAllowWithCoupon')}
                             />
                             <label
@@ -311,11 +322,7 @@ const SpecialCoupon = () => {
                             readOnly={moment(
                               couponForUpdate?.validFrom
                             ).isBefore(moment())}
-                            min={
-                              !couponForUpdate?.id
-                                ? getCurrentDateTime()
-                                : couponForUpdate?.validFrom
-                            }
+                            min={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -332,6 +339,9 @@ const SpecialCoupon = () => {
                             id="val-validTo"
                             name={'validTo'}
                             control={control}
+                            readOnly={moment(couponForUpdate?.validTo).isBefore(
+                              moment()
+                            )}
                             min={watch('validFrom') || getCurrentDateTime()}
                           />
                         </div>
@@ -370,6 +380,10 @@ const SpecialCoupon = () => {
                             id="val-activationEnd"
                             name={'activationEnd'}
                             control={control}
+                            readOnly={moment(
+                              couponForUpdate?.activationEnd ??
+                                couponForUpdate?.validTo
+                            ).isBefore(moment())}
                             min={
                               watch('activationStart') || getCurrentDateTime()
                             }
