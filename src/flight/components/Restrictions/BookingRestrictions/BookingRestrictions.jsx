@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 
-import moment from 'moment';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
 import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
@@ -224,14 +223,9 @@ const BookingRestrictions = () => {
       }
     );
 
-  const handleFormSubmit = ({ validFrom, validTo, ...restData }) => {
-    const payload = {
-      ...restData,
-      validFrom: moment(validFrom).format('YYYY-MM-DDTHH:mm'),
-      validTo: moment(validTo).format('YYYY-MM-DDTHH:mm')
-    };
-
+  const handleFormSubmit = (payload) => {
     if (bookingRestrictionForUpdate?.id) {
+      payload['id'] = bookingRestrictionForUpdate?.id;
       restrictionUpdate(payload);
     } else {
       restrictionSubmission(payload);

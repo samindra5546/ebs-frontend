@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -249,14 +248,9 @@ const DynamicMarkup = () => {
     }
   );
 
-  const handleFormSubmit = ({ validFrom, validTo, ...restData }) => {
-    const payload = {
-      ...restData,
-      validFrom: moment(validFrom).format('YYYY-MM-DDTHH:mm'),
-      validTo: moment(validTo).format('YYYY-MM-DDTHH:mm')
-    };
-
-    if (markupForUpdateId) {
+  const handleFormSubmit = (payload) => {
+    if (dynamicMarkupForUpdate?.id) {
+      payload['id'] = dynamicMarkupForUpdate?.id;
       markupUpdate(payload);
     } else {
       markupSubmission(payload);

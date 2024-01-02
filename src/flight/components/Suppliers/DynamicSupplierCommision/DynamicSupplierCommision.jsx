@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import moment from 'moment';
 import React, { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -263,19 +262,12 @@ const DynamicSupplierCommision = () => {
     }
   );
 
-  const handleFormSubmit = (data) => {
-    if (supplierCommissionForUpdateId) {
-      supplierCommissionUpdate({
-        ...data,
-        validFrom: moment(data.validFrom).format('YYYY-MM-DDTHH:mm'),
-        validTo: moment(data.validTo).format('YYYY-MM-DDTHH:mm')
-      });
+  const handleFormSubmit = (payload) => {
+    if (dynamicSupplierCommissionForUpdate?.id) {
+      payload['id'] = dynamicSupplierCommissionForUpdate.id;
+      supplierCommissionUpdate(payload);
     } else {
-      supplierCommissionSubmission({
-        ...data,
-        validFrom: moment(data.validFrom).format('YYYY-MM-DDTHH:mm'),
-        validTo: moment(data.validTo).format('YYYY-MM-DDTHH:mm')
-      });
+      supplierCommissionSubmission(payload);
     }
   };
 
