@@ -1,7 +1,6 @@
 .rs-custom-date-picker-date {
   border: 1px solid $primary !important;
   border-radius: 0.625rem !important;
-  height: 2.5rem !important;
 
   .rs-btn-disabled {
     background-color: #e9ecef !important;
@@ -17,7 +16,7 @@
     border-radius: 0.625rem !important;
     background-color: $white !important;
     padding: 0.52rem 0.75rem !important;
-    max-height: 2.375rem !important;
+    height: 2.5rem !important;
 
     &-placeholder,
     &-value {
