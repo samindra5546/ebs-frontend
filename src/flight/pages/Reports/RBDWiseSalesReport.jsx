@@ -82,7 +82,10 @@ const RBDWiseSalesReport = () => {
       tripTypeIds: tripTypeIds.map((item) => item.id),
       flightTypeIds: flightTypeIds.map((item) => item.id),
       supplierIds: supplierIds.map((item) => item.id),
-      filterTypeId: filterTypeId ? parseInt(filterTypeId) : null
+      filterTypeId:
+        filterTypeId !== undefined && filterTypeId !== null
+          ? parseInt(filterTypeId)
+          : null
     };
 
     if (fromDate && toDate) {
@@ -522,5 +525,4 @@ const RBDWiseSalesReport = () => {
 };
 
 export default RBDWiseSalesReport;
-
 
