@@ -67,7 +67,7 @@ const RefundPolicyListComponent = () => {
     })
   ];
 
-  const { data, refetch } = useTourQuery(
+  const { data, isLoading, refetch } = useTourQuery(
     ['refund-policy-list'],
     `/refundPolicies`
   );
@@ -96,12 +96,13 @@ const RefundPolicyListComponent = () => {
       />
 
       <CreateOrBackToList path={'/refund-policy'} title={'Create'} />
-
-      <CustomTourTableClient
-        columns={RefundPolicyColumns}
-        data={data}
-        title="Refund Policy List"
-      />
+      {!isLoading && (
+        <CustomTourTableClient
+          columns={RefundPolicyColumns}
+          data={data}
+          title="Refund Policy List"
+        />
+      )}
     </Fragment>
   );
 };
