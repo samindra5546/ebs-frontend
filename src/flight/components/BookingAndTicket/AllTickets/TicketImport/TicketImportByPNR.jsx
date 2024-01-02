@@ -109,7 +109,14 @@ const TicketImportByPNR = () => {
           originAirportId: yup.number().typeError('Origin Airport is required'),
           destinationAirportId: yup
             .number()
-            .typeError('Destination Airport is required'),
+            .typeError('Destination Airport is required')
+            .test({
+              name: 'different-airport',
+              message: 'Must be different from Origin Airport',
+              test: (value, ctx) => {
+                return `${value}` !== `${ctx.parent.originAirportId}`;
+              }
+            }),
           depatureDate: validateDate()
             .required('Departure Date is required')
             .min(
@@ -291,3 +298,4 @@ const TicketImportByPNR = () => {
 };
 
 export default TicketImportByPNR;
+
