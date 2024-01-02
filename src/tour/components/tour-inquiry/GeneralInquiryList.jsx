@@ -21,6 +21,7 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
+import { customerTypeMapping, statusMapping } from '../common/CommonTypes';
 
 const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   const navigate = useNavigate();
@@ -39,20 +40,6 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     location: '',
     inquiryStatus: ''
   });
-  const customerTypeMapping = {
-    New: 'New',
-    Lead: 'Lead',
-    Declined: 'Lead',
-    Closed: 'Lead',
-    Booked: 'Lead'
-  };
-  const statusMapping = {
-    New: 'Pending',
-    Lead: 'Reminder',
-    Declined: 'Declined',
-    Closed: 'Closed',
-    Booked: 'Booked'
-  };
   const defaultParam = {
     isAllNull: true,
     inquiryId: null,
@@ -206,14 +193,20 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     setIsSearchOn(false);
   };
 
-  const { mutate, data: allGeneralInquiries } = useTourPost(
+  const {
+    mutate,
+    data: allGeneralInquiries,
+    isLoading: generalInquiriesLoading
+  } = useTourPost(
     `/tourInquiries/generalInquiries/search?page=${page}&size=${size}`,
     {
       isDisableToaster: true,
       onSuccess: (data) => {
         const { content, ...rest } = data?.data;
         setPagination(rest);
-        setIsModalOpen(false);
+        if (isSearchOn) {
+          setIsModalOpen(false);
+        }
       }
     }
   );
@@ -385,6 +378,14 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   ];
   return (
     <Fragment>
+      {!generalInquiriesLoading && (
+        <CustomTourTableClient
+          columns={GeneralInquiryColumns}
+          data={allGeneralInquiries?.data?.content || []}
+          title="General Inquiry List"
+          serverPagination={true}
+        />
+      )}
       <AdvanceSearchComponentForInquiry
         isModalOpen={isModalOpen}
         setIsModalOpen={setIsModalOpen}
@@ -400,12 +401,6 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
         handleSubmit={handleSubmit}
         onSubmit={onSubmit}
         errors={errors}
-      />
-      <CustomTourTableClient
-        columns={GeneralInquiryColumns}
-        data={allGeneralInquiries?.data?.content || []}
-        title="General Inquiry List"
-        serverPagination={true}
       />
     </Fragment>
   );

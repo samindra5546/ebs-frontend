@@ -35,13 +35,14 @@ const BookedPackageListComponent = () => {
 
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
   const [showModal, setShowModal] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [bookingId, setBookingId] = useState('');
   const [email, setEmail] = useState('');
   const [searchParam, setSearchParam] = useState({});
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [isDateSelected, setIsDateSelected] = useState(false);
   const [bookingDateSelected, setBookingDateSelected] = useState(false);
+  const [inquiryDateSelected, setInquiryDateSelected] = useState(false);
   const {
     page: page,
     size: size,
@@ -64,7 +65,7 @@ const BookedPackageListComponent = () => {
   const { data: inquiryNumbers } = useTourQuery(
     [searchState?.inquiryId, hajjUmrahPackage],
     `tourInquiries/inquiryNumbers/dropDown`,
-    { enabled: isModalOpen },
+    { enabled: isSearchModalOpen },
     {
       inquiryNumber: searchState?.inquiryId,
       inquiryType: null,
@@ -109,7 +110,7 @@ const BookedPackageListComponent = () => {
   const { data: bookingNumbers } = useTourQuery(
     [searchState?.bookingNumber, hajjUmrahPackage],
     `tourBookings/bookingNumber/dropDown`,
-    { enabled: isModalOpen },
+    { enabled: isSearchModalOpen },
     { bookingNumber: searchState?.bookingNumber, isHajjUmrah: hajjUmrahPackage }
   );
 
@@ -117,7 +118,7 @@ const BookedPackageListComponent = () => {
     [searchState?.location, hajjUmrahPackage],
     `tourBookings/location/dropDown`,
     {
-      enabled: isModalOpen,
+      enabled: isSearchModalOpen,
       select: (res) => res.map((item) => ({ label: item, value: item }))
     },
     { inquiryLocation: searchState?.location, isHajjUmrah: hajjUmrahPackage }
@@ -127,7 +128,7 @@ const BookedPackageListComponent = () => {
     [searchState?.name, hajjUmrahPackage],
     `tourBookings/customerName/dropDown`,
     {
-      enabled: isModalOpen,
+      enabled: isSearchModalOpen,
       select: (res) => res.map((item) => ({ label: item, value: item }))
     },
     { customerName: searchState?.name, isHajjUmrah: hajjUmrahPackage }
@@ -137,7 +138,7 @@ const BookedPackageListComponent = () => {
     [searchState?.mobile, hajjUmrahPackage],
     `tourBookings/mobile/dropDown`,
     {
-      enabled: isModalOpen,
+      enabled: isSearchModalOpen,
       select: (res) => res.map((item) => ({ label: item, value: item }))
     },
     {
@@ -149,7 +150,7 @@ const BookedPackageListComponent = () => {
   const { data: packageNames } = useTourQuery(
     [searchState?.package, hajjUmrahPackage],
     `tourPackages/packageNames/DropDown`,
-    { enabled: isModalOpen },
+    { enabled: isSearchModalOpen },
     {
       packageName: searchState?.package,
       isHajjUmrah: hajjUmrahPackage
@@ -257,6 +258,8 @@ const BookedPackageListComponent = () => {
 
   const resetForm = () => {
     setIsDateSelected(false);
+    setBookingDateSelected(false);
+    setInquiryDateSelected(false);
     reset(advanceSearchDefault);
     setPage(1);
     setSize(10);
@@ -265,17 +268,18 @@ const BookedPackageListComponent = () => {
 
   const {
     mutate,
-    data: bookingData,
-    status
+    data: bookedPackages,
+    isLoading: bookedPackagesLoading
   } = useTourPost(
     `/tourBookings/search?isHajjUmrah=${hajjUmrahPackage}&page=${page}&size=${size}`,
     {
       isDisableToaster: true,
       onSuccess: (data) => {
-        const response = data.data;
-        const { content, ...rest } = response;
+        const { content, ...rest } = data?.data;
         setPagination(rest);
-        setIsModalOpen(false);
+        if (isSearchOn) {
+          setIsSearchModalOpen(false);
+        }
       }
     }
   );
@@ -306,7 +310,7 @@ const BookedPackageListComponent = () => {
       ? (params.paymentStatus = data?.paymentStatus?.map((item) => item?.value))
       : (params.paymentStatus = null);
     if (isDateSelected) {
-      if (!bookingDateSelected) {
+      if (inquiryDateSelected) {
         data?.fromDate
           ? (params.startInquiryDate = new Date(data?.fromDate).toISOString())
           : (params.startInquiryDate = null);
@@ -588,19 +592,44 @@ const BookedPackageListComponent = () => {
         <Button
           variant="outline-secondary"
           type="button"
-          onClick={() => setIsModalOpen(true)}>
+          onClick={() => setIsSearchModalOpen(true)}>
           <i className="fa fa-filter"></i>
         </Button>
       </div>
-
-      {status === 'success' && (
-        <CustomTourTableClient
-          columns={BookedPackageColumns}
-          data={bookingData?.data?.content || []}
-          title="Booked Package List"
-          serverPagination
+      <div>
+        {!bookedPackagesLoading && (
+          <CustomTourTableClient
+            columns={BookedPackageColumns}
+            data={bookedPackages?.data?.content || []}
+            title="Booked Package List"
+            serverPagination
+          />
+        )}
+        <AdvanceSearchBookingComponent
+          isModalOpen={isSearchModalOpen}
+          setIsModalOpen={setIsSearchModalOpen}
+          setSearchState={setSearchState}
+          isHajj={hajjUmrahPackage}
+          setIsDateSelected={setIsDateSelected}
+          inquiryDateSelected={inquiryDateSelected}
+          setInquiryDateSelected={setInquiryDateSelected}
+          bookingDateSelected={bookingDateSelected}
+          setBookingDateSelected={setBookingDateSelected}
+          packageNames={packageNames}
+          inquiryNumbers={inquiryNumbers}
+          bookingNumbers={bookingNumbers}
+          inquiryLocations={locations}
+          customerNames={names}
+          contactNumbers={mobileNumbers}
+          bookingStatuses={bookingStatuses}
+          paymentStatuses={paymentStatuses}
+          control={control}
+          resetForm={resetForm}
+          handleSubmit={handleSubmit}
+          onSubmit={onSubmit}
+          errors={errors}
         />
-      )}
+      </div>
 
       {!!showModal && (
         <BookingInvoiceModal
@@ -610,28 +639,6 @@ const BookedPackageListComponent = () => {
           show={showModal}
         />
       )}
-
-      <AdvanceSearchBookingComponent
-        isModalOpen={isModalOpen}
-        setIsModalOpen={setIsModalOpen}
-        setSearchState={setSearchState}
-        isHajj={hajjUmrahPackage}
-        setIsDateSelected={setIsDateSelected}
-        setBookingDateSelected={setBookingDateSelected}
-        packageNames={packageNames}
-        inquiryNumbers={inquiryNumbers}
-        bookingNumbers={bookingNumbers}
-        inquiryLocations={locations}
-        customerNames={names}
-        contactNumbers={mobileNumbers}
-        bookingStatuses={bookingStatuses}
-        paymentStatuses={paymentStatuses}
-        control={control}
-        resetForm={resetForm}
-        handleSubmit={handleSubmit}
-        onSubmit={onSubmit}
-        errors={errors}
-      />
 
       {showCancellationMailModal && (
         <MailConfig
