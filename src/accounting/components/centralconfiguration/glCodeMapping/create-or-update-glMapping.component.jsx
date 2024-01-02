@@ -528,6 +528,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
           onClose={handleCloseModal}
           size={'lg'}
           criteria={'c'}
+          showHeadOffice={true}
           getItemFromParentGlTable={getItemFromParentGlTable}
           status={true}
         />
