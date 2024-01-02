@@ -32,9 +32,7 @@ export const VisaServiceCreationStepOne = ({
     setValue
   } = useForm({
     mode: 'all',
-    defaultValues: {
-      salesChannel: 6 //by default the sales channel will be selected as "All"
-    },
+    defaultValues: formData,
     resolver: yupResolver(schema)
   });
 

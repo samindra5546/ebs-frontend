@@ -51,7 +51,7 @@ export const VisaServiceCreationStepTwo = ({
   // update visa service mutate
   const {
     mutate: coutryWiseVisaUpdateMutate,
-    isLoading: ccoutryWiseVisaUpdateLoading
+    isLoading: coutryWiseVisaUpdateLoading
   } = useVisaPut(`/countryWiseVisaService/${updatedServiceId}`, {
     onSuccess: (response) => {}
   });
@@ -68,7 +68,7 @@ export const VisaServiceCreationStepTwo = ({
       {
         !state
           ? !coutryWiseVisaPostLoading && coutryWiseVisaPostMutate(newObj)
-          : !ccoutryWiseVisaUpdateLoading && coutryWiseVisaUpdateMutate(newObj);
+          : !coutryWiseVisaUpdateLoading && coutryWiseVisaUpdateMutate(newObj);
       }
 
       return updatedData;
@@ -185,9 +185,16 @@ export const VisaServiceCreationStepTwo = ({
                     onClick={prevStep}>
                     Previous
                   </Button>
-                  <Button variant="secondary" type="submit" className="px-5">
-                    {state ? 'Update' : 'Save'}
-                  </Button>
+
+                  {coutryWiseVisaPostLoading || coutryWiseVisaUpdateLoading ? (
+                    <Button variant="secondary" type="submit" className="px-5">
+                      {state ? 'Updating' : 'Saving'}
+                    </Button>
+                  ) : (
+                    <Button variant="secondary" type="submit" className="px-5">
+                      {state ? 'Update' : 'Save'}
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>

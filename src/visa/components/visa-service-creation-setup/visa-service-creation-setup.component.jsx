@@ -16,7 +16,27 @@ export const VisaServiceCreationSetup = () => {
   const { state } = useLocation();
   const visaService = state?.visaService;
 
-  const [formData, setFormData] = useState({});
+  const [formData, setFormData] = useState({
+    visaServiceName: '',
+    validity: '',
+    maxStay: '',
+    disclaimer: '',
+    processingTime: '',
+    salesChannel: 6,
+    visaFeePerPerson: '',
+    serviceChargePerPerson: '',
+    totalChargePerPersonInWeb: '',
+    visaModeId: '',
+    visaTypeId: '',
+    visaEntryTypeId: '',
+    visaCountryId: '',
+    isActive: true,
+    applicationGuideline: '',
+    whoCanApply: '',
+    requiredDocuments: '',
+    additionalInformation: '',
+    policy: ''
+  });
   const [step, setStep] = useState(1);
   const prevStep = () => {
     setStep((current) => current - 1);
