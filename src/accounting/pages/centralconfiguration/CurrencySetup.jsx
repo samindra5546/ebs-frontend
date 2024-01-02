@@ -1,5 +1,4 @@
 import React, { Fragment, useState } from 'react';
-import 'react-datepicker/dist/react-datepicker.css';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
