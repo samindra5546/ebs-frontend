@@ -1,0 +1,145 @@
+import React, { useState } from 'react';
+import PageTitle from '../../../../components/SharedLayouts/PageTitle';
+import { useQuery } from '@tanstack/react-query';
+import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
+import PaymentReceivedAllTable from '../../../../components/General/Payment/PaymentReceivedAllTable';
+import TableSearchBar from '../../../../components/Common/TableComponents/TableSearchBar';
+import PaymentAdvanceFilter from '../../../../components/General/Payment/PaymentAdvanceFilter';
+import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
+import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
+import AdvanceFilterIcon from '../../../../components/Common/AdvanceFilter/AdvanceFilterIcon';
+
+const PaymentReceivedAll = () => {
+  const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
+    useUrlPagination();
+
+  const [queryFilters, setQueryFilters] = useState('');
+  const [show, setShow] = useState(false);
+
+  const handleShow = () => {
+    setShow(true);
+  };
+  const handleClose = () => {
+    setShow(false);
+  };
+
+  //.........getting payment Date Option Data.........//
+  const { data: { data: paymentDateOptionData = [] } = {} } = useQuery([
+    '/api/PaymentReceive/GetPaymentDateSelection'
+  ]);
+
+  //.........getting payment Received service Data.........//
+  const { data: { data: serviceData = [] } = {} } = useQuery([
+    '/api/PaymentReceive/GetDropdownForService'
+  ]);
+
+  //.........getting payment Method Data.........//
+  const { data: { data: paymentMethodData = [] } = {} } = useQuery([
+    '/api/PaymentMethod/DropdownForPaymentMethods'
+  ]);
+
+  //.........getting users Data.........//
+  const { data: { data: usersData = [] } = {} } = useQuery([
+    '/api/CommonDropdown/GetUserList'
+  ]);
+  const searchFields = [
+    {
+      label: 'From Date',
+      name: 'FromDate',
+      controller: DatePickerController
+    },
+    {
+      label: 'To Date',
+      name: 'ToDate',
+      controller: DatePickerController
+    },
+    {
+      label: 'Payment Date Selection',
+      name: 'PaymentDateSelection',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: paymentDateOptionData,
+        isClearable: true
+      }
+    },
+    {
+      label: 'Service',
+      name: 'ServiceId',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: serviceData,
+        isClearable: true
+      }
+    },
+    {
+      label: 'Payment Mode',
+      name: 'PaymentMethodId',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: paymentMethodData,
+        isClearable: true
+      }
+    },
+    {
+      label: 'Payment Receive By',
+      name: 'CreateBy',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: usersData,
+        isClearable: true
+      }
+    }
+  ];
+
+  const {
+    data: { data: paymentReceivedAllData = {} } = {},
+    isLoading: paymentReceivedAllLoading,
+    refetch: refetchPaymentReceivedAll
+  } = useQuery(
+    [
+      `/api/PaymentReceive/GetPaymentDetails?BookingOrRequestID=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
+    ],
+    {
+      onSuccess: ({ response = {} }) => {
+        rollbackPageByRecords(response?.totalRecords);
+      }
+    }
+  );
+
+  return (
+    <>
+      <PageTitle activeMenu="Payment Received All" motherMenu="Payment" />
+      <div className="card">
+        <div className="card-header flex-wrap">
+          <h4 className="card-title">Payment Received All</h4>
+          <div className="d-flex gap-2 align-items-center ">
+            <TableSearchBar placeholderText={'Enter booking/Request id'} />
+            <AdvanceFilterIcon
+              show={show}
+              handleShow={handleShow}
+              handleClose={handleClose}
+            />
+          </div>
+        </div>
+        <PaymentAdvanceFilter
+          show={show}
+          searchFields={searchFields}
+          setQueryFilters={setQueryFilters}
+        />
+        <div className="card-body table-container">
+          <PaymentReceivedAllTable
+            data={paymentReceivedAllData}
+            dataLoading={paymentReceivedAllLoading}
+            page={page}
+            setPage={setPage}
+            size={size}
+            setSize={setSize}
+            refetch={refetchPaymentReceivedAll}
+          />
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default PaymentReceivedAll;
