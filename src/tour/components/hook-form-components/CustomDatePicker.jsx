@@ -1,7 +1,7 @@
 import moment from 'moment';
 import React, { Fragment, useState } from 'react';
 import { Controller } from 'react-hook-form';
-import { DatePicker } from 'rsuite';
+import { DatePicker, Button, Stack } from 'rsuite';
 import FormLabel from '../common/FormLabel';
 
 const CustomDatePicker = ({
@@ -68,6 +68,11 @@ const CustomDatePicker = ({
 
             return (
               <Fragment>
+                <div className='d-none'>
+                  <Stack>
+                  <Button></Button>
+                  </Stack>
+                </div>
                 <DatePicker
                   block
                   size="lg"
