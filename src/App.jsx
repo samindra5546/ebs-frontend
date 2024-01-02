@@ -1,6 +1,6 @@
 import { lazy } from '@loadable/component';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import 'rsuite/dist/rsuite-no-reset.min.css';
+// import 'rsuite/dist/rsuite-no-reset.min.css';
 import './scss/main.scss';
 
 //outlets
