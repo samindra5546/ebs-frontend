@@ -90,7 +90,7 @@ const PaymentDetails = ({ control }) => {
                 <input
                   className="form-control"
                   id={`input-${name}`}
-                  value={value}
+                  value={value ?? ''}
                   onChange={() => {}}
                   readOnly
                 />
