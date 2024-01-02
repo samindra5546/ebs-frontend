@@ -22,8 +22,8 @@ import TicketPNRSearchForm from './TicketPNRSearchForm';
 const TicketImportByPNR = () => {
   const [searchBody, setSearchBody] = useState({});
   const { pathname } = useLocation();
+  const { bookingId = '', parentMenu = '' } = useParams();
   const navigate = useNavigate();
-  const { bookingId = '' } = useParams();
 
   const pathSegments = pathname.split('/');
   const lastPath = pathSegments[pathSegments?.length - 1];
@@ -205,15 +205,8 @@ const TicketImportByPNR = () => {
           ? 'TicketStatusUpdateForReIssue'
           : 'TicketStatusUpdateForIssue'
       }`,
-      onSuccess: ({ data }) => {
-        navigate(
-          `/${
-            isReissue ? 'reissued-tickets' : 'manually-issued-tickets'
-          }/invoice-registry/${data?.data?.id}`,
-          {
-            replace: true
-          }
-        );
+      onSuccess: () => {
+        navigate(`/${parentMenu}`, { replace: true });
       }
     });
 
