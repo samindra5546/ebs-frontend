@@ -1,7 +1,7 @@
 import moment from 'moment';
-import React, { Fragment, useState } from 'react';
+import React, { Fragment } from 'react';
 import { Controller } from 'react-hook-form';
-import { DatePicker, Button, Stack } from 'rsuite';
+import { DatePicker } from 'rsuite';
 import FormLabel from '../common/FormLabel';
 
 const CustomDatePicker = ({
@@ -68,11 +68,6 @@ const CustomDatePicker = ({
 
             return (
               <Fragment>
-                <div className='d-none'>
-                  <Stack>
-                  <Button></Button>
-                  </Stack>
-                </div>
                 <DatePicker
                   block
                   size="lg"
@@ -81,7 +76,7 @@ const CustomDatePicker = ({
                   placeholder={
                     dateOnly ? 'DD MMM, YYYY' : 'DD MMM, YYYY - HH:MM'
                   }
-                  // classPrefix="date-picker"
+                  classPrefix="date-picker"
                   format={dateOnly ? 'dd MMM, yyyy' : 'dd MMM, yyyy - HH:mm'}
                   shouldDisableDate={handleDateDisable}
                   value={isValidDate ? dateValue.toDate() : null}
