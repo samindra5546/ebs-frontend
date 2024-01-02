@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -244,14 +243,9 @@ const DynamicDiscount = () => {
       }
     });
 
-  const handleFormSubmit = ({ validFrom, validTo, ...restData }) => {
-    const payload = {
-      ...restData,
-      validFrom: moment(validFrom).format('YYYY-MM-DDTHH:mm'),
-      validTo: moment(validTo).format('YYYY-MM-DDTHH:mm')
-    };
-
-    if (discountForUpdateId) {
+  const handleFormSubmit = (payload) => {
+    if (dynamicDiscountForUpdate?.id) {
+      payload['id'] = dynamicDiscountForUpdate?.id;
       discountUpdate(payload);
     } else {
       discountSubmission(payload);
@@ -447,3 +441,4 @@ const DynamicDiscount = () => {
 };
 
 export default DynamicDiscount;
+
