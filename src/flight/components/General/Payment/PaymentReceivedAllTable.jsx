@@ -85,7 +85,7 @@ const PaymentReceivedAllTable = ({
             title="Email"
             disabled={row?.transactionNumber}
             onClick={() => emailHandler(row?.id)}>
-            <i className="fa-solid fa-paper-plane"></i>
+            <i className="fa-solid fa-envelope"></i>
           </button>
         </div>
       )

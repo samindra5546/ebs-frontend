@@ -8,8 +8,14 @@ import PaymentAdvanceFilter from '../../../../components/General/Payment/Payment
 import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
 import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
 import AdvanceFilterIcon from '../../../../components/Common/AdvanceFilter/AdvanceFilterIcon';
+import { downloadExcelCsvFile } from '../../../../helpers/downloadExelCsvFile';
 
 const PaymentReceivedAll = () => {
+  const [downloadTypes] = useState([
+    { id: 'excel', name: 'Excel' },
+    { id: 'csv', name: 'CSV' }
+  ]);
+  const [donwloadPayload, setDonwloadPayload] = useState({});
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
     useUrlPagination();
 
@@ -106,6 +112,20 @@ const PaymentReceivedAll = () => {
     }
   );
 
+  //download exel/CSV file handler
+  const reportDonwloadhandler = (downloadType) => {
+    downloadExcelCsvFile({
+      payload: {
+        ...donwloadPayload,
+        BookingOrRequestID: searchParam,
+        type: downloadType
+      },
+      apiEndoint: '/api/Report/GetPaymentReceiveDetailsReportNExport',
+      fileName: 'Payment_received_all_reports',
+      type: downloadType
+    });
+  };
+
   return (
     <>
       <PageTitle activeMenu="Payment Received All" motherMenu="Payment" />
@@ -113,6 +133,26 @@ const PaymentReceivedAll = () => {
         <div className="card-header flex-wrap">
           <h4 className="card-title">Payment Received All</h4>
           <div className="d-flex gap-2 align-items-center ">
+            <div className="">
+              <select
+                className="form-select"
+                id="downloadType"
+                name="downloadType"
+                disabled={paymentReceivedAllLoading || !paymentReceivedAllData}
+                // {...register('type')}
+                onChange={(e) => {
+                  reportDonwloadhandler(e.target.value);
+                }}>
+                <option value={''} hidden>
+                  Download as
+                </option>
+                {downloadTypes?.map(({ name = '', id = '' }) => (
+                  <option value={id} key={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
             <TableSearchBar placeholderText={'Enter booking/Request id'} />
             <AdvanceFilterIcon
               show={show}
@@ -125,6 +165,7 @@ const PaymentReceivedAll = () => {
           show={show}
           searchFields={searchFields}
           setQueryFilters={setQueryFilters}
+          setExportPayload={setDonwloadPayload}
         />
         <div className="card-body table-container">
           <PaymentReceivedAllTable

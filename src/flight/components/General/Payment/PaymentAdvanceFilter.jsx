@@ -7,7 +7,8 @@ const PaymentAdvanceFilter = ({
   searchFields = [],
   show = false,
   setQueryFilters = () => {},
-  defaultValues = {}
+  defaultValues = {},
+  setExportPayload = {}
 }) => {
   // hook form initialized
   const { control, handleSubmit, reset, setValue } = useForm();
@@ -21,6 +22,9 @@ const PaymentAdvanceFilter = ({
 
     if (searchQuery) {
       setQueryFilters(searchQuery);
+    }
+    if (data) {
+      setExportPayload(data);
     }
   };
 
