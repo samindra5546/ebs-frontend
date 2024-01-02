@@ -162,9 +162,9 @@ export const VisaServiceCreationStepOne = ({
   });
 
   const feeDefaults = {
-    visaFeePerPerson: 0,
-    serviceChargePerPerson: 0,
-    totalChargePerPersonInWeb: 0
+    visaFeePerPerson: formData?.visaFeePerPerson ?? 0,
+    serviceChargePerPerson: formData?.serviceChargePerPerson ?? 0,
+    totalChargePerPersonInWeb: formData?.totalChargePerPersonInWeb ?? 0
   };
   const [feeValues, setFeeValues] = useState(feeDefaults);
 

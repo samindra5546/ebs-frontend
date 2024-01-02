@@ -40,7 +40,6 @@ const InquirySetup = () => {
       setValue('tourInquiryId', stateData?.selectedData);
       setUrlPath(stateData?.path);
     }
-    setValue('nextReminderDate', moment(new Date()).toDate());
   }, []);
 
   //STYLE
@@ -117,7 +116,7 @@ const InquirySetup = () => {
   const handleInputChange = (inputValue) => {
     setInquiryNumber(inputValue);
     setValue('responseText', '');
-    setValue('nextReminderDate', moment(new Date()).toDate());
+    setValue('nextReminderDate', null);
   };
 
   // single inquiry Response By Id
@@ -159,6 +158,7 @@ const InquirySetup = () => {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');
+        setValue('nextReminderDate', null);
         // If 'Close Inquiry' is selected, update the state variable
         if (watch('inquiryStatus') == 5) {
           setIsClosed(true);
@@ -184,6 +184,9 @@ const InquirySetup = () => {
     });
 
   const onSubmit = (data) => {
+    if (data.inquiryStatus == 5) {
+      setValue('nextReminderDate', moment(new Date()).toDate());
+    }
     const formattedNextReminderDate = moment
       .utc(data?.nextReminderDate || new Date())
       .local()
@@ -449,6 +452,9 @@ const InquirySetup = () => {
                                       htmlFor="nextReminderDate"
                                       className="col-lg-3 col-form-label">
                                       Next Reminder Date
+                                      <span className="text-danger ps-1">
+                                        *
+                                      </span>
                                     </label>
 
                                     <div className="col-lg-4">
@@ -576,9 +582,7 @@ const InquirySetup = () => {
                                         })
                                       : reset({
                                           responseText: '',
-                                          nextReminderDate: moment(
-                                            new Date()
-                                          ).toDate(),
+                                          nextReminderDate: null,
                                           inquiryStatus: 2,
                                           latestResponseRow:
                                             setLatestResponseRow('')
