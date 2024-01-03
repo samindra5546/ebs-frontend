@@ -65,7 +65,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
       countryTagSorts: yup.array().of(
         yup.object().shape({
           tagIdentifierId: yup.string(),
-          displayPosition: yup.string()
+          displayPosition: yup.string().nonNullable("Select a sort order")
         })
       ),
 
