@@ -27,6 +27,11 @@ const VisaBookingSetup = () => {
   const { state } = useLocation();
   const [bookingId, setBookingId] = useState(state?.bookingId);
   const [inquiryNum, setInquiryNum] = useState(null);
+  const [claimData, setClaimData] = useState({
+    amount: null,
+    error: '',
+    id: null
+  });
   const [defaultState, setDefaultState] = useState({
     noOfTravellers: 1,
     totalChargePerPersonInWeb: 0,
@@ -139,6 +144,16 @@ const VisaBookingSetup = () => {
     }
   });
 
+  const { mutate: updateClaimPayment } = useVisaPut(
+    `/visaClaimGeneration/${claimData.id}`,
+    {
+      onSuccess: () => {
+        setClaimData({amount: null, error: "", id: null})
+        refetchPayments();
+      }
+    }
+  );
+
   const { mutate: submitVisaBooking } = useVisaPost('/visaBooking', {
     onSuccess: (data) => {
       setBookingId(data?.data?.data);
@@ -236,19 +251,29 @@ const VisaBookingSetup = () => {
     handler(event);
   };
 
-  const handleClaimPayment = (amount, error) => {
-    if (error) return;
-    if (Number(amount) < 0.01) {
+  const handleClaimPayment = () => {
+    if (claimData.error) return;
+    if (Number(claimData.amount) < 0.01) {
       toast.error('Claim amount must be a positive number');
       return;
     }
-    const payload = {
-      visaBookingId: bookingId,
-      inquiryNumber: inquiryNumber?.inquiryNumber,
-      claimDate: new Date().toISOString(),
-      claimAmount: Number(amount)
-    };
-    claimPayment(payload);
+    if (!claimData.id) {
+      const payload = {
+        visaBookingId: bookingId,
+        inquiryNumber: inquiryNumber?.inquiryNumber,
+        claimDate: new Date().toISOString(),
+        claimAmount: Number(claimData.amount)
+      };
+      claimPayment(payload);
+    } else {
+      const payload = {
+        visaBookingId: bookingId,
+        claimDate: new Date().toISOString(),
+        inquiryNumber: inquiryNum,
+        claimAmount: Number(claimData.amount)
+      };
+      updateClaimPayment(payload);
+    }
   };
 
   const handleSearchInquiry = (newValue, action) => {
@@ -869,7 +894,8 @@ const VisaBookingSetup = () => {
                       <button
                         className="btn btn-primary"
                         type="button"
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.stopPropagation()
                           append({}, { shouldFocus: false });
                         }}>
                         Add Traveler
@@ -890,6 +916,8 @@ const VisaBookingSetup = () => {
               paymentData={payments}
               isPaymentsLoading={isPaymentsLoading}
               country={inquiryNumber?.countryName}
+              claimData={claimData}
+              setClaimData={setClaimData}
               claimPayment={handleClaimPayment}
             />
           )}
