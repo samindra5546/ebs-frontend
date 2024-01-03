@@ -1,6 +1,19 @@
-.rs-date-picker-date {
+.rs-custom-date-picker-date {
   border: 1px solid $primary;
   border-radius: 0.625rem;
+
+  .rs-input-group {
+    border: unset;
+
+    input {
+      border-radius: 0.625rem;
+      z-index: inherit !important;
+    }
+
+    &-addon {
+      z-index: inherit !important;
+    }
+  }
 
   .rs-btn-disabled {
     background-color: #e9ecef !important;
@@ -43,6 +56,7 @@
 
     &-caret.rs-icon,
     &-clean.rs-btn-close {
+      z-index: 0;
       top: 10px;
       height: 18px;
       width: 18px;

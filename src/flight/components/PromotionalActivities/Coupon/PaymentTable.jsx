@@ -19,7 +19,7 @@ const PaymentTable = ({
       <thead>
         <tr>
           <th className="w-50">Payment method </th>
-          <th className="w-50">Bank Bin's</th>
+          <th className="w-50">Bank Bin&apos;s</th>
           <th className="w-25">
             <div>
               <button

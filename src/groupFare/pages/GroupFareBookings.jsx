@@ -31,11 +31,6 @@ const GroupFareBookings = () => {
     '/api/Booking/GetDropdownForPaymentStatus'
   ]);
 
-  const paymentStatusOptions = paymentStatus.map((item) => ({
-    id: item?.id,
-    name: convertToTitleCase(item?.name)
-  }));
-
   const searchFields = [
     {
       name: 'CustomerName',
@@ -62,7 +57,7 @@ const GroupFareBookings = () => {
       name: 'PaymentStatus',
       controller: SelectInputController,
       inputProps: {
-        options: paymentStatusOptions
+        options: paymentStatus
       }
     }
   ];
@@ -148,6 +143,11 @@ const GroupFareBookings = () => {
     {
       field: 'paymentStatusName',
       headerName: 'Payment Status',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'bookingStatusName',
+      headerName: 'Booking Status',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {

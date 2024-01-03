@@ -6,14 +6,14 @@ import { Controller, useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import { getCurrentDateTime } from '../../../utilities/dateFormatter';
-import { formatNum } from '../../../utilities/helperUtils';
 import { validateDate } from '../../../utilities/validationUtils';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import useFlightCreate from '../../hooks/useFlightCreate';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import { formatNum } from '../../../utilities/helperUtils';
 
 const RouteWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -96,6 +96,7 @@ const RouteWiseSalesReport = () => {
       allRoutesReportsDataMutate(payload);
     }
   };
+
 
   const totalSalesAmount = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
@@ -456,3 +457,5 @@ const RouteWiseSalesReport = () => {
 };
 
 export default RouteWiseSalesReport;
+
+

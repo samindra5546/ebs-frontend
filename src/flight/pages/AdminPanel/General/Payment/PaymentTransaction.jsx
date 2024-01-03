@@ -4,8 +4,8 @@ import PageTitle from '../../../../components/SharedLayouts/PageTitle';
 import TableSearchBar from '../../../../components/Common/TableComponents/TableSearchBar';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import { useQuery } from '@tanstack/react-query';
-import PaymentTransactionTable from '../../../../components/Payment/PaymentTransaction/PaymentTransactionTable';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
+import PaymentTransactionTable from '../../../../components/General/Payment/PaymentTransactionTable';
 
 const PaymentTransaction = () => {
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
