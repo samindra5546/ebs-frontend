@@ -4,12 +4,10 @@ import { useTourQuery } from '../../tour-api/tourQueryClient';
 import {
   ActiveInactive,
   CreateOrBackToList,
-  CustomCell,
   DeleteAction,
   EditAction
 } from '../common/CustomTourTableActions';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
-// import { LocationColumns } from '../common/CustomTourTableColumns';
 import TourPageTitle from '../common/TourPageTitle';
 import { useNavigate } from 'react-router-dom';
 import TableCellLargeText from '../common/TableCellLargeText';
@@ -17,7 +15,10 @@ import TableCellLargeText from '../common/TableCellLargeText';
 const LocationListComponent = () => {
   const columnHelper = createColumnHelper();
 
-  const { data, refetch } = useTourQuery(['location-list'], `/locations`);
+  const { data, isLoading, refetch } = useTourQuery(
+    ['location-list'],
+    `/locations`
+  );
 
   const locationActionFn = ({ row }) => {
     const navigate = useNavigate();
@@ -96,12 +97,14 @@ const LocationListComponent = () => {
         pageContent={'Location List : Location'}
       />
       <CreateOrBackToList path="/location" title="Create" refetch={refetch} />
-      <CustomTourTableClient
-        columns={LocationColumns}
-        data={data}
-        title="Location List"
-        refetch={refetch}
-      />
+      {!isLoading && (
+        <CustomTourTableClient
+          columns={LocationColumns}
+          data={data}
+          title="Location List"
+          refetch={refetch}
+        />
+      )}
     </Fragment>
   );
 };

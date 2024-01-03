@@ -14,11 +14,10 @@ const VisaBookingPaymentTabBody = ({
   paymentData,
   country,
   isPaymentsLoading,
-  claimPayment
+  claimPayment,
+  claimData,
+  setClaimData
 }) => {
-  const [claimAmount, setClaimAmount] = useState('');
-  const [claimAmountError, setClaimAmountError] = useState('');
-
   const [defaultState, setDefaultState] = useState({
     visaBookingId: paymentData?.claimGenerationBookingResponse?.id,
     inquiryNumber: paymentData?.claimGenerationBookingResponse?.inquiryNumber,
@@ -75,20 +74,27 @@ const VisaBookingPaymentTabBody = ({
             </div>
             <VisaBookingPaymentClaimTable
               tableData={paymentData?.claimGenerationBookingResponse || []}
-              claimAmount={claimAmount}
-              setClaimAmount={setClaimAmount}
-              claimAmountError={claimAmountError}
-              setClaimAmountError={setClaimAmountError}
+              claimData={claimData}
+              setClaimData={setClaimData}
               clientPaymentFetchLoading={isPaymentsLoading}
             />
+            <div className="d-flex justify-content-end align-items-center gap-2">
+              <button
+              className='btn btn-outline-secondary'
+                onClick={() => setClaimData({amount: null, id: null, error: ""})}
+              >
+                Reset
+              </button>
             <button
               className="btn btn-primary d-block"
               type="button"
-              style={{ marginLeft: 'auto' }}
-              onClick={() => claimPayment(claimAmount, claimAmountError)}
+              onClick={claimPayment}
               disabled={false}>
-              Save
+              {claimData.id ? "Update" : "Save"}
             </button>
+
+
+            </div>
           </div>
         </div>
       </div>
@@ -96,6 +102,7 @@ const VisaBookingPaymentTabBody = ({
         <VisaBookingPaymentHistoryTable
           paymentData={paymentData}
           setRowID={setRowID}
+          setClaimData={setClaimData}
         />
       )}
       {rowId ? (

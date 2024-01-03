@@ -1,5 +1,4 @@
 import React, { Fragment, useState } from 'react';
-import 'react-datepicker/dist/react-datepicker.css';
 
 // Inner Import
 import CommonTable from '../../components/common/CommonTable';

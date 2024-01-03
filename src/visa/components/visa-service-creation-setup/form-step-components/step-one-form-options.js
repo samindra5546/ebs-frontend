@@ -29,7 +29,7 @@ export const schema = yup.object().shape({
   isActive: yup.boolean(),
 
   visaCountryId: yup
-    .number()
+    .number().typeError("Select a Country")
     // .object()
     // .shape({
     //   label: yup.string().notRequired(),

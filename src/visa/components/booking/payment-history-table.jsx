@@ -5,6 +5,7 @@ import { CustomTourTableClient } from '../../../tour/components/common/CustomTou
 
 export const VisaBookingPaymentHistoryTable = ({
   paymentData,
+  setClaimData,
   setRowID = () => {}
 }) => {
   const columnHelper = createColumnHelper();
@@ -16,10 +17,10 @@ export const VisaBookingPaymentHistoryTable = ({
       <div className="text-end">
         {row.row.index == 0 && (
           <button
-            className="btn btn-info shadow btn-xs sharp me-1"
-            type="button"
-            onClick={() => {
-              setRowID(row.getValue());
+          className="btn btn-info shadow btn-xs sharp me-1"
+          type="button"
+          onClick={() => {
+              setClaimData(prevState => ({...prevState, id: row.getValue(), amount: row.row.getValue("claimAmount")}));
             }}>
             <i className="fas fa-pen"></i>
           </button>

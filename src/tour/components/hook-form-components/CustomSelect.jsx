@@ -21,12 +21,15 @@ const CustomSelect = ({
 }) => {
   return (
     <div className="row align-items-center">
-      <div
-        className={
-          labelCls ? labelCls : inlineLabel ? 'col-lg-4' : 'col-lg-12'
-        }>
-        <FormLabel title={label} id={name} required={isRequired} />
-      </div>
+      {!!label && (
+        <div
+          className={
+            labelCls ? labelCls : inlineLabel ? 'col-lg-4' : 'col-lg-12'
+          }>
+          <FormLabel title={label} id={name} required={isRequired} />
+        </div>
+      )}
+
       <div
         className={
           fieldCls ? fieldCls : inlineLabel ? 'col-lg-8' : 'col-lg-12'
