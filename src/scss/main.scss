@@ -65,8 +65,11 @@
 //react-toastify library scss files
 @import './../vendor/react-toastify/scss/main.scss';
 
+// react-datepicker
+@import 'react-datepicker/dist/react-datepicker.css';
+
 // rsuite
-// @import './../vendor/react-suite/rsuite-no-reset.min.css';
+@import './../vendor/react-suite/rsuite-no-reset.min.css';
 
 ////////////////////
 // Global

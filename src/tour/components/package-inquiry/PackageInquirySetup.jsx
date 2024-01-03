@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
 import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
