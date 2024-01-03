@@ -34,9 +34,7 @@ const airline_schema = yup
   .required();
 
 const Airlines = () => {
-  // airline state
-  const [airlineUpdate, setAirlineUpdate] = useState({});
-  // pagination state
+  const [airlineId, setAirlineId] = useState(null);
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   // Airline submit form
@@ -71,6 +69,20 @@ const Airlines = () => {
     }
   );
 
+  // get single airline
+  const { refetch: singleRefetch } = useQuery(
+    [`/api/Airline/Get/${airlineId}`, airlineId],
+    {
+      enabled: !!airlineId,
+      onSuccess: ({ data = {} }) => {
+        setFormValue(data);
+      },
+      onError: ({ response }) => {
+        toast.error(response?.data?.message);
+      }
+    }
+  );
+
   // Post Mutation
   const { mutate: airlinePostMutation, isLoading: airlinePostLoading } =
     useFlightCreate({
@@ -86,7 +98,6 @@ const Airlines = () => {
     useFlightUpdate({
       endpoint: '/api/Airline/Update',
       onSuccess: () => {
-        setAirlineUpdate({});
         refetch();
         reset();
       }
@@ -94,10 +105,10 @@ const Airlines = () => {
 
   // Form submit handler
   const handleFormSubmit = (data) => {
-    if (!airlineUpdate?.id) {
+    if (!airlineId) {
       airlinePostMutation(data);
     } else {
-      data['id'] = airlineUpdate?.id;
+      data['id'] = airlineId;
       airlineUpdateMutation(data);
     }
   };
@@ -115,9 +126,8 @@ const Airlines = () => {
   };
 
   // airline update handler
-  const airlineUpdateHandler = (airline) => {
-    setAirlineUpdate(airline);
-    setFormValue(airline);
+  const airlineUpdateHandler = (airlineId) => {
+    setAirlineId(airlineId);
   };
 
   return (
@@ -132,7 +142,7 @@ const Airlines = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {airlineUpdate?.id ? 'Update' : 'Create'} Airline
+                {airlineId ? 'Update' : 'Create'} Airline
               </h4>
             </div>
             <div className="card-body">
@@ -213,7 +223,7 @@ const Airlines = () => {
                       </div>
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!airlineUpdate?.id ? (
+                          {!airlineId ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -229,11 +239,11 @@ const Airlines = () => {
                             </button>
                           )}
 
-                          {airlineUpdate?.id && (
+                          {airlineId && (
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValue(airlineUpdate);
+                                setFormValue(singleRefetch);
                               }}
                               className="btn btn-info">
                               Reset
@@ -243,10 +253,10 @@ const Airlines = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setAirlineUpdate({});
+                              setAirlineId(null);
                             }}
                             className="btn btn-danger">
-                            {airlineUpdate?.id ? 'Cancel' : 'Reset'}
+                            {airlineId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
@@ -270,6 +280,9 @@ const Airlines = () => {
                 airlineUpdateHandler={airlineUpdateHandler}
                 allAirlinesLoading={allAirlinesLoading}
                 refetch={refetch}
+                reset={reset}
+                airlineId={airlineId}
+                setAirlineId={setAirlineId}
               />
             </div>
           </div>

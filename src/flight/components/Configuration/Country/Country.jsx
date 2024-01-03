@@ -15,7 +15,7 @@ const Country = () => {
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [countryUpdate, setCountryUpdate] = useState('');
+  const [countryId, setCountryId] = useState(null);
 
   //getting country data
   const {
@@ -29,6 +29,17 @@ const Country = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
+      }
+    }
+  );
+
+  //getting single country data
+  const { refetch: singleRefetch } = useQuery(
+    [`/api/Country/Get/${countryId}`],
+    {
+      enabled: !!countryId,
+      onSuccess: ({ data = {} }) => {
+        setFormValues(data);
       }
     }
   );
@@ -48,7 +59,7 @@ const Country = () => {
     useFlightUpdate({
       endpoint: '/api/Country/Update',
       onSuccess: () => {
-        setCountryUpdate(null);
+        setCountryId(null);
         refetch();
         reset();
       }
@@ -95,11 +106,12 @@ const Country = () => {
   });
 
   const formSubmitHandler = (data) => {
-    if (!countryUpdate?.id) {
+    console.log(data);
+    if (!countryId) {
       addCountryMutation({ ...data });
     } else {
       updateCountryMutation({
-        ...countryUpdate,
+        id: countryId,
         ...data
       });
     }
@@ -111,9 +123,8 @@ const Country = () => {
     setValue('nationality', data?.nationality);
   };
 
-  const selectForUpdateHandler = (data) => {
-    setCountryUpdate(data);
-    setFormValues(data);
+  const selectForUpdateHandler = (id) => {
+    setCountryId(id);
 
     setFocus('name');
     window.scrollTo({
@@ -132,7 +143,7 @@ const Country = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {countryUpdate?.id ? 'Update' : 'Create'} Country
+                {countryId ? 'Update' : 'Create'} Country
               </h4>
             </div>
             <div className="card-body">
@@ -219,7 +230,7 @@ const Country = () => {
                       {/* action buttons */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!countryUpdate?.id ? (
+                          {!countryId ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -235,12 +246,12 @@ const Country = () => {
                             </button>
                           )}
 
-                          {countryUpdate?.id && (
+                          {countryId && (
                             <button
                               type="button"
                               className="btn btn-info"
                               onClick={() => {
-                                setFormValues(countryUpdate);
+                                singleRefetch();
                               }}>
                               Reset
                             </button>
@@ -249,10 +260,10 @@ const Country = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setCountryUpdate({});
+                              setCountryId(null);
                             }}
                             className="btn btn-danger">
-                            {countryUpdate?.id ? 'Cancel' : 'Reset'}
+                            {countryId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
@@ -279,6 +290,8 @@ const Country = () => {
                 setSize={setSize}
                 updateHandler={selectForUpdateHandler}
                 refetch={refetch}
+                countryId={countryId}
+                setCountryId={setCountryId}
               />
             </div>
           </div>
