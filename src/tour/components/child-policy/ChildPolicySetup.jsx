@@ -48,21 +48,18 @@ export const ChildPolicySetup = () => {
       policyTypeField: yup.string().required('Policy type is required'),
       maxAge: yup
         .number()
-        .transform(value => (isNaN(value) ? undefined : value))
         .required('Max age is required')
         .typeError('Must be a number')
         .min(1, 'Age must be greater than 0')
         .max(12, 'Max age cannot exceed 12 years'),
       feePercentage: yup
         .number()
-        .transform(value => (isNaN(value) ? undefined : value))
         .typeError('Must be a number')
         .when('policyTypeField', {
           is: 'PARTIAL_FEE',
           then: () =>
             yup
               .number()
-              .transform(value => (isNaN(value) ? undefined : value))
               .typeError('Must be a number')
               .required('Fee percentage is required')
               .min(1, 'Fee percentage cannot be less than 1')
@@ -230,11 +227,13 @@ export const ChildPolicySetup = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <div className="col-lg-2">
+                        <div className="col-lg-4">
                           <FormLabel required title="Child Policy Type" />
                         </div>
                         <div className="col-lg-6">
                           <CustomSelect
+                            hideLabel={true}
+                            fieldCls={'col-lg-12'}
                             control={control}
                             name={'policyTypeField'}
                             options={policyTypes}
@@ -244,11 +243,13 @@ export const ChildPolicySetup = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <div className="col-lg-2">
+                        <div className="col-lg-4">
                           <FormLabel required title="Maximum Age (Year)" />
                         </div>
                         <div className="col-lg-6">
                           <CustomInput
+                            hideLabel={true}
+                            fieldCls={'col-lg-12'}
                             control={control}
                             name="maxAge"
                             placeholder="Enter Max Child Age"
@@ -257,12 +258,14 @@ export const ChildPolicySetup = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <div className="col-lg-2 ">
+                        <div className="col-lg-4">
                           <FormLabel required title=" Fee Percentage" />
                         </div>
 
                         <div className="col-lg-6">
                           <CustomInput
+                            hideLabel={true}
+                            fieldCls={'col-lg-12'}
                             control={control}
                             name="feePercentage"
                             placeholder="Enter Fee Percentage"
