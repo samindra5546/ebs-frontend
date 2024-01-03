@@ -103,10 +103,9 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
             onClick={() => onHoldRequestHandler(row?.supportId)}>
             <i className="fa-solid fa-hand"></i>
           </button>
-          <button
-            className="btn btn-warning shadow btn-xs sharp me-1"
-            title="Hand Over"
-            onClick={() => handOverRequestHandler(row?.supportId)}>
+          <button className="btn btn-primary shadow btn-xs sharp me-1">
+            title="Hand Over" onClick=
+            {() => handOverRequestHandler(row?.supportId)}>
             <i className="fa-solid fa-handshake"></i>
           </button>
 
@@ -264,3 +263,4 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
 };
 
 export default CRMRequestsAssignedTable;
+
