@@ -189,10 +189,8 @@ const InsuranceSupplier = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button
-              className="btn btn-warning shadow btn-xs sharp me-1"
-              title="Edit"
-              onClick={() => setSupplierIdForUpdate(row?.id)}>
+            <button className="btn btn-primary shadow btn-xs sharp me-1">
+              title="Edit" onClick={() => setSupplierIdForUpdate(row?.id)}>
               <i className="fas fa-edit"></i>
             </button>
             <button
@@ -333,3 +331,4 @@ const InsuranceSupplier = () => {
 };
 
 export default InsuranceSupplier;
+
