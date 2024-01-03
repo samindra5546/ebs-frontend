@@ -41,7 +41,7 @@ const CRMCustomerSupportRequests = ({ data = [] }) => {
             {data.map((item = {}, index) => {
               return (
                 <tr key={index}>
-                  <td>{item?.supportId ?? 'N/A'}</td>
+                  <td>{item?.supportCode ?? 'N/A'}</td>
                   <td>
                     {item?.createdDate ? (
                       <>

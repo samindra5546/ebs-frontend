@@ -26,6 +26,7 @@ export const CustomVisaTableClient = ({
   const tableInstance = useReactTable({
     data: data || [],
     columns: columns,
+    manualPagination : !!serverPagination,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),

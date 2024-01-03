@@ -49,11 +49,11 @@ const FareDetails = ({ ticket = {} }) => {
               {ticket?.totalPlatformFeesAmount?.toLocaleString('en-IN') ?? 0}
             </td>
           </tr>
-          <tr className="">
+          {/* <tr className="">
             <td colSpan={5}></td>
             <td>Gateway Charge</td>
             <td>{ticket?.totalGatewayCharge?.toLocaleString('en-IN') ?? 0}</td>
-          </tr>
+          </tr> */}
           <tr className="">
             <td colSpan={5}></td>
             <td>Coupon (-)</td>

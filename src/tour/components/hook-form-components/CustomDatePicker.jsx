@@ -1,5 +1,5 @@
 import moment from 'moment';
-import React, { Fragment, useState } from 'react';
+import React, { Fragment } from 'react';
 import { Controller } from 'react-hook-form';
 import { DatePicker } from 'rsuite';
 import FormLabel from '../common/FormLabel';

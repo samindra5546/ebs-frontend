@@ -33,13 +33,10 @@ const CRMResolvedRequests = () => {
 
   return (
     <>
-      <PageTitle
-        activeMenu="All in-Progress Requests"
-        motherMenu="All Support"
-      />
+      <PageTitle activeMenu="Resolved Requests" motherMenu="All Support" />
       <div className="card">
         <div className="card-header d-flex justify-content-between gap-2">
-          <h4 className="card-title">All in-Progress Requests List</h4>
+          <h4 className="card-title">Resolved Requests List</h4>
           <div className="d-flex gap-2 align-items-center">
             <TableSearchBar placeholderText={'Enter Customer Id'} />
             <CRMAdvanceFilterIcon

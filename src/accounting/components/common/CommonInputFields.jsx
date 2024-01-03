@@ -404,12 +404,12 @@ export const CustomDropdown = ({
       control={control}
       render={({ field: { value, onChange: fieldOnChange, ...rest } }) => {
         const handleOnChange = (e) => {
-          fieldOnChange(e.target.value); // Update the form field value with the selected option
+          fieldOnChange(e?.target?.value); // Update the form field value with the selected option
           getSelectedValue &&
             getSelectedValue(
               optionList?.find(
                 (item) =>
-                  item?.[dataValue].toString() === e.target.value.toString()
+                  item?.[dataValue]?.toString() === e?.target?.value?.toString()
               )
             );
         };
