@@ -1,7 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 import 'react-bootstrap/dist/react-bootstrap';
-import '~rsuite/dist/rsuite-no-reset.min.css'
 import ReactDOM from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
 import App from './App';
