@@ -115,7 +115,7 @@ const PaymentMethodDraggableItem = ({
           <button
             onClick={() => paymentMethodUpdateHandler(paymentMethod?.id)}
             className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-pencil-alt"></i>
+            <i className="fas fa-edit"></i>
           </button>
           <button
             className="btn btn-danger shadow btn-xs sharp"

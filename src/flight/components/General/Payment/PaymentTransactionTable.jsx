@@ -1,15 +1,15 @@
 import React from 'react';
+import Swal from 'sweetalert2';
 import {
   dateFormatter,
   timeFormatter
 } from '../../../../utilities/dateFormatter';
+import copyToClipboard from '../../../helpers/copyToClipboard';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import { tansactionConfirmation } from '../../../helpers/swalConfirmations';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import Swal from 'sweetalert2';
-import { tansactionConfirmation } from '../../../helpers/swalConfirmations';
-import copyToClipboard from '../../../helpers/copyToClipboard';
 
 const PaymentTransactionTable = ({
   data,
@@ -119,15 +119,24 @@ const PaymentTransactionTable = ({
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button
-            className="btn btn-primary shadow btn-xs sharp me-1"
-            title="Assign to me"
-            disabled={row?.transactionNumber}
-            onClick={() =>
-              paymentTransactionHandler(row?.transactionRequestId)
-            }>
-            <i className="fa-solid fa-rotate-right"></i>
-          </button>
+          {!row?.transactionNumber ? (
+            <button
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="Retry transaction"
+              disabled={row?.transactionNumber}
+              onClick={() =>
+                paymentTransactionHandler(row?.transactionRequestId)
+              }>
+              <i className="fa-solid fa-rotate-right"></i>
+            </button>
+          ) : (
+            <button
+              className="btn btn-success shadow btn-xs sharp me-1"
+              title="Retry transaction"
+              disabled>
+              <i className="fa-solid fa-check"></i>
+            </button>
+          )}
         </div>
       )
     }

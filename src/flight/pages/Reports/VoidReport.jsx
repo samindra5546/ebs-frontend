@@ -1,27 +1,29 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useQuery } from '@tanstack/react-query';
-import moment from 'moment';
+import { useMutation } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import {
   dateFormatter,
   getCurrentDateTime,
   timeFormatter
 } from '../../../utilities/dateFormatter';
-import { formatNum } from '../../../utilities/helperUtils';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import moment from 'moment';
+import { formatNum } from '../../../utilities/helperUtils';
+import flightAPI from '../../helpers/flightAPI';
+import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 
 const VoidReport = () => {
-  const { page, size, rollbackPageByRecords } = useUrlPagination();
+  const { page, size } = useUrlPagination();
 
   const [apiUrl, setApiUrl] = useState('');
 
@@ -40,13 +42,23 @@ const VoidReport = () => {
   };
 
   //getting report data
-  const { isLoading: allDataLoading, data: allData } = useQuery(
-    [`/api/Report/GetVoidReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`],
+
+  const {
+    data: { data: allData = {} } = {},
+    mutate: ticketInfoMutation,
+    isLoading: allDataLoading
+  } = useMutation(
+    (payload) => {
+      const searchQuery = Object.entries(payload)
+        .filter((query = []) => Boolean(query[1]))
+        .map(([key, value]) => `${key}=${value}`)
+        .join('&');
+      return flightAPI(
+        `/api/Report/GetVoidReport?PageNumber=${page}&PageSize=${size}&${searchQuery}`
+      );
+    },
     {
-      enabled: !!apiUrl,
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalRecords);
-      }
+      onError: handleOnErrorValidationMessage
     }
   );
 
@@ -85,6 +97,7 @@ const VoidReport = () => {
 
   //onSubmit
   const onSubmit = (data) => {
+    ticketInfoMutation(data);
     const searchQuery = Object.entries(data)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)

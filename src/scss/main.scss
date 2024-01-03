@@ -55,6 +55,17 @@
 */
 
 ////////////////////
+// Vendor
+////////////////////
+@import './../vendor/animate/animate.min.css';
+@import './../vendor/aos/css/aos.min.css';
+@import './../vendor/perfect-scrollbar/css/perfect-scrollbar.css';
+@import './../vendor/metismenu/css/metisMenu.min.css';
+@import './../vendor/react-datepicker/react-datepicker.min.css';
+@import './../vendor/react-suite/rsuite.min.css';
+@import './../vendor/react-phone-input/react-phone-input.min.css';
+
+////////////////////
 // Abstracts
 ////////////////////
 @import './abstracts/abstracts';
@@ -65,12 +76,6 @@
 //react-toastify library scss files
 @import './../vendor/react-toastify/scss/main.scss';
 
-// react-datepicker
-@import 'react-datepicker/dist/react-datepicker.css';
-
-// rsuite
-@import './../vendor/react-suite/rsuite-no-reset.min.css';
-@import './rsuite';
 ////////////////////
 // Global
 ////////////////////
