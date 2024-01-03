@@ -71,9 +71,9 @@ const Organization = () => {
   );
 
   const { data: { data: greetingForUpdate = {} } = {} } = useQuery(
-    [`/api/Organization/Get/${organizationIdForUpdate}`],
+    [`/api/Organization/Get/${organizationIdForUpdate?.id}`],
     {
-      enabled: !!organizationIdForUpdate,
+      enabled: !!organizationIdForUpdate?.id,
       onSuccess: ({ data }) => {
         setFormValues(data);
       }
@@ -102,8 +102,8 @@ const Organization = () => {
             <button
               className="btn btn-warning shadow btn-xs sharp me-1"
               title="Edit"
-              disabled={organizationIdForUpdate === row?.id}
-              onClick={() => setOrganizationIdForUpdate(row?.id)}>
+              disabled={organizationIdForUpdate?.id === row?.id}
+              onClick={() => setOrganizationIdForUpdate(row)}>
               <i className="fas fa-edit"></i>
             </button>
             <button
@@ -139,7 +139,7 @@ const Organization = () => {
       }
     });
 
-  const { mutate: greetingDeleteMutation } = useFlightDelete({
+  const { mutate: deleteMutation } = useFlightDelete({
     endpoint: '/api/Organization/Delete',
     onSuccess: () => {
       allOrganizationRefetch();
@@ -147,8 +147,8 @@ const Organization = () => {
   });
 
   const handleFormSubmit = (data) => {
-    if (organizationIdForUpdate) {
-      data['id'] = organizationIdForUpdate;
+    if (organizationIdForUpdate?.id) {
+      data['id'] = organizationIdForUpdate?.id;
       greetingsUpdateMutation(data);
     } else {
       greetingsCreateMutation(data);
@@ -166,7 +166,8 @@ const Organization = () => {
     const { isConfirmed } = await deleteConfirmation();
     if (!isConfirmed) return;
 
-    greetingDeleteMutation(id);
+    deleteMutation(id);
+    handleFormReset();
   };
 
   //#endregion
@@ -178,7 +179,7 @@ const Organization = () => {
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">
-            {organizationIdForUpdate ? 'Update' : 'Create'} Organization
+            {organizationIdForUpdate?.id ? 'Update' : 'Add'} Organization
           </h4>
         </div>
         <div className="card-body">
@@ -222,3 +223,4 @@ const Organization = () => {
 };
 
 export default Organization;
+
