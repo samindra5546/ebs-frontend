@@ -102,3 +102,8 @@
 // Version Color
 ////////////////////
 @import './layout/version-dark/main';
+
+
+.rs-picker-date .rs-input-group .rs-input{
+    z-index: unset;
+  }
