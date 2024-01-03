@@ -197,10 +197,19 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
     isError: IsError
   } = useGET(API.FinancialDateTransection);
 
+  const {data: branchList} = useGET(`${API.GetBranchesByGLId}?glId=${glCodeId}`, {}, glCodeId ? true : false);
+
   const getSelectedValue = (obj) => {
     setValue('branchValue', obj);
     setAddSameData(false);
   };
+
+
+  function branchPlaceholder(glCodeId, branchList) {
+    if (!glCodeId || (glCodeId && (branchList?.data?.length > 0))) return "Select Branch";
+
+    return "All available brances are mapped";
+  }
 
   // side-effects
   useEffect(() => {
@@ -311,14 +320,15 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     errors={errors}
                     type={'dropdown'}
                     name={'branchName'}
+                    disabled={(glCodeId && (branchList?.data?.length > 0)) ? false : true}
                     control={control}
                     required={true}
-                    asyncOptionsUrl={`${API.GetBranchesByGLId}?glId=${glCodeId}`}
+                    options={branchList?.data ?? []}
                     getSelectedValue={getSelectedValue}
                     dataLabel="code"
                     dataValue="code"
                     fnCustomLabel={fnCustomLabel}
-                    placeholder={'Enter Branch'}
+                    placeholder={branchPlaceholder(glCodeId, branchList)}
                   />
                   {/* <label
                     className="col-lg-4 col-form-label"
@@ -434,6 +444,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                     });
                     localStorage.removeItem('tableData');
                     setTableData([]);
+                    setGLCodeId(null);
                   }}>
                   {CLEAR}
                 </button>
