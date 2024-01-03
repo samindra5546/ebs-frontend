@@ -19,6 +19,7 @@ const BranchTable = ({
   allBranchLoading,
   refetch,
   reset,
+  branchId: branchIdFromParent,
   setBranchId: setBranchIdFromParent
 }) => {
   const [branchId, setBranchId] = useState('');
@@ -115,6 +116,7 @@ const BranchTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => branchUpdateHandler(item)}
+                          disabled={branch_id === branchIdFromParent}
                           className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-edit"></i>
                         </button>

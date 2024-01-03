@@ -117,7 +117,7 @@ const UserTable = ({
           </button>
           <button
             onClick={() => passwordResetHandler(row?.id, row?.userName)}
-            className="btn btn-primary shadow btn-xs sharp me-1">
+            className="btn btn-primary shadow btn-xs sharp me-1"
             title="Password Reset">
             <i className="fas fa-key"></i>
           </button>
