@@ -417,6 +417,8 @@ const Company = () => {
                 refetch={refetch}
                 reset={reset}
                 updateHandler={updateHandler}
+                companyId={companyId}
+                setCompanyId={setCompanyId}
               />
             </div>
           </div>

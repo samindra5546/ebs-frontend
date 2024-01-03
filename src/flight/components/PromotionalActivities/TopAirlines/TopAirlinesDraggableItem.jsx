@@ -71,7 +71,7 @@ const TopAirlinesDraggableItem = ({
           <button
             onClick={() => topAirlineUpdateHandler(topAirline)}
             className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-pencil-alt"></i>
+            <i className="fas fa-edit"></i>
           </button>
           {/* {Boolean(
                       airlineDeleteLoading && airlineId === topAirline?.id

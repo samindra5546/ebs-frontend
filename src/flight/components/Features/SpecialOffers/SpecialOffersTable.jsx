@@ -161,7 +161,7 @@ const SpecialOffersTable = ({
                         <button
                           onClick={() => setSpecialOffersIdFromParent(id)}
                           className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
+                          <i className="fas fa-edit"></i>
                         </button>
                         {deleteLoading && SpecialOfferId === id ? (
                           <Loader deleteLoading />
@@ -193,3 +193,4 @@ const SpecialOffersTable = ({
 };
 
 export default SpecialOffersTable;
+
