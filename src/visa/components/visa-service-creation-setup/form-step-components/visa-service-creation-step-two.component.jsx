@@ -15,7 +15,6 @@ export const VisaServiceCreationStepTwo = ({
   prevStep = () => {}
 }) => {
   const [updatedServiceId, setUpdatedServiceId] = useState(null);
-  const [postUpdateLodaing, setPostUpdateLodaing] = useState(false);
   const navigate = useNavigate();
 
   const {
@@ -38,10 +37,8 @@ export const VisaServiceCreationStepTwo = ({
   const {
     mutate: coutryWiseVisaPostMutate,
     isLoading: coutryWiseVisaPostLoading,
-    status: testStatus
   } = useVisaPost(`/countryWiseVisaService`, {
     onSuccess: (response) => {
-      setPostUpdateLodaing(false);
       navigate('/country-visa-service', {
         state: {
           inheritFromId: response?.data?.data
@@ -57,7 +54,6 @@ export const VisaServiceCreationStepTwo = ({
     isLoading: coutryWiseVisaUpdateLoading
   } = useVisaPut(`/countryWiseVisaService/${updatedServiceId}`, {
     onSuccess: (response) => {
-      setPostUpdateLodaing(false);
     }
   });
 
@@ -79,7 +75,6 @@ export const VisaServiceCreationStepTwo = ({
 
       return updatedData;
     });
-    setPostUpdateLodaing(true);
   });
 
   useEffect(() => {
@@ -88,7 +83,6 @@ export const VisaServiceCreationStepTwo = ({
 
   const [cpEditorData, setCpEditorData] = useState('');
 
-  console.log({ postUpdateLodaing });
   return (
     <div className="card">
       <div className="card-header">
@@ -195,7 +189,7 @@ export const VisaServiceCreationStepTwo = ({
                     Previous
                   </Button>
 
-                  {postUpdateLodaing  ? (
+                  {coutryWiseVisaPostLoading || coutryWiseVisaUpdateLoading  ? (
                     <Button variant="secondary" type="submit" className="px-5">
                       {state ? 'Updating' : 'Saving'}
                     </Button>
