@@ -47,3 +47,15 @@ export const tansactionConfirmation = () => {
     confirmButtonText: 'Yes'
   });
 };
+
+export const emailConfirmation = () => {
+  return Swal.fire({
+    title: 'Are you sure ?',
+    text: 'Do you want send to the customer',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#9568FF',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Yes, send it!'
+  });
+};

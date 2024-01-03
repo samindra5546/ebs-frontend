@@ -86,7 +86,7 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                                   size="lg"
                                   editable={false}
                                   placeholder="DD MMM, YYYY - HH:MM"
-                                  classPrefix="date-picker"
+                                  classPrefix="custom-date-picker"
                                   format={'dd MMM, yyyy - HH:mm'}
                                   value={
                                     dateValue.isValid()
@@ -136,7 +136,7 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                                   size="lg"
                                   editable={false}
                                   placeholder="DD MMM, YYYY - HH:MM"
-                                  classPrefix="date-picker"
+                                  classPrefix="custom-date-picker"
                                   format={'dd MMM, yyyy - HH:mm'}
                                   value={
                                     dateValue.isValid()

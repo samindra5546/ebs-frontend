@@ -1,12 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { getCurrentDateTime } from '../../../../utilities/dateFormatter';
-import { validateDate } from '../../../../utilities/validationUtils';
+import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
 import PageTitle from '../../SharedLayouts/PageTitle';
@@ -39,6 +40,18 @@ const Coupon = () => {
     }
   );
 
+  //.........getting single coupon data.........//
+  const { data: { data: couponSingleData = {} } = {} } = useQuery(
+    [`/api/Coupon/Get/${couponId}`],
+    {
+      enabled: !!couponId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      }
+    }
+  );
+
   //.........getting payment Method data.........//
   const { data: { data: paymentMethodOptions = [] } = {} } = useQuery([
     '/api/PaymentMethod/DropdownForPaymentMethods'
@@ -54,7 +67,7 @@ const Coupon = () => {
   let flighTypesId = flighTypes?.map((item = {}) => item?.id);
 
   //coupon create validation schema
-  const couponCreateSchema = yup.object({
+  const couponSchema = yup.object({
     code: yup
       .string()
       .trim()
@@ -77,18 +90,23 @@ const Coupon = () => {
       .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.')
       .min(1, 'Must be greater than zero.')
-      .max(50, 'Must be lower than 50 percent.'),
+      .max(50, 'Must be lower than 50 percent.')
+      .test({
+        name: 'is-decimal',
+        message: 'Should have at most two decimal places',
+        test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+      }),
     maximumDiscountAmount: yup
-      .string()
+      .number()
+      .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.')
-      .matches(
-        /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/,
-        'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
-      ),
-    validFrom: validateDate().required('Valid From is required'),
-    validTo: validateDate()
-      .required('Valid To is required')
-      .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
+      .min(1, 'Must be greater than zero.')
+      .max(20000, 'Must be lower than 20000 percent.')
+      .test({
+        name: 'is-decimal',
+        message: 'Should have at most two decimal places',
+        test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+      }),
     couponPaymentMethods: yup
       .array()
       .of(
@@ -120,6 +138,11 @@ const Coupon = () => {
       )
   });
 
+  const couponSchemaWithDate = validAndActivationValidationSchemaInject(
+    couponSchema,
+    couponSingleData
+  );
+
   // coupon submit form
   const {
     register,
@@ -132,7 +155,7 @@ const Coupon = () => {
     formState: { errors }
   } = useForm({
     mode: 'all',
-    resolver: yupResolver(couponCreateSchema),
+    resolver: yupResolver(couponSchemaWithDate),
     defaultValues: {
       couponPaymentMethods: [
         {
@@ -178,18 +201,6 @@ const Coupon = () => {
       }
     );
 
-  //.........getting single coupon data.........//
-  const { data: couponSingleData, refetch: singleDataRefetch } = useQuery(
-    [`/api/Coupon/Get/${couponId}`],
-    {
-      enabled: !!couponId,
-      cacheTime: 0,
-      onSuccess: ({ data }) => {
-        setFormValues(data);
-      }
-    }
-  );
-
   //.........getting  payment Method card information data.........//
   const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForBankBinInfo'
@@ -198,7 +209,6 @@ const Coupon = () => {
   const setFormValues = (data) => {
     reset();
     setFocus('code');
-    setValue('id', data?.id);
     setValue('code', data.code);
     setValue('discountRate', `${data.discountRate}`);
     setValue('maximumDiscountAmount', parseFloat(data.maximumDiscountAmount));
@@ -211,19 +221,19 @@ const Coupon = () => {
     setValue('activationEnd', data.activationEnd);
     setValue('flightType', data.flightType);
     setValue('description', data.description);
-    setValue(
-      'couponPaymentMethods',
-      data.couponPaymentMethods.map((item) => {
-        return {
-          ...item,
-          couponBankBinInfos: item.couponBankBinInfos.map((bin) => {
-            return paymentMethodBankInfo.find(
-              (item) => item.id === bin.bankBinInfoId
-            );
-          })
-        };
-      })
-    );
+
+    const methods = data.couponPaymentMethods.map((item) => {
+      return {
+        ...item,
+        couponBankBinInfos: item.couponBankBinInfos.map((bin) => {
+          return paymentMethodBankInfo.find(
+            (item) => item.id === bin.bankBinInfoId
+          );
+        })
+      };
+    });
+
+    setValue('couponPaymentMethods', methods);
 
     setFocus('code');
     window.scrollTo({
@@ -397,7 +407,6 @@ const Coupon = () => {
                         <div className="col-lg-6">
                           <div className="form-check form-switch">
                             <input
-                              defaultChecked
                               className="form-check-input"
                               type="checkbox"
                               role="switch"
@@ -409,6 +418,12 @@ const Coupon = () => {
                               htmlFor="isActive">
                               Active
                             </label>
+
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors.isActive?.message}
+                              </p>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -428,15 +443,14 @@ const Coupon = () => {
                             id="val-validFrom"
                             name={'validFrom'}
                             control={control}
-                            min={
-                              !couponId
-                                ? getCurrentDateTime()
-                                : couponSingleData?.validFrom
-                            }
+                            readOnly={moment(
+                              couponSingleData?.validFrom
+                            ).isBefore(moment())}
+                            min={getCurrentDateTime()}
                           />
                         </div>
                       </div>
-                      {/* valid To input */}
+                      {/* Valid to date input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -449,6 +463,9 @@ const Coupon = () => {
                             id="val-validTo"
                             name={'validTo'}
                             control={control}
+                            readOnly={moment(
+                              couponSingleData?.validTo
+                            ).isBefore(moment())}
                             min={watch('validFrom') || getCurrentDateTime()}
                           />
                         </div>
@@ -466,6 +483,10 @@ const Coupon = () => {
                             id="val-activationStart"
                             name={'activationStart'}
                             control={control}
+                            readOnly={moment(
+                              couponSingleData?.activationStart ??
+                                couponSingleData?.validFrom
+                            ).isBefore(moment())}
                             min={getCurrentDateTime()}
                             max={watch('validFrom')}
                           />
@@ -483,34 +504,15 @@ const Coupon = () => {
                             id="val-activationEnd"
                             name={'activationEnd'}
                             control={control}
+                            readOnly={moment(
+                              couponSingleData?.activationEnd ??
+                                couponSingleData?.validTo
+                            ).isBefore(moment())}
                             min={
                               watch('activationStart') || getCurrentDateTime()
                             }
                             max={watch('validTo')}
                           />
-                        </div>
-                      </div>
-                      {/* Description input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-description">
-                          Description
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <textarea
-                            className="form-txtarea form-control"
-                            id="val-description"
-                            name="val-description"
-                            rows="6"
-                            placeholder="Enter description"
-                            {...register('description')}></textarea>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.description?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -555,7 +557,7 @@ const Coupon = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                singleDataRefetch();
+                                setFormValues(couponSingleData);
                               }}
                               className="btn btn-info">
                               Reset

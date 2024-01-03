@@ -119,7 +119,7 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
           <button
             onClick={() => setId(row?.id)}
             className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-pencil-alt"></i>
+            <i className="fas fa-edit"></i>
           </button>
 
           {b2cServiceDeleteLoading && b2cDeleteServiceId === row?.id ? (
@@ -178,3 +178,4 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
 };
 
 export default B2CServiceTable;
+
