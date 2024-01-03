@@ -1,12 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
-import { validateDate } from '../../../../utilities/validationUtils';
+import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
@@ -117,18 +116,23 @@ const dynamicDiscountSchema = yup.object().shape({
     .typeError('The field cannot be left blank.')
     .required('The field cannot be left blank.')
     .min(1, 'Must be greater than zero.')
-    .max(50, 'Must be lower than 50 percent.'),
+    .max(50, 'Must be lower than 50 percent.')
+    .test({
+      name: 'is-decimal',
+      message: 'Should have at most two decimal places',
+      test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+    }),
   maximumDiscountAmount: yup
-    .string()
+    .number()
+    .typeError('The field cannot be left blank.')
     .required('The field cannot be left blank.')
-    .matches(
-      /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/,
-      'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
-    ),
-  validFrom: validateDate().required('Valid From is required'),
-  validTo: validateDate()
-    .required('Valid To is required')
-    .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
+    .min(1, 'Must be greater than zero.')
+    .max(20000, 'Must be lower than 20000 percent.')
+    .test({
+      name: 'is-decimal',
+      message: 'Should have at most two decimal places',
+      test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+    }),
   isActive: yup.boolean().required('isActive is required'),
   remarks: yup.string()
 });
@@ -153,11 +157,6 @@ const DynamicDiscount = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
-    mode: 'all',
-    resolver: yupResolver(dynamicDiscountSchema)
-  });
-
   const {
     refetch: refetchAllDynamicDiscounts,
     isLoading: isAllDynamicDiscountsLoading,
@@ -179,6 +178,17 @@ const DynamicDiscount = () => {
       enabled: !!discountForUpdateId
     }
   );
+
+  const dynamicDiscountSchemaWithDates =
+    validAndActivationValidationSchemaInject(
+      dynamicDiscountSchema,
+      dynamicDiscountForUpdate
+    );
+
+  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
+    mode: 'all',
+    resolver: yupResolver(dynamicDiscountSchemaWithDates)
+  });
 
   const setFormValues = () => {
     setActiveFields({
@@ -233,14 +243,9 @@ const DynamicDiscount = () => {
       }
     });
 
-  const handleFormSubmit = ({ validFrom, validTo, ...restData }) => {
-    const payload = {
-      ...restData,
-      validFrom: moment(validFrom).format('YYYY-MM-DDTHH:mm'),
-      validTo: moment(validTo).format('YYYY-MM-DDTHH:mm')
-    };
-
-    if (discountForUpdateId) {
+  const handleFormSubmit = (payload) => {
+    if (dynamicDiscountForUpdate?.id) {
+      payload['id'] = dynamicDiscountForUpdate?.id;
       discountUpdate(payload);
     } else {
       discountSubmission(payload);
@@ -436,3 +441,4 @@ const DynamicDiscount = () => {
 };
 
 export default DynamicDiscount;
+

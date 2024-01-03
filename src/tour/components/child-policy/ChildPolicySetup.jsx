@@ -227,11 +227,13 @@ export const ChildPolicySetup = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <div className="col-lg-2">
+                        <div className="col-lg-4">
                           <FormLabel required title="Child Policy Type" />
                         </div>
                         <div className="col-lg-6">
                           <CustomSelect
+                            hideLabel={true}
+                            fieldCls={'col-lg-12'}
                             control={control}
                             name={'policyTypeField'}
                             options={policyTypes}
@@ -241,29 +243,33 @@ export const ChildPolicySetup = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <div className="col-lg-2">
+                        <div className="col-lg-4">
                           <FormLabel required title="Maximum Age (Year)" />
                         </div>
                         <div className="col-lg-6">
                           <CustomInput
+                            hideLabel={true}
+                            fieldCls={'col-lg-12'}
                             control={control}
                             name="maxAge"
                             placeholder="Enter Max Child Age"
-                            type="number"
+                            type="text"
                           />
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <div className="col-lg-2 ">
+                        <div className="col-lg-4">
                           <FormLabel required title=" Fee Percentage" />
                         </div>
 
                         <div className="col-lg-6">
                           <CustomInput
+                            hideLabel={true}
+                            fieldCls={'col-lg-12'}
                             control={control}
                             name="feePercentage"
                             placeholder="Enter Fee Percentage"
-                            type="number"
+                            type="text"
                             conditions={{
                               disabled:
                                 !isFeeApplicable ||

@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useRef, useState } from 'react';
-import 'react-datepicker/dist/react-datepicker.css';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import {
   useTourPost,

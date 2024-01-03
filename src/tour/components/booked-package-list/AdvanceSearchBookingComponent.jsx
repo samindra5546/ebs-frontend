@@ -11,7 +11,10 @@ export const AdvanceSearchBookingComponent = ({
   setIsModalOpen,
   setSearchState,
   setIsDateSelected,
+  bookingDateSelected,
+  inquiryDateSelected,
   setBookingDateSelected,
+  setInquiryDateSelected,
   bookingNumbers = [],
   inquiryNumbers = [],
   inquiryLocations = [],
@@ -178,19 +181,18 @@ export const AdvanceSearchBookingComponent = ({
                   <Controller
                     name="isBookingDate"
                     control={control}
-                    render={({ field: { value, onChange } }) => (
+                    render={({ field: { onChange } }) => (
                       <div>
                         <div className="form-check form-check-inline cursor-pointer">
                           <input
                             className="form-check-input me-0"
                             type="radio"
-                            value={false}
-                            defaultChecked={false}
-                            checked={value === false}
+                            checked={inquiryDateSelected}
                             onChange={() => {
                               onChange(false);
                               setIsDateSelected(true);
-                              setBookingDateSelected(true);
+                              setInquiryDateSelected(true);
+                              setBookingDateSelected(false);
                             }}
                             id="isBookingDate1"
                           />
@@ -204,13 +206,12 @@ export const AdvanceSearchBookingComponent = ({
                           <input
                             className="form-check-input me-0"
                             type="radio"
-                            value={true}
-                            checked={value === true}
-                            defaultChecked={false}
+                            checked={bookingDateSelected}
                             onChange={() => {
                               onChange(true);
                               setIsDateSelected(true);
-                              setBookingDateSelected(false);
+                              setBookingDateSelected(true);
+                              setInquiryDateSelected(false);
                             }}
                             id="isBookingDate2"
                           />

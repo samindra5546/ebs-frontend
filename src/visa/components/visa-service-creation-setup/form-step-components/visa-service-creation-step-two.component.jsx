@@ -36,7 +36,7 @@ export const VisaServiceCreationStepTwo = ({
   //save visa service mutate
   const {
     mutate: coutryWiseVisaPostMutate,
-    isLoading: coutryWiseVisaPostLoading
+    isLoading: coutryWiseVisaPostLoading,
   } = useVisaPost(`/countryWiseVisaService`, {
     onSuccess: (response) => {
       navigate('/country-visa-service', {
@@ -51,12 +51,14 @@ export const VisaServiceCreationStepTwo = ({
   // update visa service mutate
   const {
     mutate: coutryWiseVisaUpdateMutate,
-    isLoading: ccoutryWiseVisaUpdateLoading
+    isLoading: coutryWiseVisaUpdateLoading
   } = useVisaPut(`/countryWiseVisaService/${updatedServiceId}`, {
-    onSuccess: (response) => {}
+    onSuccess: (response) => {
+    }
   });
 
   const onSubmit = handleSubmit((data) => {
+    
     setFormData((prevFormData) => {
       const updatedData = {
         ...prevFormData,
@@ -68,7 +70,7 @@ export const VisaServiceCreationStepTwo = ({
       {
         !state
           ? !coutryWiseVisaPostLoading && coutryWiseVisaPostMutate(newObj)
-          : !ccoutryWiseVisaUpdateLoading && coutryWiseVisaUpdateMutate(newObj);
+          : !coutryWiseVisaUpdateLoading && coutryWiseVisaUpdateMutate(newObj);
       }
 
       return updatedData;
@@ -80,6 +82,7 @@ export const VisaServiceCreationStepTwo = ({
   }, []);
 
   const [cpEditorData, setCpEditorData] = useState('');
+
   return (
     <div className="card">
       <div className="card-header">
@@ -185,9 +188,16 @@ export const VisaServiceCreationStepTwo = ({
                     onClick={prevStep}>
                     Previous
                   </Button>
-                  <Button variant="secondary" type="submit" className="px-5">
-                    {state ? 'Update' : 'Save'}
-                  </Button>
+
+                  {coutryWiseVisaPostLoading || coutryWiseVisaUpdateLoading  ? (
+                    <Button variant="secondary" type="submit" className="px-5">
+                      {state ? 'Updating' : 'Saving'}
+                    </Button>
+                  ) : (
+                    <Button variant="secondary" type="submit" className="px-5">
+                      {state ? 'Update' : 'Save'}
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>

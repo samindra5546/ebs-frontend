@@ -145,7 +145,7 @@ const SpecialCouponTable = ({
                         <button
                           onClick={() => couponUpdateHandler(coupon_id)}
                           className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
+                          <i className="fas fa-edit"></i>
                         </button>
                         {couponDeleteLoading && couponId === coupon_id ? (
                           <Loader couponDeleteLoading />

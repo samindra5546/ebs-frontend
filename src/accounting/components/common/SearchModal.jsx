@@ -21,7 +21,10 @@ const ShowSearchList = ({
   size,
   setSize,
   page,
-  setPage
+  searchPage,
+  setPage,
+  setSearchPage,
+  search
 }) => {
   const handleEdit = (item) => {
     getItemFromParentGlTable(item, 'setData');
@@ -40,7 +43,8 @@ const ShowSearchList = ({
     {
       icon: <AiOutlineSelect color="#610EC8" fontWeight={'800'} size={16} />,
       handler: handleEdit,
-      bgColor: '#EDE1FC'
+      bgColor: '#EDE1FC',
+      tooltip: 'select'
     }
   ];
 
@@ -52,8 +56,8 @@ const ShowSearchList = ({
           data={tableData}
           isLoading={isLoading}
           actionIcons={actionIcons}
-          page={page}
-          setPage={setPage}
+          page={search ? searchPage : page}
+          setPage={search ? setSearchPage : setPage}
           size={size}
           setSize={setSize}
           refetch={refetch}
@@ -83,6 +87,7 @@ const SearchModal = ({
   status
 }) => {
   const [page, setPage] = useState(1);
+  const [searchPage, setSearchPage] = useState(1);
   const [search, setSearch] = useState(false);
   const [pagesize, setSize] = useState(10);
   const [params, setParams] = useState(null);
@@ -110,8 +115,9 @@ const SearchModal = ({
   } = useGET(
     API.GetChartOfAccountForSearching +
       `?accountCriteria=${criteria}
-      &pageNumber=${search ? 1 : page}
+      &pageNumber=${search ? searchPage : page}
       &pageSize=${pagesize}
+      ${criteria === "c" ? "&showHeadOffice=true" : ''}
     ` +
       `${params ? params : ''}`
   );
@@ -121,8 +127,10 @@ const SearchModal = ({
 
     if (accountType || accountName || categoryId || accountNo) {
       setSearch(true);
+      setSearchPage(1);
     } else {
       setSearch(false);
+      setSearchPage(1);
     }
 
     const queryParams =
@@ -137,6 +145,8 @@ const SearchModal = ({
   const resetClose = () => {
     reset();
     setParams('');
+    setPage(1)
+    setSearchPage(1)
   };
 
   return (
@@ -328,8 +338,11 @@ const SearchModal = ({
         tableData={searchData?.data}
         onClose={onClose}
         reset={reset}
+        search={search}
         page={page}
+        searchPage={searchPage}
         setPage={setPage}
+        setSearchPage={setSearchPage}
         size={pagesize}
         setSize={setSize}
         isLoading={isLoading}

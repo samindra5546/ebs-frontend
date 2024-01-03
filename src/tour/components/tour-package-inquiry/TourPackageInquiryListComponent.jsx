@@ -24,6 +24,7 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { AdvanceSearchComponentForInquiry } from '../tour-inquiry/AdvanceSearchComponentForInquiry';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
+import { customerTypeMapping, statusMapping } from '../common/CommonTypes';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -183,14 +184,6 @@ const TourPackageInquiryListComponent = () => {
     toDate: null
   };
 
-  const statusMapping = {
-    New: 'Pending',
-    Lead: 'Reminder',
-    Declined: 'Declined',
-    Closed: 'Closed',
-    Booked: 'Booked'
-  };
-
   const {
     handleSubmit,
     control,
@@ -209,15 +202,23 @@ const TourPackageInquiryListComponent = () => {
     setIsSearchOn(false);
   };
 
-  const { mutate, data: tourPackageInquiries } = useTourPost(
+  const {
+    mutate,
+    data: tourPackageInquiries,
+    isLoading: tourPackageInquiriesLoading
+  } = useTourPost(
     `/tourInquiries/tourPackageInquiries/search?page=${page}&size=${size}
     &isUmrah=${hajjUmrahPackage}`,
     {
       isDisableToaster: true,
       onSuccess: (data) => {
-        const { content, ...rest } = data?.data;
-        setPagination(rest);
-        setIsModalOpen(false);
+        if (data?.data) {
+          const { content, ...rest } = data?.data;
+          setPagination(rest);
+          if (isSearchOn) {
+            setIsModalOpen(false);
+          }
+        }
       }
     }
   );
@@ -403,7 +404,7 @@ const TourPackageInquiryListComponent = () => {
       cell: ({ row }) => {
         return (
           <div className="class-for-name d-flex gap-1 justify-content-center">
-            {row.original.inquiryStatus}
+            {customerTypeMapping[row.original.inquiryStatus]}
           </div>
         );
       }
@@ -482,6 +483,14 @@ const TourPackageInquiryListComponent = () => {
         </Button>
       </div>
       <div>
+        {!tourPackageInquiriesLoading && (
+          <CustomTourTableClient
+            columns={PackageInquiryColumns}
+            data={tourPackageInquiries?.data?.content || []}
+            title="Tour Package Inquiry List"
+            serverPagination={true}
+          />
+        )}
         <AdvanceSearchComponentForInquiry
           isModalOpen={isModalOpen}
           setIsModalOpen={setIsModalOpen}
@@ -498,12 +507,6 @@ const TourPackageInquiryListComponent = () => {
           handleSubmit={handleSubmit}
           onSubmit={onSubmit}
           errors={errors}
-        />
-        <CustomTourTableClient
-          columns={PackageInquiryColumns}
-          data={tourPackageInquiries?.data?.content || []}
-          title="Tour Package Inquiry List"
-          serverPagination={true}
         />
       </div>
     </Fragment>

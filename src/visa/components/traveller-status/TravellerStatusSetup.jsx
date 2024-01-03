@@ -1,6 +1,5 @@
 import moment from 'moment';
 import React, {Fragment, useEffect, useRef, useState} from 'react';
-import 'react-datepicker/dist/react-datepicker.css';
 import TourPageTitle from "../../../tour/components/common/TourPageTitle";
 import {useVisaPut, useVisaQuery} from "../../visa-api/visaQueryClient";
 import {TravellerStatusTable} from "./TravellerStatusTable";

@@ -1,27 +1,47 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
-import Swal from 'sweetalert2';
 import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
-import { prettyDateTime } from '../../../../../utilities/dateFormatter';
+import { dateFormatter } from '../../../../../utilities/dateFormatter';
 import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
 import PageTitle from '../../../../components/SharedLayouts/PageTitle';
 import FilterFormBuilder from '../../../../../common/components/FormComponents/FilterFormBuilder';
 import CustomTable from '../../../../components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../../components/Common/TableComponents/TablePagination';
 import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
+import { downloadExcelCsvFile } from '../../../../helpers/downloadExelCsvFile';
 
 const PaymentSummaryReport = () => {
-  const [queryFilters, setQueryFilters] = useState();
-  const [paymnetId, setPaymentId] = useState(null);
-  console.log(paymnetId);
+  const [queryFilters, setQueryFilters] = useState('serviceId=0');
   const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   const { data: { data: allServices = [] } = {} } = useQuery([
-    '/api/Payment/allServices'
+    '/api/PaymentReceive/GetDropdownForService'
   ]);
   const { data: { data: allStatus = [] } = {} } = useQuery([
-    '/api/Payment/allStatus'
+    '/api/PaymentReceive/GetDropdownForPaymentStatus'
   ]);
+
+  const [downloadTypes] = useState([
+    { id: 'excel', name: 'Excel' },
+    { id: 'csv', name: 'CSV' }
+  ]);
+
+  const keyValuePairs = queryFilters.split('&');
+  const resultObject = {};
+  keyValuePairs.forEach((pair) => {
+    const [key, value] = pair.split('=');
+    resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
+  });
+
+  //download exel/CSV file handler
+  const reportDonwloadhandler = (downloadType) => {
+    downloadExcelCsvFile({
+      payload: { ...resultObject, type: downloadType },
+      apiEndoint: '/api/Report/GetPaymentSummaryReportNExport',
+      fileName: 'PaymentSummaryReport',
+      type: downloadType
+    });
+  };
 
   const tableColumns = [
     {
@@ -32,69 +52,52 @@ const PaymentSummaryReport = () => {
       renderCell: ({ index }) => index + 1
     },
     {
-      field: 'bookingId'
-    },
-    {
-      field: 'bookingDate',
-      renderCell: ({ value }) => prettyDateTime(value, true)
+      field: 'requestCode',
+      headerName: 'bookingId'
     },
     {
       field: 'serviceName'
     },
     {
       field: 'bookingDate',
-      renderCell: ({ value }) => prettyDateTime(value, true)
+      renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
       field: 'supplierName'
     },
     {
-      field: 'numberOfTravellers'
+      field: 'numberOfTravelers'
     },
     {
       field: 'customerName',
       headerName: 'Name of Customer (Booking)'
     },
     {
-      field: 'contact',
+      field: 'phone',
       headerName: 'Contact Info (Booking)'
     },
     {
-      field: 'totalServiceAmount'
+      field: 'netInvoiceAmount',
+      headerName: 'totalServiceAmount'
     },
     {
-      field: 'totalPaid'
+      field: 'totalPaidAmount',
+      headerName: 'Total Paid'
     },
     {
-      field: 'totalDue'
+      field: 'totalDueAmount',
+      headerName: 'totalDue'
     },
     {
-      field: 'supplierPayment'
+      field: 'totalSupplierCost',
+      headerName: 'supplierPayment'
     },
     {
       field: 'grossMargin'
     },
     {
-      field: 'status'
-    },
-    {
-      field: 'action',
-      headerClasses: 'text-center sticky-col-right w-10',
-      bodyClasses: 'text-center sticky-col-right',
-      renderCell: ({ row }) => {
-        return (
-          !row?.isCashReceived && (
-            <div className="d-flex gap-1 justify-content-center">
-              <button
-                className="btn btn-secondary shadow btn-xs sharp me-1"
-                title="Mark As Payment"
-                onClick={() => handleIPaymentUpdate(row?.id)}>
-                <i className="fa-solid fa-money-check-dollar"></i>
-              </button>
-            </div>
-          )
-        );
-      }
+      field: 'paymentStatus',
+      headerName: 'Status'
     }
   ];
 
@@ -110,20 +113,31 @@ const PaymentSummaryReport = () => {
       }
     },
     {
-      name: 'requestId',
+      name: 'BookingOrRequestID',
       inputProps: {
         required: true
       }
     },
     {
-      name: 'bookingDate',
+      name: 'fromDate',
+      headerName: 'From Date (Booking)',
       controller: DatePickerController,
       inputProps: {
-        required: true
+        required: true,
+        dateOnly: true
       }
     },
     {
-      name: 'status',
+      name: 'toDate',
+      headerName: 'To Date (Boooking)',
+      controller: DatePickerController,
+      inputProps: {
+        required: true,
+        dateOnly: true
+      }
+    },
+    {
+      name: 'BookingStatus',
       controller: ReactSelectInputController,
       inputProps: {
         options: allStatus,
@@ -137,7 +151,7 @@ const PaymentSummaryReport = () => {
     isLoading: allCodPaymentLoading
   } = useQuery(
     [
-      `/api/CashOnDeliveryPaymentReceive/GetPaymentReceiveList?PageNumber=${page}&PageSize=${size}&${queryFilters}`,
+      `/api/PaymentReceive/GetPaymentSummaryReport?PageNumber=${page}&PageSize=${size}&${queryFilters}`,
       queryFilters
     ],
     {
@@ -147,26 +161,6 @@ const PaymentSummaryReport = () => {
     }
   );
 
-  const handleIPaymentUpdate = async (id) => {
-    if (!id) return;
-    setPaymentId(id);
-
-    const { isConfirmed } = await Swal.fire({
-      title: 'Do you want to mark this payment as received?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#9568FF',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes',
-      cancelButtonText: 'No'
-    });
-
-    if (isConfirmed) {
-      //   await mutationAync();
-    }
-    setPaymentId(null);
-  };
-
   return (
     <div>
       <PageTitle activeMenu="Payment Summary Report" motherMenu="Payment" />
@@ -175,6 +169,28 @@ const PaymentSummaryReport = () => {
         <div className="card-header d-block">
           <div className="d-flex justify-content-between gap-2">
             <h4 className="card-title">Payment Summary Report</h4>
+            <div className="form-group  d-flex gap-2">
+              <div className="">
+                <select
+                  className="form-select"
+                  id="downloadType"
+                  name="downloadType"
+                  disabled={!allCodPaymentData?.data}
+                  value={''}
+                  onChange={(e) => {
+                    reportDonwloadhandler(e.target.value);
+                  }}>
+                  <option value={''} hidden>
+                    Download As
+                  </option>
+                  {downloadTypes?.map(({ name = '', id = '' }) => (
+                    <option value={id} key={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
           </div>
           <FilterFormBuilder
             show={true}
@@ -201,5 +217,4 @@ const PaymentSummaryReport = () => {
 };
 
 export default PaymentSummaryReport;
-
 
