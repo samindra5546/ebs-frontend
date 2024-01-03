@@ -525,7 +525,10 @@ const BookedPackageListComponent = () => {
       header: () => <span>Due Amount</span>
     }),
     columnHelper.accessor('paymentStatus', {
-      header: () => <span>Status</span>
+      header: () => <span>Payment Status</span>
+    }),
+    columnHelper.accessor('bookingStatus', {
+      header: () => <span>Booking Status</span>
     }),
 
     columnHelper.accessor('id', {

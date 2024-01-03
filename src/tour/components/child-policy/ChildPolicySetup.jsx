@@ -48,18 +48,21 @@ export const ChildPolicySetup = () => {
       policyTypeField: yup.string().required('Policy type is required'),
       maxAge: yup
         .number()
+        .transform(value => (isNaN(value) ? undefined : value))
         .required('Max age is required')
         .typeError('Must be a number')
         .min(1, 'Age must be greater than 0')
         .max(12, 'Max age cannot exceed 12 years'),
       feePercentage: yup
         .number()
+        .transform(value => (isNaN(value) ? undefined : value))
         .typeError('Must be a number')
         .when('policyTypeField', {
           is: 'PARTIAL_FEE',
           then: () =>
             yup
               .number()
+              .transform(value => (isNaN(value) ? undefined : value))
               .typeError('Must be a number')
               .required('Fee percentage is required')
               .min(1, 'Fee percentage cannot be less than 1')
@@ -249,7 +252,7 @@ export const ChildPolicySetup = () => {
                             control={control}
                             name="maxAge"
                             placeholder="Enter Max Child Age"
-                            type="number"
+                            type="text"
                           />
                         </div>
                       </div>
@@ -263,7 +266,7 @@ export const ChildPolicySetup = () => {
                             control={control}
                             name="feePercentage"
                             placeholder="Enter Fee Percentage"
-                            type="number"
+                            type="text"
                             conditions={{
                               disabled:
                                 !isFeeApplicable ||
