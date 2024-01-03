@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useState } from 'react';
-import 'react-datepicker/dist/react-datepicker.css';
 import { useForm } from 'react-hook-form';
 
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
