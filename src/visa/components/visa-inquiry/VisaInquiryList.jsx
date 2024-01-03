@@ -21,6 +21,10 @@ import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import useVisaUrlPagination from '../../hooks/useVisaUrlPagination';
 import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
+import {
+  customerTypeMapping,
+  statusMapping
+} from '../../../tour/components/common/CommonTypes';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
@@ -41,17 +45,22 @@ const VisaInquiryList = () => {
 
   const [searchState, setSearchState] = useState(initialSearchState);
 
-  const { mutate, data: allVisaInquiries } = useVisaPost(
-    `/visaInquiries/search?page=${page}&size=${size}`,
-    {
-      isDisableToaster: true,
-      onSuccess: (data) => {
+  const {
+    mutate,
+    data: allVisaInquiries,
+    isLoading: visaInquiriesLoading
+  } = useVisaPost(`/visaInquiries/search?page=${page}&size=${size}`, {
+    isDisableToaster: true,
+    onSuccess: (data) => {
+      if (data?.data) {
         const { content, ...rest } = data?.data;
         setPagination(rest);
-        setIsModalOpen(false);
+        if (isSearchOn) {
+          setIsModalOpen(false);
+        }
       }
     }
-  );
+  });
 
   const { data: inquiryNumbers } = useVisaQuery(
     [searchState?.inquiryId],
@@ -207,14 +216,6 @@ const VisaInquiryList = () => {
     setIsSearchOn(false);
   };
 
-  const statusMapping = {
-    New: 'Pending',
-    Lead: 'Reminder',
-    Declined: 'Declined',
-    Closed: 'Closed',
-    Booked: 'Booked'
-  };
-
   //decline mutate
   const { mutate: visaInquiryDeclineMutate } = useVisaPatch(
     `visaInquiries/${visaInquiryId}/decline`,
@@ -358,7 +359,7 @@ const VisaInquiryList = () => {
       cell: ({ row }) => {
         return (
           <div className="class-for-name d-flex gap-1 justify-content-center">
-            {row.original.inquiryStatus}
+            {customerTypeMapping[row.original.inquiryStatus]}
           </div>
         );
       }
@@ -411,12 +412,14 @@ const VisaInquiryList = () => {
           <i className="fa fa-filter"></i>
         </Button>
       </div>
-      <CustomVisaTableClient
-        columns={VisaInquiryColumns}
-        data={allVisaInquiries?.data?.content || []}
-        title="Visa Inquiry List"
-        serverPagination
-      />
+      {!visaInquiriesLoading && (
+        <CustomVisaTableClient
+          columns={VisaInquiryColumns}
+          data={allVisaInquiries?.data?.content || []}
+          title="Visa Inquiry List"
+          serverPagination
+        />
+      )}
     </Fragment>
   );
 };

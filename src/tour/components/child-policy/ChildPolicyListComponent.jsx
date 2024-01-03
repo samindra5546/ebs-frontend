@@ -1,13 +1,11 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTourDelete, useTourQuery } from '../../tour-api/tourQueryClient';
+import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import Swal from 'sweetalert2';
 import {
   ActiveInactive,
   CreateOrBackToList,
-  CustomCell,
   DeleteAction,
   EditAction
 } from '../common/CustomTourTableActions';
@@ -17,7 +15,7 @@ const ChildPolicyListComponent = () => {
   const navigate = useNavigate();
   const columnHelper = createColumnHelper();
 
-  const { data, refetch } = useTourQuery(
+  const { data, isLoading, refetch } = useTourQuery(
     ['child-policy-list'],
     `/childPolicies`
   );
@@ -84,12 +82,13 @@ const ChildPolicyListComponent = () => {
       <div className="mb-4">
         <CreateOrBackToList path={'/child-policy'} title={'Create'} />
       </div>
-
-      <CustomTourTableClient
-        columns={ChildPolicyColumns}
-        data={data}
-        title="Child Policy List"
-      />
+      {!isLoading && (
+        <CustomTourTableClient
+          columns={ChildPolicyColumns}
+          data={data}
+          title="Child Policy List"
+        />
+      )}
     </Fragment>
   );
 };
