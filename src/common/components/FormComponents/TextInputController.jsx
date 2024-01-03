@@ -23,7 +23,6 @@ const TextInputController = ({
       control={control}
       name={name}
       defaultValue={defaultValue}
-      disabled={readOnly}
       render={({ field: { value, ...field }, fieldState: { error } }) => (
         <Fragment>
           <input
@@ -36,6 +35,7 @@ const TextInputController = ({
             min={min}
             max={type === 'number' ? max : null}
             maxLength={type === 'text' ? max : null}
+            readOnly={readOnly}
           />
 
           {!hideErrorMessage && !!error && (
@@ -50,4 +50,3 @@ const TextInputController = ({
 };
 
 export default TextInputController;
-
