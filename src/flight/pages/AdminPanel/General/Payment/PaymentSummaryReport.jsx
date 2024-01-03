@@ -25,20 +25,20 @@ const PaymentSummaryReport = () => {
     { id: 'excel', name: 'Excel' },
     { id: 'csv', name: 'CSV' }
   ]);
-  
+
   const keyValuePairs = queryFilters.split('&');
   const resultObject = {};
   keyValuePairs.forEach((pair) => {
     const [key, value] = pair.split('=');
     resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
   });
-  
+
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFile({
       payload: { ...resultObject, type: downloadType },
-      apiEndoint: '/api/Report/GetRouteWiseSalesReportExport',
-      fileName: 'Routes_WiseSalesReports',
+      apiEndoint: '/api/Report/GetPaymentSummaryReportNExport',
+      fileName: 'PaymentSummaryReport',
       type: downloadType
     });
   };
@@ -217,6 +217,4 @@ const PaymentSummaryReport = () => {
 };
 
 export default PaymentSummaryReport;
-
-
 
