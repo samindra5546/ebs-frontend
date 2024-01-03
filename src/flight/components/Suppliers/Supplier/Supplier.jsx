@@ -1,16 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
-import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import { notifyError } from '../../SharedLayouts/Toaster';
 import SupplierTable from './SupplierTable';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import useFlightCreate from '../../../hooks/useFlightCreate';
 
 const Supplier = () => {
   const [supplierId, setSupplierId] = useState('');
@@ -18,7 +18,6 @@ const Supplier = () => {
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [singleSupplier, setSingleSupplier] = useState({});
 
   //.........getting Type data.........//
   const { data: { data: feesType = [] } = {} } = useQuery([
@@ -27,11 +26,11 @@ const Supplier = () => {
 
   let feesTypeData = feesType?.map((item = {}) => `${item?.id}`);
 
-  //getting all supplier data
+  //getting all data
   const {
     isLoading: allSupplierLoading,
     data: allSupplier = {},
-    refetch
+    refetch: allSupplierRefetch
   } = useQuery(
     [
       `/api/Supplier/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
@@ -40,6 +39,23 @@ const Supplier = () => {
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
+      }
+    }
+  );
+
+  //getting Single Data
+  const { refetch: singleDataRefetch } = useQuery(
+    [`/api/Supplier/Get/${supplierId}`],
+
+    {
+      enabled: !!supplierId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        supplierUpdateHandler(data);
+      },
+      onError: (error) => {
+        console.log(error);
+        toast.error(error.response.data.message);
       }
     }
   );
@@ -76,32 +92,27 @@ const Supplier = () => {
   let supplierTypeData = supplierType?.map((item = {}) => `${item?.id}`);
   let currencyData = currency?.map((item = {}) => `${item?.id}`);
 
-  // suppliercreate mutation
+  // ADD mutation
   const { mutate: supplierCreateMutate, isLoading: supplierCreateLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.post('/api/Supplier/Add', payload)),
-      {
-        onSuccess: () => {
-          reset();
-          refetch();
-        }
+    useFlightCreate({
+      endpoint: '/api/Supplier/Add',
+      isMultiPart: true,
+      onSuccess: () => {
+        reset();
+        allSupplierRefetch();
       }
-    );
+    });
 
-  // supplier update mutation
+  // PUT mutation
   const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.put('/api/Supplier/Update', payload)),
-      {
-        onSuccess: () => {
-          refetch();
-          reset();
-          setSupplierId('');
-        }
+    useFlightUpdate({
+      endpoint: '/api/Supplier/Update',
+      onSuccess: () => {
+        allSupplierRefetch();
+        reset();
+        setSupplierId('');
       }
-    );
+    });
 
   const supplierSchema = yup
     .object({
@@ -211,7 +222,6 @@ const Supplier = () => {
   const supplierUpdateHandler = (data) => {
     clearErrors();
     setSupplierId(data?.id);
-    setSingleSupplier(data);
     setValue('name', data.name);
     setValue('description', data.description);
     setValue('isActive', data.isActive);
@@ -227,21 +237,6 @@ const Supplier = () => {
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop
     });
-  };
-
-  const singleUpdate = (data) => {
-    clearErrors();
-    setValue('name', data.name);
-    setValue('description', data.description);
-    setValue('isActive', data.isActive);
-    setValue('feesType', `${data.feesType}`);
-    setValue('feesValue', data.feesValue);
-    setValue('supplierTypeId', `${data.supplierTypeId}`);
-    setValue('currencyId', `${data.currencyId}`);
-    setValue('supplierCode', `${data.supplierCode}`);
-    setValue('supplierShortCode', `${data.supplierShortCode}`);
-    setValue('supplierColorCode', `${data.supplierColorCode}`);
-    setFocus('name');
   };
 
   return (
@@ -304,7 +299,6 @@ const Supplier = () => {
                             className="form-select"
                             id="val-supplierTypeId"
                             name="val-supplierTypeId"
-                            defaultValue={singleSupplier.supplierTypeId ?? ''}
                             {...register('supplierTypeId')}>
                             <option value={''} hidden>
                               Select a type{' '}
@@ -391,7 +385,6 @@ const Supplier = () => {
                             className="form-select"
                             id="val-currencyId"
                             name="val-currencyId"
-                            defaultValue={singleSupplier.currencyId ?? ''}
                             {...register('currencyId')}>
                             <option value={''} hidden>
                               Select One{' '}
@@ -559,7 +552,7 @@ const Supplier = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                singleUpdate(singleSupplier);
+                                singleDataRefetch();
                               }}
                               className="btn btn-info">
                               Reset
@@ -598,10 +591,9 @@ const Supplier = () => {
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                supplierUpdateHandler={supplierUpdateHandler}
-                refetch={refetch}
+                refetch={allSupplierRefetch}
                 reset={reset}
-                setSupplierId={setSupplierId}
+                setId={setSupplierId}
               />
             </div>
           </div>
