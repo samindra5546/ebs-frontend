@@ -48,30 +48,46 @@ const ShowSearchList = ({
     }
   ];
 
+  if (isLoading) {
+    return (
+      <div className='justify-content-center align-items-center gap-3 p-3 text-center' style={{ height: '100vh', marginTop: "30px" }}>
+
+        <div className="spinner-border text-primary" role="status">
+        </div>
+
+        <span className="d-inline-block p-1" style={{ fontSize: '16px', color: "#9568ff" }}>
+          Loading...
+        </span>
+      </div>
+    )
+  }
+
+  if (!isLoading && !(tableData?.data?.length > 0)) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <img
+          src={SearchLoader}
+          alt="SearchLoader"
+          style={{ width: '400px', height: '400px' }}
+        />
+      </div>
+    )
+  }
+
   return (
     <div className="card-body">
-      {tableData?.data?.length > 0 ? (
-        <CommonTable
-          headings={headings}
-          data={tableData}
-          isLoading={isLoading}
-          actionIcons={actionIcons}
-          page={search ? searchPage : page}
-          setPage={search ? setSearchPage : setPage}
-          size={size}
-          setSize={setSize}
-          refetch={refetch}
-          action
-        />
-      ) : (
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <img
-            src={SearchLoader}
-            alt="SearchLoader"
-            style={{ width: '400px', height: '400px' }}
-          />
-        </div>
-      )}
+      <CommonTable
+        headings={headings}
+        data={tableData}
+        isLoading={isLoading}
+        actionIcons={actionIcons}
+        page={search ? searchPage : page}
+        setPage={search ? setSearchPage : setPage}
+        size={size}
+        setSize={setSize}
+        refetch={refetch}
+        action
+      />
     </div>
   );
 };
@@ -83,6 +99,7 @@ const SearchModal = ({
   size,
   getItemFromParentGlTable,
   criteria,
+  showHeadOffice,
   category,
   status
 }) => {
@@ -117,8 +134,7 @@ const SearchModal = ({
       `?accountCriteria=${criteria}
       &pageNumber=${search ? searchPage : page}
       &pageSize=${pagesize}
-      ${criteria === "c" ? "&showHeadOffice=true" : ''}
-    ` +
+      &showHeadOffice=${showHeadOffice ?? false}` +
       `${params ? params : ''}`
   );
 
@@ -128,9 +144,11 @@ const SearchModal = ({
     if (accountType || accountName || categoryId || accountNo) {
       setSearch(true);
       setSearchPage(1);
+      setPage(1);
     } else {
       setSearch(false);
       setSearchPage(1);
+      setPage(1);
     }
 
     const queryParams =
@@ -160,6 +178,7 @@ const SearchModal = ({
             <Form onSubmit={handleSubmit(_handleSubmit)}>
               <div className="row mx-auto ">
                 <div className="col-xl-12">
+                {/* Searching Criteria field */}
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
@@ -202,7 +221,28 @@ const SearchModal = ({
                       />
                     </div>
                   </div>
+                  
+                  {/* account type field */}
+                  <div className="form-group mb-3 row">
+                    <label
+                      className="col-lg-4 col-form-label"
+                      htmlFor="fiscalyear">
+                      Account Type
+                    </label>
+                    <div className="col-lg-6">
+                      <CustomDropdown
+                        name="accountType"
+                        control={control}
+                        placeholder="Select Account Type"
+                        asyncOptionsUrl={API.GetDropdownForAccTypes}
+                        dataLabel={'name'}
+                        dataValue={'id'}
+                        disabled={category ? true : false}
+                      />
+                    </div>
+                  </div>
 
+                  {/* account no field */}
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
@@ -224,6 +264,8 @@ const SearchModal = ({
                       />
                     </div>
                   </div>
+
+                  {/* account name field */}
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
@@ -246,24 +288,7 @@ const SearchModal = ({
                     </div>
                   </div>
 
-                  <div className="form-group mb-3 row">
-                    <label
-                      className="col-lg-4 col-form-label"
-                      htmlFor="fiscalyear">
-                      Account Type
-                    </label>
-                    <div className="col-lg-6">
-                      <CustomDropdown
-                        name="accountType"
-                        control={control}
-                        placeholder="Select Account Type"
-                        asyncOptionsUrl={API.GetDropdownForAccTypes}
-                        dataLabel={'name'}
-                        dataValue={'id'}
-                        disabled={category ? true : false}
-                      />
-                    </div>
-                  </div>
+                  {/* account category field */}
                   {criteria === 'c' && (
                     <div className="form-group mb-3 row">
                       <label
@@ -283,6 +308,8 @@ const SearchModal = ({
                       </div>
                     </div>
                   )}
+
+                  {/* account status field */}
                   <div className="form-group mb-3 row">
                     <label
                       className="col-lg-4 col-form-label"
@@ -321,6 +348,7 @@ const SearchModal = ({
                     </div>
                   </div>
 
+                  {/* search button */}
                   <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
                     <button type="submit" className="btn btn-primary mt-2">
                       Search
