@@ -26,8 +26,7 @@ const PaymentSummaryReport = () => {
     { id: 'csv', name: 'CSV' }
   ]);
   
-  const inputString = queryFilters;
-  const keyValuePairs = inputString.split('&');
+  const keyValuePairs = queryFilters.split('&');
   const resultObject = {};
   keyValuePairs.forEach((pair) => {
     const [key, value] = pair.split('=');
@@ -218,5 +217,6 @@ const PaymentSummaryReport = () => {
 };
 
 export default PaymentSummaryReport;
+
 
 
