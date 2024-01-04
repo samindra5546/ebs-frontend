@@ -119,8 +119,6 @@ const DatePickerController = ({
         return (
           <Fragment>
             <DatePicker
-              block
-              size="lg"
               editable={false}
               disabled={readOnly}
               id={`input-${name}`}
