@@ -81,7 +81,7 @@ const PaymentReceivedAllTable = ({
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <button
-            className="btn btn-primary shadow btn-xs sharp me-1"
+            className="btn btn-warning shadow btn-xs sharp me-1"
             title="Email"
             disabled={row?.transactionNumber}
             onClick={() => emailHandler(row?.id)}>

@@ -98,8 +98,6 @@ const PaymentTransactionTable = ({
     {
       field: 'status',
       headerName: <>status</>,
-      headerClasses: 'text-center sticky-col-right',
-      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
         return (
           <div className="d-flex align-items-center">
