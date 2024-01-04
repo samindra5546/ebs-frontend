@@ -573,4 +573,3 @@ const TicketIssueReport = () => {
 };
 
 export default TicketIssueReport;
-

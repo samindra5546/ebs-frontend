@@ -495,4 +495,3 @@ const AirlineWiseSalesReport = () => {
 };
 
 export default AirlineWiseSalesReport;
-

@@ -25,14 +25,14 @@ const PaymentSummaryReport = () => {
     { id: 'excel', name: 'Excel' },
     { id: 'csv', name: 'CSV' }
   ]);
-  
+
   const keyValuePairs = queryFilters.split('&');
   const resultObject = {};
   keyValuePairs.forEach((pair) => {
     const [key, value] = pair.split('=');
     resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
   });
-  
+
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
     downloadExcelCsvFile({
@@ -217,6 +217,3 @@ const PaymentSummaryReport = () => {
 };
 
 export default PaymentSummaryReport;
-
-
-
