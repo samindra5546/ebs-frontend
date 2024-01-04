@@ -1,9 +1,10 @@
 .rs-custom-date-picker {
   * {
-    font-size: 14px !important;
+    font-size: 0.9rem !important;
   }
 
   &-date {
+    display: block;
     border: 1px solid $primary;
     border-radius: 0.625rem;
 
@@ -12,7 +13,6 @@
 
       input {
         border-radius: 0.625rem;
-        // z-index: inherit !important;
       }
     }
 
@@ -25,8 +25,9 @@
 
       &-placeholder,
       &-value {
-        font-size: 14px;
+        font-weight: 400;
       }
+
       &-value {
         color: $black !important;
       }
