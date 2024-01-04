@@ -20,6 +20,10 @@ import CommonInputFields, {
 } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import BranchWiseGlValidationSchema from '../validation/branchWise-Gl-validation-schema';
+import TableNoDataFound from '../../common/TableNoDataFound';
+import accountingAxiosInstance from '../../../utils/accountingAxiosInstance';
+import { toast } from 'react-toastify';
+import { ErrorResponseHandler } from '../../../utils/error-handler';
 
 export const CreateorUpdateGlMapping = ({ refetch }) => {
   //STATES
@@ -31,7 +35,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   //debouncing the search
   // const [debouncedSearchValue] = useDebounce(glcodeValue, 500)
   // const queryParams = { glCode: glcodeValue }
-
+  
   const {
     register,
     handleSubmit,
@@ -89,21 +93,33 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
   const AddGlCodeMapping = API.AddGlCodeMapping;
   const { mutate, isLoading } = usePost(AddGlCodeMapping, onSuccess);
 
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
     const cTableData = JSON.parse(localStorage.getItem('tableData')) ?? [];
 
     if (
       cTableData &&
       cTableData.some(
         (submittedData) =>
-          submittedData.virtualAccountNo === data.virtualAccountNo &&
-          submittedData.branchValue?.id === data.branchValue?.id
+          submittedData?.virtualAccountNo === data?.virtualAccountNo &&
+          submittedData?.branchValue?.id === data?.branchValue?.id
       )
     ) {
       setAddSameData(true);
     } else {
-      if (data.glCode.length !== 0 && data.branchValue) {
-        const newTableData = [...cTableData, data];
+      if ((data?.glCode?.length !== 0) && data?.branchValue?.id) {
+
+        const _accNo = data?.virtualAccountNo;
+        const _branchCode = data?.branchValue?.code;
+
+        const _actualGLCode = await getActualAccountNo(_accNo, _branchCode);
+        
+        const _data = {
+          ...data,
+          actualGLCode: _actualGLCode,
+        }
+        
+        const newTableData = [...cTableData, _data];
+
         localStorage.setItem('tableData', JSON.stringify(newTableData));
         const fTableData = JSON.parse(localStorage.getItem('tableData'));
         setTableData(fTableData);
@@ -210,6 +226,26 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
 
     return "All available brances are mapped";
   }
+
+  // get actual GL Code
+  async function getActualAccountNo(accountNo, branchCode) {
+    if (accountNo?.length !== 12) return "Invalid GL-Code";
+
+    try {
+      const glCodeForApiParam = accountNo?.substring(3, 11);
+
+      const actualGLCodeResponse = await accountingAxiosInstance.get(`${API.GetActualSubGLCode}${branchCode}${glCodeForApiParam}`);
+
+      const actualGLCode = actualGLCodeResponse?.data ?? "";
+
+      if (actualGLCode) return actualGLCode;
+      return "Invalid GL-Code";
+    } catch (error) {
+      toast.error(ErrorResponseHandler(error))
+      return "Invalid GL-Code";
+    }
+  }
+  
 
   // side-effects
   useEffect(() => {
@@ -470,7 +506,7 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                 className="primary-table-bordered table-bordered">
                 <thead className="thead-primary">
                   <tr>
-                    <th>Gl Code</th>
+                    <th>Actual Gl Code</th>
                     <th>Gl Name</th>
                     <th>Currency</th>
                     <th>Branch Code</th>
@@ -480,9 +516,17 @@ export const CreateorUpdateGlMapping = ({ refetch }) => {
                 </thead>
 
                 <tbody>
+                  {!(tableData?.length > 0) &&
+                    <TableNoDataFound 
+                      colSpan={7}
+                      title='No data added yet'
+                      messageType='primary'
+                    />
+                  }
+
                   {tableData?.map((item, index) => (
                     <tr key={Math.random()}>
-                      <td> {item?.virtualAccountNo}</td>
+                      <td>{item?.actualGLCode}</td>
                       <td> {item?.glName}</td>
                       <td> {item?.accCurrCode}</td>
                       <td> {item?.branchValue?.code}</td>
