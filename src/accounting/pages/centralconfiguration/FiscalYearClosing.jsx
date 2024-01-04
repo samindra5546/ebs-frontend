@@ -118,8 +118,19 @@ function FiscalYearClosing() {
 
   const handleYearClose = async () => {
     try {
-      const prePostingYearClosingResponse = await accountingAxiosInstance.post(
-        POST_PREPOSTING_YEAR_CLOSING_API + `?financialYearId=${fiscalYearId}`
+      const inputData = {
+        id: fiscalYearId,
+        name: fiscalYearInfo?.name ?? '',
+        fromDate: fiscalYearInfo?.startDate,
+        toDate: fiscalYearInfo?.endDate,
+        chartofAccountId: fiscalYearInfo?.chartOfAccountId,
+        isEffective: false,
+        isYearClosing: true
+      };
+
+      const prePostingYearClosingResponse = await  accountingAxiosInstance.post(
+        POST_PREPOSTING_YEAR_CLOSING_API,
+        inputData
       );
 
       const _transactionId =
