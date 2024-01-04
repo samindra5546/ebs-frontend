@@ -98,4 +98,3 @@ const PassengerDetailsForm = ({ control = {} }) => {
 };
 
 export default PassengerDetailsForm;
-

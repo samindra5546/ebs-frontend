@@ -291,4 +291,3 @@ const TicketImportByPNR = () => {
 };
 
 export default TicketImportByPNR;
-
