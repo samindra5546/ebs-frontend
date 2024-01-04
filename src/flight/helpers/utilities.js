@@ -1,4 +1,6 @@
-import { dateFormatter } from '../../utilities/dateFormatter';
+import {
+  reportDateFormatter
+} from '../../utilities/dateFormatter';
 
 export const sizeOfFile = (bytes) => {
   if (typeof bytes !== 'number') {
@@ -49,20 +51,20 @@ export const getPassengerType = (passengerType) => {
 };
 
 export const commaText = (value) => {
-  return value?.split(',')?.join('\n');
+  return value?.split(',')?.join(', ');
 };
 
 export const commaDate = (value) => {
   return value
     ?.split(',')
     ?.map((d) => d.split(' ')[0])
-    ?.map((d) => dateFormatter(d))
-    ?.join('\n');
+    ?.map((d) => reportDateFormatter(d))
+    ?.join(', ');
 };
 
 export const commaTime = (value) => {
   return value
     ?.split(',')
     ?.map((d) => d.split(' ')[1]?.replace(':00', ''))
-    ?.join('\n');
+    ?.join(', ');
 };
