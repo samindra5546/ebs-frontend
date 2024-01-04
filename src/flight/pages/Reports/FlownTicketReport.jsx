@@ -40,7 +40,11 @@ const FlownTicketReport = () => {
   };
 
   //getting report data
-  const { isLoading: allDataLoading, data: allData } = useQuery(
+  const {
+    isLoading: allDataLoading,
+    data: allData,
+    refetch
+  } = useQuery(
     [
       `/api/Report/GetFlownTicketReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
     ],
@@ -306,7 +310,8 @@ const FlownTicketReport = () => {
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          disabled={apiUrl && allDataLoading}>
+                          disabled={apiUrl && allDataLoading}
+                          onClick={() => allData?.data?.data && refetch()}>
                           {apiUrl && allDataLoading ? 'Searching...' : 'Search'}
                         </button>
                         <button

@@ -40,7 +40,11 @@ const VoidReport = () => {
   };
 
   //getting report data
-  const { isLoading: allDataLoading, data: allData } = useQuery(
+  const {
+    isLoading: allDataLoading,
+    data: allData,
+    refetch
+  } = useQuery(
     [`/api/Report/GetVoidReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`],
     {
       enabled: !!apiUrl,
@@ -303,7 +307,8 @@ const VoidReport = () => {
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          disabled={apiUrl && allDataLoading}>
+                          disabled={apiUrl && allDataLoading}
+                          onClick={() => allData?.data?.data && refetch()}>
                           {apiUrl && allDataLoading ? 'Searching...' : 'Search'}
                         </button>
                         <button
