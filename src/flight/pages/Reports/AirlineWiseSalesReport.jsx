@@ -107,8 +107,6 @@ const AirlineWiseSalesReport = () => {
     }
   };
 
-  const fromDate = watch('fromDate');
-
   const totalSalesAmount = allAirlinesReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainSalesAmount = data?.salesAmount;
@@ -214,7 +212,8 @@ const AirlineWiseSalesReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            min={fromDate}
+                            min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
