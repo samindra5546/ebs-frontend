@@ -92,14 +92,8 @@ const PaymentTransactionTable = ({
     },
 
     {
-      field: 'remarks',
-      headerName: <>Remarks</>
-    },
-    {
       field: 'status',
       headerName: <>status</>,
-      headerClasses: 'text-center sticky-col-right',
-      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
         return (
           <div className="d-flex align-items-center">
@@ -114,29 +108,24 @@ const PaymentTransactionTable = ({
       }
     },
     {
+      field: 'remarks',
+      headerName: <>Remarks</>
+    },
+    {
       field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          {!row?.transactionNumber ? (
-            <button
-              className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Retry transaction"
-              disabled={row?.transactionNumber}
-              onClick={() =>
-                paymentTransactionHandler(row?.transactionRequestId)
-              }>
-              <i className="fa-solid fa-rotate-right"></i>
-            </button>
-          ) : (
-            <button
-              className="btn btn-success shadow btn-xs sharp me-1"
-              title="Retry transaction"
-              disabled>
-              <i className="fa-solid fa-check"></i>
-            </button>
-          )}
+          <button
+            className="btn btn-primary shadow btn-xs sharp me-1"
+            title="Retry transaction"
+            disabled={row?.transactionNumber}
+            onClick={() =>
+              paymentTransactionHandler(row?.transactionRequestId)
+            }>
+            <i className="fa-solid fa-rotate-right"></i>
+          </button>
         </div>
       )
     }
