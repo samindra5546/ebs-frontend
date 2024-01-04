@@ -21,7 +21,6 @@ const TextAreaInputController = ({
       control={control}
       name={name}
       defaultValue={defaultValue}
-      disabled={readOnly}
       render={({ field: { value, ...field }, fieldState: { error } }) => (
         <Fragment>
           <textarea
@@ -31,6 +30,7 @@ const TextAreaInputController = ({
             placeholder={placeholder ?? getPlaceholderTextFromName(name)}
             {...field}
             value={value ?? ''}
+            readOnly={readOnly}
           />
 
           {!hideErrorMessage && !!error && (
@@ -45,5 +45,3 @@ const TextAreaInputController = ({
 };
 
 export default TextAreaInputController;
-
-

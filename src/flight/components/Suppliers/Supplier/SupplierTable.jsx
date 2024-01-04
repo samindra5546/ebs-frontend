@@ -125,7 +125,7 @@ const SupplierTable = ({
                         <button
                           onClick={() => setId(supplier_id)}
                           className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
+                          <i className="fas fa-edit"></i>
                         </button>
                         {supplierDeleteLoading && supplierId === supplier_id ? (
                           <Loader supplierDeleteLoading />

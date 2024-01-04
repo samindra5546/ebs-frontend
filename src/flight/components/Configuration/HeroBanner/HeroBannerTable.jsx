@@ -138,7 +138,7 @@ const HeroBannerTable = ({
                         <button
                           onClick={() => heroBannerUpdateHandler(item)}
                           className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
+                          <i className="fas fa-edit"></i>
                         </button>
                         {heroBannerDeleteLoading && heroBannerId === id ? (
                           <Loader deleteLoading />
@@ -170,3 +170,4 @@ const HeroBannerTable = ({
 };
 
 export default HeroBannerTable;
+

@@ -9,21 +9,21 @@ import flightAPI from '../../helpers/flightAPI';
 import mutationToaster from '../../helpers/mutationToaster';
 import TableSearchBar from '../Common/TableComponents/TableSearchBar';
 import PageTitle from '../SharedLayouts/PageTitle';
-import ServiceTable from './ServiceTable';
+import SubmoduleTable from './SubmoduleTable';
 
 const Submodule = () => {
-  const [serviceId, setServiceId] = useState('');
+  const [submoduleId, setSubmoduleId] = useState('');
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [singleService, setSingleService] = useState({});
+  const [singleSubmodule, setSingleSubmodule] = useState({});
   const [allModules, setAllModules] = useState([]);
 
   //getting services data
   const {
-    data: allServices,
-    isLoading: allServicesLoading,
+    data: allSubmodules,
+    isLoading: allSubmodulesLoading,
     refetch
   } = useQuery(
     [
@@ -55,7 +55,7 @@ const Submodule = () => {
   //submodule create validation schema
   let moduleData = modules?.map((item = {}) => `${item?.id}`);
 
-  const service_schema = yup
+  const submodule_schema = yup
     .object({
       name: yup
         .string()
@@ -70,17 +70,19 @@ const Submodule = () => {
     .required();
 
   // submodule create mutation
-  const { mutate: serviceAddMutate, isLoading: serviceLoading } = useMutation(
-    (payload) => mutationToaster(flightAPI.post('/api/Submodule/Add', payload)),
-    {
-      onSuccess: () => {
-        reset();
-        refetch();
+  const { mutate: submoduleAddMutate, isLoading: submoduleLoading } =
+    useMutation(
+      (payload) =>
+        mutationToaster(flightAPI.post('/api/Submodule/Add', payload)),
+      {
+        onSuccess: () => {
+          reset();
+          refetch();
+        }
       }
-    }
-  );
+    );
   // submodule update mutation
-  const { mutate: serviceUpdateMutate, isLoading: serviceUpdateLoading } =
+  const { mutate: submoduleUpdateMutate, isLoading: submoduleUpdateLoading } =
     useMutation(
       (payload) =>
         mutationToaster(flightAPI.put('/api/Submodule/Update', payload)),
@@ -88,8 +90,8 @@ const Submodule = () => {
         onSuccess: () => {
           refetch();
           reset();
-          setServiceId('');
-          setSingleService(null);
+          setSubmoduleId('');
+          setSingleSubmodule(null);
         }
       }
     );
@@ -105,26 +107,26 @@ const Submodule = () => {
     formState: { errors }
   } = useForm({
     mode: 'all',
-    resolver: yupResolver(service_schema)
+    resolver: yupResolver(submodule_schema)
   });
 
   const onSubmit = (data) => {
-    if (singleService?.id) {
-      serviceUpdateMutate({
-        ...singleService,
+    if (singleSubmodule?.id) {
+      submoduleUpdateMutate({
+        ...singleSubmodule,
         ...data
       });
     } else {
-      serviceAddMutate({
+      submoduleAddMutate({
         moduleId: parseInt(data.moduleId),
         name: data.name
       });
     }
   };
   // submodule update handler
-  const serviceUpdateHandler = (data) => {
-    setServiceId(data?.id);
-    setSingleService(data);
+  const submoduleUpdateHandler = (data) => {
+    setSubmoduleId(data?.id);
+    setSingleSubmodule(data);
     clearErrors();
     setValue('name', data.name);
     setValue('moduleId', `${data.moduleId}`);
@@ -156,7 +158,7 @@ const Submodule = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {serviceId ? 'Update' : 'Create'} Submodule
+                {submoduleId ? 'Update' : 'Create'} Submodule
               </h4>
             </div>
             <div className="card-body">
@@ -203,7 +205,7 @@ const Submodule = () => {
                             className="form-select"
                             id="val-moduleId"
                             name="val-moduleId"
-                            defaultValue={singleService?.moduleId}
+                            defaultValue={singleSubmodule?.moduleId}
                             {...register('moduleId')}>
                             <option value={''} hidden>
                               Please select module
@@ -223,27 +225,29 @@ const Submodule = () => {
                       </div>
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!serviceId ? (
+                          {!submoduleId ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={serviceLoading}>
-                              {serviceLoading ? `Saving...` : 'Save'}
+                              disabled={submoduleLoading}>
+                              {submoduleLoading ? `Saving...` : 'Save'}
                             </button>
                           ) : (
                             <button
                               type="submit"
                               className="btn btn-primary"
-                              disabled={serviceUpdateLoading}>
-                              {serviceUpdateLoading ? 'Updating...' : 'Update'}
+                              disabled={submoduleUpdateLoading}>
+                              {submoduleUpdateLoading
+                                ? 'Updating...'
+                                : 'Update'}
                             </button>
                           )}
-                          {serviceId && (
+                          {submoduleId && (
                             <button
                               type="button"
                               className="btn btn-info"
                               onClick={() => {
-                                singleUpdate(singleService);
+                                singleUpdate(singleSubmodule);
                               }}>
                               Reset
                             </button>
@@ -252,10 +256,10 @@ const Submodule = () => {
                             type="button"
                             onClick={() => {
                               reset();
-                              setServiceId('');
+                              setSubmoduleId('');
                             }}
                             className="btn btn-danger">
-                            {serviceId ? 'Cancel' : 'Reset'}
+                            {submoduleId ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
@@ -273,17 +277,18 @@ const Submodule = () => {
               <TableSearchBar />
             </div>
             <div className="card-body">
-              <ServiceTable
-                allServices={allServices}
-                allServicesLoading={allServicesLoading}
+              <SubmoduleTable
+                allSubmodules={allSubmodules}
+                allSubmodulesLoading={allSubmodulesLoading}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                serviceUpdateHandler={serviceUpdateHandler}
+                submoduleUpdateHandler={submoduleUpdateHandler}
                 refetch={refetch}
                 reset={reset}
-                setServiceId={setServiceId}
+                submoduleId={submoduleId}
+                setSubmoduleId={setSubmoduleId}
               />
             </div>
           </div>

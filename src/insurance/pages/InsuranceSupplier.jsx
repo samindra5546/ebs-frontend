@@ -8,6 +8,7 @@ import SimpleFormActions from '../../common/components/FormComponents/SimpleForm
 import SimpleFormBuilder from '../../common/components/FormComponents/SimpleFormBuilder';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
 import useValidatedForm from '../../common/hooks/useValidatedForm';
 import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
@@ -18,7 +19,6 @@ import { scrollToForm } from '../../utilities/helperUtils';
 import useInsuranceCreate from '../hooks/useInsuranceCreate';
 import useInsuranceDelete from '../hooks/useInsuranceDelete';
 import useInsuranceUpdate from '../hooks/useInsuranceUpdate';
-import useUrlPagination from '../../common/hooks/useUrlPagination';
 
 const InsuranceSupplier = () => {
   const [show, setShow] = useState(false);
@@ -190,7 +190,7 @@ const InsuranceSupplier = () => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <button
-              className="btn btn-warning shadow btn-xs sharp me-1"
+              className="btn btn-primary shadow btn-xs sharp me-1"
               title="Edit"
               onClick={() => setSupplierIdForUpdate(row?.id)}>
               <i className="fas fa-edit"></i>
