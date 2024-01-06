@@ -541,7 +541,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                             SL
                           </th>
                           <th className="col-md-2">Account No. </th>
-                          <th className="col-md-4 col-xxl-5">Account Name</th>
+                          <th className="col-md-4">Account Name</th>
                           <th
                             className="col-md-1"
                             style={{ minWidth: '140px' }}>
@@ -566,7 +566,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       {fields.map((item, index) => {
                         return (
                           <div key={item.id} className="row mt-2">
-                            <div className="" style={{ maxWidth: '2rem' }}>
+                            <div className="" style={{ maxWidth: '2rem', transform: 'translateY(10px)' }}>
                               {index + 1}
                             </div>
                             <div className="col-md-2 p-0 ms-1">
@@ -614,7 +614,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 </div>
                               )}
                             </div>
-                            <div className="col-md-4 col-xxl-5 p-0 ms-1">
+                            <div className="col-md-4 p-0 ms-1">
                               <CommonInputFields
                                 errors={errors}
                                 type={'text'}
@@ -684,10 +684,11 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 control={control}
                               />
                             </div>
+                            
                             <div className="position-relative">
                               <div
                                 className="position-absolute"
-                                style={{ right: -60, top: -55 }}>
+                                style={{ right: -35, top: -55 }}>
                                 <Button
                                   onClick={() => remove(index)}
                                   style={{
@@ -742,7 +743,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       <div className="position-relative">
                         <div
                           className="position-absolute"
-                          style={{ right: -30, top: -55 }}>
+                          style={{ right: -5, top: -55 }}>
                           <Button
                             type="button"
                             style={{
