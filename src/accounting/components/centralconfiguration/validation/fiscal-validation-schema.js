@@ -6,6 +6,8 @@ const FiscalValidationSchema = yup
     fromDate: yup.date().required('Start Date is required'),
     toDate: yup
       .date()
+      .transform((value) => (isNaN(value) ? undefined : value))
+      .required("To Date is required")
       .test(
         'is-one-year-ahead',
         'To Date must be within one year of From Date',

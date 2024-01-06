@@ -343,7 +343,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                         type="text"
                         className="form-control"
                         id="name"
-                        placeholder="name"
+                        placeholder="Fiscal year name"
                         disabled={true}
                         {...field}
                       />
