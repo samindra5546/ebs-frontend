@@ -325,6 +325,7 @@ const TopAirlines = () => {
                 topAirlinesLoading={topAirlinesLoading}
                 refetch={refetch}
                 clearErrors={clearErrors}
+                topAirlineUpdate={topAirlineUpdate}
               />
             </div>
           </div>
