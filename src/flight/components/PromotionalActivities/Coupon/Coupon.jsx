@@ -515,6 +515,28 @@ const Coupon = () => {
                           />
                         </div>
                       </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-description">
+                          Description
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <textarea
+                            className="form-control"
+                            id="val-description"
+                            name="val-description"
+                            placeholder="Enter coupon description"
+                            {...register('description')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.description?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
                     <div>
