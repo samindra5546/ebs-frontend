@@ -29,7 +29,8 @@ export const schema = yup.object().shape({
   isActive: yup.boolean(),
 
   visaCountryId: yup
-    .number().typeError("Select a Country")
+    .number()
+    .typeError('Select a Country')
     // .object()
     // .shape({
     //   label: yup.string().notRequired(),
@@ -42,10 +43,19 @@ export const schema = yup.object().shape({
     .string()
     .required('Visa service name is required')
     .max(100, 'Name must be at most 100 characters'),
-  visaModeId: yup.number().required('Visa mode is required'),
+  visaModeId: yup
+    .number()
+    .required('Visa mode is required')
+    .typeError('Select a Visa Mode'),
 
-  visaTypeId: yup.number().required('Visa type is required'),
-  visaEntryTypeId: yup.number().required('Entry type is required'),
+  visaTypeId: yup
+    .number()
+    .required('Visa type is required')
+    .typeError('Select a Valid Visa Type'),
+  visaEntryTypeId: yup
+    .number()
+    .required('Entry type is required')
+    .typeError('Select a valid Entry Type'),
 
   validity: yup.string().required('Validity is required'),
   maxStay: yup.string().required('Maximum stay is required'),
