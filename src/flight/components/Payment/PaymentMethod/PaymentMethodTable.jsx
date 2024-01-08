@@ -92,7 +92,7 @@ const PaymentMethodTable = ({
 
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered">
+      <Table responsive className="primary-table-bordered table-bordered table-container">
         <thead className="thead-primary">
           <tr>
             <th scope="col" className="text-center" style={{ width: '3%' }}>
