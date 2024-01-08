@@ -10,7 +10,8 @@ const BookingRestrictionsTable = ({
   dataLoading,
   page,
   size,
-  updateHandler
+  updateHandler,
+  bookingRestrictionUpdateId
 }) => {
   return (
     <Fragment>
@@ -69,7 +70,10 @@ const BookingRestrictionsTable = ({
                     <div className="d-flex gap-1 justify-content-center">
                       <button
                         onClick={() => updateHandler(restriction?.id)}
-                        className="btn btn-primary shadow btn-xs sharp me-1">
+                        className="btn btn-primary shadow btn-xs sharp me-1"
+                        disabled={
+                          bookingRestrictionUpdateId === restriction?.id
+                        }>
                         <i className="fas fa-edit"></i>
                       </button>
                     </div>
