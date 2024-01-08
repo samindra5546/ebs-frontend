@@ -76,18 +76,14 @@ const BookedPackageListComponent = () => {
   const bookingStatuses = [
     {
       value: 1,
-      label: 'Requested'
-    },
-    {
-      value: 2,
       label: 'Pending'
     },
     {
-      value: 3,
+      value: 2,
       label: 'Confirmed'
     },
     {
-      value: 4,
+      value: 3,
       label: 'Cancelled'
     }
   ];
