@@ -629,7 +629,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                               style={{ minWidth: '140px' }}>
                               <CommonInputFields
                                 errors={errors}
-                                type={'number'}
+                                type={'text'}
+                                style={{textAlign: 'right'}}
                                 name={`transactionDetailsGlobals.${index}.drAmount`}
                                 disabled={watch(
                                   `transactionDetailsGlobals.${index}.crAmount`
@@ -655,7 +656,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                               style={{ minWidth: '140px' }}>
                               <CommonInputFields
                                 errors={errors}
-                                type={'number'}
+                                type={'text'}
+                                style={{textAlign: 'right'}}
                                 name={`transactionDetailsGlobals.${index}.crAmount`}
                                 disabled={watch(
                                   `transactionDetailsGlobals.${index}.drAmount`
@@ -713,8 +715,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                     </div>
                     <div className="row">
                       <div
-                        className="col-xl-7 text-xl-end fs-4 fw-bold p-1   "
-                        style={{ marginLeft: '1.6rem' }}>
+                        className="col-xl-6 text-xl-end fs-4 fw-bold p-1  "
+                        style={{ marginLeft: '1.8rem' }}>
                         Total Amount:
                       </div>
                       <div className="col-1 p-0 " style={{ minWidth: '140px' }}>

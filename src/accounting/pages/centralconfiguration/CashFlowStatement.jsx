@@ -1,4 +1,4 @@
-import { Fragment, useState, useTransition } from 'react';
+import { Fragment, useEffect, useState, useTransition } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
@@ -57,6 +57,7 @@ function CashFlowStatement() {
   const [searchlayout, setSearchLayout] = useState(false);
   const [addbtn, setAddBtn] = useState(false);
   const [page, setPage] = useState(1);
+  const [searchPage, setSearchPage] = useState(1);
   const [size, setSize] = useState(20);
   // const [edititem, setEditItem] = useState(null)
   const [isPending, startTransition] = useTransition();
@@ -124,7 +125,7 @@ function CashFlowStatement() {
   // Get fetch all CSF Parent Details
   const { data, isLoading, isError, error, refetch } = useGET(
     API.GetAllCSFParentDetails +
-      `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+      `PageNumber=${isSearching ? searchPage : page}&PageSize=${size}`,
     { ...searchValues }
   );
 
@@ -189,6 +190,10 @@ function CashFlowStatement() {
     }
   ];
 
+  useEffect(() => {
+    isSearching ? setPage(1) : setSearchPage(1)
+  }, [isSearching, searchValues])
+
   return (
     <Fragment>
       <PageTitle
@@ -228,6 +233,7 @@ function CashFlowStatement() {
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
                 searchValues={searchValues}
+                setSearchPage={setSearchPage}
               />
             )}
 
@@ -237,8 +243,8 @@ function CashFlowStatement() {
                 data={data?.data}
                 isLoading={isLoading}
                 actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
+                page={isSearching ? searchPage : page}
+                setPage={isSearching ? setSearchPage : setPage}
                 size={size}
                 setSize={setSize}
                 refetch={refetch}
