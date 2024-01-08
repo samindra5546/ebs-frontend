@@ -526,5 +526,3 @@ const CodInquiryRequestResponse = () => {
 };
 
 export default CodInquiryRequestResponse;
-
-

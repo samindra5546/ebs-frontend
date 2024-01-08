@@ -64,6 +64,10 @@ const CRMArchivedRequestsTable = ({ data, dataLoading }) => {
     },
     { field: 'assignedTo', headerName: <>Assigned To</> },
     {
+      field: 'remarks',
+      headerName: <>Remarks</>
+    },
+    {
       field: 'status',
       headerName: <>status</>,
       headerClasses: 'text-center sticky-col-right',

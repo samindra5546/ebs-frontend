@@ -285,7 +285,7 @@ const SpecialCoupon = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-isActive">
-                          Coupon Allow
+                          Offer Allow
                         </label>
                         <div className="col-lg-6">
                           <div className="form-check form-switch">
