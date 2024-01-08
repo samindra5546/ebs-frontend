@@ -7,7 +7,7 @@ import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import {
-  dateFormatter,
+  reportDateFormatter,
   getCurrentDateTime,
   timeFormatter
 } from '../../../utilities/dateFormatter';
@@ -433,20 +433,20 @@ const TicketIssueReport = () => {
                                 {data?.bookingId}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
-                                {dateFormatter(data?.postingDate)}
+                                {reportDateFormatter(data?.postingDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
                                 {timeFormatter(data?.postingDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>{data?.user}</td>
                               <td rowSpan={paxLength[i] + 1}>
-                                {dateFormatter(data?.bookingDate)}
+                                {reportDateFormatter(data?.bookingDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
                                 {timeFormatter(data?.bookingDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
-                                {dateFormatter(data?.issueDate)}
+                                {reportDateFormatter(data?.issueDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
                                 {timeFormatter(data?.issueDate)}
@@ -480,9 +480,7 @@ const TicketIssueReport = () => {
                                     <td>{pax.paxEmail}</td>
                                     <td>{pax.paxType}</td>
                                     <td>{pax.paxPassport}</td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaText(data?.routeDetails)}
                                     </td>
                                     <td rowSpan={paxLength[i] + 1}>
@@ -497,24 +495,16 @@ const TicketIssueReport = () => {
                                     <td rowSpan={paxLength[i] + 1}>
                                       {data?.totalSegment}
                                     </td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaDate(data?.departureDate)}
                                     </td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaTime(data?.departureDate)}
                                     </td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaDate(data?.arrivalDate)}
                                     </td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaTime(data?.arrivalDate)}
                                     </td>
                                     <td rowSpan={paxLength[i] + 1}>

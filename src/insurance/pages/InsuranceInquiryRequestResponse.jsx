@@ -403,4 +403,3 @@ const InsuranceInquiryRequestResponse = () => {
 };
 
 export default InsuranceInquiryRequestResponse;
-

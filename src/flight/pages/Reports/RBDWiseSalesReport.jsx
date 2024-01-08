@@ -525,4 +525,3 @@ const RBDWiseSalesReport = () => {
 };
 
 export default RBDWiseSalesReport;
-
