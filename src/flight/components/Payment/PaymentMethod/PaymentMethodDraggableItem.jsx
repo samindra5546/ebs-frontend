@@ -110,7 +110,7 @@ const PaymentMethodDraggableItem = ({
           </div>
         )}
       </td>
-      <td>
+      <td className="text-center sticky-col-right">
         <div className="d-flex gap-1 justify-content-center ">
           <button
             onClick={() => paymentMethodUpdateHandler(paymentMethod?.id)}

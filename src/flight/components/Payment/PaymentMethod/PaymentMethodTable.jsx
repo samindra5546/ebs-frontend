@@ -131,7 +131,10 @@ const PaymentMethodTable = ({
             <th scope="col" className="">
               Status
             </th>
-            <th scope="col" className="text-center" style={{ width: '5%' }}>
+            <th
+              scope="col"
+              className="text-center sticky-col-right"
+              style={{ width: '5%' }}>
               Action
             </th>
           </tr>
