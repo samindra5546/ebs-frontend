@@ -173,6 +173,7 @@ const InquirySetup = () => {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');
+        setValue('nextReminderDate', null);
         setLatestResponseRow('');
         if (watch('inquiryStatus') == 5) {
           setIsClosed(true);
@@ -184,13 +185,14 @@ const InquirySetup = () => {
 
   const onSubmit = (data) => {
     if (data.inquiryStatus == 5) {
-      setValue('nextReminderDate', moment(new Date()).toDate());
+      setValue('nextReminderDate', null);
+    } else {
+      const formattedNextReminderDate = moment
+        .utc(data?.nextReminderDate || new Date())
+        .local()
+        .format('YYYY-MM-DDTHH:mm:ss.SSS');
+      data.nextReminderDate = formattedNextReminderDate;
     }
-    const formattedNextReminderDate = moment
-      .utc(data?.nextReminderDate || new Date())
-      .local()
-      .format('YYYY-MM-DDTHH:mm:ss.SSS');
-    data.nextReminderDate = formattedNextReminderDate;
 
     const formattedResponseDate = moment
       .utc(new Date())
