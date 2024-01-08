@@ -19,7 +19,7 @@ const formatter = new Intl.NumberFormat('en-US', {
   currency: 'BDT'
 });
 
-const { REPORT_TITLE_TXT, TRANSECTION_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
+const { REPORT_TITLE_TXT, TRANSACTION_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
 const TransactionReportPreview = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -112,9 +112,9 @@ const TransactionReportPreview = () => {
   return (
     <div>
       <PageTitle
-        activeMenu={TRANSECTION_PREVIEW_TXT}
+        activeMenu={TRANSACTION_PREVIEW_TXT}
         motherMenu={REPORT_TITLE_TXT}
-        pageContent={TRANSECTION_PREVIEW_TXT}
+        pageContent={TRANSACTION_PREVIEW_TXT}
       />
 
       <div className="p-5 bg-white rounded">

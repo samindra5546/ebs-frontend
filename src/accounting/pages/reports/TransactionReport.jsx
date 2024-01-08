@@ -4,15 +4,15 @@ import CreateTransactionReport from '../../components/reports/create-transaction
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 
-const { REPORT_TITLE_TXT, TRANSECTION_TXT } = BREADCRUMB_TEXT.report;
+const { REPORT_TITLE_TXT, TRANSACTION_TXT } = BREADCRUMB_TEXT.report;
 
 function TransactionReport() {
   return (
     <div>
       <PageTitle
-        activeMenu={TRANSECTION_TXT}
+        activeMenu={TRANSACTION_TXT}
         motherMenu={REPORT_TITLE_TXT}
-        pageContent={TRANSECTION_TXT}
+        pageContent={TRANSACTION_TXT}
       />
 
       <div className="row">
