@@ -422,6 +422,7 @@ const BranchSetup = () => {
                             id="val-branchName"
                             name="val-branchName"
                             placeholder="Enter branch name"
+                            autoComplete={'val-branchName'}
                             {...register('name')}
                           />
                           {errors && (

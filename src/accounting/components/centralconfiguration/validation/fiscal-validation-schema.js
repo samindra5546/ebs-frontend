@@ -2,7 +2,7 @@ import * as yup from 'yup';
 
 const FiscalValidationSchema = yup
   .object({
-    name: yup.string().trim().required('Name of Fiscal Year is Required'),
+    name: yup.string().trim().required('Fiscal Year Name is Required'),
     fromDate: yup.date().required('Start Date is required'),
     toDate: yup
       .date()
@@ -26,7 +26,7 @@ const FiscalValidationSchema = yup
           return differenceInDays <= 365;
         }
       ),
-    isEffective: yup.boolean()
+    // isEffective: yup.boolean()
   })
   .required();
 

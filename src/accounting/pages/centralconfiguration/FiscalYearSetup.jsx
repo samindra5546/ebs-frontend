@@ -65,30 +65,30 @@ const FiscalYearSetup = () => {
         }
       }
     },
-    {
-      label: 'Status',
-      className: 'w-20 text-center',
-      key: 'isEffective',
-      render: (value) => {
-        if (value === false) {
-          return (
-            <CommonTooltip text="Inactive" placement="top">
-              <span className="text-white p-2 rounded">
-                <RiCloseCircleFill className="text-danger fs-2" />
-              </span>
-            </CommonTooltip>
-          );
-        } else {
-          return (
-            <CommonTooltip text="Active" placement="top">
-              <span className="text-white  p-2 rounded  ">
-                <RiCheckboxCircleFill className="text-success fs-2" />
-              </span>
-            </CommonTooltip>
-          );
-        }
-      }
-    }
+    // {
+    //   label: 'Status',
+    //   className: 'w-20 text-center',
+    //   key: 'isEffective',
+    //   render: (value) => {
+    //     if (value === false) {
+    //       return (
+    //         <CommonTooltip text="Inactive" placement="top">
+    //           <span className="text-white p-2 rounded">
+    //             <RiCloseCircleFill className="text-danger fs-2" />
+    //           </span>
+    //         </CommonTooltip>
+    //       );
+    //     } else {
+    //       return (
+    //         <CommonTooltip text="Active" placement="top">
+    //           <span className="text-white  p-2 rounded  ">
+    //             <RiCheckboxCircleFill className="text-success fs-2" />
+    //           </span>
+    //         </CommonTooltip>
+    //       );
+    //     }
+    //   }
+    // }
   ];
 
   // check is searching or not

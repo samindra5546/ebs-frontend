@@ -355,7 +355,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                 </div>
               </div>
             </div>
-            <div className="col-xl-6">
+            {/* <div className="col-xl-6">
               <div className="form-group mb-3 row">
                 <label className="col-lg-4 col-form-label" htmlFor="fiscalyear">
                   Status
@@ -377,7 +377,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
                   </p>
                 )}
               </div>
-            </div>
+            </div> */}
           </div>
 
           <div className="border p-3 mt-4">
