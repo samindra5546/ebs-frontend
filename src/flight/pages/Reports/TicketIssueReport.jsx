@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -7,7 +7,7 @@ import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import {
-  dateFormatter,
+  reportDateFormatter,
   getCurrentDateTime,
   timeFormatter
 } from '../../../utilities/dateFormatter';
@@ -18,11 +18,9 @@ import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkele
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 import moment from 'moment';
-import flightAPI from '../../helpers/flightAPI';
-import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 
 const TicketIssueReport = () => {
-  const { page, size } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   const title = 'Ticket Issue Report';
   const [apiUrl, setApiUrl] = useState('');
@@ -42,23 +40,19 @@ const TicketIssueReport = () => {
   };
 
   //getting report data
-
   const {
-    data: { data: allData = {} } = {},
-    mutate: ticketInfoMutation,
-    isLoading: allDataLoading
-  } = useMutation(
-    (payload) => {
-      const searchQuery = Object.entries(payload)
-        .filter((query = []) => Boolean(query[1]))
-        .map(([key, value]) => `${key}=${value}`)
-        .join('&');
-      return flightAPI(
-        `/api/Report/GetTicketIssueReport?PageNumber=${page}&PageSize=${size}&${searchQuery}`
-      );
-    },
+    isLoading: allDataLoading,
+    data: allData,
+    refetch
+  } = useQuery(
+    [
+      `/api/Report/GetTicketIssueReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
+    ],
     {
-      onError: handleOnErrorValidationMessage
+      enabled: !!apiUrl,
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      }
     }
   );
 
@@ -97,7 +91,6 @@ const TicketIssueReport = () => {
 
   //onSubmit
   const onSubmit = (data) => {
-    ticketInfoMutation(data);
     const searchQuery = Object.entries(data)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
@@ -318,7 +311,8 @@ const TicketIssueReport = () => {
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          disabled={apiUrl && allDataLoading}>
+                          disabled={apiUrl && allDataLoading}
+                          onClick={() => allData?.data?.data && refetch()}>
                           {apiUrl && allDataLoading ? 'Searching...' : 'Search'}
                         </button>
                         <button
@@ -439,20 +433,20 @@ const TicketIssueReport = () => {
                                 {data?.bookingId}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
-                                {dateFormatter(data?.postingDate)}
+                                {reportDateFormatter(data?.postingDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
                                 {timeFormatter(data?.postingDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>{data?.user}</td>
                               <td rowSpan={paxLength[i] + 1}>
-                                {dateFormatter(data?.bookingDate)}
+                                {reportDateFormatter(data?.bookingDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
                                 {timeFormatter(data?.bookingDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
-                                {dateFormatter(data?.issueDate)}
+                                {reportDateFormatter(data?.issueDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
                                 {timeFormatter(data?.issueDate)}
@@ -486,9 +480,7 @@ const TicketIssueReport = () => {
                                     <td>{pax.paxEmail}</td>
                                     <td>{pax.paxType}</td>
                                     <td>{pax.paxPassport}</td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaText(data?.routeDetails)}
                                     </td>
                                     <td rowSpan={paxLength[i] + 1}>
@@ -503,24 +495,16 @@ const TicketIssueReport = () => {
                                     <td rowSpan={paxLength[i] + 1}>
                                       {data?.totalSegment}
                                     </td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaDate(data?.departureDate)}
                                     </td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaTime(data?.departureDate)}
                                     </td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaDate(data?.arrivalDate)}
                                     </td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaTime(data?.arrivalDate)}
                                     </td>
                                     <td rowSpan={paxLength[i] + 1}>
@@ -573,4 +557,3 @@ const TicketIssueReport = () => {
 };
 
 export default TicketIssueReport;
-
