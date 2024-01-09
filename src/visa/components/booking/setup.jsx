@@ -350,10 +350,10 @@ const VisaBookingSetup = () => {
     if (discount) {
       netAmount = total - discount;
       setValue('netServiceAmountAfterDiscBooking', netAmount);
-      setValue('totalDue', netAmount);
+      setValue('totalDue', netAmount - defaultState.totalPaid);
     } else {
       setValue('netServiceAmountAfterDiscBooking', netAmount);
-      setValue('totalDue', netAmount);
+      setValue('totalDue', netAmount - defaultState.totalPaid);
     }
     setValue('grossMargin', netAmount - supplier);
   }, [
@@ -363,7 +363,8 @@ const VisaBookingSetup = () => {
     courierFeeBooking,
     otherFeeBooking,
     discountInAmount,
-    totalSupplierCost
+    totalSupplierCost,
+    defaultState?.totalPaid
   ]);
 
   const onSubmit = (data) => {
