@@ -17,7 +17,8 @@ const CommonFilterFields = ({
   fields,
   getSearchFieldsValue,
   refetch,
-  searchValues
+  searchValues,
+  setSearchPage,
 }) => {
   const [showModal, setShowModal] = useState(false);
 
@@ -33,6 +34,7 @@ const CommonFilterFields = ({
   });
 
   const _handleSubmit = (data) => {
+    setSearchPage(1);
     getSearchFieldsValue(data);
   };
 

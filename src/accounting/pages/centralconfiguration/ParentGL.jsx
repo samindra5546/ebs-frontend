@@ -28,7 +28,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
 
-const { CONFIG_TITLE_TXT, PARENT_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, PARENT_TXT, PARENT_LIST_TXT, PARENT_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 function ParentGL() {
   // All Use State .......
@@ -208,7 +208,7 @@ function ParentGL() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Parent GL List'}
+              title={addbtn ? PARENT_CREATE_TXT :  PARENT_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

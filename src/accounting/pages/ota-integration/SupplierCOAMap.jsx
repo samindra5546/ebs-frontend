@@ -20,7 +20,7 @@ const {
   DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API
 } = API;
 
-const { INTEGRATION_TITLE_TXT, SUPPLIER_COA_MAP_TXT } =
+const { INTEGRATION_TITLE_TXT, SUPPLIER_COA_MAP_TXT, SUPPLIER_COA_MAP_LIST_TXT, SUPPLIER_COA_MAP_CREATE_TXT } =
   BREADCRUMB_TEXT.otaIntegration;
 
 // table headers
@@ -171,7 +171,7 @@ const SupplierCOAMap = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={SUPPLIER_COA_MAP_TXT}
+              title={addbtn ? SUPPLIER_COA_MAP_CREATE_TXT : SUPPLIER_COA_MAP_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

@@ -172,9 +172,9 @@ const CreateDayOpenClose = ({ refetch }) => {
                 </fieldset>
               </Col>
             </Row>
-            <div className="d-flex align-items-center justify-content-center pt-1 gap-3">
+            <div className="d-flex align-items-center  pt-1 gap-3">
               <Button type="submit" variant="primary" className="mt-2">
-                {FORM_TEXTS.SUBMIT}
+                {FORM_TEXTS.CONFIRM}
               </Button>
 
               <button
