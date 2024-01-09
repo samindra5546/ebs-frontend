@@ -10,7 +10,7 @@ export const BREADCRUMB_TEXT = {
     CASHFLOW_LIST_TXT: 'Cash Flow Statement List',
     CASHFLOW_CREATE_TXT: 'Cash Flow Statement / Create',
     
-    CHARTOA_TXT: 'Chart of Accounting',
+    CHARTOA_TXT: 'Chart of Account',
     
     CURRENCY_TXT: 'Currency',
     CURRENCY_LIST_TXT: 'Currency List',
@@ -69,9 +69,7 @@ export const BREADCRUMB_TEXT = {
     SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_TXT:
       'Service Wise Subsidiary Gl Mapping For Other Service',
     SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_LIST_TXT:
-      'Service Wise Subsidiary Gl Mapping For Other Service List',
-    SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_CREATE_TXT:
-      'Service Wise Subsidiary Gl Mapping For Other Service / Create',
+      'Service Wise Subsidiary Gl Mapping For Other Service List'
   },
 
   // voucher
@@ -102,9 +100,10 @@ export const BREADCRUMB_TEXT = {
   pprocess: {
     PPROCESS_TITLE_TXT: 'Periodical Process',
 
-    DAYOC_TXT: 'Day Open Closing',
-    DAYOC_LIST_TXT: 'Day Open Closing List',
-    FISCAL_TXT: 'Fiscal Year Closing',
-    FISCAL_LIST_TXT: 'Fiscal Year Closing List'
+    DAYOC_TXT: 'Day Open Close',
+    DAYOC_LIST_TXT: 'Day Open Close List',
+    DAYOC_CREATE_TXT: 'Day Open Close / Create',
+
+    FISCAL_TXT: 'Fiscal Year Close',
   }
 };

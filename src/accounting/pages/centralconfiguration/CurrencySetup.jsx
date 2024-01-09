@@ -46,17 +46,13 @@ const CurrencySetup = () => {
         if (value === false) {
           return (
             <CommonTooltip text={'Inactive'}>
-              <span className="text-white p-2 rounded">
-                <RiCloseCircleFill className="text-danger fs-2  " />
-              </span>
+              ❌
             </CommonTooltip>
           );
         } else {
           return (
             <CommonTooltip text={'Active'}>
-              <span className="text-white p-2 rounded">
-                <RiCheckboxCircleLine className="text-success fs-2  " />
-              </span>
+              ✔️
             </CommonTooltip>
           );
         }
@@ -70,17 +66,13 @@ const CurrencySetup = () => {
         if (value === false) {
           return (
             <CommonTooltip text={'Inactive'}>
-              <span className="text-white p-2 rounded">
-                <RiCloseCircleFill className="text-danger fs-2  " />
-              </span>
+              ❌
             </CommonTooltip>
           );
         } else {
           return (
             <CommonTooltip text={'Active'}>
-              <span className="text-white p-2 rounded ">
-                <RiCheckboxCircleLine className="text-success fs-2  " />
-              </span>
+              ✔️
             </CommonTooltip>
           );
         }
