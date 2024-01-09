@@ -86,9 +86,9 @@ const CRMMyUnarchivedRequestsTable = ({ data, dataLoading, refetch }) => {
         <div className="d-flex gap-1 justify-content-center">
           <button
             className="btn btn-danger shadow btn-xs sharp me-1"
-            title="Un-Archived"
+            title="Unarchived"
             onClick={() => unarchiveHandler(row?.supportId)}>
-            <i className="fa-solid fa-file-export"></i>
+            <i className="fa-solid fa-rotate-right"></i>
           </button>
         </div>
       )
