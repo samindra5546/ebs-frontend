@@ -27,7 +27,7 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import formatDate from '../../utils/formatDate';
 
-const { CONFIG_TITLE_TXT, FISCAL_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, FISCAL_TXT, FISCAL_LIST_TXT, FISCAL_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 const FiscalYearSetup = () => {
   // All Use State .......
@@ -230,7 +230,7 @@ const FiscalYearSetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Fiscal Year Setup'}
+              title={addbtn ? FISCAL_CREATE_TXT : FISCAL_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

@@ -23,7 +23,7 @@ import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../utils/formText';
 
-const { BRANCH_TXT, CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
+const { BRANCH_TXT, BRANCH_LIST_TXT, CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
 
 const BranchSetup = () => {
   const [branchId, setBranchId] = useState('');
@@ -808,7 +808,7 @@ const BranchSetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title col-lg-8">Branches List</h4>
+              <h4 className="card-title col-lg-8">{BRANCH_LIST_TXT}</h4>
               {/* <div className="col-lg-4 d-flex gap-2 justify-content-end">
               <div className="search-input">
                 <input

@@ -12,6 +12,7 @@ import CustomTreeTable from '../../components/common/CustomTreeTable';
 import useGET from '../../hooks/use-get.hook';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 function ChartOfAccounting() {
   const [isLoading, setIsLoading] = useState(false);
@@ -113,12 +114,13 @@ function ChartOfAccounting() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Chart of Accounting"
-        motherMenu="Central Configuration"
-        pageContent="Chart_of_Accounting"
+        activeMenu={BREADCRUMB_TEXT?.config?.CHARTOA_TXT}
+        motherMenu={BREADCRUMB_TEXT?.config?.CONFIG_TITLE_TXT}
+        pageContent={BREADCRUMB_TEXT?.config?.CHARTOA_TXT}
       />
+
       <CommonCardHeader
-        title={'Chart of Accounting'}
+        title={BREADCRUMB_TEXT?.config?.CHARTOA_TXT}
         enableExport
         disabledAdd
         handleExport={handleExport}

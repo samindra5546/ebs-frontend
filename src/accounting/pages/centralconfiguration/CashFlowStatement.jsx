@@ -50,7 +50,7 @@ const searchFields = [
   }
 ];
 
-const { CONFIG_TITLE_TXT, CASHFLOW_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, CASHFLOW_TXT, CASHFLOW_LIST_TXT, CASHFLOW_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 function CashFlowStatement() {
   const [editData, setEditData] = useState(null);
@@ -206,7 +206,7 @@ function CashFlowStatement() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Cash Flow Statement'}
+              title={addbtn ? CASHFLOW_CREATE_TXT : CASHFLOW_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseForm}
               setSearchLayout={setSearchLayout}

@@ -20,7 +20,7 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
 
-const { CONFIG_TITLE_TXT, CURRENCY_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, CURRENCY_TXT, CURRENCY_LIST_TXT, CURRENCY_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 const CurrencySetup = () => {
   const [searchlayout, setSearchLayout] = useState(false);
@@ -246,7 +246,7 @@ const CurrencySetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Currency List'}
+              title={addbtn ? CURRENCY_CREATE_TXT : CURRENCY_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

@@ -35,7 +35,7 @@ const searchFields = [
   }
 ];
 
-const { CONFIG_TITLE_TXT, WEEKEND_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, WEEKEND_TXT, WEEKEND_LIST_TXT, WEEKEND_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 const Weekend = () => {
   // All Use State .......
@@ -160,7 +160,7 @@ const Weekend = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Weekend List'}
+              title={addbtn ? WEEKEND_CREATE_TXT : WEEKEND_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

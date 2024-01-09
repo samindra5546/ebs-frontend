@@ -3,29 +3,75 @@ export const BREADCRUMB_TEXT = {
   config: {
     CONFIG_TITLE_TXT: 'Central Configuration',
 
-    BRANCH_TXT: 'Branch List',
+    BRANCH_TXT: 'Branch',
+    BRANCH_LIST_TXT: 'Branches List',
+
     CASHFLOW_TXT: 'Cash Flow Statement',
-    CHARTOA_TXT: 'Chart of Account',
-    CURRENCY_TXT: 'Currency List',
-    CURRENCY_RATE_TXT: 'Currency Rate List',
-    FISCAL_TXT: 'Fiscal Year List',
-    HOLIDAY_TXT: 'Holiday List',
+    CASHFLOW_LIST_TXT: 'Cash Flow Statement List',
+    CASHFLOW_CREATE_TXT: 'Cash Flow Statement / Create',
+    
+    CHARTOA_TXT: 'Chart of Accounting',
+    
+    CURRENCY_TXT: 'Currency',
+    CURRENCY_LIST_TXT: 'Currency List',
+    CURRENCY_CREATE_TXT: 'Currency / Create',
+    
+    CURRENCY_RATE_TXT: 'Currency Rate',
+    CURRENCY_RATE_LIST_TXT: 'Currency Rate List',
+    CURRENCY_RATE_CREATE_TXT: 'Currency Rate / Create',
+    
+    FISCAL_TXT: 'Fiscal Year',
+    FISCAL_LIST_TXT: 'Fiscal Year List',
+    FISCAL_CREATE_TXT: 'Fiscal Year / Create',
+    
+    HOLIDAY_TXT: 'Holiday',
+    HOLIDAY_LIST_TXT: 'Holiday List',
+    HOLIDAY_CREATE_TXT: 'Holiday / Create',
+    
     MAPPING_TXT: 'Branch Wise GL Code Mapping',
-    PARENT_TXT: 'Parent GL Setup',
-    POLICY_TXT: 'Policy Configuration',
-    SUBGL_TXT: 'Subsidiary GL Setup',
-    WEEKEND_TXT: 'Weekend List'
+    
+    PARENT_TXT: 'Parent GL',
+    PARENT_LIST_TXT: 'Parent GL List',
+    PARENT_CREATE_TXT: `Parent GL / Create`,
+    
+    POLICY_TXT: 'Policy',
+    POLICY_LIST_TXT: 'Policy List',
+    POLICY_CREATE_TXT: 'Policy / Create',
+    
+    SUBGL_TXT: 'Subsidiary GL',
+    SUBGL_LIST_TXT: 'Subsidiary GL List',
+    SUBGL_CREATE_TXT: 'Subsidiary GL / Create',
+    
+    WEEKEND_TXT: 'Weekend',
+    WEEKEND_LIST_TXT: 'Weekend List',
+    WEEKEND_CREATE_TXT: 'Weekend / Create'
   },
   // ota integration
   otaIntegration: {
     INTEGRATION_TITLE_TXT: 'OTA Integration',
 
     COMMON_COA_MAP_TXT: 'Common COA Map',
+    COMMON_COA_MAP_LIST_TXT: 'Common COA Map List',
+    COMMON_COA_MAP_CREATE_TXT: 'Common COA Map / Create',
+
     CHART_OF_PARENT_ACCOUNT_MAP_TXT: 'Chart of Parent Account Map',
+    CHART_OF_PARENT_ACCOUNT_MAP_LIST_TXT: 'Chart of Parent Account Map List',
+    CHART_OF_PARENT_ACCOUNT_MAP_CREATE_TXT: 'Chart of Parent Account Map / Create',
+    
     SUPPLIER_COA_MAP_TXT: 'Supplier COA Map',
+    SUPPLIER_COA_MAP_LIST_TXT: 'Supplier COA Map List',
+    SUPPLIER_COA_MAP_CREATE_TXT: 'Supplier COA Map / Create',
+    
     VOUCHER_WISE_PARTICULAR_MAP_TXT: 'Voucher Wise Particular Map',
+    VOUCHER_WISE_PARTICULAR_MAP_LIST_TXT: 'Voucher Wise Particular Map List',
+    VOUCHER_WISE_PARTICULAR_MAP_CREATE_TXT: 'Voucher Wise Particular Map / Create',
+    
     SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_TXT:
-      'Service Wise Subsidiary Gl Mapping For Other Service'
+      'Service Wise Subsidiary Gl Mapping For Other Service',
+    SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_LIST_TXT:
+      'Service Wise Subsidiary Gl Mapping For Other Service List',
+    SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_CREATE_TXT:
+      'Service Wise Subsidiary Gl Mapping For Other Service / Create',
   },
 
   // voucher
@@ -57,6 +103,8 @@ export const BREADCRUMB_TEXT = {
     PPROCESS_TITLE_TXT: 'Periodical Process',
 
     DAYOC_TXT: 'Day Open Closing',
-    FISCAL_TXT: 'Fiscal Year Closing'
+    DAYOC_LIST_TXT: 'Day Open Closing List',
+    FISCAL_TXT: 'Fiscal Year Closing',
+    FISCAL_LIST_TXT: 'Fiscal Year Closing List'
   }
 };
