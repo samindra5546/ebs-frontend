@@ -28,7 +28,7 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                   </td>
                 </tr>
                 <tr>
-                  <td className="align-bottom text-end col-lg-6">
+                  <td className="align-bottom text-end">
                     <p className="m-0 fw-bold me-2">Airline PNR</p>
                   </td>
                   <td className="d-flex justify-content-end">
@@ -120,13 +120,23 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
                     <td
                       colSpan={2}
                       className="border-right-dashed top-semicircle-border airplane-link-logo">
-                      <h5 className="mb-0">{flight?.originCity}</h5>
-                      <p className="mb-0">{flight?.originAirportName}</p>
+                      <h4 className="mb-0">{flight?.originCity}</h4>
+                      <p className="mb-0 airport-name-container">
+                        {flight?.originAirportName}
+                      </p>
                     </td>
-                    <td></td>
-                    <td colSpan={4}>
-                      <h5 className="mb-0">{flight?.destinationCity}</h5>
-                      <p className="mb-0">{flight?.destinationAirportName}</p>
+                    <td colSpan={2}>
+                      <h4 className="mb-0 airport-destination-container">
+                        {flight?.destinationCity}
+                      </h4>
+                      <p className="mb-0 airport-destination-container airport-name-container">
+                        {flight?.destinationAirportName}
+                      </p>
+                    </td>
+                    <td colSpan={3}>
+                      <div className="airline-logo-container">
+                        <p className="fs-5">{flight?.airlineName}</p>
+                      </div>
                     </td>
                   </tr>
                   <tr>
