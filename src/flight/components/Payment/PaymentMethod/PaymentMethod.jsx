@@ -551,6 +551,7 @@ const PaymentMethod = () => {
                 refetch={refetch}
                 reset={reset}
                 setPaymentMethodId={setPaymentMethodId}
+                paymentMethodId={paymentMethodId}
               />
             </div>
           </div>

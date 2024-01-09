@@ -15,6 +15,7 @@ const UserTable = ({
   allUserLoading,
   refetch,
   reset,
+  userId: userIdFromParent,
   setUserId: setUserIdFromParent
 }) => {
   const [userId, setUserId] = useState('');
@@ -112,7 +113,8 @@ const UserTable = ({
           <button
             onClick={() => userUpdateHandler(row)}
             title="User Update"
-            className="btn btn-primary shadow btn-xs sharp me-1">
+            className="btn btn-primary shadow btn-xs sharp me-1"
+            disabled={row?.id === userIdFromParent}>
             <i className="fas fa-edit"></i>
           </button>
           <button

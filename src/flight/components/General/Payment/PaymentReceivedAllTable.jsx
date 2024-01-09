@@ -1,11 +1,8 @@
 import React from 'react';
-import Swal from 'sweetalert2';
 import {
   dateFormatter,
   timeFormatter
 } from '../../../../utilities/dateFormatter';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import { emailConfirmation } from '../../../helpers/swalConfirmations';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 
@@ -14,7 +11,8 @@ const PaymentReceivedAllTable = ({
   dataLoading,
   page,
   size,
-  refetch
+  modalShowHandler,
+  setId
 }) => {
   // Table Columns
   const columns = [
@@ -84,37 +82,16 @@ const PaymentReceivedAllTable = ({
             className="btn btn-warning shadow btn-xs sharp me-1"
             title="Email"
             disabled={row?.transactionNumber}
-            onClick={() => emailHandler(row?.id)}>
+            onClick={() => {
+              setId(row?.id);
+              modalShowHandler(true);
+            }}>
             <i className="fa-solid fa-envelope"></i>
           </button>
         </div>
       )
     }
   ];
-
-  // Mutation
-  const { mutate: paymentTransactionMutate } = useFlightUpdate({
-    endpoint: `/api/Accounting/AccountingTransactionPostingRetry`,
-    onSuccess: () => {
-      refetch();
-      Swal.fire({
-        title: 'Successful!',
-        text: 'This transaction has been posted.',
-        icon: 'success'
-      });
-    }
-  });
-
-  // Handler
-  const emailHandler = (paymentReceivedId) => {
-    if (paymentReceivedId) {
-      emailConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          //   paymentTransactionMutate({ paymentReceivedId });
-        }
-      });
-    }
-  };
 
   return (
     <div className="table-container">

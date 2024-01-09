@@ -215,15 +215,13 @@ const CommonSupplier = () => {
       field: 'status',
       renderCell: ({ row }) => {
         return (
-          <td>
-            <div className={`d-flex align-items-center`}>
-              <i
-                className={`fa fa-circle text-${
-                  row.isActive ? 'success' : 'danger'
-                } me-1`}></i>
-              {row.isActive ? 'Active' : 'Inactive'}
-            </div>
-          </td>
+          <div className={`d-flex align-items-center`}>
+            <i
+              className={`fa fa-circle text-${
+                row.isActive ? 'success' : 'danger'
+              } me-1`}></i>
+            {row.isActive ? 'Active' : 'Inactive'}
+          </div>
         );
       }
     },
@@ -238,6 +236,7 @@ const CommonSupplier = () => {
             <button
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Edit"
+              disabled={row?.id === supplierForUpdate?.id}
               onClick={() => setSupplierIdForUpdate(row?.id)}>
               <i className="fas fa-edit"></i>
             </button>
