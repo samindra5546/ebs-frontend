@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { Fragment, useCallback, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -13,13 +13,14 @@ import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
+import TableDataLoader from '../../components/common/TableDataLoader';
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
   currency: 'BDT'
 });
 
-const { REPORT_TITLE_TXT, TRANSECTION_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
+const { REPORT_TITLE_TXT, TRANSACTION_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
 
 const TransactionReportPreview = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -112,9 +113,9 @@ const TransactionReportPreview = () => {
   return (
     <div>
       <PageTitle
-        activeMenu={TRANSECTION_PREVIEW_TXT}
+        activeMenu={TRANSACTION_PREVIEW_TXT}
         motherMenu={REPORT_TITLE_TXT}
-        pageContent={TRANSECTION_PREVIEW_TXT}
+        pageContent={TRANSACTION_PREVIEW_TXT}
       />
 
       <div className="p-5 bg-white rounded">
@@ -147,8 +148,53 @@ const TransactionReportPreview = () => {
         </div>
 
         <div ref={reportRef} className="bg-white rounded px-3 py-4">
-          {data?.data?.length > 0 ? (
-            data?.data?.map((voucher, index) => {
+          {transactionDataLoading && (
+            <Table className=" table-hover table-responsive">
+              <thead className="thead-white "></thead>
+              <thead>
+                <tr className="fs-4 fw-bold text-center">
+                  <td colSpan={3} className="text-center">
+                    Transaction Report
+                  </td>
+                </tr>
+                <tr className="fs-4 fw-bold text-center">
+                  <td colSpan={3} className="text-center">
+                    {dateFormatter(queryParams?.fromDate)}
+                    &emsp; To &emsp;
+                    {dateFormatter(queryParams?.toDate)}
+                  </td>
+                </tr>
+              </thead>
+
+              <tbody>
+                <TableDataLoader />
+              </tbody>
+            </Table>
+          )}
+
+          {(!transactionDataLoading &&
+            (data?.data?.length > 0)) &&
+
+            <Fragment>
+              <Table className={`table-hover table-responsive`}>
+                <thead className="thead-white "></thead>
+                <thead>
+                  <tr className="fs-4 fw-bold text-center">
+                    <td colSpan={3} className="text-center">
+                      Transaction Report
+                    </td>
+                  </tr>
+                  <tr className="fs-4 fw-bold text-center">
+                    <td colSpan={3} className="text-center">
+                      {dateFormatter(queryParams?.fromDate)}
+                      &emsp; To &emsp;
+                      {dateFormatter(queryParams?.toDate)}
+                    </td>
+                  </tr>
+                </thead>
+              </Table>
+
+              {data?.data?.map((voucher, index) => {
               const { totalDrAmount, totalCrAmount } = totalDrCrAmount(
                 voucher?.transactionDetails
               );
@@ -156,24 +202,13 @@ const TransactionReportPreview = () => {
                 return (
                   <div
                     key={index}
-                    className={
-                      queryParams?.pageWiseVoucher ? 'afterClass' : ''
+                    className={`
+                      ${queryParams?.pageWiseVoucher ? 'afterClass' : ''} border border-2 mb-5
+                      `
                     }>
-                    <Table className={`table-hover table-responsive `}>
+                    <Table className={`table-hover table-responsive`}>
                       <thead className="thead-white "></thead>
                       <thead>
-                        <tr className="fs-4 fw-bold text-center">
-                          <td colSpan={3} className="text-center">
-                            Transaction Report
-                          </td>
-                        </tr>
-                        <tr className="fs-4 fw-bold text-center">
-                          <td colSpan={3} className="text-center">
-                            {dateFormatter(queryParams?.fromDate)}
-                            &emsp; To &emsp;
-                            {dateFormatter(queryParams?.toDate)}
-                          </td>
-                        </tr>
                         <tr>
                           <td className="p-2">
                             Branch Code : {voucher?.branchCode}
@@ -194,6 +229,7 @@ const TransactionReportPreview = () => {
                         </tr>
                       </thead>
                     </Table>
+
                     <CommonTable
                       isLoading={transactionDataLoading}
                       headings={headingsVoucherDetails}
@@ -208,7 +244,8 @@ const TransactionReportPreview = () => {
                         <td className="text-end">{totalCrAmount}</td>
                       </tr>
                     </CommonTable>
-                    <Table className="table-hover table-responsive">
+
+                    <Table className="table-hover table-responsive border-0 mb-0">
                       <thead className="thead-white "></thead>
                       <thead>
                         <tr>
@@ -248,30 +285,38 @@ const TransactionReportPreview = () => {
                     </Table>
                   </div>
                 );
-            })
-          ) : (
-            <Table className=" table-hover table-responsive">
-              <thead className="thead-white "></thead>
-              <thead>
-                <tr className="fs-4 fw-bold text-center">
-                  <td colSpan={3} className="text-center">
-                    Transaction Report
-                  </td>
-                </tr>
-                <tr className="fs-4 fw-bold text-center">
-                  <td colSpan={3} className="text-center">
-                    {dateFormatter(queryParams?.fromDate)}
-                    &emsp; To &emsp;
-                    {dateFormatter(queryParams?.toDate)}
-                  </td>
-                </tr>
-              </thead>
-              
-              <tbody>
-                <TableNoDataFound />
-              </tbody>
-            </Table>
-          )}
+            }
+
+            )}
+            </Fragment>
+          }
+
+          {(!transactionDataLoading && !(data?.data?.length > 0)) &&
+            (
+              <Table className=" table-hover table-responsive">
+                <thead className="thead-white "></thead>
+                <thead>
+                  <tr className="fs-4 fw-bold text-center">
+                    <td colSpan={3} className="text-center">
+                      Transaction Report
+                    </td>
+                  </tr>
+
+                  <tr className="fs-4 fw-bold text-center">
+                    <td colSpan={3} className="text-center">
+                      {dateFormatter(queryParams?.fromDate)}
+                      &emsp; To &emsp;
+                      {dateFormatter(queryParams?.toDate)}
+                    </td>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <TableNoDataFound />
+                </tbody>
+              </Table>
+            )
+          }
         </div>
       </div>
     </div>
