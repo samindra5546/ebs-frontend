@@ -116,11 +116,12 @@ const GroupFareInquiryRequestResponse = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, reset, watch } = useForm({
-    resolver: yupResolver(inquiryResponseSchema),
-    mode: 'all',
-    defaultValues: { inquiryResponseDto: { id: 0 } }
-  });
+  const { control, handleSubmit, setValue, reset, watch, clearErrors } =
+    useForm({
+      resolver: yupResolver(inquiryResponseSchema),
+      mode: 'all',
+      defaultValues: { inquiryResponseDto: { id: 0 } }
+    });
 
   const { data: { data: airports = [] } = {} } = useQuery([
     '/api/Common/DropdownForAirports'
@@ -367,6 +368,7 @@ const GroupFareInquiryRequestResponse = () => {
               onClick={() => {
                 setResponseForUpdate(row);
                 setInquiryResponseFormValues(row);
+                clearErrors();
               }}>
               <i className="fas fa-edit"></i>
             </button>
@@ -522,3 +524,4 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
+

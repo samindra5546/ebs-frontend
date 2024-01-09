@@ -7,7 +7,8 @@ const PaymentMethodDraggableItem = ({
   i,
   paymentMethod,
   paymentMethodUpdateHandler,
-  paymentMethodDeleteHandler
+  paymentMethodDeleteHandler,
+  paymentMethodIdFromParent
 }) => {
   const {
     attributes,
@@ -110,11 +111,12 @@ const PaymentMethodDraggableItem = ({
           </div>
         )}
       </td>
-      <td>
+      <td className="text-center sticky-col-right">
         <div className="d-flex gap-1 justify-content-center ">
           <button
             onClick={() => paymentMethodUpdateHandler(paymentMethod?.id)}
-            className="btn btn-primary shadow btn-xs sharp me-1">
+            className="btn btn-primary shadow btn-xs sharp me-1"
+            disabled={paymentMethodIdFromParent === paymentMethod?.id}>
             <i className="fas fa-edit"></i>
           </button>
           <button

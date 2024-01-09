@@ -348,6 +348,7 @@ const Blogs = () => {
                 setSize={setSize}
                 setId={setBlogId}
                 refetch={refetch}
+                blogId={blogId}
               />
             </div>
           </div>
@@ -358,3 +359,5 @@ const Blogs = () => {
 };
 
 export default Blogs;
+
+

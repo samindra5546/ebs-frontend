@@ -18,6 +18,7 @@ import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkele
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 import moment from 'moment';
+import { formatNum } from '../../../utilities/helperUtils';
 
 const TicketIssueReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -517,9 +518,9 @@ const TicketIssueReport = () => {
                                       {data?.rbd}
                                     </td>
                                     <td>{pax.ticketStatus}</td>
-                                    <td>{pax.subTotalPerTicket}</td>
+                                    <td>{formatNum(pax.subTotalPerTicket)}</td>
                                     <td rowSpan={paxLength[i] + 1}>
-                                      {data.subTotalPNR}
+                                      {formatNum(data.subTotalPNR)}
                                     </td>
                                   </>
                                 ) : (
@@ -530,8 +531,8 @@ const TicketIssueReport = () => {
                                     <td>{pax.paxEmail}</td>
                                     <td>{pax.paxType}</td>
                                     <td>{pax.paxPassport}</td>
-                                    <td>{pax.ticketStatus}</td>
-                                    <td>{pax.subTotalPerTicket}</td>
+                                    <td>{formatNum(pax.ticketStatus)}</td>
+                                    <td>{formatNum(pax.subTotalPerTicket)}</td>
                                   </>
                                 )}
                               </tr>
@@ -557,3 +558,4 @@ const TicketIssueReport = () => {
 };
 
 export default TicketIssueReport;
+

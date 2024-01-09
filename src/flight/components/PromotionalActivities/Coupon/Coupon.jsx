@@ -624,6 +624,7 @@ const Coupon = () => {
                 size={size}
                 setSize={setSize}
                 refetch={refetch}
+                couponId={couponId}
                 setCouponId={setCouponId}
               />
             </div>

@@ -19,6 +19,7 @@ const DefaultSupplierCommissionTable = ({
   allSupplierLoading,
   refetch,
   reset,
+  supplierCommissionId: supplierCommissionIdFromParent,
   setSupplierCommissionId: setSupplierCommissionIdFromParent
 }) => {
   const [supplierCommissionId, setSupplierCommissionId] = useState('');
@@ -99,7 +100,10 @@ const DefaultSupplierCommissionTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => supplierUpdateHandler(item)}
+                          onClick={() => supplierUpdateHandler(supplier_id)}
+                          disabled={
+                            supplierCommissionIdFromParent === supplier_id
+                          }
                           className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-edit"></i>
                         </button>

@@ -17,6 +17,7 @@ const CouponTable = ({
   page,
   size,
   refetch,
+  couponId: couponIdFromParent,
   setCouponId: setCouponIdFromParent
 }) => {
   const [couponId, setCouponId] = useState('');
@@ -154,7 +155,8 @@ const CouponTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => setCouponIdFromParent(coupon_id)}
-                          className="btn btn-primary shadow btn-xs sharp me-1">
+                          className="btn btn-primary shadow btn-xs sharp me-1"
+                          disabled={couponIdFromParent === coupon_id}>
                           <i className="fas fa-edit"></i>
                         </button>
                         {deleteLoading && couponId === coupon_id ? (
