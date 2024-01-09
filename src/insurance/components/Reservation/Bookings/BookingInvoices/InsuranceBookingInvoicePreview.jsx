@@ -5,7 +5,7 @@ import InvoiceHeaderInfo from './InvoicePreviewFragments/InvoiceHeaderInfo';
 
 const InsuranceBookingInvoicePreview = ({ invoiceData = {} }) => {
   return (
-    <div className="py-3 ticket-inv-container px-3">
+    <div className="py-3 ticket-invoice-container px-3">
       <InvoiceHeaderInfo invoiceData={invoiceData} />
 
       <div className="ticket-dash-line"></div>
