@@ -1,9 +1,9 @@
 import React from 'react';
 
-const InvoiceTitleHeader = ({ buttonName }) => {
+const InvoiceTitleHeader = ({ buttonName = '' }) => {
   return (
-    <div className="">
-      <button className="common-button">{buttonName}</button>
+    <div>
+      <p className="section-header-text">{buttonName}</p>
     </div>
   );
 };

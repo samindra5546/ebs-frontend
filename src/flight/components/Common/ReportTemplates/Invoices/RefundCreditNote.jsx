@@ -5,7 +5,7 @@ import InvoiceTitleHeader from '../Components/InvoiceTitleHeader';
 
 const RefundCreditNote = ({ invoiceData = {} }) => {
   return (
-    <div className="py-3 ticket-inv-container px-3">
+    <div className="py-3 ticket-invoice-container px-3">
       <HeaderInfo reportName="Invoice" invoiceData={invoiceData} />
 
       <div className="ticket-dash-line"></div>
@@ -18,9 +18,9 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
 
       <InvoiceTitleHeader buttonName="Cost Components" />
 
-      <div className="mt-3 fare-table-container">
-        <div className="row">
-          <div className="col-4 border-right-dashed top-semicircle-border bottom-semicircle-border">
+      <div className="mt-3 ticket-card-container">
+        <div className="row custom-ticket-table">
+          <div className="col-4 p-0 pe-2 border-right-dashed top-semicircle-border bottom-semicircle-border">
             <Table borderless>
               <thead>
                 <tr>
@@ -45,7 +45,7 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
               </tbody>
             </Table>
           </div>
-          <div className="col-8">
+          <div className="col-8 p-0 ps-2">
             <Table borderless>
               <thead>
                 <tr>
@@ -53,7 +53,7 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
                     <b>Item Description</b>
                   </th>
                   <th className="text-end">
-                    <b className="th-b-pad-rig">Amount (৳)</b>
+                    <b>Total (৳)</b>
                   </th>
                 </tr>
               </thead>
@@ -61,10 +61,11 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
                 <tr>
                   <td>
                     <p className="mb-0">
-                      Booking ID &nbsp;&nbsp;&nbsp; {invoiceData?.bookingCode}
+                      <strong className="me-2">Booking ID: </strong>{' '}
+                      {invoiceData?.bookingCode}
                     </p>
                   </td>
-                  <td className="text-end td-pad-rig">
+                  <td className="text-end">
                     <p className="mb-0">
                       {invoiceData?.originalTicketPrice?.toLocaleString(
                         'en-IN'
@@ -73,14 +74,14 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
                   </td>
                 </tr>
                 <tr>
-                  <td colSpan={2} className="text-end td-pad-rig">
+                  <td colSpan={2} className="text-end">
                     <p className="mb-0">
                       {invoiceData?.airlineCharge?.toLocaleString('en-IN') ?? 0}
                     </p>
                   </td>
                 </tr>
                 <tr>
-                  <td colSpan={2} className="text-end td-pad-rig">
+                  <td colSpan={2} className="text-end">
                     <p className="mb-0">
                       {invoiceData?.serviceCharge?.toLocaleString('en-IN') ?? 0}
                     </p>
@@ -88,7 +89,7 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
                 </tr>
                 <tr>
                   <td>{invoiceData?.remarks}</td>
-                  <td className="text-end td-pad-rig">
+                  <td className="text-end">
                     <p className="mb-0">
                       {invoiceData?.otherCharge?.toLocaleString('en-IN') ?? 0}
                     </p>
@@ -96,13 +97,15 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
                 </tr>
                 <tr>
                   <td></td>
-                  <td className=" fare-table-header">
+                  <td className="table-cell-header">
                     <div className="d-flex justify-content-between">
                       <p className="m-0">
                         <b>Grand Total</b>
                       </p>
                       <p className="m-0">
-                        {invoiceData?.ammount?.toLocaleString('en-IN') ?? 0}
+                        <strong>
+                          {invoiceData?.ammount?.toLocaleString('en-IN') ?? 0}
+                        </strong>
                       </p>
                     </div>
                   </td>
