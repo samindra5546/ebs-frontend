@@ -39,7 +39,7 @@ const searchFields = [
   }
 ];
 
-const { CONFIG_TITLE_TXT, POLICY_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, POLICY_TXT, POLICY_LIST_TXT, POLICY_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 const PolicySetup = () => {
   const {
@@ -155,7 +155,7 @@ const PolicySetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Policy List'}
+              title={addbtn ? POLICY_CREATE_TXT : POLICY_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

@@ -20,7 +20,7 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
 
-const { CONFIG_TITLE_TXT, CURRENCY_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, CURRENCY_TXT, CURRENCY_LIST_TXT, CURRENCY_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 const CurrencySetup = () => {
   const [searchlayout, setSearchLayout] = useState(false);
@@ -46,17 +46,13 @@ const CurrencySetup = () => {
         if (value === false) {
           return (
             <CommonTooltip text={'Inactive'}>
-              <span className="text-white p-2 rounded">
-                <RiCloseCircleFill className="text-danger fs-2  " />
-              </span>
+              ❌
             </CommonTooltip>
           );
         } else {
           return (
             <CommonTooltip text={'Active'}>
-              <span className="text-white p-2 rounded">
-                <RiCheckboxCircleLine className="text-success fs-2  " />
-              </span>
+              ✔️
             </CommonTooltip>
           );
         }
@@ -70,17 +66,13 @@ const CurrencySetup = () => {
         if (value === false) {
           return (
             <CommonTooltip text={'Inactive'}>
-              <span className="text-white p-2 rounded">
-                <RiCloseCircleFill className="text-danger fs-2  " />
-              </span>
+              ❌
             </CommonTooltip>
           );
         } else {
           return (
             <CommonTooltip text={'Active'}>
-              <span className="text-white p-2 rounded ">
-                <RiCheckboxCircleLine className="text-success fs-2  " />
-              </span>
+              ✔️
             </CommonTooltip>
           );
         }
@@ -246,7 +238,7 @@ const CurrencySetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Currency List'}
+              title={addbtn ? CURRENCY_CREATE_TXT : CURRENCY_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

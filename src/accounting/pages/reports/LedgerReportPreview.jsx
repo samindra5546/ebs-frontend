@@ -18,7 +18,7 @@ const formatter = new Intl.NumberFormat('en-US', {
   currency: 'BDT'
 });
 
-const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT } = BREADCRUMB_TEXT.report;
+const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } = BREADCRUMB_TEXT.report;
 
 const LedgerReportPreview = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -31,7 +31,7 @@ const LedgerReportPreview = () => {
   for (const [key, value] of searchParams.entries()) {
     queryParams[key] = value;
   }
-  console.log(queryParams, 'queryParams');
+
   const {
     data,
     isLoading: ledgerDataLoading,
@@ -43,8 +43,6 @@ const LedgerReportPreview = () => {
     queryParams,
     Boolean(Object.values(queryParams).length)
   );
-
-  console.log(data);
 
   const headingsLedgerReports = [
     {
@@ -84,10 +82,9 @@ const LedgerReportPreview = () => {
     },
     { label: 'Balance', className: 'w-auto', key: 'runningBalance' }
   ];
-  console.log(data?.data);
+  
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
-      console.log(obj);
       return {
         'TXN Date': dateFormatter(obj?.transactionDate),
         'Value Date': dateFormatter(obj?.valueDate),
@@ -126,10 +123,11 @@ const LedgerReportPreview = () => {
           <CommonTooltip text={'PDF'}>
             <button
               onClick={() =>
-                exportPdfAndSaveAsync(reportRef, 'Transaction Report')
+                exportPdfAndSaveAsync(reportRef, LEDGER_TXT)
               }
               className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading}>
+              disabled={isLoading || ledgerDataLoading}
+              >
               <BsFiletypePdf className="fs-3" />
             </button>
           </CommonTooltip>
@@ -138,7 +136,7 @@ const LedgerReportPreview = () => {
             <button
               onClick={handleExportExcel}
               className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading}>
+              disabled={isLoading || ledgerDataLoading}>
               <SiMicrosoftexcel className="fs-3" />
             </button>
           </CommonTooltip>

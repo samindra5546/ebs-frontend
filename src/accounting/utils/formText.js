@@ -5,6 +5,7 @@ export const FORM_TEXTS = {
   CASHFLOW_REPORT_TXT: 'Cash Flow Report',
   // actions
   SUBMIT: 'Submit',
+  CONFIRM: 'Confirm',
   ADD: 'Add',
   SAVE: 'Save',
   SAVING: 'Saving...',

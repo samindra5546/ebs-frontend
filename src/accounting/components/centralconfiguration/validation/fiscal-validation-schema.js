@@ -2,10 +2,12 @@ import * as yup from 'yup';
 
 const FiscalValidationSchema = yup
   .object({
-    name: yup.string().trim().required('Name of Fiscal Year is Required'),
+    name: yup.string().trim().required('Fiscal Year Name is Required'),
     fromDate: yup.date().required('Start Date is required'),
     toDate: yup
       .date()
+      .transform((value) => (isNaN(value) ? undefined : value))
+      .required("To Date is required")
       .test(
         'is-one-year-ahead',
         'To Date must be within one year of From Date',
@@ -24,7 +26,6 @@ const FiscalValidationSchema = yup
           return differenceInDays <= 365;
         }
       ),
-    isEffective: yup.boolean()
   })
   .required();
 
