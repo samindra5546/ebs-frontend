@@ -16,7 +16,8 @@ const SupplierTable = ({
   allSupplierLoading,
   refetch,
   reset,
-  setId
+  setId,
+  supplierId: supplierIdFromParent
 }) => {
   const [supplierId, setSupplierId] = useState('');
 
@@ -124,6 +125,7 @@ const SupplierTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => setId(supplier_id)}
+                          disabled={supplierIdFromParent === supplier_id}
                           className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-edit"></i>
                         </button>

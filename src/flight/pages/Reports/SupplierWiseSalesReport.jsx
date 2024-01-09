@@ -403,7 +403,7 @@ const SupplierWiseSalesReport = () => {
                       {allSuppliersReportsData?.data?.data?.map((data, i) => (
                         <Fragment key={i}>
                           <>
-                            <tr className="fw-bold">
+                            <tr className="fw-bold fs-5">
                               <td>{data?.supplierName}</td>
                               <td></td>
                               <td></td>
@@ -416,7 +416,7 @@ const SupplierWiseSalesReport = () => {
                             {data?.detailsListByCode.map((details, idx) => (
                               <Fragment key={idx}>
                                 <>
-                                  <tr>
+                                  <tr className="fw-bolder">
                                     <td></td>
                                     <td>{details.airlinesCode}</td>
                                     <td></td>
@@ -541,3 +541,4 @@ const SupplierWiseSalesReport = () => {
 };
 
 export default SupplierWiseSalesReport;
+

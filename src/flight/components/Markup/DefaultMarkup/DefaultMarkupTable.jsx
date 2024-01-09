@@ -19,6 +19,7 @@ const DefaultMarkupTable = ({
   defaultMarkUpUpdateHandler,
   refetch,
   reset,
+  markUpId: markUpIdFromParent,
   setMarkUpId: setMarkUpIdFromParent
 }) => {
   const [markUpId, setMarkUpId] = useState('');
@@ -97,8 +98,9 @@ const DefaultMarkupTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => defaultMarkUpUpdateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1">
+                          onClick={() => defaultMarkUpUpdateHandler(item?.id)}
+                          className="btn btn-primary shadow btn-xs sharp me-1"
+                          disabled={markUpIdFromParent === item?.id}>
                           <i className="fas fa-edit"></i>
                         </button>
                         {userDeleteLoading && markUpId === markup_id ? (
