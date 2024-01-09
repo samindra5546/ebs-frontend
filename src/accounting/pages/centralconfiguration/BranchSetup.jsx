@@ -579,9 +579,10 @@ const BranchSetup = () => {
                                 e.target.options[e.target.selectedIndex].text;
                               setCurrency(selectedName);
                             }}>
+
                             {data?.data?.map((item, index) => (
                               <option value={item.id} key={index}>
-                                {item?.name}
+                                {item?.code || ""}
                               </option>
                             ))}
                           </select>
