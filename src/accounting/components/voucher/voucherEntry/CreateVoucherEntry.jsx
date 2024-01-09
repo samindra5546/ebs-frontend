@@ -20,6 +20,8 @@ import CommonInputFields, { Label } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import Swal from "sweetalert2";
 
+import styles from "./CreateVoucherEntry.module.css";
+
 function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
@@ -689,8 +691,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                             
                             <div className="position-relative">
                               <div
-                                className="position-absolute"
-                                style={{ right: -35, top: -55 }}>
+                                className={`${styles.removeBtnPositionStyle} position-absolute`}
+                                >
                                 <Button
                                   onClick={() => remove(index)}
                                   style={{
@@ -744,8 +746,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       </div>
                       <div className="position-relative">
                         <div
-                          className="position-absolute"
-                          style={{ right: -5, top: -55 }}>
+                          className={`${styles.createBtnPositionStyle} position-absolute`}>
                           <Button
                             type="button"
                             style={{
