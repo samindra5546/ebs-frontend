@@ -9,6 +9,7 @@ import ReactSelectInputController from '../../../../../common/components/FormCom
 import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
 import AdvanceFilterIcon from '../../../../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import { downloadExcelCsvFile } from '../../../../helpers/downloadExelCsvFile';
+import PaymentEmailModal from '../../../../components/General/Payment/PaymentEmailModal';
 
 const PaymentReceivedAll = () => {
   const [downloadTypes] = useState([
@@ -21,6 +22,8 @@ const PaymentReceivedAll = () => {
 
   const [queryFilters, setQueryFilters] = useState('');
   const [show, setShow] = useState(false);
+  const [paymentModalShow, setPaymentModalShow] = useState(false);
+  const [bookingRequestId, setBookingRequestId] = useState('');
 
   const handleShow = () => {
     setShow(true);
@@ -28,6 +31,8 @@ const PaymentReceivedAll = () => {
   const handleClose = () => {
     setShow(false);
   };
+  const paymentModalCloseHandler = () => setPaymentModalShow(false);
+  const paymentModalShowHandler = () => setPaymentModalShow(true);
 
   //.........getting payment Date Option Data.........//
   const { data: { data: paymentDateOptionData = [] } = {} } = useQuery([
@@ -176,9 +181,18 @@ const PaymentReceivedAll = () => {
             size={size}
             setSize={setSize}
             refetch={refetchPaymentReceivedAll}
+            modalShowHandler={paymentModalShowHandler}
+            setId={setBookingRequestId}
           />
         </div>
       </div>
+      {!!bookingRequestId && paymentModalShow && (
+        <PaymentEmailModal
+          open={paymentModalShow}
+          handleClose={paymentModalCloseHandler}
+          id={bookingRequestId}
+        />
+      )}
     </>
   );
 };

@@ -18,7 +18,8 @@ const TopAirlinesTable = ({
   topAirlinesData,
   topAirlinesLoading,
   topAirlineUpdateHandler,
-  refetch
+  refetch,
+  topAirlineUpdate
 }) => {
   const [topAirlineId, setTopAirlineId] = useState('');
 
@@ -123,6 +124,7 @@ const TopAirlinesTable = ({
                     topAirline={topAirline}
                     topAirlineUpdateHandler={topAirlineUpdateHandler}
                     topAirlineDeleteHandler={topAirlineDeleteHandler}
+                    topAirlineUpdate={topAirlineUpdate}
                   />
                 ))}
               </SortableContext>

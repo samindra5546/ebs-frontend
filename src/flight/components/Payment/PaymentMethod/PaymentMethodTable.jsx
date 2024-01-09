@@ -20,6 +20,7 @@ const PaymentMethodTable = ({
   allPaymentMethodLoading,
   refetch,
   reset,
+  paymentMethodId: paymentMethodIdFromParent,
   setPaymentMethodId: setPaymentMethodIdfromParent
 }) => {
   const [paymentMethodId, setPaymentMethodId] = useState('');
@@ -92,7 +93,9 @@ const PaymentMethodTable = ({
 
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered">
+      <Table
+        responsive
+        className="primary-table-bordered table-bordered table-container">
         <thead className="thead-primary">
           <tr>
             <th scope="col" className="text-center" style={{ width: '3%' }}>
@@ -131,7 +134,10 @@ const PaymentMethodTable = ({
             <th scope="col" className="">
               Status
             </th>
-            <th scope="col" className="text-center" style={{ width: '5%' }}>
+            <th
+              scope="col"
+              className="text-center sticky-col-right"
+              style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -154,6 +160,7 @@ const PaymentMethodTable = ({
                     paymentMethod={paymentMethod}
                     paymentMethodUpdateHandler={setPaymentMethodIdfromParent}
                     paymentMethodDeleteHandler={paymentMethodDeleteHandler}
+                    paymentMethodIdFromParent={paymentMethodIdFromParent}
                   />
                 ))}
               </SortableContext>

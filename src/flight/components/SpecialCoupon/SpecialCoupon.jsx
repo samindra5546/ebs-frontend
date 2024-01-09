@@ -455,6 +455,7 @@ const SpecialCoupon = () => {
                 couponUpdateHandler={couponUpdateHandler}
                 refetch={refetch}
                 reset={reset}
+                specialCouponId={specialCouponId}
                 setSpecialCouponId={setSpecialCouponId}
               />
             </div>

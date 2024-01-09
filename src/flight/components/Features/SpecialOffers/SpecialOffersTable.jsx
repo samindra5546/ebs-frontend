@@ -16,6 +16,7 @@ const SpecialOffersTable = ({
   page,
   size,
   refetch,
+  specialOffersId: specialOffersIdFromParent,
   setSpecialOffersId: setSpecialOffersIdFromParent
 }) => {
   const [SpecialOfferId, setSpecialOfferId] = useState('');
@@ -45,7 +46,7 @@ const SpecialOffersTable = ({
 
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered">
+      <Table responsive className="primary-table-bordered table-bordered table-container">
         <thead className="thead-primary">
           <tr>
             <th scope="col" className="text-center" style={{ width: '5%' }}>
@@ -75,7 +76,7 @@ const SpecialOffersTable = ({
             <th scope="col" className="">
               Status
             </th>
-            <th scope="col" className="text-center" style={{ width: '7%' }}>
+            <th scope="col" className="text-center sticky-col-right" style={{ width: '7%' }}>
               Action
             </th>
           </tr>
@@ -109,7 +110,6 @@ const SpecialOffersTable = ({
                     <td>{description}</td>
                     <td>{serviceCodeName}</td>
                     <td>{platformTypeName}</td>
-
                     <td>
                       {webUrl ? (
                         <a
@@ -156,10 +156,11 @@ const SpecialOffersTable = ({
                         </div>
                       )}
                     </td>
-                    <td>
+                    <td className="sticky-col-right">
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => setSpecialOffersIdFromParent(id)}
+                          disabled={id === specialOffersIdFromParent}
                           className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-edit"></i>
                         </button>
@@ -193,4 +194,5 @@ const SpecialOffersTable = ({
 };
 
 export default SpecialOffersTable;
+
 
