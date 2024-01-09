@@ -20,7 +20,7 @@ const {
   DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API
 } = API;
 
-const { INTEGRATION_TITLE_TXT, CHART_OF_PARENT_ACCOUNT_MAP_TXT } =
+const { INTEGRATION_TITLE_TXT, CHART_OF_PARENT_ACCOUNT_MAP_TXT, CHART_OF_PARENT_ACCOUNT_MAP_LIST_TXT, CHART_OF_PARENT_ACCOUNT_MAP_CREATE_TXT } =
   BREADCRUMB_TEXT.otaIntegration;
 
 // table headers
@@ -157,7 +157,7 @@ const ChartOfParentAccountMap = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={CHART_OF_PARENT_ACCOUNT_MAP_TXT}
+              title={addbtn ? CHART_OF_PARENT_ACCOUNT_MAP_CREATE_TXT : CHART_OF_PARENT_ACCOUNT_MAP_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

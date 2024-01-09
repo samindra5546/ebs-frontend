@@ -26,7 +26,7 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import formatDate from '../../utils/formatDate';
 
-const { CONFIG_TITLE_TXT, FISCAL_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, FISCAL_TXT, FISCAL_LIST_TXT, FISCAL_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 const FiscalYearSetup = () => {
   // All Use State .......
@@ -72,17 +72,13 @@ const FiscalYearSetup = () => {
         if (value === false) {
           return (
             <CommonTooltip text="Inactive" placement="top">
-              <span className="text-white p-2 rounded">
-                <RiCloseCircleFill className="text-danger fs-2" />
-              </span>
+              ❌
             </CommonTooltip>
           );
         } else {
           return (
             <CommonTooltip text="Active" placement="top">
-              <span className="text-white  p-2 rounded  ">
-                <RiCheckboxCircleFill className="text-success fs-2" />
-              </span>
+              ✔️
             </CommonTooltip>
           );
         }
@@ -169,12 +165,12 @@ const FiscalYearSetup = () => {
       handler: handleRetainedList,
       bgColor: 'btn-primary'
     },
-    {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
-      tooltip: 'Delete',
-      handler: handleDelete,
-      bgColor: 'btn-danger'
-    }
+    // {
+    //   icon: <MdDelete color="white" size={16} />, // Delete icon
+    //   tooltip: 'Delete',
+    //   handler: handleDelete,
+    //   bgColor: 'btn-danger'
+    // }
   ];
 
   const searchFields = [
@@ -233,7 +229,7 @@ const FiscalYearSetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Fiscal Year Setup'}
+              title={addbtn ? FISCAL_CREATE_TXT : FISCAL_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

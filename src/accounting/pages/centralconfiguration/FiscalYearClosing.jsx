@@ -14,6 +14,7 @@ import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import CreateVoucherReviewPost from './../../components/voucher/voucherReview/CreateVoucherReviewPost';
 import { ErrorResponseHandler } from './../../utils/error-handler';
 import { INVALID_TRANSACTION_NUMBER_TEXT } from './../../utils/other-text';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
 // api endpoints
 const {
@@ -25,6 +26,8 @@ const {
   PostTransaction,
   GetAllTransaction
 } = API;
+
+const {PPROCESS_TITLE_TXT, FISCAL_TXT} = BREADCRUMB_TEXT.pprocess;
 
 function FiscalYearClosing() {
   const [isOpenVoucher, setIsOpenVoucher] = useState(false);
@@ -117,8 +120,19 @@ function FiscalYearClosing() {
 
   const handleYearClose = async () => {
     try {
-      const prePostingYearClosingResponse = await accountingAxiosInstance.post(
-        POST_PREPOSTING_YEAR_CLOSING_API + `?financialYearId=${fiscalYearId}`
+      const inputData = {
+        id: fiscalYearId,
+        name: fiscalYearInfo?.name ?? '',
+        fromDate: fiscalYearInfo?.startDate,
+        toDate: fiscalYearInfo?.endDate,
+        chartofAccountId: fiscalYearInfo?.chartOfAccountId,
+        isEffective: false,
+        isYearClosing: true
+      };
+
+      const prePostingYearClosingResponse = await  accountingAxiosInstance.post(
+        POST_PREPOSTING_YEAR_CLOSING_API,
+        inputData
       );
 
       const _transactionId =
@@ -242,15 +256,15 @@ function FiscalYearClosing() {
   return (
     <Fragment>
       <PageTitle
-        activeMenu="Fiscal Year Closing"
-        motherMenu="Periodical Process"
+        activeMenu={FISCAL_TXT}
+        motherMenu={PPROCESS_TITLE_TXT}
       />
 
       <div className="row">
         <div className="ool-lg-12">
           <div className="card">
             <div className="card-header" style={{ borderRadius: '0.625rem' }}>
-              <h4 className="card-title">Fiscal Year Closing</h4>
+              <h4 className="card-title">{FISCAL_TXT}</h4>
             </div>
 
             <div className="card-body border-1">

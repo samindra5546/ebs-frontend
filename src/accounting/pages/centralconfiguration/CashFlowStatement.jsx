@@ -1,4 +1,5 @@
-import { Fragment, useState, useTransition } from 'react';
+import { Fragment, useEffect, useState, useTransition } from 'react';
+import 'react-datepicker/dist/react-datepicker.css';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
@@ -49,13 +50,14 @@ const searchFields = [
   }
 ];
 
-const { CONFIG_TITLE_TXT, CASHFLOW_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, CASHFLOW_TXT, CASHFLOW_LIST_TXT, CASHFLOW_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 function CashFlowStatement() {
   const [editData, setEditData] = useState(null);
   const [searchlayout, setSearchLayout] = useState(false);
   const [addbtn, setAddBtn] = useState(false);
   const [page, setPage] = useState(1);
+  const [searchPage, setSearchPage] = useState(1);
   const [size, setSize] = useState(20);
   // const [edititem, setEditItem] = useState(null)
   const [isPending, startTransition] = useTransition();
@@ -74,17 +76,13 @@ function CashFlowStatement() {
         if (value === false) {
           return (
             <CommonTooltip text="Inactive" placement="top">
-              <span className="text-white p-2 rounded">
-                <RiCloseCircleFill className="text-danger fs-2" />
-              </span>
+              ❌
             </CommonTooltip>
           );
         } else {
           return (
             <CommonTooltip text="Active" placement="top">
-              <span className="text-white  p-2 rounded  ">
-                <RiCheckboxCircleFill className="text-success fs-2" />
-              </span>
+              ✔️
             </CommonTooltip>
           );
         }
@@ -123,7 +121,7 @@ function CashFlowStatement() {
   // Get fetch all CSF Parent Details
   const { data, isLoading, isError, error, refetch } = useGET(
     API.GetAllCSFParentDetails +
-      `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+      `PageNumber=${isSearching ? searchPage : page}&PageSize=${size}`,
     { ...searchValues }
   );
 
@@ -188,6 +186,10 @@ function CashFlowStatement() {
     }
   ];
 
+  useEffect(() => {
+    isSearching ? setPage(1) : setSearchPage(1)
+  }, [isSearching, searchValues])
+
   return (
     <Fragment>
       <PageTitle
@@ -200,7 +202,7 @@ function CashFlowStatement() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Cash Flow Statement'}
+              title={addbtn ? CASHFLOW_CREATE_TXT : CASHFLOW_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseForm}
               setSearchLayout={setSearchLayout}
@@ -227,6 +229,7 @@ function CashFlowStatement() {
                 getSearchFieldsValue={setSearchValues}
                 refetch={refetch}
                 searchValues={searchValues}
+                setSearchPage={setSearchPage}
               />
             )}
 
@@ -236,8 +239,8 @@ function CashFlowStatement() {
                 data={data?.data}
                 isLoading={isLoading}
                 actionIcons={actionIcons}
-                page={page}
-                setPage={setPage}
+                page={isSearching ? searchPage : page}
+                setPage={isSearching ? setSearchPage : setPage}
                 size={size}
                 setSize={setSize}
                 refetch={refetch}

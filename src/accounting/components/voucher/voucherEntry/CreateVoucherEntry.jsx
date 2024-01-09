@@ -20,6 +20,8 @@ import CommonInputFields, { Label } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
 import Swal from "sweetalert2";
 
+import styles from "./CreateVoucherEntry.module.css";
+
 function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
@@ -541,7 +543,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                             SL
                           </th>
                           <th className="col-md-2">Account No. </th>
-                          <th className="col-md-4 col-xxl-5">Account Name</th>
+                          <th className="col-md-4">Account Name</th>
                           <th
                             className="col-md-1"
                             style={{ minWidth: '140px' }}>
@@ -566,7 +568,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       {fields.map((item, index) => {
                         return (
                           <div key={item.id} className="row mt-2">
-                            <div className="" style={{ maxWidth: '2rem' }}>
+                            <div className="" style={{ maxWidth: '2rem', transform: 'translateY(10px)' }}>
                               {index + 1}
                             </div>
                             <div className="col-md-2 p-0 ms-1">
@@ -614,7 +616,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 </div>
                               )}
                             </div>
-                            <div className="col-md-4 col-xxl-5 p-0 ms-1">
+                            <div className="col-md-4 p-0 ms-1">
                               <CommonInputFields
                                 errors={errors}
                                 type={'text'}
@@ -629,7 +631,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                               style={{ minWidth: '140px' }}>
                               <CommonInputFields
                                 errors={errors}
-                                type={'number'}
+                                type={'text'}
+                                style={{textAlign: 'right'}}
                                 name={`transactionDetailsGlobals.${index}.drAmount`}
                                 disabled={watch(
                                   `transactionDetailsGlobals.${index}.crAmount`
@@ -655,7 +658,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                               style={{ minWidth: '140px' }}>
                               <CommonInputFields
                                 errors={errors}
-                                type={'number'}
+                                type={'text'}
+                                style={{textAlign: 'right'}}
                                 name={`transactionDetailsGlobals.${index}.crAmount`}
                                 disabled={watch(
                                   `transactionDetailsGlobals.${index}.drAmount`
@@ -684,10 +688,11 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 control={control}
                               />
                             </div>
+                            
                             <div className="position-relative">
                               <div
-                                className="position-absolute"
-                                style={{ right: -60, top: -55 }}>
+                                className={`${styles.removeBtnPositionStyle} position-absolute`}
+                                >
                                 <Button
                                   onClick={() => remove(index)}
                                   style={{
@@ -712,8 +717,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                     </div>
                     <div className="row">
                       <div
-                        className="col-xl-7 text-xl-end fs-4 fw-bold p-1   "
-                        style={{ marginLeft: '1.6rem' }}>
+                        className="col-xl-6 text-xl-end fs-4 fw-bold p-1  "
+                        style={{ marginLeft: '1.8rem' }}>
                         Total Amount:
                       </div>
                       <div className="col-1 p-0 " style={{ minWidth: '140px' }}>
@@ -741,8 +746,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       </div>
                       <div className="position-relative">
                         <div
-                          className="position-absolute"
-                          style={{ right: -30, top: -55 }}>
+                          className={`${styles.createBtnPositionStyle} position-absolute`}>
                           <Button
                             type="button"
                             style={{
