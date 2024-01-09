@@ -16,6 +16,22 @@ export const archiveConfirmation = () => {
     confirmButtonText: 'Yes, Archived it!'
   });
 };
+export const unarchiveConfirmation = () => {
+  return Swal.fire({
+    title: 'Are you sure?',
+    input: 'text',
+    inputValidator: (result) => !result && 'You need to write something!',
+    inputPlaceholder: 'Type your remarks here',
+    inputAttributes: {
+      autocapitalize: 'off'
+    },
+    text: 'This request will be marked as “Un-Archived”.',
+    showCancelButton: true,
+    confirmButtonColor: '#9568FF',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Yes, Un-Archived it!'
+  });
+};
 
 export const assignToMeConfirmation = () => {
   return Swal.fire({
