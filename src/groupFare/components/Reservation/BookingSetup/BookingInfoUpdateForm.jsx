@@ -96,11 +96,14 @@ const BookingInfoUpdateForm = ({
       totalDiscount: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
-        .max(
-          yup.ref('totalSellingPrice'),
-          'Discount cannot be greater than selling price'
-        )
-        .required('The field cannot be left blank.'),
+        .required('The field cannot be left blank.')
+        .test('isMax', 'Gross margin can not be neagtive', (value, context) => {
+          return (
+            context?.parent?.totalSellingPrice -
+              context?.parent?.totalSupplierCost >=
+            value
+          );
+        }),
       bookingPassengers: yup
         .array()
         .of(

@@ -516,6 +516,7 @@ const SpecialOffers = () => {
                 size={size}
                 setSize={setSize}
                 refetch={refetch}
+                specialOffersId={specialOffersId}
                 setSpecialOffersId={setSpecialOffersId}
               />
             </div>
@@ -527,3 +528,4 @@ const SpecialOffers = () => {
 };
 
 export default SpecialOffers;
+

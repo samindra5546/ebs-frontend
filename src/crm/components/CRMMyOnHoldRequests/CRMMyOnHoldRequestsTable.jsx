@@ -153,7 +153,7 @@ const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
 
   //Archive Mutation
   const { mutate: archiveMutate } = useCrmUpdate({
-    endpoint: `/api/Support/ArchivedSupport/${supportId}`,
+    endpoint: `/api/Support/ArchivedSupport`,
     onSuccess: () => {
       setSupportId('');
       refetch();
@@ -166,21 +166,21 @@ const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
   });
 
   // Archive Handler
-  const archiveHandler = (suppportId) => {
-    if (suppportId) {
-      setSupportId(suppportId);
-      archiveConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          archiveMutate(suppportId);
+  const archiveHandler = (supportId) => {
+    if (supportId) {
+      setSupportId(supportId);
+      archiveConfirmation().then(({ isConfirmed, value }) => {
+        if (isConfirmed) {
+          archiveMutate({ supportId: supportId, remarks: value });
         }
       });
     }
   };
 
   // hand over Handler
-  const handOverRequestHandler = async (suppportId) => {
-    if (suppportId) {
-      setSupportId(suppportId);
+  const handOverRequestHandler = async (supportId) => {
+    if (supportId) {
+      setSupportId(supportId);
 
       // option data generated
       let model = [];
@@ -196,19 +196,19 @@ const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
       handOverConfirmation(inputOptions).then(({ value, isConfirmed }) => {
         setUserId(value);
         if (isConfirmed) {
-          handOverRequestMutate(suppportId);
+          handOverRequestMutate(supportId);
         }
       });
     }
   };
 
   // resolve Handler
-  const resolveRequestHandler = (suppportId) => {
-    if (suppportId) {
-      setSupportId(suppportId);
+  const resolveRequestHandler = (supportId) => {
+    if (supportId) {
+      setSupportId(supportId);
       resolveConfirmation().then((result) => {
         if (result.isConfirmed) {
-          resolveRequestMutate(suppportId);
+          resolveRequestMutate(supportId);
         }
       });
     }

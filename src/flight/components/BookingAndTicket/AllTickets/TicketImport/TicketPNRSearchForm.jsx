@@ -32,7 +32,7 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
 
   return (
     <form onSubmit={handleSubmit(handleSearchSubmit)} className="row">
-      <div className="col-md-3">
+      <div className="col-md-4">
         <Controller
           control={control}
           name="SupplierPnr"
@@ -40,11 +40,11 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
           render={({ field, fieldState: { error } }) => (
             <div className="form-group row">
               <label
-                className={`col-lg-6 col-form-label ${
+                className={`col-lg-4 col-form-label ${
                   error ? 'text-danger' : ''
                 }`}
                 htmlFor="val-Supplier">
-                Supplier PNR
+                Supplier PNR:
               </label>
               <div className="col-lg-6">
                 <input
@@ -59,7 +59,7 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
           )}
         />
       </div>
-      <div className="col-md-3">
+      <div className="col-md-4">
         <Controller
           control={control}
           name="SupplierId"
@@ -71,9 +71,9 @@ const TicketPNRSearchForm = ({ onSearch, isDisabled }) => {
                   error ? 'text-danger' : ''
                 }`}
                 htmlFor="val-Supplier">
-                Supplier
+                Supplier:
               </label>
-              <div className="col-lg-8">
+              <div className="col-lg-6">
                 <select
                   className={`form-select  ${error ? 'border-danger' : ''}`}
                   id="val-Supplier"

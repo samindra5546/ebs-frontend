@@ -47,7 +47,9 @@ const PaymentReceivedInforTable = ({ data }) => {
               <td className="">{data?.totalPaidAmount ?? 'N/A'}</td>
               <td className="">{data?.totalDueAmount ?? 'N/A'}</td>
               <td className="">
-                {data?.requestDate ? dateFormatter(data?.requestDate) : 'N/A'}
+                {data?.lastPaymentDate
+                  ? dateFormatter(data?.lastPaymentDate)
+                  : 'N/A'}
               </td>
             </tr>
           )}

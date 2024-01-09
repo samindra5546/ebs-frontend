@@ -1,24 +1,24 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import moment from 'moment';
 import { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import {
   dateFormatter,
   getCurrentDateTime,
   timeFormatter
 } from '../../../utilities/dateFormatter';
-import { formatNum } from '../../../utilities/helperUtils';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import moment from 'moment';
+import { formatNum } from '../../../utilities/helperUtils';
 
 const VoidReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -40,7 +40,11 @@ const VoidReport = () => {
   };
 
   //getting report data
-  const { isLoading: allDataLoading, data: allData } = useQuery(
+  const {
+    isLoading: allDataLoading,
+    data: allData,
+    refetch
+  } = useQuery(
     [`/api/Report/GetVoidReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`],
     {
       enabled: !!apiUrl,
@@ -303,7 +307,8 @@ const VoidReport = () => {
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          disabled={apiUrl && allDataLoading}>
+                          disabled={apiUrl && allDataLoading}
+                          onClick={() => allData?.data?.data && refetch()}>
                           {apiUrl && allDataLoading ? 'Searching...' : 'Search'}
                         </button>
                         <button

@@ -190,8 +190,9 @@ const GroupFareSupplier = () => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <button
-              className="btn btn-warning shadow btn-xs sharp me-1"
+              className="btn btn-primary shadow btn-xs sharp me-1"
               title="Edit"
+              disabled={supplierIdForUpdate === row?.id}
               onClick={() => setSupplierIdForUpdate(row?.id)}>
               <i className="fas fa-edit"></i>
             </button>

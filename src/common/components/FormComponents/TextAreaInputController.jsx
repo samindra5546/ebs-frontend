@@ -21,7 +21,7 @@ const TextAreaInputController = ({
       control={control}
       name={name}
       defaultValue={defaultValue}
-      render={({ field, fieldState: { error } }) => (
+      render={({ field: { value, ...field }, fieldState: { error } }) => (
         <Fragment>
           <textarea
             className="form-control"
@@ -29,6 +29,7 @@ const TextAreaInputController = ({
             id={`input-${name}`}
             placeholder={placeholder ?? getPlaceholderTextFromName(name)}
             {...field}
+            value={value ?? ''}
             readOnly={readOnly}
           />
 

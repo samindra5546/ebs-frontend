@@ -7,7 +7,15 @@ import Swal from 'sweetalert2';
 import useFlightDelete from '../../../hooks/useFlightDelete';
 import copyToClipboard from '../../../helpers/copyToClipboard';
 
-const BlogsTable = ({ data, setId, dataLoading, refetch, page, size }) => {
+const BlogsTable = ({
+  data,
+  setId,
+  dataLoading,
+  refetch,
+  page,
+  size,
+  blogId
+}) => {
   const [blogDeleteId, setBlogDeleteId] = useState('');
   const columns = [
     {
@@ -94,8 +102,9 @@ const BlogsTable = ({ data, setId, dataLoading, refetch, page, size }) => {
         <div className="d-flex gap-1 justify-content-center">
           <button
             onClick={() => setId(row?.id)}
+            disabled={blogId === row?.id}
             className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-pencil-alt"></i>
+            <i className="fas fa-edit"></i>
           </button>
 
           {blogDeleteLoading && blogDeleteId === row?.id ? (
@@ -154,3 +163,4 @@ const BlogsTable = ({ data, setId, dataLoading, refetch, page, size }) => {
 };
 
 export default BlogsTable;
+

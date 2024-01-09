@@ -19,6 +19,7 @@ const SpecialCouponTable = ({
   couponUpdateHandler,
   refetch,
   reset,
+  specialCouponId: specialCouponIdFromParent,
   setSpecialCouponId: setSpecialCouponIdFromParent
 }) => {
   const [couponId, setCouponId] = useState('');
@@ -144,8 +145,9 @@ const SpecialCouponTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => couponUpdateHandler(coupon_id)}
-                          className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
+                          className="btn btn-primary shadow btn-xs sharp me-1"
+                          disabled={specialCouponIdFromParent === coupon_id}>
+                          <i className="fas fa-edit"></i>
                         </button>
                         {couponDeleteLoading && couponId === coupon_id ? (
                           <Loader couponDeleteLoading />

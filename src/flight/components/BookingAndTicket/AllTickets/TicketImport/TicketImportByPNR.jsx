@@ -22,8 +22,8 @@ import TicketPNRSearchForm from './TicketPNRSearchForm';
 const TicketImportByPNR = () => {
   const [searchBody, setSearchBody] = useState({});
   const { pathname } = useLocation();
+  const { bookingId = '', parentMenu = '' } = useParams();
   const navigate = useNavigate();
-  const { bookingId = '' } = useParams();
 
   const pathSegments = pathname.split('/');
   const lastPath = pathSegments[pathSegments?.length - 1];
@@ -66,7 +66,7 @@ const TicketImportByPNR = () => {
     ticketStatus: yup.string().required('Ticket Status is required'),
     ticketIssueDate: validateDate()
       .required('Ticket Issue Date is required')
-      .max(getCurrentDateTime(), 'Cannot be greater than current date time'),
+      .max(getCurrentDateTime(), 'Must be less than current date time'),
     supplierPNR: yup.string().required('Supplier PNR is required'),
     airlinePNR: yup.string().required('Airline PNR is required'),
     tripTypeId: yup.number().typeError('Trip Type is required'),
@@ -109,7 +109,14 @@ const TicketImportByPNR = () => {
           originAirportId: yup.number().typeError('Origin Airport is required'),
           destinationAirportId: yup
             .number()
-            .typeError('Destination Airport is required'),
+            .typeError('Destination Airport is required')
+            .test({
+              name: 'different-airport',
+              message: 'Must be different from Origin Airport',
+              test: (value, ctx) => {
+                return `${value}` !== `${ctx.parent.originAirportId}`;
+              }
+            }),
           depatureDate: validateDate()
             .required('Departure Date is required')
             .min(
@@ -198,15 +205,8 @@ const TicketImportByPNR = () => {
           ? 'TicketStatusUpdateForReIssue'
           : 'TicketStatusUpdateForIssue'
       }`,
-      onSuccess: ({ data }) => {
-        navigate(
-          `/${
-            isReissue ? 'reissued-tickets' : 'manually-issued-tickets'
-          }/invoice-registry/${data?.data?.id}`,
-          {
-            replace: true
-          }
-        );
+      onSuccess: () => {
+        navigate(`/${parentMenu}`, { replace: true });
       }
     });
 

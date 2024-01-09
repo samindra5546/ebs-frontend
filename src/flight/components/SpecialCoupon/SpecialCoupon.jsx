@@ -1,12 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { getCurrentDateTime } from '../../../utilities/dateFormatter';
-import { validateDate } from '../../../utilities/validationUtils';
+import { validAndActivationValidationSchemaInject } from '../../helpers/commonValidationSchemas';
 import flightAPI from '../../helpers/flightAPI';
 import mutationToaster from '../../helpers/mutationToaster';
 import TableSearchBar from '../Common/TableComponents/TableSearchBar';
@@ -19,7 +20,6 @@ const SpecialCoupon = () => {
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [singleSpecialCoupon, setSingleCoupon] = useState({});
 
   //getting all coupons data
   const {
@@ -46,7 +46,7 @@ const SpecialCoupon = () => {
   );
 
   //coupon create validation schema
-  const couponCreateSchema = yup
+  const couponSchema = yup
     .object({
       code: yup
         .string()
@@ -59,18 +59,23 @@ const SpecialCoupon = () => {
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.')
         .min(1, 'Must be greater than zero.')
-        .max(10, 'Must be lower than 10 percent.'),
+        .max(10, 'Must be lower than 10 percent.')
+        .test({
+          name: 'is-decimal',
+          message: 'Should have at most two decimal places',
+          test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+        }),
       maximumDiscountAmount: yup
-        .string()
+        .number()
+        .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.')
-        .matches(
-          /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/,
-          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
-        ),
-      validFrom: validateDate().required('Valid From is required'),
-      validTo: validateDate()
-        .required('Valid To is required')
-        .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
+        .min(1, 'Must be greater than zero.')
+        .max(10000, 'Must be lower than 10000 percent.')
+        .test({
+          name: 'is-decimal',
+          message: 'Should have at most two decimal places',
+          test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+        }),
       maximumUseLimit: yup
         .string()
         .required('Maximum use limit is required')
@@ -89,6 +94,7 @@ const SpecialCoupon = () => {
       }
     }
   );
+
   // coupon update mutation
   const { mutate: couponUpdateMutate, isLoading: couponUpdateLoading } =
     useMutation(
@@ -103,6 +109,11 @@ const SpecialCoupon = () => {
       }
     );
 
+  const couponUpdateSchema = validAndActivationValidationSchemaInject(
+    couponSchema,
+    couponForUpdate
+  );
+
   // coupon submit form
   const {
     control,
@@ -115,7 +126,10 @@ const SpecialCoupon = () => {
     formState: { errors }
   } = useForm({
     mode: 'all',
-    resolver: yupResolver(couponCreateSchema)
+    resolver: yupResolver(couponUpdateSchema),
+    defaultValues: {
+      isAllowWithCoupon: true
+    }
   });
 
   const onSubmit = (data) => {
@@ -271,7 +285,7 @@ const SpecialCoupon = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-isActive">
-                          Coupon Allow
+                          Offer Allow
                         </label>
                         <div className="col-lg-6">
                           <div className="form-check form-switch">
@@ -280,7 +294,6 @@ const SpecialCoupon = () => {
                               className="form-check-input"
                               role="switch"
                               type="checkbox"
-                              defaultChecked={true}
                               {...register('isAllowWithCoupon')}
                             />
                             <label
@@ -306,11 +319,10 @@ const SpecialCoupon = () => {
                             id="val-validFrom"
                             name={'validFrom'}
                             control={control}
-                            min={
-                              !singleSpecialCoupon?.id
-                                ? getCurrentDateTime()
-                                : singleSpecialCoupon?.validFrom
-                            }
+                            readOnly={moment(
+                              couponForUpdate?.validFrom
+                            ).isBefore(moment())}
+                            min={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -327,6 +339,9 @@ const SpecialCoupon = () => {
                             id="val-validTo"
                             name={'validTo'}
                             control={control}
+                            readOnly={moment(couponForUpdate?.validTo).isBefore(
+                              moment()
+                            )}
                             min={watch('validFrom') || getCurrentDateTime()}
                           />
                         </div>
@@ -344,6 +359,10 @@ const SpecialCoupon = () => {
                             id="val-activationStart"
                             name={'activationStart'}
                             control={control}
+                            readOnly={moment(
+                              couponForUpdate?.activationStart ??
+                                couponForUpdate?.validFrom
+                            ).isBefore(moment())}
                             min={getCurrentDateTime()}
                             max={watch('validFrom')}
                           />
@@ -361,6 +380,10 @@ const SpecialCoupon = () => {
                             id="val-activationEnd"
                             name={'activationEnd'}
                             control={control}
+                            readOnly={moment(
+                              couponForUpdate?.activationEnd ??
+                                couponForUpdate?.validTo
+                            ).isBefore(moment())}
                             min={
                               watch('activationStart') || getCurrentDateTime()
                             }
@@ -402,7 +425,6 @@ const SpecialCoupon = () => {
                             onClick={() => {
                               reset();
                               setSpecialCouponId('');
-                              setSingleCoupon(null);
                             }}
                             className="btn btn-danger">
                             {couponForUpdate?.id ? 'Cancel' : 'Reset'}
@@ -433,6 +455,7 @@ const SpecialCoupon = () => {
                 couponUpdateHandler={couponUpdateHandler}
                 refetch={refetch}
                 reset={reset}
+                specialCouponId={specialCouponId}
                 setSpecialCouponId={setSpecialCouponId}
               />
             </div>

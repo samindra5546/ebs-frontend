@@ -6,13 +6,13 @@ import { Controller, useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import { getCurrentDateTime } from '../../../utilities/dateFormatter';
-import { formatNum } from '../../../utilities/helperUtils';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import useFlightCreate from '../../hooks/useFlightCreate';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import { formatNum } from '../../../utilities/helperUtils';
 
 const RBDWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -82,7 +82,10 @@ const RBDWiseSalesReport = () => {
       tripTypeIds: tripTypeIds.map((item) => item.id),
       flightTypeIds: flightTypeIds.map((item) => item.id),
       supplierIds: supplierIds.map((item) => item.id),
-      filterTypeId: filterTypeId ? parseInt(filterTypeId) : null
+      filterTypeId:
+        filterTypeId !== undefined && filterTypeId !== null
+          ? parseInt(filterTypeId)
+          : null
     };
 
     if (fromDate && toDate) {
@@ -331,7 +334,7 @@ const RBDWiseSalesReport = () => {
                       {allRBDReportsData?.data?.data?.map((data, i) => (
                         <Fragment key={i}>
                           <>
-                            <tr className="fw-bold">
+                            <tr className="fw-bold fs-5">
                               <td>{data?.airlinesCode}</td>
                               <td></td>
                               <td></td>
@@ -522,3 +525,4 @@ const RBDWiseSalesReport = () => {
 };
 
 export default RBDWiseSalesReport;
+

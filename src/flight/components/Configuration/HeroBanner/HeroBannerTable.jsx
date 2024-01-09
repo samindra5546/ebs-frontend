@@ -18,9 +18,10 @@ const HeroBannerTable = ({
   reset,
   size,
   page,
+  heroBannerId: heroBannerIdFromParent,
   setHeroBannerId: setHeroBannerIdFromParent
 }) => {
-  const [heroBannerId, setHeroBannerId] = useState('');
+  const [heroBannerId, setHeroBannerId] = useState(null);
 
   // Delete mutation
   const {
@@ -39,12 +40,46 @@ const HeroBannerTable = ({
     }
   );
 
+  // Status update mutation
+  const { mutate: statusUpdateMutation } = useMutation(
+    () =>
+      flightAPI.put(`/api/HeroBanner/UpdateHeroBannerStatus/${heroBannerId}`),
+    {
+      onSuccess: (response) => {
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
+        refetch();
+        reset();
+        setHeroBannerIdFromParent('');
+      },
+      onError: handleOnErrorValidationMessage
+    }
+  );
+
   const heroBannerDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setHeroBannerId(id);
           heroBannerDeleteMutation();
+        }
+      });
+    }
+  };
+
+  const statusUpdateHandler = (id) => {
+    if (id) {
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'This banner will be active',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#9568FF',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes!'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          setHeroBannerId(id);
+          statusUpdateMutation();
         }
       });
     }
@@ -137,8 +172,15 @@ const HeroBannerTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => heroBannerUpdateHandler(item)}
+                          disabled={id === heroBannerIdFromParent}
                           className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
+                          <i className="fas fa-edit"></i>
+                        </button>
+                        <button
+                          className="btn btn-warning shadow btn-xs sharp me-1"
+                          title="Make active"
+                          onClick={() => statusUpdateHandler(id)}>
+                          <i className="fas fa-gear"></i>
                         </button>
                         {heroBannerDeleteLoading && heroBannerId === id ? (
                           <Loader deleteLoading />
@@ -170,3 +212,4 @@ const HeroBannerTable = ({
 };
 
 export default HeroBannerTable;
+

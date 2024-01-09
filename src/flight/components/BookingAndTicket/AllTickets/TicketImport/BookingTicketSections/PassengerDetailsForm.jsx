@@ -26,10 +26,12 @@ const PassengerDetailsForm = ({ control = {} }) => {
       }
     },
     {
-      name: 'email'
+      name: 'email',
+      isRequired: (pax) => !!pax?.isLeadPax
     },
     {
       name: 'phoneNumber',
+      isRequired: (pax) => !!pax?.isLeadPax,
       controller: PhoneNumberInputController
     },
     {
@@ -66,13 +68,14 @@ const PassengerDetailsForm = ({ control = {} }) => {
             ({
               name,
               label,
+              isRequired = () => true,
               controller: InputController = TextInputController,
               props = {}
             }) => (
               <div className="col-xl-6 form-group mb-2 row " key={name}>
                 <div className="col-lg-4">
                   <FormInputLabel
-                    required
+                    required={isRequired(passenger)}
                     label={label || convertToTitleCase(name)}
                     inputName={`passengerDetails[${index}].${name}`}
                   />

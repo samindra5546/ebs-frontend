@@ -12,7 +12,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { differenceInDays } from 'date-fns';
 import React, { useEffect, useState } from 'react';
 import { Button, Form, Table } from 'react-bootstrap';
-import DatePicker from 'react-datepicker';
 import { Controller, useForm } from 'react-hook-form';
 import Select from 'react-select';
 

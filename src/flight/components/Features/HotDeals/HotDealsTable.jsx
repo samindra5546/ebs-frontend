@@ -45,7 +45,9 @@ const HotDealsTable = ({
 
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered">
+      <Table
+        responsive
+        className="primary-table-bordered table-bordered table-container">
         <thead className="thead-primary">
           <tr>
             <th scope="col" className="text-center" style={{ width: '5%' }}>
@@ -75,7 +77,10 @@ const HotDealsTable = ({
             <th scope="col" className="">
               Status
             </th>
-            <th scope="col" className="text-center" style={{ width: '7%' }}>
+            <th
+              scope="col"
+              className="text-center sticky-col-right"
+              style={{ width: '7%' }}>
               Action
             </th>
           </tr>
@@ -142,12 +147,12 @@ const HotDealsTable = ({
                         </div>
                       )}
                     </td>
-                    <td>
+                    <td className="text-center sticky-col-right">
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => setHotDealsIdfromParent(id)}
                           className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
+                          <i className="fas fa-edit"></i>
                         </button>
                         {deleteLoading && hotDealsId === id ? (
                           <Loader deleteLoading />
@@ -179,3 +184,4 @@ const HotDealsTable = ({
 };
 
 export default HotDealsTable;
+

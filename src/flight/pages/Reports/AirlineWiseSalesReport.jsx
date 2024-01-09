@@ -6,14 +6,14 @@ import { Controller, useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import { getCurrentDateTime } from '../../../utilities/dateFormatter';
-import { formatNum } from '../../../utilities/helperUtils';
 import { validateDate } from '../../../utilities/validationUtils';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import useFlightCreate from '../../hooks/useFlightCreate';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import { formatNum } from '../../../utilities/helperUtils';
 
 const AirlineWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -106,8 +106,6 @@ const AirlineWiseSalesReport = () => {
       allAirlinesReportsDataMutate(payload);
     }
   };
-
-  const fromDate = watch('fromDate');
 
   const totalSalesAmount = allAirlinesReportsData?.data?.data?.reduce(
     (sum, data) => {
@@ -214,7 +212,8 @@ const AirlineWiseSalesReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
-                            min={fromDate}
+                            min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>

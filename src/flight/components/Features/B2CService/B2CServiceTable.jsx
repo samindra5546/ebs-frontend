@@ -5,8 +5,17 @@ import Loader from '../../SharedLayouts/Loader';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import Swal from 'sweetalert2';
 import useFlightDelete from '../../../hooks/useFlightDelete';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
-const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
+const B2CServiceTable = ({
+  data,
+  setId,
+  dataLoading,
+  refetch,
+  page,
+  size,
+  b2cServiceId
+}) => {
   const [b2cDeleteServiceId, setB2cDeleteServiceId] = useState('');
   const columns = [
     {
@@ -24,7 +33,10 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
     },
     {
       field: 'serviceName',
-      headerName: 'Service Name'
+      headerName: 'Service Name',
+      renderCell: ({ value }) => {
+        return convertToTitleCase(value);
+      }
     },
     {
       field: 'description',
@@ -118,8 +130,9 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
         <div className="d-flex gap-1 justify-content-center">
           <button
             onClick={() => setId(row?.id)}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-pencil-alt"></i>
+            className="btn btn-primary shadow btn-xs sharp me-1"
+            disabled={row?.id === b2cServiceId}>
+            <i className="fas fa-edit"></i>
           </button>
 
           {b2cServiceDeleteLoading && b2cDeleteServiceId === row?.id ? (
@@ -178,3 +191,4 @@ const B2CServiceTable = ({ data, setId, dataLoading, refetch, page, size }) => {
 };
 
 export default B2CServiceTable;
+

@@ -1,15 +1,15 @@
 import React from 'react';
+import Swal from 'sweetalert2';
 import {
   dateFormatter,
   timeFormatter
 } from '../../../../utilities/dateFormatter';
+import copyToClipboard from '../../../helpers/copyToClipboard';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import { tansactionConfirmation } from '../../../helpers/swalConfirmations';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import Swal from 'sweetalert2';
-import { tansactionConfirmation } from '../../../helpers/swalConfirmations';
-import copyToClipboard from '../../../helpers/copyToClipboard';
 
 const PaymentTransactionTable = ({
   data,
@@ -92,14 +92,8 @@ const PaymentTransactionTable = ({
     },
 
     {
-      field: 'remarks',
-      headerName: <>Remarks</>
-    },
-    {
       field: 'status',
       headerName: <>status</>,
-      headerClasses: 'text-center sticky-col-right',
-      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
         return (
           <div className="d-flex align-items-center">
@@ -114,6 +108,10 @@ const PaymentTransactionTable = ({
       }
     },
     {
+      field: 'remarks',
+      headerName: <>Remarks</>
+    },
+    {
       field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
@@ -121,7 +119,7 @@ const PaymentTransactionTable = ({
         <div className="d-flex gap-1 justify-content-center">
           <button
             className="btn btn-primary shadow btn-xs sharp me-1"
-            title="Assign to me"
+            title="Retry transaction"
             disabled={row?.transactionNumber}
             onClick={() =>
               paymentTransactionHandler(row?.transactionRequestId)

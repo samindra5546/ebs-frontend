@@ -19,6 +19,7 @@ const SupplierTypeTable = ({
   size,
   refetch,
   reset,
+  supplierTypeId: supplierTypeIdFromParent,
   setSupplierTypeId: setSupplierTypeIdFromParent
 }) => {
   const [supplierTypeId, setSupplierTypeId] = useState('');
@@ -88,9 +89,10 @@ const SupplierTypeTable = ({
                       <td>
                         <div className="d-flex gap-1 justify-content-center">
                           <button
-                            onClick={() => updateHandler(item)}
-                            className="btn btn-primary shadow btn-xs sharp me-1">
-                            <i className="fas fa-pencil-alt"></i>
+                            onClick={() => updateHandler(item?.id)}
+                            className="btn btn-primary shadow btn-xs sharp me-1"
+                            disabled={item?.id === supplierTypeIdFromParent}>
+                            <i className="fas fa-edit"></i>
                           </button>
                           {deleteLoading && supplierTypeId === id ? (
                             <Loader deleteLoading />

@@ -6,12 +6,13 @@ import { Controller, useForm } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
-import { getCurrentDateTime } from '../../../utilities/dateFormatter';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import useFlightCreate from '../../hooks/useFlightCreate';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import { formatNum } from '../../../utilities/helperUtils';
 
 const SupplierWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -402,7 +403,7 @@ const SupplierWiseSalesReport = () => {
                       {allSuppliersReportsData?.data?.data?.map((data, i) => (
                         <Fragment key={i}>
                           <>
-                            <tr className="fw-bold">
+                            <tr className="fw-bold fs-5">
                               <td>{data?.supplierName}</td>
                               <td></td>
                               <td></td>
@@ -415,7 +416,7 @@ const SupplierWiseSalesReport = () => {
                             {data?.detailsListByCode.map((details, idx) => (
                               <Fragment key={idx}>
                                 <>
-                                  <tr>
+                                  <tr className="fw-bolder">
                                     <td></td>
                                     <td>{details.airlinesCode}</td>
                                     <td></td>
@@ -540,3 +541,4 @@ const SupplierWiseSalesReport = () => {
 };
 
 export default SupplierWiseSalesReport;
+

@@ -10,36 +10,37 @@ import Loader from '../SharedLayouts/Loader';
 import TableEmptyMessage from '../SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../SharedLayouts/TableLoaderSkeleton';
 
-const ServiceTable = ({
-  allServices,
+const SubmoduleTable = ({
+  allSubmodules,
   page,
   size,
-  serviceUpdateHandler,
-  allServicesLoading,
+  submoduleUpdateHandler,
+  allSubmodulesLoading,
   refetch,
   reset,
-  setServiceId: setServiceIdFromParent
+  submoduleId: submoduleIdFromParent,
+  setSubmoduleId: setSubmoduleIdFromParent
 }) => {
-  const [serviceId, setServiceId] = useState('');
+  const [submoduleId, setSubmoduleId] = useState('');
 
   // submodule Delete mutation
-  const { mutate: serviceDeleteMutate, isLoading: serviceDeleteLoading } =
-    useMutation(() => flightAPI.delete(`/api/Submodule/Delete/${serviceId}`), {
-      enabled: !!serviceId,
+  const { mutate: submoduleDeleteMutate, isLoading: submoduleDeleteLoading } =
+    useMutation(() => flightAPI.delete(`/api/Submodule/Delete/${submoduleId}`), {
+      enabled: !!submoduleId,
       onSuccess: (response) => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
-        setServiceIdFromParent('');
+        setSubmoduleIdFromParent('');
       },
       onError: handleOnErrorValidationMessage
     });
-  const serviceDeleteHandler = (id) => {
+  const submoduleDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setServiceId(id);
-          serviceDeleteMutate();
+          setSubmoduleId(id);
+          submoduleDeleteMutate();
         }
       });
     }
@@ -65,15 +66,15 @@ const ServiceTable = ({
           </tr>
         </thead>
 
-        {allServicesLoading ? (
+        {allSubmodulesLoading ? (
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
-            {!allServices?.data?.data?.length ? (
+            {!allSubmodules?.data?.data?.length ? (
               <TableEmptyMessage />
             ) : (
-              allServices?.data?.data?.map((item, idx) => {
-                const { name, moduleName, id: service_id } = item;
+              allSubmodules?.data?.data?.map((item, idx) => {
+                const { name, moduleName, id: submodule_id } = item;
                 return (
                   <tr key={idx}>
                     <th className="text-center">
@@ -84,17 +85,18 @@ const ServiceTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => serviceUpdateHandler(item)}
+                          onClick={() => submoduleUpdateHandler(item)}
+                          disabled={submoduleIdFromParent === submodule_id}
                           className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
+                          <i className="fas fa-edit"></i>
                         </button>
-                        {serviceDeleteLoading && serviceId === service_id ? (
+                        {submoduleDeleteLoading && submoduleId === submodule_id ? (
                           <Loader roleDeleteLoading />
                         ) : (
                           <button
                             className="btn btn-danger shadow btn-xs sharp"
                             onClick={() => {
-                              serviceDeleteHandler(service_id);
+                              submoduleDeleteHandler(submodule_id);
                             }}>
                             <i className="fa fa-trash"></i>
                           </button>
@@ -110,11 +112,11 @@ const ServiceTable = ({
       </Table>
 
       <TablePagination
-        totalPages={allServices?.data?.totalPages}
-        totalRecords={allServices?.data?.totalRecords}
+        totalPages={allSubmodules?.data?.totalPages}
+        totalRecords={allSubmodules?.data?.totalRecords}
       />
     </>
   );
 };
 
-export default ServiceTable;
+export default SubmoduleTable;

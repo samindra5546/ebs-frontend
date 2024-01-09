@@ -334,7 +334,7 @@ const PaymentMethod = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-gatewayChargeRate">
-                          Gateway Charge Rate
+                          Gateway Charge Rate(%)
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-6">
@@ -551,6 +551,7 @@ const PaymentMethod = () => {
                 refetch={refetch}
                 reset={reset}
                 setPaymentMethodId={setPaymentMethodId}
+                paymentMethodId={paymentMethodId}
               />
             </div>
           </div>

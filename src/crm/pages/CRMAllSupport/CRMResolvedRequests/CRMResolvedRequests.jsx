@@ -4,8 +4,8 @@ import TableSearchBar from '../../../../flight/components/Common/TableComponents
 import CRMAdvanceFilterIcon from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilterIcon';
 import CRMAdvanceFilter from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilter';
 import { useQuery } from '@tanstack/react-query';
-import CRMAllInProgressRequestsTable from '../../../components/CRMAllInProgressRequests/CRMAllInProgressRequestsTable';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import CRMResolvedRequestsTable from '../../../components/CRMResolvedRequests/CRMResolvedRequestsTable';
 
 const CRMResolvedRequests = () => {
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
@@ -53,7 +53,7 @@ const CRMResolvedRequests = () => {
           />
         </div>
         <div className="card-body table-container">
-          <CRMAllInProgressRequestsTable
+          <CRMResolvedRequestsTable
             data={allResolvedRequestsData}
             dataLoading={allResolvedRequestsLoading}
             page={page}

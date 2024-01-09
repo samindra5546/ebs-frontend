@@ -64,6 +64,16 @@ const SupplierTypes = () => {
     }
   );
 
+  //getting single supplierType data
+  const { refetch: singleRefetch } = useQuery(
+    [`/api/SupplierType/Get/${supplierTypeId}`],
+    {
+      onSuccess: ({ data = {} }) => {
+        setFormValues(data);
+      }
+    }
+  );
+
   // Add Mutation
   const { mutate: addSupplierTypeMutation, isLoading: addSupplierTypeLoading } =
     useMutation(
@@ -105,20 +115,16 @@ const SupplierTypes = () => {
     }
   };
 
-  const selectForUpdateHandler = (data) => {
+  const selectForUpdateHandler = (id) => {
     clearErrors();
-    setSingleSupplierType(data);
-    setSupplierTypeId(data?.id);
-    setValue('name', data?.name);
-    setValue('description', data?.description);
-    setFocus('name');
+    setSupplierTypeId(id);
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop - 100
     });
   };
 
-  const singleUpdate = (data) => {
+  const setFormValues = (data) => {
     clearErrors();
     setValue('name', data?.name);
     setValue('description', data?.description);
@@ -217,7 +223,7 @@ const SupplierTypes = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                singleUpdate(singleSupplierType);
+                                singleRefetch();
                               }}
                               className="btn btn-info">
                               Reset
@@ -258,6 +264,7 @@ const SupplierTypes = () => {
                 updateHandler={selectForUpdateHandler}
                 refetch={refetch}
                 reset={reset}
+                supplierTypeId={supplierTypeId}
                 setSupplierTypeId={setSupplierTypeId}
               />
             </div>
