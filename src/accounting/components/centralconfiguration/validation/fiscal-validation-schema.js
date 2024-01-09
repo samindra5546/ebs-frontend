@@ -26,7 +26,6 @@ const FiscalValidationSchema = yup
           return differenceInDays <= 365;
         }
       ),
-    // isEffective: yup.boolean()
   })
   .required();
 

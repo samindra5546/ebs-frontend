@@ -65,30 +65,26 @@ const FiscalYearSetup = () => {
         }
       }
     },
-    // {
-    //   label: 'Status',
-    //   className: 'w-20 text-center',
-    //   key: 'isEffective',
-    //   render: (value) => {
-    //     if (value === false) {
-    //       return (
-    //         <CommonTooltip text="Inactive" placement="top">
-    //           <span className="text-white p-2 rounded">
-    //             <RiCloseCircleFill className="text-danger fs-2" />
-    //           </span>
-    //         </CommonTooltip>
-    //       );
-    //     } else {
-    //       return (
-    //         <CommonTooltip text="Active" placement="top">
-    //           <span className="text-white  p-2 rounded  ">
-    //             <RiCheckboxCircleFill className="text-success fs-2" />
-    //           </span>
-    //         </CommonTooltip>
-    //       );
-    //     }
-    //   }
-    // }
+    {
+      label: 'Status',
+      className: 'w-20 text-center',
+      key: 'isEffective',
+      render: (value) => {
+        if (value === false) {
+          return (
+            <CommonTooltip text="Inactive" placement="top">
+              ❌
+            </CommonTooltip>
+          );
+        } else {
+          return (
+            <CommonTooltip text="Active" placement="top">
+              ✔️
+            </CommonTooltip>
+          );
+        }
+      }
+    }
   ];
 
   // check is searching or not
@@ -170,12 +166,12 @@ const FiscalYearSetup = () => {
       handler: handleRetainedList,
       bgColor: 'btn-primary'
     },
-    {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
-      tooltip: 'Delete',
-      handler: handleDelete,
-      bgColor: 'btn-danger'
-    }
+    // {
+    //   icon: <MdDelete color="white" size={16} />, // Delete icon
+    //   tooltip: 'Delete',
+    //   handler: handleDelete,
+    //   bgColor: 'btn-danger'
+    // }
   ];
 
   const searchFields = [

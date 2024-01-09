@@ -25,7 +25,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // All Use State ...
   const [showModal, setShowModal] = useState(false);
 
-  const [isEffective, setIsEffective] = useState(false);
+  const [isEffective, setIsEffective] = useState(true);
   const [chartofid, setChartOfId] = useState(data?.chartofAccountId);
   // const [datename, setName] = useState(`${data?.fromDate} to ${data?.toDate}`);
 
@@ -38,7 +38,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // }, [data]);
 
   useEffect(() => {
-    setIsEffective(false);
+    setIsEffective(true);
     if (data?.isEffective) {
       setIsEffective(data?.isEffective);
     }
@@ -62,15 +62,6 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
     }
   }, []);
 
-  // Get Status
-
-  // For Status Checkbox Selection
-  const handleCheckboxChange = useCallback((e) => {
-    const isChecked = e.target.checked;
-
-    setIsEffective(isChecked);
-  }, []);
-
   // Close Modal ...
   const handleCloseModal = () => {
     setShowModal(false);
@@ -79,7 +70,7 @@ export const CreateorUpdateFiscal = ({ data, id, closebtn, refetch }) => {
   // Initial form values
   const formInitialValues = {
     retainedEarningGlcode: data?.retainedEarningGlcode || '',
-    isEffective: data?.isEffective ? true : false,
+    isEffective: data?.isEffective ? true : true,
     fromDate: data ? new Date(data?.fromDate) : '',
     toDate: data ? new Date(data?.toDate) : '',
     retainedEarningGlcodeName: data ? data?.retainedEarningGlcodeName : '',
