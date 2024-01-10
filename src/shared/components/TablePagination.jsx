@@ -3,11 +3,7 @@ import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
 import useUrlPagination from '../hooks/useUrlPagination';
 
-const TablePaginationClient = ({
-  tableInstance,
-  dataLength,
-  serverPagination
-}) => {
+const TablePagination = ({ tableInstance, dataLength, serverPagination }) => {
   const {
     page: serverPage,
     size: serverSize,
@@ -102,4 +98,4 @@ const TablePaginationClient = ({
   );
 };
 
-export default TablePaginationClient;
+export default TablePagination;
