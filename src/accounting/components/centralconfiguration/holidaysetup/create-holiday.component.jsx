@@ -367,7 +367,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
           </div>
 
           <div className="row px-4" style={{ paddingBottom: '20px' }}>
-            {/* {isLoading && <Loading/>} */}
+            {isLoading && <Loading/>}
 
             {!isLoading && formData && formData?.length > 0 && (
               <>
