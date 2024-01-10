@@ -31,6 +31,10 @@ const GroupFareBookings = () => {
     '/api/Booking/GetDropdownForPaymentStatus'
   ]);
 
+  const { data: { data: bookingStatus = [] } = {} } = useQuery([
+    '/api/Booking/GetDropdownForBookingStatus'
+  ]);
+
   const searchFields = [
     {
       name: 'CustomerName',
@@ -58,6 +62,13 @@ const GroupFareBookings = () => {
       controller: SelectInputController,
       inputProps: {
         options: paymentStatus
+      }
+    },
+    {
+      name: 'BookingStatus',
+      controller: SelectInputController,
+      inputProps: {
+        options: bookingStatus
       }
     }
   ];

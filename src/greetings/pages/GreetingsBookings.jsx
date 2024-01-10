@@ -32,6 +32,10 @@ const GreetingsBookings = () => {
     name: convertToTitleCase(item?.name)
   }));
 
+    const { data: { data: bookingStatus = [] } = {} } = useQuery([
+      '/api/Booking/GetDropdownForBookingStatus'
+    ]);
+
   const { data: { data: assigneesOptions = [] } = {} } = useQuery([
     '/api/Assignee/DropdownForGreetingAssignees'
   ]);
@@ -57,6 +61,13 @@ const GreetingsBookings = () => {
       controller: SelectInputController,
       inputProps: {
         options: paymentStatusOptions
+      }
+    },
+    {
+      name: 'BookingStatus',
+      controller: SelectInputController,
+      inputProps: {
+        options: bookingStatus
       }
     }
   ];
@@ -280,3 +291,5 @@ const GreetingsBookings = () => {
 };
 
 export default GreetingsBookings;
+
+
