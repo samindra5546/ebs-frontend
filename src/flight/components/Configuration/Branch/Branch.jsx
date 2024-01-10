@@ -11,6 +11,8 @@ import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import BranchTable from './BranchTable';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 
 const Branch = () => {
   const [branchId, setBranchId] = useState('');
@@ -37,6 +39,23 @@ const Branch = () => {
     }
   );
 
+  //get by id Data
+  const { refetch: singleDataRefetch } = useQuery(
+    [`/api/Branch/Get/${branchId}`],
+
+    {
+      enabled: !!branchId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      },
+      onError: (error) => {
+        console.log(error);
+        toast.error(error.response.data.message);
+      }
+    }
+  );
+
   //getting Organization
   const { data: { data: organiazation = [] } = {} } = useQuery(
     [`/api/Organization/DropdownForOrganizations`],
@@ -48,6 +67,10 @@ const Branch = () => {
       }
     }
   );
+  //getting Organization
+  const { data: { data: currency = [] } = {} } = useQuery([
+    `/api/Currency/DropdownForCurrencies`
+  ]);
   //getting company
   const { data: { data: company = [] } = {} } = useQuery(
     [`/api/Company/DropdownForCompaniesByOrganizationId/${orgId}`, orgId],
@@ -75,6 +98,10 @@ const Branch = () => {
         .trim()
         .required('Branch name is required')
         .max(200, 'Branch name can not be more than 200 characters'),
+      shortName: yup
+        .string()
+        .trim()
+        .max(200, 'Branch short name can not be more than 200 characters'),
       companyId: yup
         .mixed()
         .oneOf(companyData ?? [], 'Choose a company')
@@ -82,6 +109,11 @@ const Branch = () => {
       email: validateEmail()
         .required('Email is required')
         .max(200, 'Email can not be more than 200 characters'),
+      branchCode: yup
+        .string()
+        .trim()
+        .max(3, 'Branch code can not be more than 3 characters')
+        .min(3, 'Branch code can not be less than 3 characters'),
       contactnumber: yup
         .string()
         .trim()
@@ -101,10 +133,10 @@ const Branch = () => {
     })
     .required();
 
-  // branch create mutation
-  const { mutate: branchAddMutate, isLoading: branchLoading } = useMutation(
-    (payload) => mutationToaster(flightAPI.post('/api/Branch/Add', payload)),
+  // ADD mutation
+  const { mutate: branchAddMutate, isLoading: branchLoading } = useFlightCreate(
     {
+      endpoint: '/api/Branch/Add',
       onSuccess: () => {
         reset();
         refetch();
@@ -112,19 +144,18 @@ const Branch = () => {
       }
     }
   );
-  // Branch update mutation
+
+  // PUT mutation
   const { mutate: branchUpdateMutate, isLoading: branchUpdateLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.put('/api/Branch/Update', payload)),
-      {
-        onSuccess: () => {
-          refetch();
-          reset();
-          setBranchId('');
-        }
+    useFlightUpdate({
+      endpoint: '/api/Branch/Update',
+
+      onSuccess: () => {
+        refetch();
+        reset();
+        setBranchId('');
       }
-    );
+    });
 
   // Module submit form
   const {
@@ -141,31 +172,15 @@ const Branch = () => {
 
   const onSubmit = (data) => {
     if (branchId) {
-      branchUpdateMutate({
-        id: branchId,
-        companyId: parseInt(data.companyId),
-        name: data.name,
-        email: data.email,
-        contactnumber: data.contactnumber,
-        facebookUrl: data.facebookUrl,
-        instagramUrl: data.instagramUrl,
-        youTubeUrl: data.youTubeUrl
-      });
+      branchUpdateMutate(data);
     } else {
-      branchAddMutate({
-        companyId: parseInt(data.companyId),
-        name: data.name,
-        email: data.email,
-        contactnumber: data.contactnumber,
-        facebookUrl: data.facebookUrl,
-        instagramUrl: data.instagramUrl,
-        youTubeUrl: data.youTubeUrl
-      });
+      branchAddMutate(data);
     }
   };
-
+  // form value set
   const setFormValues = (data) => {
     setOrgId(data?.organizationId);
+    setValue('id', data?.id);
     setValue('name', data?.name);
     setValue('organizationId', `${data?.organizationId}`);
     setValue('companyId', `${data?.companyId}`);
@@ -174,6 +189,12 @@ const Branch = () => {
     setValue('facebookUrl', `${data?.facebookUrl}`);
     setValue('instagramUrl', `${data?.instagramUrl}`);
     setValue('youTubeUrl', `${data?.youTubeUrl}`);
+    setValue('branchCode', `${data?.branchCode}`);
+    setValue('shortName', `${data?.shortName}`);
+    setValue('currencyInformationId', `${data?.currencyInformationId}`);
+    setValue('address', `${data?.address}`);
+    setValue('notificationEmail', `${data?.notificationEmail}`);
+    setValue('isActive', data?.isActive);
 
     setFocus('name');
     window.scrollTo({
@@ -185,9 +206,7 @@ const Branch = () => {
   // branch update handler
   const branchUpdateHandler = (data) => {
     reset();
-    setBranchId(data?.id);
-    setSingleBranch(data);
-    setFormValues(data);
+    setBranchId(data);
   };
 
   return (
@@ -216,6 +235,7 @@ const Branch = () => {
                   onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     <div className="col-xl-6">
+                      {/* Branch Name */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -239,11 +259,13 @@ const Branch = () => {
                           )}
                         </div>
                       </div>
+                      {/* Organization Name */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-organizationId">
                           Organization Name
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <select
@@ -263,6 +285,7 @@ const Branch = () => {
                           </select>
                         </div>
                       </div>
+                      {/* Company Name */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -292,6 +315,7 @@ const Branch = () => {
                           )}
                         </div>
                       </div>
+                      {/* Email */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -315,8 +339,103 @@ const Branch = () => {
                           )}
                         </div>
                       </div>
+                      {/* Branch Code  */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-branchCode">
+                          Branch Code
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-branchCode"
+                            name="val-branchCode"
+                            placeholder="Enter branch code"
+                            {...register('branchCode')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.branchCode?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* Short Name */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-shortName">
+                          Short Name
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-shortName"
+                            name="val-shortName"
+                            placeholder="Enter branch code"
+                            {...register('shortName')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.shortName?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* Currency */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-currencyInformationId">
+                          Currency
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-select"
+                            id="val-currencyInformationId"
+                            name="val-currencyInformationId"
+                            {...register('currencyInformationId')}>
+                            <option value={''} hidden>
+                              Please select one
+                            </option>
+                            {currency?.map(({ name, id }) => (
+                              <option value={id} key={id}>
+                                {name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                      {/* status  */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="isActive">
+                          Status
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="isActive"
+                              {...register('isActive')}
+                            />
+                            <label
+                              className="form-check-label"
+                              htmlFor="isActive">
+                              Active
+                            </label>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                     <div className="col-xl-6">
+                      {/* Contact No */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -339,6 +458,7 @@ const Branch = () => {
                           )}
                         </div>
                       </div>
+                      {/* Facebook */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -361,6 +481,7 @@ const Branch = () => {
                           )}
                         </div>
                       </div>
+                      {/* Instagram */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -383,6 +504,7 @@ const Branch = () => {
                           )}
                         </div>
                       </div>
+                      {/* YouTube */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -405,8 +527,60 @@ const Branch = () => {
                           )}
                         </div>
                       </div>
+
+                      {/* Notification Email */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-notificationEmail">
+                          Notification Email
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-notificationEmail"
+                            name="val-notificationEmail"
+                            placeholder="Enter notification email"
+                            {...register('notificationEmail')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.notificationEmail?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* Address */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-address">
+                          Address
+                        </label>
+                        <div className="col-lg-6">
+                          <textarea
+                            className="form-txtarea form-control  no-resize"
+                            id="val-address"
+                            name="val-address"
+                            rows="3"
+                            placeholder="Write address here..."
+                            {...register('address')}></textarea>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.address?.message}
+                            </p>
+                          )}
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.address?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
                     </div>
                     <div className="col-xl-6">
+                      {/* action  */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
                           {!branchId ? (
@@ -428,7 +602,7 @@ const Branch = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValues(singleBranch);
+                                singleDataRefetch();
                               }}
                               className="btn btn-info">
                               Reset
@@ -461,16 +635,14 @@ const Branch = () => {
             <div className="card-body">
               <BranchTable
                 allBranch={allBranch}
-                allBranchLoading={allBranchLoading}
+                dataLoading={allBranchLoading}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                branchUpdateHandler={branchUpdateHandler}
+                updateHandler={branchUpdateHandler}
                 refetch={refetch}
                 reset={reset}
-                branchId={branchId}
-                setBranchId={setBranchId}
               />
             </div>
           </div>

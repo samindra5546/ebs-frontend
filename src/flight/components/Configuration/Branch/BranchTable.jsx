@@ -1,150 +1,205 @@
 import React, { useState } from 'react';
-import { Table } from 'react-bootstrap';
-
-import { useMutation } from '@tanstack/react-query';
 import Swal from 'sweetalert2';
-import flightAPI from '../../../helpers/flightAPI';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 import TablePagination from '../../Common/TableComponents/TablePagination';
-import Loader from '../../SharedLayouts/Loader';
-import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
-import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 
 const BranchTable = ({
   allBranch,
   page,
   size,
-  branchUpdateHandler,
-  allBranchLoading,
+  updateHandler,
   refetch,
   reset,
-  branchId: branchIdFromParent,
-  setBranchId: setBranchIdFromParent
+  dataLoading
 }) => {
-  const [branchId, setBranchId] = useState('');
-
-  // service Delete mutation
+  // Delete mutation
   const { mutate: branchDeleteMutate, isLoading: branchDeleteLoading } =
-    useMutation(() => flightAPI.delete(`/api/Branch/Delete/${branchId}`), {
-      enabled: !!branchId,
+    useFlightDelete({
+      endpoint: `/api/Branch/Delete`,
       onSuccess: (response) => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
-        setBranchIdFromParent('');
-      },
-      onError: handleOnErrorValidationMessage
+      }
     });
-  const branchDeleteHandler = (id) => {
+
+  // delete handler
+  const deleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setBranchId(id);
-          branchDeleteMutate();
+          branchDeleteMutate(id);
         }
       });
     }
   };
 
+  // Table Columns
+  const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center sticky-col-left',
+      bodyClasses: 'text-center fw-bold sticky-col-left',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'name',
+      headerName: <>Branch Name</>
+    },
+    {
+      field: 'branchCode',
+      headerName: <>Branch Code</>
+    },
+    {
+      field: 'shortName',
+      headerName: <>Short Name</>
+    },
+    {
+      field: 'currency',
+      headerName: <>Currency</>
+    },
+    {
+      field: 'companyName',
+      headerName: <>Company Name</>
+    },
+    {
+      field: 'organizationName',
+      headerName: <>Organization Name</>
+    },
+    {
+      field: 'email',
+      headerName: <>Email</>
+    },
+    {
+      field: 'notificationEmail',
+      headerName: <>Notification Email</>
+    },
+    {
+      field: 'contactnumber',
+      headerName: <>Contact Number</>
+    },
+    {
+      field: 'facebookUrl',
+      headerName: <>Facebook</>,
+      renderCell: ({ value }) => {
+        return value ? (
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to facebook
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          'N/A'
+        );
+      }
+    },
+    {
+      field: 'instagramUrl',
+      headerName: <>Instagram</>,
+      renderCell: ({ value }) => {
+        return value ? (
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to instagram
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          'N/A'
+        );
+      }
+    },
+    {
+      field: 'youTubeUrl',
+      headerName: <>Youtube</>,
+      renderCell: ({ value }) => {
+        return value ? (
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to youTube
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          'N/A'
+        );
+      }
+    },
+    {
+      field: 'address',
+      headerName: <>Address</>,
+      renderCell: ({ value }) => {
+        return value ? (
+          <p className="m-0">{value.slice(0, 10) + '...'}</p>
+        ) : (
+          'N/A'
+        );
+      }
+    },
+
+    {
+      field: 'isActive',
+      headerName: <>status</>,
+      renderCell: ({ row }) => {
+        return row.isActive ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Active
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> Inactive
+          </div>
+        );
+      }
+    },
+
+    {
+      field: 'action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <button
+            className="btn btn-primary shadow btn-xs sharp me-1"
+            title="Assign to me"
+            onClick={() => updateHandler(row?.id)}>
+            <i className="fas fa-edit"></i>
+          </button>
+          <button
+            className="btn btn-danger shadow btn-xs sharp me-1"
+            title="Archive"
+            disabled={branchDeleteLoading}
+            onClick={() => deleteHandler(row?.id)}>
+            <i className="fa fa-trash"></i>
+          </button>
+        </div>
+      )
+    }
+  ];
+
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered">
-        <thead className="thead-primary">
-          <tr>
-            <th scope="col" className="text-center" style={{ width: '3%' }}>
-              SL
-            </th>
-            <th scope="col" className="w-25">
-              Branch Name
-            </th>
-            <th scope="col" className="w-25">
-              Company Name
-            </th>
-            <th scope="col" className="w-25">
-              Email
-            </th>
-            <th scope="col" className="w-25">
-              Contact Number
-            </th>
-            <th scope="col" className="w-25">
-              Facebook
-            </th>
-            <th scope="col" className="w-25">
-              Instagram
-            </th>
-            <th scope="col" className="w-25">
-              Youtube
-            </th>
-            <th scope="col" className="text-center" style={{ width: '5%' }}>
-              Action
-            </th>
-          </tr>
-        </thead>
-
-        {allBranchLoading ? (
-          <TableLoaderSkeleton rowCount={size} />
-        ) : (
-          <tbody>
-            {!allBranch?.data?.data?.length ? (
-              <TableEmptyMessage />
-            ) : (
-              allBranch?.data?.data?.map((item, idx) => {
-                const {
-                  name,
-                  companyName,
-                  email,
-                  contactnumber,
-                  facebookUrl,
-                  instagramUrl,
-                  youTubeUrl,
-                  id: branch_id
-                } = item;
-                return (
-                  <tr key={idx}>
-                    <th className="text-center">
-                      {(page - 1) * size + (idx + 1)}
-                    </th>
-                    <td>{name}</td>
-                    <td>{companyName}</td>
-                    <td>{email}</td>
-                    <td>{contactnumber}</td>
-                    <td>{facebookUrl}</td>
-                    <td>{instagramUrl}</td>
-                    <td>{youTubeUrl}</td>
-                    <td>
-                      <div className="d-flex gap-1 justify-content-center">
-                        <button
-                          onClick={() => branchUpdateHandler(item)}
-                          disabled={branch_id === branchIdFromParent}
-                          className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-edit"></i>
-                        </button>
-                        {branchDeleteLoading && branchId === branch_id ? (
-                          <Loader branchDeleteLoading />
-                        ) : (
-                          <button
-                            className="btn btn-danger shadow btn-xs sharp"
-                            onClick={() => {
-                              branchDeleteHandler(branch_id);
-                            }}>
-                            <i className="fa fa-trash"></i>
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        )}
-      </Table>
-
-      <TablePagination
-        totalPages={allBranch?.data?.totalPages}
-        totalRecords={allBranch?.data?.totalRecords}
-      />
+      <div className="table-container">
+        <CustomTable
+          columns={columns}
+          data={allBranch?.data?.data}
+          tableLoading={dataLoading}
+        />
+        <TablePagination
+          totalPages={allBranch?.data?.totalPages}
+          totalRecords={allBranch?.data?.totalRecords}
+        />
+      </div>
     </>
   );
 };
