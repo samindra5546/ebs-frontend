@@ -15,6 +15,7 @@ import { convertToTitleCase } from '../../utilities/helperUtils';
 import groupFareAPI from '../helpers/groupFareAPI';
 import useGroupFareCreate from '../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../hooks/useGroupFareUpdate';
+import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 
 const GroupFareInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
@@ -139,6 +140,10 @@ const GroupFareInquiryList = () => {
     '/api/Common/DropdownForAirports'
   ]);
 
+  const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
+    '/api/Inquiry/DropdownForInquiryResponseStatus'
+  ]);
+
   const searchFields = [
     {
       name: 'customerName'
@@ -176,6 +181,15 @@ const GroupFareInquiryList = () => {
     {
       name: 'ReturnToDate',
       controller: DatePickerController
+    },
+    {
+      name: 'inquiryStatus',
+      label: 'Inquiry Status',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: inquiryResponseStatus
+      }
     }
   ];
 
@@ -313,3 +327,4 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
+

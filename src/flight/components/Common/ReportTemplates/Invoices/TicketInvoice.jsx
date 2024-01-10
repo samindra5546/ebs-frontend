@@ -1,6 +1,6 @@
 import moment from 'moment';
 import { Table } from 'react-bootstrap';
-import { FaAvianex } from 'react-icons/fa';
+import AirlineLogo from '../../../../../images/invoice/plane.svg';
 import { getPassengerType } from '../../../../helpers/utilities';
 import CustomerInfo from '../Components/CustomerInfo';
 import HeaderInfo from '../Components/HeaderInfo';
@@ -8,7 +8,7 @@ import InvoiceTitleHeader from '../Components/InvoiceTitleHeader';
 
 const TicketInvoice = ({ invoiceData = {} }) => {
   return (
-    <div className="py-3 ticket-inv-container px-3">
+    <div className="py-3 ticket-invoice-container px-3">
       <HeaderInfo reportName="Invoice" invoiceData={invoiceData} />
 
       <div className="ticket-dash-line"></div>
@@ -21,9 +21,9 @@ const TicketInvoice = ({ invoiceData = {} }) => {
 
       <InvoiceTitleHeader buttonName="Fare Details" />
 
-      <div className="mt-3 fare-table-container">
-        <div className="row">
-          <div className="col-4 border-right-dashed top-semicircle-border bottom-semicircle-border">
+      <div className="mt-3 ticket-card-container">
+        <div className="row custom-ticket-table">
+          <div className="col-4 p-0 pe-2 border-right-dashed top-semicircle-border bottom-semicircle-border">
             <Table borderless>
               <thead>
                 <tr>
@@ -48,7 +48,12 @@ const TicketInvoice = ({ invoiceData = {} }) => {
               <thead>
                 <tr>
                   <th>
-                    <b>Airlines:</b> <FaAvianex />
+                    <b>Airlines:</b>{' '}
+                    <img
+                      src={AirlineLogo}
+                      alt="Airplane"
+                      className="table-cell-icon"
+                    />
                   </th>
                 </tr>
               </thead>
@@ -83,7 +88,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
               </tbody>
             </Table>
           </div>
-          <div className="col-8">
+          <div className="col-8 p-0 ps-2">
             <Table borderless>
               <thead>
                 <tr>
@@ -133,10 +138,10 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                 {/*  */}
                 <tr>
                   <td colSpan={3}></td>
-                  <td className="fare-table-header left-only" colSpan={2}>
+                  <td className="table-cell-header left-only" colSpan={2}>
                     <p className="m-0">Sub Total</p>
                   </td>
-                  <td className="fare-table-header right-only" colSpan={1}>
+                  <td className="table-cell-header right-only" colSpan={1}>
                     <p className="m-0 text-center">
                       {invoiceData?.totalGrossSellingPrice?.toLocaleString(
                         'en-IN'
@@ -145,37 +150,33 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                   </td>
                 </tr>
 
-                {!!invoiceData?.totalInsuranceAmount && (
-                  <tr>
-                    <td colSpan={3}></td>
-                    <td colSpan={2}>
-                      <p className="m-0">Travel Insurance</p>
-                    </td>
-                    <td colSpan={1}>
-                      <p className="m-0 text-center">
-                        {invoiceData?.totalInsuranceAmount?.toLocaleString(
-                          'en-IN'
-                        ) ?? 0}
-                      </p>
-                    </td>
-                  </tr>
-                )}
+                <tr>
+                  <td colSpan={3}></td>
+                  <td colSpan={2}>
+                    <p className="m-0">Travel Insurance</p>
+                  </td>
+                  <td colSpan={1}>
+                    <p className="m-0 text-center">
+                      {invoiceData?.totalInsuranceAmount?.toLocaleString(
+                        'en-IN'
+                      ) ?? 0}
+                    </p>
+                  </td>
+                </tr>
 
-                {!!invoiceData?.totalPlatformFeesAmount && (
-                  <tr>
-                    <td colSpan={3}></td>
-                    <td colSpan={2}>
-                      <p className="m-0">Platform Fees</p>
-                    </td>
-                    <td colSpan={1}>
-                      <p className="m-0 text-center">
-                        {invoiceData?.totalPlatformFeesAmount?.toLocaleString(
-                          'en-IN'
-                        ) ?? 0}
-                      </p>
-                    </td>
-                  </tr>
-                )}
+                <tr>
+                  <td colSpan={3}></td>
+                  <td colSpan={2}>
+                    <p className="m-0">Platform Fees</p>
+                  </td>
+                  <td colSpan={1}>
+                    <p className="m-0 text-center">
+                      {invoiceData?.totalPlatformFeesAmount?.toLocaleString(
+                        'en-IN'
+                      ) ?? 0}
+                    </p>
+                  </td>
+                </tr>
 
                 {/* {!!invoiceData?.totalGatewayCharge && (
                   <tr>
@@ -193,43 +194,40 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                   </tr>
                 )} */}
 
-                {!!invoiceData?.totalCouponAmount && (
-                  <tr>
-                    <td colSpan={3}></td>
-                    <td colSpan={2}>
-                      <p className="m-0">Coupon (-)</p>
-                    </td>
-                    <td colSpan={1}>
-                      <p className="m-0 text-center">
-                        {invoiceData?.totalCouponAmount?.toLocaleString(
-                          'en-IN'
-                        ) ?? 0}
-                      </p>
-                    </td>
-                  </tr>
-                )}
-
-                {!!invoiceData?.totalSpecialCouponAmount && (
-                  <tr>
-                    <td colSpan={3}></td>
-                    <td colSpan={2}>
-                      <p className="m-0">Special Coupon (-)</p>
-                    </td>
-                    <td colSpan={1}>
-                      <p className="m-0 text-center">
-                        {invoiceData?.totalSpecialCouponAmount?.toLocaleString(
-                          'en-IN'
-                        ) ?? 0}
-                      </p>
-                    </td>
-                  </tr>
-                )}
                 <tr>
                   <td colSpan={3}></td>
-                  <td className="fare-table-header left-only" colSpan={2}>
+                  <td colSpan={2}>
+                    <p className="m-0">Coupon (-)</p>
+                  </td>
+                  <td colSpan={1}>
+                    <p className="m-0 text-center">
+                      {invoiceData?.totalCouponAmount?.toLocaleString(
+                        'en-IN'
+                      ) ?? 0}
+                    </p>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td colSpan={3}></td>
+                  <td colSpan={2}>
+                    <p className="m-0">Special Coupon (-)</p>
+                  </td>
+                  <td colSpan={1}>
+                    <p className="m-0 text-center">
+                      {invoiceData?.totalSpecialCouponAmount?.toLocaleString(
+                        'en-IN'
+                      ) ?? 0}
+                    </p>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td colSpan={3}></td>
+                  <td className="table-cell-header left-only" colSpan={2}>
                     <p className="m-0">Grand Total</p>
                   </td>
-                  <td className="fare-table-header right-only" colSpan={1}>
+                  <td className="table-cell-header right-only" colSpan={1}>
                     <p className="m-0 text-center">
                       {invoiceData?.totalCustomerReceivable?.toLocaleString(
                         'en-IN'
