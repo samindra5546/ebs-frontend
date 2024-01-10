@@ -55,8 +55,8 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
         API.GetHolidayYearById + fid
       );
       setDate({
-        startDate: response?.data?.data?.financialYearStartDate,
-        endDate: response?.data?.data?.financialYearEndDate
+        startDate: await response?.data?.data?.financialYearStartDate ?? "",
+        endDate: await response?.data?.data?.financialYearEndDate ?? ""
       });
 
       const holidayList = await response?.data?.data?.holidayList ?? [];
