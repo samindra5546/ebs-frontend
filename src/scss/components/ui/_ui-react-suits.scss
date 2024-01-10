@@ -13,6 +13,11 @@
 
       input {
         border-radius: 0.625rem;
+        z-index: inherit;
+      }
+
+      .rs-input-group-addon {
+        z-index: inherit;
       }
     }
 
@@ -74,6 +79,7 @@
       top: 10px;
       height: 18px;
       width: 18px;
+      z-index: inherit;
     }
   }
 }
