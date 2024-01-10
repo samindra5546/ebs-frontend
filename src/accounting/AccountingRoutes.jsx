@@ -125,8 +125,7 @@ const AccountingRoutes = [
   },
   {
     path: 'holiday',
-    // element: <HolidaySetup />
-    element: "holiday setup"
+    element: <HolidaySetup />
   },
   {
     path: 'branch-setup',
