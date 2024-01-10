@@ -107,8 +107,7 @@ const HolidaySetup = () => {
     downloadExcel(holidayexport, searchValues, fileName);
   };
   const handleAddBtn = () => {
-    // setAddBtn(true);
-    alert('holiday create')
+    setAddBtn(true);
   };
   const handleCloseBtn = () => {
     setAddBtn(false);
