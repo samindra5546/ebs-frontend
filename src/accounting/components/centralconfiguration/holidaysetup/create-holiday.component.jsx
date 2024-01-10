@@ -23,6 +23,7 @@ import CommonDataLoader from '../../common/CommonDataLoader';
 import { SearchLoader } from '../../../assets';
 import CommonInputFields from '../../common/CommonInputFields';
 import formatDate from '../../../utils/formatDate';
+import Loading from '../../common/Loading';
 
 export const CreateHoliday = ({ closebtn, refetch }) => {
   const [fiscalYearId, setFiscalId] = useState(''); // for fiscal year Id
@@ -46,8 +47,9 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
   // Holiday Data Calling FUnction
   const fetchExistingHolidayData = async (fid) => {
+    setIsLoading(true);
+
     try {
-      setIsLoading(true);
       const response = await accountingAxiosInstance.get(
         API.GetHolidayYearById + fid
       );
@@ -57,6 +59,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
       });
 
       const holidayList = await response?.data?.data?.holidayList;
+
       const newHolidayList = holidayList?.map((item) => {
         return {
           ...item,
@@ -75,7 +78,6 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
       }
       setIsLoading(false);
     } catch (error) {
-      console.error(error);
       setIsLoading(false);
     }
   };
@@ -330,8 +332,6 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     return '';
   };
 
-  const validateBranchId = () => {};
-
   return (
     <div className="card-body">
       <div className="form-validation">
@@ -365,9 +365,11 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
               Add
             </Button>
           </div>
+
           <div className="row px-4" style={{ paddingBottom: '20px' }}>
-            {isLoading && <CommonDataLoader />}
-            {formData && formData?.length > 0 && (
+            {isLoading && <Loading/>}
+
+            {!isLoading && formData && formData?.length > 0 && (
               <>
                 <Table className="primary-table-bordered table-bordered mx-auto">
                   <thead className="thead-primary ">
