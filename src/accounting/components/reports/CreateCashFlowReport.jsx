@@ -4,12 +4,12 @@ import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useUserContext } from '../../../context/UserProvider';
 import { dateFormatter } from '../../../utilities/dateFormatter';
-import { CASH_FLOW_REPORT_PREVIEW_PATH } from '../../../utilities/pathName';
 import { FORM_TEXTS } from '../../utils/formText';
 import CashFlowReportValidationSchema from '../centralconfiguration/validation/cashFlowReportValidationSchema';
 import CommonInputFields from '../common/CommonInputFields';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
+import { CASH_FLOW_REPORT_PREVIEW_PATH } from '../../utilities/pathName';
 
 // form texts
 const { PREVIEW, CLEAR } = FORM_TEXTS;

@@ -7,7 +7,7 @@ import {
   SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_PATH,
   SUPPLIER_COA_MAP_PATH,
   VOUCHER_WISE_PARTICULAR_MAP_PATH
-} from '../utilities/pathName';
+} from '../accounting/utilities/pathName';
 
 /**
 Always convert imports to lazy imports
