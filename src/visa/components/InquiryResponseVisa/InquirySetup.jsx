@@ -183,7 +183,7 @@ const InquirySetup = () => {
 
   const onSubmit = (data) => {
     if (data.inquiryStatus == 5) {
-      setValue('nextReminderDate', null);
+      setValue('nextReminderDate', moment(null));
     } else {
       const formattedNextReminderDate = moment
         .utc(data?.nextReminderDate || new Date())
