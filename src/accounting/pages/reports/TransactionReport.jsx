@@ -90,7 +90,7 @@ const fields = [
   {
     id: 4,
     label: 'Entry User',
-    name: 'entryUser',
+    name: 'userId',
     title: 'Entry User',
     type: 'dropdown',
     placeholder: 'Select User',
