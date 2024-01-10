@@ -71,9 +71,10 @@ const Coupon = () => {
     code: yup
       .string()
       .trim()
-      .required('Code is required')
+      .required('Coupon code is required')
       .min(6, 'Coupon code can not be less than 6 characters')
-      .max(200, 'Coupon code can not be more than 200 characters'),
+      .max(200, 'Coupon code can not be more than 200 characters')
+      .matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric'),
     description: yup.string().trim().required('Description is required'),
     defaultPaymentMethodId: yup
       .number()
