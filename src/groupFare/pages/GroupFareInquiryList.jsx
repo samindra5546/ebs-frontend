@@ -141,7 +141,7 @@ const GroupFareInquiryList = () => {
   ]);
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
-    '/api/Inquiry/DropdownForInquiryResponseStatus'
+    '/api/Inquiry/DropdownForInquiryStatus'
   ]);
 
   const searchFields = [
@@ -327,4 +327,5 @@ const GroupFareInquiryList = () => {
 };
 
 export default GroupFareInquiryList;
+
 

@@ -121,7 +121,7 @@ const GreetingsInquiryList = () => {
 
   //#region Inquiry List Queries
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
-    '/api/Inquiry/DropdownForInquiryResponseStatus'
+    '/api/Inquiry/GetDropdownForInquiryStatus'
   ]);
 
   const searchFields = [
@@ -282,3 +282,5 @@ const GreetingsInquiryList = () => {
 };
 
 export default GreetingsInquiryList;
+
+
