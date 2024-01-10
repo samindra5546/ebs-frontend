@@ -59,7 +59,7 @@ const SpecialCoupon = () => {
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.')
         .min(1, 'Must be greater than zero.')
-        .max(10, 'Must be lower than 10 percent.')
+        .max(10, 'Must be lower than or equal 10 percent.')
         .test({
           name: 'is-decimal',
           message: 'Should have at most two decimal places',
@@ -70,7 +70,7 @@ const SpecialCoupon = () => {
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.')
         .min(1, 'Must be greater than zero.')
-        .max(10000, 'Must be lower than 10000 percent.')
+        .max(10000, 'Must be lower than or equal 10000')
         .test({
           name: 'is-decimal',
           message: 'Should have at most two decimal places',
