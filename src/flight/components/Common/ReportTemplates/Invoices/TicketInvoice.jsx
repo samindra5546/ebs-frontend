@@ -211,6 +211,20 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                 <tr>
                   <td colSpan={3}></td>
                   <td colSpan={2}>
+                    <p className="m-0">Discount (-)</p>
+                  </td>
+                  <td colSpan={1}>
+                    <p className="m-0 text-center">
+                      {invoiceData?.totalDiscountAmount?.toLocaleString(
+                        'en-IN'
+                      ) ?? 0}
+                    </p>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td colSpan={3}></td>
+                  <td colSpan={2}>
                     <p className="m-0">Special Coupon (-)</p>
                   </td>
                   <td colSpan={1}>
