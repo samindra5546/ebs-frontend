@@ -12,6 +12,9 @@ import codAPI from '../helpers/codAPI';
 import useCodCreate from '../hooks/useCodCreate';
 import useCodUpdate from '../hooks/useCodUpdate';
 
+const INQUIRY_DECLINED_STATUS = 2;
+const INQUIRY_CLOSED_STATUS = 4;
+
 const CodInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
   const { page, size, searchParam } = useUrlPagination();
@@ -114,13 +117,20 @@ const CodInquiryList = () => {
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Assign"
+              disabled={
+                row?.inquiryStatus === INQUIRY_CLOSED_STATUS ||
+                row?.inquiryStatus === INQUIRY_DECLINED_STATUS
+              }
               onClick={() => navigate(`/cod-assign?inquiryId=${row?.id}`)}>
               <i className="fas fa-user-plus"></i>
             </button>
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Decline"
-              disabled={inquiryIdForDecline === row?.id}
+              disabled={
+                row?.inquiryStatus === INQUIRY_CLOSED_STATUS ||
+                row?.inquiryStatus === INQUIRY_DECLINED_STATUS
+              }
               onClick={() => handleInquiryDecline(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
@@ -233,3 +243,4 @@ const CodInquiryList = () => {
 };
 
 export default CodInquiryList;
+
