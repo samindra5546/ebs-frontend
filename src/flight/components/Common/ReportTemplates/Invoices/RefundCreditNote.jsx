@@ -115,6 +115,18 @@ const RefundCreditNote = ({ invoiceData = {} }) => {
           </div>
         </div>
       </div>
+
+      <div className="invoice-footer-note">
+        <p>
+          * For Refund Policy, please visit{' '}
+          <a
+            href="https://www.firsttrip.com/refund-policy"
+            target="_blank"
+            rel="noreferrer">
+            https://www.firsttrip.com/refund-policy
+          </a>
+        </p>
+      </div>
     </div>
   );
 };
