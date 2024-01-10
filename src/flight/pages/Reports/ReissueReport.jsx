@@ -390,7 +390,7 @@ const ReissueReport = () => {
                       <tr style={{ whiteSpace: 'nowrap', fontWeight: 'bold' }}>
                         <td colSpan={2}></td>
                         <td className="frozen-column"></td>
-                        <td colSpan={4}></td>
+                        <td colSpan={5}></td>
                         <td colSpan={2}>Booking Date &amp; Time</td>
                         <td colSpan={2}>Issue Date &amp; Time</td>
                         <td></td>
