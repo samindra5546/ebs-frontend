@@ -153,8 +153,8 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   const handleRemoveRow = (index, itemId) => {
     setFormData((prevFormData) => {
       if (itemId) {
-        const updatedFormData = prevFormData.map((item) => {
-          if (item.id === itemId) {
+        const updatedFormData = prevFormData?.map((item) => {
+          if (item?.id === itemId) {
             item.isDeleted = true;
           }
           return item;
@@ -162,7 +162,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
         return updatedFormData;
       } else {
         const updatedFormData = [...prevFormData];
-        updatedFormData.splice(index, 1);
+        updatedFormData?.splice(index, 1);
         return updatedFormData;
       }
     });
@@ -247,8 +247,8 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     return formData?.map((item) => {
       return {
         ...item,
-        holidayStartDate: formatDate(item.holidayStartDate),
-        holidayEndDate: formatDate(item.holidayEndDate)
+        holidayStartDate: formatDate(item?.holidayStartDate),
+        holidayEndDate: formatDate(item?.holidayEndDate)
       };
     });
   };
@@ -282,7 +282,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
       return 'Holiday Name is required';
     }
 
-    if (value.length < 4) {
+    if (value?.length < 4) {
       setError(
         name,
         setCustomErrMsg('Holiday Name must be at least 4 characters long')
@@ -395,12 +395,12 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                 type="text"
                                 name={`holidays.${index}.holidayName`}
                                 placeholder="Holiday Name"
-                                value={formData[index]?.holidayName || ''}
+                                value={formData?.[index]?.holidayName || ''}
                                 onChange={(e) => {
-                                  const holidayName = e.target.value;
+                                  const holidayName = e?.target?.value;
                                   handleHolidayNameChange(
                                     index,
-                                    e.target.value
+                                    e?.target?.value
                                   );
                                   validateHolidayName({
                                     value: holidayName,
@@ -427,9 +427,9 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                   <DatePicker
                                     {...field}
                                     selected={
-                                      formData[index]?.holidayStartDate
+                                      formData?.[index]?.holidayStartDate
                                         ? new Date(
-                                            formData[index]?.holidayStartDate
+                                            formData?.[index]?.holidayStartDate
                                           )
                                         : null
                                     }
@@ -437,7 +437,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                       setFormData((prevFormData) => {
                                         const newFormData = [...prevFormData];
                                         newFormData[index].holidayStartDate =
-                                          date;
+                                          date || {};
 
                                         validateStartDateField({
                                           value: date ? new Date(date) : null,
@@ -460,13 +460,13 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                         if (date) {
                                           const startDate = new Date(date);
                                           const endDate = new Date(
-                                            newFormData[index].holidayEndDate
+                                            newFormData[index]?.holidayEndDate
                                           );
 
                                           if (startDate > endDate) {
                                             // If start date is after end date, set end date to start date and noOfDays to 1
                                             newFormData[index].holidayEndDate =
-                                              date;
+                                              date || {};
 
                                             newFormData[index].noOfDays = 1;
 
@@ -547,9 +547,9 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                   <DatePicker
                                     {...field}
                                     selected={
-                                      formData[index]?.holidayEndDate
+                                      formData?.[index]?.holidayEndDate
                                         ? new Date(
-                                            formData[index]?.holidayEndDate
+                                            formData?.[index]?.holidayEndDate
                                           )
                                         : null
                                     }
@@ -557,7 +557,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                       setFormData((prevFormData) => {
                                         const newFormData = [...prevFormData];
                                         newFormData[index].holidayEndDate =
-                                          date;
+                                          date || {};
 
                                         validateEndDateField({
                                           value: date ? date : null,
@@ -565,11 +565,11 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                         });
 
                                         if (
-                                          newFormData[index].holidayStartDate &&
+                                          newFormData?.[index]?.holidayStartDate &&
                                           date
                                         ) {
                                           const startDate = new Date(
-                                            newFormData[index].holidayStartDate
+                                            newFormData?.[index]?.holidayStartDate
                                           );
                                           const endDate = new Date(date);
 
@@ -577,7 +577,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                             // If end date is before start date, set start date to end date and noOfDays to 1
                                             newFormData[
                                               index
-                                            ].holidayStartDate = date;
+                                            ].holidayStartDate = date || {};
                                             newFormData[index].noOfDays = 1;
                                           } else {
                                             newFormData[index].noOfDays =
@@ -608,12 +608,12 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                                     autoComplete="off"
                                     minDate={
                                       new Date(
-                                        formData[index]?.holidayStartDate
+                                        formData?.[index]?.holidayStartDate
                                       )
                                     }
                                     maxDate={new Date(date?.endDate)}
                                     disabled={
-                                      !formData[index]?.holidayStartDate
+                                      !formData?.[index]?.holidayStartDate
                                     }
                                     yearDropdownItemNumber={100}
                                     scrollableYearDropdown={true}
@@ -636,7 +636,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
                               <Form.Control
                                 type="number"
                                 placeholder="number of days"
-                                value={Math.max(0, formData[index]?.noOfDays)} // Ensure noOfDays is non-negative
+                                value={Math.max(0, formData?.[index]?.noOfDays)} // Ensure noOfDays is non-negative
                                 readOnly
                               />
                               {errors &&

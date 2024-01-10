@@ -180,7 +180,7 @@ const CreateTransactionReport = ({ fields }) => {
 
             <div className="d-flex align-items-center justify-content-center pt-1 gap-3">
               <Button type="submit" variant="primary" className="mt-2">
-                preview
+                Preview
               </Button>
 
               <button
