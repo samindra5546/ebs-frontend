@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useState, startTransition } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 
 // Inner Import
@@ -107,8 +107,7 @@ const HolidaySetup = () => {
     downloadExcel(holidayexport, searchValues, fileName);
   };
   const handleAddBtn = () => {
-    // setAddBtn(true);
-    alert('holiday create')
+    startTransition(() => setAddBtn(true));
   };
   const handleCloseBtn = () => {
     setAddBtn(false);

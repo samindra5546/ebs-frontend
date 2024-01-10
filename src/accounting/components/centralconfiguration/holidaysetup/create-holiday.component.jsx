@@ -125,7 +125,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
   // For Initial FIscalYear Id Set ...
   useEffect(() => {
-    setFiscalId(fiscaldata && fiscaldata?.data[0]?.id);
+    setFiscalId(fiscaldata && fiscaldata?.data?.[0]?.id);
     setValue('financialYearName', fiscaldata && fiscaldata?.data[0]?.id);
   }, [fiscaldata]);
 
