@@ -108,7 +108,7 @@ const HolidaySetup = () => {
   };
   const handleAddBtn = () => {
     // setAddBtn(true);
-    alert('hello')
+    alert('holiday create')
   };
   const handleCloseBtn = () => {
     setAddBtn(false);
