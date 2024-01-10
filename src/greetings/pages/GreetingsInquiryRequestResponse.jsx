@@ -26,6 +26,7 @@ import InquiryRequestSearch from '../components/Inquiry/Response/InquiryRequestS
 import SendInquiryResponseEmail from '../components/Inquiry/Response/SendInquiryResponseEmail';
 import useGreetingsUpdate from '../hooks/useGreetingsUpdate';
 
+const INQUIRY_DECLINED_STATUS = 2;
 const INQUIRY_CLOSED_STATUS = 4;
 
 const GreetingsInquiryRequestResponse = () => {
@@ -75,7 +76,8 @@ const GreetingsInquiryRequestResponse = () => {
           nextReminderDate: yup
             .string()
             .when('inquiryStatus', (value, schema) =>
-              value[0] !== INQUIRY_CLOSED_STATUS
+              value[0] !== INQUIRY_CLOSED_STATUS &&
+              value[0] !== INQUIRY_DECLINED_STATUS
                 ? validateDate()
                     .required('Next reminder date is required')
                     .min(
@@ -167,7 +169,10 @@ const GreetingsInquiryRequestResponse = () => {
       name: 'inquiryResponse.nextReminderDate',
       label: 'Next Reminder Date',
       required:
-        watch('inquiryResponse.inquiryStatus') !== `${INQUIRY_CLOSED_STATUS}`,
+        watch('inquiryResponseDto.inquiryStatus') !==
+          `${INQUIRY_CLOSED_STATUS}` ||
+        watch('inquiryResponseDto.inquiryStatus') !==
+          `${INQUIRY_DECLINED_STATUS}`,
       controller: DatePickerController,
       inputProps: {
         min: getCurrentDateTime(),
@@ -384,7 +389,9 @@ const GreetingsInquiryRequestResponse = () => {
                         formInputs={formInputs}
                         disableInputs={
                           inquiryRequestDetails?.inquiryStatus ===
-                            INQUIRY_CLOSED_STATUS && !responseForUpdate?.id
+                            INQUIRY_CLOSED_STATUS ||
+                          inquiryRequestDetails?.inquiryStatus ===
+                            INQUIRY_DECLINED_STATUS
                         }
                       />
 
@@ -399,7 +406,9 @@ const GreetingsInquiryRequestResponse = () => {
                         isLoading={inquiryResponseMutationLoading}
                         disableActions={
                           inquiryRequestDetails?.inquiryStatus ===
-                            INQUIRY_CLOSED_STATUS && !responseForUpdate?.id
+                            INQUIRY_CLOSED_STATUS ||
+                          inquiryRequestDetails?.inquiryStatus ===
+                            INQUIRY_DECLINED_STATUS
                         }
                       />
                     </form>
