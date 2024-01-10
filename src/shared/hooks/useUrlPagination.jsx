@@ -1,5 +1,4 @@
 import { useSearchParams } from 'react-router-dom';
-import { fromDateTime, toDateTime } from '../../utilities/dateFormatter';
 
 const useUrlPagination = () => {
   const [queryParams, setQueryParams] = useSearchParams();
@@ -7,12 +6,6 @@ const useUrlPagination = () => {
   const size = parseInt(queryParams.get('size')) || 10;
   const total = parseInt(queryParams.get('total') || 0);
   const searchParam = queryParams.get('search') || '';
-  const fromDate = queryParams.get('FromDate')
-    ? queryParams.get('FromDate')
-    : fromDateTime;
-  const toDate = queryParams.get('ToDate')
-    ? queryParams.get('ToDate')
-    : toDateTime;
 
   const setPage = (page) => {
     setQueryParams((params) => {
@@ -45,20 +38,6 @@ const useUrlPagination = () => {
     });
   };
 
-  const setFromDate = (fromDate) => {
-    setQueryParams((params) => {
-      params.set('FromDate', fromDate);
-      return params;
-    });
-  };
-
-  const setToDate = (toDate) => {
-    setQueryParams((params) => {
-      params.set('ToDate', toDate);
-      return params;
-    });
-  };
-
   const setPagination = (data) => {
     if (!data) return;
 
@@ -80,11 +59,7 @@ const useUrlPagination = () => {
     page,
     size,
     searchParam,
-    fromDate,
-    toDate,
     total,
-    setFromDate,
-    setToDate,
     setPage,
     setSize,
     setSearch,

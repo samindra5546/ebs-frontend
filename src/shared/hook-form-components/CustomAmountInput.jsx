@@ -1,6 +1,6 @@
 import React, { Fragment } from 'react';
 import { Controller } from 'react-hook-form';
-import { numberFormat } from '../../tour-utils/numberFormat';
+import { numberFormat } from '../utils/numberFormat';
 
 const CustomAmountInput = ({
   control,

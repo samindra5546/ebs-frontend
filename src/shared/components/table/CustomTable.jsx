@@ -7,8 +7,8 @@ import {
 } from '@tanstack/react-table';
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import TourTablePaginationClient from '../common/TourTablePaginationClient';
-import useTourUrlPagination from '../../hooks/useUrlPagination';
+import CustomTablePaginations from './CustomTablePaginations';
+import useUrlPagination from '../../hooks/useUrlPagination';
 
 export const CustomTable = ({
   columns,
@@ -24,7 +24,7 @@ export const CustomTable = ({
     page: serverPage,
     size: serverSize,
     total: serverTotal
-  } = useTourUrlPagination();
+  } = useUrlPagination();
 
   const tableInstance = useReactTable({
     data: data || [],
@@ -115,7 +115,7 @@ export const CustomTable = ({
                 </Table>
               </div>
 
-              <TourTablePaginationClient
+              <CustomTablePaginations
                 tableInstance={tableInstance}
                 dataLength={serverPagination ? serverTotal : data?.length ?? 0}
                 serverPagination={serverPagination}

@@ -1,7 +1,7 @@
 import React, { Fragment } from 'react';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
-import FormLabel from '../common/FormLabel';
+import FormLabel from '../components/FormLabel';
 
 const CustomSelect = ({
   name,

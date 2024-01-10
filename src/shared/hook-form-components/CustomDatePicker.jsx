@@ -2,7 +2,7 @@ import moment from 'moment';
 import React, { Fragment } from 'react';
 import { Controller } from 'react-hook-form';
 import { DatePicker } from 'rsuite';
-import FormLabel from '../common/FormLabel';
+import FormLabel from '../components/FormLabel';
 
 const CustomDatePicker = ({
   control,

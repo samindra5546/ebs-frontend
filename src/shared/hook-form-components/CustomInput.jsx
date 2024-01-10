@@ -1,7 +1,7 @@
 import React, { Fragment } from 'react';
-import FormLabel from '../common/FormLabel';
+import FormLabel from '../components/FormLabel';
 import { Controller } from 'react-hook-form';
-import { numberFormat } from '../../tour-utils/numberFormat';
+import { numberFormat } from '../utils/numberFormat';
 
 const CustomInput = ({
   name,
