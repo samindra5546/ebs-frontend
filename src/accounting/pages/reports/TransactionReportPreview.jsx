@@ -198,7 +198,7 @@ const TransactionReportPreview = () => {
               const { totalDrAmount, totalCrAmount } = totalDrCrAmount(
                 voucher?.transactionDetails
               );
-              if (index < 10)
+
                 return (
                   <div
                     key={index}
