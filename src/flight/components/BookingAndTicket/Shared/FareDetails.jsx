@@ -61,6 +61,11 @@ const FareDetails = ({ ticket = {} }) => {
           </tr>
           <tr className="">
             <td colSpan={5}></td>
+            <td>Discount (-)</td>
+            <td>{ticket?.totalDiscountAmount?.toLocaleString('en-IN') ?? 0}</td>
+          </tr>
+          <tr className="">
+            <td colSpan={5}></td>
             <td>Special Coupon (-)</td>
             <td>
               {ticket?.totalSpecialCouponAmount?.toLocaleString('en-IN') ?? 0}
