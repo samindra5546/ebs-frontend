@@ -59,21 +59,21 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
         endDate: response?.data?.data?.financialYearEndDate
       });
 
-      const holidayList = await response?.data?.data?.holidayList;
-
-      const newHolidayList = holidayList?.map((item) => {
-        return {
-          ...item,
-          branchList: item?.branchList?.map((branch) => ({
-            label: branch?.name,
-            value: branch?.id
-          })),
-          branchId: item?.branchList?.map((branch) => branch.id)
-        };
-      });
+      const holidayList = await response?.data?.data?.holidayList ?? [];
 
       if (holidayList && holidayList?.length > 0) {
-        setFormData(newHolidayList);
+        const _holidayList = holidayList?.map((item) => {
+          return {
+            ...item,
+            branchList: item?.branchList?.map((branch) => ({
+              label: branch?.name,
+              value: branch?.id
+            })),
+            branchId: item?.branchList?.map((branch) => branch.id)
+          };
+        });
+
+        setFormData(_holidayList);
       } else {
         setFormData([initialFormData]);
       }
@@ -263,10 +263,10 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
     }
   };
 
-  const handleClear = () => {
+  function handleClear() {
     clearErrors();
     fetchExistingHolidayData(fiscalYearId);
-  };
+  }
 
   // For Manual Validation .....
   const setCustomErrMsg = (message) => {
@@ -368,7 +368,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
           </div>
 
           <div className="row px-4" style={{ paddingBottom: '20px' }}>
-            {isLoading && <Loading/>}
+            {/* {isLoading && <Loading/>} */}
 
             {!isLoading && formData && formData?.length > 0 && (
               <>
@@ -743,7 +743,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
 
             <button
               className="btn btn-danger mt-2"
-              onClick={() => handleClear()}>
+              onClick={handleClear}>
               Clear
             </button>
           </div>
