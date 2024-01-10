@@ -2,7 +2,7 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { useTourDelete } from '../../tour-api/tourQueryClient';
 import Swal from 'sweetalert2';
-import { deleteConfirmation } from '../../tour-utils/swal';
+import deleteConfirmation from '../../utils/swal/delete-confirmation';
 
 export const EditAction = ({ onCLick }) => {
   return (
