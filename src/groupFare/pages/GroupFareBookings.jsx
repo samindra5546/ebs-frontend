@@ -16,6 +16,9 @@ import { convertToTitleCase } from '../../utilities/helperUtils';
 import groupFareAPI from '../helpers/groupFareAPI';
 import useGroupFareCreate from '../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../hooks/useGroupFareUpdate';
+
+const BOOKING_CANCELED_STATUS = 3;
+
 const GroupFareBookings = () => {
   const { page, size, searchParam } = useUrlPagination();
   const [show, setShow] = useState(false);
@@ -178,6 +181,7 @@ const GroupFareBookings = () => {
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Cancel"
+              disabled={row?.bookingStatus === BOOKING_CANCELED_STATUS}
               onClick={() => handleBookingCancel(row?.id)}>
               <i className="fas fa-times"></i>
             </button>

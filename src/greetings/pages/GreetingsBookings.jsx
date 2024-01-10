@@ -16,6 +16,8 @@ import greetingsAPI from '../helpers/greetingsAPI';
 import useGreetingsCreate from '../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../hooks/useGreetingsUpdate';
 
+const BOOKING_CANCELED_STATUS = 3;
+
 const GreetingsBookings = () => {
   const { page, size, searchParam } = useUrlPagination();
   const [show, setShow] = useState(false);
@@ -32,9 +34,9 @@ const GreetingsBookings = () => {
     name: convertToTitleCase(item?.name)
   }));
 
-    const { data: { data: bookingStatus = [] } = {} } = useQuery([
-      '/api/Booking/GetDropdownForBookingStatus'
-    ]);
+  const { data: { data: bookingStatus = [] } = {} } = useQuery([
+    '/api/Booking/GetDropdownForBookingStatus'
+  ]);
 
   const { data: { data: assigneesOptions = [] } = {} } = useQuery([
     '/api/Assignee/DropdownForGreetingAssignees'
@@ -168,6 +170,7 @@ const GreetingsBookings = () => {
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Cancel"
+              disabled={row?.bookingStatus === BOOKING_CANCELED_STATUS}
               onClick={() => handleBookingCancel(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
@@ -291,5 +294,3 @@ const GreetingsBookings = () => {
 };
 
 export default GreetingsBookings;
-
-
