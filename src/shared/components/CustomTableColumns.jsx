@@ -5,7 +5,7 @@ import {
   CustomCell,
   DeleteAction,
   EditAction
-} from './CustomTourTableActions';
+} from './CustomTableActions';
 
 const columnHelper = createColumnHelper();
 
