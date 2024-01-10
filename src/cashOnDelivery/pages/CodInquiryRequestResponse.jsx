@@ -25,6 +25,7 @@ import InquiryRequestSearch from '../components/Inquiry/Response/InquiryRequestS
 import SendInquiryResponseEmail from '../components/Inquiry/Response/SendInquiryResponseEmail';
 import useCodUpdate from '../hooks/useCodUpdate';
 
+const INQUIRY_DECLINED_STATUS = 2;
 const INQUIRY_CLOSED_STATUS = 4;
 
 const CodInquiryRequestResponse = () => {
@@ -92,6 +93,7 @@ const CodInquiryRequestResponse = () => {
           nextReminderDate: yup
             .string()
             .when('inquiryStatus', (value, schema) =>
+              value[0] !== INQUIRY_CLOSED_STATUS &&
               value[0] !== INQUIRY_CLOSED_STATUS
                 ? validateDate()
                     .required('Next reminder date is required')
@@ -249,7 +251,9 @@ const CodInquiryRequestResponse = () => {
       label: 'Next Reminder Date',
       required:
         watch('cashOnDeliveryInquiryResponses.inquiryStatus') !==
-        `${INQUIRY_CLOSED_STATUS}`,
+          `${INQUIRY_CLOSED_STATUS}` ||
+        watch('cashOnDeliveryInquiryResponses.inquiryStatus') !==
+          `${INQUIRY_DECLINED_STATUS}`,
       controller: DatePickerController,
       inputProps: {
         min: getCurrentDateTime()
@@ -468,7 +472,9 @@ const CodInquiryRequestResponse = () => {
                         formInputs={formInputs}
                         disableInputs={
                           inquiryRequestDetails?.inquiryStatus ===
-                            INQUIRY_CLOSED_STATUS && !responseForUpdate?.id
+                            INQUIRY_CLOSED_STATUS ||
+                          inquiryRequestDetails?.inquiryStatus ===
+                            INQUIRY_DECLINED_STATUS
                         }
                       />
 
@@ -483,7 +489,9 @@ const CodInquiryRequestResponse = () => {
                         isLoading={inquiryResponseMutationLoading}
                         disableActions={
                           inquiryRequestDetails?.inquiryStatus ===
-                            INQUIRY_CLOSED_STATUS && !responseForUpdate?.id
+                            INQUIRY_CLOSED_STATUS ||
+                          inquiryRequestDetails?.inquiryStatus ===
+                            INQUIRY_DECLINED_STATUS
                         }
                       />
                     </form>
@@ -526,3 +534,4 @@ const CodInquiryRequestResponse = () => {
 };
 
 export default CodInquiryRequestResponse;
+
