@@ -57,7 +57,6 @@ const CustomDatePicker = ({
           control={control}
           defaultValue={defaultValue}
           render={({ field: { value, onChange }, fieldState: { error } }) => {
-            console.log('time value: ', value);
             return (
               <Fragment>
                 <DatePicker
