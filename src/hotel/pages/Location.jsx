@@ -1,10 +1,10 @@
 import React from 'react';
-import { LocationSetup } from '../components/hotelLocation/LocationSetup';
+import LocationListComponent from '../components/Location/HotelLocationList';
 
 const Location = () => {
   return (
     <div>
-      <LocationSetup />
+      <LocationListComponent />
     </div>
   );
 };
