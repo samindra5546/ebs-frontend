@@ -1,7 +1,6 @@
-import moment from 'moment';
 import React, { Fragment } from 'react';
+import DatePicker from 'react-datepicker';
 import { Controller } from 'react-hook-form';
-import { DatePicker } from 'rsuite';
 import FormLabel from '../common/FormLabel';
 
 const CustomDatePicker = ({
@@ -13,33 +12,28 @@ const CustomDatePicker = ({
   isRequired = false,
   hideLabel = false,
   inlineLabel = true,
-  labelCls = '',
   fieldCls = '',
-  readOnly = false,
-  dateOnly = true,
-  isQueryField = false,
+  labelCls = '',
+  defaultValue,
+  format = 'dd MMM, yyyy',
   ...otherProps
 }) => {
-  const handleDateDisable = (date) => {
-    const isMinValid = min ? moment(min).isValid() : true;
-    const isMaxValid = max ? moment(max).isValid() : true;
-
-    if (!isMinValid || !isMaxValid) {
-      return false;
-    }
-
-    if (min && max) {
-      return (
-        moment(date).isBefore(min, 'date') || moment(date).isAfter(max, 'date')
-      );
-    } else if (min) {
-      return moment(date).isBefore(min, 'date');
-    } else if (max) {
-      return moment(date).isAfter(max, 'date');
-    }
-
-    return false;
-  };
+  const today = defaultValue ? new Date(defaultValue) : new Date();
+  const years = range(today.getFullYear() - 100, today.getFullYear() + 50, 1);
+  const months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December'
+  ];
   return (
     <div className="row align-items-center">
       {!hideLabel && (
@@ -55,50 +49,55 @@ const CustomDatePicker = ({
           fieldCls
             ? fieldCls
             : inlineLabel && !hideLabel
-              ? 'col-lg-8'
-              : 'col-lg-12'
+            ? 'col-lg-8'
+            : 'col-lg-12'
         }>
         <Controller
           name={name}
           control={control}
-          defaultValue={isQueryField ? '' : null}
+          defaultValue={defaultValue}
           render={({ field: { value, onChange }, fieldState: { error } }) => {
-            const dateValue = moment(value);
-            const isValidDate = !!value && dateValue?.isValid();
-
+            console.log('time value: ', value);
             return (
               <Fragment>
                 <DatePicker
-                  block
-                  size="lg"
-                  editable={false}
-                  disabled={readOnly}
-                  id={`input-${name}`}
-                  placeholder={
-                    dateOnly ? 'DD MMM, YYYY' : 'DD MMM, YYYY - HH:MM'
-                  }
-                  classPrefix="custom-date-picker"
-                  format={dateOnly ? 'dd MMM, yyyy' : 'dd MMM, yyyy - HH:mm'}
-                  shouldDisableDate={handleDateDisable}
-                  value={isValidDate ? dateValue.toDate() : null}
-                  onSelect={(value) => {
-                    onChange(
-                      value
-                        ? moment(value).format('YYYY-MM-DDTHH:mm:ss')
-                        : isQueryField
-                          ? ''
-                          : null
-                    );
-                  }}
-                  onChange={(value) =>
-                    onChange(
-                      value
-                        ? moment(value).format('YYYY-MM-DDTHH:mm:ss')
-                        : isQueryField
-                          ? ''
-                          : null
-                    )
-                  }
+                  className="form-control"
+                  minDate={min}
+                  maxDate={max}
+                  dateFormat={format}
+                  placeholderText={format}
+                  renderCustomHeader={({ date, changeYear, changeMonth }) => (
+                    <div
+                      style={{
+                        margin: 10,
+                        display: 'flex',
+                        justifyContent: 'center'
+                      }}>
+                      <select
+                        value={date.getFullYear()}
+                        onChange={({ target: { value } }) => changeYear(value)}>
+                        {years.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+
+                      <select
+                        value={months[date.getMonth()]}
+                        onChange={({ target: { value } }) =>
+                          changeMonth(months.indexOf(value))
+                        }>
+                        {months.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  selected={typeof value == 'string' ? new Date(value) : value}
+                  onChange={(date) => onChange(date)}
                   {...otherProps}
                 />
 
@@ -113,3 +112,43 @@ const CustomDatePicker = ({
 };
 
 export default CustomDatePicker;
+
+function range(start, end, step) {
+  // Initialize an empty array to store the range
+  let array = [];
+  // If start is not specified, set it to 0
+  if (start === undefined) {
+    start = 0;
+  }
+  // If step is not specified, set it to 1
+  if (step === undefined) {
+    step = 1;
+  }
+  // If step is 0, throw an error
+  if (step === 0) {
+    throw new Error('Step cannot be zero.');
+  }
+  // If start is less than end and step is positive, create an ascending range
+  if (start < end && step > 0) {
+    // Loop from start to end, incrementing by step
+    for (let i = start; i < end; i += step) {
+      // Push the current value to the array
+      array.push(i);
+    }
+  }
+  // If start is greater than end and step is negative, create a descending range
+  else if (start > end && step < 0) {
+    // Loop from start to end, decrementing by step
+    for (let i = start; i > end; i += step) {
+      // Push the current value to the array
+      array.push(i);
+    }
+  }
+  // Otherwise, return an empty array
+  else {
+    return array;
+  }
+  // Return the array
+  return array;
+}
+
