@@ -101,8 +101,9 @@ export const visaBookingSchema = yup.object({
     .transform((val, orig) => (orig == '' ? 0 : val))
     .max(
       configs.MAX_INPUT_DIGIT,
-      `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
     )
+    .min(0, 'Minimum value should be 0')
     .required('Total supplier cost is required'),
   totalVisaFeeBooking: yup
     .number()
@@ -110,8 +111,9 @@ export const visaBookingSchema = yup.object({
     .transform((val, orig) => (orig == '' ? 0 : val))
     .max(
       configs.MAX_INPUT_DIGIT,
-      `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
     )
+    .min(0, 'Minimum value should be 0')
     .required('Visa fee is required'),
   totalServiceChargeBooking: yup
     .number()
@@ -119,8 +121,9 @@ export const visaBookingSchema = yup.object({
     .transform((val, orig) => (orig == '' ? 0 : val))
     .max(
       configs.MAX_INPUT_DIGIT,
-      `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
     )
+    .min(0, 'Minimum value should be 0')
     .required('Service charge is required'),
   convinienceFeeBooking: yup
     .number()
@@ -128,8 +131,9 @@ export const visaBookingSchema = yup.object({
     .transform((val, orig) => (orig == '' ? 0 : val))
     .max(
       configs.MAX_INPUT_DIGIT,
-      `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
     )
+    .min(0, 'Minimum value should be 0')
     .optional(),
   courierFeeBooking: yup
     .number()
@@ -137,8 +141,9 @@ export const visaBookingSchema = yup.object({
     .transform((val, orig) => (orig == '' ? 0 : val))
     .max(
       configs.MAX_INPUT_DIGIT,
-      `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
     )
+    .min(0, 'Minimum value should be 0')
     .optional(),
   otherFeeBooking: yup
     .number()
@@ -146,8 +151,9 @@ export const visaBookingSchema = yup.object({
     .transform((val, orig) => (orig == '' ? 0 : val))
     .max(
       configs.MAX_INPUT_DIGIT,
-      `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
     )
+    .min(0, 'Minimum value should be 0')
     .optional(),
   totalSellingPriceWithoutDiscBooking: yup
     .number()
@@ -161,8 +167,9 @@ export const visaBookingSchema = yup.object({
     .min(0, 'Discount in amount must be greater than or equal to 0')
     .max(
       configs.MAX_INPUT_DIGIT,
-      `Maximum value should be ${configs.MAX_INPUT_DIGIT} nights`
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
     )
+    .min(0, 'Minimum value should be 0')
     .optional(),
   netServiceAmountAfterDiscBooking: yup
     .number()
