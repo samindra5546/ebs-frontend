@@ -80,29 +80,36 @@ const TicketCopy = ({ ticketData = {} }, ref) => {
               </tr>
             </thead>
             <tbody>
-              {ticketData?.eTicketPassengerInfoReport?.map((passenger, idx) => {
-                return (
-                  <tr key={idx}>
-                    <td className="border-right-dashed bottom-semicircle-border">
-                      {passenger?.name}
-                    </td>
-                    <td className="text-center">
-                      {getPassengerType(passenger?.type)}
-                    </td>
-                    <td className="text-center">{passenger?.phone}</td>
-                    <td className="text-center">
-                      {passenger?.eTicketNumber ?? 'N/A'}
-                    </td>
-                    <td className="text-center">
-                      {passenger?.ticketIssueDate
-                        ? moment(passenger?.ticketIssueDate).format(
-                            'DD-MM-YY, ddd'
-                          )
-                        : 'N/A'}
-                    </td>
-                  </tr>
-                );
-              })}
+              {ticketData?.eTicketPassengerInfoReport?.map(
+                (passenger, idx, arr) => {
+                  return (
+                    <tr key={idx}>
+                      <td
+                        className={`border-right-dashed ${
+                          idx === arr?.length - 1
+                            ? 'bottom-semicircle-border'
+                            : ''
+                        }`}>
+                        {passenger?.name}
+                      </td>
+                      <td className="text-center">
+                        {getPassengerType(passenger?.type)}
+                      </td>
+                      <td className="text-center">{passenger?.phone}</td>
+                      <td className="text-center">
+                        {passenger?.eTicketNumber ?? 'N/A'}
+                      </td>
+                      <td className="text-center">
+                        {passenger?.ticketIssueDate
+                          ? moment(passenger?.ticketIssueDate).format(
+                              'DD-MM-YY, ddd'
+                            )
+                          : 'N/A'}
+                      </td>
+                    </tr>
+                  );
+                }
+              )}
             </tbody>
           </table>
         </div>

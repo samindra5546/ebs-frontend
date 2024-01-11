@@ -7,6 +7,10 @@ import HeaderInfo from '../Components/HeaderInfo';
 import InvoiceTitleHeader from '../Components/InvoiceTitleHeader';
 
 const TicketInvoice = ({ invoiceData = {} }) => {
+  const segregateChildType =
+    invoiceData?.passengersInfo?.some((pax) => pax.type === 'CHD') &&
+    invoiceData?.passengersInfo?.some((pax) => pax.type === 'CNN');
+
   return (
     <div className="py-3 ticket-invoice-container px-3">
       <HeaderInfo reportName="Invoice" invoiceData={invoiceData} />
@@ -92,7 +96,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
             <Table borderless>
               <thead>
                 <tr>
-                  <th className="text-center">
+                  <th className="">
                     <b>Type</b>
                   </th>
                   <th className="text-center">
@@ -107,7 +111,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                   <th className="text-center">
                     <b>Person</b>
                   </th>
-                  <th className="text-center">
+                  <th className="text-end">
                     <b>Total (৳)</b>
                   </th>
                 </tr>
@@ -116,8 +120,8 @@ const TicketInvoice = ({ invoiceData = {} }) => {
               <tbody>
                 {invoiceData?.passengersInfo?.map((passenger) => (
                   <tr key={passenger?.id}>
-                    <td className="text-center">
-                      {getPassengerType(passenger?.type)}
+                    <td className="">
+                      {getPassengerType(passenger?.type, segregateChildType)}
                     </td>
                     <td className="text-center">
                       {passenger?.baseSellingPrice?.toLocaleString('en-IN') ??
