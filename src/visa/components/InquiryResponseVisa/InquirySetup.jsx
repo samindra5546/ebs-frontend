@@ -715,3 +715,4 @@ const InquirySetup = () => {
 };
 
 export default InquirySetup;
+
