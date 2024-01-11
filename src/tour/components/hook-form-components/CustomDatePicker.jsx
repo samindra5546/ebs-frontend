@@ -58,9 +58,9 @@ const CustomDatePicker = ({
           defaultValue={defaultValue}
           render={({ field: { value, onChange }, fieldState: { error } }) => {
             return (
-              <Fragment>
+              <div className="customDatePickerWidth">
                 <DatePicker
-                  className="form-control"
+                  className="form-control w-100"
                   minDate={min}
                   maxDate={max}
                   dateFormat={format}
@@ -95,13 +95,15 @@ const CustomDatePicker = ({
                       </select>
                     </div>
                   )}
-                  selected={typeof value == 'string' ? new Date(value) : value}
+                  selected={
+                    value && typeof value == 'string' ? new Date(value) : value
+                  }
                   onChange={(date) => onChange(date)}
                   {...otherProps}
                 />
 
                 {error && <p className="text-danger m-0">{error?.message}</p>}
-              </Fragment>
+              </div>
             );
           }}
         />
