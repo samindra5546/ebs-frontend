@@ -5,6 +5,7 @@ import { getPassengerType } from '../../../../helpers/utilities';
 import CustomerInfo from '../Components/CustomerInfo';
 import HeaderInfo from '../Components/HeaderInfo';
 import InvoiceTitleHeader from '../Components/InvoiceTitleHeader';
+import PaymentInfo from '../Components/PaymentInfo';
 
 const TicketInvoice = ({ invoiceData = {} }) => {
   const segregateChildType =
@@ -20,6 +21,14 @@ const TicketInvoice = ({ invoiceData = {} }) => {
       <InvoiceTitleHeader buttonName="Customer Info" />
 
       <CustomerInfo invoiceData={invoiceData} />
+
+      {!!invoiceData?.bankApprovalCode && (
+        <>
+          <InvoiceTitleHeader buttonName="Payment Info" />
+
+          <PaymentInfo invoiceData={invoiceData} />
+        </>
+      )}
 
       <div className="ticket-dash-line"></div>
 
