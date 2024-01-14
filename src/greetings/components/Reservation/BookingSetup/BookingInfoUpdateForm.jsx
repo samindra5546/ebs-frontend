@@ -38,7 +38,7 @@ const BookingInfoUpdateForm = ({
       serviceDescription: yup
         .string()
         .max(2000, 'Service description cannot be more than 2000 characters')
-        .required('The field cannot be left blank.'),
+        .notRequired(),
       termsAndConditions: yup
         .string()
         .max(300, 'Terms and constions can not be more than 300 characters')
