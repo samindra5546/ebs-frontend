@@ -12,6 +12,8 @@ import codAPI from '../helpers/codAPI';
 import useCodCreate from '../hooks/useCodCreate';
 import useCodUpdate from '../hooks/useCodUpdate';
 import { convertToTitleCase } from '../../utilities/helperUtils';
+import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 
 const INQUIRY_DECLINED_STATUS = 2;
 const INQUIRY_CLOSED_STATUS = 4;
@@ -19,7 +21,20 @@ const INQUIRY_CLOSED_STATUS = 4;
 const CodInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
   const { page, size, searchParam } = useUrlPagination();
+  const [show, setShow] = useState(false);
+  const [queryFilters, setQueryFilters] = useState('');
   const navigate = useNavigate();
+
+  const toggleFilterMenu = () => {
+    setShow((prev) => {
+      if (!prev) {
+        return true;
+      }
+
+      setQueryFilters('');
+      return false;
+    });
+  };
 
   const tableColumns = [
     {
@@ -142,13 +157,27 @@ const CodInquiryList = () => {
     }
   ];
 
+  const searchFields = [
+    {
+      name: 'CustomerName'
+    },
+    {
+      name: 'FromDate',
+      controller: DatePickerController
+    },
+    {
+      name: 'ToDate',
+      controller: DatePickerController
+    }
+  ];
+
   //#region Inquiry List Queries
   const {
     data: { data: allInquiries = {} } = {},
     isLoading: allInquiriesLoading,
     refetch: allInquiriesRefetch
   } = useQuery([
-    `/api/CashOnDeliveryInquiry/GetCashOnDeliveryInquiryList?PageNumber=${page}&PageSize=${size}&RequestCode=${searchParam}`
+    `/api/CashOnDeliveryInquiry/GetCashOnDeliveryInquiryList?PageNumber=${page}&PageSize=${size}&RequestCode=${searchParam}&${queryFilters}`
   ]);
   //#endregion
 
@@ -223,8 +252,24 @@ const CodInquiryList = () => {
             <h4 className="card-title">Inquiry List</h4>
             <div className="d-flex gap-2 align-items-center">
               <TableSearchBar placeholderText="Enter Request ID" />
+              <button
+                className={`action-btn-rounded ${
+                  show ? 'bg-danger' : 'bg-primary'
+                }`}
+                onClick={toggleFilterMenu}>
+                <i
+                  className={`fa ${
+                    show ? 'fa-times' : 'fa-filter'
+                  } text-white fs-5 d-block`}
+                />
+              </button>
             </div>
           </div>
+          <FilterFormBuilder
+            show={show}
+            searchFields={searchFields}
+            setQueryFilters={setQueryFilters}
+          />
         </div>
 
         <div className="card-body table-container">
@@ -245,5 +290,3 @@ const CodInquiryList = () => {
 };
 
 export default CodInquiryList;
-
-
