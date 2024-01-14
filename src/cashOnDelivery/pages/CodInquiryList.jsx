@@ -11,6 +11,7 @@ import { dateFormatter, prettyDateTime } from '../../utilities/dateFormatter';
 import codAPI from '../helpers/codAPI';
 import useCodCreate from '../hooks/useCodCreate';
 import useCodUpdate from '../hooks/useCodUpdate';
+import { convertToTitleCase } from '../../utilities/helperUtils';
 
 const INQUIRY_DECLINED_STATUS = 2;
 const INQUIRY_CLOSED_STATUS = 4;
@@ -69,7 +70,8 @@ const CodInquiryList = () => {
     },
     {
       field: 'tripTypeName',
-      headerName: 'Trip Type'
+      headerName: 'Trip Type',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'journeyDate',
@@ -243,4 +245,5 @@ const CodInquiryList = () => {
 };
 
 export default CodInquiryList;
+
 
