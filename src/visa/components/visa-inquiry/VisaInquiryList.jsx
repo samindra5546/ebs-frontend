@@ -22,6 +22,7 @@ import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import useVisaUrlPagination from '../../hooks/useVisaUrlPagination';
 import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 import {
+  actionableStatusMapping,
   customerTypeMapping,
   statusMapping
 } from '../../../tour/components/common/CommonTypes';
@@ -240,7 +241,9 @@ const VisaInquiryList = () => {
 
   //action function
   const visaInquiryActionFn = (row) => {
-    return (
+    return Object.keys(actionableStatusMapping)?.includes(
+      row.original?.inquiryStatus
+    ) ? (
       <>
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
@@ -271,7 +274,7 @@ const VisaInquiryList = () => {
           />
         </div>
       </>
-    );
+    ) : null;
   };
   const VisaInquiryColumns = [
     columnHelper.accessor('tagIdentifier', {
