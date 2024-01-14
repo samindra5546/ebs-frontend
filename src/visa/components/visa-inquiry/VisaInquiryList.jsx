@@ -54,7 +54,7 @@ const VisaInquiryList = () => {
     isDisableToaster: true,
     onSuccess: (data) => {
       if (data?.data) {
-        const { content, ...rest } = data?.data;
+        const { content, ...rest } = data.data;
         setPagination(rest);
         if (isSearchOn) {
           setIsModalOpen(false);
@@ -177,7 +177,7 @@ const VisaInquiryList = () => {
 
   const onSubmit = (data) => {
     const params = {};
-    data?.inquiryNumber && data?.inquiryNumbers?.length > 0
+    data?.inquiryNumber && data?.inquiryNumber?.length > 0
       ? (params.requestId = data?.inquiryNumber?.map((item) => item?.id))
       : (params.requestId = null);
     data?.country && data?.country?.length > 0
