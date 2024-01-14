@@ -368,7 +368,12 @@ const GroupFareInquiryRequestResponse = () => {
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Edit"
-              disabled={row?.id === responseForUpdate?.id}
+              disabled={
+                row?.id === responseForUpdate?.id ||
+                inquiryRequestDetails?.inquiryStatus ===
+                  INQUIRY_CLOSED_STATUS ||
+                inquiryRequestDetails?.inquiryStatus === INQUIRY_DECLINED_STATUS
+              }
               onClick={() => {
                 setResponseForUpdate(row);
                 setInquiryResponseFormValues(row);
