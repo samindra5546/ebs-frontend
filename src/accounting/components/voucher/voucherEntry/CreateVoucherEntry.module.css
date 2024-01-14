@@ -1,0 +1,44 @@
+/* voucher deatils item remove button */
+@media screen and (min-width: 1440px) and (max-width: 1535px) {
+  .removeBtnPositionStyle {
+    right: -50px !important;
+    top: -55px;
+  }
+}
+
+@media (max-width: 1536px) {
+  .removeBtnPositionStyle {
+    right: -35px;
+    top: -48px;
+  }
+}
+
+@media (min-width: 1537px) {
+  .removeBtnPositionStyle {
+    right: 5px;
+    top: -55px;
+  }
+}
+
+/* voucher deatils item create button */
+@media screen and (min-width: 1440px) and (max-width: 1535px) {
+  .createBtnPositionStyle {
+    right: -20px !important;
+    top: -55px;
+  }
+}
+
+@media (max-width: 1536px) {
+  .createBtnPositionStyle {
+    right: -5px;
+    top: -48px;
+  }
+}
+
+@media (min-width: 1537px) {
+  .createBtnPositionStyle {
+    right: 35px;
+    top: -55px;
+  }
+}
+

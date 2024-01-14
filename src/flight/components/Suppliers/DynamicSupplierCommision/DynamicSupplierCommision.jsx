@@ -400,6 +400,7 @@ const DynamicSupplierCommision = () => {
               setSize={setSize}
               updateHandler={(id) => setSupplierCommissionForUpdateId(id)}
               refetch={refetchAllDynamicSupplierCommissions}
+              supplierCommissionForUpdateId={supplierCommissionForUpdateId}
             />
           </div>
         </div>

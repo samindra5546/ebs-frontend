@@ -138,6 +138,3 @@ const TravellersInformation = ({ control }) => {
 };
 
 export default TravellersInformation;
-
-
-

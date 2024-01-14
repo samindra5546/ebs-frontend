@@ -20,8 +20,7 @@ const {
   GetDropdownForAccTypes
 } = API;
 
-const { INTEGRATION_TITLE_TXT, COMMON_COA_MAP_TXT } =
-  BREADCRUMB_TEXT.otaIntegration;
+const { INTEGRATION_TITLE_TXT, COMMON_COA_MAP_TXT, COMMON_COA_MAP_LIST_TXT, COMMON_COA_MAP_CREATE_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
 // table headers
 const headings = [
@@ -151,7 +150,7 @@ const CommonCOAMap = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={COMMON_COA_MAP_TXT}
+              title={addbtn ? COMMON_COA_MAP_CREATE_TXT : COMMON_COA_MAP_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

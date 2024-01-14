@@ -16,8 +16,16 @@ const DefaultSupplierCommission = () => {
 
   const { page, size, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [singleSupplierCommission, setSingleSupplierCommission] = useState({});
 
+  //getting all supplier data
+  const { refetch: singleRefetch } = useQuery(
+    [`/api/DefaultSupplierCommission/Get/${supplierCommissionId}`, page, size],
+    {
+      onSuccess: ({ data = {} }) => {
+        setFormValues(data);
+      }
+    }
+  );
   //getting all supplier data
   const {
     isLoading: allSupplierLoading,
@@ -154,10 +162,8 @@ const DefaultSupplierCommission = () => {
     }
   };
   // supplier commission update handler
-  const supplierUpdateHandler = (data) => {
-    setSupplierCommissionId(data?.id);
-    setFormValues(data);
-    setSingleSupplierCommission(data);
+  const supplierUpdateHandler = (id) => {
+    setSupplierCommissionId(id);
   };
 
   const setFormValues = (data) => {
@@ -165,7 +171,6 @@ const DefaultSupplierCommission = () => {
     setValue('supplierId', data.supplierId);
     setValue('commissionType', `${data.commissionType}`);
     setValue('commissionValue', `${data.commissionValue}`);
-    setSingleSupplierCommission(data);
 
     setFocus('supplierId');
     window.scrollTo({
@@ -213,9 +218,6 @@ const DefaultSupplierCommission = () => {
                             className="form-select"
                             id="val-supplierId"
                             name="val-supplierId"
-                            defaultValue={
-                              singleSupplierCommission.supplierId ?? ''
-                            }
                             {...register('supplierId')}>
                             <option value={''} hidden>
                               Select Supplier Name
@@ -247,9 +249,6 @@ const DefaultSupplierCommission = () => {
                             className="form-select"
                             id="val-commissionTypeId"
                             name="val-commissionTypeId"
-                            defaultValue={
-                              singleSupplierCommission.commissionType ?? ''
-                            }
                             {...register('commissionType')}>
                             <option value={''} hidden>
                               Select Commission Type
@@ -317,7 +316,7 @@ const DefaultSupplierCommission = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValues(singleSupplierCommission);
+                                singleRefetch();
                               }}
                               className="btn btn-info">
                               Reset
@@ -345,23 +344,6 @@ const DefaultSupplierCommission = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Default Supplier Commission List</h4>
-              {/* <div className="d-flex gap-2 justify-content-end">
-                <input
-                  type="text"
-                  className="form-control"
-                  id="val-search"
-                  name="val-search"
-                  placeholder="Search"
-                  ref={searchRef}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  onClick={() => searchHandler()}
-                >
-                  Search
-                </button>
-              </div> */}
             </div>
             <div className="card-body">
               <SupplierCommissionTable
@@ -374,6 +356,7 @@ const DefaultSupplierCommission = () => {
                 supplierUpdateHandler={supplierUpdateHandler}
                 refetch={refetch}
                 reset={reset}
+                supplierCommissionId={supplierCommissionId}
                 setSupplierCommissionId={setSupplierCommissionId}
               />
             </div>
