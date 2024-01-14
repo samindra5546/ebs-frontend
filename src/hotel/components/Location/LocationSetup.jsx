@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CustomInput,
   CustomAmountInput,
@@ -9,32 +9,131 @@ import {
 import { Button } from 'react-bootstrap';
 
 import { useForm } from 'react-hook-form';
+import { HotelLocationSchema } from './HotelLocationSchema';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  useHotelPost,
+  useHotelPut,
+  useHotelQuery
+} from '../../api/hotelQueryClient';
+import { CreateOrBackToList } from '../../../shared/components/CustomTableActions';
 
 const LocationSetup = () => {
+  const { state } = useLocation();
+
+  const [countryId, setCountryId] = useState(state?.country?.id ?? '');
+
+  //country api
+  const { data: countryResponse } = useHotelQuery(
+    ['country'],
+    `/location/countryDropdown`
+  );
+
+  // location create mutation
+  const { mutate: locationCreateMutate } = useHotelPost('/location', {
+    onSuccess: (data) => {
+      // setLocationSetupId(data?.data?.id);
+    }
+  });
+
+  // location upfate mutation
+  const { mutate: locationUpdateMutate } = useHotelPut(
+    `/location/${state?.id}`,
+    {
+      onSuccess: (data) => {
+        // setLocationSetupId(data?.data?.id);
+      }
+    }
+  );
+
+  //edit data row response
+  const { data: countryEditResponse } = useHotelQuery(
+    ['editRow'],
+    `/location/${state?.id}`
+  );
+
+  //city api
+  const {
+    data: cityResponse,
+    refetch: cityRefetch,
+    isLoading: cityIsLoading
+  } = useHotelQuery(
+    [`city + ${countryId}`],
+    `/location/cityDropdown?countryId=${countryId}`,
+    {
+      enabled: !!countryId
+    }
+  );
+
   const {
     register,
     handleSubmit,
     control,
     getValues,
+    watch,
+    reset,
     formState: { errors },
     setValue
   } = useForm({
-    mode: 'all'
+    mode: 'all',
     // defaultValues: formData,
-    // resolver: yupResolver(schema)
+    resolver: yupResolver(HotelLocationSchema)
   });
+
+  const updateHandler = (data) => {
+    // setLocationSetupId(data.id);
+    setValue('locationName', data?.locationName);
+    setValue('description', data?.description);
+    setValue('latitude', data?.latitude);
+    setValue('longitude', data?.longitude);
+    setValue('locationMapLink', data?.locationMapLink);
+    setValue('localCurrency', data?.localCurrency);
+    setValue('localLanguage', data?.localLanguage);
+    setValue('weather', data?.weather);
+    setValue('isActive', data?.isActive);
+    setValue('countryId', data?.countryId);
+    setCountryId(data?.countryId);
+    setValue('cityId', data?.cityId);
+  };
+
+  useEffect(() => {
+    if (state) {
+      updateHandler(countryEditResponse);
+    }
+  }, [state, countryResponse, countryEditResponse,cityResponse]);
+
+  useEffect(() => {
+    if (state && watch('cityId')) {
+      setValue('cityId', countryEditResponse?.cityId);
+      // setValue("countryId", state?.country?.id)
+    }
+  }, [state, cityResponse]);
+
+  const handleCountryChange = (e, handler) => {
+    const selectedType = e.target.value;
+    setCountryId(e?.target?.value);
+    setValue('cityId', '');
+    handler(selectedType);
+  };
+
+  console.log({countryEditResponse})
 
   //onSubmit
   const onSubmit = (value) => {
-    console.log({ value });
+    {
+      state ? locationUpdateMutate(value) : locationCreateMutate(value);
+    }
     // setFormData((prevFormData) => ({
     //   ...prevFormData,
     //   ...value
     // }));
     // nextStep();
   };
+
   return (
     <div>
+      <CreateOrBackToList path={'/hotel-location-List'} title={'Back To List'} />
       <form id="stepOneForm" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <div className="card-header">
@@ -45,7 +144,7 @@ const LocationSetup = () => {
               <div className="col-xl-6 mb-sm-3">
                 <CustomInput
                   isRequired
-                  name="locatioName"
+                  name="locationName"
                   control={control}
                   label="Location Name"
                   placeholder="Write Location Name"
@@ -78,7 +177,6 @@ const LocationSetup = () => {
                   // }))}
                 />
               </div>
-
               <div className="col-lg-6 mb-sm-3">
                 <CustomInput
                   name="longitude"
@@ -91,7 +189,6 @@ const LocationSetup = () => {
                 />
               </div>
             </div>
-
             <div className="row mb-3">
               <div className="col-xl-6 mb-sm-3">
                 <CustomInput
@@ -103,9 +200,9 @@ const LocationSetup = () => {
                 />
               </div>
               <div className="col-xl-6 mb-sm-3">
-                <CustomSelect
+                <CustomInput
                   isRequired
-                  placeholder="Select Local Currency"
+                  placeholder="Enter Local Currency"
                   name="localCurrency"
                   control={control}
                   label="Local Currency"
@@ -116,13 +213,12 @@ const LocationSetup = () => {
                 />
               </div>
             </div>
-
             <div className="row mb-3">
               <div className="col-xl-6 mb-sm-3">
-                <CustomSelect
+                <CustomInput
                   isRequired
-                  placeholder="Select Language"
-                  name="language"
+                  placeholder="Enter Language"
+                  name="localLanguage"
                   control={control}
                   label="Language"
                   // options={visaTypeList?.map((item) => ({
@@ -145,37 +241,37 @@ const LocationSetup = () => {
                 />
               </div>
             </div>
-
             <div className="row mb-3">
               <div className="col-xl-6 mb-sm-3">
                 <CustomSelect
                   isRequired
-                  name="countryName"
+                  name="countryId"
                   control={control}
                   label="Location Country"
                   placeholder="Select Location Country"
+                  options={countryResponse?.map((item) => ({
+                    label: item?.name,
+                    value: item?.id
+                  }))}
+                  // options={countryResponse}
+                  handleChange={handleCountryChange}
                 />
               </div>
               <div className="col-xl-6 mb-sm-3">
                 <CustomSelect
                   isRequired
-                  name="cityName"
+                  name="cityId"
                   control={control}
                   label="City"
                   placeholder="Select Location Country"
+                  options={cityResponse?.map((item) => ({
+                    label: item?.name,
+                    value: item?.id
+                  }))}
                 />
               </div>
             </div>
-
             <div className="row mb-3">
-              <div className="col-xl-6">
-                <CustomInput
-                  name="disclaimer"
-                  control={control}
-                  label="Disclaimer"
-                  placeholder="Write Disclaimer"
-                />
-              </div>
               <div className="col-xl-6">
                 <div className="text-nowrap d-flex gap-2 align-items-center">
                   <label
@@ -211,10 +307,20 @@ const LocationSetup = () => {
 
         <div className="d-flex justify-content-end gap-2">
           <Button variant="secondary" type="submit" className="px-5">
-            Save
+            {state ? 'Update' : 'Save'}
           </Button>
-          <Button variant="secondary" type="submit" className="px-5">
-            Reset 
+          <Button
+            style={{
+              backgroundColor: '#FFFFFF',
+              color: '#362465',
+              border: '1px solid #777777',
+              fontWeight: 'bold'
+            }}
+            variant="secondary"
+            type="submit"
+            onClick={() => reset()}
+            className="px-5">
+            Reset
           </Button>
         </div>
       </form>

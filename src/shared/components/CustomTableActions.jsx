@@ -2,7 +2,7 @@ import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import deleteConfirmation from '../utils/swal/delete-confirmation';
-import { useTourDelete } from '../../tour/tour-api/tourQueryClient';
+import { useHotelDelete } from '../../hotel/api/hotelQueryClient';
 
 export const EditAction = ({ onCLick }) => {
   return (
@@ -91,7 +91,7 @@ export const DeclineAction = ({ onCLick }) => {
 };
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
-  const { mutate: deleteMutate, isLoading: deleteLoading } = useTourDelete(
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useHotelDelete(
     apiEndpoint,
     {
       onSuccess: () => {
