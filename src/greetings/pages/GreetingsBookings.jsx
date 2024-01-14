@@ -145,12 +145,18 @@ const GreetingsBookings = () => {
       field: 'totalDueAmount'
     },
     {
-      field: 'bookingStatusName',
-      headerName: 'Booking Status'
-    },
-    {
       field: 'paymentStatusName',
       headerName: 'Payment Status',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'bookingStatusName',
+      headerName: 'Booking Status',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'customerStatusName',
+      headerName: 'Customer Status',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
