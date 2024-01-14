@@ -212,8 +212,15 @@ const GroupFareBookings = () => {
   const handleBookingCancel = async (id) => {
     if (!id) return;
 
-    const { isConfirmed } = await Swal.fire({
+    const { isConfirmed, value } = await Swal.fire({
       title: 'Do you want to cancel the request?',
+      input: 'text',
+      inputValidator: (result) => !result && 'You need to write something!',
+      inputPlaceholder: 'Type cancel remarks here',
+      inputAttributes: {
+        autocapitalize: 'off'
+      },
+      text: 'Please type cancel remarks',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#9568FF',
@@ -222,9 +229,10 @@ const GroupFareBookings = () => {
       cancelButtonText: 'No'
     });
 
-    if (isConfirmed) {
+    if (isConfirmed && value) {
       await declineBookingMutationAsync({
-        id
+        id: id,
+        cancelRemarks: value
       });
       await handleDeclineMailSend(id);
     }
