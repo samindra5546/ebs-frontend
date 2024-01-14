@@ -2,15 +2,10 @@ import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import GenerateInvoice from './Popups/GenerateInvoice';
 
-const TicketCanceledStatus = 7;
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
 
-const NotEditableStatuses = [
-  TicketCanceledStatus,
-  TicketVoidStatus,
-  TicketRefundedStatus
-];
+const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
 
 const InvoiceRegistryGenerateAction = ({
   ticketData = {},

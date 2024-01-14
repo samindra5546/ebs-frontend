@@ -8,18 +8,12 @@ const TicketCanceledStatus = 7;
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
 
-const NotEditableStatuses = [
-  TicketCanceledStatus,
-  TicketVoidStatus,
-  TicketRefundedStatus
-];
+const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
 
 const TicketActions = ({ bookingId, bookingFinalStatus = null }) => {
   const [actionType, setActionType] = useState('');
   const { parentMenu = '' } = useParams();
   const navigate = useNavigate();
-
-  console.log(bookingFinalStatus);
 
   const { mutate: ticketRefundMutation } = useFlightUpdate({
     endpoint: '/api/Booking/TicketStatusUpdateForRefund',
@@ -118,7 +112,10 @@ const TicketActions = ({ bookingId, bookingFinalStatus = null }) => {
       enabled:
         ['refund-requests', 'reissue-requests', 'all-tickets'].includes(
           parentMenu
-        ) && !NotEditableStatuses.includes(bookingFinalStatus)
+        ) &&
+        ![...NotEditableStatuses, TicketCanceledStatus].includes(
+          bookingFinalStatus
+        )
     }
   ];
 

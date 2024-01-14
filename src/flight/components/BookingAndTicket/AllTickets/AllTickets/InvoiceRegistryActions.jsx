@@ -11,15 +11,10 @@ import DownloadETicket from './Popups/DownloadETicket';
 import EditETicket from './Popups/EditETicket';
 import SendETicketEmail from './Popups/SendETicketEmail';
 
-const TicketCanceledStatus = 7;
 const TicketVoidStatus = 8;
 const TicketRefundedStatus = 10;
 
-const NotEditableStatuses = [
-  TicketCanceledStatus,
-  TicketVoidStatus,
-  TicketRefundedStatus
-];
+const NotEditableStatuses = [TicketVoidStatus, TicketRefundedStatus];
 
 const InvoiceRegistryActions = ({
   ticketData = {},
