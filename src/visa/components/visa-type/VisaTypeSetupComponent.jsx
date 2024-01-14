@@ -193,7 +193,7 @@ export const VisaTypeSetupComponent = () => {
             <button
               type="button"
               onClick={() => {
-                visaTypeId ? navigate('/visa-type/list') : reset();
+                visaTypeId ? navigate('/visa-type-list') : reset();
               }}
               className="btn btn-danger btn-sm ms-2">
               {visaTypeId ? 'Cancel' : 'Reset'}
