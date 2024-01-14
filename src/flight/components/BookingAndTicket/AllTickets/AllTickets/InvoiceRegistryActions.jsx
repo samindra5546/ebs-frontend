@@ -11,7 +11,21 @@ import DownloadETicket from './Popups/DownloadETicket';
 import EditETicket from './Popups/EditETicket';
 import SendETicketEmail from './Popups/SendETicketEmail';
 
-const InvoiceRegistryActions = () => {
+const TicketCanceledStatus = 7;
+const TicketVoidStatus = 8;
+const TicketRefundedStatus = 10;
+
+const NotEditableStatuses = [
+  TicketCanceledStatus,
+  TicketVoidStatus,
+  TicketRefundedStatus
+];
+
+const InvoiceRegistryActions = ({
+  ticketData = {},
+  ticketDataLoading = false,
+  refetchTicketReportInfo = () => {}
+}) => {
   const navigate = useNavigate();
   const [eTicketDownloadPreview, setETicketDownloadPreview] = useState(false);
   const [eTicketEmailPreview, setETicketEmailPreview] = useState(false);
@@ -25,11 +39,6 @@ const InvoiceRegistryActions = () => {
     error: emailError = {},
     refetch: refetchEmailReciverInfo
   } = useQuery([`/api/AllTicket/GetEmailReceiverInfoForTicket/${bookingId}`]);
-
-  const {
-    data: { data: ticketData = {} } = {},
-    refetch: refetchTicketReportInfo
-  } = useQuery([`/api/AllTicket/GetETicketReportInformation/${bookingId}`]);
 
   const refetchInvoiceRegistry = async () => {
     await refetchTicketReportInfo();
@@ -149,7 +158,9 @@ const InvoiceRegistryActions = () => {
     {
       title: 'EDIT',
       action: () => setETicketEditModal(true),
-      enabled: ['reissue-requests', 'all-tickets'].includes(parentMenu)
+      enabled:
+        ['reissue-requests', 'all-tickets'].includes(parentMenu) &&
+        !NotEditableStatuses.includes(ticketData?.bookingFinalStatus)
     },
     {
       title: 'DOWNLOAD',
@@ -164,19 +175,24 @@ const InvoiceRegistryActions = () => {
     {
       title: 'APPROVE',
       action: () => handleTicketApprove(),
-      enabled: ['ticket-moderation', 'escalated-tickets'].includes(parentMenu)
+      enabled:
+        ['ticket-moderation', 'escalated-tickets'].includes(parentMenu) &&
+        !NotEditableStatuses.includes(ticketData?.bookingFinalStatus)
     },
     {
       title: 'ESCALATE',
       action: () => handleTicketEscalate(),
-      enabled: ['ticket-moderation'].includes(parentMenu)
+      enabled:
+        ['ticket-moderation'].includes(parentMenu) &&
+        !NotEditableStatuses.includes(ticketData?.bookingFinalStatus)
     },
     {
       title: 'SPLIT',
       action: () => navigate(`split-ticket`),
-      enabled: ['refund-requests', 'reissue-requests', 'all-tickets'].includes(
-        parentMenu
-      )
+      enabled:
+        ['refund-requests', 'reissue-requests', 'all-tickets'].includes(
+          parentMenu
+        ) && !NotEditableStatuses.includes(ticketData?.bookingFinalStatus)
     }
   ];
 
@@ -190,57 +206,61 @@ const InvoiceRegistryActions = () => {
   );
 
   return (
-    <>
-      {!!activatedTicketActionButtons?.length && (
+    <div>
+      {!ticketDataLoading && ticketData?.bookingId && (
         <div className="card py-3">
-          <div className=" d-flex justify-content-evenly gap-2 custom-button">
-            {activatedTicketActionButtons?.map(
-              ({ title = '', action = console.log }, idx) => {
-                return (
-                  <button key={idx} className="btn" onClick={action}>
-                    {title} E-TICKET
-                  </button>
-                );
-              }
-            )}
-          </div>
+          {!!activatedTicketActionButtons?.length && (
+            <div>
+              <div className=" d-flex justify-content-evenly gap-2 custom-button">
+                {activatedTicketActionButtons?.map(
+                  ({ title = '', action = console.log }, idx) => {
+                    return (
+                      <button key={idx} className="btn" onClick={action}>
+                        {title} E-TICKET
+                      </button>
+                    );
+                  }
+                )}
+              </div>
 
-          <div className="d-none">{ticketInvoice}</div>
+              <div className="d-none">{ticketInvoice}</div>
+            </div>
+          )}
+
+          {/* Edit Confirm Modal */}
+          {!!eTicketEditModal && (
+            <EditETicket
+              open={!!eTicketEditModal}
+              handleClose={() => setETicketEditModal(false)}
+              bookingId={bookingId}
+            />
+          )}
+
+          {/* Download Confirm Modal */}
+          {!!eTicketDownloadPreview && (
+            <DownloadETicket
+              open={!!eTicketDownloadPreview}
+              handleClose={() => setETicketDownloadPreview(false)}
+              bookingId={bookingId}
+              ticketInvoice={ticketInvoice}
+              printRef={printRef}
+            />
+          )}
+
+          {/* Email Confirm Modal */}
+          {!!eTicketEmailPreview && (
+            <SendETicketEmail
+              open={!!eTicketEmailPreview}
+              handleClose={() => setETicketEmailPreview(false)}
+              emailEticketMutationAsync={emailEticketMutationAsync}
+              bookingId={bookingId}
+              ticketInvoice={ticketInvoice}
+              printRef={printRef}
+            />
+          )}
         </div>
       )}
-
-      {/* Edit Confirm Modal */}
-      {!!eTicketEditModal && (
-        <EditETicket
-          open={!!eTicketEditModal}
-          handleClose={() => setETicketEditModal(false)}
-          bookingId={bookingId}
-        />
-      )}
-
-      {/* Download Confirm Modal */}
-      {!!eTicketDownloadPreview && (
-        <DownloadETicket
-          open={!!eTicketDownloadPreview}
-          handleClose={() => setETicketDownloadPreview(false)}
-          bookingId={bookingId}
-          ticketInvoice={ticketInvoice}
-          printRef={printRef}
-        />
-      )}
-
-      {/* Email Confirm Modal */}
-      {!!eTicketEmailPreview && (
-        <SendETicketEmail
-          open={!!eTicketEmailPreview}
-          handleClose={() => setETicketEmailPreview(false)}
-          emailEticketMutationAsync={emailEticketMutationAsync}
-          bookingId={bookingId}
-          ticketInvoice={ticketInvoice}
-          printRef={printRef}
-        />
-      )}
-    </>
+    </div>
   );
 };
 
