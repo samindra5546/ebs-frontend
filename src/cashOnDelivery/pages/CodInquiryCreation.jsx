@@ -291,4 +291,3 @@ const CodInquiryCreation = () => {
 };
 
 export default CodInquiryCreation;
-

@@ -79,7 +79,7 @@ export const TravellerStatusSetup = () => {
 		customerNameRef.current.value = data.customerName;
 		customerMobileRef.current.value = data.customerMobile;
 		customerEmailRef.current.value = data.customerEmail;
-		requestDateRef.current.value = formatDateForDisplay(data.dateOfInquiry);
+		requestDateRef.current.value = formatDateForDisplay(data.requestDate);
 	}
 
 	const { data: inquiryNumbers = [], refetch: refetchInquiryNumbers } = useVisaQuery(

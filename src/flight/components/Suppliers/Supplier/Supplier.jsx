@@ -593,6 +593,7 @@ const Supplier = () => {
                 setSize={setSize}
                 refetch={allSupplierRefetch}
                 reset={reset}
+                supplierId={supplierId}
                 setId={setSupplierId}
               />
             </div>

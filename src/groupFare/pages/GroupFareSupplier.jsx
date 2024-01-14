@@ -192,6 +192,7 @@ const GroupFareSupplier = () => {
             <button
               className="btn btn-primary shadow btn-xs sharp me-1"
               title="Edit"
+              disabled={supplierIdForUpdate === row?.id}
               onClick={() => setSupplierIdForUpdate(row?.id)}>
               <i className="fas fa-edit"></i>
             </button>

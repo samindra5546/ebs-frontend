@@ -17,11 +17,13 @@ import CRMRoutes from './crm/CRMRoutes';
 import FlightRoutes from './flight/FlightRoutes';
 import GreetingsRoutes from './greetings/GreetingsRoutes';
 import GroupFareRoutes from './groupFare/GroupFareRoutes';
+import HotelRoutes from './hotel/Routes';
 import InsuranceRoutes from './insurance/InsuranceRoutes';
 import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
 import CodAdminOutlet from './outlets/CodAdminOutlet';
 import GreetingsAdminOutlet from './outlets/GreetingsAdminOutlet';
 import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
+import HotelAdminOutlet from './outlets/HotelAdminOutlet';
 import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
 import TourAdminOutlet from './outlets/TourAdminOutlet';
 import VisaAdminOutlet from './outlets/VisaAdminOutlet';
@@ -134,6 +136,11 @@ const MainApp = () => {
               path: '',
               element: <CodAdminOutlet />,
               children: CodRoutes
+            },
+            {
+              path: '',
+              element: <HotelAdminOutlet />,
+              children: HotelRoutes
             },
 
             // not found page

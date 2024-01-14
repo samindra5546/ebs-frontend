@@ -53,16 +53,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
 
   const onSuccess = (message) => {
     notifySuccess(message);
-    reset({
-      accountNo: '',
-      accLevel: '',
-      accName: '',
-      accStatus: true,
-      accParent: '',
-      accParentId: '',
-      accTypeId: '',
-      currencyCode: ''
-    });
+    reset({accParent: ''});
     refetch();
     closebtn();
   };
@@ -93,6 +84,14 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
     setShowModal(false);
   };
 
+  // set values for common input fields
+  function setCommonInputFieldValues(obj) {
+    setValue('accParent', obj?.accountNo);
+    setValue('accParentName', obj?.accName);
+    setValue('accParentId', obj?.id);
+    setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
+  }
+
   // autocomplete value from select
   const getSelectedValueAutoCom = (obj) => {
     obj &&
@@ -104,14 +103,11 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
 
-    setValue('accParent', obj?.accountNo);
-    setValue('accParentName', obj?.accName);
+    setCommonInputFieldValues(obj);
     setValue('accTypeId', obj?.accTypeId);
     setValue('accTypeName', obj?.accTypeName);
     setValue('currencyCode', obj?.currencyCode);
     setValue('currencyInformationId', obj?.currencyInformationId);
-    setValue('accParentId', obj?.id);
-    setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
   };
 
   // autocomplete value from modal-search
@@ -125,11 +121,9 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
         setValue(key, value);
       });
 
-    setValue('accParent', obj?.accountNo);
+    setCommonInputFieldValues(obj);
     setValue('accName', '');
-    setValue('accParentName', obj?.accName);
     setValue('accountNo', '');
-    setValue('accLevel', obj?.accLevel ? parseInt(obj?.accLevel) + 1 : 1);
   };
 
   const {
@@ -156,16 +150,7 @@ const CreateOrUpdateParentGL = ({ closebtn, editItem, refetch, setEditFn }) => {
       setValue('currencyCode', editItem?.currencyCode);
       setValue('accStatus', editItem?.accStatus);
     } else {
-      reset({
-        accountNo: '',
-        accLevel: '',
-        accName: '',
-        accStatus: true,
-        accParent: '',
-        accParentId: '',
-        accTypeId: '',
-        currencyCode: ''
-      });
+      reset({accParent: ''});
     }
   };
 

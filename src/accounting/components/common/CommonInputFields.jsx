@@ -11,6 +11,8 @@ import useGET from '../../hooks/use-get.hook';
 import useClickOutside from '../../hooks/useClickOutside';
 import formatDate from '../../utils/formatDate';
 
+import styles from "./CommonInputFields.module.css";
+
 function CommonInputFields({
   label,
   type,
@@ -393,7 +395,7 @@ export const CustomDropdown = ({
   const fnShowPlaceholderItem = () => {
     if (asyncOptionsUrl) {
       if (isLoading) return 'Loading...';
-      if (!_options?.length) return 'No Option Found';
+      if (!_options?.length) return (placeholder ?? 'No options are available');
     }
     return placeholder;
   };
@@ -413,13 +415,21 @@ export const CustomDropdown = ({
               )
             );
         };
+
         return (
           <Form.Select
             onChange={handleOnChange}
             {...rest}
             disabled={props?.disabled}
             defaultValue=""
-            value={value ?? ''}>
+            value={value ?? ''}
+            className={`${styles['form-select']}`}
+            style={{
+              opacity: props.disabled ? value ? 0.9 : 0.7 : 1,
+              color: props.disabled ? value ? '#000' : "#333" : "#000",
+              transition: "all .3s ease-in-out"
+            }}
+            >
             <option value="">{fnShowPlaceholderItem()}</option>
             {_options?.length &&
               _options.map((option) => (

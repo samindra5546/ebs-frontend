@@ -89,9 +89,10 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
-          <button className="btn btn-primary shadow btn-xs sharp me-1"
-            title="Assign to me" onClick=
-            {() => assignToMeHandler(row?.supportId)}>
+          <button
+            className="btn btn-primary shadow btn-xs sharp me-1"
+            title="Assign to me"
+            onClick={() => assignToMeHandler(row?.supportId)}>
             <i className="fa-solid fa-user-check"></i>
           </button>
           <button
@@ -121,7 +122,7 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
 
   //Archive Mutation
   const { mutate: archiveMutate } = useCrmUpdate({
-    endpoint: `/api/Support/ArchivedSupport/${supportId}`,
+    endpoint: `/api/Support/ArchivedSupport`,
     onSuccess: () => {
       setSupportId('');
       refetch();
@@ -134,23 +135,23 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
   });
 
   // Assign to me Handler
-  const assignToMeHandler = (suppportId) => {
-    if (suppportId) {
-      setSupportId(suppportId);
+  const assignToMeHandler = (supportId) => {
+    if (supportId) {
+      setSupportId(supportId);
       assignToMeConfirmation().then((result) => {
         if (result.isConfirmed) {
-          assignToMeMutate(suppportId);
+          assignToMeMutate(supportId);
         }
       });
     }
   };
   // Archive Handler
-  const archiveHandler = (suppportId) => {
-    if (suppportId) {
-      setSupportId(suppportId);
-      archiveConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          archiveMutate(suppportId);
+  const archiveHandler = (supportId) => {
+    if (supportId) {
+      setSupportId(supportId);
+      archiveConfirmation().then(({ isConfirmed, value }) => {
+        if (isConfirmed) {
+          archiveMutate({ supportId: supportId, remarks: value });
         }
       });
     }
@@ -172,4 +173,3 @@ const CRMUnassignedRequestsTable = ({ data, dataLoading, refetch }) => {
 };
 
 export default CRMUnassignedRequestsTable;
-

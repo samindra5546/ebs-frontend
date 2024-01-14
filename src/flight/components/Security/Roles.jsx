@@ -205,6 +205,7 @@ const Roles = () => {
                 updateHandler={roleUpdateHandler}
                 refetch={refetch}
                 reset={reset}
+                roleId={roleId}
                 setRoleId={setRoleId}
               />
             </div>
