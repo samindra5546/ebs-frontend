@@ -105,6 +105,10 @@ const GroupFareInquiryList = () => {
       headerName: 'Inquiry Status'
     },
     {
+      field: 'customerStatusName',
+      headerName: 'Customer Status'
+    },
+    {
       field: 'action',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
