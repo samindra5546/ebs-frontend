@@ -300,6 +300,10 @@ export const ChildPolicySetup = () => {
                   <ChildPolicyMethod
                     key={index}
                     index={index}
+                    watch={watch}
+                    setValue={setValue}
+                    getValues={getValues}
+                    clearErrors={clearErrors}
                     fields={policyMethodFields}
                     append={appendPolicyMethod}
                     remove={removePolicyMethod}

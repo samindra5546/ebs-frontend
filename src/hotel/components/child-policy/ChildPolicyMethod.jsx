@@ -4,6 +4,10 @@ import FormLabel from '../../../shared/components/FormLabel'
 export const ChildPolicyMethod = ({
 	index,
 	fields,
+	watch,
+	setValue,
+	getValues,
+	clearErrors,
 	append,
 	remove,
 	policyTypeList,
@@ -11,11 +15,21 @@ export const ChildPolicyMethod = ({
 	errors,
 	trigger
 }) => {
+	const handlePolicyTypeChange = (index) => {
+		const isZeroPay = parseInt(getValues(`policyMethods.${index}.policyType`)) === 3;
+		if (isZeroPay) {
+			clearErrors(`policyMethods.${index}.fee`);
+			setValue(`policyMethods.${index}.fee`, 0);
+		} else {
+			setValue(`policyMethods.${index}.fee`, '');
+		}
+	};
+
 	return (
 		<div className='row'>
 			<div className='col-lg-11'>
 				<div className='row'>
-					<div className='col-lg-3 mb-3'>
+					<div className='col-lg-3 col-md-6 mb-3'>
 						<div className="pb-2">
 							<FormLabel title='Policy Type' required={true}/>
 						</div>
@@ -24,7 +38,9 @@ export const ChildPolicyMethod = ({
 							<select
 								className='form-select'
 								defaultValue=''
-								{...register(`policyMethods.${index}.policyType`)}>
+								{...register(`policyMethods.${index}.policyType`, {
+									onChange: () => handlePolicyTypeChange(index)
+								})}>
 								<option value=''>--Select--</option>
 								{policyTypeList?.map((item) => (
 									<option key={item.value} value={item.value}>
@@ -39,13 +55,17 @@ export const ChildPolicyMethod = ({
 							)}
 						</div>
 					</div>
-					<div className='col-lg-3 mb-3'>
+					<div className='col-lg-3 col-md-6 mb-3'>
 						<div className='pb-2'>
-							<FormLabel title='Fee in Amount'  required={true}/>
+							<FormLabel title='Fee in Amount' required={true}/>
 						</div>
 
 						<div>
 							<input
+								disabled={
+									parseInt(watch(`policyMethods.${index}.fee`)) === 0
+									&& parseInt(watch(`policyMethods.${index}.policyType`)) === 3
+								}
 								type='text'
 								className='form-control'
 								placeholder='Enter Fee'
@@ -58,9 +78,9 @@ export const ChildPolicyMethod = ({
 							)}
 						</div>
 					</div>
-					<div className='col-lg-3 mb-3'>
+					<div className='col-lg-3 col-md-6 mb-3'>
 						<div className='pb-2'>
-							<FormLabel title='Age From'  required={true}/>
+							<FormLabel title='Age From' required={true}/>
 						</div>
 
 						<div>
@@ -81,9 +101,9 @@ export const ChildPolicyMethod = ({
 							)}
 						</div>
 					</div>
-					<div className='col-lg-3 mb-3'>
+					<div className='col-lg-3 col-md-6 mb-3'>
 						<div className='pb-2'>
-							<FormLabel title='Age To'  required={true}/>
+							<FormLabel title='Age To' required={true}/>
 						</div>
 
 						<div>
@@ -106,12 +126,12 @@ export const ChildPolicyMethod = ({
 					</div>
 				</div>
 			</div>
-			<div className='col-xl-1'>
+			<div className='col-lg-1'>
+				<p className="d-none d-lg-block d-xl-block d-xxl-block" style={{marginTop: '28px'}}></p>
 				<button
 					type='button'
 					disabled={fields?.length <= 1}
 					className='btn btn-danger px-3 py-2'
-					style={{ marginBottom: '-70px' }}
 					onClick={() => remove(index)}>
 					<span className='fa fa-trash'></span>
 				</button>
