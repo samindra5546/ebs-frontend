@@ -2,13 +2,13 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import * as yup from 'yup';
-import TourPageTitle from '../../../shared/components/TourPageTitle';
 import MyJoditEditor from '../../../tour/components/hook-form-components/MyJoditEditor';
 import { useHotelPost, useHotelPut, useHotelQuery } from '../../api/hotelQueryClient'
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions'
 import { useLocation } from 'react-router-dom'
 import { ChildPolicyMethod } from './ChildPolicyMethod'
 import FormLabel from '../../../shared/components/FormLabel'
+import PageTitle from '../../../shared/components/Pagetitle'
 
 export const ChildPolicySetup = () => {
   const {state} = useLocation();
@@ -189,7 +189,7 @@ export const ChildPolicySetup = () => {
     <>
       <div ref={inputFormRef} />
 
-      <TourPageTitle
+      <PageTitle
         activeMenu="Child Policy Setup"
         motherMenu="Child Policy"
         pageContent="Child Policy Setup"
