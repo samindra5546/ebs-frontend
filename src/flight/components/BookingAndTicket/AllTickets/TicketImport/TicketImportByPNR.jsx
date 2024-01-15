@@ -70,6 +70,14 @@ const TicketImportByPNR = () => {
     supplierPNR: yup.string().required('Supplier PNR is required'),
     airlinePNR: yup.string().required('Airline PNR is required'),
     tripTypeId: yup.number().typeError('Trip Type is required'),
+    invoiceIds: yup
+      .array()
+      .when('$checkIfReissue', (_, schema) =>
+        isReissue && !ticketInfo?.isDraftData
+          ? schema.min(1, 'Invoice IDs are required')
+          : schema.notRequired()
+      )
+      .transform((p) => p?.map((item) => item?.id)),
     passengerDetails: yup
       .array()
       .of(
