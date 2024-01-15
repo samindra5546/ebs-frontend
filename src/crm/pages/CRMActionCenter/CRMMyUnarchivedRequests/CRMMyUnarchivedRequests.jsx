@@ -25,7 +25,7 @@ const CRMMyUnarchivedRequests = () => {
     refetch: refetchAllUnArchivedRequest
   } = useQuery(
     [
-      `/api/Support/GetMyArchivedSupportTicket?CustomerId=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      `/api/Support/GetMyArchivedSupportTicket?SupportCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
     ],
     {
       onSuccess: ({ response = {} }) => {
@@ -41,7 +41,7 @@ const CRMMyUnarchivedRequests = () => {
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">My Archived Requests List</h4>
           <div className="d-flex gap-2 align-items-center">
-            <TableSearchBar placeholderText={'Enter Customer Id'} />
+            <TableSearchBar placeholderText={'Enter Support Id'} />
             <CRMAdvanceFilterIcon
               show={show}
               handleShow={handleShow}
