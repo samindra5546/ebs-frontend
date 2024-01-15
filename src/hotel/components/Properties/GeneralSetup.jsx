@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import { CustomInput } from '../../../tour/components/hook-form-components';
+import { CustomInput } from '../../../shared/hook-form-components';
 
 const GeneralSetup = () => {
   const [generalSetupDefault, setGeneralSetupDefault] = useState({});
@@ -77,7 +77,6 @@ const GeneralSetup = () => {
             name="hotelLogo"
             label="Hotel Logo"
             placeholder="Hotel logo"
-            type="number"
           />
         </div>
         <div className="col-lg-6">
