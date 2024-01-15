@@ -2,8 +2,9 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
+import { Fragment } from 'react';
 
-export default function RequisitionCreateOrUpdate() {
+export default function RequisitionCreateOrUpdate({ formFields }) {
   // form hook
   const {
     register,
@@ -15,7 +16,7 @@ export default function RequisitionCreateOrUpdate() {
   } = useForm({
     resolver: yupResolver(RequisitionSchema),
     defaultValues: {
-      field1: ''
+      requisitionDate: new Date()
     }
   });
 
@@ -34,17 +35,23 @@ export default function RequisitionCreateOrUpdate() {
       <div className="form-validation">
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="row p-0 m-0">
-            <div className="col-xs-12 col-md-6 col-xl-4">
-              {/* Request ID  */}
-              <CommonInputFields
-                control={control}
-                type="text"
-                label={'test'}
-                name={'field1'}
-                placeholder={""}
-                errors={errors}
-              />
-            </div>
+            {
+              formFields?.map((field) => (
+                <div
+                  key={field?.name}
+                  className='col-xs-12 col-lg-6'>
+                  <CommonInputFields
+                    control={control}
+                    type={field?.type}
+                    name={field?.name}
+                    label={field?.label}
+                    placeholder={field?.placeholder}
+                    disabled={field?.disabled}
+                    errors={errors}
+                  />
+                </div>
+              ))
+            }
           </div>
         </form>
       </div>
