@@ -705,10 +705,10 @@ export const CustomFieldLayout = ({
           {helpingText && (
             <Form.Text className="text-muted">{helpingText}</Form.Text>
           )}
-          {errors[name] && (
+          {errors?.[name] && (
             <Form.Text className="text-danger">
               {' '}
-              {errors[name]?.message}
+              {errors?.[name]?.message}
             </Form.Text>
           )}
         </Col>
