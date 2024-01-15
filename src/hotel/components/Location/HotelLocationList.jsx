@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom';
 const HotelLocationList = () => {
   const columnHelper = createColumnHelper();
 
-  const historyListActionFn = ({ row }) => {
+  const hotelLocationtActionFn = ({ row }) => {
     const navigate = useNavigate();
 
     return (
@@ -29,7 +29,7 @@ const HotelLocationList = () => {
 
         <DeleteAction
           apiEndpoint={`/location`}
-          title={'History Location'}
+          title={'Hotel Location'}
           id={row?.original.id}
           refetch={refetch}
         />
@@ -72,7 +72,7 @@ const HotelLocationList = () => {
     }),
     columnHelper.accessor('id', {
       header: () => <span>Actions</span>,
-      cell: historyListActionFn
+      cell: hotelLocationtActionFn
     })
   ];
 
