@@ -334,7 +334,7 @@ const RBDWiseSalesReport = () => {
                       {allRBDReportsData?.data?.data?.map((data, i) => (
                         <Fragment key={i}>
                           <>
-                            <tr className="fw-bold">
+                            <tr className="fw-bold fs-5">
                               <td>{data?.airlinesCode}</td>
                               <td></td>
                               <td></td>

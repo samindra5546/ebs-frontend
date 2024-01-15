@@ -8,7 +8,7 @@ import {
   DeleteAction,
   EditAction
 } from '../../../shared/components/CustomTableActions';
-import PageTitle from '../../../shared/components/PageTitle';
+import PageTitle from '../../../shared/components/Pagetitle';
 import { useHotelQuery } from '../../api/hotelQueryClient';
 import { useNavigate } from 'react-router-dom';
 
@@ -105,3 +105,4 @@ const HotelLocationList = () => {
 };
 
 export default HotelLocationList;
+

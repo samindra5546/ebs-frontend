@@ -375,6 +375,7 @@ const DynamicMarkup = () => {
                 reset();
               }}
               refetch={refetchAllDynamicMarkups}
+              markupForUpdateId={markupForUpdateId}
             />
           </div>
         </div>

@@ -22,6 +22,7 @@ const BannersTable = ({
   bannerUpdateHandler,
   refetch,
   reset,
+  bannerId: bannerIdFromParent,
   setBannerId: setBannerIdFromParent
 }) => {
   const [bannerId, setBannerId] = useState('');
@@ -143,6 +144,7 @@ const BannersTable = ({
                       bannerDeleteHandler={bannerDeleteHandler}
                       bannerDeleteLoading={bannerDeleteLoading}
                       bannerId={bannerId}
+                      bannerIdFromParent={bannerIdFromParent}
                     />
                   ))}
                 </SortableContext>

@@ -29,7 +29,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
 
-const { CONFIG_TITLE_TXT, SUBGL_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, SUBGL_TXT, SUBGL_LIST_TXT, SUBGL_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 function SubsidiaryGL() {
   // All Use State .......
@@ -41,7 +41,6 @@ function SubsidiaryGL() {
   const [editData, setEditData] = useState();
   const [showModal, setShowModal] = useState(false);
 
-  console.log('EDIT DATA : ===> ', editData);
   // Get All Parent GL data
   const {
     data,
@@ -216,7 +215,7 @@ function SubsidiaryGL() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Subsidiary GL List'}
+              title={addbtn ? SUBGL_CREATE_TXT : SUBGL_LIST_TXT}
               addbtn={addbtn}
               setSearchLayout={setSearchLayout}
               searchlayout={searchlayout}

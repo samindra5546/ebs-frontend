@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useEffect } from 'react';
-import { Controller, useFormState } from 'react-hook-form';
+import { Controller, useFormState, useWatch } from 'react-hook-form';
 import Select from 'react-select';
 
 const PaymentTableRows = ({
@@ -8,97 +8,112 @@ const PaymentTableRows = ({
   disableDelete = true,
   control,
   remove,
-  watch,
-  setValue,
   paymentMethodTypeData = []
 }) => {
   const { errors } = useFormState({
     control
   });
+
+  const paymentMethodId = useWatch({
+    control,
+    name: `couponPaymentMethods.${index}.paymentMethodId`
+  });
+
   const couponErrors =
     errors?.couponPaymentMethods?.[index]?.couponBankBinInfos ?? {};
 
   //.........getting  payment Method Type details data.........//
   const { data: { data: paymentMethodTypeDetails = {} } = {} } = useQuery(
-    [
-      `/api/PaymentMethod/Get/${watch(
-        `couponPaymentMethods.${index}.paymentMethodId`
-      )}`
-    ],
+    [`/api/PaymentMethod/Get/${paymentMethodId}`],
     {
-      enabled: !!watch(`couponPaymentMethods.${index}.paymentMethodId`)
+      cacheTime: 0,
+      enabled: !!paymentMethodId
     }
   );
-
-  useEffect(() => {
-    if (paymentMethodTypeDetails?.id) {
-      setValue(
-        `couponPaymentMethods.${index}.isCardType`,
-        paymentMethodTypeDetails?.isBank
-      );
-      if (!paymentMethodTypeDetails?.isBank) {
-        setValue(`couponPaymentMethods.${index}.couponBankBinInfos`, []);
-      }
-    }
-  }, [paymentMethodTypeDetails]);
 
   //.........getting  payment Method card information data.........//
-  const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery(
-    ['/api/CommonDropdown/DropdownForBankBinInfo'],
-    { cacheTime: 0, enabled: !!paymentMethodTypeDetails?.isBank }
-  );
+  const { data: { data: paymentMethodBankInfo = [] } = {} } = useQuery([
+    '/api/CommonDropdown/DropdownForBankBinInfo'
+  ]);
 
   return (
     <>
-      <tr key={index}>
+      <tr>
         {/* Payment Method */}
         <td>
           <Controller
             control={control}
+            defaultValue={''}
             name={`couponPaymentMethods.${index}.paymentMethodId`}
-            render={({ field, fieldState: { error } }) => (
-              <>
-                <select
-                  className={`form-select ${
-                    error?.message ? 'border-danger' : ''
-                  }`}
-                  id="val-payment-method-id"
-                  {...field}>
-                  <option value={''} hidden>
-                    Select one
+            render={({ field: { value, onChange }, fieldState: { error } }) => (
+              <select
+                key={value}
+                className={`form-select ${
+                  error?.message ? 'border-danger' : ''
+                }`}
+                id="val-payment-method-id"
+                value={value}
+                onChange={onChange}>
+                <option value={''} hidden>
+                  Select one
+                </option>
+                {paymentMethodTypeData?.map(({ name = '', id = '' }) => (
+                  <option value={id} key={id}>
+                    {name}
                   </option>
-                  {paymentMethodTypeData?.map(({ name = '', id = '' }) => (
-                    <option value={id} key={id}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </>
+                ))}
+              </select>
             )}
+          />
+
+          <Controller
+            control={control}
+            defaultValue={''}
+            name={`couponPaymentMethods.${index}.isBank`}
+            render={({ field: { onChange } }) => {
+              useEffect(() => {
+                if (paymentMethodTypeDetails?.id) {
+                  onChange(paymentMethodTypeDetails?.isBank ?? false);
+                }
+              }, [paymentMethodTypeDetails?.id]);
+
+              return <></>;
+            }}
           />
         </td>
         {/* Paymenrt Bank info */}
         <td>
           <Controller
             control={control}
-            defaultValue={[]}
+            // defaultValue={[]}
             name={`couponPaymentMethods.${index}.couponBankBinInfos`}
-            render={({ field, fieldState: { error } }) => (
-              <>
+            render={({ field: { name, value = [], onChange } }) => {
+              useEffect(() => {
+                if (
+                  paymentMethodTypeDetails?.id &&
+                  !paymentMethodTypeDetails?.isBank
+                ) {
+                  onChange([]);
+                }
+              }, [paymentMethodTypeDetails?.id]);
+
+              return (
                 <Select
+                  key={value}
                   isMulti
                   menuShouldScrollIntoView
-                  inputId={field?.name}
+                  inputId={name}
                   options={paymentMethodBankInfo}
                   getOptionLabel={(option) => option?.name}
                   getOptionValue={(option) => option?.id}
                   classNamePrefix="select"
                   placeholder="Select one or more"
-                  {...field}
                   isDisabled={!paymentMethodTypeDetails?.isBank}
+                  value={value}
+                  onChange={onChange}
                 />
-              </>
-            )}
+              );
+            }}
           />
         </td>
 
@@ -112,11 +127,13 @@ const PaymentTableRows = ({
         </td>
       </tr>
 
-      {couponErrors.message && (
-        <td colSpan={2} className="text-center text-danger">
-          <span className="fw-normal text-danger">&nbsp;*</span>
-          {couponErrors?.message ?? couponErrors?.message}
-        </td>
+      {couponErrors?.message && (
+        <tr>
+          <td colSpan={3} className="text-center text-danger">
+            <span className="fw-normal text-danger">&nbsp;*</span>
+            {couponErrors?.message}
+          </td>
+        </tr>
       )}
     </>
   );

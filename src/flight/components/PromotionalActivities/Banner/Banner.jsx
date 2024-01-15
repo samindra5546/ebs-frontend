@@ -355,6 +355,7 @@ const Banner = () => {
                   clearErrors={clearErrors}
                   reset={reset}
                   setBannerId={setBannerId}
+                  bannerId={bannerId}
                 />
               )}
             </div>
