@@ -1,4 +1,3 @@
-import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { CustomTable } from '../../../shared/components/CustomTable';
 import {
@@ -10,10 +9,9 @@ import {
 import PageTitle from '../../../shared/components/Pagetitle';
 import { useHotelQuery } from '../../api/hotelQueryClient';
 import { useNavigate } from 'react-router-dom';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const HotelLocationList = () => {
-  const columnHelper = createColumnHelper();
-
   const hotelLocationtActionFn = ({ row }) => {
     const navigate = useNavigate();
 
@@ -26,7 +24,6 @@ const HotelLocationList = () => {
             });
           }}
         />
-
         <DeleteAction
           apiEndpoint={`/location`}
           title={'Hotel Location'}
@@ -37,44 +34,52 @@ const HotelLocationList = () => {
     );
   };
 
-  const HotelLocationListColumns = [
-    columnHelper.accessor('locationName', {
+  const columnsData = [
+    {
+      key: 'locationName',
       header: () => <span>Location Name</span>
-    }),
-    columnHelper.accessor('countryName', {
-      header: () => <span>Country</span>
-    }),
-    columnHelper.accessor('cityName', {
+    },
+    { key: 'countryName', header: () => <span>Country</span> },
+    {
+      key: 'cityName',
       header: () => <span>City</span>
-    }),
-    columnHelper.accessor('description', {
+    },
+    {
+      key: 'description',
       header: () => <span>Description</span>
-    }),
-    columnHelper.accessor('latitude', {
+    },
+    {
+      key: 'latitude',
       header: () => <span>Latitude</span>
-    }),
-    columnHelper.accessor('longitude', {
+    },
+    {
+      key: 'longitude',
       header: () => <span>Longitude</span>
-    }),
-    columnHelper.accessor('weather', {
+    },
+    {
+      key: 'weather',
       header: () => <span>Weather</span>
-    }),
-    columnHelper.accessor('localCurrency', {
+    },
+    {
+      key: 'localCurrency',
       header: () => <span>Local Currency</span>
-    }),
-    columnHelper.accessor('localLanguage', {
+    },
+    {
+      key: 'localLanguage',
       header: () => <span>Local Language</span>
-    }),
-
-    columnHelper.accessor('isActive', {
+    },
+    {
+      key: 'isActive',
       header: () => <span>Status</span>,
       cell: (props) => <ActiveInactive props={props} />
-    }),
-    columnHelper.accessor('id', {
-      header: () => <span>Actions</span>,
+    },
+    {
+      key: 'id',
+      header: () => <span>Action</span>,
       cell: hotelLocationtActionFn
-    })
+    }
   ];
+  const { columnData } = useTableColumn({ columnsData });
 
   const {
     data: hotelLocation,
@@ -94,7 +99,7 @@ const HotelLocationList = () => {
       <CreateOrBackToList path={'/hotel-location'} title={'Create'} />
       {!isLoading && (
         <CustomTable
-          columns={HotelLocationListColumns}
+          columns={columnData}
           data={hotelLocation}
           title="Hotel Location List"
         />
@@ -104,4 +109,3 @@ const HotelLocationList = () => {
 };
 
 export default HotelLocationList;
-
