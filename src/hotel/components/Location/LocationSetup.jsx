@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { Button } from 'react-bootstrap';
 import {
   CustomInput,
   CustomSelect
 } from '../../../shared/hook-form-components';
-import { Button } from 'react-bootstrap';
 
 import { useForm } from 'react-hook-form';
 import { HotelLocationSchema } from './HotelLocationSchema';
@@ -317,3 +317,4 @@ const LocationSetup = () => {
 };
 
 export default LocationSetup;
+

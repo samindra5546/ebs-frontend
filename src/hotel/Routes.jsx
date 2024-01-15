@@ -3,6 +3,7 @@ const LocationSetup = lazy(() => import('./components/Location/LocationSetup'));
 const LocationList = lazy(
   () => import('./components/Location/HotelLocationList')
 );
+const HotelPropertiesSetup = lazy(() => import('./pages/HotelPropertiesSetup'));
 
 const HotelRoutes = [
   {
@@ -16,6 +17,10 @@ const HotelRoutes = [
   {
     path: '/hotel-location',
     element: <LocationSetup />
+  },
+  {
+    path: '/hotel-properties',
+    element: <HotelPropertiesSetup />
   }
 ];
 

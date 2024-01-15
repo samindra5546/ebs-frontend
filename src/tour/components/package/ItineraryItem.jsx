@@ -111,8 +111,7 @@ const ItineraryItem = ({
           name={`itineraries.${index}.description`}
           label="Itinerary Description"
           isMultiline
-          labelCls="col-lg-2"
-          fieldCls="col-lg-10"
+          position="2"
           conditions={{ rows: 2 }}
         />
       </div>

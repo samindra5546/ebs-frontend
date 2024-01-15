@@ -3,6 +3,15 @@ import React from 'react';
 import { Controller } from 'react-hook-form';
 
 const MyJoditEditor = ({ control, value = '', name }) => {
+  const handleCleanup = (content) => {
+    const cleanedContent = content.replace(
+      /<p>(\s|&nbsp;)*<br>(\s|&nbsp;)*<\/p>/gi,
+      ''
+    );
+
+    return cleanedContent;
+  };
+
   return (
     <Controller
       name={name}
@@ -17,9 +26,10 @@ const MyJoditEditor = ({ control, value = '', name }) => {
             }
           }}
           value={field.value}
-          // onChange={control}
-          // onChange={field.onChange}
-          onBlur={(newValue) => field.onChange(newValue)}
+          onBlur={(newValue) => {
+            const cleanedValue = handleCleanup(newValue);
+            field.onChange(cleanedValue);
+          }}
         />
       )}
     />
