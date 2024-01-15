@@ -40,11 +40,10 @@ export const CustomTable = ({
     onGlobalFilterChanged: setGlobalFilter,
 
     state: {
-      globalFilter: globalFilter.trim()
+      globalFilter: globalFilter.trim(),
     }
   });
 
-  const pagination = tableInstance?.getState().pagination;
   const size = serverPagination
     ? serverSize
     : tableInstance?.getState().pagination.pageSize;
