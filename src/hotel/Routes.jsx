@@ -1,6 +1,9 @@
 import { lazy } from '@loadable/component';
+
 import LocationSetup from './components/Location/LocationSetup';
 const LocationList = lazy(() => import('./components/Location/HotelLocationList'));
+const ChildPolicy = lazy(() => import('./pages/ChildPolicy'));
+const ChildPolicyList = lazy(() => import('./pages/ChildPolicyList'));
 
 const HotelRoutes = [
   {
@@ -14,6 +17,14 @@ const HotelRoutes = [
   {
     path: '/hotel-location',
     element: <LocationSetup />
+	},
+	{
+    path: 'hotel-child-policy',
+    element: <ChildPolicy/>
+  },
+  {
+    path: 'hotel-child-policy-list',
+    element: <ChildPolicyList/>
   }
 ];
 
