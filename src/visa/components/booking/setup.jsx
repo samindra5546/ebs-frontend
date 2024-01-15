@@ -148,7 +148,7 @@ const VisaBookingSetup = () => {
     `/visaClaimGeneration/${claimData.id}`,
     {
       onSuccess: () => {
-        setClaimData({amount: null, error: "", id: null})
+        setClaimData({ amount: null, error: '', id: null });
         refetchPayments();
       }
     }
@@ -701,8 +701,7 @@ const VisaBookingSetup = () => {
                           placeholder="Write courier address here"
                           isMultiline
                           conditions={{ rows: 2 }}
-                          labelCls="col-lg-2"
-                          fieldCls="col-lg-10"
+                          position="2"
                           isRequired
                         />
                       </div>
@@ -716,8 +715,7 @@ const VisaBookingSetup = () => {
                         isMultiline
                         conditions={{ rows: 2 }}
                         isRequired
-                        labelCls="col-lg-2"
-                        fieldCls="col-lg-10"
+                        position="2"
                       />
                     </div>
                     <div className="col-lg-12">
@@ -726,8 +724,7 @@ const VisaBookingSetup = () => {
                         name="termsAndCondition"
                         label="Terms and Conditions"
                         placeholder="Write terms and conditions here"
-                        labelCls="col-lg-2"
-                        fieldCls="col-lg-10"
+                        position="2"
                         isMultiline
                       />
                     </div>
@@ -737,8 +734,7 @@ const VisaBookingSetup = () => {
                         name="remarks"
                         label="Remarks"
                         placeholder="Write remarks here"
-                        labelCls="col-lg-2"
-                        fieldCls="col-lg-10"
+                        position="2"
                         isMultiline
                         conditions={{ rows: 2 }}
                       />
@@ -896,7 +892,7 @@ const VisaBookingSetup = () => {
                         className="btn btn-primary"
                         type="button"
                         onClick={(e) => {
-                          e.stopPropagation()
+                          e.stopPropagation();
                           append({}, { shouldFocus: false });
                         }}>
                         Add Traveler
