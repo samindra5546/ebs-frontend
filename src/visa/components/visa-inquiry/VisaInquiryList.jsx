@@ -22,6 +22,7 @@ import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import useVisaUrlPagination from '../../hooks/useVisaUrlPagination';
 import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 import {
+  actionableStatusMapping,
   customerTypeMapping,
   statusMapping
 } from '../../../tour/components/common/CommonTypes';
@@ -53,7 +54,7 @@ const VisaInquiryList = () => {
     isDisableToaster: true,
     onSuccess: (data) => {
       if (data?.data) {
-        const { content, ...rest } = data?.data;
+        const { content, ...rest } = data.data;
         setPagination(rest);
         if (isSearchOn) {
           setIsModalOpen(false);
@@ -176,7 +177,7 @@ const VisaInquiryList = () => {
 
   const onSubmit = (data) => {
     const params = {};
-    data?.inquiryNumber && data?.inquiryNumbers?.length > 0
+    data?.inquiryNumber && data?.inquiryNumber?.length > 0
       ? (params.requestId = data?.inquiryNumber?.map((item) => item?.id))
       : (params.requestId = null);
     data?.country && data?.country?.length > 0
@@ -240,7 +241,9 @@ const VisaInquiryList = () => {
 
   //action function
   const visaInquiryActionFn = (row) => {
-    return (
+    return Object.keys(actionableStatusMapping)?.includes(
+      row.original?.inquiryStatus
+    ) ? (
       <>
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
@@ -271,7 +274,7 @@ const VisaInquiryList = () => {
           />
         </div>
       </>
-    );
+    ) : null;
   };
   const VisaInquiryColumns = [
     columnHelper.accessor('tagIdentifier', {

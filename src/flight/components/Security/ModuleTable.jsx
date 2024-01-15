@@ -18,6 +18,7 @@ const ModuleTable = ({
   allModulesLoading,
   refetch,
   reset,
+  moduleId: moduleIdFromParent,
   setModuleId: setModuleIdFromParent
 }) => {
   const [moduleId, setModuleId] = useState('');
@@ -81,12 +82,11 @@ const ModuleTable = ({
                       <div className="d-flex gap-1 justify-content-center h4">
                         <button
                           onClick={() => moduleUpdateHandler(item)}
+                          disabled={moduleIdFromParent === module_id}
                           className="btn btn-primary shadow btn-xs sharp me-1">
                           <i className="fas fa-edit"></i>
                         </button>
-                        {Boolean(
-                          moduleDeleteLoading && moduleId === module_id
-                        ) ? (
+                        {moduleDeleteLoading && moduleId === module_id ? (
                           <Loader moduleDeleteLoading />
                         ) : (
                           <button

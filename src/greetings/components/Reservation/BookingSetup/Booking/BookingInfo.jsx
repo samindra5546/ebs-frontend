@@ -117,4 +117,3 @@ const BookingInfo = ({ control }) => {
 };
 
 export default BookingInfo;
-

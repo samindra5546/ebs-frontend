@@ -11,7 +11,10 @@ const AirlinesTable = ({
   allAirlines,
   allAirlinesLoading,
   airlineUpdateHandler,
-  refetch
+  refetch,
+  reset,
+  airlineId: airlineIdFromParent,
+  setAirlineId: setAirlineIdFromParent
 }) => {
   const { page, size } = useUrlPagination();
   const [airlineId, setAirlineId] = useState('');
@@ -23,9 +26,10 @@ const AirlinesTable = ({
       onSuccess: () => {
         Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
 
-        setAirlineId('');
-        // notifySuccess(response.data.message);
+        setAirlineId(null);
+        setAirlineIdFromParent(null);
         refetch();
+        reset();
       }
     });
 
@@ -78,7 +82,8 @@ const AirlinesTable = ({
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <button
-            onClick={() => airlineUpdateHandler(row)}
+            onClick={() => airlineUpdateHandler(row?.id)}
+            disabled={airlineIdFromParent === row?.id}
             className="btn btn-primary shadow btn-xs sharp me-1">
             <i className="fas fa-edit"></i>
           </button>

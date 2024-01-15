@@ -23,7 +23,7 @@ import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { FORM_TEXTS } from '../../utils/formText';
 
-const { BRANCH_TXT, CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
+const { BRANCH_TXT, BRANCH_LIST_TXT, CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;
 
 const BranchSetup = () => {
   const [branchId, setBranchId] = useState('');
@@ -54,17 +54,13 @@ const BranchSetup = () => {
         if (value === false) {
           return (
             <CommonTooltip text="Inactive" placement="top">
-              <span className="text-white p-2 rounded">
-                <RiCloseCircleFill className="text-danger fs-2" />
-              </span>
+              ❌
             </CommonTooltip>
           );
         } else {
           return (
             <CommonTooltip text="Active" placement="top">
-              <span className="text-white  p-2 rounded  ">
-                <RiCheckboxCircleFill className="text-success fs-2" />
-              </span>
+              ✔️
             </CommonTooltip>
           );
         }
@@ -422,6 +418,7 @@ const BranchSetup = () => {
                             id="val-branchName"
                             name="val-branchName"
                             placeholder="Enter branch name"
+                            autoComplete={'val-branchName'}
                             {...register('name')}
                           />
                           {errors && (
@@ -582,9 +579,10 @@ const BranchSetup = () => {
                                 e.target.options[e.target.selectedIndex].text;
                               setCurrency(selectedName);
                             }}>
+
                             {data?.data?.map((item, index) => (
                               <option value={item.id} key={index}>
-                                {item?.name}
+                                {item?.code || ""}
                               </option>
                             ))}
                           </select>
@@ -807,7 +805,7 @@ const BranchSetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title col-lg-8">Branches List</h4>
+              <h4 className="card-title col-lg-8">{BRANCH_LIST_TXT}</h4>
               {/* <div className="col-lg-4 d-flex gap-2 justify-content-end">
               <div className="search-input">
                 <input

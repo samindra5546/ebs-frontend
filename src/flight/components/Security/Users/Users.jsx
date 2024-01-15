@@ -379,6 +379,7 @@ const Users = () => {
                 userUpdateHandler={userUpdateHandler}
                 refetch={refetch}
                 reset={reset}
+                userId={userId}
                 setUserId={setUserId}
               />
             </div>

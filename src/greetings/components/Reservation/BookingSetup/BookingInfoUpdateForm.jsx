@@ -175,4 +175,3 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
-

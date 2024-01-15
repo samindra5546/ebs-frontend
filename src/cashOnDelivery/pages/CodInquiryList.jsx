@@ -7,10 +7,7 @@ import CustomTable from '../../flight/components/Common/TableComponents/CustomTa
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import {
-  dateFormatter,
-  prettyDateTime
-} from '../../utilities/dateFormatter';
+import { dateFormatter, prettyDateTime } from '../../utilities/dateFormatter';
 import codAPI from '../helpers/codAPI';
 import useCodCreate from '../hooks/useCodCreate';
 import useCodUpdate from '../hooks/useCodUpdate';

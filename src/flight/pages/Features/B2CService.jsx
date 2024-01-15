@@ -504,6 +504,7 @@ const B2CService = () => {
                 setSize={setSize}
                 setId={setB2cServiceId}
                 refetch={refetch}
+                b2cServiceId={b2cServiceId}
               />
             </div>
           </div>

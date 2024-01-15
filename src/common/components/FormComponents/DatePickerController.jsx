@@ -119,10 +119,9 @@ const DatePickerController = ({
         return (
           <Fragment>
             <DatePicker
-              block
-              size="lg"
               editable={false}
               disabled={readOnly}
+              readOnly={readOnly}
               id={`input-${name}`}
               placeholder={dateOnly ? 'DD MMM, YYYY' : 'DD MMM, YYYY - HH:MM'}
               classPrefix="custom-date-picker"
