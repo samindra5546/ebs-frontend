@@ -170,7 +170,6 @@ const GreetingsBookings = () => {
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Edit"
-              disabled={row?.bookingStatus === BOOKING_CANCELED_STATUS}
               onClick={() => navigate(`/greetings-booking-setup/${row?.id}`)}>
               <i className="fas fa-edit"></i>
             </button>

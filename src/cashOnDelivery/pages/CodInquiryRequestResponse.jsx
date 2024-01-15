@@ -25,7 +25,7 @@ import InquiryRequestSearch from '../components/Inquiry/Response/InquiryRequestS
 import SendInquiryResponseEmail from '../components/Inquiry/Response/SendInquiryResponseEmail';
 import useCodUpdate from '../hooks/useCodUpdate';
 
-const INQUIRY_DECLINED_STATUS = 2;
+const INQUIRY_DECLINED_STATUS = 5;
 const INQUIRY_CLOSED_STATUS = 4;
 
 const CodInquiryRequestResponse = () => {

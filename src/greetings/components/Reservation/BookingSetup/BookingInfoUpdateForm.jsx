@@ -13,6 +13,8 @@ import BookingInfo from './Booking/BookingInfo';
 import PaymentDetails from './Booking/PaymentDetails';
 import TravellersInformation from './Booking/TravellersInformation';
 
+const BOOKING_CANCELED_STATUS = 3;
+
 const BookingInfoUpdateForm = ({
   bookingInfo = {},
   bookingInfoLoading = false,
@@ -155,12 +157,18 @@ const BookingInfoUpdateForm = ({
                   <button
                     type="submit"
                     className="btn btn-primary"
-                    disabled={bookingInfoMutationLoading}>
+                    disabled={
+                      bookingInfoMutationLoading ||
+                      bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
+                    }>
                     {bookingInfoMutationLoading ? 'Saving...' : 'Save Booking'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setFormValues(bookingInfo)}
+                    disabled={
+                      bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
+                    }
                     className="btn btn-danger ms-2">
                     Reset
                   </button>

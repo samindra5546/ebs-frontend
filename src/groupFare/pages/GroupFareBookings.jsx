@@ -13,8 +13,7 @@ import TableSearchBar from '../../flight/components/Common/TableComponents/Table
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../utilities/helperUtils';
-import groupFareAPI from '../helpers/groupFareAPI';
-import useGroupFareCreate from '../hooks/useGroupFareCreate';
+import SendCancelBookingEmail from '../components/Reservation/BookingSetup/Booking/SendCancelBookingEmail';
 import useGroupFareUpdate from '../hooks/useGroupFareUpdate';
 
 const BOOKING_CANCELED_STATUS = 3;
@@ -24,6 +23,9 @@ const GroupFareBookings = () => {
   const [show, setShow] = useState(false);
   const navigate = useNavigate();
   const [queryFilters, setQueryFilters] = useState('');
+  const [bookingId, setBookingId] = useState(null);
+  const [isCancelBooking, setIsCancelBooking] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   //#region Group Fare Booking Queries
   const { data: { data: airports = [] } = {} } = useQuery([
@@ -180,7 +182,6 @@ const GroupFareBookings = () => {
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Edit"
-              disabled={row?.bookingStatus === BOOKING_CANCELED_STATUS}
               onClick={() => navigate(`/group-fare-booking-setup/${row?.id}`)}>
               <i className="fas fa-edit"></i>
             </button>
@@ -188,7 +189,10 @@ const GroupFareBookings = () => {
               className="btn btn-danger shadow btn-xs sharp"
               title="Cancel"
               disabled={row?.bookingStatus === BOOKING_CANCELED_STATUS}
-              onClick={() => handleBookingCancel(row?.id)}>
+              onClick={() => {
+                handleBookingCancel(row?.id);
+                setBookingId(row?.id);
+              }}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -200,13 +204,11 @@ const GroupFareBookings = () => {
 
   const { mutateAsync: declineBookingMutationAsync } = useGroupFareUpdate({
     endpoint: '/api/Booking/GroupFareBookingStatusUpdate',
-    onSuccess: () => refetchAllBookings()
-  });
-
-  const { mutateAsync: emailEticketMutationAsync } = useGroupFareCreate({
-    endpoint: '/api/Email/SendEmail',
-    isMultiPart: true,
-    onSuccess: () => {}
+    onSuccess: () => {
+      refetchAllBookings();
+      setIsCancelBooking(true);
+      setModalOpen(true);
+    }
   });
 
   const handleBookingCancel = async (id) => {
@@ -233,33 +235,6 @@ const GroupFareBookings = () => {
       await declineBookingMutationAsync({
         id: id,
         cancelRemarks: value
-      });
-      await handleDeclineMailSend(id);
-    }
-  };
-
-  const handleDeclineMailSend = async (id) => {
-    if (!id) return;
-
-    try {
-      const { data } = await groupFareAPI(
-        `/api/Email/GetEmailInfoForBookingCancel?bookingId=${id}`
-      );
-
-      const payload = {};
-      payload['subject'] = data?.data?.subject;
-      payload['body'] = data?.data?.htmlBody;
-      payload['to'] = data?.data?.to;
-      payload['cc'] = data?.data?.cc;
-
-      await emailEticketMutationAsync(payload);
-    } catch (error) {
-      Swal.fire({
-        title: 'Something went wrong',
-        text:
-          error?.response?.data?.message ??
-          'Email template not found, Please set the template.',
-        icon: 'error'
       });
     }
   };
@@ -311,6 +286,17 @@ const GroupFareBookings = () => {
                 totalRecords={allBookings?.totalRecords}
               />
             </div>
+
+            <SendCancelBookingEmail
+              bookingId={bookingId}
+              modalOpen={modalOpen}
+              isCancelBooking={isCancelBooking}
+              handleClose={() => {
+                setBookingId(null);
+                setModalOpen(false);
+              }}
+              setIsCancelBooking={setIsCancelBooking}
+            />
           </div>
         </div>
       </div>
