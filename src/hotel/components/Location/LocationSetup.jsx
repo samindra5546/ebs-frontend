@@ -1,23 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import {
   CustomInput,
-  CustomAmountInput,
-  CustomSelect,
-  CustomSearchable,
-  FormInput
+  CustomSelect
 } from '../../../shared/hook-form-components';
 import { Button } from 'react-bootstrap';
 
 import { useForm } from 'react-hook-form';
 import { HotelLocationSchema } from './HotelLocationSchema';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import {
   useHotelPost,
   useHotelPut,
   useHotelQuery
 } from '../../api/hotelQueryClient';
 import { CreateOrBackToList } from '../../../shared/components/CustomTableActions';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 const LocationSetup = () => {
   const { state } = useLocation();
@@ -31,26 +29,20 @@ const LocationSetup = () => {
   );
 
   // location create mutation
-  const { mutate: locationCreateMutate } = useHotelPost('/location', {
-    onSuccess: (data) => {
-      // setLocationSetupId(data?.data?.id);
-    }
-  });
+  const { mutate: locationCreateMutate, isLoading: locationSaveLoading } =
+    useHotelPost('/location', {});
 
   // location upfate mutation
-  const { mutate: locationUpdateMutate } = useHotelPut(
-    `/location/${state?.id}`,
-    {
-      onSuccess: (data) => {
-        // setLocationSetupId(data?.data?.id);
-      }
-    }
-  );
+  const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
+    useHotelPut(`/location/${state?.id}`);
 
   //edit data row response
   const { data: countryEditResponse } = useHotelQuery(
     ['editRow'],
-    `/location/${state?.id}`
+    `/location/${state?.id}`,
+    {
+      enabled: !!state?.id
+    }
   );
 
   //city api
@@ -77,12 +69,19 @@ const LocationSetup = () => {
     setValue
   } = useForm({
     mode: 'all',
-    // defaultValues: formData,
+    defaultValues: {
+      locationName: '',
+      description: '',
+      locationMapLink: '',
+      localLanguage: '',
+      weather: '',
+      latitude: '',
+      longitude: ''
+    },
     resolver: yupResolver(HotelLocationSchema)
   });
 
   const updateHandler = (data) => {
-    // setLocationSetupId(data.id);
     setValue('locationName', data?.locationName);
     setValue('description', data?.description);
     setValue('latitude', data?.latitude);
@@ -101,7 +100,7 @@ const LocationSetup = () => {
     if (state) {
       updateHandler(countryEditResponse);
     }
-  }, [state, countryResponse, countryEditResponse,cityResponse]);
+  }, [state, countryResponse, countryEditResponse, cityResponse]);
 
   useEffect(() => {
     if (state && watch('cityId')) {
@@ -117,23 +116,25 @@ const LocationSetup = () => {
     handler(selectedType);
   };
 
-  console.log({countryEditResponse})
-
   //onSubmit
   const onSubmit = (value) => {
     {
       state ? locationUpdateMutate(value) : locationCreateMutate(value);
     }
-    // setFormData((prevFormData) => ({
-    //   ...prevFormData,
-    //   ...value
-    // }));
-    // nextStep();
   };
 
   return (
     <div>
-      <CreateOrBackToList path={'/hotel-location-List'} title={'Back To List'} />
+      <PageTitle
+        activeMenu={'Hotel Location Setup'}
+        motherMenu="Hotel Location"
+        pageContent={'Hotel Location Setup : Hotel Location'}
+        // isBack
+      />
+      <CreateOrBackToList
+        path={'/hotel-location-List'}
+        title={'Back To List'}
+      />
       <form id="stepOneForm" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <div className="card-header">
@@ -157,10 +158,6 @@ const LocationSetup = () => {
                   control={control}
                   label="Description"
                   placeholder="Write Hotel Location Description"
-                  // options={salesChannelList?.map((item) => ({
-                  //   label: item?.name,
-                  //   value: item?.id
-                  // }))}
                 />
               </div>
             </div>
@@ -171,10 +168,6 @@ const LocationSetup = () => {
                   placeholder="Enter the Latitude"
                   control={control}
                   label="Latitude"
-                  // options={countryList?.map((country) => ({
-                  //   label: country?.name,
-                  //   value: country?.id
-                  // }))}
                 />
               </div>
               <div className="col-lg-6 mb-sm-3">
@@ -183,9 +176,6 @@ const LocationSetup = () => {
                   control={control}
                   placeholder="Enter the Longitude"
                   label="Longitude"
-                  // options={inheritFromVisaNameList}
-                  // handleChange={handleInheritFrom}
-                  // handleSearch={(value, action) => setInheritFromText(value)}
                 />
               </div>
             </div>
@@ -206,10 +196,6 @@ const LocationSetup = () => {
                   name="localCurrency"
                   control={control}
                   label="Local Currency"
-                  // options={visaModeList?.map((item) => ({
-                  //   label: item?.name,
-                  //   value: item?.id
-                  // }))}
                 />
               </div>
             </div>
@@ -221,10 +207,6 @@ const LocationSetup = () => {
                   name="localLanguage"
                   control={control}
                   label="Language"
-                  // options={visaTypeList?.map((item) => ({
-                  //   label: item?.name,
-                  //   value: item?.id
-                  // }))}
                 />
               </div>
               <div className="col-xl-6 mb-sm-3">
@@ -234,10 +216,7 @@ const LocationSetup = () => {
                   name="weather"
                   control={control}
                   label="Weather"
-                  // options={entryTypeList?.map((item) => ({
-                  //   label: item?.name,
-                  //   value: item?.id
-                  // }))}
+                  
                 />
               </div>
             </div>
@@ -253,7 +232,6 @@ const LocationSetup = () => {
                     label: item?.name,
                     value: item?.id
                   }))}
-                  // options={countryResponse}
                   handleChange={handleCountryChange}
                 />
               </div>
@@ -263,7 +241,7 @@ const LocationSetup = () => {
                   name="cityId"
                   control={control}
                   label="City"
-                  placeholder="Select Location Country"
+                  placeholder="Select Location City"
                   options={cityResponse?.map((item) => ({
                     label: item?.name,
                     value: item?.id
@@ -283,8 +261,8 @@ const LocationSetup = () => {
                   <div className="col-lg-6 form-check form-switch">
                     <input
                       defaultChecked={
-                        getValues('isActive') != undefined
-                          ? getValues('isActive')
+                        watch('isActive') != undefined
+                          ? watch('isActive')
                           : true
                       }
                       className="form-check-input"
@@ -300,14 +278,22 @@ const LocationSetup = () => {
                 </div>
               </div>
             </div>
-
-            {/* <DevTool control={control} placement="bottom-left" /> */}
           </div>
         </div>
 
         <div className="d-flex justify-content-end gap-2">
-          <Button variant="secondary" type="submit" className="px-5">
-            {state ? 'Update' : 'Save'}
+          <Button
+            variant="secondary"
+            disabled={locationUpdateLoading || locationSaveLoading}
+            type="submit"
+            className="px-5">
+            {state
+              ? locationUpdateLoading
+                ? 'Updating'
+                : 'Update'
+              : locationSaveLoading
+                ? 'Saving'
+                : 'Save'}
           </Button>
           <Button
             style={{
@@ -317,8 +303,10 @@ const LocationSetup = () => {
               fontWeight: 'bold'
             }}
             variant="secondary"
-            type="submit"
-            onClick={() => reset()}
+            type="button"
+            onClick={() => {
+              state ? updateHandler(countryEditResponse) : reset();
+            }}
             className="px-5">
             Reset
           </Button>

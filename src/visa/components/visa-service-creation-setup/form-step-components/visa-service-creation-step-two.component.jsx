@@ -15,16 +15,12 @@ export const VisaServiceCreationStepTwo = ({
   prevStep = () => {}
 }) => {
   const [updatedServiceId, setUpdatedServiceId] = useState(null);
-  const [loading, setLoaading] = useState(false);
   const navigate = useNavigate();
 
   const {
     register,
     handleSubmit,
-    setValue,
-    setFocus,
     reset,
-    clearErrors,
     control,
     watch,
     formState: { errors, isSubmitting }
@@ -37,7 +33,7 @@ export const VisaServiceCreationStepTwo = ({
   //save visa service mutate
   const {
     mutate: coutryWiseVisaPostMutate,
-    isLoading: coutryWiseVisaPostLoading
+    isLoading: countryWiseVisaPostLoading
   } = useVisaPost(`/countryWiseVisaService`, {
     onSuccess: (response) => {
       navigate('/country-visa-service', {
@@ -52,7 +48,7 @@ export const VisaServiceCreationStepTwo = ({
   // update visa service mutate
   const {
     mutate: coutryWiseVisaUpdateMutate,
-    isLoading: coutryWiseVisaUpdateLoading
+    isLoading: countryWiseVisaUpdateLoading
   } = useVisaPut(`/countryWiseVisaService/${updatedServiceId}`, {
     onSuccess: (response) => {}
   });
@@ -63,8 +59,8 @@ export const VisaServiceCreationStepTwo = ({
     const { inheritFrom, ...newObj } = dataObj;
 
     !state
-      ? !coutryWiseVisaPostLoading && coutryWiseVisaPostMutate(newObj)
-      : !coutryWiseVisaUpdateLoading && coutryWiseVisaUpdateMutate(newObj);
+      ? !countryWiseVisaPostLoading && coutryWiseVisaPostMutate(newObj)
+      : !countryWiseVisaUpdateLoading && coutryWiseVisaUpdateMutate(newObj);
   };
 
   useEffect(() => {
@@ -184,13 +180,13 @@ export const VisaServiceCreationStepTwo = ({
                     type="submit"
                     className="px-5"
                     disabled={
-                      coutryWiseVisaUpdateLoading || coutryWiseVisaPostLoading
+                      countryWiseVisaUpdateLoading || countryWiseVisaPostLoading
                     }>
                     {state
-                      ? coutryWiseVisaUpdateLoading
+                      ? countryWiseVisaUpdateLoading
                         ? 'Updating'
                         : 'Update'
-                      : coutryWiseVisaPostLoading
+                      : countryWiseVisaPostLoading
                         ? 'Saving'
                         : 'Save'}
                   </Button>

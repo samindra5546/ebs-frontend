@@ -1,6 +1,5 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
-// import { useNavigate } from 'react-router-dom';
 import { CustomTable } from '../../../shared/components/CustomTable';
 import {
   ActiveInactive,
