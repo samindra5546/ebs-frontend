@@ -153,7 +153,6 @@ const LocationSetup = () => {
               </div>
               <div className="col-xl-6 mb-sm-3">
                 <CustomInput
-                  isRequired
                   name="description"
                   control={control}
                   label="Description"
@@ -190,8 +189,7 @@ const LocationSetup = () => {
                 />
               </div>
               <div className="col-xl-6 mb-sm-3">
-                <CustomInput
-                  isRequired
+                <CustomInput           
                   placeholder="Enter Local Currency"
                   name="localCurrency"
                   control={control}
@@ -202,7 +200,6 @@ const LocationSetup = () => {
             <div className="row mb-3">
               <div className="col-xl-6 mb-sm-3">
                 <CustomInput
-                  isRequired
                   placeholder="Enter Language"
                   name="localLanguage"
                   control={control}
@@ -211,12 +208,10 @@ const LocationSetup = () => {
               </div>
               <div className="col-xl-6 mb-sm-3">
                 <CustomInput
-                  isRequired
                   placeholder="Write Weather Information"
                   name="weather"
                   control={control}
                   label="Weather"
-                  
                 />
               </div>
             </div>
@@ -317,4 +312,3 @@ const LocationSetup = () => {
 };
 
 export default LocationSetup;
-
