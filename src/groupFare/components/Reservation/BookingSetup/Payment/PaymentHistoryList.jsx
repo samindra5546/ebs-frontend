@@ -38,11 +38,14 @@ const PaymentHistoryList = ({ paymentHistory, paymentHistoryLoading }) => {
       field: 'paymentSource'
     },
     {
-      field: 'remarks'
+      field: 'paymentGatewayName'
     },
     {
       field: 'transactionReferenceNumber',
       headerName: 'Reference Number'
+    },
+    {
+      field: 'remarks'
     },
     {
       field: 'action',
@@ -93,3 +96,5 @@ const PaymentHistoryList = ({ paymentHistory, paymentHistoryLoading }) => {
 };
 
 export default PaymentHistoryList;
+
+

@@ -3,15 +3,11 @@ import { Table } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
 import PaymentTableRows from './PaymentTableRows';
 
-const PaymentTable = ({
-  control,
-  watch,
-  setValue,
-  paymentMethodTypeData = []
-}) => {
+const PaymentTable = ({ control, paymentMethodTypeData = [] }) => {
   const { fields, append, remove } = useFieldArray({
     control,
-    name: 'couponPaymentMethods'
+    name: 'couponPaymentMethods',
+    exact: true
   });
 
   return (
@@ -33,20 +29,16 @@ const PaymentTable = ({
         </tr>
       </thead>
       <tbody>
-        {fields?.map((item, index, arr) => {
-          return (
-            <PaymentTableRows
-              disableDelete={arr?.length <= 1}
-              key={item?.id}
-              index={index}
-              control={control}
-              remove={remove}
-              watch={watch}
-              setValue={setValue}
-              paymentMethodTypeData={paymentMethodTypeData}
-            />
-          );
-        })}
+        {fields?.map((item, index, arr) => (
+          <PaymentTableRows
+            key={item?.id}
+            index={index}
+            control={control}
+            remove={remove}
+            disableDelete={arr?.length <= 1}
+            paymentMethodTypeData={paymentMethodTypeData}
+          />
+        ))}
       </tbody>
     </Table>
   );

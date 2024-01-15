@@ -15,7 +15,7 @@ import useGET from '../../hooks/use-get.hook';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
-const { PPROCESS_TITLE_TXT, DAYOC_TXT } = BREADCRUMB_TEXT.pprocess;
+const { PPROCESS_TITLE_TXT, DAYOC_TXT, DAYOC_LIST_TXT, DAYOC_CREATE_TXT } = BREADCRUMB_TEXT.pprocess;
 
 const headings = [
   {
@@ -51,17 +51,13 @@ const headings = [
       if (value === false) {
         return (
           <CommonTooltip text="Inactive" placement="top">
-            <span className="text-white p-2 rounded">
-              <RiCloseCircleFill className="text-danger fs-2" />
-            </span>
+            ❌
           </CommonTooltip>
         );
       } else {
         return (
           <CommonTooltip text="Active" placement="top">
-            <span className="text-white  p-2 rounded  ">
-              <RiCheckboxCircleFill className="text-success fs-2" />
-            </span>
+           ✔️
           </CommonTooltip>
         );
       }
@@ -121,7 +117,7 @@ const DayOpenClose = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={DAYOC_TXT}
+              title={addbtn ? DAYOC_CREATE_TXT : DAYOC_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

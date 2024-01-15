@@ -168,7 +168,7 @@ const GreetingsBookings = () => {
   //#endregion
 
   const { mutateAsync: declineBookingMutationAsync } = useGreetingsUpdate({
-    endpoint: '/api/Booking/GreetingsBookingStatusUpdate',
+    endpoint: '/api/Booking/GreetingBookingStatusUpdate',
     onSuccess: () => refetchAllBookings()
   });
 

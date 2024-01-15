@@ -196,7 +196,7 @@ function VoucherEntry() {
         ), // Edit icon
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'View'
     }
   ];
 

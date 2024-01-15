@@ -31,7 +31,7 @@ const searchFields = [
     label: 'Transaction Date',
     name: 'TransDate',
     type: 'date',
-    placeholder: 'Enterz Transaction Date'
+    placeholder: 'Enter Transaction Date'
   },
   {
     label: 'Clearing  Date',
