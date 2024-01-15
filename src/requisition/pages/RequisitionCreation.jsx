@@ -12,17 +12,21 @@ const FORM_FIELDS = [
     label: "Requisition Date",
     placeholder: "Requisition Date",
     disabled: true,
+    required: true,
   },
   // RequisitionType
   {
-    name: 'requistionTypeId',
+    name: 'requistionType',
     type: 'dropdown',
     label: 'Requisition Type',
-    placeholder: 'Requisition Type',
-    // asyncOptionsUrl: API.GetDropdownForAccTypes,
-    dataLabel: 'name',
-    dataValue: 'id',
-    required: true
+    placeholder: 'Select Requisition Type',
+    options: [
+      { label: 'Purchase', value: 'purchase' },
+      { label: 'Payment', value: 'payment' }
+    ],
+    dataLabel: 'label',
+    dataValue: 'value',
+    required: true,
   },
   // Subject 
   {
@@ -82,7 +86,7 @@ const FORM_FIELDS = [
     // inputDisable: true,
     dataLabel: 'notifyTo',
     dataValue: 'notifyTo',
-    placeholder: 'Enter Name',
+    placeholder: 'Enter Email',
     required: true
   },
   // ApprovedBy
@@ -93,7 +97,7 @@ const FORM_FIELDS = [
     // inputDisable: true,
     dataLabel: 'approvedBy',
     dataValue: 'approvedBy',
-    placeholder: 'Enter  Name',
+    placeholder: 'Enter Email',
     required: true
   },
   // ApprovedDate
