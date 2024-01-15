@@ -131,7 +131,7 @@ export const ChildPolicyMethod = ({
 				<button
 					type='button'
 					disabled={fields?.length <= 1}
-					className='btn btn-danger px-3 py-2'
+					className='btn btn-danger px-3 py-2 mb-3'
 					onClick={() => remove(index)}>
 					<span className='fa fa-trash'></span>
 				</button>
