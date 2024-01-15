@@ -2,18 +2,20 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import DatePickerController from '../../common/components/FormComponents/DatePickerController';
+import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
+import ReactSelectInputController from '../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 import useUrlPagination from '../../common/hooks/useUrlPagination';
 import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter, prettyDateTime } from '../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../utilities/helperUtils';
 import codAPI from '../helpers/codAPI';
 import useCodCreate from '../hooks/useCodCreate';
 import useCodUpdate from '../hooks/useCodUpdate';
-import { convertToTitleCase } from '../../utilities/helperUtils';
-import DatePickerController from '../../common/components/FormComponents/DatePickerController';
-import FilterFormBuilder from '../../common/components/FormComponents/FilterFormBuilder';
 
 const INQUIRY_DECLINED_STATUS = 2;
 const INQUIRY_CLOSED_STATUS = 4;
@@ -35,6 +37,14 @@ const CodInquiryList = () => {
       return false;
     });
   };
+
+  const { data: { data: inquiryStatus = [] } = {} } = useQuery([
+    `/api/CashOnDeliveryInquiry/GetDropdownForInquiryStatus`
+  ]);
+
+  const { data: { data: airports = [] } = {} } = useQuery([
+    `/api/CommonDropdown/GetDropdownForAirportsWithCode`
+  ]);
 
   const tableColumns = [
     {
@@ -78,6 +88,10 @@ const CodInquiryList = () => {
     {
       field: 'flightTypeName',
       headerName: 'Flight Type'
+    },
+    {
+      field: 'destinationAirportName',
+      headerName: 'Destination Airport'
     },
     {
       field: 'cabinClassName',
@@ -168,6 +182,28 @@ const CodInquiryList = () => {
     {
       name: 'ToDate',
       controller: DatePickerController
+    },
+    {
+      name: 'PhoneNumber'
+    },
+    {
+      name: 'DestinationAirportCode',
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: airports,
+        valueKey: 'code',
+        labelKey: 'name'
+      }
+    },
+    {
+      name: 'NumberOfTravelers'
+    },
+    {
+      name: 'InquiryStatus',
+      controller: SelectInputController,
+      inputProps: {
+        options: inquiryStatus
+      }
     }
   ];
 
