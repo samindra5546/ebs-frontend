@@ -32,15 +32,14 @@ const SplitTicket = () => {
           .transform((p, o) => (o === '' ? null : p))
           .typeError('Next action must be a number')
           .required('Next action is required'),
-        invoiceId: yup
-          .number()
-          .transform((p, o) => (o === '' ? null : p))
-          .typeError('Invoice ID must be a number')
-          .when('nextAction', (value, schema) =>
-            value[0] !== 2
+        invoiceIds: yup
+          .array()
+          .when('nextAction', ([value], schema) =>
+            value !== 2
               ? schema.notRequired()
-              : schema.required('Invoice ID is required')
-          ),
+              : schema.min(1, 'Invoice IDs are required')
+          )
+          .transform((p) => p?.map((item) => item?.id)),
         passengersInfoSplitETicket: yup
           .array()
           .of(
@@ -153,7 +152,7 @@ const SplitTicket = () => {
   const handleFormSubmit = ({ splitTicket = [] }) => {
     const payload = splitTicket.map((ticket, idx) => ({
       bookingId,
-      invoiceId: ticket?.invoiceId,
+      invoiceIds: ticket?.invoiceIds,
       isCurrentTicket: idx === 0,
       supplierPnr: ticket?.supplierPnr,
       airlinePnr: ticket?.airlinePnr,
@@ -167,6 +166,7 @@ const SplitTicket = () => {
       }))
     }));
 
+    // console.log(payload);
     splitTicektAddMutate(payload);
   };
 

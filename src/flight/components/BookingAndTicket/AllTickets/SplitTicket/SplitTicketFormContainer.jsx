@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useFormState, useWatch } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
+import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../../common/components/FormComponents/SelectInputController';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import SplitTicketFormTable from './SplitTicketFormTable';
@@ -36,6 +37,8 @@ const SplitTicketFormContainer = ({
       enabled: invoiceIdRequired
     }
   );
+
+  console.log(invoiceDropdown);
 
   const nextActionDropDown = [
     { id: 1, name: 'No Action', hidden: ticketIndex !== 0 },
@@ -95,9 +98,10 @@ const SplitTicketFormContainer = ({
               Invoice ID:
               <span className="text-danger ps-1">*</span>
             </label>
-            <SelectInputController
+            <ReactSelectInputController
+              isMulti
               control={control}
-              name={`splitTicket.${ticketIndex}.invoiceId`}
+              name={`splitTicket.${ticketIndex}.invoiceIds`}
               options={invoiceDropdown}
             />
           </div>
