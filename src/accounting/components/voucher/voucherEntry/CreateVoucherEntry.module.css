@@ -1,7 +1,7 @@
 /* voucher deatils item remove button */
 @media screen and (min-width: 1440px) and (max-width: 1535px) {
   .removeBtnPositionStyle {
-    right: -50px !important;
+    right: -58px !important;
     top: -55px;
   }
 }
@@ -23,7 +23,7 @@
 /* voucher deatils item create button */
 @media screen and (min-width: 1440px) and (max-width: 1535px) {
   .createBtnPositionStyle {
-    right: -20px !important;
+    right: -28px !important;
     top: -55px;
   }
 }
