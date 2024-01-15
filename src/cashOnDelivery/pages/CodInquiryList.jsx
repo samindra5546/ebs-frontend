@@ -17,7 +17,7 @@ import codAPI from '../helpers/codAPI';
 import useCodCreate from '../hooks/useCodCreate';
 import useCodUpdate from '../hooks/useCodUpdate';
 
-const INQUIRY_DECLINED_STATUS = 2;
+const INQUIRY_DECLINED_STATUS = 5;
 const INQUIRY_CLOSED_STATUS = 4;
 
 const CodInquiryList = () => {
