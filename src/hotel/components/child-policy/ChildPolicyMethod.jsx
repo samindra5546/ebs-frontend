@@ -13,15 +13,29 @@ export const ChildPolicyMethod = ({
 	policyTypeList,
 	register,
 	errors,
-	trigger
+	trigger,
+	fullPayId,
+	partialPayId,
+	noPayId,
+	fullPayUsed,
+	setFullPayUsed,
+	noPayUsed,
+	setNoPayUsed
 }) => {
 	const handlePolicyTypeChange = (index) => {
-		const isZeroPay = parseInt(getValues(`policyMethods.${index}.policyType`)) === 3;
-		if (isZeroPay) {
+		const isFullPay = parseInt(getValues(`policyMethods.${index}.policyType`)) === fullPayId;
+		const isNoPay = parseInt(getValues(`policyMethods.${index}.policyType`)) === noPayId;
+
+		if (isNoPay) {
+			setNoPayUsed(true);
 			clearErrors(`policyMethods.${index}.fee`);
 			setValue(`policyMethods.${index}.fee`, 0);
 		} else {
 			setValue(`policyMethods.${index}.fee`, '');
+		}
+
+		if (isFullPay) {
+			setFullPayUsed(true);
 		}
 	};
 
@@ -43,7 +57,14 @@ export const ChildPolicyMethod = ({
 								})}>
 								<option value=''>--Select--</option>
 								{policyTypeList?.map((item) => (
-									<option key={item.value} value={item.value}>
+									<option
+										key={item.value}
+										value={item.value}
+										disabled={
+											(item.value === fullPayId && fullPayUsed) ||
+											(item.value === noPayId && noPayUsed)
+										}
+									>
 										{item.name}
 									</option>
 								))}
@@ -64,7 +85,7 @@ export const ChildPolicyMethod = ({
 							<input
 								disabled={
 									parseInt(watch(`policyMethods.${index}.fee`)) === 0
-									&& parseInt(watch(`policyMethods.${index}.policyType`)) === 3
+									&& parseInt(watch(`policyMethods.${index}.policyType`)) === noPayId
 								}
 								type='text'
 								className='form-control'
@@ -132,7 +153,17 @@ export const ChildPolicyMethod = ({
 					type='button'
 					disabled={fields?.length <= 1}
 					className='btn btn-danger px-3 py-2 mb-3'
-					onClick={() => remove(index)}>
+					onClick={() => {
+						const isFullPay = parseInt(getValues(`policyMethods.${index}.policyType`)) === fullPayId;
+						const isNoPay = parseInt(getValues(`policyMethods.${index}.policyType`)) === noPayId;
+						if (isFullPay) {
+							setFullPayUsed(false);
+						}
+						if (isNoPay) {
+							setNoPayUsed(false);
+						}
+						remove(index);
+					}}>
 					<span className='fa fa-trash'></span>
 				</button>
 			</div>

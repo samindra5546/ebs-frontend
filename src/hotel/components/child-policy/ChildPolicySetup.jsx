@@ -17,6 +17,11 @@ export const ChildPolicySetup = () => {
   const [isStatusActive, setIsStatusActive] = useState(true);
   const [childPolicyId, setChildPolicyId] = useState(null);
   const [currentChildPolicy, setCurrentChildPolicy] = useState({});
+  const [fullPayUsed, setFullPayUsed] = useState(false);
+  const [noPayUsed, setNoPayUsed] = useState(false);
+  const fullPayId = 1;
+  const partialPayId = 2;
+  const noPayId = 3;
 
   const cpSchema = yup
     .object({
@@ -42,7 +47,7 @@ export const ChildPolicySetup = () => {
               "Fee must be greater than 0 for Full and Partial Pay",
               function (value) {
                 const policyType = this.parent.policyType;
-                return !(policyType === 1 || policyType === 2) || value > 0;
+                return !(policyType === fullPayId || policyType === partialPayId) || value > 0;
               }
             )
             .test(
@@ -50,7 +55,7 @@ export const ChildPolicySetup = () => {
               "Fee must be 0 for Zero Pay",
               function (value) {
                 const policyType = this.parent.policyType;
-                return !(policyType === 3) || value <= 0;
+                return !(policyType === noPayId) || value <= 0;
               }
             ),
           ageFrom: yup
@@ -171,6 +176,12 @@ export const ChildPolicySetup = () => {
       policyMethodFields.push(...data.policyMethods);
       policyMethodFields.length = data?.policyMethods?.length;
       data?.policyMethods?.map((item, index) => {
+        if (!fullPayUsed && item.policyTypeValue === fullPayId) {
+          setFullPayUsed(true);
+        }
+        if (!noPayUsed && item.policyTypeValue === noPayId) {
+          setNoPayUsed(true);
+        }
         setValue(`policyMethods.${index}.policyType`, item.policyTypeValue);
         setValue(`policyMethods.${index}.fee`, item.fee);
         setValue(`policyMethods.${index}.ageFrom`, item.ageFrom);
@@ -311,6 +322,13 @@ export const ChildPolicySetup = () => {
                     register={register}
                     errors={errors}
                     trigger={trigger}
+                    fullPayId={fullPayId}
+                    partialPayId={partialPayId}
+                    noPayId={noPayId}
+                    fullPayUsed={fullPayUsed}
+                    setFullPayUsed={setFullPayUsed}
+                    noPayUsed={noPayUsed}
+                    setNoPayUsed={setNoPayUsed}
                   />
                 ))}
                 <div className={policyMethodFields?.length > 0 && 'mt-2'}>
