@@ -16,7 +16,7 @@ const CustomDatePicker = ({
   fieldCls = '',
   labelCls = '',
   defaultValue,
-  format = 'dd MMM, yyyy - HH:mm:ss',
+  format = 'dd MMM, yyyy',
   showTimeInput = false,
   ...otherProps
 }) => {
