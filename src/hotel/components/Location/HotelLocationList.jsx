@@ -1,5 +1,5 @@
 import React, { Fragment } from 'react';
-import { CustomTable } from '../../../shared/components/CustomTable';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   ActiveInactive,
   CreateOrBackToList,
@@ -83,7 +83,7 @@ const HotelLocationList = () => {
 
   const {
     data: hotelLocation,
-    isLoading,
+    isLoading: hotelLocationLoading,
     refetch
   } = useHotelQuery(['hotel-location-list'], `/location`);
 
@@ -97,8 +97,9 @@ const HotelLocationList = () => {
       />
 
       <CreateOrBackToList path={'/hotel-location'} title={'Create'} />
-      {!isLoading && (
+      {!hotelLocationLoading && (
         <CustomTable
+          isLoading={hotelLocationLoading}
           columns={columnData}
           data={hotelLocation}
           title="Hotel Location List"
