@@ -6,9 +6,8 @@ import * as yup from 'yup';
 import { CreateOrBackToList } from '../../../shared/components/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomInput } from '../../../shared/hook-form-components';
-import CustomToggleButton from '../../../shared/hook-form-components/CustomToggleButton';
+import CustomCheck from '../../../shared/hook-form-components/CustomCheck';
 import { useHotelPost, useHotelPut } from '../../api/hotelQueryClient';
-import { DevTool } from '@hookform/devtools';
 
 export const RoomTypeSetupComp = () => {
   const stateDefaultValues = {
@@ -119,10 +118,14 @@ export const RoomTypeSetupComp = () => {
 
               <div className="row mb-3">
                 <div className="col-lg-6 mb-sm-3">
-                  <CustomToggleButton
+                  <CustomCheck
                     control={control}
                     name="isActive"
                     label="Status"
+                    type="switch"
+                    defaultValue={true}
+                    options={[{ label: '', value: true }]}
+                    inlineLabel
                   />
                 </div>
                 <div className="col-lg-6 mb-sm-3"></div>
@@ -175,7 +178,6 @@ export const RoomTypeSetupComp = () => {
               </div>
             </div>
           </div>
-          <DevTool control={control} placement="bottom-left" />
         </form>
       </div>
     </>

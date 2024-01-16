@@ -12,6 +12,11 @@ import { useHotelQuery } from '../../api/hotelQueryClient';
 
 export const RoomTypeListComp = () => {
   const { data, isLoading } = useHotelQuery(['room-type-list'], '/roomTypes');
+  // const { deleteHandler } = useDeleteAction({
+  //   deleteFn: hotelBackEnd.delete,
+  //   apiEndpoint: '/roomTypes',
+  //   title: 'Room Type'
+  // });
 
   const columnHelper = createColumnHelper();
 
@@ -30,22 +35,38 @@ export const RoomTypeListComp = () => {
       header: () => <span>Action</span>,
       cell: rowActionFn
     })
-    // { id: 'countryName', header: () => <span>Country</span> },
   ];
 
   function rowActionFn({ row }) {
     const navigate = useNavigate();
     return (
-      <EditAction
-        onCLick={() => {
-          navigate('/room-type', {
-            state: {
-              id: row.original?.id,
-              data: row.original
-            }
-          });
-        }}
-      />
+      <div className="d-flex gap-1 justify-content-center">
+        <EditAction
+          onCLick={() => {
+            navigate('/room-type', {
+              state: {
+                id: row.original?.id,
+                data: row.original
+              }
+            });
+          }}
+        />
+        {/* <div
+          className="d-flex gap-1 justify-content-center "
+          onClick={() => deleteHandler(row.original?.id)}>
+          <OverlayTrigger
+            placement="top"
+            overlay={
+              <Tooltip placement="top" className="in" id="tooltip-top">
+                Delete
+              </Tooltip>
+            }>
+            <button className="btn btn-danger shadow btn-xs sharp">
+              <i className="fa fa-trash"></i>
+            </button>
+          </OverlayTrigger>
+        </div> */}
+      </div>
     );
   }
 

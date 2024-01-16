@@ -6,7 +6,7 @@ import * as yup from 'yup';
 import { CreateOrBackToList } from '../../../shared/components/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomInput } from '../../../shared/hook-form-components';
-import CustomToggleButton from '../../../shared/hook-form-components/CustomToggleButton';
+import CustomCheck from '../../../shared/hook-form-components/CustomCheck';
 import { useHotelPost, useHotelPut } from '../../api/hotelQueryClient';
 
 export const PropertyTypeSetupComp = () => {
@@ -28,20 +28,24 @@ export const PropertyTypeSetupComp = () => {
     }
   }, [routerState?.id]);
 
+  useEffect(() => {
+    if (states.updateId) {
+      refillForm();
+    }
+  }, [states.updateId]);
+
   const { control, reset, handleSubmit, setValue } = useForm({
     mode: 'all',
     defaultValues: {
-      propertyTypeName: '',
+      name: '',
       description: '',
-      status: true
+      isActive: true
     },
     resolver: yupResolver(
       yup.object().shape({
-        propertyTypeName: yup
-          .string()
-          .required('Property type name is required'),
+        name: yup.string().required('Property type name is required'),
         description: yup.string().notRequired(),
-        status: yup.boolean().required('Property type status is required')
+        isActive: yup.boolean().required('Property type status is required')
       })
     )
   });
@@ -53,9 +57,9 @@ export const PropertyTypeSetupComp = () => {
   );
 
   function refillForm() {
-    setValue('propertyTypeName', states.formState?.propertyTypeName);
+    setValue('name', states.formState?.name);
     setValue('description', states.formState?.description);
-    setValue('status', states.formState?.status);
+    setValue('isActive', states.formState?.isActive);
   }
 
   function resetUpdateMode() {
@@ -90,7 +94,7 @@ export const PropertyTypeSetupComp = () => {
                 <div className="col-lg-6 mb-sm-3">
                   <CustomInput
                     control={control}
-                    name="propertyTypeName"
+                    name="name"
                     placeholder="Enter property type name"
                     label="Property Type"
                   />
@@ -114,10 +118,14 @@ export const PropertyTypeSetupComp = () => {
 
               <div className="row mb-3">
                 <div className="col-lg-6 mb-sm-3">
-                  <CustomToggleButton
+                  <CustomCheck
                     control={control}
-                    name="status"
+                    name="isActive"
                     label="Status"
+                    type="switch"
+                    defaultValue={true}
+                    options={[{ label: '', value: true }]}
+                    inlineLabel
                   />
                 </div>
                 <div className="col-lg-6 mb-sm-3"></div>
