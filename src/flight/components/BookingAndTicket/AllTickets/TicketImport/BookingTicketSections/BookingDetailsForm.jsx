@@ -22,7 +22,7 @@ const BookingDetailsForm = ({
       `/api/AllTicket/GetDropdownForInvoice?BookingId=${ticketInfo?.bookingId}&NextActionId=2`
     ],
     {
-      enabled: isReissue && ticketInfo?.bookingId && ticketInfo?.isDraftData
+      enabled: isReissue && !ticketInfo?.isDraftData
     }
   );
 
@@ -65,7 +65,8 @@ const BookingDetailsForm = ({
       controller: ReactSelectInputController,
       hideField: !(isReissue && !ticketInfo?.isDraftData),
       props: {
-        options: invoiceDropdown
+        options: invoiceDropdown,
+        isMulti: true
       }
     }
   ];
