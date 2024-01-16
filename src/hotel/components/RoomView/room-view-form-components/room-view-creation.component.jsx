@@ -240,7 +240,6 @@ export const RoomViewCreation = ({
                   handleSearch={(value, action) => setInheritFromText(value)}
                 /> */}
                 <CustomInput
-                  isRequired
                   name="description"
                   control={control}
                   label="Description"
