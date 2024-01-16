@@ -133,7 +133,7 @@ const RoomViewList = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/country-visa-service', {
+              navigate('/room-view-setup', {
                 state: {
                   // inquiryId: row?.original?.inquiryId,
                   inheritFromId: row?.original?.id
@@ -262,14 +262,14 @@ const RoomViewList = () => {
     <Fragment>
       <TourPageTitle
         activeMenu={'Room View List'}
-        motherMenu="Visa Service"
+        motherMenu="hotel service"
         pageContent={'Visa Service List : Visa Service'}
       />
 
       <div className="d-flex justify-content-end gap-2 mb-4">
         <button
           className="btn btn-secondary"
-          onClick={() => navigate('/country-visa-service')}>
+          onClick={() => navigate('/room-view-setup')}>
           Create
         </button>
         <button
@@ -319,7 +319,7 @@ const RoomViewList = () => {
                   <CustomSelect
                     control={control}
                     name="service"
-                    label="Visa Service Name"
+                    label="Visa Service Name Test"
                     options={services}
                     inlineLabel={false}
                     isMultiSelect

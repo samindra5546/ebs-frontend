@@ -2,8 +2,8 @@ import React, { Fragment, useRef, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import { VisaServiceCreationStepOne } from './form-step-components/visa-service-creation-step-one.component';
-import { VisaServiceCreationStepTwo } from './form-step-components/visa-service-creation-step-two.component';
+import { RoomViewCreationStepOne } from './room-view-form-step-components/room-view-creation-step-one.component';
+import { VisaServiceCreationStepTwo } from '../../../visa/components/visa-service-creation-setup/form-step-components/visa-service-creation-step-two.component';
 import { useLocation } from 'react-router-dom';
 
 const COLOR_CODE = '#362465';
@@ -46,7 +46,7 @@ export const RoomViewSetup = () => {
   };
 
   const stepForms = [
-    <VisaServiceCreationStepOne
+    <RoomViewCreationStepOne
       state={state}
       key={0}
       formData={formData}
@@ -71,18 +71,18 @@ export const RoomViewSetup = () => {
       <TourPageTitle
         activeMenu={
           !visaService?.id
-            ? 'Visa Service List / Country Wise Visa Service Creation'
-            : 'Visa Service List / Country Wise Visa Service Update'
+            ? 'hotel-room-view-list / Room View Creation'
+            : 'hotel-room-view-list / Room View Update'
         }
-        motherMenu="Visa Service"
+        motherMenu="hotel service"
       />
       <div className="mb-4">
-        <CreateOrBackToList path="/visa-service-list" title="Back to List" />
+        <CreateOrBackToList path="/hotel-room-view-list" title="Back to List" />
       </div>
 
       <div className="d-flex justify-content-between mb-3 gap-3">
         <div>
-          <h2>Country Wise Visa Service Creation</h2>
+          <h2>Room View Creation</h2>
         </div>
         <StepCountComponent
           stepData={stepData}
