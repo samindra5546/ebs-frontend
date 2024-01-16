@@ -150,7 +150,8 @@ const GroupFareBookings = () => {
       label: 'Class'
     },
     {
-      field: 'supplierName'
+      field: 'supplierName',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'netInvoiceAmount',
