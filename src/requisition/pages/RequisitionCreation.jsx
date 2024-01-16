@@ -71,27 +71,21 @@ const FORM_FIELDS = [
     label: "Remarks",
     placeholder: 'Remarks',
   },
-  // Attachment
-  {
-    type: 'text',
-    name: "attachment",
-    label: "Attachment",
-    placeholder: 'Attachment',
-  },
   // NotifyTo 
   {
     label: 'Notify to',
     name: 'notifyTo',
-    type: 'autocomplete',
+    type: 'dropdown',
     // inputDisable: true,
-    dataLabel: 'notifyTo',
-    dataValue: 'notifyTo',
+    // async url option
+    dataLabel: 'name',
+    dataValue: 'id',
     placeholder: 'Enter Email',
     required: true
   },
   // ApprovedBy
   {
-    label: 'ApprovedBy',
+    label: 'Approved By',
     name: 'approvedBy',
     type: 'autocomplete',
     // inputDisable: true,
@@ -107,6 +101,13 @@ const FORM_FIELDS = [
     label: "Approved Date",
     placeholder: "Approved Date",
     required: true,
+  },
+  // Attachment
+  {
+    type: 'text',
+    name: "attachment",
+    label: "Attachment",
+    placeholder: 'Attachment',
   },
 ];
 

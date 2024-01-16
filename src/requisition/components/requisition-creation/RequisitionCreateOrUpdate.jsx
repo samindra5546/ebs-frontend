@@ -1,15 +1,36 @@
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import { Fragment, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Table } from 'react-bootstrap';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
-import CurrencyList from "../../../accounting/utils/CurrencyList.json"
+import useGET from '../../hooks/useGet';
+import { API } from '../../api/endpoints';
+import Select from 'react-select';
+import { CustomAttachment } from '../CustomAttachment';
 
 export default function RequisitionCreateOrUpdate({ formFields }) {
   const [showModal, setShowModal] = useState(false);
+
+  // data fetching
+  const {
+    data: currencyDropdownData,
+    isLoading: currencyDropdownLoading
+  } = useGET({
+    apiEndpoint: API.GET_CURRENCY_INFORMATION_DROPDOWN__URL
+  })
+
+  const _options = [
+    { id: 1, name: 'mehedi.nabil@gmail.com', code: 'mng' },
+    { id: 2, name: 'mehedi.nabil@technonext.com', code: 'mnt' },
+  ].map((option) => {
+    return {
+      label: option?.name,
+      value: option?.id,
+    }
+  });
 
   // form hook
   const {
@@ -27,7 +48,16 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
       requisitionDetails: [{
         itemDescription: '',
         amount: 0,
-        currency: "BDT"
+        currencyId: currencyDropdownData?.data?.[0]?.id,
+        currency: currencyDropdownData?.data?.[0]?.code,
+        currencyName: currencyDropdownData?.data?.[0]?.name,
+      }]
+    },
+    values: {
+      requisitionDetails: [{
+        currencyId: currencyDropdownData?.data?.[0]?.id,
+        currency: currencyDropdownData?.data?.[0]?.code,
+        currencyName: currencyDropdownData?.data?.[0]?.name,
       }]
     }
   });
@@ -47,12 +77,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
     name: 'requisitionDetails'
   });
 
-  const currencyData = Object.entries(CurrencyList).map(([code, name]) => ({
-    name: name,
-    code: code
-  }));
-
-  console.log('currencyData: ', currencyData);
+  console.log('dat: ', currencyDropdownData?.data?.[0]?.code);
 
   return (
     <div className="card-body">
@@ -60,42 +85,88 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="row p-0 m-0">
             {
-              formFields?.map((field) => (
+              formFields?.map((formField) => (
                 <div
-                  key={field?.name}
+                  key={formField?.name}
                   className='col-xs-12 col-lg-6'>
-                  <div className="position-relative">
-                    <CommonInputFields
-                      control={control}
-                      type={field?.type}
-                      name={field?.name}
-                      label={field?.label}
-                      placeholder={field?.placeholder}
-                      options={field?.options}
-                      disabled={field?.disabled}
-                      errors={errors}
-                      {...field}
-                    />
-                    {(field?.name === 'notifyTo' ||
-                      field?.name === 'approvedBy') &&
-                      <Button
-                        className="position-absolute top-0 p-2"
-                        variant="outline-primary"
-                        style={{ right: 0 }}>
-                        <BiSearch
-                          size={25}
-                          onClick={() => {
-                            setShowModal(true);
+                  <div className="">
+                    {((formField?.name === 'approvedBy') ||
+                      (formField?.name === 'notifyTo')) ?
+                      <div className="form-group mb-3 row mb-3">
+                        <label
+                          className="col-lg-4 col-form-label mt-0"
+                          htmlFor={formField?.name}>
+                          {formField?.label}
+                          
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+
+                        <div className="col-lg-8">
+                        <Controller
+                          className="form-control"
+                          style={{
+                            border: '1px solid #FFFFFF'
                           }}
+                          name={formField?.name}
+                          {...register(formField?.name, {
+                            required: true
+                          })}
+                          control={control}
+                          render={({ field }) => (
+                            <Select
+                              className='fs-5'
+                              placeholder={`Select ${formField?.label}`}
+                              closeMenuOnSelect={false}
+                              isMulti
+                              options={_options}
+                              {...field}
+                            />
+                          )}
                         />
-                      </Button>
-                    }
-                    { }
+                        </div>
+                      </div>
+                      :
+                      formField?.name === 'attachment' ? 
+                      
+                      <div className="form-group mb-3 row mb-3">
+                        <label
+                          className="col-lg-4 col-form-label mt-0"
+                          htmlFor={formField?.name}>
+                          {formField?.label}
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+
+                          <div className="col-lg-8">
+                            <CustomAttachment
+                              control={control}
+                              multiple={true}
+                              lenghtInfo={`(Width: 250px X Height: 250px)`}
+                              aspectRatioInfo={'100/100'}
+                              registerName={'image'}
+                              registerpath={(v) =>
+                                setValue(`image.path`, v?.path)
+                              }
+                            />
+                          </div>
+                      </div>
+                      : 
+                      <CommonInputFields
+                        control={control}
+                        type={formField?.type}
+                        name={formField?.name}
+                        label={formField?.label}
+                        placeholder={formField?.placeholder}
+                        options={formField?.options}
+                        disabled={formField?.disabled}
+                        errors={errors}
+                        {...formField}
+                      />}
                   </div>
                 </div>
               ))
             }
           </div>
+          
           <div className="row">
             <Table
               className='table m-0 table-borderless table-responsive'
@@ -105,8 +176,8 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                   <th>SL</th>
                   <th>Item Description</th>
                   <th>Amount</th>
-                  <th style={{width: '200px'}}>Currency</th>
-                  <th className='text-center' style={{width: '100px'}}>Action</th>
+                  <th style={{ width: '200px' }}>Currency</th>
+                  <th className='text-center' style={{ width: '100px' }}>Action</th>
                 </tr>
               </thead>
 
@@ -114,24 +185,24 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                 {fields.map((item, index) => {
                   return (
                     <tr key={item.id} >
-                      <td 
-                      className='fs-5'
-                      style={{ 
-                        maxWidth: '3rem', 
-                        whiteSpace: 'nowrap',
-                        marginTop: '-20px',
-                      }}>
+                      <td
+                        className='fs-5'
+                        style={{
+                          maxWidth: '3rem',
+                          whiteSpace: 'nowrap',
+                          marginTop: '-20px',
+                        }}>
                         {index + 1}
                       </td>
 
                       {/* item description */}
                       <td>
-                          <CommonInputFields
-                            control={control}
-                            type={'text'}
-                            name={`requisitionDetails.${index}.itemDescription`}
-                            errors={errors}
-                          />
+                        <CommonInputFields
+                          control={control}
+                          type={'text'}
+                          name={`requisitionDetails.${index}.itemDescription`}
+                          errors={errors}
+                        />
 
                         {errors?.requisitionDetails && (
                           <div
@@ -155,58 +226,57 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                       </td>
 
                       {/* currency */}
-                      <td style={{width: '200px'}}>
+                      <td style={{ width: '200px' }}>
                         <CommonInputFields
                           control={control}
                           type={'dropdown'}
                           name={`requisitionDetails.${index}.currency`}
                           placeholder={'Select Currency'}
-                          options={currencyData}
-                          disabled={true}
-                          dataLabel={'code'}
+                          options={currencyDropdownData?.data}
+                          dataLabel='code'
                           dataValue='code'
-                          getSelectedValue={'BDT'}
+                          disabled={true}
                           errors={errors}
                         />
                       </td>
 
                       <td
-                        style={{width: '100px'}}
+                        style={{ width: '100px' }}
                       >
-                         <div 
-                        className={"d-flex justify-content-center align-items-center gap-2"} style={{marginTop: -10}}>
-                          <button 
-                          className='bg-white'
-                          disabled={fields.length < 2}
-                          onClick={() => remove(index)}
+                        <div
+                          className={"d-flex justify-content-center align-items-center gap-2"} style={{ marginTop: -10 }}>
+                          <button
+                            className='bg-white'
+                            disabled={fields.length < 2}
+                            onClick={() => remove(index)}
                           >
-                         <MdRemoveCircle
-                            style={{
-                              fontSize: '30px',
-                              color: fields.length < 2 ? 'gray' : 'red'
-                            }}
-                          />
-                         </button>
+                            <MdRemoveCircle
+                              style={{
+                                fontSize: '30px',
+                                color: fields.length < 2 ? 'gray' : 'red'
+                              }}
+                            />
+                          </button>
 
-                         <button 
-                         className='bg-white'
-                         onClick={() => {
-                          append({
-                            itemDescription: "",
-                            amount: 0,
-                            currency: "BDT"
-                          });
-                        }}
-                         >
-                         <MdAddCircle
-                            style={{
-                              width: '30px',
-                              height: '30px',
-                              color: 'green'
-
+                          <button
+                            className='bg-white'
+                            onClick={() => {
+                              append({
+                                itemDescription: "",
+                                amount: 0,
+                                currency: currencyDropdownData?.data?.[0]?.code
+                              });
                             }}
-                          />
-                         </button>
+                          >
+                            <MdAddCircle
+                              style={{
+                                width: '30px',
+                                height: '30px',
+                                color: 'green'
+
+                              }}
+                            />
+                          </button>
                         </div>
                       </td>
                     </tr>
