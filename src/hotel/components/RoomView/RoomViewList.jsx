@@ -174,53 +174,6 @@ const RoomViewList = () => {
         </>
       )
     }),
-    // columnHelper.accessor('visaMode', {
-    //   header: () => <span>Visa Mode</span>
-    // }),
-    // columnHelper.accessor('visaType', {
-    //   header: () => <span>Visa Type</span>,
-    //   cell: (props) => <>{props.getValue()}</>
-    // }),
-    // columnHelper.accessor('visaEntryType', {
-    //   header: () => <span>Entry Type</span>,
-    //   cell: (props) => <>{props.getValue()}</>
-    // }),
-    // columnHelper.accessor('validity', {
-    //   header: () => <span>Validity</span>,
-    //   cell: (props) => <>{props.getValue()}</>
-    // }),
-    // columnHelper.accessor('maxStay', {
-    //   header: () => <span>Maximum Stay</span>,
-    //   cell: (props) => <>{props.getValue()}</>
-    // }),
-    // columnHelper.accessor('processingTime', {
-    //   header: () => <span>Processing Time</span>,
-    //   cell: (p) => (
-    //     <>
-    //       <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-    //         {p.getValue()}
-    //       </div>
-    //     </>
-    //   )
-    // }),
-    // columnHelper.accessor('visaFeePerPerson', {
-    //   header: () => <span>Visa Fee</span>,
-    //   cell: (props) => <>{props.getValue()}</>
-    // }),
-    // columnHelper.accessor('serviceChargePerPerson', {
-    //   header: () => <span>Service Charge</span>,
-    //   cell: (props) => <>{props.getValue()}</>
-    // }),
-    // columnHelper.accessor('salesChannel', {
-    //   header: () => <span>Sales Channel</span>,
-    //   cell: (p) => (
-    //     <>
-    //       <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-    //         {p.getValue()}
-    //       </div>
-    //     </>
-    //   )
-    // }),
     columnHelper.accessor('isActive', {
       header: () => <span>Status</span>,
       cell: (props) => (

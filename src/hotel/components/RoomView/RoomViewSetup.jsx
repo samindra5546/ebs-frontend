@@ -1,16 +1,8 @@
-import React, { Fragment, useRef, useState } from 'react';
-import { OverlayTrigger, Tooltip } from 'react-bootstrap';
+import React, { Fragment, useState } from 'react';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { RoomViewCreation } from './room-view-form-components/room-view-creation.component';
-import { VisaServiceCreationStepTwo } from '../../../visa/components/visa-service-creation-setup/form-step-components/visa-service-creation-step-two.component';
 import { useLocation } from 'react-router-dom';
-
-const COLOR_CODE = '#362465';
-// const stepData = [
-//   { id: 1, name: 'Step One', Description: 'Setup and Payment' },
-//   { id: 2, name: 'Step Two', Description: 'Guidelines' }
-// ];
 
 export const RoomViewSetup = () => {
   const { state } = useLocation();
@@ -21,34 +13,6 @@ export const RoomViewSetup = () => {
     description: '',
     isActive: true
   });
-  const [step, setStep] = useState(1);
-  const prevStep = () => {
-    setStep((current) => current - 1);
-  };
-  const nextStep = () => {
-    setStep((current) => current + 1);
-  };
-
-  const stepForms = [
-    <RoomViewCreation
-      state={state}
-      key={0}
-      formData={formData}
-      setFormData={setFormData}
-      nextStep={nextStep}
-    />,
-    <VisaServiceCreationStepTwo
-      state={state}
-      key={1}
-      formData={formData}
-      setFormData={setFormData}
-      prevStep={prevStep}
-    />
-  ];
-
-  const StepFormComponent = () => {
-    return stepForms[step - 1];
-  };
 
   return (
     <Fragment>
@@ -68,73 +32,14 @@ export const RoomViewSetup = () => {
         <div>
           <h2>Room View Creation</h2>
         </div>
-        {/* <StepCountComponent
-          stepData={stepData}
-          step={step}
-          setStep={setStep}
-          COLOR_CODE={COLOR_CODE}
-          isEditMode={!!visaService?.id}
-        /> */}
       </div>
       <div className="jodit-react-container">
-        <StepFormComponent />
+        <RoomViewCreation
+          state={state}
+          formData={formData}
+          setFormData={setFormData}
+        />
       </div>
     </Fragment>
-  );
-};
-
-const StepCountComponent = ({
-  stepData,
-  step,
-  setStep,
-  COLOR_CODE,
-  isEditMode
-}) => {
-  return (
-    <div className="d-flex mt-2 gap-3">
-      {stepData.map((item, index) => {
-        const isActive = isEditMode || item.id <= step;
-        return (
-          <div
-            key={index}
-            style={{ cursor: isActive ? 'pointer' : '' }}
-            onClick={() => isActive && setStep(item?.id)}>
-            <span
-              key={index}
-              style={{
-                width: '20px',
-                aspectRatio: 1,
-                backgroundColor: item.id <= step ? COLOR_CODE : 'white',
-                color: item.id <= step ? 'white' : 'gray',
-                borderRadius: '50%',
-                padding: '8px 14px',
-                fontWeight: 'bold'
-              }}>
-              {item.id}
-            </span>
-
-            <OverlayTrigger
-              placement="top"
-              overlay={
-                <Tooltip placement="top" className="in" id="tooltip-top">
-                  {' '}
-                  {item.Description}
-                </Tooltip>
-              }>
-              <span
-                style={{
-                  marginLeft: '10px',
-                  fontWeight: isActive ? 'bold' : 'normal'
-                }}>
-                {item.name}
-                <span className={`${step - 1 < index + 1 && 'invisible'} ms-1`}>
-                  &gt;
-                </span>
-              </span>
-            </OverlayTrigger>
-          </div>
-        );
-      })}
-    </div>
   );
 };

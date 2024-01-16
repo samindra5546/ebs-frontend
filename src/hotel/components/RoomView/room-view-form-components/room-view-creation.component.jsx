@@ -134,33 +134,6 @@ export const RoomViewCreation = ({
     }
   );
 
-  // const [isActive, totalChargePerPersonInWeb] = useWatch({
-  //   control,
-  //   name: ['isActive', 'totalChargePerPersonInWeb']
-  // });
-
-  // const feeDefaults = {
-  //   visaFeePerPerson: formData?.visaFeePerPerson ?? 0,
-  //   serviceChargePerPerson: formData?.serviceChargePerPerson ?? 0,
-  //   totalChargePerPersonInWeb: formData?.totalChargePerPersonInWeb ?? 0
-  // };
-  // const [feeValues, setFeeValues] = useState(feeDefaults);
-
-  // useEffect(() => {
-  //   const visaFeePerPerson = parseFloat(feeValues?.visaFeePerPerson) || 0;
-  //   const serviceChargePerPerson =
-  //     parseFloat(feeValues?.serviceChargePerPerson) || 0;
-
-  //   setFeeValues((prev) => ({
-  //     ...prev,
-  //     totalChargePerPersonInWeb: visaFeePerPerson + serviceChargePerPerson
-  //   }));
-  //   setValue(
-  //     'totalChargePerPersonInWeb',
-  //     visaFeePerPerson + serviceChargePerPerson
-  //   );
-  // }, [feeValues?.visaFeePerPerson, feeValues?.serviceChargePerPerson]);
-
   const onSubmit = (value) => {
     console.log(value, '777');
     // setFormData((prevFormData) => ({
@@ -189,16 +162,6 @@ export const RoomViewCreation = ({
           <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6 mb-sm-3">
-                {/* <CustomSelect
-                  isRequired
-                  name="visaCountryId"
-                  control={control}
-                  label="Room View Name"
-                  options={countryList?.map((country) => ({
-                    label: country?.name,
-                    value: country?.id
-                  }))}
-                /> */}
                 <CustomInput
                   isRequired
                   name="roomViewName"
@@ -209,15 +172,6 @@ export const RoomViewCreation = ({
               </div>
 
               <div className="col-lg-6 mb-sm-3">
-                {/* <CustomSearchable
-                  name="inheritFrom"
-                  control={control}
-                  placeholder="Write Inherit From - Visa Service Name"
-                  label="Description"
-                  options={inheritFromVisaNameList}
-                  handleChange={handleInheritFrom}
-                  handleSearch={(value, action) => setInheritFromText(value)}
-                /> */}
                 <CustomInput
                   name="description"
                   control={control}
@@ -227,114 +181,7 @@ export const RoomViewCreation = ({
               </div>
             </div>
 
-            {/* <div className="row mb-3">
-              <div className="col-xl-6 mb-sm-3">
-                <CustomInput
-                  isRequired
-                  name="visaServiceName"
-                  control={control}
-                  label="Visa Service Name"
-                  placeholder="Write Visa Service Name"
-                />
-              </div>
-              <div className="col-xl-6 mb-sm-3">
-                <CustomSelect
-                  isRequired
-                  placeholder="Select Mode"
-                  name="visaModeId"
-                  control={control}
-                  label="Visa Mode"
-                  options={visaModeList?.map((item) => ({
-                    label: item?.name,
-                    value: item?.id
-                  }))}
-                />
-              </div>
-            </div> */}
-
-            {/* <div className="row mb-3">
-              <div className="col-xl-6 mb-sm-3">
-                <CustomSelect
-                  isRequired
-                  placeholder="Select Visa Type"
-                  name="visaTypeId"
-                  control={control}
-                  label="Visa Type"
-                  options={visaTypeList?.map((item) => ({
-                    label: item?.name,
-                    value: item?.id
-                  }))}
-                />
-              </div>
-              <div className="col-xl-6 mb-sm-3">
-                <CustomSelect
-                  isRequired
-                  placeholder="Select Entry Type"
-                  name="visaEntryTypeId"
-                  control={control}
-                  label="Entry Type"
-                  options={entryTypeList?.map((item) => ({
-                    label: item?.name,
-                    value: item?.id
-                  }))}
-                />
-              </div>
-            </div> */}
-
-            {/* <div className="row mb-3">
-              <div className="col-xl-6 mb-sm-3">
-                <CustomInput
-                  isRequired
-                  name="validity"
-                  control={control}
-                  label="Validity (In Days)"
-                  placeholder="Write Validity"
-                />
-              </div>
-              <div className="col-xl-6 mb-sm-3">
-                <CustomInput
-                  isRequired
-                  name="maxStay"
-                  control={control}
-                  label="Maximum Stay (In Days)"
-                  placeholder="Write Maximum Stay"
-                />
-              </div>
-            </div> */}
-
-            {/* <div className="row mb-3">
-              <div className="col-xl-6 mb-sm-3">
-                <CustomInput
-                  isRequired
-                  name="processingTime"
-                  control={control}
-                  label="Processing Time (In Days)"
-                  placeholder="Write Processing Time"
-                />
-              </div>
-              <div className="col-xl-6 mb-sm-3">
-                <CustomSelect
-                  isRequired
-                  name="salesChannel"
-                  control={control}
-                  label="Sales Channel"
-                  placeholder="Select Sales Channel"
-                  options={salesChannelList?.map((item) => ({
-                    label: item?.name,
-                    value: item?.id
-                  }))}
-                />
-              </div>
-            </div> */}
             <div className="row mb-3">
-              {/* <div className="col-xl-6">
-                <CustomInput
-                  name="disclaimer"
-                  control={control}
-                  label="Disclaimer"
-                  placeholder="Write Disclaimer"
-                />
-              </div> */}
               <div className="col-xl-6">
                 <div className="text-nowrap d-flex gap-2 align-items-center">
                   <label
@@ -367,53 +214,6 @@ export const RoomViewCreation = ({
             {/* <DevTool control={control} placement="bottom-left" /> */}
           </div>
         </div>
-
-        {/* <div className="card">
-          <div className="card-header">
-            <h4 className="fw-bold">Payment Details</h4>
-          </div>
-          <div className="card-body">
-            <div
-              className="d-flex flex-column justify-content-end align-items-end gap-2 w-lg-50"
-              style={{ marginLeft: 'auto' }}>
-              <CustomAmountInput
-                control={control}
-                label="Visa Fee (Per Person)"
-                name="visaFeePerPerson"
-                onChange={(event, handler) => {
-                  setFeeValues((prev) => ({
-                    ...prev,
-                    visaFeePerPerson: event.target?.value
-                  }));
-                  handler(event);
-                }}
-                isRequired
-              />
-              <CustomAmountInput
-                control={control}
-                label="Service Charge (Per Person)"
-                name="serviceChargePerPerson"
-                onChange={(event, handler) => {
-                  setFeeValues((prev) => ({
-                    ...prev,
-                    serviceChargePerPerson: event.target?.value
-                  }));
-                  handler(event);
-                }}
-                isRequired
-              />
-              <CustomAmountInput
-                control={control}
-                label="Per Person price in Web :"
-                name="totalChargePerPersonInWeb"
-                defaultValue={0}
-                conditions={{ disabled: true, readOnly: true }}
-                isFormattedValue
-                isRequired
-              />
-            </div>
-          </div>
-        </div> */}
 
         <div className="d-flex justify-content-end gap-4">
           <Button
