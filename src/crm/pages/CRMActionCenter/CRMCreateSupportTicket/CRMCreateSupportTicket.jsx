@@ -203,6 +203,7 @@ const CRMCreateSupportTicket = () => {
                           id="val-customerEmail"
                           name="val-customerEmail"
                           placeholder="Enter customer email"
+                          disabled
                           {...register('email')}
                         />
                         {errors && (

@@ -1,0 +1,48 @@
+import React, { useState } from 'react';
+import Tab from 'react-bootstrap/Tab';
+import Tabs from 'react-bootstrap/Tabs';
+import GeneralSetup from './GeneralSetup';
+
+const Setup = () => {
+  const [activeTab, setActiveTab] = useState('general');
+  return (
+    <div>
+      <div className="d-flex justify-content-between align-items-center">
+        <h2>Inter Continental Dhaka</h2>
+      </div>
+      <Tabs
+        activeKey={activeTab}
+        defaultActiveKey={activeTab}
+        id="hotel-property"
+        onSelect={(k) => setActiveTab(k)}
+        className="mb-3"
+        color="secondary">
+        <Tab eventKey="dashboard" title="Dashboard">
+          Tab content for Dashboard
+        </Tab>
+        <Tab eventKey="general" title="General">
+          <div className="card">
+            <div className="card-body">
+              <GeneralSetup />
+            </div>
+          </div>
+        </Tab>
+        <Tab eventKey="facilities" title="Facilities">
+          Tab content for Facilities
+        </Tab>
+        <Tab eventKey="rooms" title="Rooms">
+          Tab content for Rooms
+        </Tab>
+        <Tab eventKey="photos" title="Photos">
+          Tab content for Photos
+        </Tab>
+        <Tab eventKey="policies" title="Policies">
+          Tab content for Policies
+        </Tab>
+      </Tabs>
+    </div>
+  );
+};
+
+export default Setup;
+

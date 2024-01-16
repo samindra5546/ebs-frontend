@@ -130,7 +130,6 @@ const HeroBanner = () => {
     setValue,
     clearErrors,
     setFocus,
-    // watch,
     control,
     reset,
     formState: { errors }
@@ -175,7 +174,6 @@ const HeroBanner = () => {
   const setFormValues = (data) => {
     setValue('headerText', data?.headerText);
     setValue('subText', data?.subText);
-    setValue('isActive', data?.isActive);
     setValue('image', data?.imageUrl);
     setValue('homeAdsImage', data?.homeAdsUrl);
     setValue('platformTypes', data.platformTypes);
@@ -298,37 +296,6 @@ const HeroBanner = () => {
                         </div>
                       </div>
 
-                      {/* supplier Status  */}
-                      <div className="form-group mb-3 row align-items-center">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive">
-                          Status
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              id="isActive"
-                              role="switch"
-                              className="form-check-input"
-                              type="checkbox"
-                              defaultChecked={true}
-                              {...register('isActive')}
-                            />
-                            <label
-                              htmlFor="isActive"
-                              className="form-check-label">
-                              Active
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isActive?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
                       {/* form actions */}
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
@@ -431,6 +398,7 @@ const HeroBanner = () => {
                   clearErrors={clearErrors}
                   reset={reset}
                   size={size}
+                  heroBannerId={heroBannerId}
                   setHeroBannerId={setHeroBannerId}
                   page={page}
                 />
@@ -444,3 +412,4 @@ const HeroBanner = () => {
 };
 
 export default HeroBanner;
+

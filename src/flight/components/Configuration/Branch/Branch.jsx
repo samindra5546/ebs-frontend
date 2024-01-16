@@ -469,6 +469,7 @@ const Branch = () => {
                 branchUpdateHandler={branchUpdateHandler}
                 refetch={refetch}
                 reset={reset}
+                branchId={branchId}
                 setBranchId={setBranchId}
               />
             </div>

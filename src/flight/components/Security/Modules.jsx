@@ -226,6 +226,7 @@ const Modules = () => {
                 allModulesLoading={allModulesLoading}
                 refetch={refetch}
                 reset={reset}
+                moduleId={moduleId}
                 setModuleId={setModuleId}
               />
             </div>

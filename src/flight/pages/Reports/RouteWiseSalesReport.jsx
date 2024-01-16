@@ -97,7 +97,6 @@ const RouteWiseSalesReport = () => {
     }
   };
 
-
   const totalSalesAmount = allRoutesReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainSalesAmount = data?.salesAmount;
@@ -457,5 +456,3 @@ const RouteWiseSalesReport = () => {
 };
 
 export default RouteWiseSalesReport;
-
-

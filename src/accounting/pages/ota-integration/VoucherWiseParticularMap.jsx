@@ -21,7 +21,7 @@ const {
   DROPDOWN_FOR_VOUCHER_TYPES_MAP_API
 } = API;
 
-const { INTEGRATION_TITLE_TXT, VOUCHER_WISE_PARTICULAR_MAP_TXT } =
+const { INTEGRATION_TITLE_TXT, VOUCHER_WISE_PARTICULAR_MAP_TXT, VOUCHER_WISE_PARTICULAR_MAP_LIST_TXT, VOUCHER_WISE_PARTICULAR_MAP_CREATE_TXT } =
   BREADCRUMB_TEXT.otaIntegration;
 
 // table headers
@@ -213,7 +213,7 @@ const VoucherWiseParticularMap = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={VOUCHER_WISE_PARTICULAR_MAP_TXT}
+              title={addbtn ? VOUCHER_WISE_PARTICULAR_MAP_CREATE_TXT : VOUCHER_WISE_PARTICULAR_MAP_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

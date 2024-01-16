@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useMemo } from 'react';
 import FormLabel from '../components/FormLabel';
 import { Controller } from 'react-hook-form';
 import { numberFormat } from '../utils/numberFormat';
@@ -17,26 +17,27 @@ const CustomInput = ({
   isMultiline = false,
   isFormattedValue = false,
   inlineLabel = true,
-  labelCls = '',
-  fieldCls = ''
+  isNumberLeftAlign = false,
+  position = '4/8' // 4 columns for label & 8 columns for field
 }) => {
+  const positionValue = useMemo(() => {
+    const arr = position?.split('/');
+    if (arr.length != 2) {
+      arr[1] = 12 - Number(arr[0]);
+    }
+    return arr;
+  }, [position]);
   return (
-    <div className="row align-items-center">
-      {!hideLabel && (
+    <div className="row justify-content-between align-items-center">
+      {(!hideLabel || !label) && (
         <div
-          className={
-            labelCls ? labelCls : inlineLabel ? 'col-lg-4' : 'col-lg-12'
-          }>
+          className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
           <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
       <div
         className={
-          fieldCls
-            ? fieldCls
-            : inlineLabel && !hideLabel
-            ? 'col-lg-8'
-            : 'col-lg-12'
+          inlineLabel && !hideLabel ? `col-lg-${positionValue[1]}` : 'col-lg-12'
         }>
         <Controller
           name={name}
@@ -60,7 +61,11 @@ const CustomInput = ({
                   type={type}
                   className={`form-control ${
                     error?.message && 'border-danger'
-                  } ${type === 'number' && 'text-end'}`}
+                  } ${
+                    type === 'number' && !isNumberLeftAlign
+                      ? 'text-end'
+                      : 'text-start'
+                  }`}
                   placeholder={placeholder}
                 />
               ) : (

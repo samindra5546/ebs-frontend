@@ -23,11 +23,9 @@ import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.comp
 import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import {
-  getAdultsArray,
   getChildAgesArray,
-  getChildrenArray,
-  getInfantArray,
   getPackageBookingFormSchema,
+  getTravelerArray,
   packageBookingFormDefaultValues,
   resetTourPackageFormFields,
   setPackageBookingForm,
@@ -37,6 +35,7 @@ import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
+import { DevTool } from '@hookform/devtools';
 
 export const BookingFormBody = ({
   inquiryId,
@@ -100,12 +99,12 @@ export const BookingFormBody = ({
     tourCode,
     inquiryLocation,
     discountType,
-    adultInformation,
-    childInformation,
-    infantInformation,
+    travelerInformation,
+    // adultInformation,
+    // childInformation,
+    // infantInformation,
     defaultMarkupType,
-    currentMarkupType,
-    journeyDate
+    currentMarkupType
   ] = useWatch({
     control,
     name: [
@@ -116,12 +115,12 @@ export const BookingFormBody = ({
       'tourCode',
       'inquiryLocation',
       'discountType',
-      'adultInformation',
-      'childInformation',
-      'infantInformation',
+      'travelerInformation',
+      // 'adultInformation',
+      // 'childInformation',
+      // 'infantInformation',
       'defaultMarkupType',
-      'currentMarkupType',
-      'journeyDate'
+      'currentMarkupType'
     ]
   });
 
@@ -251,25 +250,16 @@ export const BookingFormBody = ({
   ]);
 
   const {
-    fields: adults,
-    append: appendAdult,
-    remove: removeAdult
-  } = getAdultsArray(control);
-  const {
-    fields: children,
-    append: appendChild,
-    remove: removeChild
-  } = getChildrenArray(control);
+    fields: travelers,
+    append: appendTraveler,
+    remove: removeTraveler
+  } = getTravelerArray(control);
+
   const {
     fields: childAges,
     append: appendChildAge,
     remove: removeChildAge
   } = getChildAgesArray(control);
-  const {
-    fields: infants,
-    append: appendInfant,
-    remove: removeInfant
-  } = getInfantArray(control);
 
   const [travelerAddPanelOpenStatus, setTravelerAddPanelOpenStatus] =
     useState(false);
@@ -343,7 +333,7 @@ export const BookingFormBody = ({
       setNonInputVariables((prev) => ({
         ...prev,
         isPackageActivityBased: fetchedFormData?.activity === 1 ? true : false,
-        noOfTravelers: fetchedFormData?.noOfTravellers || 1,
+        noOfTravelers: fetchedFormData?.noOftravelers || 1,
         noOfAdults: fetchedFormData?.noOfAdults || 1,
         noOfChilds: fetchedFormData?.noOfChilds || 0,
         noOfInfants: fetchedFormData?.noOfInfants || 0
@@ -377,80 +367,28 @@ export const BookingFormBody = ({
 
   // Submit Function
   const onSubmit = handleSubmit((data) => {
-    const adultListProcessed = [];
+    const travelerListProcessed = [];
 
-    data?.adultInformation?.forEach((adult) => {
+    data?.travelerInformation?.forEach((traveler) => {
       if (
-        adult?.age ||
-        adult?.emailAddress ||
-        adult?.gender ||
-        adult?.nidCardNumber ||
-        adult?.mobileNumber ||
-        adult?.name
+        traveler?.age ||
+        traveler?.emailAddress ||
+        traveler?.gender ||
+        traveler?.nidCardNumber ||
+        traveler?.mobileNumber ||
+        traveler?.name
       ) {
-        const payloadAdult = {
-          age: adult?.age,
-          email: adult?.emailAddress,
-          gender: adult?.gender || null,
-          identityInformation: adult?.nidCardNumber,
-          mobileNumber: adult?.mobileNumber,
-          name: adult?.name
+        const payloadTraveler = {
+          age: traveler?.age,
+          email: traveler?.emailAddress,
+          gender: traveler?.gender || null,
+          identityInformation: traveler?.nidCardNumber,
+          mobileNumber: traveler?.mobileNumber,
+          name: traveler?.name
         };
-        adultListProcessed?.push(payloadAdult);
+        travelerListProcessed?.push(payloadTraveler);
       }
     });
-
-    const childListProcessed = [];
-
-    data?.childInformation?.forEach((child) => {
-      if (
-        child?.age ||
-        child?.emailAddress ||
-        child?.gender ||
-        child?.nidCardNumber ||
-        child?.mobileNumber ||
-        child?.name
-      ) {
-        const payloadChild = {
-          age: child?.age,
-          email: child?.emailAddress,
-          gender: child?.gender || null,
-          identityInformation: child?.nidCardNumber,
-          mobileNumber: child?.mobileNumber,
-          name: child?.name
-        };
-        childListProcessed?.push(payloadChild);
-      }
-    });
-
-    const infantListProcessed = [];
-
-    data?.infantInformation?.forEach((infant) => {
-      if (
-        infant?.age ||
-        infant?.emailAddress ||
-        infant?.gender ||
-        infant?.nidCardNumber ||
-        infant?.mobileNumber ||
-        infant?.name
-      ) {
-        const payloadChild = {
-          age: infant?.age,
-          email: infant?.emailAddress,
-          gender: infant?.gender || null,
-          identityInformation: infant?.nidCardNumber,
-          mobileNumber: infant?.mobileNumber,
-          name: infant?.name
-        };
-        infantListProcessed?.push(payloadChild);
-      }
-    });
-
-    const travelerListProcessed = [
-      ...adultListProcessed,
-      ...childListProcessed,
-      ...infantListProcessed
-    ];
 
     const childPolicyListProcessed = data?.childPolicies?.map(
       (policy) => policy.value
@@ -782,27 +720,25 @@ export const BookingFormBody = ({
   }, []);
 
   const handleTravelerAdd = () => {
-    const currentTipIndex =
-      childInformation?.length +
-      infantInformation?.length +
-      adultInformation?.length;
-    if (currentTipIndex < nonInputVariables?.noOfTravelers) {
-      if (childInformation?.length < nonInputVariables?.noOfChilds) {
-        appendChild(
-          fetchedFormData?.travellerInformation?.[currentTipIndex] || {},
-          { shouldFocus: false }
-        );
-        // handleChildAddRemove();
-      } else if (infantInformation?.length < nonInputVariables?.noOfInfants) {
-        appendInfant(
-          fetchedFormData?.travellerInformation?.[currentTipIndex] || {},
-          { shouldFocus: false }
-        );
-      } else if (adultInformation?.length < nonInputVariables?.noOfAdults) {
-        appendAdult(
-          fetchedFormData?.travellerInformation?.[currentTipIndex] || {},
-          { shouldFocus: false }
-        );
+    if (travelerInformation?.length < nonInputVariables?.noOfTravelers) {
+      if ('travellerInformation' in fetchedFormData) {
+        const travelerToAdd =
+          fetchedFormData?.travellerInformation?.[travelerInformation?.length];
+
+        if (travelerToAdd) {
+          const travelerProcessed = {
+            name: travelerToAdd?.name,
+            mobileNumber: travelerToAdd?.mobileNumber,
+            emailAddress: travelerToAdd?.email,
+            nidCardNumber: travelerToAdd?.identityInformation,
+            age: travelerToAdd?.age,
+            gender: travelerToAdd?.gender?.value
+          };
+
+          appendTraveler(travelerProcessed, { shouldFocus: false });
+        } else {
+          appendTraveler({}, { shouldFocus: false });
+        }
       }
     }
   };
@@ -859,14 +795,6 @@ export const BookingFormBody = ({
                     />
                   </div>
                 </div>
-
-                {/* <TourDateInput
-                  isRequired
-                  name="bookingDate"
-                  label="Booking Date"
-                  register={register}
-                  errors={errors}
-                /> */}
 
                 <AppInput
                   isRequired
@@ -1070,17 +998,6 @@ export const BookingFormBody = ({
                     />
                   </div>
                 </div>
-
-                {/* <TourDateInput
-                  name="journeyDate"
-                  label="Journey Date"
-                  placeholder="Enter journey date"
-                  onChange={() => trigger('bookingDate')}
-                  min={dateFormatter(new Date())}
-                  isRequired
-                  register={register}
-                  errors={errors}
-                /> */}
 
                 <AppSelectControlled
                   items={packageModes}
@@ -1331,7 +1248,7 @@ export const BookingFormBody = ({
           </div>
         </div>
 
-        {adults.map((traveler, index) => (
+        {travelers?.map((traveler, index) => (
           <Fragment key={traveler.id}>
             {index !== 0 && <hr />}
             <div className="card-body">
@@ -1339,7 +1256,7 @@ export const BookingFormBody = ({
                 <button
                   type="button"
                   className="btn btn-danger shadow btn-xs sharp"
-                  onClick={() => removeAdult(index)}>
+                  onClick={() => removeTraveler(index)}>
                   <i className="fa fa-trash"></i>
                 </button>
               </div>
@@ -1348,7 +1265,7 @@ export const BookingFormBody = ({
                 <div className="row">
                   <div className="col-xl-6">
                     <AppArrayInput
-                      fieldName="adultInformation"
+                      fieldName="travelerInformation"
                       indexNumber={index}
                       propertyName="name"
                       label="Name"
@@ -1357,7 +1274,7 @@ export const BookingFormBody = ({
                       errors={errors}
                     />
                     <AppArrayInput
-                      fieldName="adultInformation"
+                      fieldName="travelerInformation"
                       indexNumber={index}
                       propertyName="mobileNumber"
                       label="Mobile Number"
@@ -1366,7 +1283,7 @@ export const BookingFormBody = ({
                       errors={errors}
                     />
                     <AppArrayInput
-                      fieldName="adultInformation"
+                      fieldName="travelerInformation"
                       indexNumber={index}
                       propertyName="emailAddress"
                       label="Email Address"
@@ -1377,7 +1294,7 @@ export const BookingFormBody = ({
                   </div>
                   <div className="col-xl-6">
                     <AppArrayInput
-                      fieldName="adultInformation"
+                      fieldName="travelerInformation"
                       indexNumber={index}
                       propertyName="age"
                       label="Age"
@@ -1386,7 +1303,7 @@ export const BookingFormBody = ({
                       errors={errors}
                     />
                     <AppArrayInput
-                      fieldName="adultInformation"
+                      fieldName="travelerInformation"
                       indexNumber={index}
                       propertyName="nidCardNumber"
                       label="NID Card Number"
@@ -1395,160 +1312,7 @@ export const BookingFormBody = ({
                       errors={errors}
                     />
                     <AppSelectControlled
-                      name={`adultInformation.${index}.gender`}
-                      items={genders}
-                      label="Gender"
-                      placeholder="Select gender"
-                      control={control}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Fragment>
-        ))}
-        {children.map((traveler, index) => (
-          <Fragment key={traveler.id}>
-            {index !== 0 && <hr />}
-            <div className="card-body">
-              <div className="d-flex justify-content-end align-items-center pb-4">
-                <button
-                  type="button"
-                  className="btn btn-danger shadow btn-xs sharp"
-                  onClick={() => removeChild(index)}>
-                  <i className="fa fa-trash"></i>
-                </button>
-              </div>
-
-              <div className="form-validation">
-                <div className="row">
-                  <div className="col-xl-6">
-                    <AppArrayInput
-                      fieldName="childInformation"
-                      indexNumber={index}
-                      propertyName="name"
-                      label="Name"
-                      placeholder="Traveler name here"
-                      register={register}
-                      errors={errors}
-                    />
-                    <AppArrayInput
-                      fieldName="childInformation"
-                      indexNumber={index}
-                      propertyName="mobileNumber"
-                      label="Mobile Number"
-                      placeholder="Traveler mobile number here"
-                      register={register}
-                      errors={errors}
-                    />
-                    <AppArrayInput
-                      fieldName="childInformation"
-                      indexNumber={index}
-                      propertyName="emailAddress"
-                      label="Email Address"
-                      placeholder="Traveler email address here"
-                      register={register}
-                      errors={errors}
-                    />
-                  </div>
-                  <div className="col-xl-6">
-                    <AppArrayInput
-                      fieldName="childInformation"
-                      indexNumber={index}
-                      propertyName="age"
-                      label="Age"
-                      placeholder="Traveler age here"
-                      register={register}
-                      errors={errors}
-                    />
-                    <AppArrayInput
-                      fieldName="childInformation"
-                      indexNumber={index}
-                      propertyName="nidCardNumber"
-                      label="NID Card Number"
-                      placeholder="Traveler NID card number here"
-                      register={register}
-                      errors={errors}
-                    />
-                    <AppSelectControlled
-                      name={`childInformation.${index}.gender`}
-                      items={genders}
-                      label="Gender"
-                      placeholder="Select gender"
-                      control={control}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Fragment>
-        ))}
-
-        {infants.map((traveler, index) => (
-          <Fragment key={traveler.id}>
-            {index !== 0 && <hr />}
-            <div className="card-body">
-              <div className="d-flex justify-content-end align-items-center pb-4">
-                <button
-                  type="button"
-                  className="btn btn-danger shadow btn-xs sharp"
-                  onClick={() => removeInfant(index)}>
-                  <i className="fa fa-trash"></i>
-                </button>
-              </div>
-
-              <div className="form-validation">
-                <div className="row">
-                  <div className="col-xl-6">
-                    <AppArrayInput
-                      fieldName="infantInformation"
-                      indexNumber={index}
-                      propertyName="name"
-                      label="Name"
-                      placeholder="Traveler name here"
-                      register={register}
-                      errors={errors}
-                    />
-                    <AppArrayInput
-                      fieldName="infantInformation"
-                      indexNumber={index}
-                      propertyName="mobileNumber"
-                      label="Mobile Number"
-                      placeholder="Traveler mobile number here"
-                      register={register}
-                      errors={errors}
-                    />
-                    <AppArrayInput
-                      fieldName="infantInformation"
-                      indexNumber={index}
-                      propertyName="emailAddress"
-                      label="Email Address"
-                      placeholder="Traveler email address here"
-                      register={register}
-                      errors={errors}
-                    />
-                  </div>
-                  <div className="col-xl-6">
-                    <AppArrayInput
-                      fieldName="infantInformation"
-                      indexNumber={index}
-                      propertyName="age"
-                      label="Age"
-                      placeholder="Traveler age here"
-                      register={register}
-                      errors={errors}
-                    />
-                    <AppArrayInput
-                      fieldName="infantInformation"
-                      indexNumber={index}
-                      propertyName="nidCardNumber"
-                      label="NID Card Number"
-                      placeholder="Traveler NID card number here"
-                      register={register}
-                      errors={errors}
-                    />
-                    <AppSelectControlled
-                      name={`infantInformation.${index}.gender`}
+                      name={`travelerInformation.${index}.gender`}
                       items={genders}
                       label="Gender"
                       placeholder="Select gender"
@@ -1990,6 +1754,15 @@ export const BookingFormBody = ({
                 <div className="col-12 mt-3">
                   <div className="form-group mb-3 row gap-2">
                     <div className="d-flex justify-content-end gap-1">
+                      {/* Test Button */}
+                      {/* <button
+                        className="btn btn-danger"
+                        onClick={() => {
+                          console.log(errors);
+                        }}>
+                        Errors
+                      </button> */}
+                      {/* Test Button */}
                       <button
                         type="submit"
                         className="btn btn-primary"
@@ -2001,8 +1774,8 @@ export const BookingFormBody = ({
                             ? 'Updating...'
                             : 'Update'
                           : tourPostLoading
-                          ? 'Saving...'
-                          : 'Save'}
+                            ? 'Saving...'
+                            : 'Save'}
                       </button>
 
                       {bookingId ? (
@@ -2036,7 +1809,7 @@ export const BookingFormBody = ({
           </div>
         </div>
       </div>
+      {/* <DevTool control={control} placement="bottom-left" /> */}
     </form>
   );
 };
-

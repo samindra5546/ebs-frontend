@@ -1,44 +1,59 @@
-.rs-custom-date-picker-date {
-  border: 1px solid $primary;
-  border-radius: 0.625rem;
-
-  .rs-input-group {
-    border: unset;
-
-    input {
-      border-radius: 0.625rem;
-      z-index: inherit !important;
-    }
-
-    &-addon {
-      z-index: inherit !important;
-    }
+.rs-custom-date-picker {
+  * {
+    font-size: 0.9rem !important;
   }
 
-  .rs-btn-disabled {
-    background-color: #e9ecef !important;
-  }
-
-  .rs-picker-toggle {
-    justify-content: start;
+  &-date {
+    display: block;
+    border: 1px solid $primary;
     border-radius: 0.625rem;
-    background-color: $white;
-    padding: 0.52rem 0.75rem;
-    height: 2.5rem !important;
 
-    &-placeholder,
-    &-value {
-      font-size: 14px;
+    .rs-input-group {
+      border: unset;
+
+      input {
+        border-radius: 0.625rem;
+      }
     }
-    &-value {
-      color: $black !important;
+
+    .rs-picker-toggle {
+      justify-content: start;
+      border-radius: 0.625rem;
+      background-color: $white;
+      padding: 0.52rem 0.75rem;
+      height: 2.5rem !important;
+
+      &-placeholder,
+      &-value {
+        font-weight: 400;
+      }
+
+      &-value {
+        color: $black !important;
+      }
+    }
+
+    .rs-picker-toggle-active {
+      background-color: $input-focus-bg;
+      box-shadow: 0 0 0 0.35rem rgba(149, 104, 255, 0.25) !important;
+      outline: 0;
     }
   }
 
-  .rs-picker-toggle-active {
-    background-color: $input-focus-bg;
-    box-shadow: 0 0 0 0.35rem rgba(149, 104, 255, 0.25) !important;
-    outline: 0;
+  &-disabled {
+    background-color: $input-disabled-bg !important;
+
+    .rs-input {
+      background-color: $input-disabled-bg !important;
+    }
+
+    .rs-input-group-addon {
+      cursor: not-allowed;
+    }
+
+    .rs-btn-disabled {
+      background-color: $input-disabled-bg !important;
+    }
   }
 }
 
@@ -56,7 +71,6 @@
 
     &-caret.rs-icon,
     &-clean.rs-btn-close {
-      z-index: 0;
       top: 10px;
       height: 18px;
       width: 18px;
