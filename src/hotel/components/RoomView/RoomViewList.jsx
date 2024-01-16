@@ -6,7 +6,10 @@ import {
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
-import { DeleteAction, EditAction } from '../../../shared/components/CustomTableActions';
+import {
+  DeleteAction,
+  EditAction
+} from '../../../shared/components/CustomTableActions';
 import { TableLoaderSkeleton } from '../../../tour/components/common/table';
 import { CustomVisaTableClient } from '../../../visa/components/common/CustomVisaTableClient';
 import { CiFilter } from 'react-icons/ci';
@@ -15,7 +18,6 @@ import FormLabel from '../../../tour/components/common/FormLabel';
 import { Controller, useForm } from 'react-hook-form';
 import { Button, Modal } from 'react-bootstrap';
 import { CustomSelect } from '../../../tour/components/hook-form-components';
-
 
 const RoomViewList = () => {
   const columnHelper = createColumnHelper();
@@ -153,7 +155,7 @@ const RoomViewList = () => {
 
   const VisaServiceColumns = [
     columnHelper.accessor('visaServiceName', {
-      header: () => <span>Visa Service Name</span>,
+      header: () => <span>Room View Name</span>,
       cell: (p) => (
         <>
           <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
@@ -163,7 +165,7 @@ const RoomViewList = () => {
       )
     }),
     columnHelper.accessor('visaCountry', {
-      header: () => <span>Country Name</span>,
+      header: () => <span>Description</span>,
       cell: (p) => (
         <>
           <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
@@ -172,53 +174,53 @@ const RoomViewList = () => {
         </>
       )
     }),
-    columnHelper.accessor('visaMode', {
-      header: () => <span>Visa Mode</span>
-    }),
-    columnHelper.accessor('visaType', {
-      header: () => <span>Visa Type</span>,
-      cell: (props) => <>{props.getValue()}</>
-    }),
-    columnHelper.accessor('visaEntryType', {
-      header: () => <span>Entry Type</span>,
-      cell: (props) => <>{props.getValue()}</>
-    }),
-    columnHelper.accessor('validity', {
-      header: () => <span>Validity</span>,
-      cell: (props) => <>{props.getValue()}</>
-    }),
-    columnHelper.accessor('maxStay', {
-      header: () => <span>Maximum Stay</span>,
-      cell: (props) => <>{props.getValue()}</>
-    }),
-    columnHelper.accessor('processingTime', {
-      header: () => <span>Processing Time</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
-    }),
-    columnHelper.accessor('visaFeePerPerson', {
-      header: () => <span>Visa Fee</span>,
-      cell: (props) => <>{props.getValue()}</>
-    }),
-    columnHelper.accessor('serviceChargePerPerson', {
-      header: () => <span>Service Charge</span>,
-      cell: (props) => <>{props.getValue()}</>
-    }),
-    columnHelper.accessor('salesChannel', {
-      header: () => <span>Sales Channel</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
-    }),
+    // columnHelper.accessor('visaMode', {
+    //   header: () => <span>Visa Mode</span>
+    // }),
+    // columnHelper.accessor('visaType', {
+    //   header: () => <span>Visa Type</span>,
+    //   cell: (props) => <>{props.getValue()}</>
+    // }),
+    // columnHelper.accessor('visaEntryType', {
+    //   header: () => <span>Entry Type</span>,
+    //   cell: (props) => <>{props.getValue()}</>
+    // }),
+    // columnHelper.accessor('validity', {
+    //   header: () => <span>Validity</span>,
+    //   cell: (props) => <>{props.getValue()}</>
+    // }),
+    // columnHelper.accessor('maxStay', {
+    //   header: () => <span>Maximum Stay</span>,
+    //   cell: (props) => <>{props.getValue()}</>
+    // }),
+    // columnHelper.accessor('processingTime', {
+    //   header: () => <span>Processing Time</span>,
+    //   cell: (p) => (
+    //     <>
+    //       <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
+    //         {p.getValue()}
+    //       </div>
+    //     </>
+    //   )
+    // }),
+    // columnHelper.accessor('visaFeePerPerson', {
+    //   header: () => <span>Visa Fee</span>,
+    //   cell: (props) => <>{props.getValue()}</>
+    // }),
+    // columnHelper.accessor('serviceChargePerPerson', {
+    //   header: () => <span>Service Charge</span>,
+    //   cell: (props) => <>{props.getValue()}</>
+    // }),
+    // columnHelper.accessor('salesChannel', {
+    //   header: () => <span>Sales Channel</span>,
+    //   cell: (p) => (
+    //     <>
+    //       <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
+    //         {p.getValue()}
+    //       </div>
+    //     </>
+    //   )
+    // }),
     columnHelper.accessor('isActive', {
       header: () => <span>Status</span>,
       cell: (props) => (
@@ -259,7 +261,7 @@ const RoomViewList = () => {
   return (
     <Fragment>
       <TourPageTitle
-        activeMenu={'Country Wise Visa Service List'}
+        activeMenu={'Room View List'}
         motherMenu="Visa Service"
         pageContent={'Visa Service List : Visa Service'}
       />
@@ -433,7 +435,7 @@ const RoomViewList = () => {
       <CustomVisaTableClient
         columns={VisaServiceColumns}
         data={searchData?.data ? searchData?.data : countryWiseVisaServiceList}
-        title="Country Wise Visa Service List"
+        title="Room View List"
       />
     </Fragment>
   );
