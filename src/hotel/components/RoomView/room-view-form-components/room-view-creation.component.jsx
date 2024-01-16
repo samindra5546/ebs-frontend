@@ -8,11 +8,11 @@ import {
 } from '../../../../tour/components/hook-form-components';
 import { Button } from 'react-bootstrap';
 import { useVisaQuery } from '../../../../visa/visa-api/visaQueryClient';
-import { schema } from './room-view-step-one-form-options';
+import { schema } from './room-view-form-options.';
 import CustomSearchable from '../../../../tour/components/hook-form-components/CustomSearchable';
 import { useDebounce } from '../../../../visa/hooks/useDebounce';
 
-export const RoomViewCreationStepOne = ({
+export const RoomViewCreation = ({
   formData,
   setFormData,
   nextStep,

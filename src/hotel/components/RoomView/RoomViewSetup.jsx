@@ -2,15 +2,15 @@ import React, { Fragment, useRef, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import { RoomViewCreationStepOne } from './room-view-form-step-components/room-view-creation-step-one.component';
+import { RoomViewCreation } from './room-view-form-components/room-view-creation.component';
 import { VisaServiceCreationStepTwo } from '../../../visa/components/visa-service-creation-setup/form-step-components/visa-service-creation-step-two.component';
 import { useLocation } from 'react-router-dom';
 
 const COLOR_CODE = '#362465';
-const stepData = [
-  { id: 1, name: 'Step One', Description: 'Setup and Payment' },
-  { id: 2, name: 'Step Two', Description: 'Guidelines' }
-];
+// const stepData = [
+//   { id: 1, name: 'Step One', Description: 'Setup and Payment' },
+//   { id: 2, name: 'Step Two', Description: 'Guidelines' }
+// ];
 
 export const RoomViewSetup = () => {
   const { state } = useLocation();
@@ -46,7 +46,7 @@ export const RoomViewSetup = () => {
   };
 
   const stepForms = [
-    <RoomViewCreationStepOne
+    <RoomViewCreation
       state={state}
       key={0}
       formData={formData}
@@ -84,13 +84,13 @@ export const RoomViewSetup = () => {
         <div>
           <h2>Room View Creation</h2>
         </div>
-        <StepCountComponent
+        {/* <StepCountComponent
           stepData={stepData}
           step={step}
           setStep={setStep}
           COLOR_CODE={COLOR_CODE}
           isEditMode={!!visaService?.id}
-        />
+        /> */}
       </div>
       <div className="jodit-react-container">
         <StepFormComponent />
