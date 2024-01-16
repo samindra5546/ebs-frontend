@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import Tree from 'rc-tree';
 import React, { useState } from 'react';
 import { Dropdown } from 'react-bootstrap';
-import TicketHistoryDetailsPopup from './Popups/TicketHistoryDetailsPopup';
 import CustomLoading from '../../../SharedLayouts/CustomLoading';
+import TicketHistoryDetailsPopup from './Popups/TicketHistoryDetailsPopup';
 
 // convert Data to tree node for rc tree
 const convertToTreeNode = (data = [], parentKey = 0) => {
@@ -48,6 +48,9 @@ const TicketHistoryTreeView = ({ bookingId }) => {
       enabled: !!bookingId
     }
   );
+
+  console.log(bookingId);
+
   // tree data function invoke
   const treeDataNodes = convertToTreeNode(
     ticketHistoryData?.bookingHistoryChild
