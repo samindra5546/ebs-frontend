@@ -76,7 +76,9 @@ const LocationSetup = () => {
       localLanguage: '',
       weather: '',
       latitude: '',
-      longitude: ''
+      longitude: '',
+      countryId: '',
+      cityId: ''
     },
     resolver: yupResolver(HotelLocationSchema)
   });
@@ -189,7 +191,7 @@ const LocationSetup = () => {
                 />
               </div>
               <div className="col-xl-6 mb-sm-3">
-                <CustomInput           
+                <CustomInput
                   placeholder="Enter Local Currency"
                   name="localCurrency"
                   control={control}
