@@ -25,6 +25,7 @@ export const RoomViewCreation = ({
 
   const {
     register,
+    reset,
     handleSubmit,
     control,
     getValues,
@@ -437,7 +438,11 @@ export const RoomViewCreation = ({
         </div> */}
 
         <div className="d-flex justify-content-end gap-4">
-          <Button variant="outline-secondary" type="reset" className="px-5">
+          <Button
+            variant="outline-secondary"
+            type="reset"
+            className="px-5"
+            onClick={() => reset()}>
             Reset
           </Button>
           <Button variant="secondary" type="submit" className="px-5">
