@@ -437,9 +437,12 @@ export const RoomViewCreation = ({
           </div>
         </div> */}
 
-        <div className="d-flex justify-content-end">
+        <div className="d-flex justify-content-end gap-4">
+          <Button variant="outline-secondary" type="reset" className="px-5">
+            Reset
+          </Button>
           <Button variant="secondary" type="submit" className="px-5">
-            Continue
+            Save
           </Button>
         </div>
       </form>
