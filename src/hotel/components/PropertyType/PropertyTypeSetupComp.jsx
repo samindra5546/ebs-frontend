@@ -1,28 +1,39 @@
-import React from 'react';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import React, { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
+import { CreateOrBackToList } from '../../../shared/components/CustomTableActions';
+import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomInput } from '../../../shared/hook-form-components';
 import CustomToggleButton from '../../../shared/hook-form-components/CustomToggleButton';
-import { DevTool } from '@hookform/devtools';
-import { useState } from 'react';
-import { CreateOrBackToList } from '../../../shared/components/CustomTableActions';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
+import { useHotelPost, useHotelPut } from '../../api/hotelQueryClient';
 
 export const PropertyTypeSetupComp = () => {
-  const [states, setStates] = useState({
-    updateMode: false,
-    formState: {
-      propertyTypeName: 'sdfa'
+  const stateDefaultValues = {
+    updateId: false,
+    formState: {}
+  };
+  const [states, setStates] = useState(stateDefaultValues);
+
+  const { state: routerState } = useLocation();
+
+  useEffect(() => {
+    if (routerState?.id) {
+      setStates((prev) => ({
+        ...prev,
+        updateId: parseInt(routerState?.id),
+        formState: routerState?.data
+      }));
     }
-  });
+  }, [routerState?.id]);
 
   const { control, reset, handleSubmit, setValue } = useForm({
     mode: 'all',
     defaultValues: {
-      // propertyTypeName: null,
-      // description: null,
-      status: false
+      propertyTypeName: '',
+      description: '',
+      status: true
     },
     resolver: yupResolver(
       yup.object().shape({
@@ -30,27 +41,46 @@ export const PropertyTypeSetupComp = () => {
           .string()
           .required('Property type name is required'),
         description: yup.string().notRequired(),
-        status: yup.string().required('Property status is required')
+        status: yup.boolean().required('Property type status is required')
       })
     )
   });
 
-  const refillForm = () => {
+  const { mutate: postMutate, isLoading: postLoading } =
+    useHotelPost('/propertyTypes');
+  const { mutate: putMutate, isLoading: putLoading } = useHotelPut(
+    `/propertyTypes/${states.updateId}`
+  );
+
+  function refillForm() {
     setValue('propertyTypeName', states.formState?.propertyTypeName);
     setValue('description', states.formState?.description);
     setValue('status', states.formState?.status);
-  };
+  }
+
+  function resetUpdateMode() {
+    reset();
+    setStates((prev) => ({
+      ...prev,
+      updateId: null,
+      formState: {}
+    }));
+  }
 
   function onSubmit(data) {
-    console.log('📢[PropertyTypeSetupComp.jsx:14]: data: ', data);
+    if (states.updateId) {
+      putMutate(data);
+    } else {
+      postMutate(data);
+    }
   }
 
   return (
     <>
-      <TourPageTitle activeMenu="Setup" motherMenu="Property Type" />
+      <PageTitle activeMenu="Create" motherMenu="Property Type" />
       <CreateOrBackToList path="/property-type-list" title="Back to List" />
       <div>
-        <form id="stepOneForm" onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(onSubmit)}>
           <div className="card">
             <div className="card-header">
               <h4 className="fw-bold">Property Type Setup</h4>
@@ -100,23 +130,17 @@ export const PropertyTypeSetupComp = () => {
                       <button
                         type="submit"
                         className="btn btn-primary"
-                        disabled={
-                          false
-                          // addCheapestFlightLoading || updateCheapestFlightLoading
-                        }>
-                        {
-                          // updateMode
-                          //   ? updateCheapestFlightLoading
-                          //     ? 'Updating...'
-                          //     : 'Update'
-                          //   : addCheapestFlightLoading
-                          //     ? 'Saving...'
-                          //     : 'Save'
-                        }
-                        Save
+                        disabled={postLoading || putLoading}>
+                        {states.updateId
+                          ? putLoading
+                            ? 'Updating...'
+                            : 'Update'
+                          : postLoading
+                            ? 'Saving...'
+                            : 'Save'}
                       </button>
 
-                      {states.updateMode ? (
+                      {states.updateId ? (
                         <>
                           <button
                             type="button"
@@ -125,15 +149,15 @@ export const PropertyTypeSetupComp = () => {
                             Reset
                           </button>
                           <button
-                            type="button"
-                            onClick={() => reset()}
+                            type="reset"
+                            onClick={resetUpdateMode}
                             className="btn btn-danger">
                             Cancel
                           </button>
                         </>
                       ) : (
                         <button
-                          type="button"
+                          type="reset"
                           onClick={() => reset()}
                           className="btn btn-danger">
                           Reset
@@ -146,7 +170,6 @@ export const PropertyTypeSetupComp = () => {
               </div>
             </div>
           </div>
-          <DevTool control={control} placement="bottom-left" />
         </form>
       </div>
     </>

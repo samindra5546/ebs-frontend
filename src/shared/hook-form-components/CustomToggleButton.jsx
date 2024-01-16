@@ -11,7 +11,6 @@ const CustomToggleButton = ({
   conditions = {},
   onChange,
   hideLabel = false,
-  // isMultiline = false,
   inlineLabel = true,
   position = '4/8' // 4 columns for label & 8 columns for field
 }) => {
@@ -54,7 +53,6 @@ const CustomToggleButton = ({
                   className="form-check-input"
                   type="checkbox"
                   role="switch"
-                  id="status"
                 />
               </div>
               {error && <p className="text-danger m-0">{error?.message}</p>}
