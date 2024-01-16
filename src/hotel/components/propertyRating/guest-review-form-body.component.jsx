@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { AppInput } from '../../../tour/components/common/AppInput';
 import { AppSelectControlled } from '../../../tour/components/common/app-select-controlled.component';
 import { useHotelPost, useHotelQuery } from '../../api/hotelQueryClient';
@@ -37,6 +37,11 @@ export const GuestReviewFormBody = ({ propertyId }) => {
     resolver: yupResolver(PropertyReviewSchema)
   });
 
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: `reviewImages`
+  });
+
   // data for major rating area dropdown
   const { data: aggregatorDropdown } = useHotelQuery(
     ['hotel-aggregator-dropdown'],
@@ -50,34 +55,34 @@ export const GuestReviewFormBody = ({ propertyId }) => {
     }
   );
 
-  //   POST Add Property Rating
+  //   Add Property Rating
   const { mutate: addGuestReviewMutate } = useHotelPost(`/propertyWiseReview`, {
     onSuccess: () => {
-      reset(), clearErrors();
+      reset(), clearErrors(), remove();
     }
   });
 
   const formSubmit = (data) => {
-    console.log({ data });
-
-    const reviewImagesFile = data?.reviewImages.map(
-      (contentItem) => contentItem?.images
-    );
-
     const formData = new FormData();
     formData.append('rating', data?.rating);
-    formData.append('ratingOutOf', parseInt(data?.ratingOutOf));
     formData.append('reviewDate', data?.reviewDate);
     formData.append('reviewerName', data?.reviewerName);
     formData.append('comments', data?.comments);
     formData.append('propertyId', propertyId);
     formData.append('aggregatorId', data?.aggregatorId);
+    data.ratingOutOf !== undefined &&
+      formData.append('ratingOutOf', data?.ratingOutOf);
 
-    reviewImagesFile.map((reviewImage) => {
-      if (reviewImage instanceof File) {
-        formData.append('images', reviewImage);
-      }
-    });
+    if (data?.reviewImages !== undefined) {
+      const reviewImagesFile = data?.reviewImages.map(
+        (contentItem) => contentItem?.images
+      );
+      reviewImagesFile.map((reviewImage) => {
+        if (reviewImage instanceof File) {
+          formData.append('images', reviewImage);
+        }
+      });
+    }
 
     addGuestReviewMutate(formData);
   };
@@ -175,7 +180,6 @@ export const GuestReviewFormBody = ({ propertyId }) => {
                     </div>
                   </div>
                   <div className="col-lg-12">
-                    {/* <div className="col-xl-6"> */}
                     <div className="row">
                       <label className="col-lg-2 col-form-label">
                         Comments
@@ -195,7 +199,6 @@ export const GuestReviewFormBody = ({ propertyId }) => {
                         )}
                       </div>
                     </div>
-                    {/* </div> */}
                   </div>
                 </div>
               </div>
@@ -214,6 +217,9 @@ export const GuestReviewFormBody = ({ propertyId }) => {
                 <PropertyRatingImageTable
                   setValue={setValue}
                   control={control}
+                  fields={fields}
+                  append={append}
+                  remove={remove}
                 />
               </div>
             </Fragment>

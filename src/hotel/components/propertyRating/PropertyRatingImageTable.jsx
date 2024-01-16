@@ -1,13 +1,13 @@
 import React from 'react';
-import { useFieldArray } from 'react-hook-form';
 import { PropertyRatingImageTableRows } from './PropertyRatingImageTableRows';
 
-export const PropertyRatingImageTable = ({ control, setValue }) => {
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: `reviewImages`
-  });
-
+export const PropertyRatingImageTable = ({
+  control,
+  setValue,
+  fields,
+  append,
+  remove
+}) => {
   return (
     <div className="mt-3">
       <div className="row gx-5">
