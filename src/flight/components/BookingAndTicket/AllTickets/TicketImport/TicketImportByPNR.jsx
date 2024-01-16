@@ -202,6 +202,7 @@ const TicketImportByPNR = () => {
     setValue('tripTypeId', data?.tripTypeId);
     setValue('passengerDetails', data?.passengerDetails);
     setValue('flightDetails', data?.flightDetails);
+    setValue('invoiceIds', []);
   };
   //#endregion
 
