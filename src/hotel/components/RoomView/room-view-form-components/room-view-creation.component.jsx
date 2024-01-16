@@ -222,7 +222,7 @@ export const RoomViewCreation = ({
                 /> */}
                 <CustomInput
                   isRequired
-                  name="visaServiceName"
+                  name="roomViewName"
                   control={control}
                   label="Room View Name"
                   placeholder="Write Room View Name"
@@ -241,7 +241,7 @@ export const RoomViewCreation = ({
                 /> */}
                 <CustomInput
                   isRequired
-                  name="visaServiceName"
+                  name="description"
                   control={control}
                   label="Description"
                   placeholder="Write Description"
