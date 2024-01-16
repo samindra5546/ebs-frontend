@@ -406,9 +406,10 @@ const BookedPackageListComponent = () => {
 
   //action function
   const tourPackageInquiryActionFn = (row) => {
+    console.log('📢[BookedPackageListComponent.jsx:409]: row: ', row);
     return bookedPackageDeclineLoading ? (
       <Loader roleDeleteLoading />
-    ) : (
+    ) : row.original?.bookingStatus !== 'Cancelled' ? (
       <>
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
@@ -433,7 +434,7 @@ const BookedPackageListComponent = () => {
           />
         </div>
       </>
-    );
+    ) : null;
   };
 
   const BookedPackageColumns = [

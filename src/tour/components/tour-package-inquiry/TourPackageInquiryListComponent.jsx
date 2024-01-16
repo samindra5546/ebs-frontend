@@ -213,7 +213,7 @@ const TourPackageInquiryListComponent = () => {
       isDisableToaster: true,
       onSuccess: (data) => {
         if (data?.data) {
-          const { content, ...rest } = data?.data;
+          const { content, ...rest } = data.data;
           setPagination(rest);
           if (isSearchOn) {
             setIsModalOpen(false);
@@ -298,7 +298,8 @@ const TourPackageInquiryListComponent = () => {
     return tourPackageInquiryDeclineLoading &&
       tourPackageInquiryId === row?.original.tourInquiryId ? (
       <Loader roleDeleteLoading />
-    ) : (
+    ) : row.original?.inquiryStatus !== 'Declined' &&
+      row.original?.inquiryStatus !== 'Closed' ? (
       <>
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
@@ -330,7 +331,7 @@ const TourPackageInquiryListComponent = () => {
           />
         </div>
       </>
-    );
+    ) : null;
   };
   const PackageInquiryColumns = [
     columnHelper.accessor('inquiryNumber', {
