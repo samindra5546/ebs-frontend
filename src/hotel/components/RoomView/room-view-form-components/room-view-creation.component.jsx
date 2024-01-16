@@ -8,7 +8,7 @@ import {
 } from '../../../../tour/components/hook-form-components';
 import { Button } from 'react-bootstrap';
 import { useVisaQuery } from '../../../../visa/visa-api/visaQueryClient';
-import { schema } from './room-view-form-options.';
+import { schema } from './room-view-form-validation.';
 import CustomSearchable from '../../../../tour/components/hook-form-components/CustomSearchable';
 import { useDebounce } from '../../../../visa/hooks/useDebounce';
 
@@ -210,7 +210,7 @@ export const RoomViewCreation = ({
           <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6 mb-sm-3">
-                <CustomSelect
+                {/* <CustomSelect
                   isRequired
                   name="visaCountryId"
                   control={control}
@@ -219,11 +219,18 @@ export const RoomViewCreation = ({
                     label: country?.name,
                     value: country?.id
                   }))}
+                /> */}
+                <CustomInput
+                  isRequired
+                  name="visaServiceName"
+                  control={control}
+                  label="Room View Name"
+                  placeholder="Write Room View Name"
                 />
               </div>
 
               <div className="col-lg-6 mb-sm-3">
-                <CustomSearchable
+                {/* <CustomSearchable
                   name="inheritFrom"
                   control={control}
                   placeholder="Write Inherit From - Visa Service Name"
@@ -231,6 +238,13 @@ export const RoomViewCreation = ({
                   options={inheritFromVisaNameList}
                   handleChange={handleInheritFrom}
                   handleSearch={(value, action) => setInheritFromText(value)}
+                /> */}
+                <CustomInput
+                  isRequired
+                  name="visaServiceName"
+                  control={control}
+                  label="Description"
+                  placeholder="Write Description"
                 />
               </div>
             </div>
