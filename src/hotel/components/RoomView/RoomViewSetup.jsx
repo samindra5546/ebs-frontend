@@ -17,25 +17,9 @@ export const RoomViewSetup = () => {
   const visaService = state?.visaService;
 
   const [formData, setFormData] = useState({
-    visaServiceName: '',
-    validity: '',
-    maxStay: '',
-    disclaimer: '',
-    processingTime: '',
-    salesChannel: 6,
-    visaFeePerPerson: 0,
-    serviceChargePerPerson: 0,
-    totalChargePerPersonInWeb: 0,
-    visaModeId: '',
-    visaTypeId: '',
-    visaEntryTypeId: '',
-    visaCountryId: '',
-    isActive: true,
-    applicationGuideline: '',
-    whoCanApply: '',
-    requiredDocuments: '',
-    additionalInformation: '',
-    policy: ''
+    roomViewName: '',
+    description: '',
+    isActive: true
   });
   const [step, setStep] = useState(1);
   const prevStep = () => {

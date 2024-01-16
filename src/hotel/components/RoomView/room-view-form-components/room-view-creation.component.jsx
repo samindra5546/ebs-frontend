@@ -38,32 +38,9 @@ export const RoomViewCreation = ({
   });
 
   const setFormFunction = (item) => {
-    setValue('visaServiceName', item.visaServiceName);
-    setValue('validity', item.validity);
-    setValue('maxStay', item.maxStay);
-    setValue('disclaimer', item.disclaimer);
-    setValue('processingTime', item.processingTime);
-    setValue('salesChannel', item.salesChannel);
-    setValue('visaFeePerPerson', item.visaFeePerPerson);
-    setValue('serviceChargePerPerson', item.serviceChargePerPerson);
-    setValue('totalChargePerPersonInWeb', item.totalChargePerPersonInWeb);
-    setValue('visaModeId', item.visaModeId);
-    setValue('visaTypeId', item.visaTypeId);
-    setValue('visaEntryTypeId', item.visaEntryTypeId);
-    {
-      state && setValue('visaCountryId', item.visaCountryId);
-    }
+    setValue('roomViewName', item.roomViewName);
+    setValue('description', item.description);
     setValue('isActive', item.isActive);
-    setValue('applicationGuideline', item.applicationGuideline);
-    setValue('whoCanApply', item.whoCanApply);
-    setValue('requiredDocuments', item.requiredDocuments);
-    setValue('additionalInformation', item.additionalInformation);
-    setValue('policy', item.policy);
-    setFeeValues({
-      serviceChargePerPerson: item.serviceChargePerPerson,
-      visaFeePerPerson: item.visaFeePerPerson,
-      totalChargePerPersonInWeb: item.totalChargePerPersonInWeb
-    });
   };
 
   //api calls
@@ -157,39 +134,40 @@ export const RoomViewCreation = ({
     }
   );
 
-  const [isActive, totalChargePerPersonInWeb] = useWatch({
-    control,
-    name: ['isActive', 'totalChargePerPersonInWeb']
-  });
+  // const [isActive, totalChargePerPersonInWeb] = useWatch({
+  //   control,
+  //   name: ['isActive', 'totalChargePerPersonInWeb']
+  // });
 
-  const feeDefaults = {
-    visaFeePerPerson: formData?.visaFeePerPerson ?? 0,
-    serviceChargePerPerson: formData?.serviceChargePerPerson ?? 0,
-    totalChargePerPersonInWeb: formData?.totalChargePerPersonInWeb ?? 0
-  };
-  const [feeValues, setFeeValues] = useState(feeDefaults);
+  // const feeDefaults = {
+  //   visaFeePerPerson: formData?.visaFeePerPerson ?? 0,
+  //   serviceChargePerPerson: formData?.serviceChargePerPerson ?? 0,
+  //   totalChargePerPersonInWeb: formData?.totalChargePerPersonInWeb ?? 0
+  // };
+  // const [feeValues, setFeeValues] = useState(feeDefaults);
 
-  useEffect(() => {
-    const visaFeePerPerson = parseFloat(feeValues?.visaFeePerPerson) || 0;
-    const serviceChargePerPerson =
-      parseFloat(feeValues?.serviceChargePerPerson) || 0;
+  // useEffect(() => {
+  //   const visaFeePerPerson = parseFloat(feeValues?.visaFeePerPerson) || 0;
+  //   const serviceChargePerPerson =
+  //     parseFloat(feeValues?.serviceChargePerPerson) || 0;
 
-    setFeeValues((prev) => ({
-      ...prev,
-      totalChargePerPersonInWeb: visaFeePerPerson + serviceChargePerPerson
-    }));
-    setValue(
-      'totalChargePerPersonInWeb',
-      visaFeePerPerson + serviceChargePerPerson
-    );
-  }, [feeValues?.visaFeePerPerson, feeValues?.serviceChargePerPerson]);
+  //   setFeeValues((prev) => ({
+  //     ...prev,
+  //     totalChargePerPersonInWeb: visaFeePerPerson + serviceChargePerPerson
+  //   }));
+  //   setValue(
+  //     'totalChargePerPersonInWeb',
+  //     visaFeePerPerson + serviceChargePerPerson
+  //   );
+  // }, [feeValues?.visaFeePerPerson, feeValues?.serviceChargePerPerson]);
 
   const onSubmit = (value) => {
-    setFormData((prevFormData) => ({
-      ...prevFormData,
-      ...value
-    }));
-    nextStep();
+    console.log(value, '777');
+    // setFormData((prevFormData) => ({
+    //   ...prevFormData,
+    //   ...value
+    // }));
+    // nextStep();
   };
 
   const handleInheritFrom = (v, action, e) => {
