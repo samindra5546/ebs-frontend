@@ -38,8 +38,6 @@ const SplitTicketFormContainer = ({
     }
   );
 
-  console.log(invoiceDropdown);
-
   const nextActionDropDown = [
     { id: 1, name: 'No Action', hidden: ticketIndex !== 0 },
     { id: 2, name: 'Re-Issue' },
