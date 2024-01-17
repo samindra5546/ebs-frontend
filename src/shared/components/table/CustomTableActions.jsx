@@ -1,28 +1,28 @@
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import { useTourDelete } from '../../tour-api/tourQueryClient';
+import { useDeleteMutation } from '../../api/Mutations';
 import Swal from 'sweetalert2';
 import deleteConfirmation from '../../utils/swal/delete-confirmation';
 import ActionButton from '../button/ActionButton';
 
 export const EditAction = ({ onCLick }) => {
-  return <ActionButton type='edit' onCLick={onCLick} />;
+  return <ActionButton type="edit" onCLick={onCLick} />;
 };
 export const ResponseAction = ({ onCLick }) => {
-  return <ActionButton type='response' onCLick={onCLick} />
+  return <ActionButton type="response" onCLick={onCLick} />;
 };
 export const MailAction = ({ onCLick }) => {
-  return <ActionButton type='mail' onCLick={onCLick} />
+  return <ActionButton type="mail" onCLick={onCLick} />;
 };
 export const BookingAction = ({ onCLick }) => {
-  return <ActionButton type='booking' onCLick={onCLick} />
+  return <ActionButton type="booking" onCLick={onCLick} />;
 };
 export const DeclineAction = ({ onCLick }) => {
-  return <ActionButton type='decline' onCLick={onCLick} />
+  return <ActionButton type="decline" onCLick={onCLick} />;
 };
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
-  const { mutate: deleteMutate, isLoading: deleteLoading } = useTourDelete(
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useDeleteMutation(
     apiEndpoint,
     {
       onSuccess: () => {
@@ -151,3 +151,4 @@ export const TableCellLargeText = ({ cellValue }) => {
     </>
   );
 };
+
