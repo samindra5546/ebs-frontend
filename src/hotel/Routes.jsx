@@ -1,5 +1,6 @@
 import { lazy } from '@loadable/component';
 import LocationSetup from './components/Location/LocationSetup';
+import FacilityType from './pages/FacilityType';
 const LocationList = lazy(() =>
   import('./components/Location/HotelLocationList')
 );
@@ -21,8 +22,11 @@ const HotelRoutes = [
   {
     path: '/hotel-properties',
     element: <HotelPropertiesSetup />
+  },
+  {
+    path: '/hotel-facility-type',
+    element: <FacilityType />
   }
 ];
 
 export default HotelRoutes;
-
