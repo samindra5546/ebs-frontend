@@ -194,7 +194,7 @@ export const ChildPolicySetup = () => {
     if (state) {
       populateInputFields(state);
     }
-  }, [state]);
+  }, [state, policyTypeList]);
 
   return (
     <>

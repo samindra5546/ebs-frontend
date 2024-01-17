@@ -1,4 +1,3 @@
-import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useHotelQuery } from '../../api/hotelQueryClient';
@@ -6,107 +5,95 @@ import {
   ActiveInactive,
   CreateOrBackToList,
   DeleteAction,
-  EditAction
-} from '../../../shared/components/CustomTableActions';
+  EditAction, NestedCell
+} from '../../../shared/components/CustomTableActions'
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/CustomTable';
+import useTableColumn from '../../../shared/hooks/useTableColumn'
 
 export const ChildPolicyListComponent = () => {
-  const navigate = useNavigate();
-  const columnHelper = createColumnHelper();
-
   const { data, isLoading, refetch } = useHotelQuery(
     ['hotel_child_policy_list'],
     `/childPolicies`
   );
 
-  const childPolicyActionFn = (tableInstance) => {
-    return (
-      <>
-        <div className="d-flex gap-1 justify-content-center">
-          <EditAction
-            onCLick={() => {
-              navigate('/hotel-child-policy', {
-                state: tableInstance?.row?.original
-              });
-            }}
-          />
+  const childPolicyActionFn = ({ row }) => {
+    const navigate = useNavigate();
 
-          <DeleteAction
-            apiEndpoint={`/childPolicies`}
-            title="Child Policy"
-            id={tableInstance?.row?.original?.id}
-            refetch={refetch}
-          />
-        </div>
-      </>
+    return (
+      <div className="d-flex gap-1 justify-content-center">
+        <EditAction
+          onCLick={() => {
+            navigate('/hotel-child-policy', {
+              state: row?.original
+            });
+          }}
+        />
+
+        <DeleteAction
+          apiEndpoint={`/childPolicies`}
+          title="Child Policy"
+          id={row?.original?.id}
+          refetch={refetch}
+        />
+      </div>
     );
   };
 
-  const ChildPolicyColumns = [
-    columnHelper.accessor('name', {
-      header: () => <span>Child Policy Title</span>
-    }),
-    columnHelper.accessor('policyMethods', {
-      header: () => <span>Policy Method</span>,
+  const columnsData = [
+    {
+      key: 'name',
+      header: () => <span>Policy Name</span>
+    },
+    {
+      key: 'policyMethods',
+      header: () => <span>Policy Type</span>,
       cell: (props) => <NestedCell props={props} type="policyTypeName" />
-    }),
-    columnHelper.accessor('policyMethods', {
-      header: () => <span>Fee</span>,
+    },
+    {
+      key: 'policyMethods',
+      header: () => <span>Fee in Amount</span>,
       cell: (props) => <NestedCell props={props} type="fee" />
-    }),
-    columnHelper.accessor('policyMethods', {
+    },
+    {
+      key: 'policyMethods',
       header: () => <span>From Age</span>,
       cell: (props) => <NestedCell props={props} type="ageFrom" />
-    }),
-    columnHelper.accessor('policyMethods', {
+    },
+    {
+      key: 'policyMethods',
       header: () => <span>To Age</span>,
       cell: (props) => <NestedCell props={props} type="ageTo" />
-    }),
-    columnHelper.accessor('isActive', {
+    },
+    {
+      key: 'isActive',
       header: () => <span>Status</span>,
       cell: (props) => <ActiveInactive props={props} />
-    }),
-    columnHelper.accessor('id', {
-      header: () => <span>Actions</span>,
+    },
+    {
+      key: 'id',
+      header: () => <span>Action</span>,
       cell: childPolicyActionFn
-    })
+    }
   ];
-
-  const NestedCell = ({ props, type }) => {
-    return (
-      <>
-        {props.getValue()?.map((policyMethod, idx) => (
-          <div
-            className={`d-flex py-2 gap-2 align-items-center justify-content-center ${
-              idx === props.getValue()?.length - 1 ? `` : ` border-bottom`
-            }`}
-            key={idx + 1}>
-            {policyMethod[`${type}`]}
-          </div>
-        ))}
-      </>
-    );
-  };
+  const { columnData } = useTableColumn({ columnsData });
 
   return (
     <Fragment>
       <PageTitle
-        activeMenu={'Child Policy List'}
+        activeMenu="Child Policy List"
         motherMenu="Child Policy"
-        pageContent={'Child Policy List : Child Policy'}
+        pageContent={"Child Policy List : Child Policy"}
       />
 
-      <div className="mb-4">
-        <CreateOrBackToList path={'/hotel-child-policy'} title={'Create'} />
-      </div>
-      {!isLoading && (
-        <CustomTable
-          columns={ChildPolicyColumns}
-          data={data}
-          title="Child Policy List"
-        />
-      )}
+      <CreateOrBackToList path={'/hotel-child-policy'} title={'Create'} />
+
+      <CustomTable
+        isLoading={isLoading}
+        columns={columnData}
+        data={data}
+        title="Child Policy List"
+      />
     </Fragment>
   );
 };

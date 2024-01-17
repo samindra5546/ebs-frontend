@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import deleteConfirmation from '../utils/swal/delete-confirmation';
 import { useTourDelete } from '../../tour/tour-api/tourQueryClient';
+import React from 'react'
 
 export const EditAction = ({ onCLick }) => {
   return (
@@ -188,4 +189,20 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
 
 const SimpleTableHeader = ({ title = 'Header' }) => {
   return <span> {title}</span>;
+};
+
+export const NestedCell = ({ props, type }) => {
+  return (
+    <>
+      {props.getValue()?.map((policyMethod, idx) => (
+        <div
+          className={`d-flex py-2 gap-2 align-items-center justify-content-center ${
+            idx === props.getValue()?.length - 1 ? `` : ` border-bottom`
+          }`}
+          key={idx + 1}>
+          {policyMethod[`${type}`]}
+        </div>
+      ))}
+    </>
+  );
 };

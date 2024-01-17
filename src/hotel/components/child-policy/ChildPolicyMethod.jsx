@@ -84,8 +84,8 @@ export const ChildPolicyMethod = ({
 						<div>
 							<input
 								disabled={
-									parseInt(watch(`policyMethods.${index}.fee`)) === 0
-									&& parseInt(watch(`policyMethods.${index}.policyType`)) === noPayId
+									parseInt(getValues(`policyMethods.${index}.fee`)) === 0 &&
+									parseInt(getValues(`policyMethods.${index}.policyType`)) === noPayId
 								}
 								type='text'
 								className='form-control'
