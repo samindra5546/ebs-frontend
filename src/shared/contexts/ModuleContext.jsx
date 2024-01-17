@@ -2,19 +2,29 @@ import React, { useEffect, useState } from 'react';
 import { TOUR_BASE_URL } from '../../tour/tour-api/tourApi';
 import { VISA_BASE_URL } from '../../visa/visa-api/visaApi';
 import { HOTEL_BASE_URL } from '../../hotel/api/hotelApi';
+import { createAxiosInstance } from '../api/AxiosInstance';
 
 export const ModuleContext = React.createContext({
-  baseURL: ''
+  baseURL: '',
+  server: undefined
 });
 
 const ModuleContextProvider = ({ children, module }) => {
-  const [baseURL, setBaseUrl] = useState('');
+  const [server, setServer] = useState({
+    url: '',
+    instance: undefined
+  });
+
   const handleChangeBaseUrl = (url) => {
-    setBaseUrl(url);
+    setServer({
+      url,
+      instance: createAxiosInstance(url)
+    });
   };
 
   const moduleCtxValue = {
-    baseURL: baseURL
+    baseURL: server.url,
+    server: server.instance
   };
 
   useEffect(() => {
