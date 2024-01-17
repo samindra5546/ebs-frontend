@@ -96,7 +96,7 @@ const HotelLocationList = () => {
         // isBack
       />
 
-      <CreateOrBackToList path={'/hotel-location'} title={'Create'} />
+      <CreateOrBackToList path={'/hotel-location'} type="list" />
 
       <CustomTable
         isLoading={hotelLocationLoading}
@@ -104,7 +104,6 @@ const HotelLocationList = () => {
         data={hotelLocation}
         title="Hotel Location List"
       />
-      
     </Fragment>
   );
 };
