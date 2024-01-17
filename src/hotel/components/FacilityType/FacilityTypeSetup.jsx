@@ -1,25 +1,31 @@
-import React, { Fragment, useRef } from 'react';
+import React, { Fragment, useRef, useState } from 'react';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
+// import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import { useHotelPost, useHotelPut } from '../../api/hotelQueryClient';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 export const FacilityTypeSetup = () => {
   const inputFormRef = useRef(null);
+  const navigate = useNavigate();
+  const [facilityTypeId, setFacilityTypeId] = useState();
 
   const FacilityTypeSchema = yup
     .object({
       name: yup
         .string()
         .trim()
-        .required('Visa type name is required')
-        .max(100, "Visa type name shouldn't be larger than 100 characters"),
+        .required('Facility type name is required')
+        .max(250, "Facility type name shouldn't be larger than 250 characters"),
       description: yup
         .string()
         .trim()
         .nullable()
-        .max(200, "Description shouldn't be larger than 200 characters")
+        .max(250, "Description shouldn't be larger than 250 characters")
     })
     .required();
 
@@ -39,38 +45,39 @@ export const FacilityTypeSetup = () => {
 
   const activeStatus = watch('isActive');
 
-  // visa type create mutation
-  // const { mutate: visaTypeCreateMutate, isLoading: visaTypeLoading } =
-  //   useVisaPost(`/visaTypes`, {
-  //     onSuccess: (response) => {
-  //       setVisaTypeId(response?.data?.id);
-  //       setFormValues(response?.data);
-  //     }
-  //   });
+  // facility type create mutation
+  const { mutate: facilityTypeCreateMutate } = useHotelPost(`/facilityType`, {
+    onSuccess: (response) => {
+      setFacilityTypeId(response?.data?.id);
+      setFormValues(response?.data);
+    }
+  });
 
-  // visa type update mutation
-  // const { mutate: visaTypeUpdateMutate, isLoading: visaTypeUpdateLoading } =
-  //   useVisaPut(`/visaTypes/${visaTypeId}`, {
-  //     onSuccess: (response) => {
-  //       setVisaTypeId(response?.data?.id);
-  //       setFormValues(response?.data);
-  //     }
-  //   });
+  // facility type update mutation
+  const { mutate: facilityTypeUpdateMutate } = useHotelPut(
+    `/facilityType/${facilityTypeId}`,
+    {
+      onSuccess: (response) => {
+        setFacilityTypeId(response?.data?.id);
+        setFormValues(response?.data);
+      }
+    }
+  );
 
   const handleFormSubmit = (data) => {
-    // if (visaTypeId) {
-    //   visaTypeUpdateMutate({
-    //     id: visaTypeId,
-    //     ...data
-    //   });
-    // } else {
-    //   visaTypeCreateMutate(data);
-    // }
+    if (facilityTypeId) {
+      facilityTypeUpdateMutate({
+        id: facilityTypeId,
+        ...data
+      });
+    } else {
+      facilityTypeCreateMutate(data);
+    }
   };
 
-  // visa type update handler
-  // const visaTypeUpdateHandler = (data) => {
-  //   setVisaTypeId(data?.id);
+  // facility type update handler
+  // const facilityTypeUpdateHandler = (data) => {
+  //   setFacilityTypeId(data?.id);
   //   setFormValues(data);
   // };
 
@@ -86,16 +93,15 @@ export const FacilityTypeSetup = () => {
 
   return (
     <Fragment>
-      <TourPageTitle
-        activeMenu={'Visa Type List / Visa Type Setup'}
-        motherMenu="Visa Service Configurations"
-        pageContent={'Visa'}
+      <PageTitle
+        activeMenu={'Facility Type List / Facility Type Setup'}
+        motherMenu="Hotel Service Configurations"
       />
       <div className="d-flex justify-content-between mb-4">
-        <h2>Visa Type Setup</h2>
+        <h2>Facility Type Setup</h2>
         <CreateOrBackToList
-          path={'/hotel-facility-type'}
-          type={'Back To List'}
+          path={'/hotel-facility-type-list'}
+          type={facilityTypeId ? 'Create' : 'Update'}
         />
       </div>
 
@@ -104,18 +110,18 @@ export const FacilityTypeSetup = () => {
           <div className="card">
             <div className="card-body">
               <div className="row">
-                <div className="col-md-3">
+                <div className="col-lg-3">
                   <label className="col-form-label" htmlFor="name">
-                    Visa Type Name
+                    Facility Type Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>
                 </div>
 
-                <div className="col-md-9">
+                <div className="col-lg-6">
                   <input
                     type="text"
                     className="form-control"
-                    placeholder="Visa Type Name"
+                    placeholder="Facility Type Name"
                     {...register('name')}
                     id="name"
                   />
@@ -126,18 +132,18 @@ export const FacilityTypeSetup = () => {
               </div>
 
               <div className="row mt-3">
-                <div className="col-md-3">
+                <div className="col-lg-3">
                   <label className="col-form-label" htmlFor="description">
                     Description
                     <span className="text-danger">&nbsp;</span>
                   </label>
                 </div>
 
-                <div className="col-md-9">
+                <div className="col-lg-6">
                   <textarea
                     type="text"
                     className="form-control"
-                    placeholder="Visa Type Description"
+                    placeholder="Facility Type Description"
                     {...register('description')}
                     id="description"
                   />
@@ -150,12 +156,12 @@ export const FacilityTypeSetup = () => {
               </div>
 
               <div className="row mt-3">
-                <div className="col-md-3">
+                <div className="col-lg-3">
                   <label className="col-form-label" htmlFor="isActive">
                     Status
                   </label>
                 </div>
-                <div className="col-md-8 form-check form-switch mx-3">
+                <div className="col-lg-8 form-check form-switch mx-3">
                   <input
                     role="switch"
                     className="form-check-input"
@@ -176,19 +182,17 @@ export const FacilityTypeSetup = () => {
 
           <div className="float-end">
             <button className="btn btn-secondary btn-sm">
-              {/* {visaTypeId ? 'Update' : 'Save'} */}
-              Visa Type
+              {facilityTypeId ? 'Update' : 'Save'} Facility Type
             </button>
 
             <button
               type="button"
               onClick={() => {
-                // visaTypeId ? navigate('/visa-type-list') : reset();
+                facilityTypeId ? navigate('/facility-type-list') : reset();
                 reset();
               }}
               className="btn btn-danger btn-sm ms-2">
-              {/* {visaTypeId ? 'Cancel' : 'Reset'} */}
-              Reset
+              {facilityTypeId ? 'Cancel' : 'Reset'}
             </button>
           </div>
         </form>
