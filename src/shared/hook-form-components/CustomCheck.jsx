@@ -3,6 +3,17 @@ import FormLabel from '../components/FormLabel';
 import { Controller } from 'react-hook-form';
 import Form from 'react-bootstrap/Form';
 
+/**
+ * onChange
+ * @param ({
+            type: "checkbox"
+            prevState: field.value,
+            value: item.value,
+            handler: field.onChange
+          }) 
+ * @returns void
+ */
+
 const CustomCheck = ({
   name,
   control,
@@ -15,6 +26,7 @@ const CustomCheck = ({
   inlineLabel = false,
   isRequired = false,
   isSingleCheckbox = false,
+  isSwitchSingleItem = false,
   onChange
 }) => {
   const positionValue = useMemo(() => {
@@ -69,7 +81,34 @@ const CustomCheck = ({
           }
           render={({ field, fieldState: { error } }) => (
             <Form className="py-2">
-              {options.length > 0 &&
+              {options.length > 0 && isSwitchSingleItem ? (
+                <Form.Check
+                  key={`${name}`}
+                  type={type}
+                  name={name}
+                  id={`${name}`}
+                  label={
+                    options.find((item) => item.value == field.value)?.label
+                  }
+                  isInvalid={!!error}
+                  checked={field.value}
+                  onChange={() =>
+                    onChange
+                      ? onChange({
+                          type,
+                          prevState: field.value,
+                          value: field.value,
+                          handler: field.onChange
+                        })
+                      : handleChange({
+                          type,
+                          prevState: field.value,
+                          value: field.value,
+                          handler: field.onChange
+                        })
+                  }
+                />
+              ) : (
                 options.map((item, index) => (
                   <Form.Check
                     key={`${name}-${index}-${item.value}`}
@@ -85,7 +124,12 @@ const CustomCheck = ({
                     }
                     onChange={() =>
                       onChange
-                        ? onChange(item.value, field.onChange)
+                        ? onChange({
+                            type,
+                            prevState: field.value,
+                            value: item.value,
+                            handler: field.onChange
+                          })
                         : handleChange({
                             type,
                             prevState: field.value,
@@ -93,31 +137,9 @@ const CustomCheck = ({
                             handler: field.onChange
                           })
                     }
-                    // field.onChange(item.value)}
                   />
-                ))}
-              {/* <input
-                  {...field}
-                  value={
-                    isFormattedValue ? numberFormat(field.value) : field.value
-                  }
-                  onChange={
-                    onChange
-                      ? (e) => onChange(e, field.onChange)
-                      : field.onChange
-                  }
-                  {...conditions}
-                  id={name}
-                  type={type}
-                  className={`form-control ${
-                    error?.message && 'border-danger'
-                  } ${
-                    type === 'number' && !isNumberLeftAlign
-                      ? 'text-end'
-                      : 'text-start'
-                  }`}
-                  placeholder={placeholder}
-                /> */}
+                ))
+              )}
               {error && <p className="text-danger m-0">{error?.message}</p>}
             </Form>
           )}
