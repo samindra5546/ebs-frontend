@@ -1,18 +1,19 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useHotelQuery } from '../../api/hotelQueryClient';
+import PageTitle from '../../../shared/components/Pagetitle';
+import useTableColumn from '../../../shared/hooks/useTableColumn'
 import {
   ActiveInactive,
   CreateOrBackToList,
   DeleteAction,
-  EditAction, NestedCell
-} from '../../../shared/components/CustomTableActions'
-import PageTitle from '../../../shared/components/Pagetitle';
-import { CustomTable } from '../../../shared/components/CustomTable';
-import useTableColumn from '../../../shared/hooks/useTableColumn'
+  EditAction,
+  NestedCell
+} from '../../../shared/components/table/CustomTableActions'
+import { CustomTable } from '../../../shared/components/table/CustomTable'
+import { useGetQuery } from '../../../shared/api/Mutations'
 
 export const ChildPolicyListComponent = () => {
-  const { data, isLoading, refetch } = useHotelQuery(
+  const { data = [], isLoading, refetch } = useGetQuery(
     ['hotel_child_policy_list'],
     `/childPolicies`
   );
@@ -86,7 +87,7 @@ export const ChildPolicyListComponent = () => {
         pageContent={"Child Policy List : Child Policy"}
       />
 
-      <CreateOrBackToList path={'/hotel-child-policy'} title={'Create'} />
+      <CreateOrBackToList path={'/hotel-child-policy'} refetch={refetch} />
 
       <CustomTable
         isLoading={isLoading}
