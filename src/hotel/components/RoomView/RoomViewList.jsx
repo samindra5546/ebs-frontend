@@ -6,10 +6,10 @@ import {
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
-import {
-  DeleteAction,
-  EditAction
-} from '../../../shared/components/CustomTableActions';
+// import {
+//   DeleteAction,
+//   EditAction
+// } from '../../../shared/components/CustomTableActions';
 import { TableLoaderSkeleton } from '../../../tour/components/common/table';
 import { CustomVisaTableClient } from '../../../visa/components/common/CustomVisaTableClient';
 import { CiFilter } from 'react-icons/ci';
@@ -19,6 +19,10 @@ import { Controller, useForm } from 'react-hook-form';
 import { Button, Modal } from 'react-bootstrap';
 import { CustomSelect } from '../../../tour/components/hook-form-components';
 import { useHotelQuery } from '../../api/hotelQueryClient';
+import {
+  DeleteAction,
+  EditAction
+} from '../../../shared/components/table/CustomTableActions';
 
 const RoomViewList = () => {
   const columnHelper = createColumnHelper();
