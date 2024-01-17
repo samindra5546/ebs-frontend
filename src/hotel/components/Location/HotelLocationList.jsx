@@ -104,6 +104,7 @@ const HotelLocationList = () => {
         data={hotelLocation}
         title="Hotel Location List"
       />
+      
     </Fragment>
   );
 };
