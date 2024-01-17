@@ -14,7 +14,7 @@ import {
   useHotelPut,
   useHotelQuery
 } from '../../api/hotelQueryClient';
-import { CreateOrBackToList } from '../../../shared/components/CustomTableActions';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 
 const LocationSetup = () => {
@@ -135,7 +135,7 @@ const LocationSetup = () => {
       />
       <CreateOrBackToList
         path={'/hotel-location-List'}
-        title={'Back To List'}
+        type='list'
       />
       <form id="stepOneForm" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">

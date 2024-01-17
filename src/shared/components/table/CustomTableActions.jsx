@@ -1,9 +1,9 @@
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import { useTourDelete } from '../../tour-api/tourQueryClient';
 import Swal from 'sweetalert2';
 import deleteConfirmation from '../../utils/swal/delete-confirmation';
 import ActionButton from '../button/ActionButton';
+import { useTourDelete } from '../../../tour/tour-api/tourQueryClient';
 
 export const EditAction = ({ onCLick }) => {
   return <ActionButton type='edit' onCLick={onCLick} />;
