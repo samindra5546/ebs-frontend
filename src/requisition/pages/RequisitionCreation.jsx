@@ -16,7 +16,7 @@ const FORM_FIELDS = [
   },
   // RequisitionType
   {
-    name: 'requistionType',
+    name: 'requisitionType',
     type: 'dropdown',
     label: 'Requisition Type',
     placeholder: 'Select Requisition Type',
@@ -26,7 +26,6 @@ const FORM_FIELDS = [
     ],
     dataLabel: 'label',
     dataValue: 'value',
-    required: true,
   },
   // Subject 
   {
@@ -63,6 +62,7 @@ const FORM_FIELDS = [
     name: "department",
     label: "Department",
     placeholder: 'Department',
+    required: true,
   },
   // Remarks 
   {
@@ -73,7 +73,7 @@ const FORM_FIELDS = [
   },
   // NotifyTo 
   {
-    label: 'Notify to',
+    label: 'Notify To',
     name: 'notifyTo',
     type: 'dropdown',
     // inputDisable: true,
@@ -87,10 +87,10 @@ const FORM_FIELDS = [
   {
     label: 'Approved By',
     name: 'approvedBy',
-    type: 'autocomplete',
+    type: 'dropdown',
     // inputDisable: true,
-    dataLabel: 'approvedBy',
-    dataValue: 'approvedBy',
+    dataLabel: 'name',
+    dataValue: 'id',
     placeholder: 'Enter Email',
     required: true
   },

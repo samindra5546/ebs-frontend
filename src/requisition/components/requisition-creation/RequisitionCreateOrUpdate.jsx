@@ -2,14 +2,13 @@ import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
-import { useEffect, useState } from 'react';
-import { Button, Table } from 'react-bootstrap';
-import { BiSearch } from 'react-icons/bi';
+import { useState } from 'react';
+import {  Table } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import useGET from '../../hooks/useGet';
 import { API } from '../../api/endpoints';
 import Select from 'react-select';
-import { CustomAttachment } from '../CustomAttachment';
+import CustomAttachment from '../CustomAttachment';
 
 export default function RequisitionCreateOrUpdate({ formFields }) {
   const [showModal, setShowModal] = useState(false);
@@ -77,7 +76,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
     name: 'requisitionDetails'
   });
 
-  console.log('dat: ', currencyDropdownData?.data?.[0]?.code);
+  console.log('Errors: ', errors);
 
   return (
     <div className="card-body">
@@ -88,7 +87,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
               formFields?.map((formField) => (
                 <div
                   key={formField?.name}
-                  className='col-xs-12 col-lg-6'>
+                  className={formField?.name === 'attachment' ? 'col-xs-12' : 'col-xs-12 col-lg-6'}>
                   <div className="">
                     {((formField?.name === 'approvedBy') ||
                       (formField?.name === 'notifyTo')) ?
@@ -123,20 +122,27 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                             />
                           )}
                         />
+                          {errors?.[formField?.name] && (
+                            <p className="text-danger m-0">Please Select Notify user email</p>
+                          )}
                         </div>
-                      </div>
+                      </div> 
                       :
-                      formField?.name === 'attachment' ? 
-                      
-                      <div className="form-group mb-3 row mb-3">
+                      formField?.name === 'attachment' ?
+                      <div
+                       className="form-group mb-3 row mb-3"
+                       style={{
+                        isolation: 'isolate',
+                       }}
+                      >
                         <label
-                          className="col-lg-4 col-form-label mt-0"
+                          className="col-lg-2 col-form-label mt-0"
                           htmlFor={formField?.name}>
                           {formField?.label}
                           <span className="text-danger">&nbsp;*</span>
                         </label>
 
-                          <div className="col-lg-8">
+                          <div className="col-lg-10 overflow-hidden">
                             <CustomAttachment
                               control={control}
                               multiple={true}
@@ -157,7 +163,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                         label={formField?.label}
                         placeholder={formField?.placeholder}
                         options={formField?.options}
-                        disabled={formField?.disabled}
+                        disabled={formField?.disabled ?? false}
                         errors={errors}
                         {...formField}
                       />}
@@ -167,7 +173,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
             }
           </div>
           
-          <div className="row">
+          <div className="row mx-3">
             <Table
               className='table m-0 table-borderless table-responsive'
             >
@@ -246,6 +252,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                         <div
                           className={"d-flex justify-content-center align-items-center gap-2"} style={{ marginTop: -10 }}>
                           <button
+                          type='button'
                             className='bg-white'
                             disabled={fields.length < 2}
                             onClick={() => remove(index)}
@@ -259,6 +266,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                           </button>
 
                           <button
+                          type='button'
                             className='bg-white'
                             onClick={() => {
                               append({
@@ -284,6 +292,18 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                 })}
               </tbody>
             </Table>
+
+            <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
+              <button type="submit" className="btn btn-primary mt-2">
+                {"Submit"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger mt-2"
+                onClick={() => reset()}>
+                {"Clear"}
+              </button>
+            </div>
           </div>
         </form>
       </div>

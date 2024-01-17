@@ -1,0 +1,14 @@
+.pdf-loading {
+  animation: loading 2s linear 1ms;
+}
+
+@keyframes loading {
+  from {
+    background-color: white;
+    opacity: 0.1;
+  }
+  to {
+    background-color: white;
+    opacity: 1;
+  } 
+}
