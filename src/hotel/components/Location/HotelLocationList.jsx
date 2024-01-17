@@ -1,15 +1,11 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 // import { useNavigate } from 'react-router-dom';
-import { CustomTable } from '../../../shared/components/CustomTable';
-import {
-  ActiveInactive,
-  CreateOrBackToList,
-  DeleteAction,
-  EditAction
-} from '../../../shared/components/CustomTableActions';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import { ActiveInactive } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { useHotelQuery } from '../../api/hotelQueryClient';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
 const HotelLocationList = () => {
   const columnHelper = createColumnHelper();
@@ -79,7 +75,7 @@ const HotelLocationList = () => {
         // isBack
       />
 
-      <CreateOrBackToList path={'/hotel-location'} title={'Create'} />
+      <CreateOrBackToList path={'/hotel-location'} />
       {!isLoading && (
         <CustomTable
           columns={HotelLocationListColumns}

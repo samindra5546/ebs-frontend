@@ -182,6 +182,7 @@ export const VisaInquirySetup = () => {
     data.visaServiceId = visaServiceId;
     data.isReRequest = isReRequest;
     data.previousInquiryNumber = selectedInquiryNumber?.value?.inquiryNumber;
+    data.journeyDate = moment.utc(data.journeyDate).local();
 
     if (isCreate) {
       viCreateMutate(data);
@@ -306,7 +307,7 @@ export const VisaInquirySetup = () => {
     reset();
     clearErrors();
     setSavedInquiryId('');
- 
+
     setSelectedInquiryNumber([]);
     setSelectedCountry([]);
     setVisaServices([]);

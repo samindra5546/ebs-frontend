@@ -26,6 +26,11 @@ const ACTION_BTN_INIT_DATA = {
     label: 'Delete',
     iconClass: 'fa-solid fa-phone-slash',
     btnClass: 'btn-danger'
+  },
+  decline: {
+    label: 'Delete',
+    iconClass: 'fa-solid fa-phone-slash',
+    btnClass: 'btn-danger'
   }
 };
 
