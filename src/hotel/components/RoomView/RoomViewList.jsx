@@ -24,19 +24,19 @@ const RoomViewList = () => {
   const columnHelper = createColumnHelper();
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const advanceSearchDefault = {
-    status: true
-  };
+  // const advanceSearchDefault = {
+  //   status: true
+  // };
 
-  const {
-    data: countryWiseVisaServiceList,
-    isLoading: countryWiseVisaServiceListLoading,
-    refetch: countryWiseVisaServiceListRefetch
-  } = useVisaQuery([`visa-service-list`], `countryWiseVisaService`, {
-    onSuccess: (data) => {
-      // rollbackPageByRecords(data?.content);
-    }
-  });
+  // const {
+  //   data: countryWiseVisaServiceList,
+  //   isLoading: countryWiseVisaServiceListLoading,
+  //   refetch: countryWiseVisaServiceListRefetch
+  // } = useVisaQuery([`visa-service-list`], `countryWiseVisaService`, {
+  //   onSuccess: (data) => {
+  //     // rollbackPageByRecords(data?.content);
+  //   }
+  // });
 
   const {
     data: roomViewList,
@@ -47,17 +47,17 @@ const RoomViewList = () => {
   });
   console.log(roomViewList, 'roomViewList');
 
-  const {
-    handleSubmit,
-    setValue,
-    control,
-    getValues,
-    reset,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    defaultValues: advanceSearchDefault
-  });
+  // const {
+  //   handleSubmit,
+  //   setValue,
+  //   control,
+  //   getValues,
+  //   reset,
+  //   formState: { errors }
+  // } = useForm({
+  //   mode: 'all',
+  //   defaultValues: advanceSearchDefault
+  // });
 
   const {
     mutate,
@@ -72,67 +72,67 @@ const RoomViewList = () => {
   });
 
   //get country name list dropdown
-  const { data: countryNameList, isLoading: isCountryNameLoading } =
-    useVisaQuery(
-      ['country-list'],
-      '/countryWiseVisaService/visaCountry/dropDown',
-      {
-        enabled: isModalOpen
-      }
-    );
+  // const { data: countryNameList, isLoading: isCountryNameLoading } =
+  //   useVisaQuery(
+  //     ['country-list'],
+  //     '/countryWiseVisaService/visaCountry/dropDown',
+  //     {
+  //       enabled: isModalOpen
+  //     }
+  //   );
 
   //get visa service name dropdown
-  const { data: services, isLoading: isServicesLoading } = useVisaQuery(
-    ['services'],
-    '/countryWiseVisaService/countryWiseVisaService/dropDown',
-    {
-      enabled: isModalOpen
-    }
-  );
+  // const { data: services, isLoading: isServicesLoading } = useVisaQuery(
+  //   ['services'],
+  //   '/countryWiseVisaService/countryWiseVisaService/dropDown',
+  //   {
+  //     enabled: isModalOpen
+  //   }
+  // );
 
   //get visa mode dropdown
-  const { data: modes, isLoading: isModesLoading } = useVisaQuery(
-    ['modes'],
-    '/countryWiseVisaService/visaMode/dropDown',
-    {
-      enabled: isModalOpen
-    }
-  );
+  // const { data: modes, isLoading: isModesLoading } = useVisaQuery(
+  //   ['modes'],
+  //   '/countryWiseVisaService/visaMode/dropDown',
+  //   {
+  //     enabled: isModalOpen
+  //   }
+  // );
 
   //get entry type dropdown
-  const { data: entryTypes, isLoading: isentryTypesLoading } = useVisaQuery(
-    ['entryTypes'],
-    '/countryWiseVisaService/entryType/dropDown',
-    {
-      enabled: isModalOpen
-    }
-  );
+  // const { data: entryTypes, isLoading: isentryTypesLoading } = useVisaQuery(
+  //   ['entryTypes'],
+  //   '/countryWiseVisaService/entryType/dropDown',
+  //   {
+  //     enabled: isModalOpen
+  //   }
+  // );
 
   //search data by using advance search
-  const onSubmit = (data) => {
-    // const formData = new FormData();
-    const newObject = {
-      serviceIds: [],
-      countryIds: [],
-      modeIds: [],
-      entryTypeIds: [],
-      isActive: true
-    };
+  // const onSubmit = (data) => {
+  //   // const formData = new FormData();
+  //   const newObject = {
+  //     serviceIds: [],
+  //     countryIds: [],
+  //     modeIds: [],
+  //     entryTypeIds: [],
+  //     isActive: true
+  //   };
 
-    if (data?.country)
-      newObject.countryIds = data?.country?.map((item) => item?.id);
-    if (data?.service)
-      newObject.serviceIds = data?.service?.map((item) => item?.id);
-    if (data?.mode) newObject.modeIds = data?.mode?.map((item) => item?.id);
-    if (data?.entryTypes)
-      newObject.entryTypeIds = data?.entryTypes?.map((item) => item?.id);
-    if (typeof data?.status === 'boolean' && data?.status === true) {
-      newObject.isActive = true;
-    } else if (typeof data?.status === 'boolean' && data?.status === false) {
-      newObject.isActive = false;
-    }
-    mutate(newObject);
-  };
+  //   if (data?.country)
+  //     newObject.countryIds = data?.country?.map((item) => item?.id);
+  //   if (data?.service)
+  //     newObject.serviceIds = data?.service?.map((item) => item?.id);
+  //   if (data?.mode) newObject.modeIds = data?.mode?.map((item) => item?.id);
+  //   if (data?.entryTypes)
+  //     newObject.entryTypeIds = data?.entryTypes?.map((item) => item?.id);
+  //   if (typeof data?.status === 'boolean' && data?.status === true) {
+  //     newObject.isActive = true;
+  //   } else if (typeof data?.status === 'boolean' && data?.status === false) {
+  //     newObject.isActive = false;
+  //   }
+  //   mutate(newObject);
+  // };
 
   const roomViewListAction = (row) => {
     return roomViewListLoading ? (
@@ -208,27 +208,27 @@ const RoomViewList = () => {
     roomViewListRefetch();
   }, []);
 
-  useEffect(() => {
-    countryWiseVisaServiceListRefetch();
-  }, []);
+  // useEffect(() => {
+  //   countryWiseVisaServiceListRefetch();
+  // }, []);
 
-  const handleReset = () => {
-    reset();
-    mutate({
-      serviceIds: [],
-      countryIds: [],
-      modeIds: [],
-      entryTypeIds: []
-      // isActive: true
-    });
-  };
+  // const handleReset = () => {
+  //   reset();
+  //   mutate({
+  //     serviceIds: [],
+  //     countryIds: [],
+  //     modeIds: [],
+  //     entryTypeIds: []
+  //     // isActive: true
+  //   });
+  // };
 
   return (
     <Fragment>
       <TourPageTitle
         activeMenu={'Room View List'}
         motherMenu="hotel service"
-        pageContent={'Visa Service List : Visa Service'}
+        pageContent={'Room View List : Room View'}
       />
 
       <div className="d-flex justify-content-end gap-2 mb-4">
@@ -237,14 +237,14 @@ const RoomViewList = () => {
           onClick={() => navigate('/room-view-setup')}>
           Create
         </button>
-        <button
+        {/* <button
           className="border border-secondary rounded px-3 py-1"
           onClick={() => setIsModalOpen(true)}>
           <CiFilter className="fs-3" />
-        </button>
+        </button> */}
       </div>
 
-      <Modal
+      {/* <Modal
         show={isModalOpen}
         size="lg"
         onEscapeKeyDown={() => setIsModalOpen(false)}>
@@ -395,7 +395,7 @@ const RoomViewList = () => {
             </div>
           </Modal.Footer>
         </form>
-      </Modal>
+      </Modal> */}
 
       <CustomVisaTableClient
         columns={RoomViewColumns}
