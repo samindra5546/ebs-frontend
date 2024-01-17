@@ -138,7 +138,6 @@ export const RoomViewCreation = ({
   );
 
   const hotelPostMutation = useHotelPost(`/roomViews`, {
-    isDisableToaster: true,
     onSuccess: (res) => {
       isModalOpen && setIsModalOpen(false);
       if (!res) return;
