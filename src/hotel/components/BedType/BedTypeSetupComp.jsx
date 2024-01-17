@@ -5,9 +5,9 @@ import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
 import { useHotelPost, useHotelPut } from '../../api/hotelQueryClient';
 import PageTitle from '../../../shared/components/Pagetitle';
-import { CreateOrBackToList } from '../../../shared/components/CustomTableActions';
 import { CustomInput } from '../../../shared/hook-form-components';
 import CustomCheck from '../../../shared/hook-form-components/CustomCheck';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
 export const BedTypeSetupComp = () => {
   const stateDefaultValues = {

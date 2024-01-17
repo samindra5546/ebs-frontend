@@ -1,22 +1,21 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CustomTable } from '../../../shared/components/CustomTable';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import PageTitle from '../../../shared/components/Pagetitle';
 import {
   ActiveInactive,
   CreateOrBackToList,
+  DeleteAction,
   EditAction
-} from '../../../shared/components/CustomTableActions';
-import PageTitle from '../../../shared/components/Pagetitle';
+} from '../../../shared/components/table/CustomTableActions';
 import { useHotelQuery } from '../../api/hotelQueryClient';
 
 export const RoomTypeListComp = () => {
-  const { data, isLoading } = useHotelQuery(['room-type-list'], '/roomTypes');
-  // const { deleteHandler } = useDeleteAction({
-  //   deleteFn: hotelBackEnd.delete,
-  //   apiEndpoint: '/roomTypes',
-  //   title: 'Room Type'
-  // });
+  const { data, isLoading, refetch } = useHotelQuery(
+    ['room-type-list'],
+    '/roomTypes'
+  );
 
   const columnHelper = createColumnHelper();
 
@@ -51,21 +50,12 @@ export const RoomTypeListComp = () => {
             });
           }}
         />
-        {/* <div
-          className="d-flex gap-1 justify-content-center "
-          onClick={() => deleteHandler(row.original?.id)}>
-          <OverlayTrigger
-            placement="top"
-            overlay={
-              <Tooltip placement="top" className="in" id="tooltip-top">
-                Delete
-              </Tooltip>
-            }>
-            <button className="btn btn-danger shadow btn-xs sharp">
-              <i className="fa fa-trash"></i>
-            </button>
-          </OverlayTrigger>
-        </div> */}
+        <DeleteAction
+          title="Room Type"
+          apiEndpoint={`/roomTypes`}
+          id={row?.original?.id}
+          refetch={refetch}
+        />
       </div>
     );
   }

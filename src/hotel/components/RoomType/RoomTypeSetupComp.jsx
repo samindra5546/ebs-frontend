@@ -3,11 +3,11 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
-import { CreateOrBackToList } from '../../../shared/components/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomInput } from '../../../shared/hook-form-components';
 import CustomCheck from '../../../shared/hook-form-components/CustomCheck';
 import { useHotelPost, useHotelPut } from '../../api/hotelQueryClient';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
 export const RoomTypeSetupComp = () => {
   const stateDefaultValues = {
