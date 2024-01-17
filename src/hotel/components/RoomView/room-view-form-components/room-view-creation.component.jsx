@@ -13,12 +13,7 @@ import { schema } from './room-view-form-validation.';
 import CustomSearchable from '../../../../tour/components/hook-form-components/CustomSearchable';
 import { useDebounce } from '../../../../visa/hooks/useDebounce';
 
-export const RoomViewCreation = ({
-  formData,
-  setFormData,
-  nextStep,
-  state
-}) => {
+export const RoomViewCreation = ({ formData, setFormData, state }) => {
   const [inheritFromText, setInheritFromText] = useState('');
   const [inheritedFromId, setInheritedFromId] = useState(null);
 
@@ -48,26 +43,26 @@ export const RoomViewCreation = ({
 
   //api calls
   //visa service name
-  const {
-    data: inheritFromVisaNameList,
-    isLoading: inheritFromVisaNameListLoading,
-    refetch: inheritFromVisaNameRefetch
-  } = useVisaQuery(
-    [`inherit-from-dropdown + ${debouncedSearchTerm}`],
-    `countryWiseVisaService/countryWiseVisaService/dropDown`,
-    {
-      select: (data) =>
-        data?.map((item) => ({
-          label: item?.name,
-          value: item?.id
-        }))
-    },
-    debouncedSearchTerm
-      ? {
-          searchText: debouncedSearchTerm
-        }
-      : null
-  );
+  // const {
+  //   data: inheritFromVisaNameList,
+  //   isLoading: inheritFromVisaNameListLoading,
+  //   refetch: inheritFromVisaNameRefetch
+  // } = useVisaQuery(
+  //   [`inherit-from-dropdown + ${debouncedSearchTerm}`],
+  //   `countryWiseVisaService/countryWiseVisaService/dropDown`,
+  //   {
+  //     select: (data) =>
+  //       data?.map((item) => ({
+  //         label: item?.name,
+  //         value: item?.id
+  //       }))
+  //   },
+  //   debouncedSearchTerm
+  //     ? {
+  //         searchText: debouncedSearchTerm
+  //       }
+  //     : null
+  // );
 
   //visa service on change of inherit From
   const {
@@ -85,57 +80,57 @@ export const RoomViewCreation = ({
     }
   );
   //country name
-  const {
-    data: countryList,
-    isLoading: countryLoading,
-    refetch: countryRefetch
-  } = useVisaQuery(
-    [`country-name`],
-    `countryWiseVisaService/visaCountry/dropDown`,
-    {
-      onSuccess: (data) => {}
-    }
-  );
+  // const {
+  //   data: countryList,
+  //   isLoading: countryLoading,
+  //   refetch: countryRefetch
+  // } = useVisaQuery(
+  //   [`country-name`],
+  //   `countryWiseVisaService/visaCountry/dropDown`,
+  //   {
+  //     onSuccess: (data) => {}
+  //   }
+  // );
   //entry type
-  const {
-    data: entryTypeList,
-    isLoading: entryTypeLoading,
-    refetch: entryTypeRefetch
-  } = useVisaQuery(
-    [`entry-type`],
-    `countryWiseVisaService/entryType/dropDown`,
-    {
-      onSuccess: (data) => {}
-    }
-  );
+  // const {
+  //   data: entryTypeList,
+  //   isLoading: entryTypeLoading,
+  //   refetch: entryTypeRefetch
+  // } = useVisaQuery(
+  //   [`entry-type`],
+  //   `countryWiseVisaService/entryType/dropDown`,
+  //   {
+  //     onSuccess: (data) => {}
+  //   }
+  // );
   //visa type
-  const {
-    data: visaTypeList,
-    isLoading: visaTypeLoading,
-    refetch: visaTypeRefetch
-  } = useVisaQuery([`visa-type`], `countryWiseVisaService/visaType/dropDown`, {
-    onSuccess: (data) => {}
-  });
+  // const {
+  //   data: visaTypeList,
+  //   isLoading: visaTypeLoading,
+  //   refetch: visaTypeRefetch
+  // } = useVisaQuery([`visa-type`], `countryWiseVisaService/visaType/dropDown`, {
+  //   onSuccess: (data) => {}
+  // });
   //visa mode
-  const {
-    data: visaModeList,
-    isLoading: visaModeLoading,
-    refetch: visaModeRefetch
-  } = useVisaQuery([`visa-mode`], `countryWiseVisaService/visaMode/dropDown`, {
-    onSuccess: (data) => {}
-  });
+  // const {
+  //   data: visaModeList,
+  //   isLoading: visaModeLoading,
+  //   refetch: visaModeRefetch
+  // } = useVisaQuery([`visa-mode`], `countryWiseVisaService/visaMode/dropDown`, {
+  //   onSuccess: (data) => {}
+  // });
   //sales channel
-  const {
-    data: salesChannelList,
-    isLoading: salesChannelLoading,
-    refetch: salesChannelRefetch
-  } = useVisaQuery(
-    [`sales-channel`],
-    `countryWiseVisaService/salesChannel/dropDown`,
-    {
-      onSuccess: (data) => {}
-    }
-  );
+  // const {
+  //   data: salesChannelList,
+  //   isLoading: salesChannelLoading,
+  //   refetch: salesChannelRefetch
+  // } = useVisaQuery(
+  //   [`sales-channel`],
+  //   `countryWiseVisaService/salesChannel/dropDown`,
+  //   {
+  //     onSuccess: (data) => {}
+  //   }
+  // );
 
   const hotelPostMutation = useHotelPost(`/roomViews`, {
     onSuccess: (res) => {
@@ -149,10 +144,10 @@ export const RoomViewCreation = ({
     await hotelPostMutation.mutate(formValues);
   };
 
-  const handleInheritFrom = (v, action, e) => {
-    setInheritedFromId(v?.value);
-    setValue('inheritFrom', v);
-  };
+  // const handleInheritFrom = (v, action, e) => {
+  //   setInheritedFromId(v?.value);
+  //   setValue('inheritFrom', v);
+  // };
 
   useEffect(() => {
     setInheritedFromId(state?.inheritFromId);
