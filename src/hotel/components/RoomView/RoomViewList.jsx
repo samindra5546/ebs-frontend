@@ -18,6 +18,7 @@ import FormLabel from '../../../tour/components/common/FormLabel';
 import { Controller, useForm } from 'react-hook-form';
 import { Button, Modal } from 'react-bootstrap';
 import { CustomSelect } from '../../../tour/components/hook-form-components';
+import { useHotelQuery } from '../../api/hotelQueryClient';
 
 const RoomViewList = () => {
   const columnHelper = createColumnHelper();
@@ -36,6 +37,15 @@ const RoomViewList = () => {
       // rollbackPageByRecords(data?.content);
     }
   });
+
+  const {
+    data: roomViewList,
+    isLoading: roomViewListLoading,
+    refetch: roomViewListRefetch
+  } = useHotelQuery(['roomViewList'], '/roomViews', {
+    onSuccess: (data) => {}
+  });
+  console.log(roomViewList, 'roomViewList');
 
   const {
     handleSubmit,
@@ -124,9 +134,8 @@ const RoomViewList = () => {
     mutate(newObject);
   };
 
-  //action function
-  const countryWiseVisaListAction = (row) => {
-    return countryWiseVisaServiceListLoading ? (
+  const roomViewListAction = (row) => {
+    return roomViewListLoading ? (
       <TableLoaderSkeleton roleDeleteLoading />
     ) : (
       <>
@@ -135,7 +144,6 @@ const RoomViewList = () => {
             onCLick={() => {
               navigate('/room-view-setup', {
                 state: {
-                  // inquiryId: row?.original?.inquiryId,
                   inheritFromId: row?.original?.id
                 }
               });
@@ -143,18 +151,18 @@ const RoomViewList = () => {
           />
 
           <DeleteAction
-            title="Visa Service"
-            apiEndpoint={`/countryWiseVisaService`}
+            title="Room View"
+            apiEndpoint={`/roomViews`}
             id={row?.original?.id}
-            refetch={countryWiseVisaServiceListRefetch}
+            refetch={roomViewListRefetch}
           />
         </div>
       </>
     );
   };
 
-  const VisaServiceColumns = [
-    columnHelper.accessor('visaServiceName', {
+  const RoomViewColumns = [
+    columnHelper.accessor('name', {
       header: () => <span>Room View Name</span>,
       cell: (p) => (
         <>
@@ -164,7 +172,7 @@ const RoomViewList = () => {
         </>
       )
     }),
-    columnHelper.accessor('visaCountry', {
+    columnHelper.accessor('description', {
       header: () => <span>Description</span>,
       cell: (p) => (
         <>
@@ -192,9 +200,13 @@ const RoomViewList = () => {
     }),
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
-      cell: ({ row }) => countryWiseVisaListAction(row)
+      cell: ({ row }) => roomViewListAction(row)
     })
   ];
+
+  useEffect(() => {
+    roomViewListRefetch();
+  }, []);
 
   useEffect(() => {
     countryWiseVisaServiceListRefetch();
@@ -386,8 +398,8 @@ const RoomViewList = () => {
       </Modal>
 
       <CustomVisaTableClient
-        columns={VisaServiceColumns}
-        data={searchData?.data ? searchData?.data : countryWiseVisaServiceList}
+        columns={RoomViewColumns}
+        data={searchData?.data ? searchData?.data : roomViewList}
         title="Room View List"
       />
     </Fragment>
