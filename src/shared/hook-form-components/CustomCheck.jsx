@@ -47,10 +47,10 @@ const CustomCheck = ({
       return;
     }
 
-    if (!Array.isArray(prevState)) {
-      handler([value]);
-    } else if (options.length === 1) {
+    if (options.length === 1) {
       handler(!prevState);
+    } else if (!Array.isArray(prevState)) {
+      handler([value]);
     } else {
       if (prevState.includes(value)) {
         handler(prevState.filter((item) => item != value));
@@ -78,8 +78,8 @@ const CustomCheck = ({
             type != 'checkbox' && isSingleCheckbox
               ? defaultValue
               : Array.isArray(defaultValue)
-              ? defaultValue
-              : [defaultValue]
+                ? defaultValue
+                : [defaultValue]
           }
           render={({ field, fieldState: { error } }) => (
             <div className="py-2">
@@ -152,4 +152,3 @@ const CustomCheck = ({
 };
 
 export default CustomCheck;
-
