@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { TOUR_BASE_URL } from '../../tour/tour-api/tourApi';
 import { VISA_BASE_URL } from '../../visa/visa-api/visaApi';
 import { HOTEL_BASE_URL } from '../../hotel/api/hotelApi';
@@ -27,7 +27,7 @@ const ModuleContextProvider = ({ children, module }) => {
     server: server.instance
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!module) return;
 
     switch (module) {
