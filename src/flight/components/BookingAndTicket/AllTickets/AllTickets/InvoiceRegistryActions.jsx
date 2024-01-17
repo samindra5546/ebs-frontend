@@ -203,9 +203,9 @@ const InvoiceRegistryActions = ({
   return (
     <div>
       {!ticketDataLoading && ticketData?.bookingId && (
-        <div className="card py-3">
+        <div>
           {!!activatedTicketActionButtons?.length && (
-            <div>
+            <div className="card py-3">
               <div className=" d-flex justify-content-evenly gap-2 custom-button">
                 {activatedTicketActionButtons?.map(
                   ({ title = '', action = console.log }, idx) => {

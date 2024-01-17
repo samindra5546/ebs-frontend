@@ -26,8 +26,10 @@ const SplitTicketFormContainer = ({
   });
   const invoiceIdRequired = !!nextAction && `${nextAction}` === '2';
 
-  const ticketErrors =
+  const ticketPassengersErrors =
     errors?.splitTicket?.[ticketIndex]?.passengersInfoSplitETicket ?? {};
+
+  const ticketError = errors?.splitTicket?.[ticketIndex]?.root ?? {};
 
   const { data: { data: invoiceDropdown = [] } = {} } = useQuery(
     [
@@ -115,8 +117,8 @@ const SplitTicketFormContainer = ({
         />
 
         <div>
-          {ticketErrors?.length &&
-            ticketErrors?.map((err, idx) => {
+          {ticketPassengersErrors?.length &&
+            ticketPassengersErrors?.map((err, idx) => {
               return Object.values(err).map((e, i) => {
                 return (
                   <span
@@ -128,9 +130,14 @@ const SplitTicketFormContainer = ({
                 );
               });
             })}
-          {ticketErrors?.message && (
+          {ticketPassengersErrors?.message && (
             <span role="alert" className="d-block text-danger">
-              * {ticketErrors?.message}
+              * {ticketPassengersErrors?.message}
+            </span>
+          )}
+          {ticketError?.message && (
+            <span role="alert" className="d-block text-danger">
+              * {ticketError?.message}
             </span>
           )}
         </div>

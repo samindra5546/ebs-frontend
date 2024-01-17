@@ -18,77 +18,96 @@ const SplitTicket = () => {
 
   const splitTicketValidationSchema = yup.object().shape({
     splitTicket: yup.array().of(
-      yup.object().shape({
-        supplierPnr: yup
-          .string()
-          .required('Supplier PNR is required')
-          .matches(/^[a-zA-Z0-9\s]+$/, 'Special characters are not allowed'),
-        airlinePnr: yup
-          .string()
-          .required('Airline PNR is required')
-          .matches(/^[a-zA-Z0-9\s]+$/, 'Special characters are not allowed'),
-        nextAction: yup
-          .number()
-          .transform((p, o) => (o === '' ? null : p))
-          .typeError('Next action must be a number')
-          .required('Next action is required'),
-        invoiceIds: yup
-          .array()
-          .when('nextAction', ([value], schema) =>
-            value !== 2
-              ? schema.notRequired()
-              : schema.min(1, 'Invoice IDs are required')
-          )
-          .transform((p) => p?.map((item) => item?.id)),
-        passengersInfoSplitETicket: yup
-          .array()
-          .of(
-            yup.object().shape({
-              bookingPassengerId: yup
-                .number()
-                .required('Booking Passenger ID is required'),
-              isLeadPax: yup.boolean().required('Is Lead Pax is required'),
-              email: yup
-                .string()
-                .when('isLeadPax', (value, schema) =>
-                  value[0] === true
-                    ? validateEmail().required(
-                        'Email is required for lead passenger'
-                      )
-                    : schema.notRequired()
-                ),
-              phone: yup
-                .string()
-                .when('isLeadPax', (value, schema) =>
-                  value[0] === true
-                    ? schema.required(
-                        'Phone number is required for lead passenger'
-                      )
-                    : schema.notRequired()
-                )
-            })
-          )
-          .test(
-            'atLeastOnePassenger',
-            'At least one passenger is required',
-            (value) => {
-              return value?.length > 0;
-            }
-          )
-          .test(
-            'atLeastOneLeadPax',
-            'At least one lead passenger is required',
-            (value, context) => {
-              if (
-                context.parent.nextAction === 1 ||
-                context.parent.nextAction === 2
-              ) {
-                return value?.some((v) => v.isLeadPax);
+      yup
+        .object()
+        .shape({
+          supplierPnr: yup
+            .string()
+            .required('Supplier PNR is required')
+            .matches(/^[a-zA-Z0-9\s]+$/, 'Special characters are not allowed'),
+          airlinePnr: yup
+            .string()
+            .required('Airline PNR is required')
+            .matches(/^[a-zA-Z0-9\s]+$/, 'Special characters are not allowed'),
+          nextAction: yup
+            .number()
+            .transform((p, o) => (o === '' ? null : p))
+            .typeError('Next action must be a number')
+            .required('Next action is required'),
+          invoiceIds: yup
+            .array()
+            .when('nextAction', ([value], schema) =>
+              value !== 2
+                ? schema.notRequired()
+                : schema.min(1, 'Invoice IDs are required')
+            )
+            .transform((p) => p?.map((item) => item?.id)),
+          passengersInfoSplitETicket: yup
+            .array()
+            .of(
+              yup.object().shape({
+                bookingPassengerId: yup
+                  .number()
+                  .required('Booking Passenger ID is required'),
+                isLeadPax: yup.boolean().required('Is Lead Pax is required'),
+                email: yup
+                  .string()
+                  .when('isLeadPax', (value, schema) =>
+                    value[0] === true
+                      ? validateEmail().required(
+                          'Email is required for lead passenger'
+                        )
+                      : schema.notRequired()
+                  ),
+                phone: yup
+                  .string()
+                  .when('isLeadPax', (value, schema) =>
+                    value[0] === true
+                      ? schema.required(
+                          'Phone number is required for lead passenger'
+                        )
+                      : schema.notRequired()
+                  )
+              })
+            )
+            .test(
+              'atLeastOnePassenger',
+              'At least one passenger is required',
+              (value) => {
+                return value?.length > 0;
               }
-              return true;
-            }
-          )
-      })
+            )
+            .test(
+              'atLeastOneLeadPax',
+              'At least one lead passenger is required',
+              (value, context) => {
+                if (
+                  context.parent.nextAction === 1 ||
+                  context.parent.nextAction === 2
+                ) {
+                  return value?.some((v) => v.isLeadPax);
+                }
+                return true;
+              }
+            )
+        })
+        .test({
+          name: 'noCommonInvoiceIds',
+          message: 'Invoice IDs must be unique per ticket',
+          test: (_, { parent }) => {
+            const mergedArray = parent
+              ?.map((e) => (Array.isArray(e?.invoiceIds) ? e?.invoiceIds : []))
+              .reduce((accumulator, currentArray) => {
+                return accumulator.concat(currentArray);
+              }, [])
+              .filter((id) => !!id);
+
+            const hasDuplicates =
+              new Set(mergedArray).size !== mergedArray.length;
+
+            return !hasDuplicates;
+          }
+        })
     )
   });
 

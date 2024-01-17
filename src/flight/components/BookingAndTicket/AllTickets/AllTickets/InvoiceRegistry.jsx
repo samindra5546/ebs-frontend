@@ -66,6 +66,7 @@ const InvoiceRegistry = () => {
               <CustomLoading fullscreen={false} />
             ) : (
               <InvoiceTicketHistory
+                bookingId={bookingId}
                 ticketHistory={ticketHistory}
                 ticketHistoryLoading={ticketHistoryLoading}
               />
