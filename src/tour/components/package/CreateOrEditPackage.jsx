@@ -56,8 +56,6 @@ const stepData = [
 ];
 
 const CreateOrEditPackage = () => {
-  const ctx = useContext(ModuleContext);
-  console.log({ ctx });
   const { state } = useLocation();
   const [packageId, setPackageId] = useState(state?.packageId);
   const inputFormRef = useRef(null);
@@ -87,22 +85,6 @@ const CreateOrEditPackage = () => {
           active: entry?.active
         }))
     });
-
-  // const { data: dataPackageCategoryList, refetch: refetchCategory } =
-  //   useTourQuery(['package_category_list'], `/tourPackages/categoryDropdown`, {
-  //     select: (res) =>
-  //       res?.map((entry) => ({
-  //         id: entry?.id,
-  //         value: entry?.id,
-  //         label: entry?.displayName,
-  //         hajjUmrah: entry?.hajjUmrah,
-  //         active: entry?.active
-  //       }))
-  //   });
-  console.log(
-    '🚀 ~ CreateOrEditPackage ~ dataPackageCategoryList:',
-    dataPackageCategoryList
-  );
 
   const { data: dataPackageTagList, refetch: refetchTag } = useGetQuery(
     ['package_tag_list'],
