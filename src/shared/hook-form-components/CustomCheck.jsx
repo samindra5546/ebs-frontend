@@ -49,6 +49,8 @@ const CustomCheck = ({
 
     if (!Array.isArray(prevState)) {
       handler([value]);
+    } else if (options.length === 1) {
+      handler(!prevState);
     } else {
       if (prevState.includes(value)) {
         handler(prevState.filter((item) => item != value));
@@ -80,7 +82,7 @@ const CustomCheck = ({
               : [defaultValue]
           }
           render={({ field, fieldState: { error } }) => (
-            <Form className="py-2">
+            <div className="py-2">
               {options.length > 0 && isSwitchSingleItem ? (
                 <Form.Check
                   key={`${name}`}
@@ -141,7 +143,7 @@ const CustomCheck = ({
                 ))
               )}
               {error && <p className="text-danger m-0">{error?.message}</p>}
-            </Form>
+            </div>
           )}
         />
       </div>
