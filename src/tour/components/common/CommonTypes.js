@@ -8,13 +8,16 @@ export const customerTypeMapping = Object.freeze({
 
 export const actionableStatusMapping = Object.freeze({
   New: 'Pending',
-  Lead: 'Reminder'
+  Lead: 'Reminder',
+  Pending: 'Pending',
+  Confirmed: 'Confirmed' // booking list exclusive
 });
 
 export const nonActionableStatusMapping = Object.freeze({
   Declined: 'Declined',
   Closed: 'Closed',
-  Booked: 'Booked'
+  Booked: 'Booked',
+  Cancelled: 'Cancelled'
 });
 
 export const statusMapping = Object.freeze({
