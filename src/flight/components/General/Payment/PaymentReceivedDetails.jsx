@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import { saveConfirmation } from '../../../helpers/swalConfirmations';
+import { getCurrentDate } from '../../../../utilities/dateFormatter';
 
 const PaymentReceivedDetails = ({
   serviceId = '',
@@ -92,13 +93,13 @@ const PaymentReceivedDetails = ({
               </div>
             </div>
           </div>
-          {/* Payment Mode  */}
+          {/* Payment Date  */}
           <div className="col-xl-4">
             <div className="form-group mb-3 row">
               <label
                 className="col-lg-12 col-form-label"
                 htmlFor="input-paymentDate">
-                Payment Mode
+                Payment Date
                 <span className="text-danger">&nbsp;*</span>
               </label>
               <div className="col-lg-12">
@@ -107,6 +108,7 @@ const PaymentReceivedDetails = ({
                   name="paymentDate"
                   placeholder="Select Date"
                   dateOnly
+                  max={getCurrentDate()}
                 />
               </div>
             </div>
