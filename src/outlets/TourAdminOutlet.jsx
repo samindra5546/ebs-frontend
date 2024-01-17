@@ -1,7 +1,8 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import React, { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
-import { QueryClientProvider } from '@tanstack/react-query';
+import ModuleContextProvider from '../shared/contexts/ModuleContext';
 import { tourQueryClient } from '../tour/tour-api/tourQueryClient';
 
 const TourAdminOutlet = () => {
@@ -12,11 +13,14 @@ const TourAdminOutlet = () => {
         override default query client of react-query for their respective
         backends.
         */}
-      <QueryClientProvider client={tourQueryClient}>
-        <Outlet />
-      </QueryClientProvider>
+      <ModuleContextProvider module="tour">
+        <QueryClientProvider client={tourQueryClient}>
+          <Outlet />
+        </QueryClientProvider>
+      </ModuleContextProvider>
     </Suspense>
   );
 };
 
 export default TourAdminOutlet;
+
