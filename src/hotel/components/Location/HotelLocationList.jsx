@@ -4,12 +4,10 @@ import React, { Fragment } from 'react';
 import { CustomTable } from '../../../shared/components/CustomTable';
 import {
   ActiveInactive,
-  CreateOrBackToList,
-  DeleteAction,
-  EditAction
 } from '../../../shared/components/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { useHotelQuery } from '../../api/hotelQueryClient';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
 const HotelLocationList = () => {
   const columnHelper = createColumnHelper();
@@ -79,7 +77,7 @@ const HotelLocationList = () => {
         // isBack
       />
 
-      <CreateOrBackToList path={'/hotel-location'} title={'Create'} />
+      <CreateOrBackToList path={'/hotel-location'}  />
       {!isLoading && (
         <CustomTable
           columns={HotelLocationListColumns}
