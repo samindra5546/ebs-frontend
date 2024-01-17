@@ -176,15 +176,15 @@ export const RoomViewCreation = ({
                   placeholder="Write Room View Name"
                 />
               </div>
-
-              <div className="col-lg-6 mb-sm-3">
-                <CustomInput
-                  name="description"
-                  control={control}
-                  label="Description"
-                  placeholder="Write Description"
-                />
-              </div>
+            </div>
+            <div className="col-lg-6 mb-sm-3">
+              <CustomInput
+                isMultiline
+                name="description"
+                control={control}
+                label="Description"
+                placeholder="Write Description"
+              />
             </div>
 
             <div className="row mb-3">
