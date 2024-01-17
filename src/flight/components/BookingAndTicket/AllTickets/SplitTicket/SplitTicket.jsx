@@ -96,10 +96,11 @@ const SplitTicket = () => {
           message: 'Invoice IDs must be unique per ticket',
           test: (_, { parent }) => {
             const mergedArray = parent
-              ?.map((e) => e?.invoiceIds ?? [])
+              ?.map((e) => (Array.isArray(e?.invoiceIds) ? e?.invoiceIds : []))
               .reduce((accumulator, currentArray) => {
                 return accumulator.concat(currentArray);
-              }, []);
+              }, [])
+              .filter((id) => !!id);
 
             const hasDuplicates =
               new Set(mergedArray).size !== mergedArray.length;
