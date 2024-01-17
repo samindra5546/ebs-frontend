@@ -9,7 +9,7 @@ export const RoomViewSetup = () => {
   const visaService = state?.visaService;
 
   const [formData, setFormData] = useState({
-    roomViewName: '',
+    name: '',
     description: '',
     isActive: true
   });

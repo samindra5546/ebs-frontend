@@ -8,6 +8,7 @@ import {
 } from '../../../../tour/components/hook-form-components';
 import { Button } from 'react-bootstrap';
 import { useVisaQuery } from '../../../../visa/visa-api/visaQueryClient';
+import { useHotelPost } from '../../../api/hotelQueryClient';
 import { schema } from './room-view-form-validation.';
 import CustomSearchable from '../../../../tour/components/hook-form-components/CustomSearchable';
 import { useDebounce } from '../../../../visa/hooks/useDebounce';
@@ -22,6 +23,8 @@ export const RoomViewCreation = ({
   const [inheritedFromId, setInheritedFromId] = useState(null);
 
   const debouncedSearchTerm = useDebounce(inheritFromText, 500);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const {
     register,
@@ -38,7 +41,7 @@ export const RoomViewCreation = ({
   });
 
   const setFormFunction = (item) => {
-    setValue('roomViewName', item.roomViewName);
+    setValue('name', item.name);
     setValue('description', item.description);
     setValue('isActive', item.isActive);
   };
@@ -134,13 +137,17 @@ export const RoomViewCreation = ({
     }
   );
 
-  const onSubmit = (value) => {
-    console.log(value, '777');
-    // setFormData((prevFormData) => ({
-    //   ...prevFormData,
-    //   ...value
-    // }));
-    // nextStep();
+  const hotelPostMutation = useHotelPost(`/roomViews`, {
+    isDisableToaster: true,
+    onSuccess: (res) => {
+      isModalOpen && setIsModalOpen(false);
+      if (!res) return;
+      setFormData(res);
+    }
+  });
+
+  const onSubmit = async (formValues) => {
+    await hotelPostMutation.mutate(formValues);
   };
 
   const handleInheritFrom = (v, action, e) => {
@@ -164,7 +171,7 @@ export const RoomViewCreation = ({
               <div className="col-lg-6 mb-sm-3">
                 <CustomInput
                   isRequired
-                  name="roomViewName"
+                  name="name"
                   control={control}
                   label="Room View Name"
                   placeholder="Write Room View Name"
