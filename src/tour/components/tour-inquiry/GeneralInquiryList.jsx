@@ -21,7 +21,11 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import { customerTypeMapping, statusMapping } from '../common/CommonTypes';
+import {
+  actionableStatusMapping,
+  customerTypeMapping,
+  statusMapping
+} from '../common/CommonTypes';
 
 const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   const navigate = useNavigate();
@@ -203,7 +207,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       isDisableToaster: true,
       onSuccess: (data) => {
         if (data?.data) {
-          const { content, ...rest } = data?.data;
+          const { content, ...rest } = data.data;
           setPagination(rest);
           if (isSearchOn) {
             setIsModalOpen(false);
@@ -251,7 +255,9 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
 
   //action function
   const generalInquiryActionFn = (row) => {
-    return (
+    return Object.keys(actionableStatusMapping)?.includes(
+      row.original?.inquiryStatus
+    ) ? (
       <>
         <div className="d-flex gap-2 justify-content-center">
           <BookingAction
@@ -283,7 +289,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
           />
         </div>
       </>
-    );
+    ) : null;
   };
   const GeneralInquiryColumns = [
     columnHelper.accessor('inquiryNumber', {
