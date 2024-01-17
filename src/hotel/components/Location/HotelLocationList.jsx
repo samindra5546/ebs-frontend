@@ -5,7 +5,7 @@ import {
   CreateOrBackToList,
   DeleteAction,
   EditAction
-} from '../../../shared/components/CustomTableActions';
+} from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { useHotelQuery } from '../../api/hotelQueryClient';
 import { useNavigate } from 'react-router-dom';
