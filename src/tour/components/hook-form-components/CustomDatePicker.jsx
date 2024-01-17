@@ -1,4 +1,5 @@
-import React, { Fragment } from 'react';
+import moment from 'moment';
+import React from 'react';
 import DatePicker from 'react-datepicker';
 import { Controller } from 'react-hook-form';
 import FormLabel from '../common/FormLabel';
@@ -16,6 +17,7 @@ const CustomDatePicker = ({
   labelCls = '',
   defaultValue,
   format = 'dd MMM, yyyy',
+  showTimeInput = false,
   ...otherProps
 }) => {
   const today = defaultValue ? new Date(defaultValue) : new Date();
@@ -64,6 +66,7 @@ const CustomDatePicker = ({
                   minDate={min}
                   maxDate={max}
                   dateFormat={format}
+                  showTimeInput={showTimeInput}
                   placeholderText={format}
                   renderCustomHeader={({ date, changeYear, changeMonth }) => (
                     <div
@@ -98,7 +101,15 @@ const CustomDatePicker = ({
                   selected={
                     value && typeof value == 'string' ? new Date(value) : value
                   }
-                  onChange={(date) => onChange(date)}
+                  onChange={(date) => {
+                    if (!showTimeInput) {
+                      const current = new Date();
+                      date.setHours(current.getHours());
+                      date.setMinutes(current.getMinutes());
+                      date.setSeconds(current.getSeconds());
+                    }
+                    onChange(moment(date).format('YYYY-MM-DDTHH:mm:ss'));
+                  }}
                   {...otherProps}
                 />
 
