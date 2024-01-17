@@ -164,7 +164,11 @@ export const CustomCell = ({ props }) => {
   );
 };
 
-export const CreateOrBackToList = ({ path, title, refetch }) => {
+export const CreateOrBackToList = ({
+  path,
+  type = 'create',
+  refetch = () => {}
+}) => {
   const navigate = useNavigate();
 
   return (
@@ -172,20 +176,47 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
       <button
         className="btn btn-secondary"
         style={
-          !!path && path.includes('-list')
-            ? { backgroundColor: '#EAE0FF', color: 'black' }
-            : { backgroundColor: '#362465', color: 'white' }
+          type === 'create'
+            ? { backgroundColor: '#362465', color: 'white' }
+            : { backgroundColor: '#EAE0FF', color: 'black' }
         }
         onClick={() => {
           navigate(path);
           refetch && refetch();
         }}>
-        {title}
+        {type === 'create' ? 'Create New' : 'Back To List'}
       </button>
     </div>
   );
 };
 
-const SimpleTableHeader = ({ title = 'Header' }) => {
-  return <span> {title}</span>;
+export const TableCellLargeText = ({ cellValue }) => {
+  return (
+    <>
+      {cellValue?.length > 50 ? (
+        <OverlayTrigger
+          placement="top"
+          overlay={
+            <Tooltip placement="top" id="tooltip-top">
+              {cellValue}
+            </Tooltip>
+          }>
+          <span
+            className="d-inline-block text-truncate"
+            style={{
+              maxWidth: '150px'
+            }}>
+            {cellValue}
+          </span>
+        </OverlayTrigger>
+      ) : (
+        <span
+          style={{
+            maxWidth: '150px'
+          }}>
+          {cellValue}
+        </span>
+      )}
+    </>
+  );
 };
