@@ -3,13 +3,57 @@ import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   ActiveInactive,
   CreateOrBackToList,
-  DeleteAction,
-  EditAction
+  EditAction,
+  DeleteAction
 } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
-import { useHotelQuery } from '../../api/hotelQueryClient';
 import { useNavigate } from 'react-router-dom';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
+import { useGetQuery } from '../../../shared/api/Mutations';
+
+
+
+//   const { mutate: deleteMutate, isLoading: deleteLoading } = useDeleteMutation(
+//     apiEndpoint,
+//     {
+//       onSuccess: () => {
+//         Swal.fire('Deleted!', `${title} Deleted Successfully`, 'success');
+//         !!refetch && refetch();
+//       },
+//       onError: (response) => {
+//         Swal.fire('Error', response.response.data.message, 'error');
+//       }
+//     }
+//   );
+
+//   const deleteHandler = (id) => {
+//     if (id) {
+//       deleteConfirmation().then((result) => {
+//         if (result.isConfirmed) {
+//           deleteMutate(id);
+//         }
+//       });
+//     }
+//   };
+
+//   return (
+//     <div
+//       className="d-flex gap-1 justify-content-center "
+//       onClick={() => deleteHandler(id)}>
+//       <OverlayTrigger
+//         placement="top"
+//         overlay={
+//           <Tooltip placement="top" className="in" id="tooltip-top">
+//             Delete
+//           </Tooltip>
+//         }>
+//         <button className="btn btn-danger shadow btn-xs sharp">
+//           <i className="fa fa-trash"></i>
+//         </button>
+//       </OverlayTrigger>
+//     </div>
+//   );
+// };
 
 const HotelLocationList = () => {
   const hotelLocationtActionFn = ({ row }) => {
@@ -85,7 +129,7 @@ const HotelLocationList = () => {
     data: hotelLocation = [],
     isLoading: hotelLocationLoading,
     refetch
-  } = useHotelQuery(['hotel-location-list'], `/location`);
+  } = useGetQuery(['hotel-location-list'], `/location`);
 
   return (
     <Fragment>
@@ -96,7 +140,7 @@ const HotelLocationList = () => {
         // isBack
       />
 
-      <CreateOrBackToList path={'/hotel-location'} type="list" />
+      <CreateOrBackToList path={'/hotel-location'} type="create" />
 
       <CustomTable
         isLoading={hotelLocationLoading}

@@ -9,13 +9,9 @@ import { useForm } from 'react-hook-form';
 import { HotelLocationSchema } from './HotelLocationSchema';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useLocation } from 'react-router-dom';
-import {
-  useHotelPost,
-  useHotelPut,
-  useHotelQuery
-} from '../../api/hotelQueryClient';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
+import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 
 const LocationSetup = () => {
   const { state } = useLocation();
@@ -23,21 +19,21 @@ const LocationSetup = () => {
   const [countryId, setCountryId] = useState(state?.country?.id ?? '');
 
   //country api
-  const { data: countryResponse } = useHotelQuery(
+  const { data: countryResponse } = useGetQuery(
     ['country'],
     `/location/countryDropdown`
   );
 
   // location create mutation
   const { mutate: locationCreateMutate, isLoading: locationSaveLoading } =
-    useHotelPost('/location', {});
+    usePostMutation('/location', {});
 
   // location upfate mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
-    useHotelPut(`/location/${state?.id}`);
+    usePutMutation(`/location/${state?.id}`);
 
   //edit data row response
-  const { data: countryEditResponse } = useHotelQuery(
+  const { data: countryEditResponse } = useGetQuery(
     ['editRow'],
     `/location/${state?.id}`,
     {
@@ -50,7 +46,7 @@ const LocationSetup = () => {
     data: cityResponse,
     refetch: cityRefetch,
     isLoading: cityIsLoading
-  } = useHotelQuery(
+  } = useGetQuery(
     [`city + ${countryId}`],
     `/location/cityDropdown?countryId=${countryId}`,
     {
