@@ -24,7 +24,11 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { AdvanceSearchComponentForInquiry } from '../tour-inquiry/AdvanceSearchComponentForInquiry';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import { customerTypeMapping, statusMapping } from '../common/CommonTypes';
+import {
+  actionableStatusMapping,
+  customerTypeMapping,
+  statusMapping
+} from '../common/CommonTypes';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -298,8 +302,9 @@ const TourPackageInquiryListComponent = () => {
     return tourPackageInquiryDeclineLoading &&
       tourPackageInquiryId === row?.original.tourInquiryId ? (
       <Loader roleDeleteLoading />
-    ) : row.original?.inquiryStatus !== 'Declined' &&
-      row.original?.inquiryStatus !== 'Closed' ? (
+    ) : Object.keys(actionableStatusMapping)?.includes(
+        row.original?.inquiryStatus
+      ) ? (
       <>
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
