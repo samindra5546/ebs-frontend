@@ -13,15 +13,15 @@ import {
   CustomSelect
 } from '../../../tour/components/hook-form-components/index';
 import { useDebounce } from '../../../tour/hooks/useDebounce';
-import {
-  useVisaPost,
-  useVisaPut,
-  useVisaQuery
-} from '../../visa-api/visaQueryClient';
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
 import { toast } from 'react-toastify';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -65,7 +65,7 @@ const VisaBookingSetup = () => {
   // const [inquiryDebounceSearch, setInquiryDebounceSearch] = useState();
   const debouncedInquirySearchTerm = useDebounce(inquirySearch, 500);
 
-  const { data: inquiryData, isLoading: isInquiryDataLoading } = useVisaQuery(
+  const { data: inquiryData, isLoading: isInquiryDataLoading } = useGetQuery(
     ['inquiry-number', debouncedInquirySearchTerm],
     `/visaBooking/inquiryNumber/dropDown`,
     {},
@@ -73,7 +73,7 @@ const VisaBookingSetup = () => {
       searchText: debouncedInquirySearchTerm
     }
   );
-  const { data: selectedInquiry, isLoading: isSelectedInquiry } = useVisaQuery(
+  const { data: selectedInquiry, isLoading: isSelectedInquiry } = useGetQuery(
     ['inquiry-number', inquiryNum],
     '/visaBooking/inquiryNumber/dropDown',
     {
@@ -89,7 +89,7 @@ const VisaBookingSetup = () => {
     { searchText: inquiryNum }
   );
 
-  const { data: suppliers, isLoading: isSuppliersLoading } = useVisaQuery(
+  const { data: suppliers, isLoading: isSuppliersLoading } = useGetQuery(
     ['suppliers'],
     '/visaBooking/supplier/dropDown',
     {
@@ -98,7 +98,7 @@ const VisaBookingSetup = () => {
     }
   );
   const { data: deliveryModes, isLoading: isDeliveryModesLoading } =
-    useVisaQuery(
+    useGetQuery(
       ['delivery-mode'],
       '/visaBooking/passportDeliveryMode/dropDown',
       {
@@ -107,7 +107,7 @@ const VisaBookingSetup = () => {
       }
     );
   const { data: nationalities, isLoading: isNationalitiesLoading } =
-    useVisaQuery(['nationality'], '/visaBooking/nationality', {
+    useGetQuery(['nationality'], '/visaBooking/nationality', {
       select: (res) =>
         res?.map((item) => ({ label: item?.displayName, value: item?.name }))
     });
@@ -115,18 +115,14 @@ const VisaBookingSetup = () => {
     data: bookingDetails,
     isLoading: isBookingDetailsLoading,
     refetch
-  } = useVisaQuery(
-    ['booking-details', bookingId],
-    `/visaBooking/${bookingId}`,
-    {
-      enabled: !!bookingId
-    }
-  );
+  } = useGetQuery(['booking-details', bookingId], `/visaBooking/${bookingId}`, {
+    enabled: !!bookingId
+  });
   const {
     data: payments,
     isLoading: isPaymentsLoading,
     refetch: refetchPayments
-  } = useVisaQuery(
+  } = useGetQuery(
     ['payment-claim', bookingId],
     `/visaClaimGeneration?bookingId=${bookingId}`,
     {
@@ -138,30 +134,32 @@ const VisaBookingSetup = () => {
       }
     }
   );
-  const { mutate: claimPayment } = useVisaPost('/visaClaimGeneration', {
+  const { mutate: claimPayment } = usePostMutation('/visaClaimGeneration', {
     onSuccess: () => {
       refetchPayments();
     }
   });
 
-  const { mutate: updateClaimPayment } = useVisaPut(
+  const { mutate: updateClaimPayment } = usePutMutation(
     `/visaClaimGeneration/${claimData.id}`,
     {
       onSuccess: () => {
-        setClaimData({amount: null, error: "", id: null})
+        setClaimData({ amount: null, error: '', id: null });
         refetchPayments();
       }
     }
   );
 
-  const { mutate: submitVisaBooking } = useVisaPost('/visaBooking', {
+  const { mutate: submitVisaBooking } = usePostMutation('/visaBooking', {
     onSuccess: (data) => {
       setBookingId(data?.data?.data);
       reset();
     }
   });
 
-  const { mutate: updateVisaBooking } = useVisaPut(`/visaBooking/${bookingId}`);
+  const { mutate: updateVisaBooking } = usePutMutation(
+    `/visaBooking/${bookingId}`
+  );
 
   const {
     handleSubmit,
@@ -701,8 +699,7 @@ const VisaBookingSetup = () => {
                           placeholder="Write courier address here"
                           isMultiline
                           conditions={{ rows: 2 }}
-                          labelCls="col-lg-2"
-                          fieldCls="col-lg-10"
+                          position="2"
                           isRequired
                         />
                       </div>
@@ -716,8 +713,7 @@ const VisaBookingSetup = () => {
                         isMultiline
                         conditions={{ rows: 2 }}
                         isRequired
-                        labelCls="col-lg-2"
-                        fieldCls="col-lg-10"
+                        position="2"
                       />
                     </div>
                     <div className="col-lg-12">
@@ -726,8 +722,7 @@ const VisaBookingSetup = () => {
                         name="termsAndCondition"
                         label="Terms and Conditions"
                         placeholder="Write terms and conditions here"
-                        labelCls="col-lg-2"
-                        fieldCls="col-lg-10"
+                        position="2"
                         isMultiline
                       />
                     </div>
@@ -737,8 +732,7 @@ const VisaBookingSetup = () => {
                         name="remarks"
                         label="Remarks"
                         placeholder="Write remarks here"
-                        labelCls="col-lg-2"
-                        fieldCls="col-lg-10"
+                        position="2"
                         isMultiline
                         conditions={{ rows: 2 }}
                       />
@@ -896,7 +890,7 @@ const VisaBookingSetup = () => {
                         className="btn btn-primary"
                         type="button"
                         onClick={(e) => {
-                          e.stopPropagation()
+                          e.stopPropagation();
                           append({}, { shouldFocus: false });
                         }}>
                         Add Traveler
