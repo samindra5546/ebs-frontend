@@ -1,97 +1,28 @@
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import { useTourDelete } from '../../tour-api/tourQueryClient';
+import { useDeleteMutation } from '../../api/Mutations';
 import Swal from 'sweetalert2';
 import deleteConfirmation from '../../utils/swal/delete-confirmation';
+import ActionButton from '../button/ActionButton';
 
 export const EditAction = ({ onCLick }) => {
-  return (
-    <div className="d-flex gap-1 justify-content-center " onClick={onCLick}>
-      <OverlayTrigger
-        placement="top"
-        overlay={
-          <Tooltip placement="top" className="in" id="tooltip-top">
-            Edit
-          </Tooltip>
-        }>
-        <button className="btn btn-primary shadow btn-xs sharp me-1">
-          <i className="fas fa-pencil-alt"></i>
-        </button>
-      </OverlayTrigger>
-    </div>
-  );
+  return <ActionButton type="edit" onCLick={onCLick} />;
 };
 export const ResponseAction = ({ onCLick }) => {
-  return (
-    <div className="d-flex gap-1 justify-content-center " onClick={onCLick}>
-      <OverlayTrigger
-        placement="top"
-        overlay={
-          <Tooltip placement="top" className="in" id="tooltip-top">
-            Response
-          </Tooltip>
-        }>
-        <button className="btn btn-info shadow btn-xs sharp me-1">
-          <i className="fa-solid fa-reply"></i>{' '}
-        </button>
-      </OverlayTrigger>
-    </div>
-  );
+  return <ActionButton type="response" onCLick={onCLick} />;
 };
 export const MailAction = ({ onCLick }) => {
-  return (
-    <div className="d-flex gap-1 justify-content-center " onClick={onCLick}>
-      <OverlayTrigger
-        placement="top"
-        overlay={
-          <Tooltip placement="top" className="in" id="tooltip-top">
-            Mail
-          </Tooltip>
-        }>
-        <button className="btn btn-info shadow btn-xs sharp me-1">
-          <i className="fas fa-envelope"></i>
-        </button>
-      </OverlayTrigger>
-    </div>
-  );
+  return <ActionButton type="mail" onCLick={onCLick} />;
 };
 export const BookingAction = ({ onCLick }) => {
-  return (
-    <div className="d-flex gap-1 justify-content-center " onClick={onCLick}>
-      <OverlayTrigger
-        placement="top"
-        overlay={
-          <Tooltip placement="top" className="in" id="tooltip-top">
-            Tour Booking
-          </Tooltip>
-        }>
-        <button className="btn btn-success shadow btn-xs sharp me-1">
-          <i className="fa-solid fa-ticket"></i>{' '}
-        </button>
-      </OverlayTrigger>
-    </div>
-  );
+  return <ActionButton type="booking" onCLick={onCLick} />;
 };
 export const DeclineAction = ({ onCLick }) => {
-  return (
-    <div className="d-flex gap-1 justify-content-center" onClick={onCLick}>
-      <OverlayTrigger
-        placement="top"
-        overlay={
-          <Tooltip placement="top" className="in" id="tooltip-top">
-            Cancel
-          </Tooltip>
-        }>
-        <button className="btn btn-danger shadow btn-xs sharp">
-          <i className="fa-solid fa-phone-slash"></i>
-        </button>
-      </OverlayTrigger>
-    </div>
-  );
+  return <ActionButton type="decline" onCLick={onCLick} />;
 };
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
-  const { mutate: deleteMutate, isLoading: deleteLoading } = useTourDelete(
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useDeleteMutation(
     apiEndpoint,
     {
       onSuccess: () => {
@@ -164,7 +95,11 @@ export const CustomCell = ({ props }) => {
   );
 };
 
-export const CreateOrBackToList = ({ path, title, refetch }) => {
+export const CreateOrBackToList = ({
+  path,
+  type = 'create',
+  refetch = () => {}
+}) => {
   const navigate = useNavigate();
 
   return (
@@ -172,20 +107,48 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
       <button
         className="btn btn-secondary"
         style={
-          !!path && path.includes('-list')
-            ? { backgroundColor: '#EAE0FF', color: 'black' }
-            : { backgroundColor: '#362465', color: 'white' }
+          type === 'create'
+            ? { backgroundColor: '#362465', color: 'white' }
+            : { backgroundColor: '#EAE0FF', color: 'black' }
         }
         onClick={() => {
           navigate(path);
           refetch && refetch();
         }}>
-        {title}
+        {type === 'create' ? 'Create New' : 'Back To List'}
       </button>
     </div>
   );
 };
 
-const SimpleTableHeader = ({ title = 'Header' }) => {
-  return <span> {title}</span>;
+export const TableCellLargeText = ({ cellValue }) => {
+  return (
+    <>
+      {cellValue?.length > 50 ? (
+        <OverlayTrigger
+          placement="top"
+          overlay={
+            <Tooltip placement="top" id="tooltip-top">
+              {cellValue}
+            </Tooltip>
+          }>
+          <span
+            className="d-inline-block text-truncate"
+            style={{
+              maxWidth: '150px'
+            }}>
+            {cellValue}
+          </span>
+        </OverlayTrigger>
+      ) : (
+        <span
+          style={{
+            maxWidth: '150px'
+          }}>
+          {cellValue}
+        </span>
+      )}
+    </>
+  );
 };
+

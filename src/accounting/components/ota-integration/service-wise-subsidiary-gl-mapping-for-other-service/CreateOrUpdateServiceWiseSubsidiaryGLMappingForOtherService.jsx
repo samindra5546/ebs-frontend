@@ -36,13 +36,17 @@ function ServiceTable({
     );
 
   const groupWiseServiceData = serviceData.reduce((result, currentItem) => {
-    const { serviceId, voucherParticularName } = currentItem;
+    const { voucherParticularName, serviceName} = currentItem || {};
 
-    if (!result[serviceId]) {
-      result[serviceId] = [];
+    if (!result[serviceName]) {
+      result[serviceName] = [];
     }
 
-    result[serviceId].push(voucherParticularName);
+    if (result[serviceName]?.some(item => item === voucherParticularName)) {
+      return result;
+    }
+
+    result[serviceName].push(voucherParticularName);
 
     return result;
   }, {});
@@ -52,8 +56,7 @@ function ServiceTable({
 
   // render group-wise services
   const _dataRow = groupWiseServiceDataList?.map((service, index) => {
-    const _serviceId = groupWiseServiceDataList?.[index];
-    console.log('vc: ', serviceData);
+    const serviceName = service;
 
     const _parentServiceList = groupWiseServiceData?.[service];
     const _parentServiceListLength =
@@ -65,7 +68,7 @@ function ServiceTable({
           <td
             className="px-3 text-xl"
             style={{ paddingTop: index === 0 ? '10px' : '0px' }}>
-            <h5>service id: {_serviceId}</h5>
+            <h5>Service: {serviceName}</h5>
           </td>
         </tr>
 
@@ -143,21 +146,29 @@ function ServiceTable({
   return _dataRow;
 }
 
+// tab names
+const COMMON_TABL_NAME = "tab-common";
+const CLIENT_TAB_NAME = "tab-client";
+const FLIGHT_TAB_NAME = "tab-flight";
+const OTHER_TAB_NAME = "tab-other";
+
+// service id
+const FLIGHT_SERVICE_ID = "ServiceId=1"
+const OTHER_SERVICE_ID = 'ServiceId=2&ServiceId=3&ServiceId=4&ServiceId=5&ServiceId=6&ServiceId=8'
+
 const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
   fieldList
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [curParentGLCodeName, setCurParentGLCodeName] = useState('');
-  const [currentTab, setCurrentTab] = useState('tab-1');
-  const [currentServiceId, setCurrentServiceId] = useState('ServiceId=6');
+  const [currentTab, setCurrentTab] = useState(COMMON_TABL_NAME);
+  const [currentServiceId, setCurrentServiceId] = useState(OTHER_SERVICE_ID);
 
   const  tabList = [
-    {id: 1, code: 'tab-1', name: "GL For Flight Service"},
-    {id: 2, code: 'tab-2', name: "GL For Other Services"},
-    {id: 3, code: 'tab-3', name: "Companies Common GL"},
-    {id: 4, code: 'tab-4', name: "Client Wise Parent GL"},
-    {id: 5, code: 'tab-5', name: "Sub GL For Flight Services"},
-    {id: 6, code: 'tab-6', name: "Sub GL For Other Services"},
+    {id: 3, code: COMMON_TABL_NAME, name: "Companies Common GL"},
+    {id: 4, code: CLIENT_TAB_NAME, name: "Client Wise Parent GL"},
+    {id: 5, code: FLIGHT_TAB_NAME, name: "Sub GL For Flight Services"},
+    {id: 6, code: OTHER_TAB_NAME, name: "Sub GL For Other Services"},
   ];
 
   const {
@@ -165,9 +176,7 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
     reset,
     control,
     handleSubmit,
-    watch,
     setValue,
-    getValues,
     formState: { errors }
   } = useForm();
 
@@ -185,14 +194,12 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
   function toggleServiceIdTab(tabId) {
     reset();
 
-    if (tabId !== 'tab-1') {
+    if (tabId === FLIGHT_TAB_NAME) {
       setCurrentTab(tabId);
-      setCurrentServiceId(
-        'ServiceId=7&ServiceId=8&ServiceId=9&ServiceId=10&ServiceId=11'
-      );
+      setCurrentServiceId(FLIGHT_SERVICE_ID);
     } else {
       setCurrentTab(tabId);
-      setCurrentServiceId('ServiceId=6');
+      setCurrentServiceId(OTHER_SERVICE_ID);
     }
   }
 
