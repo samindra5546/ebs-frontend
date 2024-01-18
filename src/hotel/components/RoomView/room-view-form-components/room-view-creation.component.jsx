@@ -45,7 +45,6 @@ export const RoomViewCreation = () => {
   const { mutate: hotelPostMutation } = useHotelPost(`/roomViews`, {
     onSuccess: (res) => {
       if (res) {
-        setIsEditMode(true);
         setInit(res.data.data);
       }
     }
@@ -149,7 +148,7 @@ export const RoomViewCreation = () => {
               type="reset"
               className="px-5"
               onClick={() => {
-                reset(init);
+                isEditMode ? reset(init) : reset();
               }}>
               Reset
             </Button>
