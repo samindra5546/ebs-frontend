@@ -9,6 +9,7 @@ import CustomTable from '../../../../components/Common/TableComponents/CustomTab
 import TablePagination from '../../../../components/Common/TableComponents/TablePagination';
 import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
 import { downloadExcelCsvFile } from '../../../../helpers/downloadExelCsvFile';
+import ExcelCsvDownloadIcon from '../../../../../common/components/DownloadCompoents/ExcelCsvDownloadIcon';
 
 const PaymentSummaryReport = () => {
   const [queryFilters, setQueryFilters] = useState('serviceId=0');
@@ -19,11 +20,6 @@ const PaymentSummaryReport = () => {
   ]);
   const { data: { data: allStatus = [] } = {} } = useQuery([
     '/api/PaymentReceive/GetDropdownForPaymentStatus'
-  ]);
-
-  const [downloadTypes] = useState([
-    { id: 'excel', name: 'Excel' },
-    { id: 'csv', name: 'CSV' }
   ]);
 
   const keyValuePairs = queryFilters.split('&');
@@ -169,28 +165,7 @@ const PaymentSummaryReport = () => {
         <div className="card-header d-block">
           <div className="d-flex justify-content-between gap-2">
             <h4 className="card-title">Payment Summary Report</h4>
-            <div className="form-group  d-flex gap-2">
-              <div className="">
-                <select
-                  className="form-select"
-                  id="downloadType"
-                  name="downloadType"
-                  disabled={!allCodPaymentData?.data}
-                  value={''}
-                  onChange={(e) => {
-                    reportDonwloadhandler(e.target.value);
-                  }}>
-                  <option value={''} hidden>
-                    Download As
-                  </option>
-                  {downloadTypes?.map(({ name = '', id = '' }) => (
-                    <option value={id} key={id}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+            <ExcelCsvDownloadIcon onDownloadHandler={reportDonwloadhandler} />
           </div>
           <FilterFormBuilder
             show={true}

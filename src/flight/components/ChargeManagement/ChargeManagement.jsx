@@ -273,6 +273,60 @@ const ChargeManagement = () => {
                           )}
                         </div>
                       </div>
+
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-aitFeesType">
+                          AIT Fee Type
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-select"
+                            id="val-aitFeesType"
+                            name="val-aitFeesType"
+                            defaultValue={''}
+                            {...register('aitFeesType')}>
+                            {feesType?.map(({ id, name }) => (
+                              <option key={id} value={id}>
+                                {name}
+                              </option>
+                            ))}
+                          </select>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.aitFeesType?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-aitFees">
+                          AIT Fee
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="number"
+                            step="0.01"
+                            className="form-control"
+                            id="val-aitFees"
+                            name="val-aitFees"
+                            placeholder="Enter AIT Fee value"
+                            {...register('aitFees')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.aitFees?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-xl-6">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -321,8 +375,6 @@ const ChargeManagement = () => {
                           )}
                         </div>
                       </div>
-                    </div>
-                    <div className="col-xl-6">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
@@ -367,57 +419,6 @@ const ChargeManagement = () => {
                           {errors && (
                             <p className="text-danger m-0">
                               {errors.refundServiceCharge?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-aitFeesType">
-                          AIT Fee Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-aitFeesType"
-                            name="val-aitFeesType"
-                            defaultValue={''}
-                            {...register('aitFeesType')}>
-                            {feesType?.map(({ id, name }) => (
-                              <option key={id} value={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.aitFeesType?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-aitFees">
-                          AIT Fee
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="number"
-                            step="0.01"
-                            className="form-control"
-                            id="val-aitFees"
-                            name="val-aitFees"
-                            placeholder="Enter AIT Fee value"
-                            {...register('aitFees')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.aitFees?.message}
                             </p>
                           )}
                         </div>

@@ -16,6 +16,8 @@ import greetingsAPI from '../helpers/greetingsAPI';
 import useGreetingsCreate from '../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../hooks/useGreetingsUpdate';
 
+const BOOKING_CANCELED_STATUS = 3;
+
 const GreetingsBookings = () => {
   const { page, size, searchParam } = useUrlPagination();
   const [show, setShow] = useState(false);
@@ -31,6 +33,10 @@ const GreetingsBookings = () => {
     id: item?.id,
     name: convertToTitleCase(item?.name)
   }));
+
+  const { data: { data: bookingStatus = [] } = {} } = useQuery([
+    '/api/Booking/GetDropdownForBookingStatus'
+  ]);
 
   const { data: { data: assigneesOptions = [] } = {} } = useQuery([
     '/api/Assignee/DropdownForGreetingAssignees'
@@ -57,6 +63,13 @@ const GreetingsBookings = () => {
       controller: SelectInputController,
       inputProps: {
         options: paymentStatusOptions
+      }
+    },
+    {
+      name: 'BookingStatus',
+      controller: SelectInputController,
+      inputProps: {
+        options: bookingStatus
       }
     }
   ];
@@ -132,12 +145,18 @@ const GreetingsBookings = () => {
       field: 'totalDueAmount'
     },
     {
-      field: 'bookingStatusName',
-      headerName: 'Booking Status'
-    },
-    {
       field: 'paymentStatusName',
       headerName: 'Payment Status',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'bookingStatusName',
+      headerName: 'Booking Status',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'customerStatusName',
+      headerName: 'Customer Status',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
@@ -157,6 +176,7 @@ const GreetingsBookings = () => {
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Cancel"
+              disabled={row?.bookingStatus === BOOKING_CANCELED_STATUS}
               onClick={() => handleBookingCancel(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
@@ -181,8 +201,15 @@ const GreetingsBookings = () => {
   const handleBookingCancel = async (id) => {
     if (!id) return;
 
-    const { isConfirmed } = await Swal.fire({
+    const { isConfirmed, value } = await Swal.fire({
       title: 'Do you want to cancel the request?',
+      input: 'text',
+      inputValidator: (result) => !result && 'You need to write something!',
+      inputPlaceholder: 'Type cancel remarks here',
+      inputAttributes: {
+        autocapitalize: 'off'
+      },
+      text: 'Please type cancel remarks',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#9568FF',
@@ -191,9 +218,10 @@ const GreetingsBookings = () => {
       cancelButtonText: 'No'
     });
 
-    if (isConfirmed) {
+    if (isConfirmed && value) {
       await declineBookingMutationAsync({
-        id
+        id: id,
+        cancelRemarks: value
       });
       await handleDeclineMailSend(id);
     }

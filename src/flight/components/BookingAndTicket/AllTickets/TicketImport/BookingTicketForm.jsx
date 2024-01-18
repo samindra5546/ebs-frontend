@@ -15,7 +15,11 @@ const BookingTicketForm = ({
         <div>
           <p className="text-accent fw-bold fs-4">Booking Details</p>
         </div>
-        <BookingDetailsForm ticketInfo={ticketInfo} control={control} />
+        <BookingDetailsForm
+          ticketInfo={ticketInfo}
+          control={control}
+          isReissue={isReissue}
+        />
         <div className="custom-horizontal-line"></div>
       </div>
 
