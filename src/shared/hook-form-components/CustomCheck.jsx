@@ -25,7 +25,7 @@ const CustomCheck = ({
   label = '',
   inlineLabel = false,
   isRequired = false,
-  isSingleCheckbox = false,
+  isSingleSelect = false,
   isSwitchSingleItem = false,
   onChange
 }) => {
@@ -39,20 +39,23 @@ const CustomCheck = ({
 
   // Actions
   const handleChange = ({ type, value, prevState, handler }) => {
-    if (type == 'switch') {
+    if (
+      (type == 'switch' && isSwitchSingleItem) ||
+      (type == 'checkbox' && options.length === 1 && isSingleSelect)
+    ) {
       handler(!prevState);
       return;
-    } else if (type != 'checkbox' || isSingleCheckbox) {
+    } else if (
+      (type == 'switch' && !isSwitchSingleItem) ||
+      (type == 'checkbox' && options.length > 1 && isSingleSelect) ||
+      type == 'radio'
+    ) {
       handler(value);
       return;
-    }
-
-    if (!Array.isArray(prevState)) {
-      handler([value]);
-    } else if (options.length === 1) {
-      handler(!prevState);
-    } else {
-      if (prevState.includes(value)) {
+    } else if (type == 'checkbox' && options.length > 1 && !isSingleSelect) {
+      if (!Array.isArray(prevState)) {
+        handler([value]);
+      } else if (prevState.includes(value)) {
         handler(prevState.filter((item) => item != value));
       } else {
         handler([...prevState, value]);
@@ -75,7 +78,7 @@ const CustomCheck = ({
           name={name}
           control={control}
           defaultValue={
-            type != 'checkbox' && isSingleCheckbox
+            type != 'checkbox' || isSingleSelect
               ? defaultValue
               : Array.isArray(defaultValue)
               ? defaultValue
