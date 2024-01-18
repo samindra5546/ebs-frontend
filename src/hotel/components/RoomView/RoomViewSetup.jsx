@@ -14,7 +14,7 @@ const RoomViewSetup = () => {
           <h2>Room View Creation</h2>
         </div>
       </div>
-      <div className="jodit-react-container">
+      <div>
         <RoomViewCreation />
       </div>
     </Fragment>
