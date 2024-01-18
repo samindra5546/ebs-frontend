@@ -3,7 +3,7 @@ import { IoIosCloseCircleOutline } from 'react-icons/io';
 import FormLabel from '../../../tour/components/common/FormLabel';
 import { CustomSelect } from '../../../tour/components/hook-form-components';
 import React from 'react';
-import { InquiryStatuses } from '../../../tour/components/tour-inquiry/InquiryStatuses';
+import { InquiryStatuses, VisaInquiryStatuses } from '../../../tour/components/tour-inquiry/InquiryStatuses';
 import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
 
 export const VisaInquirySearchComponent = ({
@@ -147,7 +147,7 @@ export const VisaInquirySearchComponent = ({
                 control={control}
                 name="status"
                 label="Inquiry Status"
-                options={InquiryStatuses}
+                options={VisaInquiryStatuses}
                 inlineLabel={false}
                 isMultiSelect
                 conditions={{
