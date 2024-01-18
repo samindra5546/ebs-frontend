@@ -1,14 +1,17 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useFieldArray, useForm } from 'react-hook-form';
-import { AppInput } from '../../../tour/components/common/AppInput';
-import { AppSelectControlled } from '../../../tour/components/common/app-select-controlled.component';
-import { useHotelPost, useHotelQuery } from '../../api/hotelQueryClient';
 import { Fragment } from 'react';
 import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
 import { PropertyRatingImageTable } from './PropertyRatingImageTable';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import {
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components';
+import FormLabel from '../../../shared/components/FormLabel';
 
-export const GuestReviewFormBody = ({ propertyId }) => {
+const GuestReviewFormBody = ({ propertyId }) => {
   const PropertyReviewSchema = yup.object({
     rating: yup
       .number()
@@ -23,16 +26,7 @@ export const GuestReviewFormBody = ({ propertyId }) => {
     aggregatorId: yup.string().required('Aggregator is required')
   });
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    clearErrors,
-    register,
-    resetField,
-    setValue,
-    formState: { errors }
-  } = useForm({
+  const { control, handleSubmit, reset, clearErrors, setValue } = useForm({
     mode: 'all',
     resolver: yupResolver(PropertyReviewSchema)
   });
@@ -43,7 +37,7 @@ export const GuestReviewFormBody = ({ propertyId }) => {
   });
 
   // data for major rating area dropdown
-  const { data: aggregatorDropdown } = useHotelQuery(
+  const { data: aggregatorDropdown } = useGetQuery(
     ['hotel-aggregator-dropdown'],
     `/hotelAggregator/dropdown`,
     {
@@ -56,11 +50,14 @@ export const GuestReviewFormBody = ({ propertyId }) => {
   );
 
   //   Add Property Rating
-  const { mutate: addGuestReviewMutate } = useHotelPost(`/propertyWiseReview`, {
-    onSuccess: () => {
-      reset(), clearErrors(), remove();
+  const { mutate: addGuestReviewMutate } = usePostMutation(
+    `/propertyWiseReview`,
+    {
+      onSuccess: () => {
+        reset(), clearErrors(), remove();
+      }
     }
-  });
+  );
 
   const formSubmit = (data) => {
     const formData = new FormData();
@@ -87,6 +84,12 @@ export const GuestReviewFormBody = ({ propertyId }) => {
     addGuestReviewMutate(formData);
   };
 
+  const handleInputOnChange = (e, handleChange) => {
+    if (!Number.isNaN(parseInt(e.target.value)) || e.target.value === '') {
+      handleChange(e);
+    }
+  };
+
   return (
     <>
       <form onSubmit={handleSubmit(formSubmit)}>
@@ -99,104 +102,82 @@ export const GuestReviewFormBody = ({ propertyId }) => {
             <div className="card-body">
               <div className="form-validation">
                 <div className="row">
-                  <div className="col-lg-12">
-                    <div className="row">
-                      <div className="col-lg-6">
-                        <AppInput
-                          isRequired
-                          name="rating"
-                          label="Rating"
-                          placeholder="Enter rating"
-                          onChange={(e) => {
-                            if (!Number.isNaN(parseInt(e.target.value))) {
-                              clearErrors(['rating']);
-                            } else {
-                              resetField('rating');
-                            }
-                          }}
-                          register={register}
-                          errors={errors}
-                        />
-                      </div>
-                      <div className="col-lg-6">
-                        <AppInput
-                          name="ratingOutOf"
-                          label="Rating out of"
-                          placeholder="Enter rating out of"
-                          onChange={(e) => {
-                            if (!Number.isNaN(parseInt(e.target.value))) {
-                              clearErrors(['ratingOutOf']);
-                            } else {
-                              resetField('ratingOutOf');
-                            }
-                          }}
-                          register={register}
-                          errors={errors}
-                        />
-                      </div>
-                    </div>
+                  <div className="col-lg-6 mb-3">
+                    <CustomInput
+                      isRequired
+                      name="rating"
+                      label="Rating"
+                      placeholder="Enter rating"
+                      onChange={handleInputOnChange}
+                      control={control}
+                    />
                   </div>
-                  <div className="col-lg-12">
-                    <div className="row">
-                      <div className="col-lg-6">
-                        <AppSelectControlled
-                          items={aggregatorDropdown}
-                          name="aggregatorId"
-                          label="Aggregator"
-                          placeholder="Select aggregator"
+                  <div className="col-lg-6 mb-3">
+                    <CustomInput
+                      name="ratingOutOf"
+                      label="Rating out of"
+                      placeholder="Enter rating out of"
+                      onChange={handleInputOnChange}
+                      control={control}
+                    />
+                  </div>
+                </div>
+
+                <div className="row">
+                  <div className="col-lg-6 mb-3">
+                    <CustomSelect
+                      options={aggregatorDropdown}
+                      name="aggregatorId"
+                      label="Aggregator"
+                      placeholder="Select aggregator"
+                      isRequired
+                      control={control}
+                    />
+                  </div>
+                  <div className="col-lg-6 mb-3">
+                    <CustomInput
+                      name="reviewerName"
+                      label="Reviewer Name"
+                      placeholder="Enter reviewer name"
+                      control={control}
+                    />
+                  </div>
+                </div>
+
+                <div className="row">
+                  <div className="col-lg-6 mb-3">
+                    <div className="form-group row">
+                      <div className="col-lg-4">
+                        <FormLabel title="Review Date" required />
+                      </div>
+                      <div className="col-lg-8">
+                        <CustomDatePicker
                           isRequired
+                          name="reviewDate"
+                          label="Review Date"
+                          hideLabel
                           control={control}
                         />
                       </div>
-                      <div className="col-lg-6">
-                        <AppInput
-                          name="reviewerName"
-                          label="Reviewer Name"
-                          placeholder="Enter reviewer name"
-                          register={register}
-                          errors={errors}
-                        />
-                      </div>
                     </div>
                   </div>
+                </div>
+
+                <div className="row">
                   <div className="col-lg-12">
-                    <div className="row">
-                      <div className="col-lg-6">
-                        <div className="form-group mb-3 row">
-                          <label className="col-lg-4 col-form-label">
-                            Review Date
-                          </label>
-                          <div className="col-lg-6">
-                            <CustomDatePicker
-                              isRequired
-                              name="reviewDate"
-                              label="Review Date"
-                              hideLabel
-                              control={control}
-                            />
-                          </div>
-                        </div>
+                    <div className="form-group row">
+                      <div className="col-lg-2">
+                        <FormLabel title="Comments" />
                       </div>
-                    </div>
-                  </div>
-                  <div className="col-lg-12">
-                    <div className="row">
-                      <label className="col-lg-2 col-form-label">
-                        Comments
-                      </label>
                       <div className="col-lg-6">
-                        <textarea
-                          rows={4}
-                          type="text"
-                          className="form-txtarea form-control"
+                        <CustomInput
+                          isMultiline
+                          control={control}
                           placeholder="Write comments here..."
-                          {...register('comments')}
+                          name="comments"
+                          label="Comments"
+                          hideLabel
                         />
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors?.comments?.message}
-                          </p>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -257,3 +238,5 @@ export const GuestReviewFormBody = ({ propertyId }) => {
     </>
   );
 };
+
+export default GuestReviewFormBody;

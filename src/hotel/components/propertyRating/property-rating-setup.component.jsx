@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import { RatingFormBody } from './property-rating-form-body.component';
-import { GuestReviewFormBody } from './guest-review-form-body.component';
-import { useHotelQuery } from '../../api/hotelQueryClient';
+import RatingFormBody from './property-rating-form-body.component';
+import GuestReviewFormBody from './guest-review-form-body.component';
 import { useForm } from 'react-hook-form';
-import { AppSelectControlled } from '../../../tour/components/common/app-select-controlled.component';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import { CustomSelect } from '../../../shared/hook-form-components';
+import PageTitle from '../../../shared/components/Pagetitle';
 
-export const PropertyRatingSetup = () => {
+const PropertyRatingSetup = () => {
   const [activeTab, setActiveTab] = useState('rating');
   const [propertyId, setPropertyId] = useState('');
 
-  const { data: propertyDropdown } = useHotelQuery(
+  const { data: propertyDropdown } = useGetQuery(
     ['property-dropdown'],
     `/property/dropdown`,
     {
@@ -28,7 +28,7 @@ export const PropertyRatingSetup = () => {
 
   return (
     <div>
-      <TourPageTitle motherMenu="Hotel" activeMenu="Property Rating" />
+      <PageTitle motherMenu="Hotel" activeMenu="Property Rating" />
 
       <div>
         <div className="my-4">
@@ -44,13 +44,15 @@ export const PropertyRatingSetup = () => {
             <div className="form-validation">
               <div className="row">
                 <div className="col-lg-8">
-                  <AppSelectControlled
-                    items={propertyDropdown}
+                  <CustomSelect
                     name="propertyId"
+                    options={propertyDropdown}
                     label="Property"
                     placeholder="Select property"
                     isRequired
-                    onChange={(e) => setPropertyId(parseInt(e.target.value))}
+                    handleChange={(e) =>
+                      setPropertyId(parseInt(e.target.value))
+                    }
                     control={control}
                   />
                 </div>
@@ -95,3 +97,5 @@ export const PropertyRatingSetup = () => {
     </div>
   );
 };
+
+export default PropertyRatingSetup;

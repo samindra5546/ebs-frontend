@@ -1,5 +1,5 @@
 import { lazy } from '@loadable/component';
-import PropertyRating from './pages/PropertyRating';
+const PropertyRating = lazy(() => import('./pages/PropertyRating'));
 import LocationSetup from './components/Location/LocationSetup';
 const LocationList = lazy(() =>
   import('./components/Location/HotelLocationList')

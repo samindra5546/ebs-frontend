@@ -1,42 +1,35 @@
 import React from 'react';
-
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
-import { AppInput } from '../../../tour/components/common/AppInput';
-import { AppSelectControlled } from '../../../tour/components/common/app-select-controlled.component';
-import { useHotelPost, useHotelQuery } from '../../api/hotelQueryClient';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import {
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components';
 
-export const RatingFormBody = ({ propertyId }) => {
+const RatingFormBody = ({ propertyId }) => {
   const PropertyRatingSchema = yup.object({
     overallRating: yup
       .number()
       .required('Overall rating is required')
       .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid data'),
+      .typeError('Invalid data. Enter only number'),
     ratingOutOf: yup
       .number()
       .notRequired()
       .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid data'),
+      .typeError('Invalid data. Enter only number'),
     ratingAreaId: yup.string().required('Major rating area is required')
   });
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    clearErrors,
-    register,
-    resetField,
-    formState: { errors }
-  } = useForm({
+  const { control, handleSubmit, reset, clearErrors } = useForm({
     mode: 'all',
     resolver: yupResolver(PropertyRatingSchema)
   });
 
   // data for major rating area dropdown
-  const { data: majorRatingAreaDropdown } = useHotelQuery(
+  const { data: majorRatingAreaDropdown } = useGetQuery(
     ['major-rating-area-dropdown'],
     `/ratingArea/dropdown`,
     {
@@ -49,7 +42,7 @@ export const RatingFormBody = ({ propertyId }) => {
   );
 
   //   POST Add Property Rating
-  const { mutate: addRatingMutate } = useHotelPost(`/propertyWiseRating`, {
+  const { mutate: addRatingMutate } = usePostMutation(`/propertyWiseRating`, {
     onSuccess: () => {
       reset(), clearErrors();
     }
@@ -62,8 +55,13 @@ export const RatingFormBody = ({ propertyId }) => {
       ratingAreaId: parseInt(data?.ratingAreaId),
       propertyId: propertyId
     };
-
     addRatingMutate(newObj);
+  };
+
+  const handleInputOnChange = (e, handleChange) => {
+    if (!Number.isNaN(parseInt(e.target.value)) || e.target.value === '') {
+      handleChange(e);
+    }
   };
 
   return (
@@ -73,40 +71,33 @@ export const RatingFormBody = ({ propertyId }) => {
           <h4 className="card-title">Property Wise Rating</h4>
         </div>
         <div className="card-body">
-          {/* <div className="form-validation"> */}
           <div className="row">
-            <div className="col-lg-8">
-              <AppInput
+            <div className="col-lg-8 mb-3">
+              <CustomInput
                 isRequired
                 name="overallRating"
                 label="Overall Rating"
                 placeholder="Enter Overall Rating"
-                onChange={(e) => {
-                  if (!Number.isNaN(parseInt(e.target.value))) {
-                    clearErrors(['overallRating']);
-                  } else {
-                    resetField('overallRating');
-                  }
-                }}
-                register={register}
-                errors={errors}
+                onChange={handleInputOnChange}
+                control={control}
               />
-              <AppInput
+            </div>
+          </div>
+          <div className="row">
+            <div className="col-lg-8 mb-3">
+              <CustomInput
                 name="ratingOutOf"
                 label="Rating Out Of"
                 placeholder="Enter Rating Out Of"
-                onChange={(e) => {
-                  if (!Number.isNaN(parseInt(e.target.value))) {
-                    clearErrors(['ratingOutOf']);
-                  } else {
-                    resetField('ratingOutOf');
-                  }
-                }}
-                register={register}
-                errors={errors}
+                onChange={handleInputOnChange}
+                control={control}
               />
-              <AppSelectControlled
-                items={majorRatingAreaDropdown}
+            </div>
+          </div>
+          <div className="row">
+            <div className="col-lg-8 mb-3">
+              <CustomSelect
+                options={majorRatingAreaDropdown}
                 name="ratingAreaId"
                 label="Major Rating Area"
                 placeholder="Select major rating area"
@@ -115,7 +106,6 @@ export const RatingFormBody = ({ propertyId }) => {
               />
             </div>
           </div>
-          {/* </div> */}
         </div>
       </div>
       <div className="col-lg-12 mt-2">
@@ -148,3 +138,5 @@ export const RatingFormBody = ({ propertyId }) => {
     </form>
   );
 };
+
+export default RatingFormBody;
