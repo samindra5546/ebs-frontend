@@ -2,8 +2,56 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import FileSaver from 'file-saver';
 import { useContext } from 'react';
 import { ModuleContext } from '../contexts/ModuleContext';
-import { createAxiosInstance } from './AxiosInstance';
 import MutationToaster from './MutationToaster';
+
+const queryDefault = {
+  data: undefined,
+  dataUpdatedAt: undefined,
+  error: undefined,
+  errorUpdatedAt: undefined,
+  failureCount: undefined,
+  failureReason: undefined,
+  fetchStatus: undefined,
+  isError: false,
+  isFetched: false,
+  isFetchedAfterMount: false,
+  isFetching: false,
+  isInitialLoading: false,
+  isLoading: false,
+  isLoadingError: false,
+  isPaused: false,
+  isPending: false,
+  isPlaceholderData: false,
+  isRefetchError: false,
+  isRefetching: false,
+  isStale: false,
+  isSuccess: false,
+  refetch: () => {
+    throw Error('Query function not created!');
+  },
+  status: undefined
+};
+const mutationDefault = {
+  data: undefined,
+  error: undefined,
+  isError: false,
+  isIdle: false,
+  isPending: false,
+  isPaused: false,
+  isSuccess: false,
+  failureCount: undefined,
+  failureReason: undefined,
+  mutate: (data) => {
+    throw Error('Mutation function not created!');
+  },
+  mutateAsync: async (data) => {
+    throw Error('Mutation function not created!');
+  },
+  reset: () => {},
+  status: undefined,
+  submittedAt: undefined,
+  variables: undefined
+};
 
 export const useGetQuery = (
   queryKey,
@@ -12,15 +60,14 @@ export const useGetQuery = (
   queryParam = {}
 ) => {
   const ctx = useContext(ModuleContext);
-  if (!ctx.baseURL) return;
-  let server = createAxiosInstance(ctx.baseURL);
+  if (!ctx.baseURL || !ctx.server) return queryDefault;
 
   return useQuery(
     Array.isArray(queryKey)
       ? [...queryKey, apiEndPoint]
       : [queryKey, apiEndPoint],
     async () => {
-      const { data } = await server.get(apiEndPoint, {
+      const { data } = await ctx.server.get(apiEndPoint, {
         params: queryParam
       });
       return data;
@@ -34,14 +81,13 @@ export const useGetQuery = (
 
 export const usePostMutation = (apiEndPoint, options = {}, ...config) => {
   const ctx = useContext(ModuleContext);
-  if (!ctx.baseURL) return;
-  const server = createAxiosInstance(ctx.basePath);
+  if (!ctx.baseURL || !ctx.server) return mutationDefault;
 
   return useMutation(
     (payload) =>
       options?.isDisableToaster
-        ? server.post(apiEndPoint, payload, config)
-        : MutationToaster(server.post(apiEndPoint, payload, config)),
+        ? ctx.server.post(apiEndPoint, payload, config)
+        : MutationToaster(ctx.server.post(apiEndPoint, payload, config)),
     {
       ...options
     }
@@ -50,32 +96,31 @@ export const usePostMutation = (apiEndPoint, options = {}, ...config) => {
 
 export const usePutMutation = (apiEndPoint, options, ...config) => {
   const ctx = useContext(ModuleContext);
-  if (!ctx.baseURL) return;
-  const server = createAxiosInstance(ctx.basePath);
+  if (!ctx.baseURL || !ctx.server) return mutationDefault;
+
   return useMutation(
-    (payload) => MutationToaster(server.put(apiEndPoint, payload, config)),
+    (payload) => MutationToaster(ctx.server.put(apiEndPoint, payload, config)),
     { ...options }
   );
 };
 
 export const usePatchMutation = (apiEndPoint, options, ...config) => {
   const ctx = useContext(ModuleContext);
-  if (!ctx.baseURL) return;
-  const server = createAxiosInstance(ctx.basePath);
+  if (!ctx.baseURL || !ctx.server) return mutationDefault;
 
   return useMutation(
-    (payload) => MutationToaster(server.patch(apiEndPoint, payload, config)),
+    (payload) =>
+      MutationToaster(ctx.server.patch(apiEndPoint, payload, config)),
     { ...options }
   );
 };
 
 export const useDeleteMutation = (apiEndPoint, options, config = {}) => {
   const ctx = useContext(ModuleContext);
-  if (!ctx.baseURL) return;
-  const server = createAxiosInstance(ctx.basePath);
+  if (!ctx.baseURL || !ctx.server) return mutationDefault;
 
   return useMutation(
-    (id) => MutationToaster(server.delete(`${apiEndPoint}/${id}`, config)),
+    (id) => MutationToaster(ctx.server.delete(`${apiEndPoint}/${id}`, config)),
     {
       ...options
     }
@@ -84,12 +129,11 @@ export const useDeleteMutation = (apiEndPoint, options, config = {}) => {
 
 export const usePostFileMutation = (apiEndPoint, options = {}, config) => {
   const ctx = useContext(ModuleContext);
-  if (!ctx.baseURL) return;
-  const server = createAxiosInstance(ctx.basePath);
+  if (!ctx.baseURL || !ctx.server) return mutationDefault;
 
   return useMutation(
     (payload) =>
-      server.post(apiEndPoint, payload, {
+      ctx.server.post(apiEndPoint, payload, {
         ...config,
         responseType: 'blob'
       }),
