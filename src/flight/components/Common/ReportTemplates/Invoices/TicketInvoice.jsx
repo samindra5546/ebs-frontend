@@ -5,8 +5,13 @@ import { getPassengerType } from '../../../../helpers/utilities';
 import CustomerInfo from '../Components/CustomerInfo';
 import HeaderInfo from '../Components/HeaderInfo';
 import InvoiceTitleHeader from '../Components/InvoiceTitleHeader';
+import PaymentInfo from '../Components/PaymentInfo';
 
 const TicketInvoice = ({ invoiceData = {} }) => {
+  const segregateChildType =
+    invoiceData?.passengersInfo?.some((pax) => pax.type === 'CHD') &&
+    invoiceData?.passengersInfo?.some((pax) => pax.type === 'CNN');
+
   return (
     <div className="py-3 ticket-invoice-container px-3">
       <HeaderInfo reportName="Invoice" invoiceData={invoiceData} />
@@ -16,6 +21,14 @@ const TicketInvoice = ({ invoiceData = {} }) => {
       <InvoiceTitleHeader buttonName="Customer Info" />
 
       <CustomerInfo invoiceData={invoiceData} />
+
+      {!!invoiceData?.bankApprovalCode && (
+        <>
+          <InvoiceTitleHeader buttonName="Payment Info" />
+
+          <PaymentInfo invoiceData={invoiceData} />
+        </>
+      )}
 
       <div className="ticket-dash-line"></div>
 
@@ -92,7 +105,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
             <Table borderless>
               <thead>
                 <tr>
-                  <th className="text-center">
+                  <th className="">
                     <b>Type</b>
                   </th>
                   <th className="text-center">
@@ -107,7 +120,7 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                   <th className="text-center">
                     <b>Person</b>
                   </th>
-                  <th className="text-center">
+                  <th className="text-end">
                     <b>Total (৳)</b>
                   </th>
                 </tr>
@@ -116,8 +129,8 @@ const TicketInvoice = ({ invoiceData = {} }) => {
               <tbody>
                 {invoiceData?.passengersInfo?.map((passenger) => (
                   <tr key={passenger?.id}>
-                    <td className="text-center">
-                      {getPassengerType(passenger?.type)}
+                    <td className="">
+                      {getPassengerType(passenger?.type, segregateChildType)}
                     </td>
                     <td className="text-center">
                       {passenger?.baseSellingPrice?.toLocaleString('en-IN') ??
@@ -202,6 +215,20 @@ const TicketInvoice = ({ invoiceData = {} }) => {
                   <td colSpan={1}>
                     <p className="m-0 text-center">
                       {invoiceData?.totalCouponAmount?.toLocaleString(
+                        'en-IN'
+                      ) ?? 0}
+                    </p>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td colSpan={3}></td>
+                  <td colSpan={2}>
+                    <p className="m-0">Discount (-)</p>
+                  </td>
+                  <td colSpan={1}>
+                    <p className="m-0 text-center">
+                      {invoiceData?.totalDiscountAmount?.toLocaleString(
                         'en-IN'
                       ) ?? 0}
                     </p>

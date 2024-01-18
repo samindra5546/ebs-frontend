@@ -61,7 +61,6 @@ const BookingInfo = ({ control }) => {
     {
       name: 'serviceDescription',
       controller: TextAreaInputController,
-      required: true,
       inputProps: {
         rowNumber: 3
       }

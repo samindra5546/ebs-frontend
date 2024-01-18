@@ -27,14 +27,18 @@ const CustomerInfo = ({ invoiceData = {} }) => {
               <p className="m-0 ms-5">{invoiceData?.phone}</p>
             </td>
           </tr>
-          <tr>
-            <td className="border-right-dashed bottom-semicircle-border col-4">
-              <p className="m-0 text-accent fw-bold fs-11">Payment Method</p>
-            </td>
-            <td>
-              <p className="m-0 ms-5">{invoiceData?.paymentMethod ?? 'N/A'}</p>
-            </td>
-          </tr>
+          {!invoiceData?.bankApprovalCode && (
+            <tr>
+              <td className="border-right-dashed bottom-semicircle-border col-4">
+                <p className="m-0 text-accent fw-bold fs-11">Payment Method</p>
+              </td>
+              <td>
+                <p className="m-0 ms-5">
+                  {invoiceData?.paymentMethod ?? 'N/A'}
+                </p>
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     </div>

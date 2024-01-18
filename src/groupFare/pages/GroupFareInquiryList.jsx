@@ -17,6 +17,9 @@ import useGroupFareCreate from '../hooks/useGroupFareCreate';
 import useGroupFareUpdate from '../hooks/useGroupFareUpdate';
 import SelectInputController from '../../common/components/FormComponents/SelectInputController';
 
+const INQUIRY_DECLINED_STATUS = 2;
+const INQUIRY_CLOSED_STATUS = 4;
+
 const GroupFareInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
   const { page, size, searchParam } = useUrlPagination();
@@ -102,6 +105,10 @@ const GroupFareInquiryList = () => {
       headerName: 'Inquiry Status'
     },
     {
+      field: 'customerStatusName',
+      headerName: 'Customer Status'
+    },
+    {
       field: 'action',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
@@ -120,12 +127,20 @@ const GroupFareInquiryList = () => {
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Booking"
+              disabled={
+                row?.inquiryStatus === INQUIRY_CLOSED_STATUS ||
+                row?.inquiryStatus === INQUIRY_DECLINED_STATUS
+              }
               onClick={() => navigate(`/group-fare-booking-setup/${row?.id}`)}>
               <i className="fas fa-calendar-plus"></i>
             </button>
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Decline"
+              disabled={
+                row?.inquiryStatus === INQUIRY_CLOSED_STATUS ||
+                row?.inquiryStatus === INQUIRY_DECLINED_STATUS
+              }
               onClick={() => handleInquiryDecline(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
@@ -141,7 +156,7 @@ const GroupFareInquiryList = () => {
   ]);
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
-    '/api/Inquiry/DropdownForInquiryResponseStatus'
+    '/api/Inquiry/DropdownForInquiryStatus'
   ]);
 
   const searchFields = [
