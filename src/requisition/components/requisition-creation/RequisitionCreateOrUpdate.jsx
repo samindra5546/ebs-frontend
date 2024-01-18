@@ -8,7 +8,7 @@ import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import useGET from '../../hooks/useGet';
 import { API } from '../../api/endpoints';
 import Select from 'react-select';
-import CustomAttachment from '../CustomAttachment';
+import CustomAttachment from '../custom/CustomAttachment';
 
 export default function RequisitionCreateOrUpdate({ formFields }) {
   const [showModal, setShowModal] = useState(false);
@@ -75,8 +75,6 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
     control,
     name: 'requisitionDetails'
   });
-
-  console.log('Errors: ', errors);
 
   return (
     <div className="card-body">
@@ -173,9 +171,10 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
             }
           </div>
           
-          <div className="row mx-3">
+          <div className="row mx-3 ">
             <Table
-              className='table m-0 table-borderless table-responsive'
+            responsive
+              className='table m-0 table-borderless table-responsive overflow-auto responsive'
             >
               <thead className='thead-primary'>
                 <tr className='bg-primary'>
