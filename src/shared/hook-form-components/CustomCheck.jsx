@@ -25,7 +25,7 @@ const CustomCheck = ({
   label = '',
   inlineLabel = false,
   isRequired = false,
-  isSingleCheckbox = false,
+  isSingleSelect = false,
   isSwitchSingleItem = false,
   onChange
 }) => {
@@ -42,12 +42,14 @@ const CustomCheck = ({
     if (type == 'switch') {
       handler(!prevState);
       return;
-    } else if (type != 'checkbox' || isSingleCheckbox) {
+    } else if (type != 'checkbox' || isSingleSelect) {
       handler(value);
       return;
     }
 
-    if (!Array.isArray(prevState)) {
+    if (options.length === 1) {
+      handler(!prevState);
+    } else if (!Array.isArray(prevState)) {
       handler([value]);
     } else {
       if (prevState.includes(value)) {
@@ -73,14 +75,14 @@ const CustomCheck = ({
           name={name}
           control={control}
           defaultValue={
-            type != 'checkbox' && isSingleCheckbox
+            type != 'checkbox' && isSingleSelect
               ? defaultValue
               : Array.isArray(defaultValue)
               ? defaultValue
               : [defaultValue]
           }
           render={({ field, fieldState: { error } }) => (
-            <Form className="py-2">
+            <div className="py-2">
               {options.length > 0 && isSwitchSingleItem ? (
                 <Form.Check
                   key={`${name}`}
@@ -141,7 +143,7 @@ const CustomCheck = ({
                 ))
               )}
               {error && <p className="text-danger m-0">{error?.message}</p>}
-            </Form>
+            </div>
           )}
         />
       </div>
