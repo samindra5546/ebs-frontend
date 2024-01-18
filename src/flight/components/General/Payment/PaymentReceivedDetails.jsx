@@ -1,13 +1,17 @@
-import React, { Fragment } from 'react';
+import React from 'react';
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
-import TextInputController from '../../../../common/components/FormComponents/TextInputController';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useQuery } from '@tanstack/react-query';
-import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import { saveConfirmation } from '../../../helpers/swalConfirmations';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import FilePickerController from '../../../../common/components/FormComponents/FilePickerController';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
+import TextInputController from '../../../../common/components/FormComponents/TextInputController';
+import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { getCurrentDate } from '../../../../utilities/dateFormatter';
 
 const PaymentReceivedDetails = ({
@@ -66,6 +70,48 @@ const PaymentReceivedDetails = ({
     });
   };
 
+  const inputFields = [
+    {
+      name: 'paymentMethodId',
+      label: 'Payment Mode',
+      controller: SelectInputController,
+      required: true,
+      inputProps: {
+        options: paymentMethodData
+      }
+    },
+    {
+      name: 'paymentDate',
+      label: 'Payment Date',
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true,
+        max: getCurrentDate()
+      }
+    },
+    {
+      name: 'paymentAmount',
+      label: 'Receive Amount',
+      required: true
+    },
+    {
+      name: 'transactionReferenceNumber',
+      label: 'TXN Reference'
+    },
+
+    {
+      name: 'remarks',
+      label: 'Remarks'
+    },
+
+    {
+      name: 'attachmentUrl',
+      label: 'Attachment',
+      controller: FilePickerController
+    }
+  ];
+
   return (
     <div className="card">
       <div className="card-header">
@@ -73,149 +119,40 @@ const PaymentReceivedDetails = ({
       </div>
       <div className="card-body ">
         <form className="form-group row" onSubmit={handleSubmit(onSubmit)}>
-          {/* Payment Mode  */}
-          <div className="col-xl-4">
-            <div className="form-group mb-3 row">
-              <label
-                className="col-lg-12 col-form-label"
-                htmlFor="input-paymentMethodId">
-                Payment Mode
-                <span className="text-danger">&nbsp;*</span>
-              </label>
-              <div className="col-lg-12">
-                <SelectInputController
-                  control={control}
-                  name="paymentMethodId"
-                  id="paymentMethodId"
-                  options={paymentMethodData}
-                  placeholder="Select Service"
-                />
-              </div>
-            </div>
-          </div>
-          {/* Payment Date  */}
-          <div className="col-xl-4">
-            <div className="form-group mb-3 row">
-              <label
-                className="col-lg-12 col-form-label"
-                htmlFor="input-paymentDate">
-                Payment Date
-                <span className="text-danger">&nbsp;*</span>
-              </label>
-              <div className="col-lg-12">
-                <DatePickerController
-                  control={control}
-                  name="paymentDate"
-                  placeholder="Select Date"
-                  dateOnly
-                  max={getCurrentDate()}
-                />
-              </div>
-            </div>
+          <div className="col-xl-6">
+            {/* Form  */}
+            {inputFields.map(
+              ({
+                name = ' ',
+                label = '',
+                controller: InputController = TextInputController,
+                inputProps = {},
+                required = false
+              }) => (
+                <div className={`col-xl-12 form-group mb-3 row`} key={name}>
+                  <div className="col-xl-4">
+                    <FormInputLabel
+                      label={label || convertToTitleCase(name)}
+                      inputName={name}
+                      required={required}
+                    />
+                  </div>
+                  <div className="col-xl-8">
+                    <InputController
+                      control={control}
+                      name={name}
+                      {...inputProps}
+                    />
+                  </div>
+                </div>
+              )
+            )}
           </div>
 
-          {/* Receive Amount  */}
-          <div className="col-xl-4">
-            <div className="form-group mb-3 row">
-              <label
-                className="col-lg-12 col-form-label"
-                htmlFor="input-paymentAmount">
-                Receive Amount
-                <span className="text-danger">&nbsp;*</span>
-              </label>
-              <div className="col-lg-12">
-                <TextInputController
-                  control={control}
-                  name="paymentAmount"
-                  type="number"
-                  placeholder="Enter payment amount"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* TXN Reference   */}
-          <div className="col-xl-4">
-            <div className="form-group mb-3 row">
-              <label
-                className="col-lg-12 col-form-label"
-                htmlFor="input-transactionReferenceNumber">
-                TXN Reference
-              </label>
-              <div className="col-lg-12">
-                <TextInputController
-                  control={control}
-                  name="transactionReferenceNumber"
-                  placeholder="Enter TXN number"
-                />
-              </div>
-            </div>
-          </div>
-          {/* Remarks  */}
-          <div className="col-xl-4">
-            <div className="form-group mb-3 row">
-              <label
-                className="col-lg-12 col-form-label"
-                htmlFor="input-remarks">
-                Remarks
-              </label>
-              <div className="col-lg-12">
-                <TextInputController
-                  control={control}
-                  name="remarks"
-                  placeholder="Remarks"
-                />
-              </div>
-            </div>
-          </div>
-          {/* Attachment   */}
-          <div className="col-xl-4">
-            <div className="form-group mb-3 row">
-              <label
-                className="col-lg-12 col-form-label"
-                htmlFor="val-Attachment">
-                Attachment
-              </label>
-              <div className="col-lg-12">
-                <Controller
-                  control={control}
-                  name="attachmentPath"
-                  defaultValue={null}
-                  render={({ field, fieldState: { error } }) => {
-                    return (
-                      <Fragment>
-                        <input
-                          type="file"
-                          className="form-control"
-                          id="val-Attachment"
-                          onChange={(e) => field.onChange(e.target.files[0])}
-                        />
-                        {!!error && (
-                          <p className="text-danger m-0">{error?.message}</p>
-                        )}
-                      </Fragment>
-                    );
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-          {/* action button  */}
-          <div className="col-xl-12">
-            <div className="form-group d-flex gap-2 mb-3 align-items-end">
-              <button type="submit" className="btn btn-primary">
-                {paymentReceivedDetailsLoading ? 'Submiting...' : 'Submit'}
-              </button>
-              <button
-                type="button"
-                className="btn btn-danger"
-                onClick={() => {
-                  reset();
-                }}>
-                Reset
-              </button>
-            </div>
-          </div>
+          <SimpleFormActions
+            isLoading={paymentReceivedDetailsLoading}
+            onFormReset={() => reset()}
+          />
         </form>
       </div>
     </div>
