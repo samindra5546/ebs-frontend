@@ -116,9 +116,6 @@ const CodInquiryList = () => {
       bodyClasses: 'text-center'
     },
     {
-      field: 'ticketClass'
-    },
-    {
       field: 'customerTypeName'
     },
     {
