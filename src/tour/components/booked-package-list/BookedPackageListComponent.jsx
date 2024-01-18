@@ -26,6 +26,7 @@ import { Button } from 'react-bootstrap';
 import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
+import { actionableStatusMapping } from '../common/CommonTypes';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -408,7 +409,9 @@ const BookedPackageListComponent = () => {
   const tourPackageInquiryActionFn = (row) => {
     return bookedPackageDeclineLoading ? (
       <Loader roleDeleteLoading />
-    ) : (
+    ) : Object.keys(actionableStatusMapping)?.includes(
+        row.original?.bookingStatus
+      ) ? (
       <>
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
@@ -433,7 +436,7 @@ const BookedPackageListComponent = () => {
           />
         </div>
       </>
-    );
+    ) : null;
   };
 
   const BookedPackageColumns = [

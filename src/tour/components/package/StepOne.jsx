@@ -1,4 +1,3 @@
-import { useTourQuery } from '../../tour-api/tourQueryClient';
 import FormLabel from '../common/FormLabel';
 import { yupResolver } from '@hookform/resolvers/yup';
 import React from 'react';
@@ -13,6 +12,7 @@ import {
   CustomDatePicker
 } from '../../components/hook-form-components/index';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 const StepOne = ({
   nextStep,
@@ -45,22 +45,22 @@ const StepOne = ({
   const isHajjUmrahPackage = watch('isHajjUmrahPackage');
   const packageMode = watch('packageMode');
 
-  const { data: dataTourDirectionList } = useTourQuery(
+  const { data: dataTourDirectionList } = useGetQuery(
     ['tour_direction_list'],
     `/tourPackages/tourDirections`
   );
 
-  const { data: dataSuitableForList } = useTourQuery(
+  const { data: dataSuitableForList } = useGetQuery(
     ['suitable_for_list'],
     `/tourAudiences`
   );
 
-  const { data: dataTravelModeList } = useTourQuery(
+  const { data: dataTravelModeList } = useGetQuery(
     ['travel_mode_list'],
     `/tourPackages/travelModes`
   );
 
-  const { data: dataPackageModeList } = useTourQuery(
+  const { data: dataPackageModeList } = useGetQuery(
     ['package_mode_list'],
     `/tourPackages/packageModes`,
     {
@@ -73,7 +73,7 @@ const StepOne = ({
     }
   );
 
-  const { data: dataSalesChannelList } = useTourQuery(
+  const { data: dataSalesChannelList } = useGetQuery(
     'sales_channel_list',
     `/tourPackages/salesChannels`,
     {
@@ -82,7 +82,7 @@ const StepOne = ({
     }
   );
 
-  const { data: dataLocationList, refetch: refetchLocation } = useTourQuery(
+  const { data: dataLocationList, refetch: refetchLocation } = useGetQuery(
     'location_list',
     `/locations/locationDropdown`
   );

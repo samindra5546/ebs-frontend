@@ -61,6 +61,24 @@
     }
   }
 }
+
+.custom-tab-round {
+  .nav-link {
+    border-radius: 0.75rem 0.75rem 0 0 !important;
+    margin-right: 0.25rem;
+  }
+}
+
+.custom-tab-primary {
+  .nav-link {
+    &.active {
+      background-color: var(--primary);
+      color: #fff;
+      border-color: var(--primary-hover);
+    }
+  }
+}
+
 .nav-pills {
   &.light {
     .nav-link.active,

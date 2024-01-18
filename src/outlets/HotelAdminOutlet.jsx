@@ -3,6 +3,7 @@ import React, { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
 import { hotelQueryClient } from '../hotel/api/hotelQueryClient';
+import ModuleContextProvider from '../shared/contexts/ModuleContext';
 
 const HotelAdminOutlet = () => {
   return (
@@ -12,11 +13,14 @@ const HotelAdminOutlet = () => {
         override default query client of react-query for their respective
         backends.
         */}
-      <QueryClientProvider client={hotelQueryClient}>
-        <Outlet />
-      </QueryClientProvider>
+      <ModuleContextProvider module="hotel">
+        <QueryClientProvider client={hotelQueryClient}>
+          <Outlet />
+        </QueryClientProvider>
+      </ModuleContextProvider>
     </Suspense>
   );
 };
 
 export default HotelAdminOutlet;
+
