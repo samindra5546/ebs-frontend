@@ -1,15 +1,16 @@
 import { DevTool } from '@hookform/devtools';
 import { yupResolver } from '@hookform/resolvers/yup';
 import React from 'react';
-import { useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { CustomInput } from '../../../shared/hook-form-components';
 import CustomCheck from '../../../shared/hook-form-components/CustomCheck';
+import { GroupCheckbox } from './GroupCheckbox';
 import {
+  bedDefaults,
   roomSetupFormDefaultValues as defaultValues,
   roomSetupFormSchema as schema
 } from './RoomSetupFormOptions';
 
-// TODO - create the "Add New Bed" functionality
 // TODO - create the amenity section
 
 const mockItemList = [
@@ -51,6 +52,8 @@ export const RoomSetup = () => {
     defaultValues,
     resolver: yupResolver(schema)
   });
+
+  const { append, fields: bedInputs } = useFieldArray({ name: 'bed', control });
 
   const onSubmit = handleSubmit((formData) => {});
 
@@ -129,6 +132,7 @@ export const RoomSetup = () => {
                 placeholder="Rack rate per night"
                 type="number"
                 isRequired
+                isNumberLeftAlign
               />
             </div>
             <div className="col-lg-6 d-flex flex-column gap-3">
@@ -156,23 +160,38 @@ export const RoomSetup = () => {
               </p>
             </div>
 
-            <div className="col-lg-6 d-flex flex-column gap-3">
-              <CustomInput
-                control={control}
-                name="bedType"
-                label="Bed Type"
-                placeholder="Bed type"
-                isRequired
-              />
-            </div>
+            {bedInputs.map((input, index) => (
+              <>
+                <div className="col-lg-6 d-flex flex-column gap-3">
+                  <CustomInput
+                    control={control}
+                    name={`bed.${index}.type`}
+                    label="Bed Type"
+                    placeholder="Bed type"
+                    isRequired
+                  />
+                </div>
 
-            <div className="col-lg-6 d-flex flex-column gap-3">
-              <CustomInput
-                control={control}
-                name="bedSize"
-                label="Bed Size"
-                placeholder="Bed size"
-              />
+                <div className="col-lg-6 d-flex flex-column gap-3">
+                  <CustomInput
+                    control={control}
+                    name={`bed.${index}.size`}
+                    label="Bed Size"
+                    placeholder="Bed size"
+                  />
+                </div>
+              </>
+            ))}
+
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  append(bedDefaults, { shouldFocus: false });
+                }}
+                className="btn btn-primary">
+                Add New Bed
+              </button>
             </div>
 
             <div className="col-lg-6 d-flex flex-column gap-3">
@@ -214,7 +233,7 @@ export const RoomSetup = () => {
       </div>
 
       {/* Amenities Section */}
-      {/* <div className="card">
+      <div className="card">
         <div className="card-body">
           <div className="row gy-4">
             <div>
@@ -234,7 +253,7 @@ export const RoomSetup = () => {
               : null}
           </div>
         </div>
-      </div> */}
+      </div>
 
       <DevTool control={control} placement="bottom-left" />
     </form>

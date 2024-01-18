@@ -1,5 +1,10 @@
 import * as yup from 'yup';
 
+export const bedDefaults = {
+  type: '',
+  size: ''
+};
+
 const propertySpecificationsDefaultValues = {
   roomName: '',
   roomAttributes: '',
@@ -12,8 +17,7 @@ const propertySpecificationsDefaultValues = {
 };
 
 const bedDescriptionDefaultValues = {
-  bedType: '',
-  bedSize: '',
+  bed: [bedDefaults],
   maxNumberOfAdultsOnBed: '',
   numberOfComplimentaryChild: '',
   maxTotalNumberOfPeopleInRoom: ''
@@ -44,8 +48,12 @@ const propertySpecificationsSchema = {
 };
 
 const bedDescriptionSchema = {
-  bedType: yup.string().required('Bed type is required'),
-  bedSize: yup.string().notRequired(),
+  bed: yup.array().of(
+    yup.object().shape({
+      type: yup.string().required('Bed type is required'),
+      size: yup.string().notRequired()
+    })
+  ),
   maxNumberOfAdultsOnBed: yup
     .number()
     .transform((val, orig) => (orig == '' ? undefined : val))

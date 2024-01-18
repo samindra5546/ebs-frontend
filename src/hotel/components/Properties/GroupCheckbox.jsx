@@ -19,9 +19,10 @@ export const GroupCheckbox = ({ control, title, itemList }) => {
                 options={[{ label: item?.label, value: true }]}
                 defaultValue={item?.isActive}
                 hideLabel
-                // onChange={(val) => {
-                //   console.log('📢[GroupCheckbox.jsx:23]: val: ', val);
-                // }}
+                onChange={(props) => {
+                  // console.log('📢[GroupCheckbox.jsx:23]: props: ', props);
+                  // props?.handler(props?.value);
+                }}
               />
             </div>
           ))
