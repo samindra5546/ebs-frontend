@@ -53,22 +53,47 @@ const BookingInfoUpdateForm = ({
       totalSupplierCost: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
-        .required('The field cannot be left blank.'),
+        .required('The field cannot be left blank.')
+        .min(1, 'Cannot be less than or equal to 0')
+        .max(
+          9999999999999999n,
+          'Total Supplier Cost can not more than 16 digit'
+        ),
       totalSellingPrice: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
-        .required('The field cannot be left blank.'),
+        .required('The field cannot be left blank.')
+        .min(
+          yup.ref('totalSupplierCost'),
+          'Cannot be less than total supplier cost'
+        )
+        .max(
+          9999999999999999n,
+          'Total Selling Pricecan not more than 16 digit'
+        ),
       totalDiscount: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.')
-        .test('isMax', 'Gross margin can not be neagtive', (value, context) => {
-          return (
-            context?.parent?.totalSellingPrice -
-              context?.parent?.totalSupplierCost >=
-            value
-          );
-        }),
+        .min(0, 'Cannot be less than 0')
+        .test(
+          'is-profitable',
+          'Discount must be less than profit',
+          function (value, { parent }) {
+            const profit =
+              (parent?.totalSellingPrice || 0) -
+              (parent?.totalSupplierCost || 0);
+
+            if (value > profit) {
+              throw this.createError({
+                path: 'totalDiscount',
+                message: `Discount must be less than or equal ${profit}`
+              });
+            }
+
+            return true;
+          }
+        ),
       bookingPassengers: yup
         .array()
         .of(
