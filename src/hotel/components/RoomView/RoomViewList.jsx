@@ -1,14 +1,10 @@
 import React, { Fragment, useEffect, useState } from 'react';
-import {
-  useVisaPost,
-  useVisaQuery
-} from '../../../visa/visa-api/visaQueryClient';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
 import { TableLoaderSkeleton } from '../../../tour/components/common/table';
 import { CustomVisaTableClient } from '../../../visa/components/common/CustomVisaTableClient';
-import { useHotelQuery } from '../../api/hotelQueryClient';
+import { useHotelPost, useHotelQuery } from '../../api/hotelQueryClient';
 import {
   DeleteAction,
   EditAction
@@ -31,25 +27,12 @@ const RoomViewList = () => {
     mutate,
     data: searchData,
     isLoading
-  } = useVisaPost(`/countryWiseVisaService/search`, {
+  } = useHotelPost(`/roomViews/search`, {
     isDisableToaster: true,
     onSuccess: (res) => {
-      isModalOpen && setIsModalOpen(false);
       if (!res) return;
     }
   });
-
-  // const {
-  //   handleSubmit,
-  //   setValue,
-  //   control,
-  //   getValues,
-  //   reset,
-  //   formState: { errors }
-  // } = useForm({
-  //   mode: 'all',
-  //   defaultValues: advanceSearchDefault
-  // });
 
   const roomViewListAction = (row) => {
     return roomViewListLoading ? (
@@ -124,21 +107,6 @@ const RoomViewList = () => {
   useEffect(() => {
     roomViewListRefetch();
   }, []);
-
-  // useEffect(() => {
-  //   countryWiseVisaServiceListRefetch();
-  // }, []);
-
-  // const handleReset = () => {
-  //   reset();
-  //   mutate({
-  //     serviceIds: [],
-  //     countryIds: [],
-  //     modeIds: [],
-  //     entryTypeIds: []
-  //     // isActive: true
-  //   });
-  // };
 
   return (
     <Fragment>
