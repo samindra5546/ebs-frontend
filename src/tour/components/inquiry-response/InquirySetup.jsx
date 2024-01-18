@@ -131,9 +131,9 @@ const InquirySetup = () => {
       enabled: !!selectedInquiryId,
       onSuccess: (data) => {
         setValue('responseDate', data?.responseDate);
-        data?.inquiryStatus != 5
+        data?.inquiryStatus != 4
           ? setValue('inquiryStatus', 2)
-          : setValue('inquiryStatus', 5);
+          : setValue('inquiryStatus', 4);
       }
     }
   );
@@ -159,7 +159,7 @@ const InquirySetup = () => {
         setValue('responseText', '');
         setValue('nextReminderDate', null);
         // If 'Close Inquiry' is selected, update the state variable
-        if (watch('inquiryStatus') == 5) {
+        if (watch('inquiryStatus') == 4) {
           setIsClosed(true);
         } else {
           setIsClosed(false);
@@ -175,7 +175,7 @@ const InquirySetup = () => {
         setValue('responseText', '');
         setValue('nextReminderDate', null);
         setLatestResponseRow('');
-        if (watch('inquiryStatus') == 5) {
+        if (watch('inquiryStatus') == 4) {
           setIsClosed(true);
         } else {
           setIsClosed(false);
@@ -184,8 +184,8 @@ const InquirySetup = () => {
     });
 
   const onSubmit = (data) => {
-    if (data.inquiryStatus == 5) {
-      setValue('nextReminderDate', null);
+    if (data.inquiryStatus == 4) {
+      setValue('nextReminderDate', moment(null));
     } else {
       const formattedNextReminderDate = moment
         .utc(data?.nextReminderDate || new Date())
@@ -239,8 +239,8 @@ const InquirySetup = () => {
                         urlPath === 'generalInquiry'
                           ? navigate('/general-inquiry')
                           : urlPath === 'tourPackageInquiry'
-                          ? navigate('/tour-package-inquiry')
-                          : navigate('/inquiry-response');
+                            ? navigate('/tour-package-inquiry')
+                            : navigate('/inquiry-response');
                       }}
                       style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
                       Back To List
@@ -444,7 +444,7 @@ const InquirySetup = () => {
                             </div>
                           )}
 
-                          {watch('inquiryStatus') != 5 && (
+                          {watch('inquiryStatus') != 4 && (
                             <div className="col-xl-12">
                               <div className="row">
                                 <div className="col-lg-12">
@@ -513,9 +513,9 @@ const InquirySetup = () => {
                                               <input
                                                 className="form-check-input me-0"
                                                 type="radio"
-                                                checked={value === 5}
+                                                checked={value === 4}
                                                 onChange={() => {
-                                                  onChange(5);
+                                                  onChange(4);
                                                 }}
                                                 id="inlineRadio2"
                                               />
