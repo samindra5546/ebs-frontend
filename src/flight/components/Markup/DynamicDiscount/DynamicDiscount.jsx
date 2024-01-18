@@ -432,6 +432,7 @@ const DynamicDiscount = () => {
                 reset();
               }}
               refetch={refetchAllDynamicDiscounts}
+              discountForUpdateId={discountForUpdateId}
             />
           </div>
         </div>
@@ -441,4 +442,5 @@ const DynamicDiscount = () => {
 };
 
 export default DynamicDiscount;
+
 

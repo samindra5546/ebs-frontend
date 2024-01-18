@@ -43,9 +43,13 @@ export const toDateTime = moment().format('YYYY-MM-DDT23:59:59');
 
 export const formatDatewithMonth = (date) => {
   if (!date) return '';
-
+  
   // Use the desired format string to format the date
   return moment(date).format('DD MMM, YYYY');
+};
+
+export const reportDateFormatter = (date) => {
+  return !!date && moment(date).format('DD MMM YYYY');
 };
 
 export const formatDatewithTime = (date) => {

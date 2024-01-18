@@ -75,6 +75,8 @@ const FinancialReportPreview = () => {
                   {item.accountName} ({item.accountNo})
                 </span>
               </td>
+
+              {/* parent ammount */}
               <td
                 className={`p-2 text-end ${
                   item?.trailBalanceTrees?.length ? 'fw-bold' : ''
@@ -85,6 +87,8 @@ const FinancialReportPreview = () => {
                       Math.abs(item?.parentAccountBalance)
                     )})`}
               </td>
+
+              {/* pre-parent ammount */}
               <td
                 className={`p-2 text-end ${
                   item?.trailBalanceTrees?.length ? 'fw-bold' : ''

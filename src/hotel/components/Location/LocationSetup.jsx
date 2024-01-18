@@ -1,12 +1,9 @@
 import React from 'react';
+import { Button } from 'react-bootstrap';
 import {
   CustomInput,
-  CustomAmountInput,
-  CustomSelect,
-  CustomSearchable,
-  FormInput
+  CustomSelect
 } from '../../../shared/hook-form-components';
-import { Button } from 'react-bootstrap';
 
 import { useForm } from 'react-hook-form';
 
@@ -214,7 +211,7 @@ const LocationSetup = () => {
             Save
           </Button>
           <Button variant="secondary" type="submit" className="px-5">
-            Reset 
+            Reset
           </Button>
         </div>
       </form>
@@ -223,3 +220,4 @@ const LocationSetup = () => {
 };
 
 export default LocationSetup;
+

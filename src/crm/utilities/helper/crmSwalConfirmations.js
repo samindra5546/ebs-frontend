@@ -3,12 +3,17 @@ import Swal from 'sweetalert2';
 export const archiveConfirmation = () => {
   return Swal.fire({
     title: 'Are you sure?',
+    input: 'text',
+    inputValidator: (result) => !result && 'You need to write something!',
+    inputPlaceholder: 'Type your remarks here',
+    inputAttributes: {
+      autocapitalize: 'off'
+    },
     text: 'This request will be marked as “Archived”.',
-    icon: 'warning',
     showCancelButton: true,
-    confirmButtonColor: '#9568ff',
+    confirmButtonColor: '#9568FF',
     cancelButtonColor: '#d33',
-    confirmButtonText: 'Yes, Archive it!'
+    confirmButtonText: 'Yes, Archived it!'
   });
 };
 

@@ -179,7 +179,7 @@ const Organization = () => {
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">
-            {organizationIdForUpdate?.id ? 'Update' : 'Add'} Organization
+            {organizationIdForUpdate?.id ? 'Update' : 'Create'} Organization
           </h4>
         </div>
         <div className="card-body">
