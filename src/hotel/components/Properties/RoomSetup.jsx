@@ -158,7 +158,9 @@ export const RoomSetup = () => {
 
             {bedInputs.map((input, index) => (
               <>
-                <div className="col-lg-6 d-flex flex-column gap-3">
+                <div
+                  key={input.id}
+                  className="col-lg-6 d-flex flex-column gap-3">
                   <CustomInput
                     control={control}
                     name={`bed.${index}.type`}
@@ -237,34 +239,17 @@ export const RoomSetup = () => {
               <hr />
               <p className="text-muted">Please provide amenities Information</p>
             </div>
-            <CustomCheck
-              control={control}
-              name="test"
-              type="switch"
-              options={[
-                { label: 'test 1', value: true },
-                { label: 'test 2', value: false }
-              ]}
-              defaultValue={2}
-              hideLabel
-              isSwitchSingleItem
-              // isSingleSelect
-              // onChange={(props) => {
-              //   // console.log('📢[GroupCheckbox.jsx:23]: props: ', props);
-              //   // props?.handler(props?.value);
-              // }}
-            />
 
-            {Array.isArray(mockItemList)
+            {/* {Array.isArray(mockItemList)
               ? mockItemList.map((item, idx) => (
                   <GroupCheckbox
-                    key={idx}
+                    key={item.type}
                     control={control}
                     title={item.type}
                     optionList={item.options}
                   />
                 ))
-              : null}
+              : null} */}
           </div>
         </div>
       </div>
