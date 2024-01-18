@@ -1,27 +1,29 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useRef, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import {
-  CustomAmountInput,
-  CustomInput,
-  CustomSelect
-} from '../../../../tour/components/hook-form-components';
+import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
-import { useVisaQuery } from '../../../../visa/visa-api/visaQueryClient';
+import { useForm } from 'react-hook-form';
+import { useLocation } from 'react-router-dom';
+import { CustomInput } from '../../../../tour/components/hook-form-components';
 import { useHotelPost, useHotelPut } from '../../../api/hotelQueryClient';
 import { schema } from './room-view-form-validation.';
-import CustomSearchable from '../../../../tour/components/hook-form-components/CustomSearchable';
-import { useDebounce } from '../../../../visa/hooks/useDebounce';
 
-export const RoomViewCreation = ({ formData, setFormData, state }) => {
-  const [inheritFromText, setInheritFromText] = useState('');
-  const [inheritedFromId, setInheritedFromId] = useState(null);
-  const { id } = state?.data || {};
-  const debouncedSearchTerm = useDebounce(inheritFromText, 500);
+export const RoomViewCreation = () => {
+  const { state } = useLocation();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isEditMode, setIsEditMode] = useState(!!id);
-  console.log(id, 'id');
+  const [isEditMode, setIsEditMode] = useState(!!state?.data);
+  const [init, setInit] = useState(
+    state?.data
+      ? state.data
+      : {
+          id: '',
+          name: '',
+          description: '',
+          isActive: true
+        }
+  );
+  console.log('🚀 ~ RoomViewCreation ~ init:', init);
+
   const {
     register,
     reset,
@@ -32,7 +34,7 @@ export const RoomViewCreation = ({ formData, setFormData, state }) => {
     setValue
   } = useForm({
     mode: 'all',
-    defaultValues: formData,
+    defaultValues: init,
     resolver: yupResolver(schema)
   });
 
@@ -42,121 +44,31 @@ export const RoomViewCreation = ({ formData, setFormData, state }) => {
     setValue('isActive', item.isActive);
   };
 
-  //api calls
-  //visa service name
-  // const {
-  //   data: inheritFromVisaNameList,
-  //   isLoading: inheritFromVisaNameListLoading,
-  //   refetch: inheritFromVisaNameRefetch
-  // } = useVisaQuery(
-  //   [`inherit-from-dropdown + ${debouncedSearchTerm}`],
-  //   `countryWiseVisaService/countryWiseVisaService/dropDown`,
-  //   {
-  //     select: (data) =>
-  //       data?.map((item) => ({
-  //         label: item?.name,
-  //         value: item?.id
-  //       }))
-  //   },
-  //   debouncedSearchTerm
-  //     ? {
-  //         searchText: debouncedSearchTerm
-  //       }
-  //     : null
-  // );
-
-  //visa service on change of inherit From
-  // const {
-  //   data: visaServicedataOnInheritedFrom,
-  //   isLoading: visaServiceOnInheritedFromLoading,
-  //   refetch: visaServiceOnInheritedFromRefetch
-  // } = useVisaQuery(
-  //   [`inherit-from + ${inheritedFromId}`],
-  //   `countryWiseVisaService/${inheritedFromId}`,
-  //   {
-  //     onSuccess: (data) => {
-  //       setFormFunction(data);
-  //     },
-  //     enabled: !!inheritedFromId
-  //   }
-  // );
-  //country name
-  // const {
-  //   data: countryList,
-  //   isLoading: countryLoading,
-  //   refetch: countryRefetch
-  // } = useVisaQuery(
-  //   [`country-name`],
-  //   `countryWiseVisaService/visaCountry/dropDown`,
-  //   {
-  //     onSuccess: (data) => {}
-  //   }
-  // );
-  //entry type
-  // const {
-  //   data: entryTypeList,
-  //   isLoading: entryTypeLoading,
-  //   refetch: entryTypeRefetch
-  // } = useVisaQuery(
-  //   [`entry-type`],
-  //   `countryWiseVisaService/entryType/dropDown`,
-  //   {
-  //     onSuccess: (data) => {}
-  //   }
-  // );
-  //visa type
-  // const {
-  //   data: visaTypeList,
-  //   isLoading: visaTypeLoading,
-  //   refetch: visaTypeRefetch
-  // } = useVisaQuery([`visa-type`], `countryWiseVisaService/visaType/dropDown`, {
-  //   onSuccess: (data) => {}
-  // });
-  //visa mode
-  // const {
-  //   data: visaModeList,
-  //   isLoading: visaModeLoading,
-  //   refetch: visaModeRefetch
-  // } = useVisaQuery([`visa-mode`], `countryWiseVisaService/visaMode/dropDown`, {
-  //   onSuccess: (data) => {}
-  // });
-  //sales channel
-  // const {
-  //   data: salesChannelList,
-  //   isLoading: salesChannelLoading,
-  //   refetch: salesChannelRefetch
-  // } = useVisaQuery(
-  //   [`sales-channel`],
-  //   `countryWiseVisaService/salesChannel/dropDown`,
-  //   {
-  //     onSuccess: (data) => {}
-  //   }
-  // );
-
-  const hotelPostMutation = useHotelPost(`/roomViews`, {
+  const { mutate: hotelPostMutation } = useHotelPost(`/roomViews`, {
     onSuccess: (res) => {
-      isModalOpen && setIsModalOpen(false);
-      if (!res) return;
-      setFormData(res);
-      if (res.id) {
+      if (res) {
         setIsEditMode(true);
+        setInit(res.data.data);
       }
     }
   });
-  const hotelPutMutation = useHotelPut(`/roomViews/${id}`, {
-    onSuccess: (res) => {
-      isModalOpen && setIsModalOpen(false);
-      if (!res) return;
-      setFormData(res);
+  const { mutate: hotelPutMutation } = useHotelPut(
+    `/roomViews/${state?.data?.id}`,
+    {
+      onSuccess: (res) => {
+        console.log(res);
+        if (res?.data) {
+          setInit(res.data.data);
+        }
+      }
     }
-  });
+  );
 
-  const onSubmit = async (formValues) => {
-    if (id) {
-      await hotelPutMutation.mutate(formValues);
-      setIsEditMode(true);
+  const onSubmit = (formValues) => {
+    if (!!state?.data) {
+      hotelPutMutation(formValues);
     } else {
-      await hotelPostMutation.mutate(formValues);
+      hotelPostMutation(formValues);
     }
   };
 
@@ -164,13 +76,6 @@ export const RoomViewCreation = ({ formData, setFormData, state }) => {
   //   setInheritedFromId(v?.value);
   //   setValue('inheritFrom', v);
   // };
-
-  useEffect(() => {
-    setInheritedFromId(state?.inheritFromId);
-    if (id) {
-      setIsEditMode(true);
-    }
-  }, [state, id]);
 
   return (
     <div>
@@ -241,7 +146,7 @@ export const RoomViewCreation = ({ formData, setFormData, state }) => {
             type="reset"
             className="px-5"
             onClick={() => {
-              reset();
+              reset(init);
               setIsEditMode(false);
             }}>
             Reset
