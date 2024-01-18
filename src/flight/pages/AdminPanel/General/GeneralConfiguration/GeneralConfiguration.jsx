@@ -16,11 +16,13 @@ const GeneralConfiguration = () => {
       flightPaymentExpireTimeLimit: yup
         .string()
         .test(
-          'min0Maximum720',
-          'Enter number must be between 0 to 720',
+          'min0Maximum720Max2Decimal',
+          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
           (value) => {
             if (value) {
-              return value.match(/^(?:[0-9]|[1-9][0-9]|[1-6][0-9]{2}|720)$/);
+              return value.match(
+                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
+              );
             }
             return true;
           }
@@ -29,11 +31,13 @@ const GeneralConfiguration = () => {
       flightInvoicePaymentExpireTimeLimit: yup
         .string()
         .test(
-          'min0Maximum720',
-          'Enter number must be between 0 to 720',
+          'min0Maximum720Max2Decimal',
+          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
           (value) => {
             if (value) {
-              return value.match(/^(?:[0-9]|[1-9][0-9]|[1-6][0-9]{2}|720)$/);
+              return value.match(
+                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
+              );
             }
             return true;
           }
@@ -42,11 +46,13 @@ const GeneralConfiguration = () => {
       groupFarePaymentExpireTimeLimit: yup
         .string()
         .test(
-          'min0Maximum720',
-          'Enter number must be between 0 to 720',
+          'min0Maximum720Max2Decimal',
+          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
           (value) => {
             if (value) {
-              return value.match(/^(?:[0-9]|[1-9][0-9]|[1-6][0-9]{2}|720)$/);
+              return value.match(
+                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
+              );
             }
             return true;
           }
@@ -55,11 +61,13 @@ const GeneralConfiguration = () => {
       greetingExpireTimeLimit: yup
         .string()
         .test(
-          'min0Maximum720',
-          'Enter number must be between 0 to 720',
+          'min0Maximum720Max2Decimal',
+          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
           (value) => {
             if (value) {
-              return value.match(/^(?:[0-9]|[1-9][0-9]|[1-6][0-9]{2}|720)$/);
+              return value.match(
+                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
+              );
             }
             return true;
           }
@@ -68,11 +76,13 @@ const GeneralConfiguration = () => {
       insurancePaymentExpireTimeLimit: yup
         .string()
         .test(
-          'min0Maximum720',
-          'Enter number must be between 0 to 720',
+          'min0Maximum720Max2Decimal',
+          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
           (value) => {
             if (value) {
-              return value.match(/^(?:[0-9]|[1-9][0-9]|[1-6][0-9]{2}|720)$/);
+              return value.match(
+                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
+              );
             }
             return true;
           }
@@ -81,11 +91,13 @@ const GeneralConfiguration = () => {
       tourPaymentExpireTimeLimit: yup
         .string()
         .test(
-          'min0Maximum720',
-          'Enter number must be between 0 to 720',
+          'min0Maximum720Max2Decimal',
+          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
           (value) => {
             if (value) {
-              return value.match(/^(?:[0-9]|[1-9][0-9]|[1-6][0-9]{2}|720)$/);
+              return value.match(
+                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
+              );
             }
             return true;
           }
@@ -94,11 +106,13 @@ const GeneralConfiguration = () => {
       visaPaymentExpireTimeLimit: yup
         .string()
         .test(
-          'min0Maximum720',
-          'Enter number must be between 0 to 720',
+          'min0Maximum720Max2Decimal',
+          'Enter number must be between 0 to 720 and Maximum 2 digit after decimal',
           (value) => {
             if (value) {
-              return value.match(/^(?:[0-9]|[1-9][0-9]|[1-6][0-9]{2}|720)$/);
+              return value.match(
+                /^(?:0*(?:\d{1,2}(?:\.\d{0,2})?)?|720(?:\.0{1,2})?)$/
+              );
             }
             return true;
           }
@@ -166,14 +180,7 @@ const GeneralConfiguration = () => {
   };
 
   // markup submit form
-  const {
-    control,
-    register,
-    handleSubmit,
-    reset,
-    setValue,
-    formState: { errors }
-  } = useForm({
+  const { control, handleSubmit, reset, setValue } = useForm({
     mode: 'all',
     resolver: yupResolver(general_configuration_schema)
   });
@@ -181,29 +188,60 @@ const GeneralConfiguration = () => {
   const inputFields = [
     {
       name: 'flightPaymentExpireTimeLimit',
-      label: 'Flight'
+      label: 'Flight',
+      inputProps: {
+        placeholder: 'Enter your value',
+        type: 'number'
+      }
     },
     {
       name: 'flightInvoicePaymentExpireTimeLimit',
-      label: 'Flight Invoice'
+      label: 'Flight Invoice',
+      inputProps: {
+        placeholder: 'Enter your value',
+        type: 'number'
+      }
     },
     {
       name: 'groupFarePaymentExpireTimeLimit',
-      label: 'Group Fare'
+      label: 'Group Fare',
+      inputProps: {
+        placeholder: 'Enter your value',
+        type: 'number'
+      }
     },
     {
       name: 'greetingExpireTimeLimit',
-      label: ' Greeting'
+      label: ' Greeting',
+      inputProps: {
+        placeholder: 'Enter your value',
+        type: 'number'
+      }
     },
     {
       name: 'tourPaymentExpireTimeLimit',
-      label: ' Tour'
+      label: ' Tour',
+      inputProps: {
+        placeholder: 'Enter your value',
+        type: 'number'
+      }
     },
     {
       name: 'visaPaymentExpireTimeLimit',
-      label: ' Visa'
+      label: ' Visa',
+      inputProps: {
+        placeholder: 'Enter your value',
+        type: 'number'
+      }
     },
-    { name: 'insurancePaymentExpireTimeLimit', label: 'Insurance' }
+    {
+      name: 'insurancePaymentExpireTimeLimit',
+      label: 'Insurance',
+      inputProps: {
+        placeholder: 'Enter your value',
+        type: 'number'
+      }
+    }
   ];
 
   return (
