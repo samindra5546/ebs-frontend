@@ -3,6 +3,7 @@ import Tab from 'react-bootstrap/Tab';
 import Tabs from 'react-bootstrap/Tabs';
 import GeneralSetup from './GeneralSetup';
 import { RoomSetup } from './RoomSetup';
+import { PhotoSetup } from './PhotoSetup';
 
 const Setup = () => {
   const [activeTab, setActiveTab] = useState('general');
@@ -35,7 +36,7 @@ const Setup = () => {
           <RoomSetup />
         </Tab>
         <Tab eventKey="photos" title="Photos">
-          Tab content for Photos
+          <PhotoSetup />
         </Tab>
         <Tab eventKey="policies" title="Policies">
           Tab content for Policies

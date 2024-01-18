@@ -18,14 +18,12 @@ const mockItemList = [
     type: 'General Amenity',
     options: [
       {
-        label: 'Air Conditioning',
-        value: 'airConditioning',
-        isActive: false
+        id: 1,
+        label: 'Air Conditioning'
       },
       {
-        label: 'Balcony',
-        value: 'balcony',
-        isActive: false
+        id: 2,
+        label: 'Balcony'
       }
     ]
   },
@@ -33,14 +31,12 @@ const mockItemList = [
     type: 'Regular Amenity',
     options: [
       {
-        label: 'Bathtub',
-        value: 'bathTub',
-        isActive: true
+        id: 3,
+        label: 'Bath Tub'
       },
       {
-        label: 'Garden',
-        value: 'garden',
-        isActive: false
+        id: 4,
+        label: 'Garden'
       }
     ]
   }
@@ -241,13 +237,31 @@ export const RoomSetup = () => {
               <hr />
               <p className="text-muted">Please provide amenities Information</p>
             </div>
+            <CustomCheck
+              control={control}
+              name="test"
+              type="switch"
+              options={[
+                { label: 'test 1', value: true },
+                { label: 'test 2', value: false }
+              ]}
+              defaultValue={2}
+              hideLabel
+              isSwitchSingleItem
+              // isSingleSelect
+              // onChange={(props) => {
+              //   // console.log('📢[GroupCheckbox.jsx:23]: props: ', props);
+              //   // props?.handler(props?.value);
+              // }}
+            />
+
             {Array.isArray(mockItemList)
               ? mockItemList.map((item, idx) => (
                   <GroupCheckbox
                     key={idx}
                     control={control}
                     title={item.type}
-                    itemList={item.options}
+                    optionList={item.options}
                   />
                 ))
               : null}

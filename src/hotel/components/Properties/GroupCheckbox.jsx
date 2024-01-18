@@ -1,7 +1,7 @@
 import React from 'react';
 import CustomCheck from '../../../shared/hook-form-components/CustomCheck';
 
-export const GroupCheckbox = ({ control, title, itemList }) => {
+export const GroupCheckbox = ({ control, title, optionList }) => {
   return (
     <>
       <div>
@@ -9,20 +9,21 @@ export const GroupCheckbox = ({ control, title, itemList }) => {
         <hr />
       </div>
 
-      {Array.isArray(itemList)
-        ? itemList.map((item, index) => (
+      {Array.isArray(optionList)
+        ? optionList.map((item, index) => (
             <div key={index} className="col-sm-6 col-md-4 col-lg-3">
               <CustomCheck
                 control={control}
-                name={item?.value}
+                name={item?.id?.toString()}
                 type="checkbox"
                 options={[{ label: item?.label, value: true }]}
-                defaultValue={item?.isActive}
+                defaultValue={false}
                 hideLabel
-                onChange={(props) => {
-                  // console.log('📢[GroupCheckbox.jsx:23]: props: ', props);
-                  // props?.handler(props?.value);
-                }}
+                isSingleSelect
+                // onChange={(props) => {
+                //   // console.log('📢[GroupCheckbox.jsx:23]: props: ', props);
+                //   // props?.handler(props?.value);
+                // }}
               />
             </div>
           ))
