@@ -20,6 +20,7 @@ export const RoomViewCreation = ({ formData, setFormData, state }) => {
   const debouncedSearchTerm = useDebounce(inheritFromText, 500);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(!!id);
   console.log(id, 'id');
   const {
     register,
@@ -137,6 +138,9 @@ export const RoomViewCreation = ({ formData, setFormData, state }) => {
       isModalOpen && setIsModalOpen(false);
       if (!res) return;
       setFormData(res);
+      if (res.id) {
+        setIsEditMode(true);
+      }
     }
   });
   const hotelPutMutation = useHotelPut(`/roomViews/${id}`, {
@@ -150,6 +154,7 @@ export const RoomViewCreation = ({ formData, setFormData, state }) => {
   const onSubmit = async (formValues) => {
     if (id) {
       await hotelPutMutation.mutate(formValues);
+      setIsEditMode(true);
     } else {
       await hotelPostMutation.mutate(formValues);
     }
@@ -162,7 +167,10 @@ export const RoomViewCreation = ({ formData, setFormData, state }) => {
 
   useEffect(() => {
     setInheritedFromId(state?.inheritFromId);
-  }, []);
+    if (id) {
+      setIsEditMode(true);
+    }
+  }, [state, id]);
 
   return (
     <div>
@@ -232,11 +240,14 @@ export const RoomViewCreation = ({ formData, setFormData, state }) => {
             variant="outline-secondary"
             type="reset"
             className="px-5"
-            onClick={() => reset()}>
+            onClick={() => {
+              reset();
+              setIsEditMode(false);
+            }}>
             Reset
           </Button>
           <Button variant="secondary" type="submit" className="px-5">
-            Save
+            {isEditMode ? 'Update' : 'Save'}
           </Button>
         </div>
       </form>
