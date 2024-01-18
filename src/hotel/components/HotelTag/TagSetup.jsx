@@ -2,24 +2,31 @@ import React, { Fragment, useRef, useState } from 'react';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
+// import { yupResolver } from '@hookform/resolvers/yup';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useHotelQuery } from '../../api/hotelQueryClient';
-
+import { useGetQuery } from '../../../shared/api/Mutations';
+import {
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components';
+import FormLabel from '../../../shared/components/FormLabel';
+import CustomCheck from '../../../shared/hook-form-components/CustomCheck';
+import { TagImageDropzone } from './TagImageDropzone';
 
 const TagSetup = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
   const [packageTagId, setPackageTagId] = useState('');
+  const [imagePath, setImagePath] = useState('');
   const [showTagList, setShowTagList] = useState(true);
   const [singlePackageTag, setSinglePackageTag] = useState({});
   const inputFormRef = useRef(null);
 
   //get all tag identifier
-    const { data: tagIdentifierList } = useHotelQuery(
-      ['tag_identifier'],
-      `/tagIdentifiers/forPackage`
-    );
+  const { data: tagIdentifierList } = useGetQuery(
+    ['tag_identifier'],
+    `/tagIdentifiers`
+  );
 
   // Module submit form
   const {
@@ -28,6 +35,8 @@ const TagSetup = () => {
     setValue,
     clearErrors,
     reset,
+    control,
+    getValues,
     watch,
     formState: { errors }
   } = useForm({
@@ -41,7 +50,29 @@ const TagSetup = () => {
     // }
   });
 
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
+    const { image, ...rest } = data;
+    const formData = new FormData();
+    formData.append('request', JSON.stringify(rest));
+    setImagePath(data?.image);
+
+    if (data?.image instanceof File) {
+      formData.append('file', data?.image);
+    } else {
+      try {
+        const response = await fetch(data?.image + '?' + new Date().getTime());
+        const blob = await response.blob();
+        const urlObj = new URL(data?.image);
+        const fileName = urlObj.pathname.split('/').pop();
+        const existingFile = new File([blob], fileName, {
+          type: 'image/webp'
+        });
+        formData.append('file', existingFile);
+        setValue('image', data?.image);
+      } catch (error) {
+        console.error('Error fetching the image:', error);
+      }
+    }
     console.log({ data });
     //  if (packageTagId) {
     //    packageTagUpdateMutate({
@@ -53,23 +84,22 @@ const TagSetup = () => {
     //  }
   };
 
-    const setFormValues = (data) => {
-      setValue('tagName', data?.tagName);
-      setValue('tagDescription', data?.tagDescription);
-      setValue('tagIdentifierId', data?.tagIdentifierId);
-      setValue('colorCode', data?.colorCode);
-      setValue('textColorCode', data?.textColorCode);
-      setValue('isNextTripTag', data?.isNextTripTag);
-      setValue('isApplicableForHajjUmrah', data?.isApplicableForHajjUmrah);
-      setValue('isActive', data?.isActive);
-      window.scrollTo({
-        behavior: 'smooth',
-        top: inputFormRef.current?.offsetTop
-      });
-    };
+  const setFormValues = (data) => {
+    setValue('tagName', data?.tagName);
+    setValue('description', data?.tagDescription);
+    setValue('tagIdentifierId', data?.tagIdentifierId);
+    setValue('colorCode', data?.colorCode);
+    setValue('textColorCode', data?.textColorCode);
+    setValue('isActive', data?.isActive);
+    window.scrollTo({
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
+    });
+  };
 
-    const activeStatus = watch('isActive');
-    const hajjUmrahStatus = watch('isApplicableForHajjUmrah');
+  // const activeStatus = watch('isActive');
+
+  console.log({ tagIdentifierList });
 
   return (
     <Fragment>
@@ -105,189 +135,110 @@ const TagSetup = () => {
                   method="post"
                   onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
-                    <div className="col-xl-12">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-tagName">
-                          Tag Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-tagName"
-                            placeholder="Enter Tag Name"
-                            {...register('tagName')}
+                    <div className="col-xl-8 form-group mb-3">
+                      <CustomInput
+                        isRequired
+                        name={'tagName'}
+                        label="Tag Name"
+                        control={control}
+                        placeholder={'Enter Tag Name'}
+                      />
+                    </div>
+                    <div className="col-xl-8 form-group mb-3">
+                      <CustomInput
+                        // isRequired
+                        name={'description'}
+                        label="Description"
+                        control={control}
+                        placeholder={'Message'}
+                      />
+                    </div>
+                    <div className="col-xl-8 form-group mb-3">
+                      <CustomSelect
+                        isRequired
+                        name={'tagIdentifierId'}
+                        label="Tag Identifier"
+                        control={control}
+                        options={tagIdentifierList?.map((item) => ({
+                          label: item?.name,
+                          value: item?.id
+                        }))}
+                      />
+                    </div>
+
+                    <div className="col-xl-8 mb-3">
+                      <div className="row">
+                        <div className="col-lg-4">
+                          <FormLabel title="Color Code" required />
+                        </div>
+                        <div className="col-lg-2">
+                          <CustomInput
+                            hideLabel
+                            isRequired
+                            type="color"
+                            name={'colorCode'}
+                            label="Color Code"
+                            control={control}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.tagName?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-tagDescription">
-                          Description
-                        </label>
-                        <div className="col-lg-6">
-                          <textarea
-                            className="form-txtarea form-control"
-                            id="val-tagDescription"
-                            rows="4"
-                            placeholder="Message"
-                            {...register('tagDescription')}></textarea>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.tagDescription?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="tagIdentifierId">
-                          Tag Identifier
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            defaultValue=""
-                            {...register('tagIdentifierId')}>
-                            <option value="">--Select--</option>
-                            {/* {tagIdentifierList?.map((item) => (
-                              <option key={item.id} value={item.id}>
-                                {item.name}
-                              </option>
-                            ))} */}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.tagIdentifierId?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="row">
-                    <div className="col-xl-12">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-colorCode">
-                          Color Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-8">
-                          <input
+
+                    <div className="col-xl-8 mb-3">
+                      <div className="row">
+                        <div className="col-lg-4">
+                          <FormLabel title="Text Color Code" required />
+                        </div>
+                        <div className="col-lg-2">
+                          <CustomInput
+                            hideLabel
+                            isRequired
                             type="color"
-                            className="form-control"
-                            style={{
-                              width: 'unset',
-                              minWidth: '120px'
-                            }}
-                            id="val-colorCode"
-                            {...register('colorCode')}
+                            name={'textColorCode'}
+                            label="Text Color Code"
+                            control={control}
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.colorCode?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-textColorCode">
-                          Text Color Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-8">
-                          <input
-                            type="color"
-                            defaultValue={'#fff'}
-                            className="form-control"
-                            style={{
-                              width: 'unset',
-                              minWidth: '120px'
-                            }}
-                            id="val-textColorCode"
-                            {...register('textColorCode')}
-                          />
-                          {errors && (
-                            <p
-                              className="text-danger m-0"
-                              style={{ display: 'inline' }}>
-                              {errors.textColorCode?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row align-items-center">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-hajjUmrah">
-                          Is Hajj/Umrah
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              id="val-hajjUmrah"
-                              className="form-check-input"
-                              role="switch"
-                              type="checkbox"
-                              {...register('isApplicableForHajjUmrah')}
-                            />
-                            <label
-                              htmlFor="val-hajjUmrah"
-                              className="form-check-label">
-                              {hajjUmrahStatus === true ? `Yes` : `No`}
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isApplicableForHajjUmrah?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row align-items-center">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive">
-                          Status
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              id="val-isActive"
-                              className="form-check-input"
-                              role="switch"
-                              type="checkbox"
-                              {...register('isActive')}
-                            />
-                            <label
-                              htmlFor="val-isActive"
-                              className="form-check-label">
-                              {activeStatus === true ? `Active` : `Inactive`}
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isActive?.message}
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>
+
+                    <div className="col-xl-8 mb-3">
+                      <div className="row">
+                        <div className="col-lg-4">
+                          <FormLabel title="Category Icon" required />
+                        </div>
+                        <div className="col-lg-8">
+                          <TagImageDropzone
+                            control={control}
+                            lenghtInfo={`(Width: 250px X Height: 250px)`}
+                            aspectRatioInfo={'100/100'}
+                            // widthInfo={"350px"}
+                            registerName={'image'}
+                            registerpath={(v) =>
+                              setValue(`image.path`, v?.path)
+                            }
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="col-xl-8 mb-3">
+                      <CustomCheck
+                        type="switch"
+                        label="Status"
+                        name="isActive"
+                        control={control}
+                        isRequired
+                        options={[
+                          { label: 'Active', value: true },
+                          { label: 'Inactive', value: false }
+                        ]}
+                        isSwitchSingleItem
+                        inlineLabel
+                      />
+                    </div>
                   </div>
+
                   <div className="row">
                     <div className="form-group mb-3 row gap-4 mt-2">
                       <div className="col-lg-8 ms-auto d-flex gap-2">

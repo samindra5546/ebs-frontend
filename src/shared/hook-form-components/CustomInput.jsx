@@ -18,7 +18,7 @@ const CustomInput = ({
   isFormattedValue = false,
   inlineLabel = true,
   isNumberLeftAlign = false,
-  position = '4/8' // 4 columns for label & 8 columns for field
+  position = '2/8' // 4 columns for label & 8 columns for field
 }) => {
   const positionValue = useMemo(() => {
     const arr = position?.split('/');
