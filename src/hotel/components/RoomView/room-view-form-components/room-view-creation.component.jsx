@@ -10,6 +10,7 @@ import PageTitle from '../../../../shared/components/Pagetitle';
 
 export const RoomViewCreation = () => {
   const { state } = useLocation();
+  const [roomViewId, setRoomViewId] = useState('');
   const [isEditMode, setIsEditMode] = useState(!!state?.data);
   const [init, setInit] = useState(
     state?.data
@@ -41,29 +42,33 @@ export const RoomViewCreation = () => {
   //   setValue('description', item.description);
   //   setValue('isActive', item.isActive);
   // };
-
+  console.log(init, 'init');
   const { mutate: hotelPostMutation } = useHotelPost(`/roomViews`, {
     onSuccess: (res) => {
       if (res) {
+        console.log(res?.data?.data?.id, '777');
+        setRoomViewId(res?.data?.data?.id);
+        setInit(res.data.data);
+        setIsEditMode(true);
+      }
+    }
+  });
+  const { mutate: hotelPutMutation } = useHotelPut(`/roomViews/${roomViewId}`, {
+    onSuccess: (res) => {
+      if (res?.data) {
+        setRoomViewId(res?.data?.data?.id);
+
         setInit(res.data.data);
       }
     }
   });
-  const { mutate: hotelPutMutation } = useHotelPut(
-    `/roomViews/${state?.data?.id}`,
-    {
-      onSuccess: (res) => {
-        console.log(res);
-        if (res?.data) {
-          setInit(res.data.data);
-        }
-      }
-    }
-  );
 
   const onSubmit = (formValues) => {
-    if (state?.data?.id) {
-      hotelPutMutation(formValues);
+    if (roomViewId) {
+      hotelPutMutation({
+        id: roomViewId,
+        ...formValues
+      });
     } else {
       hotelPostMutation(formValues);
     }
