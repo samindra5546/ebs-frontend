@@ -82,7 +82,7 @@ const CodPayment = () => {
               <button
                 className="btn btn-secondary shadow btn-xs sharp me-1"
                 title="Mark As Payment"
-                onClick={() => handleIPaymentUpdate(row?.id)}>
+                onClick={() => handlePaymentUpdate(row?.id)}>
                 <i className="fa-solid fa-money-check-dollar"></i>
               </button>
             </div>
@@ -140,7 +140,7 @@ const CodPayment = () => {
     }
   });
 
-  const handleIPaymentUpdate = async (id) => {
+  const handlePaymentUpdate = async (id) => {
     if (!id) return;
     setPaymentId(id);
 

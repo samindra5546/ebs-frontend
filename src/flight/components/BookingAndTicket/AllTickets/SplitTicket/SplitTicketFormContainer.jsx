@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useFormState, useWatch } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
+import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../../common/components/FormComponents/SelectInputController';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import SplitTicketFormTable from './SplitTicketFormTable';
@@ -25,8 +26,10 @@ const SplitTicketFormContainer = ({
   });
   const invoiceIdRequired = !!nextAction && `${nextAction}` === '2';
 
-  const ticketErrors =
+  const ticketPassengersErrors =
     errors?.splitTicket?.[ticketIndex]?.passengersInfoSplitETicket ?? {};
+
+  const ticketError = errors?.splitTicket?.[ticketIndex]?.root ?? {};
 
   const { data: { data: invoiceDropdown = [] } = {} } = useQuery(
     [
@@ -95,9 +98,10 @@ const SplitTicketFormContainer = ({
               Invoice ID:
               <span className="text-danger ps-1">*</span>
             </label>
-            <SelectInputController
+            <ReactSelectInputController
+              isMulti
               control={control}
-              name={`splitTicket.${ticketIndex}.invoiceId`}
+              name={`splitTicket.${ticketIndex}.invoiceIds`}
               options={invoiceDropdown}
             />
           </div>
@@ -113,8 +117,8 @@ const SplitTicketFormContainer = ({
         />
 
         <div>
-          {ticketErrors?.length &&
-            ticketErrors?.map((err, idx) => {
+          {ticketPassengersErrors?.length &&
+            ticketPassengersErrors?.map((err, idx) => {
               return Object.values(err).map((e, i) => {
                 return (
                   <span
@@ -126,9 +130,14 @@ const SplitTicketFormContainer = ({
                 );
               });
             })}
-          {ticketErrors?.message && (
+          {ticketPassengersErrors?.message && (
             <span role="alert" className="d-block text-danger">
-              * {ticketErrors?.message}
+              * {ticketPassengersErrors?.message}
+            </span>
+          )}
+          {ticketError?.message && (
+            <span role="alert" className="d-block text-danger">
+              * {ticketError?.message}
             </span>
           )}
         </div>

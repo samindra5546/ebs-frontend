@@ -3,12 +3,12 @@ import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
 import flightAPI from '../../../helpers/flightAPI';
-import Loader from '../../SharedLayouts/Loader';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
-import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
-import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
+import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 
 const HeroBannerTable = ({
   heroBannerData,
@@ -46,7 +46,7 @@ const HeroBannerTable = ({
       flightAPI.put(`/api/HeroBanner/UpdateHeroBannerStatus/${heroBannerId}`),
     {
       onSuccess: (response) => {
-        Swal.fire('Deleted!', `${response.data.message}`, 'success');
+        Swal.fire('Updated!', `${response.data.message}`, 'success');
         refetch();
         reset();
         setHeroBannerIdFromParent('');
