@@ -147,7 +147,6 @@ export const RoomViewCreation = () => {
             className="px-5"
             onClick={() => {
               reset(init);
-              setIsEditMode(false);
             }}>
             Reset
           </Button>
