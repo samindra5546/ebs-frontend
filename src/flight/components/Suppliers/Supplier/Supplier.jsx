@@ -4,13 +4,13 @@ import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import { notifyError } from '../../SharedLayouts/Toaster';
 import SupplierTable from './SupplierTable';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import useFlightCreate from '../../../hooks/useFlightCreate';
 
 const Supplier = () => {
   const [supplierId, setSupplierId] = useState('');
@@ -96,7 +96,6 @@ const Supplier = () => {
   const { mutate: supplierCreateMutate, isLoading: supplierCreateLoading } =
     useFlightCreate({
       endpoint: '/api/Supplier/Add',
-      isMultiPart: true,
       onSuccess: () => {
         reset();
         allSupplierRefetch();

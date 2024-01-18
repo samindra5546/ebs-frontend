@@ -2,18 +2,18 @@ import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { AiFillEye, AiOutlineCloseCircle } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
+import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import {
   dateFormatter,
   prettyDateTime,
   timeFormatter
 } from '../../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
+import AdvanceFilter from '../../../Common/AdvanceFilter/AdvanceFilter';
+import AdvanceFilterIcon from '../../../Common/AdvanceFilter/AdvanceFilterIcon';
 import CustomTable from '../../../Common/TableComponents/CustomTable';
 import TablePagination from '../../../Common/TableComponents/TablePagination';
 import PageTitle from '../../../SharedLayouts/PageTitle';
-import AdvanceFilter from '../../../Common/AdvanceFilter/AdvanceFilter';
-import AdvanceFilterIcon from '../../../Common/AdvanceFilter/AdvanceFilterIcon';
-import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 
 const AllTicketsTable = () => {
   const { page, size, searchParam, setSearch } = useUrlPagination();
@@ -25,7 +25,7 @@ const AllTicketsTable = () => {
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
-  const [advanceSearchQuery, setAdvanceSearchQuery] = useState({});
+  const [advanceSearchQuery, setAdvanceSearchQuery] = useState('');
 
   //search handler
   const searchHandler = () => {

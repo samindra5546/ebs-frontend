@@ -2,9 +2,11 @@ import React from 'react';
 import { Table } from 'react-bootstrap';
 import * as yup from 'yup';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
+import useValidatedForm from '../../../../../common/hooks/useValidatedForm';
 import CustomLoading from '../../../../../flight/components/SharedLayouts/CustomLoading';
 import useGreetingsCreate from '../../../../hooks/useGreetingsCreate';
-import useValidatedForm from '../../../../../common/hooks/useValidatedForm';
+
+const BOOKING_CANCELED_STATUS = 3;
 
 const PaymentClaimForm = ({
   bookingInfo = {},
@@ -97,12 +99,18 @@ const PaymentClaimForm = ({
                   <button
                     className="btn btn-primary"
                     type="submit"
-                    disabled={claimCreateMutationLoading}>
+                    disabled={
+                      claimCreateMutationLoading ||
+                      bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
+                    }>
                     Save
                   </button>
                   <button
                     className="btn btn-danger"
                     type="button"
+                    disabled={
+                      bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
+                    }
                     onClick={() => reset()}>
                     Reset
                   </button>
@@ -117,3 +125,4 @@ const PaymentClaimForm = ({
 };
 
 export default PaymentClaimForm;
+

@@ -6,6 +6,7 @@ import B2CService from './pages/Features/B2CService';
 import Blogs from './pages/Features/Blogs.jsx';
 import TicketIssueReport from './pages/Reports/TicketIssueReport.jsx';
 import PaymentReceivedAll from './pages/AdminPanel/General/Payment/PaymentReceivedAll.jsx';
+import GeneralConfiguration from './pages/AdminPanel/General/GeneralConfiguration/GeneralConfiguration.jsx';
 
 const PaymentSummaryReport = lazy(
   () => import('./pages/AdminPanel/General/Payment/PaymentSummaryReport.jsx')
@@ -562,6 +563,10 @@ const FlightRoutes = [
   {
     path: 'payment-received-all',
     element: <PaymentReceivedAll />
+  },
+  {
+    path: 'general-configuration',
+    element: <GeneralConfiguration />
   }
 ];
 
