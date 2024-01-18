@@ -3,13 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { IoMdArrowRoundBack } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
 
-const PageTitle = ({
-  motherMenu,
-  activeMenu,
-  subMenus = [],
-  isBack,
-  onBackCallback = null
-}) => {
+const PageTitle = ({ motherMenu, activeMenu, subMenus = [], isBack }) => {
   const navigate = useNavigate();
   let headerTitle = `${activeMenu} - ${motherMenu}`;
 
@@ -47,9 +41,7 @@ const PageTitle = ({
               <IoMdArrowRoundBack
                 className="text-primary cursor-pointer"
                 style={{ fontSize: '26px', cursor: 'pointer' }}
-                onClick={() =>
-                  onBackCallback ? onBackCallback() : navigate(-1)
-                }
+                onClick={() => navigate(-1)}
               />
             )}
           </div>

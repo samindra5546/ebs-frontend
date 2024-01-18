@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import flightAPI from '../../../helpers/flightAPI';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
@@ -9,7 +10,6 @@ import TablePagination from '../../Common/TableComponents/TablePagination';
 import Loader from '../../SharedLayouts/Loader';
 import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
-import { prettyDateTime } from '../../../../utilities/dateFormatter';
 
 const CouponTable = ({
   data,
@@ -17,6 +17,7 @@ const CouponTable = ({
   page,
   size,
   refetch,
+  couponId: couponIdFromParent,
   setCouponId: setCouponIdFromParent
 }) => {
   const [couponId, setCouponId] = useState('');
@@ -61,10 +62,10 @@ const CouponTable = ({
               Payment method
             </th>
             <th scope="col" className="">
-              Discount Type
+              Discount Rate
             </th>
             <th scope="col" className="">
-              Discount Amount
+              Maximum Discount
             </th>
             <th scope="col" className="">
               Flight Type Name
@@ -104,8 +105,8 @@ const CouponTable = ({
                 const {
                   code,
                   id: coupon_id,
-                  discountType,
-                  discountValue,
+                  discountRate,
+                  maximumDiscountAmount,
                   couponPaymentMethods,
                   isActive,
                   validFrom,
@@ -130,8 +131,8 @@ const CouponTable = ({
                         </span>
                       ))}
                     </td>
-                    <td>{discountType === 'F' ? 'Flat' : 'Percentage'}</td>
-                    <td>{discountValue?.toLocaleString('en-IN')}</td>
+                    <td>{discountRate}%</td>
+                    <td>{maximumDiscountAmount?.toLocaleString('en-IN')}</td>
                     <td>{flightTypeName}</td>
                     <td>{prettyDateTime(validFrom, true)}</td>
                     <td>{prettyDateTime(validTo, true)}</td>
@@ -154,8 +155,9 @@ const CouponTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => setCouponIdFromParent(coupon_id)}
-                          className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
+                          className="btn btn-primary shadow btn-xs sharp me-1"
+                          disabled={couponIdFromParent === coupon_id}>
+                          <i className="fas fa-edit"></i>
                         </button>
                         {deleteLoading && couponId === coupon_id ? (
                           <Loader deleteLoading />

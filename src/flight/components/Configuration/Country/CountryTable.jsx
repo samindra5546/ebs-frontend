@@ -15,7 +15,9 @@ const CountryTable = ({
   updateHandler,
   page,
   size,
-  refetch
+  refetch,
+  countryId: countryIdFromParent,
+  setCountryId: setCountryIdFromParent
 }) => {
   const [countryId, setCountryId] = useState('');
 
@@ -25,6 +27,7 @@ const CountryTable = ({
     onSuccess: () => {
       Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
       refetch();
+      setCountryIdFromParent(null);
     }
   });
 
@@ -81,9 +84,10 @@ const CountryTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => updateHandler(item)}
+                          onClick={() => updateHandler(id)}
+                          disabled={countryIdFromParent === id}
                           className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
+                          <i className="fas fa-edit"></i>
                         </button>
                         {deleteLoading && countryId === id ? (
                           <Loader deleteLoading />

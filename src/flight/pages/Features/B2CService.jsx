@@ -337,18 +337,17 @@ const B2CService = () => {
                           )}
                         </div>
                       </div>
-
-                      {/* Featured image */}
+                      {/* Banner image */}
                       <div className="form-group mb-3 row">
                         <label className="col-lg-4 col-form-label">
-                          Featured Image
+                          Banner Image
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Recommended size: Width: ${B2CServiceFeaturedImageUrlWidth}px X Height: ${B2CServiceFeaturedImageUrlHeight}px)`}
-                            registerName={'featuredIconImage'}
+                            lengthInfo={`(Recommended size: Width: ${B2CServiceBannerImageUrlWidth}px X Height: ${B2CServiceBannerImageUrlHeight}px)`}
+                            registerName={'bannerImage'}
                             aspectRatioInfo={6 / 2}
                           />
                         </div>
@@ -370,18 +369,17 @@ const B2CService = () => {
                           />
                         </div>
                       </div>
-
-                      {/* Banner image */}
+                      {/* Featured image */}
                       <div className="form-group mb-3 row">
                         <label className="col-lg-4 col-form-label">
-                          Banner Image
+                          Featured Icon
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-7">
                           <ImageDropzone
                             control={control}
-                            lengthInfo={`(Recommended size: Width: ${B2CServiceBannerImageUrlWidth}px X Height: ${B2CServiceBannerImageUrlHeight}px)`}
-                            registerName={'bannerImage'}
+                            lengthInfo={`(Recommended size: Width: ${B2CServiceFeaturedImageUrlWidth}px X Height: ${B2CServiceFeaturedImageUrlHeight}px)`}
+                            registerName={'featuredIconImage'}
                             aspectRatioInfo={6 / 2}
                           />
                         </div>
@@ -506,6 +504,7 @@ const B2CService = () => {
                 setSize={setSize}
                 setId={setB2cServiceId}
                 refetch={refetch}
+                b2cServiceId={b2cServiceId}
               />
             </div>
           </div>

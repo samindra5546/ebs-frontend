@@ -5,14 +5,25 @@ import TablePagination from '../../../flight/components/Common/TableComponents/T
 import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
-import { resolveConfirmation } from '../../utilities/helper/crmSwalConfirmations';
+import {
+  archiveConfirmation,
+  handOverConfirmation,
+  resolveConfirmation
+} from '../../utilities/helper/crmSwalConfirmations';
+import { useQuery } from '@tanstack/react-query';
 
 const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
   const [supportId, setSupportId] = useState('');
+  const [userId, setUserId] = useState('');
+
+  // getting user data
+  const { data: { data: usersData = [] } = {} } = useQuery([
+    `/api/Support/DropdownForHandOverToAdminUsers`
+  ]);
   // Table Columns
   const columns = [
     {
-      field: 'supportId',
+      field: 'supportCode',
       headerName: <>Support ID</>
     },
     {
@@ -95,6 +106,18 @@ const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
             onClick={() => resolveRequestHandler(row?.supportId)}>
             <i className="fa-solid fa-thumbs-up"></i>
           </button>
+          <button
+            className="btn btn-warning shadow btn-xs sharp me-1"
+            title="Hand Over"
+            onClick={() => handOverRequestHandler(row?.supportId)}>
+            <i className="fa-solid fa-handshake"></i>
+          </button>
+          <button
+            className="btn btn-danger shadow btn-xs sharp me-1"
+            title="Archive"
+            onClick={() => archiveHandler(row?.supportId)}>
+            <i className="fa-solid fa-inbox"></i>
+          </button>
         </div>
       )
     }
@@ -114,13 +137,78 @@ const CRMMyOnHoldRequestsTable = ({ data, dataLoading, refetch }) => {
     }
   });
 
+  // hand over request Mutation
+  const { mutate: handOverRequestMutate } = useCrmUpdate({
+    endpoint: `/api/Support/HandOverSupport/${userId}/${supportId}`,
+    onSuccess: () => {
+      setSupportId('');
+      refetch();
+      Swal.fire({
+        title: 'Successful!',
+        text: 'Support ticket has been assigned.',
+        icon: 'success'
+      });
+    }
+  });
+
+  //Archive Mutation
+  const { mutate: archiveMutate } = useCrmUpdate({
+    endpoint: `/api/Support/ArchivedSupport`,
+    onSuccess: () => {
+      setSupportId('');
+      refetch();
+      Swal.fire({
+        title: 'Successful!',
+        text: 'Support ticket has been Archived.',
+        icon: 'success'
+      });
+    }
+  });
+
+  // Archive Handler
+  const archiveHandler = (supportId) => {
+    if (supportId) {
+      setSupportId(supportId);
+      archiveConfirmation().then(({ isConfirmed, value }) => {
+        if (isConfirmed) {
+          archiveMutate({ supportId: supportId, remarks: value });
+        }
+      });
+    }
+  };
+
+  // hand over Handler
+  const handOverRequestHandler = async (supportId) => {
+    if (supportId) {
+      setSupportId(supportId);
+
+      // option data generated
+      let model = [];
+      usersData?.forEach((element = {}) => {
+        model[element.id] = element.name;
+      });
+      const inputOptions = new Promise((resolve) => {
+        setTimeout(() => {
+          resolve(model);
+        }, 1000);
+      });
+      // mutation submission
+      handOverConfirmation(inputOptions).then(({ value, isConfirmed }) => {
+        setUserId(value);
+        if (isConfirmed) {
+          handOverRequestMutate(supportId);
+        }
+      });
+    }
+  };
+
   // resolve Handler
-  const resolveRequestHandler = (suppportId) => {
-    if (suppportId) {
-      setSupportId(suppportId);
+  const resolveRequestHandler = (supportId) => {
+    if (supportId) {
+      setSupportId(supportId);
       resolveConfirmation().then((result) => {
         if (result.isConfirmed) {
-          resolveRequestMutate(suppportId);
+          resolveRequestMutate(supportId);
         }
       });
     }

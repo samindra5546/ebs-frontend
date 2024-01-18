@@ -7,6 +7,7 @@ import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
 import {
+  archiveConfirmation,
   handOverConfirmation,
   onHoldConfirmation,
   resolveConfirmation
@@ -19,7 +20,7 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
   // Table Columns
   const columns = [
     {
-      field: 'supportId',
+      field: 'supportCode',
       headerName: <>Support ID</>
     },
     {
@@ -115,6 +116,12 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
             onClick={() => resolveRequestHandler(row?.supportId)}>
             <i className="fa-solid fa-thumbs-up"></i>
           </button>
+          <button
+            className="btn btn-danger shadow btn-xs sharp me-1"
+            title="Archive"
+            onClick={() => archiveHandler(row?.supportId)}>
+            <i className="fa-solid fa-inbox"></i>
+          </button>
         </div>
       )
     }
@@ -166,10 +173,36 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
     }
   });
 
+  //Archive Mutation
+  const { mutate: archiveMutate } = useCrmUpdate({
+    endpoint: `/api/Support/ArchivedSupport`,
+    onSuccess: () => {
+      setSupportId('');
+      refetch();
+      Swal.fire({
+        title: 'Successful!',
+        text: 'Support ticket has been Archived.',
+        icon: 'success'
+      });
+    }
+  });
+
+  // Archive Handler
+  const archiveHandler = (supportId) => {
+    if (supportId) {
+      setSupportId(supportId);
+      archiveConfirmation().then(({ isConfirmed, value }) => {
+        if (isConfirmed) {
+          archiveMutate({ supportId: supportId, remarks: value });
+        }
+      });
+    }
+  };
+
   // hand over Handler
-  const handOverRequestHandler = async (suppportId) => {
-    if (suppportId) {
-      setSupportId(suppportId);
+  const handOverRequestHandler = async (supportId) => {
+    if (supportId) {
+      setSupportId(supportId);
 
       // option data generated
       let model = [];
@@ -185,31 +218,31 @@ const CRMRequestsAssignedTable = ({ data, dataLoading, refetch }) => {
       handOverConfirmation(inputOptions).then(({ value, isConfirmed }) => {
         setUserId(value);
         if (isConfirmed) {
-          handOverRequestMutate(suppportId);
+          handOverRequestMutate(supportId);
         }
       });
     }
   };
 
   // resolve Handler
-  const resolveRequestHandler = (suppportId) => {
-    if (suppportId) {
-      setSupportId(suppportId);
+  const resolveRequestHandler = (supportId) => {
+    if (supportId) {
+      setSupportId(supportId);
       resolveConfirmation().then((result) => {
         if (result.isConfirmed) {
-          resolveRequestMutate(suppportId);
+          resolveRequestMutate(supportId);
         }
       });
     }
   };
 
   // onHold Handler
-  const onHoldRequestHandler = (suppportId) => {
-    if (suppportId) {
-      setSupportId(suppportId);
+  const onHoldRequestHandler = (supportId) => {
+    if (supportId) {
+      setSupportId(supportId);
       onHoldConfirmation().then((result) => {
         if (result.isConfirmed) {
-          onHoldRequestMutate(suppportId);
+          onHoldRequestMutate(supportId);
         }
       });
     }

@@ -13,11 +13,11 @@ const SupplierTable = ({
   allSupplier,
   page,
   size,
-  supplierUpdateHandler,
   allSupplierLoading,
   refetch,
   reset,
-  setSupplierId: setSupplierIdFromParent
+  setId,
+  supplierId: supplierIdFromParent
 }) => {
   const [supplierId, setSupplierId] = useState('');
 
@@ -29,7 +29,6 @@ const SupplierTable = ({
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
-        setSupplierIdFromParent('');
       },
       onError: handleOnErrorValidationMessage
     });
@@ -105,7 +104,7 @@ const SupplierTable = ({
                         type="color"
                         className=""
                         disabled
-                        defaultValue={supplierColorCode ?? ''}
+                        value={supplierColorCode ?? 'N/A'}
                       />
                     </td>
 
@@ -125,13 +124,12 @@ const SupplierTable = ({
                     <td>
                       <div className="d-flex gap-1 justify-content-center">
                         <button
-                          onClick={() => supplierUpdateHandler(item)}
+                          onClick={() => setId(supplier_id)}
+                          disabled={supplierIdFromParent === supplier_id}
                           className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
+                          <i className="fas fa-edit"></i>
                         </button>
-                        {Boolean(
-                          supplierDeleteLoading && supplierId === supplier_id
-                        ) ? (
+                        {supplierDeleteLoading && supplierId === supplier_id ? (
                           <Loader supplierDeleteLoading />
                         ) : (
                           <button

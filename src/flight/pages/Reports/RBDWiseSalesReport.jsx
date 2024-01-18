@@ -11,6 +11,8 @@ import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage'
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import useFlightCreate from '../../hooks/useFlightCreate';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import { formatNum } from '../../../utilities/helperUtils';
 
 const RBDWiseSalesReport = () => {
   const [downloadTypes] = useState([
@@ -80,7 +82,10 @@ const RBDWiseSalesReport = () => {
       tripTypeIds: tripTypeIds.map((item) => item.id),
       flightTypeIds: flightTypeIds.map((item) => item.id),
       supplierIds: supplierIds.map((item) => item.id),
-      filterTypeId: filterTypeId ? parseInt(filterTypeId) : null
+      filterTypeId:
+        filterTypeId !== undefined && filterTypeId !== null
+          ? parseInt(filterTypeId)
+          : null
     };
 
     if (fromDate && toDate) {
@@ -88,9 +93,6 @@ const RBDWiseSalesReport = () => {
       allRBDReportsDataMutate(payload);
     }
   };
-
-  const fromDate = watch('fromDate');
-  const toDate = watch('toDate');
 
   const totalSalesAmount = allRBDReportsData?.data?.data?.reduce(
     (sum, data) => {
@@ -179,6 +181,7 @@ const RBDWiseSalesReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -196,6 +199,8 @@ const RBDWiseSalesReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
+                            min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -224,7 +229,6 @@ const RBDWiseSalesReport = () => {
                                 classNamePrefix="select"
                                 placeholder="Select one or more"
                                 {...field}
-                                isDisabled={!fromDate || !toDate}
                               />
                             )}
                           />
@@ -240,21 +244,36 @@ const RBDWiseSalesReport = () => {
                           High/Low
                         </label>
                         <div className="col-lg-12">
-                          <select
-                            className="form-select"
-                            id="filterTypeId"
-                            name="filterTypeId"
-                            {...register('filterTypeId')}
-                            disabled={!fromDate || !toDate}>
-                            <option value={''} hidden>
-                              Select one
-                            </option>
-                            {lowToHighData?.map(({ name = '', id = '' }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
+                          <Controller
+                            control={control}
+                            name={'filterTypeId'}
+                            defaultValue={[]}
+                            render={({ field }) => (
+                              <Select
+                                menuShouldScrollIntoView
+                                isClearable
+                                inputId={'filterTypeId'}
+                                options={lowToHighData}
+                                getOptionLabel={(option) => option?.name}
+                                getOptionValue={(option) => option?.id}
+                                classNamePrefix="select"
+                                placeholder="Select one or more"
+                                value={
+                                  field?.value === 0 || field?.value === 1
+                                    ? {
+                                        id: field?.value,
+                                        name: lowToHighData?.find(
+                                          (o) => o?.id === field?.value
+                                        )?.name
+                                      }
+                                    : null
+                                }
+                                onChange={(value) => {
+                                  field.onChange(value?.id);
+                                }}
+                              />
+                            )}
+                          />
                         </div>
                       </div>
                     </div>
@@ -315,16 +334,16 @@ const RBDWiseSalesReport = () => {
                       {allRBDReportsData?.data?.data?.map((data, i) => (
                         <Fragment key={i}>
                           <>
-                            <tr className="fw-bold">
+                            <tr className="fw-bold fs-5">
                               <td>{data?.airlinesCode}</td>
                               <td></td>
                               <td></td>
                               <td></td>
-                              <td>{data?.salesAmount?.toFixed(2)}</td>
+                              <td>{formatNum(data?.salesAmount)}</td>
                               <td>{data?.salesContribution?.toFixed(2)}%</td>
-                              <td>{data?.numberOfTicket?.toFixed(2)}</td>
+                              <td>{formatNum(data?.numberOfTicket)}</td>
                               <td>{data?.sumOfTicketCount?.toFixed(2)}%</td>
-                              <td>{data?.totalSegment?.toFixed(2)}</td>
+                              <td>{formatNum(data?.totalSegment)}</td>
                             </tr>
                             {data?.detailsListByCabinClass.map(
                               (details, idx) => (
@@ -335,18 +354,38 @@ const RBDWiseSalesReport = () => {
                                       <td>{details.cabinClass}</td>
                                       <td></td>
                                       <td></td>
-                                      <td>{details.salesAmount?.toFixed(2)}</td>
+                                      <td>
+                                        {details.salesAmount?.toLocaleString(
+                                          'en-US',
+                                          {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                          }
+                                        )}
+                                      </td>
                                       <td>
                                         {details.salesContribution?.toFixed(2)}%
                                       </td>
                                       <td>
-                                        {details.numberOfTicket?.toFixed(2)}
+                                        {details.numberOfTicket?.toLocaleString(
+                                          'en-US',
+                                          {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                          }
+                                        )}
                                       </td>
                                       <td>
                                         {details.sumOfTicketCount?.toFixed(2)}%
                                       </td>
                                       <td>
-                                        {details.totalSegment?.toFixed(2)}
+                                        {details.totalSegment?.toLocaleString(
+                                          'en-US',
+                                          {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                          }
+                                        )}
                                       </td>
                                     </tr>
                                     {details?.detailsListByRBD?.map((d, id) => (
@@ -357,11 +396,35 @@ const RBDWiseSalesReport = () => {
                                             <td></td>
                                             <td>{d.rbd}</td>
                                             <td></td>
-                                            <td>{d.salesAmount}</td>
+                                            <td>
+                                              {d.salesAmount?.toLocaleString(
+                                                'en-US',
+                                                {
+                                                  minimumFractionDigits: 2,
+                                                  maximumFractionDigits: 2
+                                                }
+                                              )}
+                                            </td>
                                             <td>{d.salesContribution}%</td>
-                                            <td>{d.numberOfTicket}</td>
+                                            <td>
+                                              {d.numberOfTicket?.toLocaleString(
+                                                'en-US',
+                                                {
+                                                  minimumFractionDigits: 2,
+                                                  maximumFractionDigits: 2
+                                                }
+                                              )}
+                                            </td>
                                             <td>{d.sumOfTicketCount}%</td>
-                                            <td>{d.totalSegment}</td>
+                                            <td>
+                                              {d.totalSegment?.toLocaleString(
+                                                'en-US',
+                                                {
+                                                  minimumFractionDigits: 2,
+                                                  maximumFractionDigits: 2
+                                                }
+                                              )}
+                                            </td>
                                           </tr>
                                           {d.detailsListByRoute?.map(
                                             (route, ind) => (
@@ -372,18 +435,38 @@ const RBDWiseSalesReport = () => {
                                                     <td></td>
                                                     <td></td>
                                                     <td>{route.route}</td>
-                                                    <td>{route.salesAmount}</td>
+                                                    <td>
+                                                      {route.salesAmount?.toLocaleString(
+                                                        'en-US',
+                                                        {
+                                                          minimumFractionDigits: 2,
+                                                          maximumFractionDigits: 2
+                                                        }
+                                                      )}
+                                                    </td>
                                                     <td>
                                                       {route.salesContribution}%
                                                     </td>
                                                     <td>
-                                                      {route.numberOfTicket}
+                                                      {route.numberOfTicket?.toLocaleString(
+                                                        'en-US',
+                                                        {
+                                                          minimumFractionDigits: 2,
+                                                          maximumFractionDigits: 2
+                                                        }
+                                                      )}
                                                     </td>
                                                     <td>
                                                       {route.sumOfTicketCount}%
                                                     </td>
                                                     <td>
-                                                      {route.totalSegment}
+                                                      {route.totalSegment?.toLocaleString(
+                                                        'en-US',
+                                                        {
+                                                          minimumFractionDigits: 2,
+                                                          maximumFractionDigits: 2
+                                                        }
+                                                      )}
                                                     </td>
                                                   </tr>
                                                 </>
@@ -407,11 +490,26 @@ const RBDWiseSalesReport = () => {
                             Total Result:
                           </td>
                           <td></td>
-                          <td>{totalSalesAmount?.toFixed(2)}</td>
+                          <td>
+                            {totalSalesAmount?.toLocaleString('en-US', {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2
+                            })}
+                          </td>
                           <td>{Math.round(totalSalesContribution)}%</td>
-                          <td>{totalNumberOfTicket?.toFixed(2)}</td>
+                          <td>
+                            {totalNumberOfTicket?.toLocaleString('en-US', {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2
+                            })}
+                          </td>
                           <td>{Math.round(totalSumOfTicketCount)}%</td>
-                          <td>{grandTotalSegment?.toFixed(2)}</td>
+                          <td>
+                            {grandTotalSegment?.toLocaleString('en-US', {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2
+                            })}
+                          </td>
                         </tr>
                       )}
                     </tbody>
@@ -427,3 +525,4 @@ const RBDWiseSalesReport = () => {
 };
 
 export default RBDWiseSalesReport;
+

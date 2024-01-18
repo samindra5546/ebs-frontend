@@ -6,13 +6,19 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
+import {
+  dateFormatter,
+  getCurrentDateTime,
+  timeFormatter
+} from '../../../utilities/dateFormatter';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
+import moment from 'moment';
+import { formatNum } from '../../../utilities/helperUtils';
 
 const AirTicketingReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -35,7 +41,11 @@ const AirTicketingReport = () => {
   };
 
   //getting report data
-  const { isLoading: allDataLoading, data: allData } = useQuery(
+  const {
+    isLoading: allDataLoading,
+    data: allData,
+    refetch
+  } = useQuery(
     [
       `/api/Report/GetAirTicketingReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
     ],
@@ -48,19 +58,21 @@ const AirTicketingReport = () => {
   );
 
   const filter_schema = yup.object({
-    fromDate: yup.string().trim().required('From date is required'),
+    fromDate: yup
+      .string()
+      .required('From date is required')
+      .test('minToday', 'From date can not gretaer than today', (value) => {
+        return moment(value).isSameOrBefore(moment(), 'day');
+      }),
     toDate: yup
       .string()
-      .trim()
       .required('To date is required')
       .test(
-        'greater than from data',
-        'To date must be greater than from date',
-        (value, context) => {
-          if (context?.parent?.fromDate > value) {
-            return false;
-          }
-          return true;
+        'minFromDate',
+        'To date can not gretaer than from date',
+        (value, schema) => {
+          if (!schema?.parent?.fromDate) return true;
+          return moment(value).isSameOrAfter(moment(schema?.parent?.fromDate));
         }
       )
   });
@@ -71,6 +83,7 @@ const AirTicketingReport = () => {
     handleSubmit,
     reset,
     control,
+    watch,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -138,6 +151,7 @@ const AirTicketingReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -155,6 +169,8 @@ const AirTicketingReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
+                            min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -164,21 +180,21 @@ const AirTicketingReport = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
-                          htmlFor="bookingId">
+                          htmlFor="BookingCode">
                           Booking ID
                         </label>
                         <div className="col-lg-12">
                           <input
                             type="text"
                             className="form-control"
-                            id="bookingId"
-                            name="bookingId"
+                            id="BookingCode"
+                            name="BookingCode"
                             placeholder="Enter Booking ID"
-                            {...register('bookingId')}
+                            {...register('BookingCode')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.bookingId?.message}
+                              {errors.BookingCode?.message}
                             </p>
                           )}
                         </div>
@@ -294,7 +310,8 @@ const AirTicketingReport = () => {
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          disabled={apiUrl && allDataLoading}>
+                          disabled={apiUrl && allDataLoading}
+                          onClick={() => allData?.data?.data && refetch()}>
                           {apiUrl && allDataLoading ? 'Searching...' : 'Search'}
                         </button>
                         <button
@@ -408,9 +425,9 @@ const AirTicketingReport = () => {
                               <td>{data?.supplierPNR}</td>
                               <td>{data?.airLinePNR}</td>
                               <td>{data?.carrier}</td>
-                              <td>{data?.baseFare}</td>
-                              <td>{data?.tax}</td>
-                              <td>{data?.grossFare}</td>
+                              <td>{formatNum(data?.baseFare)}</td>
+                              <td>{formatNum(data?.tax)}</td>
+                              <td>{formatNum(data?.grossFare)}</td>
                               <td>{data?.ticketStatus}</td>
                             </tr>
                           </Fragment>

@@ -128,7 +128,7 @@ const Modules = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {moduleId ? 'Update' : 'Add'} Module
+                {moduleId ? 'Update' : 'Create'} Module
               </h4>
             </div>
             <div className="card-body">
@@ -226,6 +226,7 @@ const Modules = () => {
                 allModulesLoading={allModulesLoading}
                 refetch={refetch}
                 reset={reset}
+                moduleId={moduleId}
                 setModuleId={setModuleId}
               />
             </div>

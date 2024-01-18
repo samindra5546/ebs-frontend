@@ -8,7 +8,7 @@ const CRMArchivedRequestsTable = ({ data, dataLoading }) => {
   // Table Columns
   const columns = [
     {
-      field: 'supportId',
+      field: 'supportCode',
       headerName: <>Support ID</>
     },
     {
@@ -63,6 +63,10 @@ const CRMArchivedRequestsTable = ({ data, dataLoading }) => {
       }
     },
     { field: 'assignedTo', headerName: <>Assigned To</> },
+    {
+      field: 'remarks',
+      headerName: <>Remarks</>
+    },
     {
       field: 'status',
       headerName: <>status</>,

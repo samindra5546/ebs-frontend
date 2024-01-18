@@ -1,17 +1,18 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { getCurrentDateTime } from '../../../utilities/dateFormatter';
-import { validateDate } from '../../../utilities/validationUtils';
+import { validAndActivationValidationSchemaInject } from '../../helpers/commonValidationSchemas';
 import flightAPI from '../../helpers/flightAPI';
 import mutationToaster from '../../helpers/mutationToaster';
 import TableSearchBar from '../Common/TableComponents/TableSearchBar';
 import PageTitle from '../SharedLayouts/PageTitle';
 import SpecialCouponTable from './SpecialCouponTable';
-import useUrlPagination from '../../../common/hooks/useUrlPagination';
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState('');
@@ -19,7 +20,6 @@ const SpecialCoupon = () => {
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [singleSpecialCoupon, setSingleCoupon] = useState({});
 
   //getting all coupons data
   const {
@@ -37,61 +37,46 @@ const SpecialCoupon = () => {
     }
   );
 
-  //.........getting Type data.........//
-  const { data: { data: type = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForCalculationTypes'
-  ]);
-
-  let typeData = type?.map((item = {}) => `${item?.id}`);
+  const { data: { data: couponForUpdate } = {} } = useQuery(
+    [`/api/SpecialCoupon/Get/${specialCouponId}`],
+    {
+      enabled: !!specialCouponId,
+      onSuccess: ({ data }) => setFormValues(data)
+    }
+  );
 
   //coupon create validation schema
-  const couponCreateSchema = yup
+  const couponSchema = yup
     .object({
       code: yup
         .string()
         .trim()
-        .required('Code is required')
+        .required('Coupon code is required')
         .min(6, 'Coupon code can not be less than 6 characters')
-        .max(200, 'Coupon code can not be more than 200 characters'),
-      discountType: yup
-        .mixed()
-        .oneOf(typeData ?? [], 'Discount Type is required')
-        .required(),
-      discountValue: yup
-        .string()
-        .test('isValue', 'Value type is not selected', (value, context) => {
-          return !!context.parent.discountType;
-        })
-        .test(
-          'greaterThanZero',
-          'Min 1 digit, Max input value 99, after Decimal point 2 digits.',
-          (value, context) => {
-            // Check the condition based on type
-            if (context.parent.discountType === 'P') {
-              return (
-                parseInt(value) > 0 &&
-                parseInt(value) < 100 &&
-                value.match(/^\d+(?:\.\d{1,2})?$/)
-              );
-            }
-            return true;
-          }
-        )
-        .test(
-          '2DigitAndMax16Num',
-          'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
-          (value, context) => {
-            // Check the condition based on type
-            if (context.parent.discountType === 'F') {
-              return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
-            }
-            return true;
-          }
-        ),
-      validFrom: validateDate().required('Valid From is required'),
-      validTo: validateDate()
-        .required('Valid To is required')
-        .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
+        .max(200, 'Coupon code can not be more than 200 characters')
+        .matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric'),
+      discountRate: yup
+        .number()
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.')
+        .min(1, 'Must be greater than zero.')
+        .max(10, 'Must be lower than or equal 10 percent.')
+        .test({
+          name: 'is-decimal',
+          message: 'Should have at most two decimal places',
+          test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+        }),
+      maximumDiscountAmount: yup
+        .number()
+        .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.')
+        .min(1, 'Must be greater than zero.')
+        .max(10000, 'Must be lower than or equal 10000')
+        .test({
+          name: 'is-decimal',
+          message: 'Should have at most two decimal places',
+          test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+        }),
       maximumUseLimit: yup
         .string()
         .required('Maximum use limit is required')
@@ -110,6 +95,7 @@ const SpecialCoupon = () => {
       }
     }
   );
+
   // coupon update mutation
   const { mutate: couponUpdateMutate, isLoading: couponUpdateLoading } =
     useMutation(
@@ -124,6 +110,11 @@ const SpecialCoupon = () => {
       }
     );
 
+  const couponUpdateSchema = validAndActivationValidationSchemaInject(
+    couponSchema,
+    couponForUpdate
+  );
+
   // coupon submit form
   const {
     control,
@@ -133,39 +124,37 @@ const SpecialCoupon = () => {
     setFocus,
     reset,
     watch,
-    clearErrors,
     formState: { errors }
   } = useForm({
     mode: 'all',
-    resolver: yupResolver(couponCreateSchema)
+    resolver: yupResolver(couponUpdateSchema),
+    defaultValues: {
+      isAllowWithCoupon: true
+    }
   });
 
   const onSubmit = (data) => {
     if (specialCouponId) {
-      couponUpdateMutate({
-        ...data,
-        id: specialCouponId
-      });
+      data['id'] = specialCouponId;
+      couponUpdateMutate(data);
     } else {
       couponAddMutate(data);
     }
   };
   // coupon update handler
-  const couponUpdateHandler = (data) => {
-    setSpecialCouponId(data?.id);
-    setFormValues(data);
-    setSingleCoupon(data);
+  const couponUpdateHandler = (id) => {
+    setSpecialCouponId(id);
   };
 
   const setFormValues = (data) => {
-    clearErrors();
+    reset();
     setValue('code', data?.code);
-    setValue('discountType', `${data?.discountType}`);
-    setValue('discountValue', data?.discountValue);
+    setValue('discountRate', `${data?.discountRate}`);
+    setValue('maximumDiscountAmount', parseFloat(data?.maximumDiscountAmount));
     setValue('validFrom', data?.validFrom);
     setValue('validTo', data?.validTo);
-    setValue('activationStart', data.activationStart);
-    setValue('activationEnd', data.activationEnd);
+    setValue('activationStart', data?.activationStart);
+    setValue('activationEnd', data?.activationEnd);
     setValue('maximumUseLimit', data?.maximumUseLimit);
     setValue('isAllowWithCoupon', data?.isAllowWithCoupon);
     setFocus('code');
@@ -186,7 +175,7 @@ const SpecialCoupon = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {specialCouponId ? 'Update' : 'Add'} Special Coupon
+                {couponForUpdate?.id ? 'Update' : 'Create'} Special Coupon
               </h4>
             </div>
             <div className="card-body">
@@ -218,42 +207,12 @@ const SpecialCoupon = () => {
                           )}
                         </div>
                       </div>
+                      {/* Discount type input */}
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-discountType">
-                          Discount Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-discountType"
-                            name="val-discountType"
-                            defaultValue={''}
-                            {...register('discountType')}>
-                            <option value={''} hidden>
-                              Select Discount Type
-                            </option>
-
-                            {type?.map(({ id, name }) => (
-                              <option key={id} value={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.discountType?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-markUpType">
-                          Discount Amount
+                          htmlFor="val-discountRate">
+                          Discount Rate (%)
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -261,14 +220,39 @@ const SpecialCoupon = () => {
                             type="number"
                             step="any"
                             className="form-control"
-                            id="val-discountAmount"
-                            name="val-discountAmount"
-                            placeholder="Enter discount value"
-                            {...register('discountValue')}
+                            id="val-discountRate"
+                            name="discountRate"
+                            placeholder="Enter discount rate"
+                            {...register('discountRate')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.discountValue?.message}
+                              {errors?.discountRate?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      {/* Discount amount input */}
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-maximumDiscountAmount">
+                          Max Discount Amount
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="number"
+                            step="any"
+                            className="form-control"
+                            id="val-maximumDiscountAmount"
+                            name="maximumDiscountAmount"
+                            placeholder="Enter maximum discount amount"
+                            {...register('maximumDiscountAmount')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.maximumDiscountAmount?.message}
                             </p>
                           )}
                         </div>
@@ -302,7 +286,7 @@ const SpecialCoupon = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-isActive">
-                          Coupon Allow
+                          Offer Allow
                         </label>
                         <div className="col-lg-6">
                           <div className="form-check form-switch">
@@ -311,7 +295,6 @@ const SpecialCoupon = () => {
                               className="form-check-input"
                               role="switch"
                               type="checkbox"
-                              defaultChecked={true}
                               {...register('isAllowWithCoupon')}
                             />
                             <label
@@ -329,6 +312,7 @@ const SpecialCoupon = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-validFrom">
                           Valid From
+                          <small className="fs-12"> (Flight Date)</small>
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
@@ -336,11 +320,10 @@ const SpecialCoupon = () => {
                             id="val-validFrom"
                             name={'validFrom'}
                             control={control}
-                            min={
-                              !singleSpecialCoupon?.id
-                                ? getCurrentDateTime()
-                                : singleSpecialCoupon?.validFrom
-                            }
+                            readOnly={moment(
+                              couponForUpdate?.validFrom
+                            ).isBefore(moment())}
+                            min={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -357,6 +340,9 @@ const SpecialCoupon = () => {
                             id="val-validTo"
                             name={'validTo'}
                             control={control}
+                            readOnly={moment(couponForUpdate?.validTo).isBefore(
+                              moment()
+                            )}
                             min={watch('validFrom') || getCurrentDateTime()}
                           />
                         </div>
@@ -367,12 +353,17 @@ const SpecialCoupon = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-activationStart">
                           Activation Start
+                          <small className="fs-12"> (Search Date)</small>
                         </label>
                         <div className="col-lg-6">
                           <DatePickerController
                             id="val-activationStart"
                             name={'activationStart'}
                             control={control}
+                            readOnly={moment(
+                              couponForUpdate?.activationStart ??
+                                couponForUpdate?.validFrom
+                            ).isBefore(moment())}
                             min={getCurrentDateTime()}
                             max={watch('validFrom')}
                           />
@@ -390,6 +381,10 @@ const SpecialCoupon = () => {
                             id="val-activationEnd"
                             name={'activationEnd'}
                             control={control}
+                            readOnly={moment(
+                              couponForUpdate?.activationEnd ??
+                                couponForUpdate?.validTo
+                            ).isBefore(moment())}
                             min={
                               watch('activationStart') || getCurrentDateTime()
                             }
@@ -401,7 +396,7 @@ const SpecialCoupon = () => {
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row gap-2">
                         <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!specialCouponId ? (
+                          {!couponForUpdate?.id ? (
                             <button
                               type="submit"
                               className="btn btn-primary"
@@ -416,11 +411,11 @@ const SpecialCoupon = () => {
                               {couponUpdateLoading ? 'Updating...' : 'Update'}
                             </button>
                           )}
-                          {specialCouponId && (
+                          {!!couponForUpdate?.id && (
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValues(singleSpecialCoupon);
+                                setFormValues(couponForUpdate);
                               }}
                               className="btn btn-info">
                               Reset
@@ -431,10 +426,9 @@ const SpecialCoupon = () => {
                             onClick={() => {
                               reset();
                               setSpecialCouponId('');
-                              setSingleCoupon(null);
                             }}
                             className="btn btn-danger">
-                            {specialCouponId ? 'Cancel' : 'Reset'}
+                            {couponForUpdate?.id ? 'Cancel' : 'Reset'}
                           </button>
                         </div>
                       </div>
@@ -462,6 +456,7 @@ const SpecialCoupon = () => {
                 couponUpdateHandler={couponUpdateHandler}
                 refetch={refetch}
                 reset={reset}
+                specialCouponId={specialCouponId}
                 setSpecialCouponId={setSpecialCouponId}
               />
             </div>

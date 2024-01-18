@@ -258,7 +258,7 @@ export const RefundPolicy = () => {
               <h1
                 className="card-title fw-bold fs-24"
                 style={{ color: '#362465' }}>
-                {refundPolicyId ? 'Update' : 'Add'} Refund Policy
+                {refundPolicyId ? 'Update' : 'Create'} Refund Policy
               </h1>
             </div>
             <div className="card-body">

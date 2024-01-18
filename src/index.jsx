@@ -7,6 +7,7 @@ import App from './App';
 import ThemeContext from './context/ThemeContext';
 import UserProvider from './context/UserProvider';
 import flightQueryClient from './flight/helpers/flightQueryClient';
+import './utilities/tokenInterceptorInjection';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 

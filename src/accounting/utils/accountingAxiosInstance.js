@@ -24,8 +24,6 @@ const accountingAxiosInstance = axios.create({
 });
 
 // inject Token Interceptors
-setTimeout(() => {
-  tokenInterceptorInjection(accountingAxiosInstance);
-}, 0);
+tokenInterceptorInjection(accountingAxiosInstance);
 
 export default accountingAxiosInstance;

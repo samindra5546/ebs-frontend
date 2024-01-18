@@ -16,7 +16,9 @@ const CompanyTable = ({
   allCompaniesLoading,
   refetch,
   reset,
-  updateHandler
+  updateHandler,
+  companyId: companyIdFromParent,
+  setCompanyId: setCompanyIdFromParent
 }) => {
   const [companyId, setCompanyId] = useState('');
 
@@ -28,6 +30,7 @@ const CompanyTable = ({
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
+        setCompanyIdFromParent(null);
       },
       onError: handleOnErrorValidationMessage
     });
@@ -127,8 +130,9 @@ const CompanyTable = ({
                           onClick={() => {
                             updateHandler(id);
                           }}
+                          disabled={id === companyIdFromParent}
                           className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
+                          <i className="fas fa-edit"></i>
                         </button>
                         {companyDeleteLoading && companyId === id ? (
                           <Loader companyDeleteLoading />

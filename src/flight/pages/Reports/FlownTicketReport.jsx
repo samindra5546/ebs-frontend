@@ -6,14 +6,19 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
-import { validateDate } from '../../../utilities/validationUtils';
+import {
+  dateFormatter,
+  getCurrentDateTime,
+  timeFormatter
+} from '../../../utilities/dateFormatter';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
+import moment from 'moment';
+import { formatNum } from '../../../utilities/helperUtils';
 
 const FlownTicketReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -35,7 +40,11 @@ const FlownTicketReport = () => {
   };
 
   //getting report data
-  const { isLoading: allDataLoading, data: allData } = useQuery(
+  const {
+    isLoading: allDataLoading,
+    data: allData,
+    refetch
+  } = useQuery(
     [
       `/api/Report/GetFlownTicketReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
     ],
@@ -48,10 +57,23 @@ const FlownTicketReport = () => {
   );
 
   const filter_schema = yup.object({
-    fromDate: validateDate().required('From date is required'),
-    toDate: validateDate()
+    fromDate: yup
+      .string()
+      .required('From date is required')
+      .test('minToday', 'From date can not gretaer than today', (value) => {
+        return moment(value).isSameOrBefore(moment(), 'day');
+      }),
+    toDate: yup
+      .string()
       .required('To date is required')
-      .min(yup.ref('fromDate'), 'To date must be greater than from date')
+      .test(
+        'minFromDate',
+        'To date can not gretaer than from date',
+        (value, schema) => {
+          if (!schema?.parent?.fromDate) return true;
+          return moment(value).isSameOrAfter(moment(schema?.parent?.fromDate));
+        }
+      )
   });
 
   //  Hook form for  validation  and  form  handling //
@@ -60,6 +82,7 @@ const FlownTicketReport = () => {
     handleSubmit,
     reset,
     control,
+    watch,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -121,12 +144,14 @@ const FlownTicketReport = () => {
                           className="col-lg-12 col-form-label"
                           htmlFor="fromDate">
                           From Date
+                          <small className="fs-12">(Flight Date)</small>
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
                           <DatePickerController
                             name="fromDate"
                             control={control}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -137,13 +162,15 @@ const FlownTicketReport = () => {
                         <label
                           className="col-lg-12 col-form-label"
                           htmlFor="toDate ">
-                          To Date
+                          To Date<small className="fs-12">(Flight Date)</small>
                           <span className="text-danger ps-1">*</span>
                         </label>
                         <div className="col-lg-12">
                           <DatePickerController
                             name="toDate"
                             control={control}
+                            min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -283,7 +310,8 @@ const FlownTicketReport = () => {
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          disabled={apiUrl && allDataLoading}>
+                          disabled={apiUrl && allDataLoading}
+                          onClick={() => allData?.data?.data && refetch()}>
                           {apiUrl && allDataLoading ? 'Searching...' : 'Search'}
                         </button>
                         <button
@@ -409,15 +437,15 @@ const FlownTicketReport = () => {
                               <td>{data?.supplier}</td>
                               <td>{data?.airLinePNR}</td>
                               <td>{data?.supplierPNR}</td>
-                              <td>{data?.base}</td>
-                              <td>{data?.tax}</td>
-                              <td>{data?.grossFare}</td>
-                              <td>{data?.addOns}</td>
-                              <td>{data?.convenienceCharge}</td>
-                              <td>{data?.dynamicDiscount}</td>
-                              <td>{data?.couponDiscount}</td>
-                              <td>{data?.specialCouponDiscount}</td>
-                              <td>{data?.netFare}</td>
+                              <td>{formatNum(data?.base)}</td>
+                              <td>{formatNum(data?.tax)}</td>
+                              <td>{formatNum(data?.grossFare)}</td>
+                              <td>{formatNum(data?.addOns)}</td>
+                              <td>{formatNum(data?.convenienceCharge)}</td>
+                              <td>{formatNum(data?.dynamicDiscount)}</td>
+                              <td>{formatNum(data?.couponDiscount)}</td>
+                              <td>{formatNum(data?.specialCouponDiscount)}</td>
+                              <td>{formatNum(data?.netFare)}</td>
                               <td>{data?.ticketStatus}</td>
                             </tr>
                           </Fragment>

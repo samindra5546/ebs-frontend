@@ -10,17 +10,17 @@ import Swal from 'sweetalert2';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 import PaymentMethodDraggableItem from './PaymentMethodDraggableItem';
-import useFlightDelete from '../../../hooks/useFlightDelete';
 
 const PaymentMethodTable = ({
   allPaymentMethods,
   size,
-  paymentMethodUpdateHandler,
   allPaymentMethodLoading,
   refetch,
   reset,
+  paymentMethodId: paymentMethodIdFromParent,
   setPaymentMethodId: setPaymentMethodIdfromParent
 }) => {
   const [paymentMethodId, setPaymentMethodId] = useState('');
@@ -93,7 +93,9 @@ const PaymentMethodTable = ({
 
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered">
+      <Table
+        responsive
+        className="primary-table-bordered table-bordered table-container">
         <thead className="thead-primary">
           <tr>
             <th scope="col" className="text-center" style={{ width: '3%' }}>
@@ -121,15 +123,21 @@ const PaymentMethodTable = ({
               Priority
             </th>
             <th scope="col" className="">
-              IsCash
+              Applicable For B2C
             </th>
             <th scope="col" className="">
-              IsBank
+              Is Cash
+            </th>
+            <th scope="col" className="">
+              Is Bank
             </th>
             <th scope="col" className="">
               Status
             </th>
-            <th scope="col" className="text-center" style={{ width: '5%' }}>
+            <th
+              scope="col"
+              className="text-center sticky-col-right"
+              style={{ width: '5%' }}>
               Action
             </th>
           </tr>
@@ -150,8 +158,9 @@ const PaymentMethodTable = ({
                     i={i}
                     key={i}
                     paymentMethod={paymentMethod}
-                    paymentMethodUpdateHandler={paymentMethodUpdateHandler}
+                    paymentMethodUpdateHandler={setPaymentMethodIdfromParent}
                     paymentMethodDeleteHandler={paymentMethodDeleteHandler}
+                    paymentMethodIdFromParent={paymentMethodIdFromParent}
                   />
                 ))}
               </SortableContext>

@@ -1,19 +1,20 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
-import TextInputController from './TextInputController';
 import useUrlPagination from '../../hooks/useUrlPagination';
+import TextInputController from './TextInputController';
 
 const FilterFormBuilder = ({
   searchFields = [],
   show = false,
-  setQueryFilters = () => {}
+  setQueryFilters = () => {},
+  defaultValues = {}
 }) => {
   if (!searchFields?.length) {
     return;
   }
 
-  const { control, handleSubmit, reset } = useForm();
+  const { control, handleSubmit, reset, setValue } = useForm();
   const { setPage } = useUrlPagination();
 
   const onFormSubmit = (data) => {
@@ -32,6 +33,14 @@ const FilterFormBuilder = ({
     reset();
     setQueryFilters('');
   };
+
+  useEffect(() => {
+    if (typeof defaultValues === 'object') {
+      Object.entries(defaultValues)?.map(([key, value]) => {
+        setValue(key, value);
+      });
+    }
+  }, []);
 
   return (
     <div className={`collapsible ${show ? 'open' : ''}`}>

@@ -181,7 +181,7 @@ const Company = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {companyId ? 'Update' : 'Add'} Company
+                {companyId ? 'Update' : 'Create'} Company
               </h4>
             </div>
             <div className="card-body">
@@ -417,6 +417,8 @@ const Company = () => {
                 refetch={refetch}
                 reset={reset}
                 updateHandler={updateHandler}
+                companyId={companyId}
+                setCompanyId={setCompanyId}
               />
             </div>
           </div>

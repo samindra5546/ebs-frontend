@@ -163,7 +163,7 @@ const Blogs = () => {
     setValue('headerName', data.headerName);
     setValue('contentBody', `${data.contentBody}`);
     setValue('webBannerImage', `${data.webBannerPath}`);
-    setValue('mobileBannerImage', data.webBannerPath);
+    setValue('mobileBannerImage', data.mobileBannerPath);
     setFocus('headerName');
     window.scrollTo({
       behavior: 'smooth',
@@ -348,6 +348,7 @@ const Blogs = () => {
                 setSize={setSize}
                 setId={setBlogId}
                 refetch={refetch}
+                blogId={blogId}
               />
             </div>
           </div>
@@ -358,3 +359,5 @@ const Blogs = () => {
 };
 
 export default Blogs;
+
+

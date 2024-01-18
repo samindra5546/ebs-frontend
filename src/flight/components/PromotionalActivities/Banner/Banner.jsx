@@ -254,7 +254,7 @@ const Banner = () => {
                             <label
                               htmlFor="isActive"
                               className="form-check-label">
-                              Is Active
+                              Active
                             </label>
                           </div>
                           {errors && (
@@ -355,6 +355,7 @@ const Banner = () => {
                   clearErrors={clearErrors}
                   reset={reset}
                   setBannerId={setBannerId}
+                  bannerId={bannerId}
                 />
               )}
             </div>

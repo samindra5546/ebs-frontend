@@ -204,7 +204,7 @@ const HolidayPackages = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {holidayPackageId ? 'Update' : 'Add'} Holiday Packages
+                {holidayPackageId ? 'Update' : 'Create'} Holiday Packages
               </h4>
             </div>
             <div className="card-body">

@@ -6,14 +6,19 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import { dateFormatter, timeFormatter } from '../../../utilities/dateFormatter';
-import { validateDate } from '../../../utilities/validationUtils';
+import {
+  reportDateFormatter,
+  getCurrentDateTime,
+  timeFormatter
+} from '../../../utilities/dateFormatter';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
+import moment from 'moment';
+import { formatNum } from '../../../utilities/helperUtils';
 
 const TicketIssueReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -36,7 +41,11 @@ const TicketIssueReport = () => {
   };
 
   //getting report data
-  const { isLoading: allDataLoading, data: allData } = useQuery(
+  const {
+    isLoading: allDataLoading,
+    data: allData,
+    refetch
+  } = useQuery(
     [
       `/api/Report/GetTicketIssueReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
     ],
@@ -49,10 +58,23 @@ const TicketIssueReport = () => {
   );
 
   const filter_schema = yup.object({
-    fromDate: validateDate().required('From date is required'),
-    toDate: validateDate()
+    fromDate: yup
+      .string()
+      .required('From date is required')
+      .test('minToday', 'From date can not gretaer than today', (value) => {
+        return moment(value).isSameOrBefore(moment(), 'day');
+      }),
+    toDate: yup
+      .string()
       .required('To date is required')
-      .min(yup.ref('fromDate'), 'To date must be greater than from date')
+      .test(
+        'minFromDate',
+        'To date can not gretaer than from date',
+        (value, schema) => {
+          if (!schema?.parent?.fromDate) return true;
+          return moment(value).isSameOrAfter(moment(schema?.parent?.fromDate));
+        }
+      )
   });
 
   //  Hook form for  validation  and  form  handling //
@@ -61,6 +83,7 @@ const TicketIssueReport = () => {
     handleSubmit,
     reset,
     control,
+    watch,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -130,6 +153,7 @@ const TicketIssueReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -147,6 +171,8 @@ const TicketIssueReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
+                            min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
@@ -286,7 +312,8 @@ const TicketIssueReport = () => {
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          disabled={apiUrl && allDataLoading}>
+                          disabled={apiUrl && allDataLoading}
+                          onClick={() => allData?.data?.data && refetch()}>
                           {apiUrl && allDataLoading ? 'Searching...' : 'Search'}
                         </button>
                         <button
@@ -407,20 +434,20 @@ const TicketIssueReport = () => {
                                 {data?.bookingId}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
-                                {dateFormatter(data?.postingDate)}
+                                {reportDateFormatter(data?.postingDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
                                 {timeFormatter(data?.postingDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>{data?.user}</td>
                               <td rowSpan={paxLength[i] + 1}>
-                                {dateFormatter(data?.bookingDate)}
+                                {reportDateFormatter(data?.bookingDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
                                 {timeFormatter(data?.bookingDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
-                                {dateFormatter(data?.issueDate)}
+                                {reportDateFormatter(data?.issueDate)}
                               </td>
                               <td rowSpan={paxLength[i] + 1}>
                                 {timeFormatter(data?.issueDate)}
@@ -454,9 +481,7 @@ const TicketIssueReport = () => {
                                     <td>{pax.paxEmail}</td>
                                     <td>{pax.paxType}</td>
                                     <td>{pax.paxPassport}</td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaText(data?.routeDetails)}
                                     </td>
                                     <td rowSpan={paxLength[i] + 1}>
@@ -471,24 +496,16 @@ const TicketIssueReport = () => {
                                     <td rowSpan={paxLength[i] + 1}>
                                       {data?.totalSegment}
                                     </td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaDate(data?.departureDate)}
                                     </td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaTime(data?.departureDate)}
                                     </td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaDate(data?.arrivalDate)}
                                     </td>
-                                    <td
-                                      rowSpan={paxLength[i] + 1}
-                                      className="text-pre">
+                                    <td rowSpan={paxLength[i] + 1}>
                                       {commaTime(data?.arrivalDate)}
                                     </td>
                                     <td rowSpan={paxLength[i] + 1}>
@@ -501,9 +518,9 @@ const TicketIssueReport = () => {
                                       {data?.rbd}
                                     </td>
                                     <td>{pax.ticketStatus}</td>
-                                    <td>{pax.subTotalPerTicket}</td>
+                                    <td>{formatNum(pax.subTotalPerTicket)}</td>
                                     <td rowSpan={paxLength[i] + 1}>
-                                      {data.subTotalPNR}
+                                      {formatNum(data.subTotalPNR)}
                                     </td>
                                   </>
                                 ) : (
@@ -514,8 +531,8 @@ const TicketIssueReport = () => {
                                     <td>{pax.paxEmail}</td>
                                     <td>{pax.paxType}</td>
                                     <td>{pax.paxPassport}</td>
-                                    <td>{pax.ticketStatus}</td>
-                                    <td>{pax.subTotalPerTicket}</td>
+                                    <td>{formatNum(pax.ticketStatus)}</td>
+                                    <td>{formatNum(pax.subTotalPerTicket)}</td>
                                   </>
                                 )}
                               </tr>
@@ -541,3 +558,4 @@ const TicketIssueReport = () => {
 };
 
 export default TicketIssueReport;
+
