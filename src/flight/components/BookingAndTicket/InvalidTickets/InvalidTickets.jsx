@@ -2,16 +2,18 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
 import { AiFillEye } from 'react-icons/ai';
 import { Link, useLocation } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import AdvanceFilter from '../../Common/AdvanceFilter/AdvanceFilter';
+import AdvanceFilterIcon from '../../Common/AdvanceFilter/AdvanceFilterIcon';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import { notifyError } from '../../SharedLayouts/Toaster';
-import AdvanceFilterIcon from '../../Common/AdvanceFilter/AdvanceFilterIcon';
-import AdvanceFilter from '../../Common/AdvanceFilter/AdvanceFilter';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const InvalidTickets = () => {
   const { page, size, searchParam } = useUrlPagination();
@@ -20,10 +22,14 @@ const InvalidTickets = () => {
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
-  const [advanceSearchQuery, setAdvanceSearchQuery] = useState({});
+  const [advanceSearchQuery, setAdvanceSearchQuery] = useState('');
 
   // get all tickets data
-  const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
+  const {
+    data: allTickets,
+    isLoading: allTicketsLoading,
+    refetch
+  } = useQuery(
     [
       `/api/InvalidTicket/GetAll?BookingCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
     ],
@@ -33,6 +39,33 @@ const InvalidTickets = () => {
       }
     }
   );
+
+  const { mutateAsync: bookingCancelMutation } = useFlightUpdate({
+    endpoint: `/api/InvalidTicket/CancelInvalidBooking`,
+    onSuccess: () => {
+      refetch();
+    }
+  });
+
+  const handleBookingCancel = async (id) => {
+    if (!id) return;
+
+    const { isConfirmed } = await Swal.fire({
+      title: 'Do you want to cancel the booking?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#9568FF',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    if (isConfirmed) {
+      await bookingCancelMutation({
+        BookingId: id
+      });
+    }
+  };
 
   const columns = [
     {
@@ -122,6 +155,9 @@ const InvalidTickets = () => {
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
+      field: 'bookingRemarks'
+    },
+    {
       field: 'bookingStatus',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
@@ -147,11 +183,20 @@ const InvalidTickets = () => {
       bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => {
         return (
-          <Link
-            to={`/${pathname?.substring(1)}/invoice-registry/${row?.id}`}
-            title="View Details">
-            <AiFillEye className="text-primary fs-3" />
-          </Link>
+          <div className="d-flex gap-1 justify-content-center">
+            <Link
+              to={`/${pathname?.substring(1)}/invoice-registry/${row?.id}`}
+              title="View Details">
+              <AiFillEye className="text-primary fs-3" />
+            </Link>
+            <button
+              className="btn btn-danger shadow btn-xs p-0 sharp"
+              title="Cancel"
+              disabled={!row?.hasUpdateAction}
+              onClick={() => handleBookingCancel(row?.id)}>
+              <i className="fas fa-times"></i>
+            </button>
+          </div>
         );
       }
     }
@@ -177,6 +222,7 @@ const InvalidTickets = () => {
             <AdvanceFilter
               show={show}
               setAdvanceSearchQuery={setAdvanceSearchQuery}
+              isBookingStatus={true}
             />
           </div>
           <div className="card-body custom-table table-container">

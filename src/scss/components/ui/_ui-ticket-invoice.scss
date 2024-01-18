@@ -2,6 +2,11 @@
   min-width: 800px;
   font-size: 13px;
 
+  p {
+    padding: 0;
+    margin: 0;
+  }
+
   .break-avoid {
     page-break-inside: avoid;
     break-inside: avoid;
@@ -16,6 +21,39 @@
       margin: 0 !important;
       padding: 0 !important;
       overflow: hidden;
+    }
+  }
+
+  .brand-logo-container {
+    img {
+      width: 140px;
+    }
+  }
+
+  .company-information-container {
+    display: flex;
+    align-items: start;
+    margin-bottom: 4px;
+
+    .information-icon-container {
+      width: 10%;
+      display: flex;
+      align-items: start;
+
+      img {
+        height: 13px;
+        width: 13px;
+      }
+    }
+
+    .information-text-container {
+      width: 90%;
+      p {
+        font-size: 11px;
+        line-height: 1.2;
+        margin: 0;
+        padding: 0;
+      }
     }
   }
 
@@ -120,44 +158,62 @@
       background-repeat: repeat-y;
     }
 
+    .top-semicircle-border {
+      position: relative;
+
+      &::after {
+        content: '';
+        position: absolute;
+        background-color: $white;
+        top: -13px;
+        right: -8px;
+        width: 20px;
+        height: 12px;
+        border-bottom-right-radius: 90px;
+        border-bottom-left-radius: 90px;
+        border-left: 3px solid $gray-400;
+        border-right: 3px solid $gray-400;
+        border-bottom: 3px solid $gray-400;
+      }
+    }
+
+    .bottom-semicircle-border {
+      position: relative;
+
+      &::before {
+        content: '';
+        position: absolute;
+        background-color: $white;
+        bottom: -13px;
+        right: -8px;
+        width: 20px;
+        height: 12px;
+        border-top-right-radius: 90px;
+        border-top-left-radius: 90px;
+        border-left: 3px solid $gray-400;
+        border-right: 3px solid $gray-400;
+        border-top: 3px solid $gray-400;
+      }
+    }
+
+    .airplane-link-logo {
+      position: relative;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0px;
+        right: -100px;
+        height: 30px;
+        width: 148px;
+        background-image: url('@images/report/flight_arrow.png');
+        background-size: 100%;
+        background-repeat: no-repeat;
+      }
+    }
+
     thead {
       tr {
-        &:first-child {
-          .top-semicircle-border {
-            position: relative;
-
-            &::after {
-              content: '';
-              position: absolute;
-              top: -18.5px;
-              right: -7px;
-              width: 15px;
-              height: 15px;
-              background-color: $white;
-              border-bottom-right-radius: 50%;
-              border-right: 3px solid $gray-400;
-              border-bottom: 3px solid $gray-400;
-              transform: rotate(45deg);
-            }
-          }
-
-          .airplane-link-logo {
-            position: relative;
-
-            &::before {
-              content: '';
-              position: absolute;
-              top: 0px;
-              right: -100px;
-              height: 30px;
-              width: 148px;
-              background-image: url('@images/report/flight_arrow.png');
-              background-size: 100%;
-              background-repeat: no-repeat;
-            }
-          }
-        }
-
         th {
           background-color: #efefef;
           color: $accent;
@@ -177,29 +233,19 @@
         td {
           padding: 5px;
         }
-      }
-    }
 
-    tbody {
-      tr {
-        &:last-child {
-          .bottom-semicircle-border {
-            position: relative;
+        .airport-name-container {
+          max-width: 200px;
+        }
 
-            &::after {
-              content: '';
-              position: absolute;
-              bottom: -18.5px;
-              right: -7px;
-              width: 15px;
-              height: 15px;
-              background-color: $white;
-              border-top-left-radius: 50%;
-              border-left: 3px solid $gray-400;
-              border-top: 3px solid $gray-400;
-              transform: rotate(45deg);
-            }
-          }
+        .airport-destination-container {
+          margin-left: 120px;
+        }
+
+        .airline-logo-container {
+          background-color: #efefef;
+          padding: 7px 15px;
+          border-radius: 14px;
         }
       }
     }
@@ -207,19 +253,73 @@
     tr {
       th,
       td {
-        padding: 2px 8px 0px !important;
+        padding: 5px 10px 0px !important;
+
         @media print {
           padding: 0px;
         }
       }
     }
+
+    .table-cell-header {
+      background-color: #efefef;
+      color: $accent;
+      font-size: 13px;
+      padding: 3px 8px !important;
+      border-top-left-radius: 5px;
+      border-top-right-radius: 5px;
+      margin-bottom: 2px;
+
+      &.left-only {
+        border-top-right-radius: 0;
+      }
+
+      &.right-only {
+        border-top-left-radius: 0;
+      }
+    }
+
+    .table-cell-icon {
+      height: 25px;
+      width: 25px;
+    }
   }
 
   .ticket-card-container {
     border: 3px solid $gray-400;
-    border-radius: 5px;
+    border-radius: 14px;
     padding: 10px;
     margin-bottom: 20px;
+  }
+
+  .ticket-dash-line {
+    margin: 20px 10px;
+    height: 1.5px;
+    display: flex;
+    justify-content: center;
+    position: relative;
+
+    background-image: linear-gradient(
+      to right,
+      lighten($accent, 30%) 33%,
+      rgba(255, 255, 255, 0) 0%
+    );
+    background-position: bottom;
+    background-size: 18px 1.5px;
+    background-repeat: repeat-x;
+  }
+
+  .section-header-text {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 500;
+    background-color: $accent;
+    color: $white;
+    padding: 3px 10px;
+    letter-spacing: 2px;
+    border: 2px solid $accent;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
   }
 
   .notice-header {
@@ -243,6 +343,14 @@
       font-size: 13px;
       line-height: 1.4;
       margin-bottom: 3px;
+    }
+  }
+
+  .invoice-footer-note {
+    color: $gray-500;
+
+    a {
+      color: $gray-500 !important;
     }
   }
 }
