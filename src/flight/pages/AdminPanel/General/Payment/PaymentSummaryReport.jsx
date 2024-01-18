@@ -22,11 +22,6 @@ const PaymentSummaryReport = () => {
     '/api/PaymentReceive/GetDropdownForPaymentStatus'
   ]);
 
-  const [downloadTypes] = useState([
-    { id: 'excel', name: 'Excel' },
-    { id: 'csv', name: 'CSV' }
-  ]);
-
   const keyValuePairs = queryFilters.split('&');
   const resultObject = {};
   keyValuePairs.forEach((pair) => {
