@@ -3,12 +3,43 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
 import { useState } from 'react';
-import {  Table } from 'react-bootstrap';
+import { Table } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import useGET from '../../hooks/useGet';
 import { API } from '../../api/endpoints';
 import Select from 'react-select';
 import CustomAttachment from '../custom/CustomAttachment';
+import CommonTable from '../../../accounting/components/common/CommonTable';
+
+const headings = [
+  { label: "Review Date", className: "w-33", key: 'reviewDate' },
+  { label: "Remarks", className: "w-33", key: 'remarks' },
+  { label: "Review Given By", className: "w-33", key: 'reviewGivenBy' },
+];
+
+const data = [
+  {
+    id: 1,
+    reviewDate: '20-Jan-2024',
+    remarks: 'Lorem ipsum dolor sit amet, ',
+    reviewGivenBy: "Abdhullah khan"
+  }, {
+    id: 2,
+    reviewDate: '20-Jan-2024',
+    remarks: 'Lorem ipsum dolor sit amet, ',
+    reviewGivenBy: "Md. Kauser"
+  }, {
+    id: 3,
+    reviewDate: '20-Jan-2024',
+    remarks: 'Lorem ipsum dolor sit amet, ',
+    reviewGivenBy: "Sukanto BB"
+  }, {
+    id: 4,
+    reviewDate: '20-Jan-2024',
+    remarks: 'Lorem ipsum dolor sit amet, ',
+    reviewGivenBy: "Yasin Mia"
+  },
+];
 
 export default function RequisitionCreateOrUpdate({ formFields }) {
   const [showModal, setShowModal] = useState(false);
@@ -94,51 +125,51 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                           className="col-lg-4 col-form-label mt-0"
                           htmlFor={formField?.name}>
                           {formField?.label}
-                          
+
                           <span className="text-danger">&nbsp;*</span>
                         </label>
 
                         <div className="col-lg-8">
-                        <Controller
-                          className="form-control"
-                          style={{
-                            border: '1px solid #FFFFFF'
-                          }}
-                          name={formField?.name}
-                          {...register(formField?.name, {
-                            required: true
-                          })}
-                          control={control}
-                          render={({ field }) => (
-                            <Select
-                              className='fs-5'
-                              placeholder={`Select ${formField?.label}`}
-                              closeMenuOnSelect={false}
-                              isMulti
-                              options={_options}
-                              {...field}
-                            />
-                          )}
-                        />
+                          <Controller
+                            className="form-control"
+                            style={{
+                              border: '1px solid #FFFFFF'
+                            }}
+                            name={formField?.name}
+                            {...register(formField?.name, {
+                              required: true
+                            })}
+                            control={control}
+                            render={({ field }) => (
+                              <Select
+                                className='fs-5'
+                                placeholder={`Select ${formField?.label}`}
+                                closeMenuOnSelect={false}
+                                isMulti
+                                options={_options}
+                                {...field}
+                              />
+                            )}
+                          />
                           {errors?.[formField?.name] && (
                             <p className="text-danger m-0">Please Select Notify user email</p>
                           )}
                         </div>
-                      </div> 
+                      </div>
                       :
                       formField?.name === 'attachment' ?
-                      <div
-                       className="form-group mb-3 row mb-3"
-                       style={{
-                        isolation: 'isolate',
-                       }}
-                      >
-                        <label
-                          className="col-lg-2 col-form-label mt-0"
-                          htmlFor={formField?.name}>
-                          {formField?.label}
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
+                        <div
+                          className="form-group mb-3 row mb-3"
+                          style={{
+                            isolation: 'isolate',
+                          }}
+                        >
+                          <label
+                            className="col-lg-2 col-form-label mt-0"
+                            htmlFor={formField?.name}>
+                            {formField?.label}
+                            <span className="text-danger">&nbsp;*</span>
+                          </label>
 
                           <div className="col-lg-10 overflow-hidden">
                             <CustomAttachment
@@ -152,29 +183,51 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                               }
                             />
                           </div>
-                      </div>
-                      : 
-                      <CommonInputFields
-                        control={control}
-                        type={formField?.type}
-                        name={formField?.name}
-                        label={formField?.label}
-                        placeholder={formField?.placeholder}
-                        options={formField?.options}
-                        disabled={formField?.disabled ?? false}
-                        errors={errors}
-                        {...formField}
-                      />}
+                        </div>
+                        :
+                        <CommonInputFields
+                          control={control}
+                          type={formField?.type}
+                          name={formField?.name}
+                          label={formField?.label}
+                          placeholder={formField?.placeholder}
+                          options={formField?.options}
+                          disabled={formField?.disabled ?? false}
+                          errors={errors}
+                          {...formField}
+                        />}
                   </div>
                 </div>
               ))
             }
           </div>
-          
-          <div className="row mx-3 ">
+
+          <div className="row mx-0 ">
+            {/* approval list table */}
+            <h5 className='mt-5'># Remarks List</h5>
+            <CommonTable
+              headings={headings}
+              data={data}
+              page={0}
+              size={0}
+            />
+            <div className="col-lg-6">
+              <CommonInputFields
+                control={control}
+                type={'text'}
+                name={'approverRemarks'}
+                label={'Approver Remarks'}
+                placeholder={"Write Approver Remarks"}
+                errors={errors}
+              />
+            </div>
+            {/* ---------- */}
+
+            {/* requisition details table */}
+            <h5 className='mt-2'># Requistion Details</h5>
             <Table
-            responsive
-              className='table m-0 table-borderless table-responsive overflow-auto responsive'
+              responsive
+              className='table m-0 p-0 table-borderless table-responsive overflow-auto responsive'
             >
               <thead className='thead-primary'>
                 <tr className='bg-primary'>
@@ -251,7 +304,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                         <div
                           className={"d-flex justify-content-center align-items-center gap-2"} style={{ marginTop: -10 }}>
                           <button
-                          type='button'
+                            type='button'
                             className='bg-white'
                             disabled={fields.length < 2}
                             onClick={() => remove(index)}
@@ -265,7 +318,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                           </button>
 
                           <button
-                          type='button'
+                            type='button'
                             className='bg-white'
                             onClick={() => {
                               append({

@@ -31,7 +31,6 @@ function ItemContainer({ children, onDrop, onChange, value, item }) {
         onClick={() => {
           const _files = value?.filter((file) => file?.path !== item?.path);
           
-          console.log({_files});
 
           onDrop(_files, onChange)
         }}>
@@ -74,7 +73,7 @@ const CustomAttachment = ({
       }, new Set())).map(key => newFiles.find(obj => obj.path === key));
 
       onChange(_finalFiles);
-      prevFiles = null;
+      prevFiles = [];
       return;
     }
    
