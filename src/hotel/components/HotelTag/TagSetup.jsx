@@ -1,0 +1,347 @@
+import React, { Fragment, useRef, useState } from 'react';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useHotelQuery } from '../../api/hotelQueryClient';
+
+
+const TagSetup = () => {
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const [packageTagId, setPackageTagId] = useState('');
+  const [showTagList, setShowTagList] = useState(true);
+  const [singlePackageTag, setSinglePackageTag] = useState({});
+  const inputFormRef = useRef(null);
+
+  //get all tag identifier
+    const { data: tagIdentifierList } = useHotelQuery(
+      ['tag_identifier'],
+      `/tagIdentifiers/forPackage`
+    );
+
+  // Module submit form
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    clearErrors,
+    reset,
+    watch,
+    formState: { errors }
+  } = useForm({
+    mode: 'all'
+    // resolver: yupResolver(packageTagSchema),
+    // defaultValues: {
+    //   isActive: true,
+    //   isApplicableForHajjUmrah: false,
+    //   colorCode: '#000000',
+    //   textColorCode: '#dddddd'
+    // }
+  });
+
+  const onSubmit = (data) => {
+    console.log({ data });
+    //  if (packageTagId) {
+    //    packageTagUpdateMutate({
+    //      id: packageTagId,
+    //      ...data
+    //    });
+    //  } else {
+    //    packageTagCreateMutate(data);
+    //  }
+  };
+
+    const setFormValues = (data) => {
+      setValue('tagName', data?.tagName);
+      setValue('tagDescription', data?.tagDescription);
+      setValue('tagIdentifierId', data?.tagIdentifierId);
+      setValue('colorCode', data?.colorCode);
+      setValue('textColorCode', data?.textColorCode);
+      setValue('isNextTripTag', data?.isNextTripTag);
+      setValue('isApplicableForHajjUmrah', data?.isApplicableForHajjUmrah);
+      setValue('isActive', data?.isActive);
+      window.scrollTo({
+        behavior: 'smooth',
+        top: inputFormRef.current?.offsetTop
+      });
+    };
+
+    const activeStatus = watch('isActive');
+    const hajjUmrahStatus = watch('isApplicableForHajjUmrah');
+
+  return (
+    <Fragment>
+      <div ref={inputFormRef} />
+      <PageTitle
+        activeMenu={
+          showTagList
+            ? `Package Tag List`
+            : `Package Tag List / Package Tag Setup`
+        }
+        motherMenu="Policy"
+        pageContent={
+          showTagList
+            ? `Package Tag List`
+            : `Package Tag List / Package Tag Setup`
+        }
+      />
+
+      <div className="d-flex justify-content-between align-items-center p-1">
+        <h2>Package Tag Setup</h2>
+
+        <CreateOrBackToList path={'/package-tag-list'} type="list" />
+      </div>
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-body">
+              <div className="form-validation">
+                <form
+                  className="form-valide"
+                  action="#"
+                  method="post"
+                  onSubmit={handleSubmit(onSubmit)}>
+                  <div className="row">
+                    <div className="col-xl-12">
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-tagName">
+                          Tag Name
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <input
+                            type="text"
+                            className="form-control"
+                            id="val-tagName"
+                            placeholder="Enter Tag Name"
+                            {...register('tagName')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.tagName?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-tagDescription">
+                          Description
+                        </label>
+                        <div className="col-lg-6">
+                          <textarea
+                            className="form-txtarea form-control"
+                            id="val-tagDescription"
+                            rows="4"
+                            placeholder="Message"
+                            {...register('tagDescription')}></textarea>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.tagDescription?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="tagIdentifierId">
+                          Tag Identifier
+                        </label>
+                        <div className="col-lg-6">
+                          <select
+                            className="form-select"
+                            defaultValue=""
+                            {...register('tagIdentifierId')}>
+                            <option value="">--Select--</option>
+                            {/* {tagIdentifierList?.map((item) => (
+                              <option key={item.id} value={item.id}>
+                                {item.name}
+                              </option>
+                            ))} */}
+                          </select>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.tagIdentifierId?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="row">
+                    <div className="col-xl-12">
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-colorCode">
+                          Color Code
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-8">
+                          <input
+                            type="color"
+                            className="form-control"
+                            style={{
+                              width: 'unset',
+                              minWidth: '120px'
+                            }}
+                            id="val-colorCode"
+                            {...register('colorCode')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.colorCode?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-textColorCode">
+                          Text Color Code
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-8">
+                          <input
+                            type="color"
+                            defaultValue={'#fff'}
+                            className="form-control"
+                            style={{
+                              width: 'unset',
+                              minWidth: '120px'
+                            }}
+                            id="val-textColorCode"
+                            {...register('textColorCode')}
+                          />
+                          {errors && (
+                            <p
+                              className="text-danger m-0"
+                              style={{ display: 'inline' }}>
+                              {errors.textColorCode?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row align-items-center">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-hajjUmrah">
+                          Is Hajj/Umrah
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              id="val-hajjUmrah"
+                              className="form-check-input"
+                              role="switch"
+                              type="checkbox"
+                              {...register('isApplicableForHajjUmrah')}
+                            />
+                            <label
+                              htmlFor="val-hajjUmrah"
+                              className="form-check-label">
+                              {hajjUmrahStatus === true ? `Yes` : `No`}
+                            </label>
+                          </div>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.isApplicableForHajjUmrah?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="form-group mb-3 row align-items-center">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-isActive">
+                          Status
+                        </label>
+                        <div className="col-lg-6">
+                          <div className="form-check form-switch">
+                            <input
+                              id="val-isActive"
+                              className="form-check-input"
+                              role="switch"
+                              type="checkbox"
+                              {...register('isActive')}
+                            />
+                            <label
+                              htmlFor="val-isActive"
+                              className="form-check-label">
+                              {activeStatus === true ? `Active` : `Inactive`}
+                            </label>
+                          </div>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.isActive?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="row">
+                    <div className="form-group mb-3 row gap-4 mt-2">
+                      <div className="col-lg-8 ms-auto d-flex gap-2">
+                        {!packageTagId ? (
+                          <button
+                            type="submit"
+                            className="btn btn-primary"
+                            // disabled={packageTagCreateLoading}
+                          >
+                            Save
+                            {/* {packageTagCreateLoading ? `Saving...` : 'Save Tag'} */}
+                          </button>
+                        ) : (
+                          <button
+                            type="submit"
+                            className="btn btn-primary"
+                            // disabled={packageTagUpdateLoading}
+                          >
+                            Update
+                            {/* {packageTagUpdateLoading ? 'Updating...' : 'Update'} */}
+                          </button>
+                        )}
+                        {packageTagId && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFormValues(singlePackageTag);
+                              clearErrors();
+                            }}
+                            className="btn btn-info">
+                            Reset
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            packageTagId
+                              ? navigate('/package-tag-list')
+                              : reset();
+                          }}
+                          className="btn btn-danger">
+                          {packageTagId ? 'Cancel' : 'Reset'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Fragment>
+  );
+};
+
+export default TagSetup;
