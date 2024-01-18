@@ -4,7 +4,7 @@ import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { RoomViewCreation } from './room-view-form-components/room-view-creation.component';
 import { useLocation } from 'react-router-dom';
 
-export const RoomViewSetup = () => {
+ const RoomViewSetup = () => {
   const { state } = useLocation();
   const visaService = state?.visaService;
 
@@ -43,3 +43,5 @@ export const RoomViewSetup = () => {
     </Fragment>
   );
 };
+
+export default RoomViewSetup;
