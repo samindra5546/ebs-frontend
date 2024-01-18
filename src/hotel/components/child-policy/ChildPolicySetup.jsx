@@ -160,7 +160,10 @@ export const ChildPolicySetup = () => {
     setIsCreate(false);
     setCurrentChildPolicy(data);
     setIsStatusActive(data.isActive);
+    scrollToFormHead();
+  }
 
+  const scrollToFormHead = () => {
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop
@@ -367,6 +370,22 @@ export const ChildPolicySetup = () => {
                   }}>
                   Reset
                 </button>
+                {!isCreate && (
+                  <button
+                    type='button'
+                    className='btn btn-primary me-3'
+                    onClick={() => {
+                      reset();
+                      clearErrors();
+                      setFormValues({});
+                      setIsCreate(true);
+                      setChildPolicyId(null);
+                      setCurrentChildPolicy({});
+                      scrollToFormHead();
+                    }}>
+                    Create New
+                  </button>
+                )}
               </div>
             </div>
           </div>
