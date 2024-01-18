@@ -1,15 +1,17 @@
 import React, { Fragment, useRef, useState } from 'react';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
-// import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
-import { useHotelPost, useHotelPut } from '../../api/hotelQueryClient';
+import { useLocation, useNavigate } from 'react-router-dom';
 import PageTitle from '../../../shared/components/Pagetitle';
+import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import { useEffect } from 'react';
+import { CustomInput } from '../../../shared/hook-form-components';
+import CustomCheck from '../../../shared/hook-form-components/CustomCheck';
 
 export const FacilityTypeSetup = () => {
+  const { state } = useLocation();
   const inputFormRef = useRef(null);
   const navigate = useNavigate();
   const [facilityTypeId, setFacilityTypeId] = useState();
@@ -31,11 +33,11 @@ export const FacilityTypeSetup = () => {
 
   // hook form
   const {
-    register,
     handleSubmit,
     setValue,
     reset,
-    watch,
+    control,
+    getValues,
     formState: { errors }
   } = useForm({
     mode: 'all',
@@ -43,26 +45,34 @@ export const FacilityTypeSetup = () => {
     defaultValues: { isActive: true }
   });
 
-  const activeStatus = watch('isActive');
-
   // facility type create mutation
-  const { mutate: facilityTypeCreateMutate } = useHotelPost(`/facilityType`, {
-    onSuccess: (response) => {
-      setFacilityTypeId(response?.data?.id);
-      setFormValues(response?.data);
-    }
-  });
-
-  // facility type update mutation
-  const { mutate: facilityTypeUpdateMutate } = useHotelPut(
-    `/facilityType/${facilityTypeId}`,
+  const { mutate: facilityTypeCreateMutate } = usePostMutation(
+    `/facilityType`,
     {
       onSuccess: (response) => {
-        setFacilityTypeId(response?.data?.id);
-        setFormValues(response?.data);
+        console.log({ response });
+        setFacilityTypeId(response?.data?.data?.id);
+        setFormValues(response?.data?.data);
       }
     }
   );
+
+  // facility type update mutation
+  const { mutate: facilityTypeUpdateMutate } = usePutMutation(
+    `/facilityType/${facilityTypeId}`,
+    {
+      onSuccess: (response) => {
+        setFacilityTypeId(response?.data?.data?.id);
+        setFormValues(response?.data?.data);
+      }
+    }
+  );
+
+  useEffect(() => {
+    if (state) {
+      facilityTypeUpdateHandler(state);
+    }
+  }, [state]);
 
   const handleFormSubmit = (data) => {
     if (facilityTypeId) {
@@ -76,10 +86,10 @@ export const FacilityTypeSetup = () => {
   };
 
   // facility type update handler
-  // const facilityTypeUpdateHandler = (data) => {
-  //   setFacilityTypeId(data?.id);
-  //   setFormValues(data);
-  // };
+  const facilityTypeUpdateHandler = (data) => {
+    setFacilityTypeId(data?.id);
+    setFormValues(data);
+  };
 
   const setFormValues = (data) => {
     setValue('name', data?.name);
@@ -89,6 +99,11 @@ export const FacilityTypeSetup = () => {
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop
     });
+  };
+
+  const resetValues = () => {
+    reset();
+    console.log(getValues());
   };
 
   return (
@@ -109,73 +124,46 @@ export const FacilityTypeSetup = () => {
         <form className="form-valide" onSubmit={handleSubmit(handleFormSubmit)}>
           <div className="card">
             <div className="card-body">
-              <div className="row">
-                <div className="col-lg-3">
-                  <label className="col-form-label" htmlFor="name">
-                    Facility Type Name
-                    <span className="text-danger">&nbsp;*</span>
-                  </label>
-                </div>
-
-                <div className="col-lg-6">
-                  <input
-                    type="text"
-                    className="form-control"
+              <div className="row mb-3">
+                <div className="col-lg-8">
+                  <CustomInput
+                    label="Name"
                     placeholder="Facility Type Name"
-                    {...register('name')}
-                    id="name"
+                    name="name"
+                    control={control}
+                    isRequired
                   />
-                  {errors && (
-                    <p className="text-danger m-0">{errors.name?.message}</p>
-                  )}
                 </div>
               </div>
 
-              <div className="row mt-3">
-                <div className="col-lg-3">
-                  <label className="col-form-label" htmlFor="description">
-                    Description
-                    <span className="text-danger">&nbsp;</span>
-                  </label>
-                </div>
-
-                <div className="col-lg-6">
-                  <textarea
-                    type="text"
-                    className="form-control"
+              <div className="row mb-3">
+                <div className="col-lg-8">
+                  <CustomInput
+                    label="Description"
                     placeholder="Facility Type Description"
-                    {...register('description')}
-                    id="description"
+                    name="description"
+                    control={control}
+                    isMultiline
                   />
-                  {errors && (
-                    <p className="text-danger m-0">
-                      {errors.description?.message}
-                    </p>
-                  )}
                 </div>
               </div>
 
-              <div className="row mt-3">
-                <div className="col-lg-3">
-                  <label className="col-form-label" htmlFor="isActive">
-                    Status
-                  </label>
-                </div>
-                <div className="col-lg-8 form-check form-switch mx-3">
-                  <input
-                    role="switch"
-                    className="form-check-input"
-                    type="checkbox"
-                    {...register('isActive')}
-                    id="isActive"
+              <div className="row mb-3">
+                <div className="col-lg-8 mb-3">
+                  <CustomCheck
+                    type="switch"
+                    label="Status"
+                    name="isActive"
+                    control={control}
+                    isRequired
+                    options={[
+                      { label: 'Active', value: true },
+                      { label: 'Inactive', value: false }
+                    ]}
+                    isSwitchSingleItem
+                    inlineLabel
                   />
-                  <label htmlFor="isActive" className="form-check-label">
-                    {activeStatus === true ? `Active` : `Inactive`}
-                  </label>
                 </div>
-                {errors && (
-                  <p className="text-danger m-0">{errors.isActive?.message}</p>
-                )}
               </div>
             </div>
           </div>
@@ -188,8 +176,9 @@ export const FacilityTypeSetup = () => {
             <button
               type="button"
               onClick={() => {
-                facilityTypeId ? navigate('/facility-type-list') : reset();
-                reset();
+                facilityTypeId
+                  ? navigate('/hotel-facility-type-list')
+                  : resetValues();
               }}
               className="btn btn-danger btn-sm ms-2">
               {facilityTypeId ? 'Cancel' : 'Reset'}

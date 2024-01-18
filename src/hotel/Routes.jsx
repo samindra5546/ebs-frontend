@@ -1,6 +1,6 @@
 import { lazy } from '@loadable/component';
 import LocationSetup from './components/Location/LocationSetup';
-import FacilityType from './pages/FacilityType';
+const FacilityType = lazy(() => import('./pages/FacilityType'));
 const FacilityTypeList = lazy(() =>
   import('./components/FacilityType/FacilityTypeList')
 );

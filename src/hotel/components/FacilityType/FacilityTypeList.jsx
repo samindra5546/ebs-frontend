@@ -1,51 +1,50 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useHotelQuery } from '../../api/hotelQueryClient';
 import { createColumnHelper } from '@tanstack/react-table';
 import {
   ActiveInactive,
   CreateOrBackToList,
-  //   DeleteAction,
-  //   EditAction,
+  DeleteAction,
+  EditAction,
   TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 export const FacilityTypeList = () => {
-  const navigate = useNavigate();
   const columnHelper = createColumnHelper();
 
   const {
-    data: FacilityTypeListData,
+    data: FacilityTypeListData = [],
     isLoading,
     refetch
-  } = useHotelQuery(['facility_type_list'], `/facilityType/getAll`);
+  } = useGetQuery(['facility_type_list'], '/facilityType/getAll');
 
-  //   const facilityTypeActionFn = (tableInstance) => {
-  //     const navigate = useNavigate();
+  const facilityTypeActionFn = (tableInstance) => {
+    const navigate = useNavigate();
 
-  //     return (
-  //       <>
-  //         <div className="d-flex gap-1 justify-content-center">
-  //           <EditAction
-  //             onCLick={() => {
-  //               navigate('/hotel-facility-type', {
-  //                 state: tableInstance?.row?.original
-  //               });
-  //             }}
-  //           />
+    return (
+      <>
+        <div className="d-flex gap-1 justify-content-center">
+          <EditAction
+            onCLick={() => {
+              navigate('/hotel-facility-type', {
+                state: tableInstance?.row?.original
+              });
+            }}
+          />
 
-  //           <DeleteAction
-  //             title="Visa Type"
-  //             apiEndpoint={`/facilityType`}
-  //             id={tableInstance?.row?.original?.id}
-  //             refetch={refetch}
-  //           />
-  //         </div>
-  //       </>
-  //     );
-  //   };
+          <DeleteAction
+            title="Facility Type"
+            apiEndpoint={`/facilityType`}
+            id={tableInstance?.row?.original?.id}
+            refetch={refetch}
+          />
+        </div>
+      </>
+    );
+  };
 
   const facilityTypeColumns = [
     columnHelper.accessor('name', {
@@ -61,8 +60,8 @@ export const FacilityTypeList = () => {
       cell: (props) => <ActiveInactive props={props} />
     }),
     columnHelper.accessor('id', {
-      header: () => <span>Actions</span>
-      //   cell: facilityTypeActionFn
+      header: () => <span>Actions</span>,
+      cell: facilityTypeActionFn
     })
   ];
 
@@ -74,28 +73,16 @@ export const FacilityTypeList = () => {
         pageContent={'Facility Type List : Facility Type'}
       />
 
-      <div className="d-flex justify-content-end mb-4">
-        <button
-          className="btn btn-secondary"
-          onClick={() => navigate('/hotel-facility-type')}>
-          {'Create'}
-        </button>
-      </div>
+      <CreateOrBackToList path={'/hotel-facility-type'} type="create" />
 
-      <CreateOrBackToList path={'/hotel-facility-type'} />
-      {!isLoading && (
-        <CustomTable
-          columns={facilityTypeColumns}
-          data={FacilityTypeListData}
-          title="Facility Type List"
-        />
-      )}
-
-      {/* <CustomTable
+      <CustomTable
+        isLoading={isLoading}
         columns={facilityTypeColumns}
-        data={data}
+        data={FacilityTypeListData}
         title="Facility Type List"
-      /> */}
+      />
     </Fragment>
   );
 };
+
+export default FacilityTypeList;
