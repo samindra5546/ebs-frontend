@@ -148,7 +148,7 @@ const RoomViewList = () => {
             onCLick={() => {
               navigate('/room-view-setup', {
                 state: {
-                  inheritFromId: row?.original?.id
+                  data: row?.original
                 }
               });
             }}

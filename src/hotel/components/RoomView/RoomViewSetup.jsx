@@ -1,18 +1,36 @@
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
 import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { RoomViewCreation } from './room-view-form-components/room-view-creation.component';
 import { useLocation } from 'react-router-dom';
 
- const RoomViewSetup = () => {
+const RoomViewSetup = () => {
   const { state } = useLocation();
+  console.log(state?.data?.id, 'state');
   const visaService = state?.visaService;
-
   const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    isActive: true
+    name: state ? state?.data?.name : '',
+    description: state ? state?.data?.description : '',
+    isActive: state ? state?.data?.isActive : true
   });
+  console.log(formData, 'formData');
+
+  // useEffect(() => {
+  //   if (state) {
+  //     roomViewUpdateHandler(state);
+  //   }
+  // }, [state]);
+
+  // const roomViewUpdateHandler = (data) => {
+  //   console.log('Updating formData with data:', data);
+  //   if (data && data?.data) {
+  //     setFormData({
+  //       name: data?.data?.name || '',
+  //       description: data?.data?.description || '',
+  //       isActive: data?.data?.isActive ?? true
+  //     });
+  //   }
+  // };
 
   return (
     <Fragment>

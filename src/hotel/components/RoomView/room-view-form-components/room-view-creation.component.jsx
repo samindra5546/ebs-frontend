@@ -8,7 +8,7 @@ import {
 } from '../../../../tour/components/hook-form-components';
 import { Button } from 'react-bootstrap';
 import { useVisaQuery } from '../../../../visa/visa-api/visaQueryClient';
-import { useHotelPost } from '../../../api/hotelQueryClient';
+import { useHotelPost, useHotelPut } from '../../../api/hotelQueryClient';
 import { schema } from './room-view-form-validation.';
 import CustomSearchable from '../../../../tour/components/hook-form-components/CustomSearchable';
 import { useDebounce } from '../../../../visa/hooks/useDebounce';
@@ -16,11 +16,11 @@ import { useDebounce } from '../../../../visa/hooks/useDebounce';
 export const RoomViewCreation = ({ formData, setFormData, state }) => {
   const [inheritFromText, setInheritFromText] = useState('');
   const [inheritedFromId, setInheritedFromId] = useState(null);
-
+  const { id } = state?.data || {};
   const debouncedSearchTerm = useDebounce(inheritFromText, 500);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-
+  console.log(id, 'id');
   const {
     register,
     reset,
@@ -65,20 +65,20 @@ export const RoomViewCreation = ({ formData, setFormData, state }) => {
   // );
 
   //visa service on change of inherit From
-  const {
-    data: visaServicedataOnInheritedFrom,
-    isLoading: visaServiceOnInheritedFromLoading,
-    refetch: visaServiceOnInheritedFromRefetch
-  } = useVisaQuery(
-    [`inherit-from + ${inheritedFromId}`],
-    `countryWiseVisaService/${inheritedFromId}`,
-    {
-      onSuccess: (data) => {
-        setFormFunction(data);
-      },
-      enabled: !!inheritedFromId
-    }
-  );
+  // const {
+  //   data: visaServicedataOnInheritedFrom,
+  //   isLoading: visaServiceOnInheritedFromLoading,
+  //   refetch: visaServiceOnInheritedFromRefetch
+  // } = useVisaQuery(
+  //   [`inherit-from + ${inheritedFromId}`],
+  //   `countryWiseVisaService/${inheritedFromId}`,
+  //   {
+  //     onSuccess: (data) => {
+  //       setFormFunction(data);
+  //     },
+  //     enabled: !!inheritedFromId
+  //   }
+  // );
   //country name
   // const {
   //   data: countryList,
@@ -139,9 +139,20 @@ export const RoomViewCreation = ({ formData, setFormData, state }) => {
       setFormData(res);
     }
   });
+  const hotelPutMutation = useHotelPut(`/roomViews/${id}`, {
+    onSuccess: (res) => {
+      isModalOpen && setIsModalOpen(false);
+      if (!res) return;
+      setFormData(res);
+    }
+  });
 
   const onSubmit = async (formValues) => {
-    await hotelPostMutation.mutate(formValues);
+    if (id) {
+      await hotelPutMutation.mutate(formValues);
+    } else {
+      await hotelPostMutation.mutate(formValues);
+    }
   };
 
   // const handleInheritFrom = (v, action, e) => {
