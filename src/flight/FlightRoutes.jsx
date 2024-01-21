@@ -1,12 +1,12 @@
 import { lazy } from '@loadable/component';
 import DynamicDiscount from './components/Markup/DynamicDiscount/DynamicDiscount';
+import GeneralConfiguration from './pages/AdminPanel/General/GeneralConfiguration/GeneralConfiguration.jsx';
 import PaymentReceived from './pages/AdminPanel/General/Payment/PaymentReceived.jsx';
+import PaymentReceivedAll from './pages/AdminPanel/General/Payment/PaymentReceivedAll.jsx';
 import PaymentTransaction from './pages/AdminPanel/General/Payment/PaymentTransaction.jsx';
 import B2CService from './pages/Features/B2CService';
 import Blogs from './pages/Features/Blogs.jsx';
 import TicketIssueReport from './pages/Reports/TicketIssueReport.jsx';
-import PaymentReceivedAll from './pages/AdminPanel/General/Payment/PaymentReceivedAll.jsx';
-import GeneralConfiguration from './pages/AdminPanel/General/GeneralConfiguration/GeneralConfiguration.jsx';
 
 const PaymentSummaryReport = lazy(
   () => import('./pages/AdminPanel/General/Payment/PaymentSummaryReport.jsx')
@@ -22,9 +22,7 @@ Always convert imports to lazy imports
 
 // ---- Admin Panel
 // -- Admin
-const Organization = lazy(
-  () => import('./pages/AdminPanel/Admin/Organization')
-);
+const Organization = lazy(() => import('./pages/Organization/Organization'));
 
 // -- General
 const CommonSupplier = lazy(
