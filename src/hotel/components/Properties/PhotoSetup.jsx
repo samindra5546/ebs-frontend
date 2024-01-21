@@ -54,26 +54,26 @@ export const PhotoSetup = () => {
     name: ['photoCategory', 'roomType']
   });
 
-  const deleteRoomImage = (currentFile) => {
-    setRoomImages((prev) => {
-      return {
-        ...prev,
-        [roomType]: prev[roomType].filter(
-          (storedImage) => storedImage?.path !== currentFile?.path
-        )
-      };
-    });
-  };
-
-  const deleteCategoryImage = (currentFile) => {
-    setCategoryImages((prev) => {
-      return {
-        ...prev,
-        [photoCategory]: prev[photoCategory].filter(
-          (storedImage) => storedImage?.path !== currentFile?.path
-        )
-      };
-    });
+  const deleteImage = (imageType, currentFile) => {
+    if (imageType === 'room') {
+      setRoomImages((prev) => {
+        return {
+          ...prev,
+          [roomType]: prev[roomType].filter(
+            (storedImage) => storedImage?.path !== currentFile?.path
+          )
+        };
+      });
+    } else if (imageType === 'category') {
+      setCategoryImages((prev) => {
+        return {
+          ...prev,
+          [photoCategory]: prev[photoCategory].filter(
+            (storedImage) => storedImage?.path !== currentFile?.path
+          )
+        };
+      });
+    }
   };
 
   const onSubmit = handleSubmit((data) => {});
@@ -110,45 +110,12 @@ export const PhotoSetup = () => {
                   />
                 </div>
                 <div className="col-12">
-                  <div className="d-flex gap-4 flex-wrap">
-                    {Array.isArray(roomImages[roomType])
-                      ? roomImages[roomType].length > 0
-                        ? roomImages[roomType].map((file) => (
-                            <div
-                              key={file?.path}
-                              className="position-relative"
-                              style={{
-                                height: '150px',
-                                width: '150px'
-                              }}>
-                              <img
-                                style={{
-                                  width: '100%',
-                                  height: '100%',
-                                  objectFit: 'cover',
-                                  objectPosition: 'center'
-                                }}
-                                src={URL.createObjectURL(file)}
-                              />
-                              <div
-                                className="position-absolute bg-danger text-white rounded-circle d-flex justify-content-center align-items-center"
-                                role="button"
-                                onClick={() => deleteRoomImage(file)}
-                                style={{
-                                  width: '1.7rem',
-                                  height: '1.7rem',
-                                  top: '-0.7rem',
-                                  right: '-0.7rem',
-                                  zIndex: '100',
-                                  fontSize: '0.8rem'
-                                }}>
-                                <i className="fa-solid fa-x"></i>
-                              </div>
-                            </div>
-                          ))
-                        : null
-                      : null}
-                  </div>
+                  <ImageDisplay
+                    type="room"
+                    images={roomImages}
+                    index={roomType}
+                    deleteFn={deleteImage}
+                  />
                 </div>
               </div>
             </div>
@@ -171,45 +138,12 @@ export const PhotoSetup = () => {
                   />
                 </div>
                 <div className="col-12">
-                  <div className="d-flex gap-4 flex-wrap">
-                    {Array.isArray(categoryImages[photoCategory])
-                      ? categoryImages[photoCategory].length > 0
-                        ? categoryImages[photoCategory].map((file) => (
-                            <div
-                              key={file?.path}
-                              className="position-relative"
-                              style={{
-                                height: '150px',
-                                width: '150px'
-                              }}>
-                              <img
-                                style={{
-                                  width: '100%',
-                                  height: '100%',
-                                  objectFit: 'cover',
-                                  objectPosition: 'center'
-                                }}
-                                src={URL.createObjectURL(file)}
-                              />
-                              <div
-                                className="position-absolute bg-danger text-white rounded-circle d-flex justify-content-center align-items-center"
-                                role="button"
-                                onClick={() => deleteCategoryImage(file)}
-                                style={{
-                                  width: '1.7rem',
-                                  height: '1.7rem',
-                                  top: '-0.7rem',
-                                  right: '-0.7rem',
-                                  zIndex: '100',
-                                  fontSize: '0.8rem'
-                                }}>
-                                <i className="fa-solid fa-x"></i>
-                              </div>
-                            </div>
-                          ))
-                        : null
-                      : null}
-                  </div>
+                  <ImageDisplay
+                    type="category"
+                    images={categoryImages}
+                    index={photoCategory}
+                    deleteFn={deleteImage}
+                  />
                 </div>
               </div>
             </div>
@@ -221,6 +155,48 @@ export const PhotoSetup = () => {
     </form>
   );
 };
+
+function ImageDisplay({ type, images, index, deleteFn }) {
+  return (
+    <div className="d-flex gap-4 flex-wrap">
+      {Array.isArray(images[index]) && images[index].length > 0
+        ? images[index].map((file) => (
+            <div
+              key={file?.path}
+              className="position-relative"
+              style={{
+                height: '150px',
+                width: '150px'
+              }}>
+              <img
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  objectPosition: 'center'
+                }}
+                src={URL.createObjectURL(file)}
+              />
+              <div
+                className="position-absolute bg-danger text-white rounded-circle d-flex justify-content-center align-items-center"
+                role="button"
+                onClick={() => deleteFn(type, file)}
+                style={{
+                  width: '1.7rem',
+                  height: '1.7rem',
+                  top: '-0.7rem',
+                  right: '-0.7rem',
+                  zIndex: '100',
+                  fontSize: '0.8rem'
+                }}>
+                <i className="fa-solid fa-x"></i>
+              </div>
+            </div>
+          ))
+        : null}
+    </div>
+  );
+}
 
 function BrowseImage({ index, uploadingEnabled = false, setFiles = () => {} }) {
   const onDrop = useCallback(
