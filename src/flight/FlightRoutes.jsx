@@ -1,16 +1,5 @@
 import { lazy } from '@loadable/component';
-import DynamicDiscount from './components/Markup/DynamicDiscount/DynamicDiscount';
-import GeneralConfiguration from './pages/AdminPanel/GeneralConfiguration/GeneralConfiguration.jsx';
-import PaymentReceived from './pages/AdminPanel/Payment/PaymentReceived.jsx';
-import PaymentReceivedAll from './pages/AdminPanel/Payment/PaymentReceivedAll.jsx';
-import PaymentTransaction from './pages/AdminPanel/Payment/PaymentTransaction.jsx';
-import B2CService from './pages/Features/B2CService';
-import Blogs from './pages/Features/Blogs.jsx';
-import TicketIssueReport from './pages/Reports/TicketIssueReport.jsx';
 
-const PaymentSummaryReport = lazy(
-  () => import('./pages/AdminPanel/Payment/PaymentSummaryReport.jsx')
-);
 const RBDWiseSalesReport = lazy(
   () => import('./pages/Reports/RBDWiseSalesReport.jsx')
 );
@@ -241,6 +230,32 @@ const TicketImportByPNR = lazy(
     import(
       './components/BookingAndTicket/AllTickets/TicketImport/TicketImportByPNR'
     )
+);
+
+const TicketIssueReport = lazy(
+  () => import('./pages/Reports/TicketIssueReport.jsx')
+);
+const Blogs = lazy(() => import('./pages/Features/Blogs.jsx'));
+const B2CService = lazy(() => import('./pages/Features/B2CService'));
+const DynamicDiscount = lazy(
+  () => import('./components/Markup/DynamicDiscount/DynamicDiscount')
+);
+const PaymentTransaction = lazy(
+  () => import('./pages/AdminPanel/Payment/PaymentTransaction.jsx')
+);
+const PaymentReceived = lazy(
+  () => import('./pages/AdminPanel/Payment/PaymentReceived.jsx')
+);
+const PaymentReceivedAll = lazy(
+  () => import('./pages/AdminPanel/Payment/PaymentReceivedAll.jsx')
+);
+const GeneralConfiguration = lazy(
+  () =>
+    import('./pages/AdminPanel/GeneralConfiguration/GeneralConfiguration.jsx')
+);
+
+const PaymentSummaryReport = lazy(
+  () => import('./pages/AdminPanel/Payment/PaymentSummaryReport.jsx')
 );
 //#endregion
 
