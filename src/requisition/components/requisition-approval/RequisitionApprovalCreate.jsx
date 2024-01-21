@@ -3,7 +3,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields, { Label } from '../../../accounting/components/common/CommonInputFields';
 import { useState } from 'react';
-import { Table } from 'react-bootstrap';
+import { Table, Button } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import useGET from '../../hooks/useGet';
 import { API } from '../../api/endpoints';
@@ -11,6 +11,7 @@ import Select from 'react-select';
 import CustomAttachment from '../custom/CustomAttachment';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import { allowOnlyIntegerNumber } from './../../../accounting/utils/commonFunc';
+import { BiSearch } from 'react-icons/bi';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'reviewDate' },
@@ -119,7 +120,7 @@ function RequisitionApprovalCreate({ formFields }) {
                 <div
                   key={formField?.name}
                   className={formField?.name === 'attachment' ? 'col-xs-12' : 'col-xs-12 col-lg-6'}>
-                  <div className="">
+                  <div className="position-relative">
                     {((formField?.name === 'approvedBy') ||
                       (formField?.name === 'notifyTo')) ?
                       <div className="form-group mb-3 row mb-3">
@@ -198,7 +199,20 @@ function RequisitionApprovalCreate({ formFields }) {
                           disabled={formField?.disabled ?? false}
                           errors={errors}
                           {...formField}
-                        />}
+                        />
+                    }
+                    {
+                      formField?.name === 'requisitionId' && (
+                        <Button
+                          className="position-absolute top-0 p-2"
+                          variant="outline-primary"
+                          disabled={true}
+                          style={{ right: 0 }}>
+                          <BiSearch
+                            size={25}
+                          />
+                        </Button>
+                      )}
                   </div>
                 </div>
               ))
@@ -353,7 +367,7 @@ function RequisitionApprovalCreate({ formFields }) {
                     </tr>
                   );
                 })}
-                
+
                 {/* total amount row */}
                 <tr className='item-center'>
                   {/* total amount title */}

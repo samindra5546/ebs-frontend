@@ -37,7 +37,7 @@ function ItemContainer({ children, onDrop, onChange, value, item }) {
 
         <i 
           type={'button'}
-          className="material-icons">close</i>
+          className="material-icons material-icons--ad">close</i>
       </button>
     </div>
   )

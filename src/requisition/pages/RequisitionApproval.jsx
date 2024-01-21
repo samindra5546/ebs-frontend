@@ -5,6 +5,15 @@ import CommonCardHeader from '../../accounting/components/common/CommonCardHeade
 import RequisitionApprovalCreate from '../components/requisition-approval/RequisitionApprovalCreate';
 
 const FORM_FIELDS = [
+  // requistion id
+  {
+    type: 'autocomplete',
+    name: 'requisitionId',
+    label: 'Requisition ID',
+    dataLabel: 'requisitionId',
+    dataValue: 'requisitionId',
+    placeholder: "Enter Requisition ID"
+  },
   // RequisitionDate
   {
     type: 'date',
