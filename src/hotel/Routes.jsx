@@ -4,7 +4,8 @@ const LocationList = lazy(
   () => import('./components/Location/HotelLocationList')
 );
 const HotelPropertiesSetup = lazy(() => import('./pages/HotelPropertiesSetup'));
-const TagSetupPage = lazy(() => import('./pages/TagSetupPage'));
+const TagSetup = lazy(() => import('./components/HotelTag/TagSetup'));
+const TagPage = lazy(() => import('./pages/TagPage'));
 
 const HotelRoutes = [
   {
@@ -25,7 +26,11 @@ const HotelRoutes = [
   },
   {
     path: '/hotel-tag-setup',
-    element: <TagSetupPage />
+    element: <TagSetup />
+  },
+  {
+    path: '/hotel-tag-list',
+    element: <TagPage />
   }
 ];
 

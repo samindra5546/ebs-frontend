@@ -1,10 +1,15 @@
-import React, { Fragment, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { useForm } from 'react-hook-form';
-// import { yupResolver } from '@hookform/resolvers/yup';
+import * as yup from 'yup';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useGetQuery } from '../../../shared/api/Mutations';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
 import {
   CustomInput,
   CustomSelect
@@ -12,14 +17,14 @@ import {
 import FormLabel from '../../../shared/components/FormLabel';
 import CustomCheck from '../../../shared/hook-form-components/CustomCheck';
 import { TagImageDropzone } from './TagImageDropzone';
+import { imageDimensionChecker } from '../../../shared/utils/helperUtils';
 
 const TagSetup = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
-  const [packageTagId, setPackageTagId] = useState('');
+  const [hotelTagId, setHotelTagId] = useState(null);
   const [imagePath, setImagePath] = useState('');
-  const [showTagList, setShowTagList] = useState(true);
-  const [singlePackageTag, setSinglePackageTag] = useState({});
+  const [editableRowData, setEditableRowData] = useState({});
   const inputFormRef = useRef(null);
 
   //get all tag identifier
@@ -27,6 +32,77 @@ const TagSetup = () => {
     ['tag_identifier'],
     `/tagIdentifiers`
   );
+
+  //POST Add tag
+  const { mutate: hotelTagCreateMutate, isLoading: hotelTagCreateLoading } =
+    usePostMutation(`/tags`, {
+      onSuccess: (response) => {
+        setEditableRowData(response?.data?.data);
+        setHotelTagId(response?.data?.data?.id);
+        setFormValues(response?.data?.data);
+
+        // refetch();
+      }
+    });
+  //Put Update tag
+  const { mutate: hotelTagUpdateMutate, isLoading: hotelTagUpdateLoading } =
+    usePutMutation(`/tags/${hotelTagId}`, {
+      onSuccess: (response) => {
+        setHotelTagId(response?.data?.data?.id);
+        setFormValues(response?.data?.data);
+        setEditableRowData(response?.data?.data);
+        // refetch();
+      }
+    });
+
+  // tag category create schema
+  const hotelTagSchema = yup
+    .object({
+      name: yup.string().trim().required('Tag name is required'),
+      description: yup
+        .string()
+        .max(255, 'Description must be less than 255 characters'),
+      image: yup
+        .mixed()
+        .test('fileSize', 'Maximum file size 6MB', (value) => {
+          return value?.size <= 6000000;
+        })
+        .test(
+          'fileDimension',
+          'Image should be width 250px and height 250px',
+          (value) => imageDimensionChecker(250, 250, value)
+        )
+        .required('Image is required')
+    })
+    .required();
+
+  const hotelTagUpdateSchema = yup
+    .object()
+    .shape({
+      name: yup.string().trim().required('Tag name is required'),
+      description: yup
+        .string()
+        .max(255, 'Description must be less than 255 characters'),
+      image: yup.lazy((value) => {
+        if (typeof value === 'object') {
+          return yup
+            .mixed()
+            .test('fileSize', 'Maximum file size 6MB', (value) => {
+              return value?.size <= 6000000;
+              //6000000
+            })
+            .test(
+              'fileDimension',
+              'Image should be width 250px and height 250px',
+              async (value) => await imageDimensionChecker(250, 250, value)
+            )
+            .required('Image is required');
+        } else {
+          return yup.string().notRequired();
+        }
+      })
+    })
+    .required();
 
   // Module submit form
   const {
@@ -36,18 +112,17 @@ const TagSetup = () => {
     clearErrors,
     reset,
     control,
-    getValues,
     watch,
     formState: { errors }
   } = useForm({
-    mode: 'all'
-    // resolver: yupResolver(packageTagSchema),
-    // defaultValues: {
-    //   isActive: true,
-    //   isApplicableForHajjUmrah: false,
-    //   colorCode: '#000000',
-    //   textColorCode: '#dddddd'
-    // }
+    mode: 'all',
+    resolver: yupResolver(hotelTagId ? hotelTagUpdateSchema : hotelTagSchema),
+    defaultValues: {
+      isActive: true,
+      name: '',
+      colorCode: '#000000',
+      textColorCode: '#dddddd'
+    }
   });
 
   const onSubmit = async (data) => {
@@ -57,7 +132,7 @@ const TagSetup = () => {
     setImagePath(data?.image);
 
     if (data?.image instanceof File) {
-      formData.append('file', data?.image);
+      formData.append('icon', data?.image);
     } else {
       try {
         const response = await fetch(data?.image + '?' + new Date().getTime());
@@ -67,61 +142,63 @@ const TagSetup = () => {
         const existingFile = new File([blob], fileName, {
           type: 'image/webp'
         });
-        formData.append('file', existingFile);
+        formData.append('icon', existingFile);
         setValue('image', data?.image);
       } catch (error) {
         console.error('Error fetching the image:', error);
       }
     }
-    console.log({ data });
-    //  if (packageTagId) {
-    //    packageTagUpdateMutate({
-    //      id: packageTagId,
-    //      ...data
-    //    });
-    //  } else {
-    //    packageTagCreateMutate(data);
-    //  }
+
+    if (hotelTagId) {
+      hotelTagUpdateMutate(formData);
+    } else {
+      hotelTagCreateMutate(formData);
+    }
   };
 
   const setFormValues = (data) => {
-    setValue('tagName', data?.tagName);
-    setValue('description', data?.tagDescription);
+    setValue('name', data?.name);
+    setValue('description', data?.description);
     setValue('tagIdentifierId', data?.tagIdentifierId);
     setValue('colorCode', data?.colorCode);
     setValue('textColorCode', data?.textColorCode);
     setValue('isActive', data?.isActive);
+    setValue('image', data?.iconPath);
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop
     });
   };
 
-  // const activeStatus = watch('isActive');
+  const tagUpdateHandler = (data) => {
+    clearErrors();
+    setHotelTagId(data?.id);
+    // setSinglePackageCategory(data);
+    setFormValues(data);
+  };
 
-  console.log({ tagIdentifierList });
+  useEffect(() => {
+    if (state) {
+      tagUpdateHandler(state);
+      setEditableRowData(state);
+    }
+  }, [state]);
+
+  // const activeStatus = watch('isActive');
 
   return (
     <Fragment>
       <div ref={inputFormRef} />
       <PageTitle
-        activeMenu={
-          showTagList
-            ? `Package Tag List`
-            : `Package Tag List / Package Tag Setup`
-        }
-        motherMenu="Policy"
-        pageContent={
-          showTagList
-            ? `Package Tag List`
-            : `Package Tag List / Package Tag Setup`
-        }
+        activeMenu={'Tag Setup'}
+        motherMenu="Hotel Tag"
+        pageContent={'Tag Setup'}
       />
 
       <div className="d-flex justify-content-between align-items-center p-1">
-        <h2>Package Tag Setup</h2>
+        <h2>Tag Setup</h2>
 
-        <CreateOrBackToList path={'/package-tag-list'} type="list" />
+        <CreateOrBackToList path={'/hotel-tag-list'} type="list" />
       </div>
 
       <div className="row">
@@ -138,7 +215,7 @@ const TagSetup = () => {
                     <div className="col-xl-8 form-group mb-3">
                       <CustomInput
                         isRequired
-                        name={'tagName'}
+                        name={'name'}
                         label="Tag Name"
                         control={control}
                         placeholder={'Enter Tag Name'}
@@ -146,7 +223,6 @@ const TagSetup = () => {
                     </div>
                     <div className="col-xl-8 form-group mb-3">
                       <CustomInput
-                        // isRequired
                         name={'description'}
                         label="Description"
                         control={control}
@@ -155,7 +231,6 @@ const TagSetup = () => {
                     </div>
                     <div className="col-xl-8 form-group mb-3">
                       <CustomSelect
-                        isRequired
                         name={'tagIdentifierId'}
                         label="Tag Identifier"
                         control={control}
@@ -242,30 +317,26 @@ const TagSetup = () => {
                   <div className="row">
                     <div className="form-group mb-3 row gap-4 mt-2">
                       <div className="col-lg-8 ms-auto d-flex gap-2">
-                        {!packageTagId ? (
+                        {!hotelTagId ? (
                           <button
                             type="submit"
                             className="btn btn-primary"
-                            // disabled={packageTagCreateLoading}
-                          >
-                            Save
-                            {/* {packageTagCreateLoading ? `Saving...` : 'Save Tag'} */}
+                            disabled={hotelTagCreateLoading}>
+                            {hotelTagCreateLoading ? `Saving...` : 'Save Tag'}
                           </button>
                         ) : (
                           <button
                             type="submit"
                             className="btn btn-primary"
-                            // disabled={packageTagUpdateLoading}
-                          >
-                            Update
-                            {/* {packageTagUpdateLoading ? 'Updating...' : 'Update'} */}
+                            disabled={hotelTagUpdateLoading}>
+                            {hotelTagUpdateLoading ? 'Updating...' : 'Update'}
                           </button>
                         )}
-                        {packageTagId && (
+                        {hotelTagId && (
                           <button
                             type="button"
                             onClick={() => {
-                              setFormValues(singlePackageTag);
+                              setFormValues(editableRowData);
                               clearErrors();
                             }}
                             className="btn btn-info">
@@ -275,12 +346,10 @@ const TagSetup = () => {
                         <button
                           type="button"
                           onClick={() => {
-                            packageTagId
-                              ? navigate('/package-tag-list')
-                              : reset();
+                            hotelTagId ? navigate('/hotel-tag-list') : reset();
                           }}
                           className="btn btn-danger">
-                          {packageTagId ? 'Cancel' : 'Reset'}
+                          {hotelTagId ? 'Cancel' : 'Reset'}
                         </button>
                       </div>
                     </div>

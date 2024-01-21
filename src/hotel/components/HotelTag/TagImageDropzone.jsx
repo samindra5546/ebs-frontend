@@ -22,6 +22,9 @@ export const TagImageDropzone = ({
             }}
             noClick
             accept={{
+              'image/jpeg': [],
+              'image/png': [],
+              'image/webp': [],
               'image/svg': ['.svg']
             }}>
             {({ getRootProps, getInputProps, open }) => (
