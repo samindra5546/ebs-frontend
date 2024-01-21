@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const PaymentAdvanceFilter = ({
   searchFields = [],
@@ -20,9 +20,7 @@ const PaymentAdvanceFilter = ({
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
 
-    if (searchQuery) {
-      setQueryFilters(searchQuery);
-    }
+    setQueryFilters(searchQuery);
     if (data) {
       setExportPayload(data);
     }

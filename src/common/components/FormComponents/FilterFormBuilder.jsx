@@ -23,10 +23,8 @@ const FilterFormBuilder = ({
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
 
-    if (searchQuery) {
-      setQueryFilters(searchQuery);
-      setPage(1);
-    }
+    setQueryFilters(searchQuery);
+    setPage(1);
   };
 
   const onFormReset = () => {
