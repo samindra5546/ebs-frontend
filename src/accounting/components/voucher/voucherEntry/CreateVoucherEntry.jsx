@@ -539,7 +539,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       className="primary-table-bordered table-bordered row">
                       <thead className="thead-primary">
                         <tr className="row bg-primary">
-                          <th className="" style={{ maxWidth: '2rem' }}>
+                          <th className="" style={{ maxWidth: '3rem' }}>
                             SL
                           </th>
                           <th className="col-md-2">Account No. </th>
@@ -568,10 +568,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                       {fields.map((item, index) => {
                         return (
                           <div key={item.id} className="row mt-2">
-                            <div className="" style={{ maxWidth: '2rem', transform: 'translateY(10px)' }}>
+                            <div className="" style={{ maxWidth: '3rem', transform: 'translateY(10px)', whiteSpace: 'nowrap' }}>
                               {index + 1}
                             </div>
-                            <div className="col-md-2 p-0 ms-1">
+                            <div className="col-md-2 col-xxxl- p-0 ms-1">
                               <div className="position-relative">
                                 <CommonInputFields
                                   errors={errors}
@@ -718,7 +718,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                     <div className="row">
                       <div
                         className="col-xl-6 text-xl-end fs-4 fw-bold p-1  "
-                        style={{ marginLeft: '1.8rem' }}>
+                        style={{ marginLeft: '2.55rem' }}>
                         Total Amount:
                       </div>
                       <div className="col-1 p-0 " style={{ minWidth: '140px' }}>

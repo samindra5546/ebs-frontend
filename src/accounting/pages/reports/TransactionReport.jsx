@@ -93,7 +93,7 @@ const fields = [
     name: 'userId',
     title: 'Entry User',
     type: 'dropdown',
-    placeholder: 'Select User',
+    placeholder: 'All User',
     asyncOptionsUrl: API.GetDropdownForUsers,
     dataLabel: 'name',
     dataValue: 'id'

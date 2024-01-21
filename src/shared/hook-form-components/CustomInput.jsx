@@ -48,17 +48,19 @@ const CustomInput = ({
               {!isMultiline ? (
                 <input
                   {...field}
-                  value={
-                    isFormattedValue ? numberFormat(field.value) : field.value
-                  }
+                  id={name}
                   onChange={
                     onChange
                       ? (e) => onChange(e, field.onChange)
                       : field.onChange
                   }
-                  {...conditions}
-                  id={name}
+                  value={
+                    isFormattedValue
+                      ? numberFormat(field.value)
+                      : field.value || ''
+                  }
                   type={type}
+                  placeholder={placeholder}
                   className={`form-control ${
                     error?.message && 'border-danger'
                   } ${
@@ -66,18 +68,18 @@ const CustomInput = ({
                       ? 'text-end'
                       : 'text-start'
                   }`}
-                  placeholder={placeholder}
+                  {...conditions}
                 />
               ) : (
                 <textarea
                   {...field}
-                  value={field?.value}
+                  id={name}
                   onChange={
                     onChange
                       ? (e) => onChange(e, field.onChange)
                       : field.onChange
                   }
-                  id={name}
+                  value={field?.value || ''}
                   rows={5}
                   type="text"
                   className="form-txtarea form-control"

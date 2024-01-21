@@ -64,7 +64,7 @@ const InquiryHistoryListComponent = ({
     return (
       <>
         <div className="d-flex gap-1 justify-content-center">
-          {row.index === 0 && row.original.inquiryStatus !== 5 && (
+          {row.index === 0 && row.original.inquiryStatus !== 4 && (
             <EditAction
               onCLick={() => {
                 firstRowEditFn(row?.original);
@@ -112,11 +112,11 @@ const InquiryHistoryListComponent = ({
       cell: (p) => (
         <>
           <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue() === 5 ? (
+            {p.getValue() === 4 ? (
               <div className="d-flex align-items-center">
                 <i className="fa  me-1"></i> Closed
               </div>
-            ) : p.getValue() === 4 ? (
+            ) : p.getValue() === 3 ? (
               <div className="d-flex align-items-center">
                 <i className="fa  me-1"></i> Declined
               </div>
