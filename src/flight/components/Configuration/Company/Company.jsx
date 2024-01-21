@@ -2,25 +2,33 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import ImageInputController from '../../../../common/components/FormComponents/ImageInputController';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import TextAreaInputController from '../../../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { validateEmail } from '../../../../utilities/validationUtils';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import ImageDropzone from '../../Common/ImageDropzone';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
+import Loader from '../../SharedLayouts/Loader';
 import PageTitle from '../../SharedLayouts/PageTitle';
-import CompanyTable from './CompanyTable';
 
 const Company = () => {
   const [companyId, setCompanyId] = useState('');
   const inputFormRef = useRef(null);
 
   // getting company data
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
   const { ImageConfiguration = {} } = useConfigurationContext();
 
   const CompanyImageWidth = ImageConfiguration?.CompanyImageWidth;
@@ -29,7 +37,7 @@ const Company = () => {
   const {
     isLoading: allCompaniesLoading,
     refetch,
-    data: allcompanies
+    data: { data: allcompanies } = {}
   } = useQuery(
     [
       `/api/Company/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
@@ -55,7 +63,7 @@ const Company = () => {
   );
 
   // getting Ticket histoy details data
-  const { refetch: companyDetailsDataRefetch } = useQuery(
+  const { data: { data: singleCompanyData } = {} } = useQuery(
     [`/api/Company/Get/${companyId}`],
     {
       enabled: !!companyId,
@@ -113,30 +121,81 @@ const Company = () => {
     });
 
   // company update mutation
-  const { mutate: companyUpdateMutate } = useFlightUpdate({
-    endpoint: '/api/Company/Update',
-    isMultiPart: true,
-    onSuccess: () => {
-      refetch();
-      reset();
-      setCompanyId('');
+  const { mutate: companyUpdateMutate, isLoading: compnayUpdateLoading } =
+    useFlightUpdate({
+      endpoint: '/api/Company/Update',
+      isMultiPart: true,
+      onSuccess: () => {
+        refetch();
+        reset();
+        setCompanyId('');
+      }
+    });
+
+  const formInputs = [
+    {
+      name: 'name',
+      label: 'Company Name',
+      required: true
+    },
+    {
+      name: 'organizationId',
+      label: 'Organization Name',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: organizations
+      }
+    },
+    {
+      name: 'phone',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'email'
+    },
+    {
+      name: 'addressFirstLine',
+      required: true,
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 2
+      }
+    },
+    {
+      name: 'addressSecondLine',
+      required: true,
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 2
+      }
+    },
+    {
+      name: 'logo',
+      controller: ImageInputController,
+      inputProps: {
+        recommendation: `(Recommended size: Width: ${CompanyImageWidth}px X Height: ${CompanyImageWidthHeight}px)`,
+        width: CompanyImageWidth,
+        height: CompanyImageWidthHeight,
+        aspectRatio: CompanyImageWidth / CompanyImageWidthHeight
+      }
     }
-  });
+  ];
+
+  const handleFormReset = () => {
+    setCompanyId(null);
+    reset();
+  };
 
   // company submit form
-  const {
-    control,
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(company_schema)
-  });
+  const { control, handleSubmit, setValue, setFocus, reset, clearErrors } =
+    useForm({
+      mode: 'all',
+      resolver: yupResolver(company_schema)
+    });
 
   // on submit
   const onSubmit = (data) => {
@@ -163,9 +222,102 @@ const Company = () => {
     });
   };
 
-  const updateHandler = (id) => {
-    setCompanyId(id);
+  // compnay Delete mutation
+  const { mutate: companyDeleteMutate, isLoading: companyDeleteLoading } =
+    useFlightDelete({
+      endpoint: '/api/Company/Delete',
+      onSuccess: (response) => {
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
+        refetch();
+        reset();
+      },
+      onError: handleOnErrorValidationMessage
+    });
+
+  // delete handler
+  const deleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setCompanyId(id);
+          companyDeleteMutate(id);
+        }
+      });
+    }
   };
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => index + 1
+    },
+    {
+      field: 'organizationName'
+    },
+    {
+      field: 'name',
+      headerName: 'Company Name'
+    },
+    {
+      field: 'phone'
+    },
+    {
+      field: 'email'
+    },
+    {
+      headerName: 'Logo',
+      renderCell: ({ row }) => {
+        return (
+          <img
+            src={row?.logoUrl ?? 'https://via.placeholder.com/150x40'}
+            alt=""
+            className="rounded d-block table-image-view"
+            width={'100px'}
+            height={'40px'}
+          />
+        );
+      }
+    },
+    {
+      field: 'addressFirstLine',
+      headerName: 'Address 1'
+    },
+    {
+      field: 'addressSecondLine',
+      headerName: 'Address 2'
+    },
+    {
+      field: 'Actions',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              onClick={() => {
+                setCompanyId(row?.id);
+              }}
+              disabled={row?.id === companyId}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fas fa-edit"></i>
+            </button>
+            {companyDeleteLoading && companyId === row?.id ? (
+              <Loader companyDeleteLoading />
+            ) : (
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                onClick={() => {
+                  deleteHandler(row?.id);
+                }}>
+                <i className="fa fa-trash"></i>
+              </button>
+            )}
+          </div>
+        );
+      }
+    }
+  ];
 
   return (
     <Fragment>
@@ -187,214 +339,16 @@ const Company = () => {
             <div className="card-body">
               <div className="form-validation">
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-company-name">
-                          Company Name
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-company-name"
-                            name="val-company-name"
-                            placeholder="Enter company name"
-                            {...register('name')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* company phone number  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-company-phone">
-                          Phone
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="number"
-                            className="form-control"
-                            id="val-company-phone"
-                            name="val-company-phone"
-                            placeholder="Enter company phone"
-                            {...register('phone')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.phone?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* company Email  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-company-email">
-                          Email
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="email"
-                            className="form-control"
-                            id="val-company-email"
-                            name="val-company-email"
-                            placeholder="Enter company email"
-                            {...register('email')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.email?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* image */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Logo
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-7">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Recommended size: Width: ${CompanyImageWidth}px X Height: ${CompanyImageWidthHeight}px)`}
-                            aspectRatioInfo={
-                              CompanyImageWidth / CompanyImageWidthHeight
-                            }
-                            registerName={'logo'}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* orgranization name  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-organizationId">
-                          Organization Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-organizationId"
-                            name="val-organizationId"
-                            {...register('organizationId')}>
-                            <option value={''} hidden>
-                              Please select organization
-                            </option>
-                            {organizations?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.organizationId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Address 1 input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-address-one">
-                          Address 01<span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <textarea
-                            className="form-txtarea form-control  no-resize"
-                            id="val-address-one"
-                            name="address-one"
-                            rows="4"
-                            placeholder="Write your address here..."
-                            {...register('addressFirstLine')}></textarea>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.addressFirstLine?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Address 02 input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-address-two">
-                          Address 02<span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <textarea
-                            className="form-txtarea form-control  no-resize"
-                            id="val-address-two"
-                            name="address-two"
-                            rows="4"
-                            placeholder="Write your address here..."
-                            {...register('addressSecondLine')}></textarea>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.addressSecondLine?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* action button  */}
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!companyId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={companyLoading}>
-                              {companyLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button type="submit" className="btn btn-primary">
-                              Update
-                            </button>
-                          )}
-                          {companyId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                companyDetailsDataRefetch();
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setCompanyId('');
-                            }}
-                            className="btn btn-danger">
-                            {companyId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+                  <SimpleFormActions
+                    onFormReset={handleFormReset}
+                    onUpdateReset={() => updateFormData(singleCompanyData)}
+                    isUpdating={!!companyId}
+                    isLoading={companyLoading || compnayUpdateLoading}
+                  />
                 </form>
               </div>
             </div>
@@ -407,18 +361,15 @@ const Company = () => {
               <TableSearchBar placeholderText={'Enter Compnay Name'} />
             </div>
             <div className="card-body">
-              <CompanyTable
-                data={allcompanies}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                allCompaniesLoading={allCompaniesLoading}
-                refetch={refetch}
-                reset={reset}
-                updateHandler={updateHandler}
-                companyId={companyId}
-                setCompanyId={setCompanyId}
+              <CustomTable
+                columns={tableColumns}
+                data={allcompanies?.data}
+                tableLoading={allCompaniesLoading}
+              />
+
+              <TablePagination
+                totalPages={allcompanies?.totalPages}
+                totalRecords={allcompanies?.totalRecords}
               />
             </div>
           </div>

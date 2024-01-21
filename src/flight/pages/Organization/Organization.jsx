@@ -70,7 +70,7 @@ const Organization = () => {
     }
   );
 
-  const { data: { data: greetingForUpdate = {} } = {} } = useQuery(
+  const { data: { data: organizationForUpdate = {} } = {} } = useQuery(
     [`/api/Organization/Get/${organizationIdForUpdate?.id}`],
     {
       enabled: !!organizationIdForUpdate?.id,
@@ -120,7 +120,7 @@ const Organization = () => {
   //#endregion
 
   //#region Organization Mutations
-  const { mutate: greetingsCreateMutation, isLoading: greetingsCreateLoading } =
+  const { mutate: greetingsCreateMutation, isLoading: organizationCreateLoading } =
     useFlightCreate({
       endpoint: '/api/Organization/Add',
       onSuccess: () => {
@@ -129,7 +129,7 @@ const Organization = () => {
       }
     });
 
-  const { mutate: greetingsUpdateMutation, isLoading: greetingsUpdateLoading } =
+  const { mutate: greetingsUpdateMutation, isLoading: organizationUpdateLoading } =
     useFlightUpdate({
       endpoint: '/api/Organization/Update',
       onSuccess: () => {
@@ -187,9 +187,9 @@ const Organization = () => {
             <SimpleFormBuilder control={control} formInputs={formInputs} />
             <SimpleFormActions
               onFormReset={handleFormReset}
-              onUpdateReset={() => setFormValues(greetingForUpdate)}
+              onUpdateReset={() => setFormValues(organizationForUpdate)}
               isUpdating={!!organizationIdForUpdate?.id}
-              isLoading={greetingsCreateLoading || greetingsUpdateLoading}
+              isLoading={organizationCreateLoading || organizationUpdateLoading}
             />
           </form>
         </div>
