@@ -65,6 +65,17 @@ export const PhotoSetup = () => {
     });
   };
 
+  const deleteCategoryImage = (currentFile) => {
+    setCategoryImages((prev) => {
+      return {
+        ...prev,
+        [photoCategory]: prev[photoCategory].filter(
+          (storedImage) => storedImage?.path !== currentFile?.path
+        )
+      };
+    });
+  };
+
   const onSubmit = handleSubmit((data) => {});
 
   return (
@@ -154,9 +165,51 @@ export const PhotoSetup = () => {
                 </div>
                 <div className="col-lg-6 d-flex flex-column gap-3">
                   <BrowseImage
+                    index={photoCategory}
                     uploadingEnabled={!!photoCategory}
                     setFiles={setCategoryImages}
                   />
+                </div>
+                <div className="col-12">
+                  <div className="d-flex gap-4 flex-wrap">
+                    {Array.isArray(categoryImages[photoCategory])
+                      ? categoryImages[photoCategory].length > 0
+                        ? categoryImages[photoCategory].map((file) => (
+                            <div
+                              key={file?.path}
+                              className="position-relative"
+                              style={{
+                                height: '150px',
+                                width: '150px'
+                              }}>
+                              <img
+                                style={{
+                                  width: '100%',
+                                  height: '100%',
+                                  objectFit: 'cover',
+                                  objectPosition: 'center'
+                                }}
+                                src={URL.createObjectURL(file)}
+                              />
+                              <div
+                                className="position-absolute bg-danger text-white rounded-circle d-flex justify-content-center align-items-center"
+                                role="button"
+                                onClick={() => deleteCategoryImage(file)}
+                                style={{
+                                  width: '1.7rem',
+                                  height: '1.7rem',
+                                  top: '-0.7rem',
+                                  right: '-0.7rem',
+                                  zIndex: '100',
+                                  fontSize: '0.8rem'
+                                }}>
+                                <i className="fa-solid fa-x"></i>
+                              </div>
+                            </div>
+                          ))
+                        : null
+                      : null}
+                  </div>
                 </div>
               </div>
             </div>
