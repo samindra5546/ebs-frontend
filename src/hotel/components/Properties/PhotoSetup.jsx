@@ -54,6 +54,17 @@ export const PhotoSetup = () => {
     name: ['photoCategory', 'roomType']
   });
 
+  const deleteRoomImage = (currentFile) => {
+    setRoomImages((prev) => {
+      return {
+        ...prev,
+        [roomType]: prev[roomType].filter(
+          (storedImage) => storedImage?.path !== currentFile?.path
+        )
+      };
+    });
+  };
+
   const onSubmit = handleSubmit((data) => {});
 
   return (
@@ -82,15 +93,16 @@ export const PhotoSetup = () => {
                 </div>
                 <div className="col-lg-6 d-flex flex-column gap-3">
                   <BrowseImage
+                    index={roomType}
                     uploadingEnabled={!!roomType}
                     setFiles={setRoomImages}
                   />
                 </div>
                 <div className="col-12">
                   <div className="d-flex gap-4 flex-wrap">
-                    {Array.isArray(roomImages)
-                      ? roomImages.length > 0
-                        ? roomImages.map((file) => (
+                    {Array.isArray(roomImages[roomType])
+                      ? roomImages[roomType].length > 0
+                        ? roomImages[roomType].map((file) => (
                             <div
                               key={file?.path}
                               className="position-relative"
@@ -110,14 +122,7 @@ export const PhotoSetup = () => {
                               <div
                                 className="position-absolute bg-danger text-white rounded-circle d-flex justify-content-center align-items-center"
                                 role="button"
-                                onClick={() => {
-                                  setRoomImages((prev) =>
-                                    prev?.filter(
-                                      (storedImage) =>
-                                        storedImage?.path !== file?.path
-                                    )
-                                  );
-                                }}
+                                onClick={() => deleteRoomImage(file)}
                                 style={{
                                   width: '1.7rem',
                                   height: '1.7rem',
@@ -164,18 +169,27 @@ export const PhotoSetup = () => {
   );
 };
 
-function BrowseImage({ uploadingEnabled = false, setFiles = () => {} }) {
-  const onDrop = useCallback((acceptedFiles) => {
-    setFiles((prev) => {
-      const filteredFiles = acceptedFiles.filter((fileToSave) =>
-        prev?.findIndex((storedFile) => storedFile.path === fileToSave.path) ===
-        -1
-          ? true
-          : false
-      );
-      return [...prev, ...filteredFiles];
-    });
-  }, []);
+function BrowseImage({ index, uploadingEnabled = false, setFiles = () => {} }) {
+  const onDrop = useCallback(
+    (acceptedFiles) => {
+      setFiles((prev) => {
+        if (index in prev && Array.isArray(prev[index])) {
+          const filteredFiles = acceptedFiles.filter((fileToSave) =>
+            prev[index].findIndex(
+              (storedFile) => storedFile.path === fileToSave.path
+            ) === -1
+              ? true
+              : false
+          );
+
+          return { ...prev, [index]: [...prev[index], ...filteredFiles] };
+        } else {
+          return { ...prev, [index]: acceptedFiles };
+        }
+      });
+    },
+    [index]
+  );
 
   const { getRootProps, getInputProps } = useDropzone({ noDrag: true, onDrop });
 
