@@ -71,9 +71,10 @@ const Coupon = () => {
     code: yup
       .string()
       .trim()
-      .required('Code is required')
+      .required('Coupon code is required')
       .min(6, 'Coupon code can not be less than 6 characters')
-      .max(200, 'Coupon code can not be more than 200 characters'),
+      .max(200, 'Coupon code can not be more than 200 characters')
+      .matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric'),
     description: yup.string().trim().required('Description is required'),
     defaultPaymentMethodId: yup
       .number()
@@ -90,7 +91,7 @@ const Coupon = () => {
       .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.')
       .min(1, 'Must be greater than zero.')
-      .max(50, 'Must be lower than 50 percent.')
+      .max(50, 'Must be lower than or equal 50 percent.')
       .test({
         name: 'is-decimal',
         message: 'Should have at most two decimal places',
@@ -101,7 +102,7 @@ const Coupon = () => {
       .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.')
       .min(1, 'Must be greater than zero.')
-      .max(20000, 'Must be lower than 20000 percent.')
+      .max(20000, 'Must be lower than or equal 20000')
       .test({
         name: 'is-decimal',
         message: 'Should have at most two decimal places',

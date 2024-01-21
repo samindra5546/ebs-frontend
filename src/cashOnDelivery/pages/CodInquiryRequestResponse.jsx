@@ -25,6 +25,7 @@ import InquiryRequestSearch from '../components/Inquiry/Response/InquiryRequestS
 import SendInquiryResponseEmail from '../components/Inquiry/Response/SendInquiryResponseEmail';
 import useCodUpdate from '../hooks/useCodUpdate';
 
+const INQUIRY_DECLINED_STATUS = 5;
 const INQUIRY_CLOSED_STATUS = 4;
 
 const CodInquiryRequestResponse = () => {
@@ -92,6 +93,7 @@ const CodInquiryRequestResponse = () => {
           nextReminderDate: yup
             .string()
             .when('inquiryStatus', (value, schema) =>
+              value[0] !== INQUIRY_CLOSED_STATUS &&
               value[0] !== INQUIRY_CLOSED_STATUS
                 ? validateDate()
                     .required('Next reminder date is required')
@@ -111,10 +113,6 @@ const CodInquiryRequestResponse = () => {
     mode: 'all',
     defaultValues: { cashOnDeliveryInquiryResponses: { id: 0 } }
   });
-
-  // const { data: { data: countryOptions = [] } = {} } = useQuery([
-  //   '/api/Common/DropdownForCountries'
-  // ]);
 
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
     '/api/CashOnDeliveryInquiry/GetDropdownForInquiryResponseStatus'
@@ -249,7 +247,9 @@ const CodInquiryRequestResponse = () => {
       label: 'Next Reminder Date',
       required:
         watch('cashOnDeliveryInquiryResponses.inquiryStatus') !==
-        `${INQUIRY_CLOSED_STATUS}`,
+          `${INQUIRY_CLOSED_STATUS}` ||
+        watch('cashOnDeliveryInquiryResponses.inquiryStatus') !==
+          `${INQUIRY_DECLINED_STATUS}`,
       controller: DatePickerController,
       inputProps: {
         min: getCurrentDateTime()
@@ -366,7 +366,12 @@ const CodInquiryRequestResponse = () => {
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Edit"
-              disabled={row?.id === responseForUpdate?.id}
+              disabled={
+                row?.id === responseForUpdate?.id ||
+                inquiryRequestDetails?.inquiryStatus ===
+                  INQUIRY_CLOSED_STATUS ||
+                inquiryRequestDetails?.inquiryStatus === INQUIRY_DECLINED_STATUS
+              }
               onClick={() => {
                 setResponseForUpdate(row);
                 setInquiryResponseFormValues(row);
@@ -468,7 +473,9 @@ const CodInquiryRequestResponse = () => {
                         formInputs={formInputs}
                         disableInputs={
                           inquiryRequestDetails?.inquiryStatus ===
-                            INQUIRY_CLOSED_STATUS && !responseForUpdate?.id
+                            INQUIRY_CLOSED_STATUS ||
+                          inquiryRequestDetails?.inquiryStatus ===
+                            INQUIRY_DECLINED_STATUS
                         }
                       />
 
@@ -483,7 +490,9 @@ const CodInquiryRequestResponse = () => {
                         isLoading={inquiryResponseMutationLoading}
                         disableActions={
                           inquiryRequestDetails?.inquiryStatus ===
-                            INQUIRY_CLOSED_STATUS && !responseForUpdate?.id
+                            INQUIRY_CLOSED_STATUS ||
+                          inquiryRequestDetails?.inquiryStatus ===
+                            INQUIRY_DECLINED_STATUS
                         }
                       />
                     </form>

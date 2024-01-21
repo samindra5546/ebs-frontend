@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import FareDetails from '../../Shared/FareDetails';
 import FlightDetails from '../../Shared/FlightDetails';
 import PassengerDetails from '../../Shared/PassengerDetails';
+import TicketActions from '../../Shared/TicketActions';
 import TicketDetailsHeader from '../../Shared/TicketDetailsHeader';
 import InvoiceRegistryTable from './InvoiceRegistryTable';
 import TicketBookingInfo from './TicketBookingInfo';
@@ -17,11 +18,15 @@ const TicketDetails = ({ ticket = {}, currentTicket = false }) => {
 
       <TicketDetailsHeader text="Flight Details" />
 
-      <FlightDetails
-        flights={ticket?.eTicketHistoryFlightDetails}
-        currentTicket={currentTicket}
-        bookingId={ticket?.bookingId}
-      />
+      <FlightDetails flights={ticket?.eTicketHistoryFlightDetails} />
+
+      {!!currentTicket && (
+        <TicketActions
+          bookingFinalStatus={ticket?.bookingFinalStatus}
+          bookingId={ticket?.bookingId}
+        />
+      )}
+
       {ticket?.escalatedRemarks && (
         <p className="   text-danger">N.B: &nbsp;{ticket?.escalatedRemarks}</p>
       )}
