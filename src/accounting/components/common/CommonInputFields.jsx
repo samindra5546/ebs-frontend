@@ -718,9 +718,9 @@ export const CustomFieldLayout = ({
 };
 
 // Label Component
-export const Label = ({ label, required }) =>
+export const Label = ({ label, required, className }) =>
   label ? (
-    <Form.Label className={'fs-5 d-flex w-100'}>
+    <Form.Label className={`fs-5 d-flex w-100 ${className}`}>
       <span> {label} </span>
       {required && <span className="text-danger">*</span>}
     </Form.Label>
