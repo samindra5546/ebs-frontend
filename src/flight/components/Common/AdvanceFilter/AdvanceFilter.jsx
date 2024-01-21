@@ -313,7 +313,7 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery, isBookingStatus }) => {
                         className="btn btn-danger"
                         onClick={() => {
                           reset();
-                          setAdvanceSearchQuery({});
+                          setAdvanceSearchQuery('');
                         }}>
                         Reset
                       </button>
