@@ -13,14 +13,19 @@ import TableSearchBar from '../../flight/components/Common/TableComponents/Table
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter } from '../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../utilities/helperUtils';
-import groupFareAPI from '../helpers/groupFareAPI';
-import useGroupFareCreate from '../hooks/useGroupFareCreate';
+import SendCancelBookingEmail from '../components/Reservation/BookingSetup/Booking/SendCancelBookingEmail';
 import useGroupFareUpdate from '../hooks/useGroupFareUpdate';
+
+const BOOKING_CANCELED_STATUS = 3;
+
 const GroupFareBookings = () => {
   const { page, size, searchParam } = useUrlPagination();
   const [show, setShow] = useState(false);
   const navigate = useNavigate();
   const [queryFilters, setQueryFilters] = useState('');
+  const [bookingId, setBookingId] = useState(null);
+  const [isCancelBooking, setIsCancelBooking] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   //#region Group Fare Booking Queries
   const { data: { data: airports = [] } = {} } = useQuery([
@@ -29,6 +34,10 @@ const GroupFareBookings = () => {
 
   const { data: { data: paymentStatus = [] } = {} } = useQuery([
     '/api/Booking/GetDropdownForPaymentStatus'
+  ]);
+
+  const { data: { data: bookingStatus = [] } = {} } = useQuery([
+    '/api/Booking/GetDropdownForBookingStatus'
   ]);
 
   const searchFields = [
@@ -58,6 +67,13 @@ const GroupFareBookings = () => {
       controller: SelectInputController,
       inputProps: {
         options: paymentStatus
+      }
+    },
+    {
+      name: 'BookingStatus',
+      controller: SelectInputController,
+      inputProps: {
+        options: bookingStatus
       }
     }
   ];
@@ -134,7 +150,8 @@ const GroupFareBookings = () => {
       label: 'Class'
     },
     {
-      field: 'supplierName'
+      field: 'supplierName',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
       field: 'netInvoiceAmount',
@@ -148,6 +165,11 @@ const GroupFareBookings = () => {
     {
       field: 'bookingStatusName',
       headerName: 'Booking Status',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'customerStatusName',
+      headerName: 'Customer Status',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
@@ -167,7 +189,11 @@ const GroupFareBookings = () => {
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Cancel"
-              onClick={() => handleBookingCancel(row?.id)}>
+              disabled={row?.bookingStatus === BOOKING_CANCELED_STATUS}
+              onClick={() => {
+                handleBookingCancel(row?.id);
+                setBookingId(row?.id);
+              }}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -179,20 +205,25 @@ const GroupFareBookings = () => {
 
   const { mutateAsync: declineBookingMutationAsync } = useGroupFareUpdate({
     endpoint: '/api/Booking/GroupFareBookingStatusUpdate',
-    onSuccess: () => refetchAllBookings()
-  });
-
-  const { mutateAsync: emailEticketMutationAsync } = useGroupFareCreate({
-    endpoint: '/api/Email/SendEmail',
-    isMultiPart: true,
-    onSuccess: () => {}
+    onSuccess: () => {
+      refetchAllBookings();
+      setIsCancelBooking(true);
+      setModalOpen(true);
+    }
   });
 
   const handleBookingCancel = async (id) => {
     if (!id) return;
 
-    const { isConfirmed } = await Swal.fire({
+    const { isConfirmed, value } = await Swal.fire({
       title: 'Do you want to cancel the request?',
+      input: 'text',
+      inputValidator: (result) => !result && 'You need to write something!',
+      inputPlaceholder: 'Type cancel remarks here',
+      inputAttributes: {
+        autocapitalize: 'off'
+      },
+      text: 'Please type cancel remarks',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#9568FF',
@@ -201,36 +232,10 @@ const GroupFareBookings = () => {
       cancelButtonText: 'No'
     });
 
-    if (isConfirmed) {
+    if (isConfirmed && value) {
       await declineBookingMutationAsync({
-        id
-      });
-      await handleDeclineMailSend(id);
-    }
-  };
-
-  const handleDeclineMailSend = async (id) => {
-    if (!id) return;
-
-    try {
-      const { data } = await groupFareAPI(
-        `/api/Email/GetEmailInfoForBookingCancel?bookingId=${id}`
-      );
-
-      const payload = {};
-      payload['subject'] = data?.data?.subject;
-      payload['body'] = data?.data?.htmlBody;
-      payload['to'] = data?.data?.to;
-      payload['cc'] = data?.data?.cc;
-
-      await emailEticketMutationAsync(payload);
-    } catch (error) {
-      Swal.fire({
-        title: 'Something went wrong',
-        text:
-          error?.response?.data?.message ??
-          'Email template not found, Please set the template.',
-        icon: 'error'
+        id: id,
+        cancelRemarks: value
       });
     }
   };
@@ -282,6 +287,17 @@ const GroupFareBookings = () => {
                 totalRecords={allBookings?.totalRecords}
               />
             </div>
+
+            <SendCancelBookingEmail
+              bookingId={bookingId}
+              modalOpen={modalOpen}
+              isCancelBooking={isCancelBooking}
+              handleClose={() => {
+                setBookingId(null);
+                setModalOpen(false);
+              }}
+              setIsCancelBooking={setIsCancelBooking}
+            />
           </div>
         </div>
       </div>

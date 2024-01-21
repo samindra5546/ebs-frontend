@@ -14,6 +14,9 @@ import { dateFormatter, prettyDateTime } from '../../utilities/dateFormatter';
 import greetingsAPI from '../helpers/greetingsAPI';
 import useGreetingsCreate from '../hooks/useGreetingsCreate';
 
+const INQUIRY_DECLINED_STATUS = 2;
+const INQUIRY_CLOSED_STATUS = 4;
+
 const GreetingsInquiryList = () => {
   const [inquiryIdForDecline, setInquiryIdForDecline] = useState(null);
   const [queryFilters, setQueryFilters] = useState('');
@@ -86,6 +89,10 @@ const GreetingsInquiryList = () => {
       headerName: 'Inquiry Status'
     },
     {
+      field: 'customerStatusName',
+      headerName: 'Customer Status'
+    },
+    {
       field: 'action',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
@@ -104,12 +111,20 @@ const GreetingsInquiryList = () => {
             <button
               className="btn btn-info shadow btn-xs sharp me-1"
               title="Booking"
+              disabled={
+                row?.inquiryStatus === INQUIRY_CLOSED_STATUS ||
+                row?.inquiryStatus === INQUIRY_DECLINED_STATUS
+              }
               onClick={() => navigate(`/greetings-booking-setup/${row?.id}`)}>
               <i className="fas fa-calendar-plus"></i>
             </button>
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Decline"
+              disabled={
+                row?.inquiryStatus === INQUIRY_CLOSED_STATUS ||
+                row?.inquiryStatus === INQUIRY_DECLINED_STATUS
+              }
               onClick={() => handleInquiryDecline(row?.id)}>
               <i className="fas fa-times"></i>
             </button>
@@ -121,7 +136,7 @@ const GreetingsInquiryList = () => {
 
   //#region Inquiry List Queries
   const { data: { data: inquiryResponseStatus = [] } = {} } = useQuery([
-    '/api/Inquiry/DropdownForInquiryResponseStatus'
+    '/api/Inquiry/GetDropdownForInquiryStatus'
   ]);
 
   const searchFields = [

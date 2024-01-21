@@ -68,6 +68,7 @@ const SupplierTypes = () => {
   const { refetch: singleRefetch } = useQuery(
     [`/api/SupplierType/Get/${supplierTypeId}`],
     {
+      enabled: !!supplierTypeId,
       onSuccess: ({ data = {} }) => {
         setFormValues(data);
       }

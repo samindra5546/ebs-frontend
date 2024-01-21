@@ -49,8 +49,9 @@ const DefaultMarkup = () => {
   );
   //getting single dfault mark up data
   const { refetch: singleRefetch } = useQuery(
-    [`/api/DefaultMarkup/Get/${markUpId}`, page, size],
+    [`/api/DefaultMarkup/Get/${markUpId}`],
     {
+      enabled: !!markUpId,
       onSuccess: ({ data = {} }) => {
         setFormValues(data);
       },
