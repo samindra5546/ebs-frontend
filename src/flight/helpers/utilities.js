@@ -1,6 +1,4 @@
-import {
-  reportDateFormatter
-} from '../../utilities/dateFormatter';
+import { reportDateFormatter } from '../../utilities/dateFormatter';
 
 export const sizeOfFile = (bytes) => {
   if (typeof bytes !== 'number') {
@@ -32,7 +30,7 @@ export const getMenuActionPath = () => {
   return pathSegments[0] || '';
 };
 
-export const getPassengerType = (passengerType) => {
+export const getPassengerType = (passengerType, segregate = false) => {
   switch (passengerType?.toUpperCase()) {
     case 'ADT':
       return 'Adult';
@@ -41,9 +39,9 @@ export const getPassengerType = (passengerType) => {
     case 'INS':
       return 'Infant';
     case 'CNN':
-      return 'Child';
+      return `Child${segregate ? ' < 5' : ''}`;
     case 'CHD':
-      return 'Child';
+      return `Child${segregate ? ' ≥ 5' : ''}`;
 
     default:
       return passengerType?.toUpperCase();

@@ -19,8 +19,9 @@ const DefaultSupplierCommission = () => {
 
   //getting all supplier data
   const { refetch: singleRefetch } = useQuery(
-    [`/api/DefaultSupplierCommission/Get/${supplierCommissionId}`, page, size],
+    [`/api/DefaultSupplierCommission/Get/${supplierCommissionId}`],
     {
+      enabled: !!supplierCommissionId,
       onSuccess: ({ data = {} }) => {
         setFormValues(data);
       }

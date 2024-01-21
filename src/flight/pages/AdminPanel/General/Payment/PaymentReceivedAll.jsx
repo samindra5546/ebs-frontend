@@ -10,12 +10,11 @@ import DatePickerController from '../../../../../common/components/FormComponent
 import AdvanceFilterIcon from '../../../../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import { downloadExcelCsvFile } from '../../../../helpers/downloadExelCsvFile';
 import PaymentEmailModal from '../../../../components/General/Payment/PaymentEmailModal';
+import ExcelCsvDownloadIcon from '../../../../../common/components/DownloadCompoents/ExcelCsvDownloadIcon';
+
+// import { FaFileCsv } from 'react-icons/fa6';
 
 const PaymentReceivedAll = () => {
-  const [downloadTypes] = useState([
-    { id: 'excel', name: 'Excel' },
-    { id: 'csv', name: 'CSV' }
-  ]);
   const [donwloadPayload, setDonwloadPayload] = useState({});
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
     useUrlPagination();
@@ -138,26 +137,8 @@ const PaymentReceivedAll = () => {
         <div className="card-header flex-wrap">
           <h4 className="card-title">Payment Received All</h4>
           <div className="d-flex gap-2 align-items-center ">
-            <div className="">
-              <select
-                className="form-select"
-                id="downloadType"
-                name="downloadType"
-                disabled={paymentReceivedAllLoading || !paymentReceivedAllData}
-                // {...register('type')}
-                onChange={(e) => {
-                  reportDonwloadhandler(e.target.value);
-                }}>
-                <option value={''} hidden>
-                  Download as
-                </option>
-                {downloadTypes?.map(({ name = '', id = '' }) => (
-                  <option value={id} key={id}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <ExcelCsvDownloadIcon onDownloadHandler={reportDonwloadhandler} />
+
             <TableSearchBar placeholderText={'Enter booking/Request id'} />
             <AdvanceFilterIcon
               show={show}
