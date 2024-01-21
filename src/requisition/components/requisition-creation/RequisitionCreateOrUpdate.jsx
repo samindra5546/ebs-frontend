@@ -1,7 +1,7 @@
 import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
-import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
+import CommonInputFields, { Label } from '../../../accounting/components/common/CommonInputFields';
 import { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
@@ -10,6 +10,7 @@ import { API } from '../../api/endpoints';
 import Select from 'react-select';
 import CustomAttachment from '../custom/CustomAttachment';
 import CommonTable from '../../../accounting/components/common/CommonTable';
+import { allowOnlyIntegerNumber } from './../../../accounting/utils/commonFunc';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'reviewDate' },
@@ -84,6 +85,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
       }]
     },
     values: {
+      totalAmountCurrency: currencyDropdownData?.data?.[0]?.code,
       requisitionDetails: [{
         currencyId: currencyDropdownData?.data?.[0]?.id,
         currency: currencyDropdownData?.data?.[0]?.code,
@@ -203,27 +205,18 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
           </div>
 
           <div className="row mx-0 ">
+            {/* ----- start approver remarks ----- */}
             {/* approval list table */}
             <h5 className='mt-5'># Remarks List</h5>
-            <CommonTable
-              headings={headings}
-              data={data}
-              page={0}
-              size={0}
-            />
-            <div className="col-lg-6">
-              <CommonInputFields
-                control={control}
-                type={'text'}
-                name={'approverRemarks'}
-                label={'Approver Remarks'}
-                placeholder={"Write Approver Remarks"}
-                errors={errors}
+              <CommonTable
+                headings={headings}
+                data={data}
+                page={0}
+                size={0}
               />
-            </div>
-            {/* ---------- */}
+            {/* ----- end approver remarks ----- */}
 
-            {/* requisition details table */}
+            {/* ----- start requisition details table ----- */}
             <h5 className='mt-2'># Requistion Details</h5>
             <Table
               responsive
@@ -280,6 +273,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                           type={'number'}
                           name={`requisitionDetails.${index}.amount`}
                           errors={errors}
+                          onKeyPress={allowOnlyIntegerNumber}
                         />
                       </td>
 
@@ -342,18 +336,53 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                     </tr>
                   );
                 })}
+                {/* total amount row */}
+                <tr className='item-center'>
+                  {/* total amount title */}
+                  <td colSpan={2} className='text-end'>
+                    <p className='fs-4 fw-medium p-1'>Total Amount:</p>
+                  </td>
+
+                  {/* total amount */}
+                  <td>
+                    <CommonInputFields
+                      errors={errors}
+                      type={'number'}
+                      name={`totalAmount`}
+                      control={control}
+                      disabled={true}
+                      value={"99000323344"}
+                    />
+                  </td>
+
+                  {/* total amount currency */}
+                  <td>
+                    <CommonInputFields
+                      control={control}
+                      type={'dropdown'}
+                      name={`totalAmountCurrency`}
+                      options={currencyDropdownData?.data}
+                      dataLabel='code'
+                      dataValue='code'
+                      disabled={true}
+                      errors={errors}
+                    />
+                  </td>
+                </tr>
               </tbody>
             </Table>
+            {/* ----- end requisition details table ----- */}
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-              <button type="submit" className="btn btn-primary mt-2">
-                {"Submit"}
-              </button>
-              <button
+            <button
                 type="button"
                 className="btn btn-danger mt-2"
                 onClick={() => reset()}>
                 {"Clear"}
+              </button>
+              
+              <button type="submit" className="btn btn-primary mt-2">
+                {"Submit"}
               </button>
             </div>
           </div>

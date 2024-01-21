@@ -111,13 +111,6 @@ const FORM_FIELDS = [
   },
 ];
 
-// auto generated row
-// RequisitionDetails :
-// ItemDescription 
-// Amount 
-// CurrencyInformationId
-// RequisitionId
-
 function RequisitionCreation() {
   const {
     REQUISITION_TITLE__TXT, REQUISITION_CREATION__TXT } = BREADCRUMB_TEXT;
