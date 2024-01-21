@@ -1,11 +1,19 @@
 import * as yup from 'yup';
 
 export const photoSetupDefaultValues = {
-  photoCategoryList: [],
-  roomTypeList: []
+  photoCategory: '',
+  roomType: ''
 };
 
 export const photoSetupFormSchema = yup.object().shape({
-  photoCategoryList: yup.array().of(yup.number()),
-  roomTypeList: yup.array().of(yup.number())
+  photoCategory: yup
+    .number()
+    .transform((val, orig) => (orig == '' ? undefined : val))
+    .typeError('Not a valid number')
+    .required(),
+  roomType: yup
+    .number()
+    .transform((val, orig) => (orig === '' ? undefined : val))
+    .typeError('Not a valid number')
+    .required()
 });
