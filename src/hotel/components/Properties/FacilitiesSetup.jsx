@@ -1,7 +1,12 @@
 import React from 'react';
 
 const FacilitiesSetup = () => {
-  return <div>FacilitiesSetup</div>;
+  return (
+    <div className="card">
+      <div className="card-body">test</div>
+    </div>
+  );
 };
 
 export default FacilitiesSetup;
+
