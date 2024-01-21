@@ -3,11 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import { notifyError } from '../../../../components/SharedLayouts/Toaster';
-import PageTitle from '../../../../components/SharedLayouts/PageTitle';
-import useFlightCreate from '../../../../hooks/useFlightCreate';
-import SimpleFormBuilder from '../../../../../common/components/FormComponents/SimpleFormBuilder';
-import SimpleFormActions from '../../../../../common/components/FormComponents/SimpleFormActions';
+import { notifyError } from '../../../components/SharedLayouts/Toaster';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
 
 const GeneralConfiguration = () => {
   // schema

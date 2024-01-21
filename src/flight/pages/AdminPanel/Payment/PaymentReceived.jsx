@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import PageTitle from '../../../../components/SharedLayouts/PageTitle';
-import PaymentReceivedHeader from '../../../../components/General/Payment/PaymentReceivedHeader';
-import PaymentReceivedDetails from '../../../../components/General/Payment/PaymentReceivedDetails';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
+import PaymentReceivedHeader from '../../../components/General/Payment/PaymentReceivedHeader';
+import PaymentReceivedDetails from '../../../components/General/Payment/PaymentReceivedDetails';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 
