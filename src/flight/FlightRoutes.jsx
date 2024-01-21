@@ -185,7 +185,7 @@ const SupplierCommission = lazy(
 );
 
 // general module
-const Airlines = lazy(() => import('./components/General/Airlines/Airlines'));
+const Airlines = lazy(() => import('./pages/AdminPanel/Airlines/Airlines.jsx'));
 
 // Promotional Activities module
 const Campaign = lazy(
