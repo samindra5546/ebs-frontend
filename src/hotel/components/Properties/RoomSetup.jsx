@@ -4,40 +4,61 @@ import React from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { CustomInput } from '../../../shared/hook-form-components';
 import CustomCheck from '../../../shared/hook-form-components/CustomCheck';
-import { GroupCheckbox } from './GroupCheckbox';
+import CustomTree from '../../../shared/hook-form-components/CustomTree';
 import {
   bedDefaults,
   roomSetupFormDefaultValues as defaultValues,
   roomSetupFormSchema as schema
 } from './RoomSetupFormOptions';
 
-// TODO - create the amenity section
-
-const mockItemList = [
+export const data = [
   {
-    type: 'General Amenity',
+    label: 'Safety & Security',
+    checked: false,
+    options: [{ label: '24 Hours Security', checked: true }]
+  },
+  {
+    label: 'General',
+    checked: false,
     options: [
-      {
-        id: 1,
-        label: 'Air Conditioning'
-      },
-      {
-        id: 2,
-        label: 'Balcony'
-      }
+      { label: 'Accessible Bathroom', checked: false },
+      { label: 'Early Check-In', checked: false },
+      { label: 'Gala Dinner', checked: false },
+      { label: 'Lockers', checked: false },
+      { label: 'Air Conditioning', checked: false },
+      { label: 'Early Check-Out', checked: false },
+      { label: 'Garden', checked: false },
+      { label: 'No Alcohol', checked: false },
+      { label: 'Check-In', checked: false },
+      { label: 'Disability Friendly', checked: false },
+      { label: 'Highchairs', checked: false },
+      { label: 'Pay First', checked: false },
+      { label: 'Check-Out', checked: false },
+      { label: 'Elevator', checked: false },
+      { label: 'ID Required', checked: false },
+      { label: 'Smoke Detector', checked: false }
     ]
   },
   {
-    type: 'Regular Amenity',
+    label: 'Food & Drinks',
+    checked: false,
     options: [
-      {
-        id: 3,
-        label: 'Bath Tub'
-      },
-      {
-        id: 4,
-        label: 'Garden'
-      }
+      { label: 'Accessible Bathroom', checked: false },
+      { label: 'Early Check-In', checked: false },
+      { label: 'Gala Dinner', checked: false },
+      { label: 'Lockers', checked: false },
+      { label: 'Air Conditioning', checked: false },
+      { label: 'Early Check-Out', checked: false },
+      { label: 'Garden', checked: false },
+      { label: 'No Alcohol', checked: false },
+      { label: 'Check-In', checked: false },
+      { label: 'Disability Friendly', checked: false },
+      { label: 'Highchairs', checked: false },
+      { label: 'Pay First', checked: false },
+      { label: 'Check-Out', checked: false },
+      { label: 'Elevator', checked: false },
+      { label: 'ID Required', checked: false },
+      { label: 'Smoke Detector', checked: false }
     ]
   }
 ];
@@ -240,16 +261,13 @@ export const RoomSetup = () => {
               <p className="text-muted">Please provide amenities Information</p>
             </div>
 
-            {/* {Array.isArray(mockItemList)
-              ? mockItemList.map((item, idx) => (
-                  <GroupCheckbox
-                    key={item.type}
-                    control={control}
-                    title={item.type}
-                    optionList={item.options}
-                  />
-                ))
-              : null} */}
+            <CustomTree
+              control={control}
+              name="amenities"
+              options={data}
+              hideLabel
+              isShowAsGroupName
+            />
           </div>
         </div>
       </div>
