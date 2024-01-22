@@ -1,8 +1,10 @@
 import * as yup from 'yup';
 
 const RequisitionSchema = yup.object({
-  field1: yup.number().required('Field1` is required'),
-  day: yup.array().min(1).of(yup.string())
+  priority: yup.string().required("Priority is required"),
+  department: yup.string().required("Departement is required"),
+  requiredDate: yup.date().required("Required Date is required"),
+  approvedDate: yup.date().required("Approved Date is required")
 });
 
 export default RequisitionSchema;

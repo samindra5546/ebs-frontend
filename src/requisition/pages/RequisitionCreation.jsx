@@ -12,17 +12,20 @@ const FORM_FIELDS = [
     label: "Requisition Date",
     placeholder: "Requisition Date",
     disabled: true,
+    required: true,
   },
   // RequisitionType
   {
-    name: 'requistionTypeId',
+    name: 'requisitionType',
     type: 'dropdown',
     label: 'Requisition Type',
-    placeholder: 'Requisition Type',
-    // asyncOptionsUrl: API.GetDropdownForAccTypes,
-    dataLabel: 'name',
-    dataValue: 'id',
-    required: true
+    placeholder: 'Select Requisition Type',
+    options: [
+      { label: 'Purchase', value: 'purchase' },
+      { label: 'Payment', value: 'payment' }
+    ],
+    dataLabel: 'label',
+    dataValue: 'value',
   },
   // Subject 
   {
@@ -59,6 +62,7 @@ const FORM_FIELDS = [
     name: "department",
     label: "Department",
     placeholder: 'Department',
+    required: true,
   },
   // Remarks 
   {
@@ -67,33 +71,27 @@ const FORM_FIELDS = [
     label: "Remarks",
     placeholder: 'Remarks',
   },
-  // Attachment
-  {
-    type: 'text',
-    name: "attachment",
-    label: "Attachment",
-    placeholder: 'Attachment',
-  },
   // NotifyTo 
   {
-    label: 'Notify to',
+    label: 'Notify To',
     name: 'notifyTo',
-    type: 'autocomplete',
+    type: 'dropdown',
     // inputDisable: true,
-    dataLabel: 'notifyTo',
-    dataValue: 'notifyTo',
-    placeholder: 'Enter Name',
+    // async url option
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Enter Email',
     required: true
   },
   // ApprovedBy
   {
-    label: 'ApprovedBy',
+    label: 'Approved By',
     name: 'approvedBy',
-    type: 'autocomplete',
+    type: 'dropdown',
     // inputDisable: true,
-    dataLabel: 'approvedBy',
-    dataValue: 'approvedBy',
-    placeholder: 'Enter  Name',
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Enter Email',
     required: true
   },
   // ApprovedDate
@@ -104,14 +102,14 @@ const FORM_FIELDS = [
     placeholder: "Approved Date",
     required: true,
   },
+  // Attachment
+  {
+    type: 'text',
+    name: "attachment",
+    label: "Attachment",
+    placeholder: 'Attachment',
+  },
 ];
-
-// auto generated row
-// RequisitionDetails :
-// ItemDescription 
-// Amount 
-// CurrencyInformationId
-// RequisitionId
 
 function RequisitionCreation() {
   const {

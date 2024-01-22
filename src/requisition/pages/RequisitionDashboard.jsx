@@ -1,8 +1,187 @@
-import React from 'react'
+import { Fragment, useState } from 'react'
+import PageTitle from './../../flight/components/SharedLayouts/PageTitle';
+import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
+import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
+import DashboardQuickInfo from '../components/requisition-dashboard/DashboardQuickInfo';
+import CommonTable from '../../accounting/components/common/CommonTable';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
+
+const quickItemList = [
+  { id: 1, label: "To be approved", value: '05' },
+  { id: 2, label: "Approved", value: '25' },
+  { id: 3, label: "Send Back", value: '05' },
+];
+
+const headings = [
+  { label: 'Date of requisition', className: "", key: 'dateOfRequisition' },
+  { label: 'Requisition ID', className: "", key: 'requisitionId' },
+  { label: 'Requested By', className: "", key: 'requestedBy' },
+  { label: 'Department', className: "", key: 'department' },
+  { label: 'Approved By', className: "", key: 'approvedBy' },
+  { label: 'Approver Email', className: "", key: 'approverEmail' },
+  { label: 'Priority', className: "", key: 'priority' },
+  { label: 'In Amount', className: "", key: 'amount' },
+];
 
 function RequisitionDashboard() {
+  const { REQUISITION_TITLE__TXT, REQUISITION_DASHBOARD__TXT } = BREADCRUMB_TEXT;
+
+  // states
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [searchValues, setSearchValues] = useState({});
+
+  const searchFields = [
+    // request id
+    {
+      type: 'autocomplete',
+      name: 'requisitionId',
+      label: 'Requisition ID',
+      dataLabel: 'requisitionId',
+      dataValue: 'requisitionId',
+      placeholder: "Enter Requisition ID"
+    },
+    // department name
+    {
+      label: 'Department Name',
+      name: 'departmentName',
+      type: 'text',
+      placeholder: 'Enter Department Name'
+    },
+    // status
+    {
+      label: 'Status',
+      name: 'status',
+      type: 'dropdown',
+      placeholder: 'All',
+      required: true,
+      options: [
+        {
+          label: 'Active',
+          value: true
+        },
+        {
+          label: 'Inactive',
+          value: false
+        }
+      ],
+      dataLabel: 'label',
+      dataValue: 'value'
+    },
+    // requested by
+    {
+      label: 'Request By',
+      name: 'requestBy',
+      type: 'text',
+      placeholder: 'Enter Requested By Name'
+    },
+    // approved by
+    {
+      label: 'Approved By',
+      name: 'approvedBy',
+      type: 'text',
+      placeholder: 'Enter Approved By Name'
+    },
+    // priority
+    {
+      label: 'Priority',
+      name: 'priority',
+      type: 'dropdown',
+      placeholder: 'All',
+      required: true,
+      options: [
+        {
+          label: 'High',
+          value: 'HIGH'
+        },
+        {
+          label: 'Low',
+          value: 'LOW'
+        }
+      ],
+      dataLabel: 'label',
+      dataValue: 'value'
+    },
+    // from date
+    {
+      label: "From Date",
+      name: "fromDate",
+      type: 'date',
+      placeholder: "Select Form Date"
+    },
+    // to date
+    {
+      label: "To Date",
+      name: "toDate",
+      type: 'date',
+      placeholder: "Select To Date"
+    },
+  ];
+
+
+  // actions
+  const actionIcons = [
+    {
+      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      handler: () => alert('Edit Clicked'),
+      bgColor: 'btn-primary',
+      tooltip: 'Edit'
+    },
+    {
+      icon: <MdDelete color="white" size={16} />, // Delete icon
+      handler: () => alert('delete clicked'),
+      bgColor: 'btn-danger',
+      tooltip: 'Delete'
+    }
+  ];
+
   return (
-    <div>RequisitionDashboard</div>
+    <Fragment>
+      <PageTitle
+        motherMenu={REQUISITION_TITLE__TXT}
+        activeMenu={REQUISITION_DASHBOARD__TXT}
+      />
+
+      <div className='row'>
+        <div className="col-lg-12">
+          <div className="card">
+            <CommonCardHeader
+              title={REQUISITION_DASHBOARD__TXT}
+              // handleAdd={handleAddBtn}
+              // handleClose={handleCloseBtn}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchLayout}
+              showfilter
+              // addbtn={addbtn}
+              // handleExport={handleExport}
+              // enableExport
+              // excelIsLoading={excelLoading}
+            />
+
+            {/* dashboard quick info */}
+            {!searchLayout && <DashboardQuickInfo quickItemList={quickItemList} />}
+
+            {searchLayout && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={setSearchValues}
+                // refetch={refetch}
+              />
+            )}
+
+            <div className="card-body">
+              <CommonTable
+                headings={headings}
+                data={[]}
+                actionIcons={actionIcons}
+                page={0}
+                size={0}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </Fragment>
   )
 }
 
