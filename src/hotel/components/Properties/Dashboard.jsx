@@ -16,7 +16,7 @@ const Dashboard = () => {
   return (
     <Fragment>
       <section className="d-flex justify-content-end align-items-center">
-        <div style={{ maxWidth: '215px' }}>
+        <div style={{ width: '250px' }}>
           <CustomDatePicker
             control={control}
             name="dateFilter"
