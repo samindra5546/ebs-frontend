@@ -19,17 +19,16 @@ const AirlinesTable = ({
   const [airlineId, setAirlineId] = useState('');
 
   // Delete mutation
-  const { mutate: airlineDeleteMutation, isLoading: airlineDeleteLoading } =
-    useFlightDelete({
-      endpoint: '/api/Airline/Delete',
-      onSuccess: () => {
-        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
+    endpoint: '/api/Airline/Delete',
+    onSuccess: () => {
+      Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
 
-        setAirlineId('');
-        refetch();
-        reset();
-      }
-    });
+      setAirlineId('');
+      refetch();
+      reset();
+    }
+  });
 
   const airlineDeleteHandler = (id) => {
     // setOpen(true);
@@ -37,7 +36,7 @@ const AirlinesTable = ({
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setAirlineId(id);
-          airlineDeleteMutation(id);
+          deleteMutate(id);
         }
       });
     }
@@ -85,7 +84,7 @@ const AirlinesTable = ({
             className="btn btn-primary shadow btn-xs sharp me-1">
             <i className="fas fa-edit"></i>
           </button>
-          {airlineDeleteLoading && airlineId === row?.id ? (
+          {deleteLoading && airlineId === row?.id ? (
             <Loader />
           ) : (
             <button

@@ -206,9 +206,7 @@ const Branch = lazy(() => import('./components/Configuration/Branch/Branch'));
 const Currency = lazy(
   () => import('./components/Configuration/Currency/Currency')
 );
-const Country = lazy(
-  () => import('./components/Configuration/Country/Country')
-);
+const Country = lazy(() => import('./pages/AdminPanel/Country/Country.jsx'));
 
 const SupplierType = lazy(
   () => import('./components/Configuration/SupplierType/SupplierTypes')
