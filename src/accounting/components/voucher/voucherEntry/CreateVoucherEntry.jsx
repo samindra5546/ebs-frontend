@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { format } from 'date-fns';
 import { Fragment, useEffect, useState } from 'react';
 import { Button, Col, Row, Table } from 'react-bootstrap';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { toast } from 'react-toastify';
@@ -47,6 +47,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   } = useForm({
     resolver: yupResolver(VoucherEnterSchema),
     defaultValues: {
+      voucherType: "CR",
       transNo: null,
       clearingDate: null,
       transactionDetailsGlobals: [
@@ -68,7 +69,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
           accountParticular: '',
           chartofAccountId: 0
         }
-      ]
+      ],
+      amountInWords: ""
     },
     values: editItem
       ? {
@@ -834,20 +836,37 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                   {item?.fields?.map((field) => (
                     <Col xs={12} key={field?.name}>
                       {field?.name === "amountInWords"
-                        ? 
-                        <div className='d-flex gap-2'>
-                          <Label label={field?.label} required={field?.required} className={'w-auto'} />
-                          <CommonInputFields
-                            // label={field?.label}
-                            errors={errors}
-                            type={field?.type}
-                            name={field?.name}
-                            control={control}
-                            {...(item?.name === 'generalInfo' && {
-                              ...field,
-                              label: ''
-                            })}
-                          />
+                        ?
+                        <div className='row mb-3'>
+                          <div className="col-xs-12 col-sm-4 col-md-3 col-lg-2">
+                            <Label
+                              label={field?.label}
+                              required={field?.required}
+                              className={'w-auto'}
+                              style={{ transform: 'translateY(10px)' }}
+                            />
+                          </div>
+
+                          <div className="col-xs-12 col-sm-8 col-md-9 col-lg-10">
+                            <Controller
+                              name={field?.name}
+                              control={control}
+                              render={({ field: rField }) => (
+                                <input
+                                  type={field?.type}
+                                  className="form-control"
+                                  placeholder={field?.placeholder}
+                                  autoComplete='off'
+                                  {...rField}
+                                />
+                              )}
+                            />
+                          </div>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.field?.name?.message}
+                            </p>
+                          )}
                         </div>
                         : <Fragment>
                           <Label label={field?.label} required={field?.required} />
@@ -877,10 +896,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                         <Button>{field?.label}</Button>
                       )}
                       <CommonInputFields
-                        label={field?.label}
-                        errors={errors}
                         type={field?.type}
                         name={field?.name}
+                        label={field?.label}
+                        errors={errors}
                         control={control}
                         {...field}
                         {...(field?.name === 'clearingDate' && {
