@@ -43,7 +43,7 @@ export const PhotoSetup = () => {
   const [categoryImages, setCategoryImages] = useState([]);
   const [roomImages, setRoomImages] = useState([]);
 
-  const { handleSubmit, control } = useForm({
+  const { handleSubmit, control, setValue } = useForm({
     mode: 'all',
     defaultValues,
     resolver: yupResolver(schema)
@@ -76,6 +76,24 @@ export const PhotoSetup = () => {
     }
   };
 
+  const deleteByType = (imageType, keyName) => {
+    if (imageType === 'room') {
+      setRoomImages((prev) => {
+        return {
+          ...prev,
+          [keyName]: null
+        };
+      });
+    } else if (imageType === 'category') {
+      setCategoryImages((prev) => {
+        return {
+          ...prev,
+          [keyName]: null
+        };
+      });
+    }
+  };
+
   const onSubmit = handleSubmit((data) => {});
 
   return (
@@ -90,6 +108,43 @@ export const PhotoSetup = () => {
                 Please provide detailed information about existing beds in a
                 room. DO NOT include extra beds.
               </p>
+            </div>
+
+            <div className="col-12 border border-rounded p-3">
+              <div className="d-flex gap-4 flex-wrap">
+                {Object.keys(roomImages).map((key) =>
+                  Array.isArray(roomImages[key]) ? (
+                    <div
+                      className="border border-rounded d-flex align-items-center user-select-none"
+                      key={key}>
+                      <div
+                        className="px-2 d-flex align-items-center gap-2 h-100"
+                        role="button"
+                        onClick={() => setValue('roomType', key)}>
+                        <span
+                          className="bg-light rounded-circle d-flex justify-content-center align-items-center"
+                          style={{ width: '1.5rem', height: '1.5rem' }}>
+                          {roomImages[key].length}
+                        </span>
+                        <span>
+                          {
+                            mockRoomTypeList.find(
+                              (roomType) => roomType?.value === parseInt(key)
+                            )?.label
+                          }
+                        </span>
+                      </div>
+                      <span
+                        className="p-2 bg-danger text-white"
+                        style={{ fontSize: '0.7rem' }}
+                        role="button"
+                        onClick={() => deleteByType('room', key)}>
+                        <i className="fa-solid fa-x"></i>
+                      </span>
+                    </div>
+                  ) : null
+                )}
+              </div>
             </div>
 
             <div className="col-12">

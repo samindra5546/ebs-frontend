@@ -10,10 +10,10 @@ export const photoSetupFormSchema = yup.object().shape({
     .number()
     .transform((val, orig) => (orig == '' ? undefined : val))
     .typeError('Not a valid number')
-    .required(),
+    .notRequired(),
   roomType: yup
     .number()
     .transform((val, orig) => (orig === '' ? undefined : val))
     .typeError('Not a valid number')
-    .required()
+    .notRequired()
 });
