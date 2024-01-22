@@ -93,7 +93,9 @@ export const PhotoSetup = () => {
     }
   };
 
-  const onSubmit = handleSubmit((data) => {});
+  const onSubmit = handleSubmit((data) => {
+    // TODO - perform post operation
+  });
 
   return (
     <form className="form-validate" onSubmit={onSubmit} noValidate>
@@ -198,6 +200,11 @@ export const PhotoSetup = () => {
                   />
                 </div>
               </div>
+            </div>
+            <div className="col-12 d-flex justify-content-end">
+              <button type="submit" className="btn btn-primary">
+                Submit
+              </button>
             </div>
           </div>
         </div>
