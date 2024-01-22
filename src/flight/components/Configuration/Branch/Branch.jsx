@@ -316,43 +316,42 @@ const Branch = () => {
     },
     {
       field: 'name',
-      headerName: <>Branch Name</>
+      headerName: 'Branch Name'
     },
     {
       field: 'branchCode',
-      headerName: <>Branch Code</>
+      headerName: 'Branch Code'
     },
     {
       field: 'shortName',
-      headerName: <>Short Name</>
+      headerName: 'Short Name'
     },
     {
       field: 'currency',
-      headerName: <>Currency</>
+      headerName: 'Currency'
     },
     {
       field: 'companyName',
-      headerName: <>Company Name</>
+      headerName: 'Company Name'
     },
     {
       field: 'organizationName',
-      headerName: <>Organization Name</>
+      headerName: 'Organization Name'
     },
     {
-      field: 'email',
-      headerName: <>Email</>
+      field: 'email'
     },
     {
       field: 'notificationEmail',
-      headerName: <>Notification Email</>
+      headerName: 'Notification Email'
     },
     {
       field: 'contactnumber',
-      headerName: <>Contact Number</>
+      headerName: 'Contact Number'
     },
     {
       field: 'facebookUrl',
-      headerName: <>Facebook</>,
+      headerName: 'Facebook',
       renderCell: ({ value }) => {
         return value ? (
           <a
@@ -370,7 +369,7 @@ const Branch = () => {
     },
     {
       field: 'instagramUrl',
-      headerName: <>Instagram</>,
+      headerName: 'Instagram',
       renderCell: ({ value }) => {
         return value ? (
           <a
@@ -388,7 +387,7 @@ const Branch = () => {
     },
     {
       field: 'youTubeUrl',
-      headerName: <>Youtube</>,
+      headerName: 'Youtube',
       renderCell: ({ value }) => {
         return value ? (
           <a
@@ -406,7 +405,7 @@ const Branch = () => {
     },
     {
       field: 'address',
-      headerName: <>Address</>,
+      headerName: 'Address',
       renderCell: ({ value }) => {
         return value ? (
           <p className="m-0">{value.slice(0, 10) + '...'}</p>
@@ -418,7 +417,7 @@ const Branch = () => {
 
     {
       field: 'isActive',
-      headerName: <>status</>,
+      headerName: 'Status',
       renderCell: ({ row }) => {
         return row.isActive ? (
           <div className="d-flex align-items-center">
