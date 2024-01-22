@@ -3,42 +3,49 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
+import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../../../common/components/FormComponents/TextAreaInputController';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { validateEmail } from '../../../../utilities/validationUtils';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
-import BranchTable from './BranchTable';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import useFlightCreate from '../../../hooks/useFlightCreate';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
 
 const Branch = () => {
   const [branchId, setBranchId] = useState('');
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
-  const [singleBranch, setSingleBranch] = useState({});
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
   const [orgId, setOrgId] = useState('');
 
   //getting branch data
   const {
     isLoading: allBranchLoading,
     refetch,
-    data: allBranch
+    data: { data: allBranch } = {}
   } = useQuery(
     [
       `/api/Branch/GetAll?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`
     ],
     {
-      onSuccess: ({ data = {} }) => {
+      onSuccess: (data) => {
         rollbackPageByRecords(data?.totalRecords);
       }
     }
   );
 
   //get by id Data
-  const { refetch: singleDataRefetch } = useQuery(
+  const { data: { data: singleBranch } = {} } = useQuery(
     [`/api/Branch/Get/${branchId}`],
 
     {
@@ -46,10 +53,6 @@ const Branch = () => {
       cacheTime: 0,
       onSuccess: ({ data }) => {
         setFormValues(data);
-      },
-      onError: (error) => {
-        console.log(error);
-        toast.error(error.response.data.message);
       }
     }
   );
@@ -138,7 +141,6 @@ const Branch = () => {
       onSuccess: () => {
         reset();
         refetch();
-        setSingleBranch(null);
       }
     }
   );
@@ -155,15 +157,13 @@ const Branch = () => {
       }
     });
 
+  const handleFormReset = () => {
+    setBranchId(null);
+    reset();
+  };
+
   // Module submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    formState: { errors }
-  } = useForm({
+  const { handleSubmit, setValue, setFocus, reset, control } = useForm({
     mode: 'all',
     resolver: yupResolver(branch_schema)
   });
@@ -201,11 +201,261 @@ const Branch = () => {
     });
   };
 
-  // branch update handler
-  const branchUpdateHandler = (data) => {
-    reset();
-    setBranchId(data);
+  const formInputs = [
+    {
+      name: 'name',
+      label: 'Branch Name',
+      required: true,
+      inputProps: {
+        placeholder: 'Enter Branch Name'
+      }
+    },
+    {
+      name: 'contactnumber',
+      label: 'Contact Number'
+    },
+    {
+      name: 'organizationId',
+      label: 'Organization Name',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: organiazation
+      }
+    },
+    {
+      name: 'facebookUrl',
+      label: 'Facebook'
+    },
+    {
+      name: 'companyId',
+      label: 'Company Name',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: company
+      }
+    },
+    {
+      name: 'instagramUrl',
+      label: 'Instagram'
+    },
+    {
+      name: 'email',
+      required: true,
+      inputProps: {
+        type: 'email'
+      }
+    },
+    {
+      name: 'youTubeUrl',
+      label: 'Youtube'
+    },
+    {
+      name: 'branchCode'
+    },
+    {
+      name: 'notificationEmail'
+    },
+    {
+      name: 'shortName'
+    },
+    {
+      name: 'currencyInformationId',
+      label: 'Currency',
+      controller: SelectInputController,
+      inputProps: {
+        options: currency
+      }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active'
+      }
+    },
+    {
+      name: 'address',
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 2
+      }
+    }
+  ];
+
+  const { mutate: branchDeleteMutate, isLoading: branchDeleteLoading } =
+    useFlightDelete({
+      endpoint: `/api/Branch/Delete`,
+      onSuccess: (response) => {
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
+        refetch();
+        reset();
+      }
+    });
+
+  // delete handler
+  const deleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          branchDeleteMutate(id);
+        }
+      });
+    }
   };
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center sticky-col-left',
+      bodyClasses: 'text-center fw-bold sticky-col-left',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'name',
+      headerName: <>Branch Name</>
+    },
+    {
+      field: 'branchCode',
+      headerName: <>Branch Code</>
+    },
+    {
+      field: 'shortName',
+      headerName: <>Short Name</>
+    },
+    {
+      field: 'currency',
+      headerName: <>Currency</>
+    },
+    {
+      field: 'companyName',
+      headerName: <>Company Name</>
+    },
+    {
+      field: 'organizationName',
+      headerName: <>Organization Name</>
+    },
+    {
+      field: 'email',
+      headerName: <>Email</>
+    },
+    {
+      field: 'notificationEmail',
+      headerName: <>Notification Email</>
+    },
+    {
+      field: 'contactnumber',
+      headerName: <>Contact Number</>
+    },
+    {
+      field: 'facebookUrl',
+      headerName: <>Facebook</>,
+      renderCell: ({ value }) => {
+        return value ? (
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to facebook
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          'N/A'
+        );
+      }
+    },
+    {
+      field: 'instagramUrl',
+      headerName: <>Instagram</>,
+      renderCell: ({ value }) => {
+        return value ? (
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to instagram
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          'N/A'
+        );
+      }
+    },
+    {
+      field: 'youTubeUrl',
+      headerName: <>Youtube</>,
+      renderCell: ({ value }) => {
+        return value ? (
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to youTube
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          'N/A'
+        );
+      }
+    },
+    {
+      field: 'address',
+      headerName: <>Address</>,
+      renderCell: ({ value }) => {
+        return value ? (
+          <p className="m-0">{value.slice(0, 10) + '...'}</p>
+        ) : (
+          'N/A'
+        );
+      }
+    },
+
+    {
+      field: 'isActive',
+      headerName: <>status</>,
+      renderCell: ({ row }) => {
+        return row.isActive ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Active
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> Inactive
+          </div>
+        );
+      }
+    },
+
+    {
+      field: 'action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <button
+            className="btn btn-primary shadow btn-xs sharp me-1"
+            title="Assign to me"
+            disabled={branchId === row?.id}
+            onClick={() => setBranchId(row?.id)}>
+            <i className="fas fa-edit"></i>
+          </button>
+          <button
+            className="btn btn-danger shadow btn-xs sharp me-1"
+            title="Archive"
+            disabled={branchDeleteLoading}
+            onClick={() => deleteHandler(row?.id)}>
+            <i className="fa fa-trash"></i>
+          </button>
+        </div>
+      )
+    }
+  ];
 
   return (
     <Fragment>
@@ -231,394 +481,16 @@ const Branch = () => {
                   action="#"
                   method="post"
                   onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      {/* Branch Name */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-branchName">
-                          Branch Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-branchName"
-                            name="val-branchName"
-                            placeholder="Enter branch name"
-                            {...register('name')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Organization Name */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-organizationId">
-                          Organization Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-organizationId"
-                            name="val-organizationId"
-                            {...register('organizationId')}
-                            onChange={(e) => setOrgId(e.target.value)}>
-                            <option value={''} hidden>
-                              Please select organization
-                            </option>
-                            {organiazation?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-                      {/* Company Name */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-companyId">
-                          Company Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-companyId"
-                            name="val-companyId"
-                            {...register('companyId')}>
-                            <option value={''} hidden>
-                              Please select company
-                            </option>
-                            {company?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.companyId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Email */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-email">
-                          Email
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="email"
-                            className="form-control"
-                            id="val-email"
-                            name="val-email"
-                            placeholder="Enter email address"
-                            {...register('email')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.email?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Branch Code  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-branchCode">
-                          Branch Code
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-branchCode"
-                            name="val-branchCode"
-                            placeholder="Enter branch code"
-                            {...register('branchCode')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.branchCode?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Short Name */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-shortName">
-                          Short Name
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-shortName"
-                            name="val-shortName"
-                            placeholder="Enter branch code"
-                            {...register('shortName')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.shortName?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Currency */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-currencyInformationId">
-                          Currency
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-currencyInformationId"
-                            name="val-currencyInformationId"
-                            {...register('currencyInformationId')}>
-                            <option value={''} hidden>
-                              Please select one
-                            </option>
-                            {currency?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-                      {/* status  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isActive">
-                          Status
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id="isActive"
-                              {...register('isActive')}
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="isActive">
-                              Active
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* Contact No */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-contactNo">
-                          Contact No
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-contactNo"
-                            name="val-contactNo"
-                            placeholder="Enter Contact Number"
-                            {...register('contactnumber')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.contactnumber?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Facebook */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-facebook">
-                          Facebook
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-facebook"
-                            name="val-facebook"
-                            placeholder="Enter Facebook url"
-                            {...register('facebookUrl')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.facebookUrl?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Instagram */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-instagram">
-                          Instagram
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-instagram"
-                            name="val-instagram"
-                            placeholder="Enter instagram url"
-                            {...register('instagramUrl')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.instagramUrl?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* YouTube */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-youtube">
-                          YouTube
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-youtube"
-                            name="val-youtube"
-                            placeholder="Enter youtube url"
-                            {...register('youTubeUrl')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.youTubeUrl?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Notification Email */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-notificationEmail">
-                          Notification Email
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-notificationEmail"
-                            name="val-notificationEmail"
-                            placeholder="Enter notification email"
-                            {...register('notificationEmail')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.notificationEmail?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Address */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-address">
-                          Address
-                        </label>
-                        <div className="col-lg-6">
-                          <textarea
-                            className="form-txtarea form-control  no-resize"
-                            id="val-address"
-                            name="val-address"
-                            rows="3"
-                            placeholder="Write address here..."
-                            {...register('address')}></textarea>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.address?.message}
-                            </p>
-                          )}
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.address?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* action  */}
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!branchId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={branchLoading}>
-                              {branchLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={branchUpdateLoading}>
-                              {branchUpdateLoading ? 'Updating...' : 'Update'}
-                            </button>
-                          )}
-                          {branchId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                singleDataRefetch();
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setBranchId('');
-                            }}
-                            className="btn btn-danger">
-                            {branchId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+                  <SimpleFormActions
+                    onFormReset={handleFormReset}
+                    onUpdateReset={() => setFormValues(singleBranch)}
+                    isUpdating={!!branchId}
+                    isLoading={branchLoading || branchUpdateLoading}
+                  />
                 </form>
               </div>
             </div>
@@ -631,16 +503,15 @@ const Branch = () => {
               <TableSearchBar />
             </div>
             <div className="card-body">
-              <BranchTable
-                allBranch={allBranch}
-                dataLoading={allBranchLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                updateHandler={branchUpdateHandler}
-                refetch={refetch}
-                reset={reset}
+              <CustomTable
+                columns={tableColumns}
+                data={allBranch?.data}
+                tableLoading={allBranchLoading}
+              />
+
+              <TablePagination
+                totalPages={allBranch?.totalPages}
+                totalRecords={allBranch?.totalRecords}
               />
             </div>
           </div>
