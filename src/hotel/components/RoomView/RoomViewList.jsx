@@ -1,19 +1,18 @@
-import React, { Fragment, useEffect, useState } from 'react';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
+import React, { Fragment } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
 import { TableLoaderSkeleton } from '../../../tour/components/common/table';
-import { CustomVisaTableClient } from '../../../visa/components/common/CustomVisaTableClient';
-import { useHotelPost, useHotelQuery } from '../../api/hotelQueryClient';
+import { useHotelQuery } from '../../api/hotelQueryClient';
 import {
   DeleteAction,
   EditAction
 } from '../../../shared/components/table/CustomTableActions';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 const RoomViewList = () => {
   const columnHelper = createColumnHelper();
   const navigate = useNavigate();
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const {
     data: roomViewList,
@@ -21,17 +20,6 @@ const RoomViewList = () => {
     refetch: roomViewListRefetch
   } = useHotelQuery(['roomViewList'], '/roomViews', {
     onSuccess: (data) => {}
-  });
-
-  const {
-    mutate,
-    data: searchData,
-    isLoading
-  } = useHotelPost(`/roomViews/search`, {
-    isDisableToaster: true,
-    onSuccess: (res) => {
-      if (!res) return;
-    }
   });
 
   const roomViewListAction = (row) => {
@@ -104,13 +92,9 @@ const RoomViewList = () => {
     })
   ];
 
-  useEffect(() => {
-    roomViewListRefetch();
-  }, []);
-
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Room View List'}
         motherMenu="hotel service"
         pageContent={'Room View List : Room View'}
@@ -124,9 +108,9 @@ const RoomViewList = () => {
         </button>
       </div>
 
-      <CustomVisaTableClient
+      <CustomTable
         columns={RoomViewColumns}
-        data={searchData?.data ? searchData?.data : roomViewList}
+        data={roomViewList}
         title="Room View List"
       />
     </Fragment>
