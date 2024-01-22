@@ -2,13 +2,13 @@ import React, { Fragment } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
 import { TableLoaderSkeleton } from '../../../tour/components/common/table';
-import { CustomVisaTableClient } from '../../../visa/components/common/CustomVisaTableClient';
 import { useHotelQuery } from '../../api/hotelQueryClient';
 import {
   DeleteAction,
   EditAction
 } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 
 const RoomViewList = () => {
   const columnHelper = createColumnHelper();
@@ -108,7 +108,7 @@ const RoomViewList = () => {
         </button>
       </div>
 
-      <CustomVisaTableClient
+      <CustomTable   
         columns={RoomViewColumns}
         data={roomViewList}
         title="Room View List"
