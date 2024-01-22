@@ -1,4 +1,3 @@
-import { DevTool } from '@hookform/devtools';
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
@@ -110,16 +109,21 @@ export const PhotoSetup = () => {
               </p>
             </div>
 
-            <div className="col-12 border border-rounded p-3">
-              <Tags
-                type="room"
-                inputName="roomType"
-                typeArray={mockRoomTypeList}
-                imageArray={roomImages}
-                setValue={setValue}
-                deleteFn={deleteByType}
-              />
-            </div>
+            {Object.keys(roomImages).find(
+              (key) =>
+                Array.isArray(roomImages[key]) && roomImages[key].length > 0
+            ) ? (
+              <div className="col-12 border border-rounded p-3">
+                <Tags
+                  type="room"
+                  inputName="roomType"
+                  typeArray={mockRoomTypeList}
+                  imageArray={roomImages}
+                  setValue={setValue}
+                  deleteFn={deleteByType}
+                />
+              </div>
+            ) : null}
 
             <div className="col-12">
               <div className="row border border-rounded p-3">
@@ -149,16 +153,22 @@ export const PhotoSetup = () => {
               </div>
             </div>
 
-            <div className="col-12 border border-rounded p-3">
-              <Tags
-                type="category"
-                inputName="photoCategory"
-                typeArray={mockImageCategoryList}
-                imageArray={categoryImages}
-                setValue={setValue}
-                deleteFn={deleteByType}
-              />
-            </div>
+            {Object.keys(categoryImages).find(
+              (key) =>
+                Array.isArray(categoryImages[key]) &&
+                categoryImages[key].length > 0
+            ) ? (
+              <div className="col-12 border border-rounded p-3">
+                <Tags
+                  type="category"
+                  inputName="photoCategory"
+                  typeArray={mockImageCategoryList}
+                  imageArray={categoryImages}
+                  setValue={setValue}
+                  deleteFn={deleteByType}
+                />
+              </div>
+            ) : null}
 
             <div className="col-12">
               <div className="row border border-rounded p-3">
@@ -190,8 +200,6 @@ export const PhotoSetup = () => {
           </div>
         </div>
       </div>
-
-      <DevTool control={control} placement="bottom-left" />
     </form>
   );
 };
@@ -207,7 +215,7 @@ function Tags({
   return (
     <div className="d-flex gap-4 flex-wrap">
       {Object.keys(imageArray).map((key) =>
-        Array.isArray(imageArray[key]) ? (
+        Array.isArray(imageArray[key]) && imageArray[key].length > 0 ? (
           <div
             className="border border-rounded d-flex align-items-center user-select-none"
             key={key}>
