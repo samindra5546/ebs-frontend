@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
@@ -54,9 +54,14 @@ export const RoomViewCreation = () => {
       }
     }
   });
+  useEffect(() => {
+    if (state?.data?.id) {
+      setRoomViewId(state?.data?.id);
+    }
+  }, [isEditMode, state]);
 
   const onSubmit = (formValues) => {
-    if (roomViewId) {
+    if (roomViewId || state?.data?.id) {
       hotelPutMutation({
         id: roomViewId,
         ...formValues
