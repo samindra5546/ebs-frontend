@@ -11,6 +11,8 @@ import Select from 'react-select';
 import CustomAttachment from '../custom/CustomAttachment';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import { allowOnlyIntegerNumber } from './../../../accounting/utils/commonFunc';
+import usePost from '../../hooks/usePost';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'reviewDate' },
@@ -44,6 +46,18 @@ const data = [
 
 export default function RequisitionCreateOrUpdate({ formFields }) {
   const [showModal, setShowModal] = useState(false);
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // post-req-on-success-callback
+  const onSuccess = (message) => {
+    console.log('message: ', message);
+    return; 
+    notifySuccess(message);
+    // reset();
+    refetchAllRequisitionData();
+    // closebtn();
+  };
 
   // data fetching
   const {
@@ -51,8 +65,11 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
     isLoading: currencyDropdownLoading
   } = useGET({
     apiEndpoint: API.GET_CURRENCY_INFORMATION_DROPDOWN__URL
-  })
+  });
 
+  // data mutation
+  const {mutate, isLoading: submitRequisition} = usePost(API.CREATE_REQUISITION__URL, onSuccess);
+  
   const _options = [
     { id: 1, name: 'mehedi.nabil@gmail.com', code: 'mng' },
     { id: 2, name: 'mehedi.nabil@technonext.com', code: 'mnt' },
@@ -96,7 +113,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
 
   // submit form
   function onSubmit(data) {
-    console.log('data: ', data);
+    mutate(data);
   }
 
   // reset form

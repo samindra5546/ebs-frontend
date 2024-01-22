@@ -6,6 +6,9 @@ import DashboardQuickInfo from '../components/requisition-dashboard/DashboardQui
 import CommonTable from '../../accounting/components/common/CommonTable';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
+import useGET from '../hooks/useGet';
+import { API } from '../api/endpoints';
+import { formatDatewithMonth } from '../../utilities/dateFormatter';
 
 const quickItemList = [
   { id: 1, label: "To be approved", value: '05' },
@@ -14,14 +17,14 @@ const quickItemList = [
 ];
 
 const headings = [
-  { label: 'Date of requisition', className: "", key: 'dateOfRequisition' },
-  { label: 'Requisition ID', className: "", key: 'requisitionId' },
+  { label: 'Date of requisition', className: "", key: 'requisitionDate', render: (value) => formatDatewithMonth(value) },
+  { label: 'Requisition ID', className: "", key: 'requisitionCode' },
   { label: 'Requested By', className: "", key: 'requestedBy' },
   { label: 'Department', className: "", key: 'department' },
   { label: 'Approved By', className: "", key: 'approvedBy' },
   { label: 'Approver Email', className: "", key: 'approverEmail' },
   { label: 'Priority', className: "", key: 'priority' },
-  { label: 'In Amount', className: "", key: 'amount' },
+  { label: 'In Amount', className: "", key: 'totalAmount' },
 ];
 
 function RequisitionDashboard() {
@@ -30,6 +33,8 @@ function RequisitionDashboard() {
   // states
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const searchFields = [
     // request id
@@ -118,7 +123,6 @@ function RequisitionDashboard() {
     },
   ];
 
-
   // actions
   const actionIcons = [
     {
@@ -134,6 +138,16 @@ function RequisitionDashboard() {
       tooltip: 'Delete'
     }
   ];
+
+  // data fetching
+  
+  const {data: allRequisitionData, isLoading: loadingRequisionData, refetch: refetchAllRequisitionData} = useGET({
+    apiEndpoint: API.GET_ALL_REQUISITION__URL,
+    queryParams: {
+      pageSize,
+      pageNumber: pageNo
+    }
+  })
 
   return (
     <Fragment>
@@ -172,7 +186,7 @@ function RequisitionDashboard() {
             <div className="card-body">
               <CommonTable
                 headings={headings}
-                data={[]}
+                data={allRequisitionData?.data}
                 actionIcons={actionIcons}
                 page={0}
                 size={0}
