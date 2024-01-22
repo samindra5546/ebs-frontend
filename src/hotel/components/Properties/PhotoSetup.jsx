@@ -117,6 +117,7 @@ export const PhotoSetup = () => {
                 <Tags
                   type="room"
                   inputName="roomType"
+                  currentInputValue={roomType}
                   typeArray={mockRoomTypeList}
                   imageArray={roomImages}
                   setValue={setValue}
@@ -162,6 +163,7 @@ export const PhotoSetup = () => {
                 <Tags
                   type="category"
                   inputName="photoCategory"
+                  currentInputValue={photoCategory}
                   typeArray={mockImageCategoryList}
                   imageArray={categoryImages}
                   setValue={setValue}
@@ -207,28 +209,37 @@ export const PhotoSetup = () => {
 function Tags({
   type = '',
   inputName = '',
+  currentInputValue = null,
   typeArray = [],
   imageArray = [],
   setValue = () => {},
   deleteFn = () => {}
 }) {
   return (
-    <div className="d-flex gap-4 flex-wrap">
+    <div className="d-flex gap-3 flex-wrap">
       {Object.keys(imageArray).map((key) =>
         Array.isArray(imageArray[key]) && imageArray[key].length > 0 ? (
           <div
-            className="border border-rounded d-flex align-items-center user-select-none"
+            className="border border-rounded rounded overflow-hidden d-flex align-items-center user-select-none"
             key={key}>
             <div
-              className="px-2 d-flex align-items-center gap-2 h-100"
+              className={`px-2 d-flex align-items-center gap-2 h-100 ${
+                currentInputValue === key ? 'bg-primary' : ''
+              }`}
               role="button"
               onClick={() => setValue(inputName, key)}>
               <span
-                className="bg-light rounded-circle d-flex justify-content-center align-items-center"
-                style={{ width: '1.5rem', height: '1.5rem' }}>
+                className={`rounded-circle d-flex justify-content-center align-items-center ${
+                  currentInputValue === key ? 'bg-white' : 'bg-light'
+                }`}
+                style={{
+                  width: '1.4rem',
+                  height: '1.4rem',
+                  fontSize: '0.8rem'
+                }}>
                 {imageArray[key].length}
               </span>
-              <span>
+              <span className={currentInputValue === key ? 'text-white' : ''}>
                 {
                   typeArray?.find(
                     (roomType) => roomType?.value === parseInt(key)
@@ -237,8 +248,12 @@ function Tags({
               </span>
             </div>
             <span
-              className="p-2 bg-danger text-white"
-              style={{ fontSize: '0.7rem' }}
+              className="py-2 bg-danger text-white"
+              style={{
+                fontSize: '0.7rem',
+                paddingLeft: '0.7rem',
+                paddingRight: '0.7rem'
+              }}
               role="button"
               onClick={() => deleteFn(type, key)}>
               <i className="fa-solid fa-x"></i>
