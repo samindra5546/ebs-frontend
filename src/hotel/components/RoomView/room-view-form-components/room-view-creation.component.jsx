@@ -37,16 +37,9 @@ export const RoomViewCreation = () => {
     resolver: yupResolver(schema)
   });
 
-  // const setFormFunction = (item) => {
-  //   setValue('name', item.name);
-  //   setValue('description', item.description);
-  //   setValue('isActive', item.isActive);
-  // };
-  console.log(init, 'init');
   const { mutate: hotelPostMutation } = useHotelPost(`/roomViews`, {
     onSuccess: (res) => {
       if (res) {
-        console.log(res?.data?.data?.id, '777');
         setRoomViewId(res?.data?.data?.id);
         setInit(res.data.data);
         setIsEditMode(true);
@@ -57,7 +50,6 @@ export const RoomViewCreation = () => {
     onSuccess: (res) => {
       if (res?.data) {
         setRoomViewId(res?.data?.data?.id);
-
         setInit(res.data.data);
       }
     }
@@ -79,7 +71,7 @@ export const RoomViewCreation = () => {
       <>
         <PageTitle
           activeMenu={
-            !state?.data?.id
+            !state?.data?.id && !roomViewId
               ? 'hotel-room-view-list / Room View Creation'
               : 'hotel-room-view-list / Room View Update'
           }
