@@ -62,7 +62,6 @@ const CustomDatePicker = ({
     !date ? null : typeof date === 'string' ? new Date(date) : date;
 
   const handleChange = (date, handler) => {
-    console.log({ date });
     handler(
       !isRangePicker
         ? formatDate(date)
