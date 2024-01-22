@@ -149,6 +149,17 @@ export const PhotoSetup = () => {
               </div>
             </div>
 
+            <div className="col-12 border border-rounded p-3">
+              <Tags
+                type="category"
+                inputName="photoCategory"
+                typeArray={mockImageCategoryList}
+                imageArray={categoryImages}
+                setValue={setValue}
+                deleteFn={deleteByType}
+              />
+            </div>
+
             <div className="col-12">
               <div className="row border border-rounded p-3">
                 <div className="col-lg-6 d-flex flex-column gap-3">
@@ -233,9 +244,10 @@ function Tags({
 
 function ImageDisplay({ type, images, index, deleteFn }) {
   return (
-    <div className="d-flex gap-4 flex-wrap py-4">
-      {Array.isArray(images[index]) && images[index].length > 0
-        ? images[index].map((file) => (
+    <>
+      {Array.isArray(images[index]) && images[index].length > 0 ? (
+        <div className="d-flex gap-4 flex-wrap py-4">
+          {images[index].map((file) => (
             <div
               key={file?.path}
               className="position-relative"
@@ -267,9 +279,10 @@ function ImageDisplay({ type, images, index, deleteFn }) {
                 <i className="fa-solid fa-x"></i>
               </div>
             </div>
-          ))
-        : null}
-    </div>
+          ))}
+        </div>
+      ) : null}
+    </>
   );
 }
 
