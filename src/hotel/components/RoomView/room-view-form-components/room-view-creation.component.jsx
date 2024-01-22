@@ -3,10 +3,10 @@ import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
-import { CustomInput } from '../../../../tour/components/hook-form-components';
 import { useHotelPost, useHotelPut } from '../../../api/hotelQueryClient';
 import { schema } from './room-view-form-validation.';
 import PageTitle from '../../../../shared/components/Pagetitle';
+import CustomInput from '../../../../shared/hook-form-components/CustomInput';
 
 export const RoomViewCreation = () => {
   const { state } = useLocation();

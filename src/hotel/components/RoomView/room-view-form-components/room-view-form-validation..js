@@ -1,5 +1,4 @@
 import * as yup from 'yup';
-import { configs } from '../../../../tour/tour-configs/config';
 
 export const defaultValues = {
   isActive: false,
