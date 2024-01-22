@@ -5,7 +5,7 @@ import InvoiceTitleHeader from '../Components/InvoiceTitleHeader';
 
 const CustomInvoice = ({ invoiceData = {} }) => {
   return (
-    <div className="py-3 ticket-inv-container px-3">
+    <div className="py-3 ticket-invoice-container px-3">
       <HeaderInfo reportName="Invoice" invoiceData={invoiceData} />
 
       <div className="ticket-dash-line"></div>
@@ -18,8 +18,8 @@ const CustomInvoice = ({ invoiceData = {} }) => {
 
       <InvoiceTitleHeader buttonName="Cost Components" />
 
-      <div className="mt-3 fare-table-container">
-        <div className="row">
+      <div className="mt-3 ticket-card-container">
+        <div className="row custom-ticket-table">
           <div className="col-4 border-right-dashed top-semicircle-border bottom-semicircle-border">
             <Table borderless>
               <thead>
@@ -46,14 +46,14 @@ const CustomInvoice = ({ invoiceData = {} }) => {
                     <b>Item Description</b>
                   </th>
                   <th className="text-end">
-                    <b className="th-b-pad-rig">Amount (৳)</b>
+                    <b>Total (৳)</b>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>{invoiceData?.remarks}</td>
-                  <td className="text-end td-pad-rig">
+                  <td className="text-end">
                     <p className="mb-0">
                       {invoiceData?.otherCharge?.toLocaleString('en-IN') ?? 0}
                     </p>
@@ -61,13 +61,15 @@ const CustomInvoice = ({ invoiceData = {} }) => {
                 </tr>
                 <tr>
                   <td></td>
-                  <td className=" fare-table-header">
+                  <td className="table-cell-header">
                     <div className="d-flex justify-content-between">
                       <p className="m-0">
                         <b>Grand Total</b>
                       </p>
                       <p className="m-0">
-                        {invoiceData?.ammount?.toLocaleString('en-IN') ?? 0}
+                        <strong>
+                          {invoiceData?.ammount?.toLocaleString('en-IN') ?? 0}
+                        </strong>
                       </p>
                     </div>
                   </td>

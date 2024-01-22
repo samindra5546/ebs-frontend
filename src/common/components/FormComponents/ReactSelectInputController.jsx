@@ -28,7 +28,7 @@ const ReactSelectInputController = ({
             ? value
             : {
                 id: value,
-                name: options.find((o) => o?.[valueKey] === value)?.name
+                name: options?.find((o) => o?.[valueKey] === value)?.name
               };
         }, [isMulti, value, options]);
 
