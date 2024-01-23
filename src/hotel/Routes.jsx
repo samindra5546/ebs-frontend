@@ -4,10 +4,12 @@ const FacilityType = lazy(() => import('./pages/FacilityType'));
 const FacilityTypeList = lazy(() =>
   import('./components/FacilityType/FacilityTypeList')
 );
+const HotelPropertiesSetup = lazy(() => import('./pages/HotelPropertiesSetup'));
 const LocationList = lazy(() =>
   import('./components/Location/HotelLocationList')
 );
-const HotelPropertiesSetup = lazy(() => import('./pages/HotelPropertiesSetup'));
+const ChildPolicy = lazy(() => import('./pages/ChildPolicy'));
+const ChildPolicyList = lazy(() => import('./pages/ChildPolicyList'));
 
 const HotelRoutes = [
   {
@@ -33,6 +35,14 @@ const HotelRoutes = [
   {
     path: '/hotel-facility-type-list',
     element: <FacilityTypeList />
+  },
+  {
+    path: 'hotel-child-policy',
+    element: <ChildPolicy />
+  },
+  {
+    path: 'hotel-child-policy-list',
+    element: <ChildPolicyList />
   }
 ];
 
