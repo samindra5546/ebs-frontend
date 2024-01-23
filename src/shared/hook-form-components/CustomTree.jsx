@@ -70,7 +70,7 @@ const CustomTree = ({
   };
 
   return (
-    <div className="row justify-content-between align-items-center">
+    <div className={`row`}>
       {!hideLabel && (
         <div className={'col-lg-12'}>
           <FormLabel title={label} id={name} required={isRequired} />
