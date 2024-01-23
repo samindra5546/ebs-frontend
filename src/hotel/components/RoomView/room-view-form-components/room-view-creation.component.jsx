@@ -7,6 +7,7 @@ import { useHotelPost, useHotelPut } from '../../../api/hotelQueryClient';
 import { schema } from './room-view-form-validation.';
 import PageTitle from '../../../../shared/components/Pagetitle';
 import CustomInput from '../../../../shared/hook-form-components/CustomInput';
+import { CustomCheck } from '../../../../shared/hook-form-components';
 
 export const RoomViewCreation = () => {
   const { state } = useLocation();
@@ -119,24 +120,16 @@ export const RoomViewCreation = () => {
                       htmlFor="isActive">
                       Status
                     </label>
-                    <div className="col-lg-6 form-check form-switch">
-                      <input
-                        defaultChecked={
-                          getValues('isActive') != undefined
-                            ? getValues('isActive')
-                            : true
-                        }
-                        className="form-check-input"
-                        type="checkbox"
-                        role="switch"
-                        id="isActive"
-                        {...register('isActive')}
+                    <div className="col-lg-6">
+                      <CustomCheck
+                        name="isActive"
+                        control={control}
+                        label="Status"
+                        options={[
+                          { label: 'Active', value: true },
+                          { label: 'Inactive', value: false }
+                        ]}
                       />
-                      <label
-                        htmlFor="isActive"
-                        className="form-check-label mx-2">
-                        {getValues('isActive') == true ? 'Active' : 'Inactive'}
-                      </label>
                     </div>
                   </div>
                 </div>
