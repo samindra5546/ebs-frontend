@@ -20,10 +20,7 @@ export const VisaServiceCreationStepTwo = ({
   const {
     register,
     handleSubmit,
-    setValue,
-    setFocus,
     reset,
-    clearErrors,
     control,
     watch,
     formState: { errors }
@@ -36,7 +33,7 @@ export const VisaServiceCreationStepTwo = ({
   //save visa service mutate
   const {
     mutate: coutryWiseVisaPostMutate,
-    isLoading: coutryWiseVisaPostLoading,
+    isLoading: countryWiseVisaPostLoading
   } = useVisaPost(`/countryWiseVisaService`, {
     onSuccess: (response) => {
       navigate('/country-visa-service', {
@@ -51,31 +48,20 @@ export const VisaServiceCreationStepTwo = ({
   // update visa service mutate
   const {
     mutate: coutryWiseVisaUpdateMutate,
-    isLoading: coutryWiseVisaUpdateLoading
+    isLoading: countryWiseVisaUpdateLoading
   } = useVisaPut(`/countryWiseVisaService/${updatedServiceId}`, {
-    onSuccess: (response) => {
-    }
+    onSuccess: (response) => {}
   });
 
-  const onSubmit = handleSubmit((data) => {
-    
-    setFormData((prevFormData) => {
-      const updatedData = {
-        ...prevFormData,
-        ...data
-      };
+  const onSubmit = (data) => {
+    const dataObj = { ...formData, ...data };
 
-      const { inheritFrom, ...newObj } = updatedData;
+    const { inheritFrom, ...newObj } = dataObj;
 
-      {
-        !state
-          ? !coutryWiseVisaPostLoading && coutryWiseVisaPostMutate(newObj)
-          : !coutryWiseVisaUpdateLoading && coutryWiseVisaUpdateMutate(newObj);
-      }
-
-      return updatedData;
-    });
-  });
+    !state
+      ? !countryWiseVisaPostLoading && coutryWiseVisaPostMutate(newObj)
+      : !countryWiseVisaUpdateLoading && coutryWiseVisaUpdateMutate(newObj);
+  };
 
   useEffect(() => {
     setUpdatedServiceId(state?.inheritFromId);
@@ -88,7 +74,7 @@ export const VisaServiceCreationStepTwo = ({
       <div className="card-header">
         <h4 className="card-title">Visa Guidelines</h4>
       </div>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit((data) => onSubmit(data))}>
         <div className="card-body">
           <div className="form-validation">
             <div className="row">
@@ -183,21 +169,27 @@ export const VisaServiceCreationStepTwo = ({
                       color: 'black'
                     }}
                     variant="secondary"
-                    type="submit"
+                    type="button"
                     className="px-5"
                     onClick={prevStep}>
                     Previous
                   </Button>
 
-                  {coutryWiseVisaPostLoading || coutryWiseVisaUpdateLoading  ? (
-                    <Button variant="secondary" type="submit" className="px-5">
-                      {state ? 'Updating' : 'Saving'}
-                    </Button>
-                  ) : (
-                    <Button variant="secondary" type="submit" className="px-5">
-                      {state ? 'Update' : 'Save'}
-                    </Button>
-                  )}
+                  <Button
+                    variant="secondary"
+                    type="submit"
+                    className="px-5"
+                    disabled={
+                      countryWiseVisaUpdateLoading || countryWiseVisaPostLoading
+                    }>
+                    {state
+                      ? countryWiseVisaUpdateLoading
+                        ? 'Updating'
+                        : 'Update'
+                      : countryWiseVisaPostLoading
+                        ? 'Saving'
+                        : 'Save'}
+                  </Button>
                 </div>
               </div>
             </div>

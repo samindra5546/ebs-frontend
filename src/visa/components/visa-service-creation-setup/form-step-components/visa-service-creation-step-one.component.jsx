@@ -295,7 +295,7 @@ export const VisaServiceCreationStepOne = ({
                   isRequired
                   name="validity"
                   control={control}
-                  label="Validity (In Days)"
+                  label="Validity"
                   placeholder="Write Validity"
                 />
               </div>
@@ -304,7 +304,7 @@ export const VisaServiceCreationStepOne = ({
                   isRequired
                   name="maxStay"
                   control={control}
-                  label="Maximum Stay (In Days)"
+                  label="Maximum Stay"
                   placeholder="Write Maximum Stay"
                 />
               </div>
