@@ -47,6 +47,19 @@ const DefaultMarkup = () => {
       }
     }
   );
+  //getting single dfault mark up data
+  const { refetch: singleRefetch } = useQuery(
+    [`/api/DefaultMarkup/Get/${markUpId}`],
+    {
+      enabled: !!markUpId,
+      onSuccess: ({ data = {} }) => {
+        setFormValues(data);
+      },
+      onError: (error) => {
+        toast.error(error?.response?.data?.message);
+      }
+    }
+  );
 
   //.........getting Type data.........//data?.discountType
   const { data: { data: type = [] } = {} } = useQuery([
@@ -146,10 +159,8 @@ const DefaultMarkup = () => {
   };
 
   // markup update handler
-  const defaultMarkUpUpdateHandler = (data) => {
-    setMarkUpId(data?.id);
-    setFormValues(data);
-    setSingleMarkUp(data);
+  const defaultMarkUpUpdateHandler = (id) => {
+    setMarkUpId(id);
   };
 
   // submit mark up form
@@ -308,7 +319,7 @@ const DefaultMarkup = () => {
                             <button
                               type="button"
                               onClick={() => {
-                                setFormValues(singleMarkUp);
+                                singleRefetch();
                               }}
                               className="btn btn-info">
                               Reset
@@ -349,6 +360,7 @@ const DefaultMarkup = () => {
                 defaultMarkUpUpdateHandler={defaultMarkUpUpdateHandler}
                 refetch={refetch}
                 reset={reset}
+                markUpId={markUpId}
                 setMarkUpId={setMarkUpId}
               />
             </div>

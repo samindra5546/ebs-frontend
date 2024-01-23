@@ -12,15 +12,19 @@ import TableSearchBar from '../../flight/components/Common/TableComponents/Table
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import { dateFormatter, prettyDateTime } from '../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../utilities/helperUtils';
-import greetingsAPI from '../helpers/greetingsAPI';
-import useGreetingsCreate from '../hooks/useGreetingsCreate';
 import useGreetingsUpdate from '../hooks/useGreetingsUpdate';
+import SendCancelBookingEmail from './SendCancelBookingEmail';
+
+const BOOKING_CANCELED_STATUS = 3;
 
 const GreetingsBookings = () => {
   const { page, size, searchParam } = useUrlPagination();
   const [show, setShow] = useState(false);
   const [queryFilters, setQueryFilters] = useState('');
   const navigate = useNavigate();
+  const [bookingId, setBookingId] = useState(null);
+  const [isCancelBooking, setIsCancelBooking] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   //#region Greetings Booking Queries
   const { data: { data: paymentStatus = [] } = {} } = useQuery([
@@ -31,6 +35,10 @@ const GreetingsBookings = () => {
     id: item?.id,
     name: convertToTitleCase(item?.name)
   }));
+
+  const { data: { data: bookingStatus = [] } = {} } = useQuery([
+    '/api/Booking/GetDropdownForBookingStatus'
+  ]);
 
   const { data: { data: assigneesOptions = [] } = {} } = useQuery([
     '/api/Assignee/DropdownForGreetingAssignees'
@@ -57,6 +65,13 @@ const GreetingsBookings = () => {
       controller: SelectInputController,
       inputProps: {
         options: paymentStatusOptions
+      }
+    },
+    {
+      name: 'BookingStatus',
+      controller: SelectInputController,
+      inputProps: {
+        options: bookingStatus
       }
     }
   ];
@@ -132,12 +147,18 @@ const GreetingsBookings = () => {
       field: 'totalDueAmount'
     },
     {
-      field: 'bookingStatusName',
-      headerName: 'Booking Status'
-    },
-    {
       field: 'paymentStatusName',
       headerName: 'Payment Status',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'bookingStatusName',
+      headerName: 'Booking Status',
+      renderCell: ({ value }) => convertToTitleCase(value)
+    },
+    {
+      field: 'customerStatusName',
+      headerName: 'Customer Status',
       renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
@@ -157,7 +178,11 @@ const GreetingsBookings = () => {
             <button
               className="btn btn-danger shadow btn-xs sharp"
               title="Cancel"
-              onClick={() => handleBookingCancel(row?.id)}>
+              disabled={row?.bookingStatus === BOOKING_CANCELED_STATUS}
+              onClick={() => {
+                handleBookingCancel(row?.id);
+                setBookingId(row?.id);
+              }}>
               <i className="fas fa-times"></i>
             </button>
           </div>
@@ -168,21 +193,26 @@ const GreetingsBookings = () => {
   //#endregion
 
   const { mutateAsync: declineBookingMutationAsync } = useGreetingsUpdate({
-    endpoint: '/api/Booking/GreetingsBookingStatusUpdate',
-    onSuccess: () => refetchAllBookings()
-  });
-
-  const { mutateAsync: emailEticketMutationAsync } = useGreetingsCreate({
-    endpoint: '/api/Email/SendEmail',
-    isMultiPart: true,
-    onSuccess: () => {}
+    endpoint: '/api/Booking/GreetingBookingStatusUpdate',
+    onSuccess: () => {
+      refetchAllBookings();
+      setIsCancelBooking(true);
+      setModalOpen(true);
+    }
   });
 
   const handleBookingCancel = async (id) => {
     if (!id) return;
 
-    const { isConfirmed } = await Swal.fire({
+    const { isConfirmed, value } = await Swal.fire({
       title: 'Do you want to cancel the request?',
+      input: 'text',
+      inputValidator: (result) => !result && 'You need to write something!',
+      inputPlaceholder: 'Type cancel remarks here',
+      inputAttributes: {
+        autocapitalize: 'off'
+      },
+      text: 'Please type cancel remarks',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#9568FF',
@@ -191,36 +221,10 @@ const GreetingsBookings = () => {
       cancelButtonText: 'No'
     });
 
-    if (isConfirmed) {
+    if (isConfirmed && value) {
       await declineBookingMutationAsync({
-        id
-      });
-      await handleDeclineMailSend(id);
-    }
-  };
-
-  const handleDeclineMailSend = async (id) => {
-    if (!id) return;
-
-    try {
-      const { data } = await greetingsAPI(
-        `/api/Email/GetEmailInfoForBookingCancel?bookingId=${id}`
-      );
-
-      const payload = {};
-      payload['subject'] = data?.data?.subject;
-      payload['body'] = data?.data?.htmlBody;
-      payload['to'] = data?.data?.to;
-      payload['cc'] = data?.data?.cc;
-
-      await emailEticketMutationAsync(payload);
-    } catch (error) {
-      Swal.fire({
-        title: 'Something went wrong',
-        text:
-          error?.response?.data?.message ??
-          'Email template not found, Please set the template.',
-        icon: 'error'
+        id: id,
+        cancelRemarks: value
       });
     }
   };
@@ -270,6 +274,17 @@ const GreetingsBookings = () => {
               <TablePagination
                 totalPages={allBookings?.totalPages}
                 totalRecords={allBookings?.totalRecords}
+              />
+
+              <SendCancelBookingEmail
+                bookingId={bookingId}
+                modalOpen={modalOpen}
+                isCancelBooking={isCancelBooking}
+                handleClose={() => {
+                  setBookingId(null);
+                  setModalOpen(false);
+                }}
+                setIsCancelBooking={setIsCancelBooking}
               />
             </div>
           </div>

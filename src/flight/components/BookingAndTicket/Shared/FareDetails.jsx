@@ -1,6 +1,10 @@
 import { getPassengerType } from '../../../helpers/utilities';
 
 const FareDetails = ({ ticket = {} }) => {
+  const segregateChildType =
+    ticket?.eTicketHistoryFareDetails?.some((pax) => pax.type === 'CHD') &&
+    ticket?.eTicketHistoryFareDetails?.some((pax) => pax.type === 'CNN');
+
   return (
     <div className=" table-responsive">
       <table className="table table-borderless table-information">
@@ -18,7 +22,7 @@ const FareDetails = ({ ticket = {} }) => {
             return (
               <tr className="" key={index}>
                 <td>{index + 1}</td>
-                <td>{getPassengerType(fare?.type)}</td>
+                <td>{getPassengerType(fare?.type, segregateChildType)}</td>
                 <td>{fare?.baseSellingPrice?.toLocaleString('en-IN') ?? 0}</td>
                 <td>{fare?.taxSellingPrice?.toLocaleString('en-IN') ?? 0}</td>
                 <td>{fare?.ait?.toLocaleString('en-IN') ?? 0}</td>
@@ -58,6 +62,11 @@ const FareDetails = ({ ticket = {} }) => {
             <td colSpan={5}></td>
             <td>Coupon (-)</td>
             <td>{ticket?.totalCouponAmount?.toLocaleString('en-IN') ?? 0}</td>
+          </tr>
+          <tr className="">
+            <td colSpan={5}></td>
+            <td>Discount (-)</td>
+            <td>{ticket?.totalDiscountAmount?.toLocaleString('en-IN') ?? 0}</td>
           </tr>
           <tr className="">
             <td colSpan={5}></td>

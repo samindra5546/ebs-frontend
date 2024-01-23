@@ -25,6 +25,15 @@ const CRMResolvedRequestsTable = ({ data, dataLoading }) => {
       )
     },
     {
+      field: 'modifiedOn',
+      headerName: <>Resolved Date</>,
+      renderCell: ({ value }) => (
+        <>
+          {dateFormatter(value)} :{timeFormatter(value)}
+        </>
+      )
+    },
+    {
       field: 'email',
       headerName: <>Email</>
     },

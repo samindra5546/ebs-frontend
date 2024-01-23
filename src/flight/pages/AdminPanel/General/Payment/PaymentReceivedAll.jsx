@@ -9,18 +9,20 @@ import ReactSelectInputController from '../../../../../common/components/FormCom
 import DatePickerController from '../../../../../common/components/FormComponents/DatePickerController';
 import AdvanceFilterIcon from '../../../../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import { downloadExcelCsvFile } from '../../../../helpers/downloadExelCsvFile';
+import PaymentEmailModal from '../../../../components/General/Payment/PaymentEmailModal';
+import ExcelCsvDownloadIcon from '../../../../../common/components/DownloadCompoents/ExcelCsvDownloadIcon';
+
+// import { FaFileCsv } from 'react-icons/fa6';
 
 const PaymentReceivedAll = () => {
-  const [downloadTypes] = useState([
-    { id: 'excel', name: 'Excel' },
-    { id: 'csv', name: 'CSV' }
-  ]);
   const [donwloadPayload, setDonwloadPayload] = useState({});
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
     useUrlPagination();
 
   const [queryFilters, setQueryFilters] = useState('');
   const [show, setShow] = useState(false);
+  const [paymentModalShow, setPaymentModalShow] = useState(false);
+  const [bookingRequestId, setBookingRequestId] = useState('');
 
   const handleShow = () => {
     setShow(true);
@@ -28,6 +30,8 @@ const PaymentReceivedAll = () => {
   const handleClose = () => {
     setShow(false);
   };
+  const paymentModalCloseHandler = () => setPaymentModalShow(false);
+  const paymentModalShowHandler = () => setPaymentModalShow(true);
 
   //.........getting payment Date Option Data.........//
   const { data: { data: paymentDateOptionData = [] } = {} } = useQuery([
@@ -133,26 +137,8 @@ const PaymentReceivedAll = () => {
         <div className="card-header flex-wrap">
           <h4 className="card-title">Payment Received All</h4>
           <div className="d-flex gap-2 align-items-center ">
-            <div className="">
-              <select
-                className="form-select"
-                id="downloadType"
-                name="downloadType"
-                disabled={paymentReceivedAllLoading || !paymentReceivedAllData}
-                // {...register('type')}
-                onChange={(e) => {
-                  reportDonwloadhandler(e.target.value);
-                }}>
-                <option value={''} hidden>
-                  Download as
-                </option>
-                {downloadTypes?.map(({ name = '', id = '' }) => (
-                  <option value={id} key={id}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <ExcelCsvDownloadIcon onDownloadHandler={reportDonwloadhandler} />
+
             <TableSearchBar placeholderText={'Enter booking/Request id'} />
             <AdvanceFilterIcon
               show={show}
@@ -176,9 +162,18 @@ const PaymentReceivedAll = () => {
             size={size}
             setSize={setSize}
             refetch={refetchPaymentReceivedAll}
+            modalShowHandler={paymentModalShowHandler}
+            setId={setBookingRequestId}
           />
         </div>
       </div>
+      {!!bookingRequestId && paymentModalShow && (
+        <PaymentEmailModal
+          open={paymentModalShow}
+          handleClose={paymentModalCloseHandler}
+          id={bookingRequestId}
+        />
+      )}
     </>
   );
 };

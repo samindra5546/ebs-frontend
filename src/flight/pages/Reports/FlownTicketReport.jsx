@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -19,11 +19,9 @@ import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 import moment from 'moment';
 import { formatNum } from '../../../utilities/helperUtils';
-import flightAPI from '../../helpers/flightAPI';
-import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 
 const FlownTicketReport = () => {
-  const { page, size } = useUrlPagination();
+  const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   const [apiUrl, setApiUrl] = useState('');
 
@@ -42,23 +40,19 @@ const FlownTicketReport = () => {
   };
 
   //getting report data
-
   const {
-    data: { data: allData = {} } = {},
-    mutate: ticketInfoMutation,
-    isLoading: allDataLoading
-  } = useMutation(
-    (payload) => {
-      const searchQuery = Object.entries(payload)
-        .filter((query = []) => Boolean(query[1]))
-        .map(([key, value]) => `${key}=${value}`)
-        .join('&');
-      return flightAPI(
-        `/api/Report/GetFlownTicketReport?PageNumber=${page}&PageSize=${size}&${searchQuery}`
-      );
-    },
+    isLoading: allDataLoading,
+    data: allData,
+    refetch
+  } = useQuery(
+    [
+      `/api/Report/GetFlownTicketReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
+    ],
     {
-      onError: handleOnErrorValidationMessage
+      enabled: !!apiUrl,
+      onSuccess: ({ data = {} }) => {
+        rollbackPageByRecords(data?.totalRecords);
+      }
     }
   );
 
@@ -96,7 +90,6 @@ const FlownTicketReport = () => {
   });
 
   const onSubmit = (data) => {
-    ticketInfoMutation(data);
     const searchQuery = Object.entries(data)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
@@ -317,7 +310,8 @@ const FlownTicketReport = () => {
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          disabled={apiUrl && allDataLoading}>
+                          disabled={apiUrl && allDataLoading}
+                          onClick={() => allData?.data?.data && refetch()}>
                           {apiUrl && allDataLoading ? 'Searching...' : 'Search'}
                         </button>
                         <button

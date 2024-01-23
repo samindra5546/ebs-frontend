@@ -353,6 +353,7 @@ const BookingRestrictions = () => {
               setSize={setSize}
               updateHandler={(id) => setBookingRestrictionUpdateId(id)}
               refetch={refetchAllRestrictions}
+              bookingRestrictionUpdateId={bookingRestrictionUpdateId}
             />
           </div>
         </div>

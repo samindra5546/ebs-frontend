@@ -4,8 +4,8 @@ import TableSearchBar from '../../../../flight/components/Common/TableComponents
 import CRMAdvanceFilterIcon from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilterIcon';
 import CRMAdvanceFilter from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilter';
 import { useQuery } from '@tanstack/react-query';
-import CRMAllInProgressRequestsTable from '../../../components/CRMAllInProgressRequests/CRMAllInProgressRequestsTable';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import CRMResolvedRequestsTable from '../../../components/CRMResolvedRequests/CRMResolvedRequestsTable';
 
 const CRMResolvedRequests = () => {
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
@@ -22,7 +22,7 @@ const CRMResolvedRequests = () => {
     refetch: refetchAllUnAssignedRequest
   } = useQuery(
     [
-      `/api/Support/GetResolvedRequest?CustomerId=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      `/api/Support/GetResolvedRequest?SupportCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
     ],
     {
       onSuccess: ({ response = {} }) => {
@@ -38,7 +38,7 @@ const CRMResolvedRequests = () => {
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">Resolved Requests List</h4>
           <div className="d-flex gap-2 align-items-center">
-            <TableSearchBar placeholderText={'Enter Customer Id'} />
+            <TableSearchBar placeholderText={'Enter Support Id'} />
             <CRMAdvanceFilterIcon
               show={show}
               handleShow={handleShow}
@@ -53,7 +53,7 @@ const CRMResolvedRequests = () => {
           />
         </div>
         <div className="card-body table-container">
-          <CRMAllInProgressRequestsTable
+          <CRMResolvedRequestsTable
             data={allResolvedRequestsData}
             dataLoading={allResolvedRequestsLoading}
             page={page}

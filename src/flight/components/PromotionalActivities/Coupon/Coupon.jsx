@@ -71,9 +71,10 @@ const Coupon = () => {
     code: yup
       .string()
       .trim()
-      .required('Code is required')
+      .required('Coupon code is required')
       .min(6, 'Coupon code can not be less than 6 characters')
-      .max(200, 'Coupon code can not be more than 200 characters'),
+      .max(200, 'Coupon code can not be more than 200 characters')
+      .matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric'),
     description: yup.string().trim().required('Description is required'),
     defaultPaymentMethodId: yup
       .number()
@@ -90,7 +91,7 @@ const Coupon = () => {
       .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.')
       .min(1, 'Must be greater than zero.')
-      .max(50, 'Must be lower than 50 percent.')
+      .max(50, 'Must be lower than or equal 50 percent.')
       .test({
         name: 'is-decimal',
         message: 'Should have at most two decimal places',
@@ -101,7 +102,7 @@ const Coupon = () => {
       .typeError('The field cannot be left blank.')
       .required('The field cannot be left blank.')
       .min(1, 'Must be greater than zero.')
-      .max(20000, 'Must be lower than 20000 percent.')
+      .max(20000, 'Must be lower than or equal 20000')
       .test({
         name: 'is-decimal',
         message: 'Should have at most two decimal places',
@@ -112,11 +113,11 @@ const Coupon = () => {
       .of(
         yup.object().shape({
           paymentMethodId: yup.number().required(),
-          isCardType: yup.bool().notRequired(),
+          isBank: yup.bool().notRequired(),
           couponBankBinInfos: yup
             .array()
-            .when('isCardType', (value, schema) => {
-              return value[0]
+            .when('isBank', ([isBank], schema) => {
+              return isBank
                 ? schema.min(1, ' Please select at least one bin to proceed')
                 : schema.notRequired();
             })
@@ -143,11 +144,25 @@ const Coupon = () => {
     couponSingleData
   );
 
+  const defaultValues = {
+    validFrom: null,
+    validTo: null,
+    activationStart: null,
+    activationEnd: null,
+    couponPaymentMethods: [{}],
+    maximumDiscountAmount: null,
+    discountRate: null,
+    flightType: null,
+    defaultPaymentMethodId: null,
+    description: '',
+    code: '',
+    isActive: true
+  };
+
   // coupon submit form
   const {
     register,
     handleSubmit,
-    setValue,
     watch,
     setFocus,
     control,
@@ -156,13 +171,7 @@ const Coupon = () => {
   } = useForm({
     mode: 'all',
     resolver: yupResolver(couponSchemaWithDate),
-    defaultValues: {
-      couponPaymentMethods: [
-        {
-          paymentMethodId: ''
-        }
-      ]
-    }
+    defaultValues
   });
 
   // form submit handler
@@ -182,7 +191,7 @@ const Coupon = () => {
       {
         onSuccess: () => {
           refetch();
-          reset();
+          reset(defaultValues);
         }
       }
     );
@@ -195,7 +204,7 @@ const Coupon = () => {
       {
         onSuccess: () => {
           refetch();
-          reset();
+          reset(defaultValues);
           setCouponId('');
         }
       }
@@ -207,38 +216,38 @@ const Coupon = () => {
   ]);
 
   const setFormValues = (data) => {
-    reset();
-    setFocus('code');
-    setValue('code', data.code);
-    setValue('discountRate', `${data.discountRate}`);
-    setValue('maximumDiscountAmount', parseFloat(data.maximumDiscountAmount));
-    setValue('isActive', data.isActive);
-    setValue('defaultPaymentMethodId', `${data.defaultPaymentMethodId}`);
-    setValue('validFrom', data.validFrom);
-    setValue('validTo', data.validTo);
-    setValue('validTo', data.validTo);
-    setValue('activationStart', data.activationStart);
-    setValue('activationEnd', data.activationEnd);
-    setValue('flightType', data.flightType);
-    setValue('description', data.description);
+    reset(defaultValues);
 
-    const methods = data.couponPaymentMethods.map((item) => {
-      return {
-        ...item,
-        couponBankBinInfos: item.couponBankBinInfos.map((bin) => {
-          return paymentMethodBankInfo.find(
-            (item) => item.id === bin.bankBinInfoId
-          );
-        })
-      };
-    });
+    const payload = {
+      validFrom: data?.validFrom,
+      validTo: data?.validTo,
+      activationStart: data?.activationStart,
+      activationEnd: data?.activationEnd,
+      maximumDiscountAmount: data?.maximumDiscountAmount ?? '',
+      discountRate: data?.discountRate || '',
+      flightType: data?.flightType,
+      defaultPaymentMethodId: `${data?.defaultPaymentMethodId || ''}`,
+      description: data?.description,
+      code: data?.code,
+      isActive: data?.isActive,
+      couponPaymentMethods: data?.couponPaymentMethods?.map((method) => {
+        return {
+          paymentMethodId: method?.paymentMethodId || '',
+          couponBankBinInfos: method?.couponBankBinInfos?.map((bin) => {
+            return paymentMethodBankInfo.find(
+              (item) => item.id === bin?.bankBinInfoId
+            );
+          })
+        };
+      })
+    };
 
-    setValue('couponPaymentMethods', methods);
+    reset(payload);
 
     setFocus('code');
     window.scrollTo({
       behavior: 'smooth',
-      top: inputFormRef.current?.offsetTop
+      top: inputFormRef.current?.offsetTop || 0
     });
   };
 
@@ -515,6 +524,28 @@ const Coupon = () => {
                           />
                         </div>
                       </div>
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor="val-description">
+                          Description
+                          <span className="text-danger">&nbsp;*</span>
+                        </label>
+                        <div className="col-lg-6">
+                          <textarea
+                            className="form-control"
+                            id="val-description"
+                            name="val-description"
+                            placeholder="Enter coupon description"
+                            {...register('description')}
+                          />
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.description?.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
                     <div>
@@ -524,8 +555,6 @@ const Coupon = () => {
                       <PaymentTable
                         paymentMethodTypeData={paymentMethodOptions}
                         control={control}
-                        watch={watch}
-                        setValue={setValue}
                       />
                       {!!errors?.couponPaymentMethods?.root && (
                         <p className="text-danger mb-4 mx-2">
@@ -566,7 +595,7 @@ const Coupon = () => {
                           <button
                             type="button"
                             onClick={() => {
-                              reset();
+                              reset(defaultValues);
                               setCouponId('');
                             }}
                             className="btn btn-danger">
@@ -596,6 +625,7 @@ const Coupon = () => {
                 size={size}
                 setSize={setSize}
                 refetch={refetch}
+                couponId={couponId}
                 setCouponId={setCouponId}
               />
             </div>

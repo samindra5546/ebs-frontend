@@ -64,9 +64,8 @@ const CodInquiryCreation = () => {
     })
     .required();
 
-  const { control, handleSubmit, setValue, setFocus, reset } = useValidatedForm(
-    inquiryCreationSchema
-  );
+  const { control, handleSubmit, setValue, setFocus, reset, watch } =
+    useValidatedForm(inquiryCreationSchema);
 
   const { data: { data: airportOptions = [] } = {} } = useQuery([
     '/api/CommonDropdown/GetDropdownForAirportsWithCode'
@@ -157,7 +156,7 @@ const CodInquiryCreation = () => {
       controller: DatePickerController,
       inputProps: {
         dateOnly: true,
-        min: getCurrentDate()
+        min: watch('journeyDate')
       }
     },
     {

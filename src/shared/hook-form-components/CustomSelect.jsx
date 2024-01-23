@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useMemo } from 'react';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import FormLabel from '../components/FormLabel';
@@ -10,29 +10,36 @@ const CustomSelect = ({
   options,
   control,
   placeholder = '',
+  hideLabel = false,
   isRequired = false,
   conditions = {},
   isMultiSelect = false,
   inlineLabel = true,
   handleChange,
+  isOptionDisabled = (option, selectValue) => false,
   handleSearch = (newValue, action) => {},
-  labelCls = '',
-  fieldCls = ''
+  position = '4/8' // 4 columns for label & 8 columns for field
 }) => {
+  const positionValue = useMemo(() => {
+    const arr = position?.split('/');
+    if (arr.length != 2) {
+      arr[1] = 12 - Number(arr[0]);
+    }
+    return arr;
+  }, [position]);
+
   return (
-    <div className="row align-items-center">
-      {!!label && (
+    <div className="row justify-content-between align-items-center">
+      {(!hideLabel || !label) && (
         <div
-          className={
-            labelCls ? labelCls : inlineLabel ? 'col-lg-4' : 'col-lg-12'
-          }>
+          className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
           <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
 
       <div
         className={
-          fieldCls ? fieldCls : inlineLabel ? 'col-lg-8' : 'col-lg-12'
+          inlineLabel && !hideLabel ? `col-lg-${positionValue[1]}` : 'col-lg-12'
         }>
         <Controller
           name={name}
@@ -54,6 +61,7 @@ const CustomSelect = ({
                   isMulti
                   options={options}
                   className="basic-multi-select"
+                  isOptionDisabled={isOptionDisabled}
                   styles={{
                     control: (baseStyles, state) => ({
                       ...baseStyles,
@@ -99,7 +107,13 @@ const CustomSelect = ({
                           ? item.displayName
                           : item?.name;
                       return (
-                        <option key={`${index}-${value}`} value={value}>
+                        <option
+                          key={`${index}-${value}`}
+                          value={value}
+                          disabled={isOptionDisabled(
+                            item,
+                            JSON.parse(JSON.stringify(options))
+                          )}>
                           {label}
                         </option>
                       );

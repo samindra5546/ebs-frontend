@@ -3,7 +3,7 @@ import { MdNavigateBefore, MdNavigateNext } from 'react-icons/md';
 import ReactPaginate from 'react-paginate';
 import useTourUrlPagination from '../../hooks/useUrlPagination';
 
-const CustomTablePaginations = ({
+const CustomTablePagination = ({
   tableInstance,
   dataLength,
   serverPagination
@@ -18,10 +18,10 @@ const CustomTablePaginations = ({
 
   const size = serverPagination
     ? serverSize
-    : tableInstance?.options.state.pagination.pageSize;
+    : tableInstance?.getState().pagination.pageSize;
   const page = serverPagination
     ? serverPage
-    : tableInstance?.options.state.pagination.pageIndex + 1;
+    : tableInstance?.getState().pagination.pageIndex + 1;
 
   const totalRecords = dataLength;
   const totalPages = serverPagination
@@ -102,4 +102,4 @@ const CustomTablePaginations = ({
   );
 };
 
-export default CustomTablePaginations;
+export default CustomTablePagination;

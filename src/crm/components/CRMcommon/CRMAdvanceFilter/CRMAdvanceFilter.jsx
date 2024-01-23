@@ -3,6 +3,7 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 
 const CRMAdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
   const { control, reset, handleSubmit } = useForm();
@@ -18,10 +19,10 @@ const CRMAdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
   ]);
 
   const filterFileds = [
-    // {
-    //   name: 'CustomerId',
-    //   controller: TextInputController
-    // },
+    {
+      name: 'CustomerId',
+      controller: TextInputController
+    },
     {
       name: 'ServiceId',
       controller: SelectInputController,
