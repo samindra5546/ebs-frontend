@@ -35,7 +35,7 @@ const CustomFileUpload = ({
     return arr;
   }, [position]);
   return (
-    <div className="row justify-content-between align-items-center">
+    <div className="row justify-content-between">
       {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
