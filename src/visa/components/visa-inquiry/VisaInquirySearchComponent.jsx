@@ -62,13 +62,13 @@ export const VisaInquirySearchComponent = ({
                 label="Request ID"
                 options={inquiryNumbers}
                 inlineLabel={false}
-                handleSearch={(newValue, action) =>
-                  handleSearchState(newValue, action, 'inquiryId')
-                }
+                // handleSearch={(newValue, action) =>
+                //   handleSearchState(newValue, action, 'inquiryId')
+                // }
                 isMultiSelect
                 conditions={{
                   getOptionLabel: (option) => option?.inquiryNumber,
-                  getOptionValue: (option) => option?.Id,
+                  getOptionValue: (option) => option?.inquiryNumber,
                   isClearable: true
                 }}
               />
