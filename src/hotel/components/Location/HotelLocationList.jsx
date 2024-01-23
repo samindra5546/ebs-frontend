@@ -82,7 +82,7 @@ const HotelLocationList = () => {
   const { columnData } = useTableColumn({ columnsData });
 
   const {
-    data: hotelLocation = [],
+    data: hotelLocation,
     isLoading: hotelLocationLoading,
     refetch
   } = useHotelQuery(['hotel-location-list'], `/location`);
@@ -96,15 +96,14 @@ const HotelLocationList = () => {
         // isBack
       />
 
-      <CreateOrBackToList path={'/hotel-location'} type='create' />
+      <CreateOrBackToList path={'/hotel-location'} type="create" />
 
       <CustomTable
         isLoading={hotelLocationLoading}
         columns={columnData}
-        data={hotelLocation}
+        data={hotelLocation || []}
         title="Hotel Location List"
       />
-      
     </Fragment>
   );
 };
