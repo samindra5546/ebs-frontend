@@ -4,7 +4,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useVisaPost, useVisaPut } from '../../visa-api/visaQueryClient';
 
-const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
+const StepTwo = ({ prevStep, formData, setFormData, visaCountryId, setVisaCountryId }) => {
   const visaCountryStepTwoSchema = yup
     .object({
       faq: yup.array().of(
@@ -40,7 +40,11 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
   });
 
   const { mutate: visaCountryCreateMutate, isLoading: addCountryLoading } =
-    useVisaPost(`/visaCountries`);
+    useVisaPost(`/visaCountries`, {
+      onSuccess: (response) => {
+        setVisaCountryId(response.data.id);
+      }
+    });
 
   //  update mutation
   const {

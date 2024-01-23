@@ -32,7 +32,7 @@ const CustomInput = ({
     <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
-          className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
+          className={inlineLabel ? `col-lg-${positionValue[0]}` : `col-lg-12 ${!inlineLabel ? 'mb-2' : ''}`}>
           <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
@@ -58,7 +58,7 @@ const CustomInput = ({
                   value={
                     isFormattedValue
                       ? numberFormat(field.value)
-                      : field.value || ''
+                      : field.value ?? ''
                   }
                   type={type}
                   placeholder={placeholder}
@@ -80,7 +80,7 @@ const CustomInput = ({
                       ? (e) => onChange(e, field.onChange)
                       : field.onChange
                   }
-                  value={field?.value || ''}
+                  value={field?.value ?? ''}
                   rows={5}
                   type="text"
                   className="form-txtarea form-control"

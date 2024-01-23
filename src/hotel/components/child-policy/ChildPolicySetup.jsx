@@ -9,16 +9,14 @@ import { ChildPolicyMethod } from './ChildPolicyMethod'
 import FormLabel from '../../../shared/components/FormLabel'
 import PageTitle from '../../../shared/components/Pagetitle'
 import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations'
+import { CustomInput, CustomCheck } from '../../../shared/hook-form-components';
 
 export const ChildPolicySetup = () => {
   const {state} = useLocation();
   const inputFormRef = useRef(null);
-  const [isCreate, setIsCreate] = useState(true);
-  const [isStatusActive, setIsStatusActive] = useState(true);
   const [childPolicyId, setChildPolicyId] = useState(null);
   const [currentChildPolicy, setCurrentChildPolicy] = useState({});
-  const [fullPayUsed, setFullPayUsed] = useState(false);
-  const [noPayUsed, setNoPayUsed] = useState(false);
+  const [usedPolicyTypeIds, setUsedPolicyTypeIds] = useState(new Map());
   const fullPayId = 1;
   const partialPayId = 2;
   const noPayId = 3;
@@ -90,12 +88,9 @@ export const ChildPolicySetup = () => {
     .required();
 
   const {
-    register,
     handleSubmit,
-    getValues,
     setValue,
     reset,
-    setError,
     watch,
     trigger,
     clearErrors,
@@ -104,7 +99,12 @@ export const ChildPolicySetup = () => {
   } = useForm({
     mode: 'all',
     defaultValues: {
-      policyMethods: [{ policyType: '', fee: '', ageFrom: '', ageTo: '' }]
+      policyMethods: [{
+        policyType: '',
+        fee: 0,
+        ageFrom: 0,
+        ageTo: 0
+      }]
     },
     resolver: yupResolver(cpSchema)
   });
@@ -126,11 +126,9 @@ export const ChildPolicySetup = () => {
   const { mutate: cpCreateMutate } = usePostMutation(`/childPolicies`, {
     onSuccess: (response) => {
       const data = response?.data?.data;
-      setIsCreate(false);
       setFormValues(data);
       setCurrentChildPolicy(data);
       setChildPolicyId(data.id);
-      setIsStatusActive(data.isActive);
     }
   });
 
@@ -141,13 +139,12 @@ export const ChildPolicySetup = () => {
         const data = response?.data?.data;
         setFormValues(data);
         setCurrentChildPolicy(data);
-        setIsStatusActive(data.isActive);
       }
     }
   );
 
   const onSubmit = (data) => {
-    if (isCreate) {
+    if (!childPolicyId) {
       cpCreateMutate(data);
     } else {
       cpUpdateMutate(data);
@@ -157,9 +154,7 @@ export const ChildPolicySetup = () => {
   const populateInputFields = (data) => {
     setFormValues(data);
     setChildPolicyId(data?.id);
-    setIsCreate(false);
     setCurrentChildPolicy(data);
-    setIsStatusActive(data.isActive);
     scrollToFormHead();
   }
 
@@ -170,6 +165,29 @@ export const ChildPolicySetup = () => {
     });
   }
 
+  const addUsedPolicyId = (index, value) => {
+    setUsedPolicyTypeIds((prevState) => {
+      const map = new Map(prevState);
+      map.set(index, value);
+      return map;
+    });
+  };
+
+  const removeUsedPolicyId = (index) => {
+    setUsedPolicyTypeIds((prevState) => {
+      const map = new Map(prevState);
+      map.delete(index);
+      for (let key of usedPolicyTypeIds.keys()) {
+        if (key > index) {
+          let value = map.get(key);
+          map.delete(key);
+          map.set(key-1, value);
+        }
+      }
+      return map;
+    });
+  };
+
   const setFormValues = (data) => {
     clearErrors();
     setValue('name', data?.name);
@@ -179,12 +197,7 @@ export const ChildPolicySetup = () => {
       policyMethodFields.push(...data.policyMethods);
       policyMethodFields.length = data?.policyMethods?.length;
       data?.policyMethods?.map((item, index) => {
-        if (!fullPayUsed && item.policyTypeValue === fullPayId) {
-          setFullPayUsed(true);
-        }
-        if (!noPayUsed && item.policyTypeValue === noPayId) {
-          setNoPayUsed(true);
-        }
+        addUsedPolicyId(index, item.policyType);
         setValue(`policyMethods.${index}.policyType`, item.policyTypeValue);
         setValue(`policyMethods.${index}.fee`, item.fee);
         setValue(`policyMethods.${index}.ageFrom`, item.ageFrom);
@@ -231,119 +244,88 @@ export const ChildPolicySetup = () => {
                 <h4 className="card-title">Setup Info</h4>
               </div>
               <div className="card-body">
-                <div className='row'>
-                  <div className='col-xl-10'>
-                    <div className='form-group mb-3 row'>
-                      <div className='col-lg-2 col-form-label'>
-                        <FormLabel title="Name" id="name" required={true}/>
-                      </div>
+                <div className="row">
+                  <div className="col-lg-2">
+                    <FormLabel title="Policy Name" required={true} />
+                  </div>
+                  <div className="col-lg-6">
+                    <CustomInput
+                      name="name"
+                      control={control}
+                      placeholder="Type Here..."
+                      hideLabel={true}
+                    />
+                  </div>
+                </div>
 
-                      <div className='col-lg-6'>
-                        <input
-                          type='text'
-                          className='form-control'
-                          placeholder='Enter Policy Name'
-                          {...register('name')}
-                        />
-                        {errors && (
-                          <p className='text-danger m-0'>
-                            {errors.name?.message}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+                <div className="row mt-4 mb-3">
+                  <div className="col-lg-2">
+                    <FormLabel title="Description" />
                   </div>
 
-                  <div className='col-xl-10'>
-                    <div className='form-group mb-3 row'>
-                      <div className='col-lg-2 col-form-label'>
-                        <FormLabel title='Description' id='description'/>
-                      </div>
+                  <div className="col-lg-8">
+                    <MyJoditEditor
+                      control={control}
+                      name="description"
+                    />
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {errors.description?.message}
+                      </p>
+                    )}
+                  </div>
+                </div>
 
-                      <div className='col-lg-8'>
-                        <MyJoditEditor
-                          control={control}
-                          name='description'
-                        />
-                        {errors && (
-                          <p className='text-danger m-0'>
-                            {errors.description?.message}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+                <div className="row">
+                  <div className="col-lg-2">
+                    <FormLabel title="Status" />
                   </div>
 
-                  <div className='col-xl-10'>
-                    <div className='form-group mb-3 row'>
-                      <div className='col-lg-2 col-form-label'>
-                        <FormLabel title='Status' id='status' />
-                      </div>
-
-                      <div className='col-lg-8'>
-                        <div className='form-check form-switch'>
-                          <input
-                            defaultChecked={isStatusActive}
-                            className='form-check-input'
-                            role='switch'
-                            type='checkbox'
-                            onClick={() => {
-                              setIsStatusActive(!isStatusActive)
-                            }}
-                            {...register('isActive')}
-                          />
-                          <p className='form-check-label'>
-                            {isStatusActive ? 'Active' : 'Inactive'}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+                  <div className="col-lg-10">
+                    <CustomCheck
+                      name="isActive"
+                      type="switch"
+                      control={control}
+                      hideLabel={true}
+                      isSwitchSingleItem={true}
+                      defaultValue={true}
+                      options={[
+                        { label: 'Active', value: true },
+                        { label: 'Inactive', value: false }
+                      ]}
+                    />
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className='col-lg-12'>
-            <div className='card'>
-              <div className='card-header'>
-                <h4 className='card-title'>Policy Method</h4>
+          <div className="col-lg-12">
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">Policy Method</h4>
               </div>
-              <div className='card-body'>
+              <div className="card-body">
                 {policyMethodFields?.map((item, index) => (
                   <ChildPolicyMethod
-                    key={index}
+                    key={item.id}
                     index={index}
+                    control={control}
                     watch={watch}
+                    trigger={trigger}
                     setValue={setValue}
-                    getValues={getValues}
                     clearErrors={clearErrors}
                     fields={policyMethodFields}
                     append={appendPolicyMethod}
                     remove={removePolicyMethod}
                     policyTypeList={policyTypeList}
-                    register={register}
-                    errors={errors}
-                    trigger={trigger}
+                    usedPolicyTypeIds={usedPolicyTypeIds}
+                    addUsedPolicyId={addUsedPolicyId}
+                    removeUsedPolicyId={removeUsedPolicyId}
                     fullPayId={fullPayId}
-                    partialPayId={partialPayId}
                     noPayId={noPayId}
-                    fullPayUsed={fullPayUsed}
-                    setFullPayUsed={setFullPayUsed}
-                    noPayUsed={noPayUsed}
-                    setNoPayUsed={setNoPayUsed}
                   />
                 ))}
-                <div className={policyMethodFields?.length > 0 && 'mt-2'}>
-                  <button
-                    type='button'
-                    className='btn btn-primary'
-                    onClick={() => appendPolicyMethod(
-                      { policyType: '', fee: '', ageFrom: '', ageTo: '' },
-                      { shouldFocus: false })}>
-                    {policyMethodFields?.length > 0 ? 'Add More' : 'Add New Policy Method'}
-                  </button>
-                </div>
               </div>
             </div>
           </div>
@@ -354,13 +336,13 @@ export const ChildPolicySetup = () => {
             <div className='form-group p-0'>
               <div className='col-lg-12 p-0 text-end'>
                 <button type='submit' className='btn btn-secondary me-3'>
-                  {isCreate ? 'Save Policy' : 'Update Policy'}
+                  {!childPolicyId ? 'Save Policy' : 'Update Policy'}
                 </button>
                 <button
                   type='button'
                   className='btn btn-outline-secondary me-3'
                   onClick={() => {
-                    if (isCreate) {
+                    if (!childPolicyId) {
                       reset();
                       clearErrors();
                       setFormValues({});
