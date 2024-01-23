@@ -3,6 +3,7 @@ import PageTitle from './../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
 import RequisitionCreateOrUpdate from '../components/requisition-creation/RequisitionCreateOrUpdate';
+import { API } from '../../accounting/api/endpoints';
 
 const FORM_FIELDS = [
   // RequisitionDate
@@ -21,11 +22,12 @@ const FORM_FIELDS = [
     label: 'Requisition Type',
     placeholder: 'Select Requisition Type',
     options: [
-      { label: 'Purchase', value: 'purchase' },
-      { label: 'Payment', value: 'payment' }
+      { label: 'Purchase', value: 1 },
+      { label: 'Payment', value: 2 }
     ],
     dataLabel: 'label',
     dataValue: 'value',
+    required: true,
   },
   // Subject 
   {
@@ -33,6 +35,7 @@ const FORM_FIELDS = [
     name: "subject",
     label: "Subject",
     placeholder: 'Subject',
+    required: true,
   },
   // Priority
   {
@@ -42,8 +45,8 @@ const FORM_FIELDS = [
     placeholder: 'Select Priority',
     required: true,
     options: [
-      { label: 'High', value: 'high' },
-      { label: 'Low', value: 'low' }
+      { label: 'High', value: 1 },
+      { label: 'Low', value: 2 }
     ],
     dataLabel: 'label',
     dataValue: 'value'
@@ -88,7 +91,7 @@ const FORM_FIELDS = [
     label: 'Approved By',
     name: 'approvedBy',
     type: 'dropdown',
-    // inputDisable: true,
+    // asyncOptionsUrl: API.GetDropdownForUsers,
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Enter Email',

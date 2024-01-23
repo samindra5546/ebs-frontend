@@ -2,7 +2,7 @@ import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields, { Label } from '../../../accounting/components/common/CommonInputFields';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import useGET from '../../hooks/useGet';
@@ -13,6 +13,7 @@ import CommonTable from '../../../accounting/components/common/CommonTable';
 import { allowOnlyIntegerNumber } from './../../../accounting/utils/commonFunc';
 import usePost from '../../hooks/usePost';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import useGETAcc from './../../../accounting/hooks/use-get.hook';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'reviewDate' },
@@ -63,22 +64,21 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
   const {
     data: currencyDropdownData,
     isLoading: currencyDropdownLoading
-  } = useGET({
-    apiEndpoint: API.GET_CURRENCY_INFORMATION_DROPDOWN__URL
-  });
+  } = useGETAcc(API.GET_CURRENCY_INFORMATION_DROPDOWN__URL);
+  
+  const {
+    data: userDropdownData,
+    isLoading: isUserDropdownLoading
+  } = useGETAcc(API.GET_USER_DROPDOWN__URL);
+
+  const users = userDropdownData?.data?.map((user) => ({
+    label: user?.name,
+    value: user?.id,
+    email: `${user?.name?.replace(/\s/g,'')}@gmail.com`
+  }))
 
   // data mutation
   const {mutate, isLoading: submitRequisition} = usePost(API.CREATE_REQUISITION__URL, onSuccess);
-  
-  const _options = [
-    { id: 1, name: 'mehedi.nabil@gmail.com', code: 'mng' },
-    { id: 2, name: 'mehedi.nabil@technonext.com', code: 'mnt' },
-  ].map((option) => {
-    return {
-      label: option?.name,
-      value: option?.id,
-    }
-  });
 
   // form hook
   const {
@@ -86,6 +86,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
     control,
     handleSubmit,
     setValue,
+    getValue,
     reset,
     watch,
     formState: { errors }
@@ -93,18 +94,24 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
     resolver: yupResolver(RequisitionSchema),
     defaultValues: {
       requisitionDate: new Date(),
+      remarks: '',
+      subject: '',
+      department: '',
       requisitionDetails: [{
         itemDescription: '',
         amount: 0,
-        currencyId: currencyDropdownData?.data?.[0]?.id,
+        currencyInformationId: currencyDropdownData?.data?.[0]?.id,
         currency: currencyDropdownData?.data?.[0]?.code,
         currencyName: currencyDropdownData?.data?.[0]?.name,
       }]
     },
     values: {
       totalAmountCurrency: currencyDropdownData?.data?.[0]?.code,
+      status: 1,
       requisitionDetails: [{
-        currencyId: currencyDropdownData?.data?.[0]?.id,
+        itemDescription: '',
+        amount: 0,
+        currencyInformationId: currencyDropdownData?.data?.[0]?.id,
         currency: currencyDropdownData?.data?.[0]?.code,
         currencyName: currencyDropdownData?.data?.[0]?.name,
       }]
@@ -113,18 +120,52 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
 
   // submit form
   function onSubmit(data) {
+    // notifyto => email string
+    data.notifyTo = data?.notifyTo?.map((user) => {
+      return `${user?.email}`;
+    })?.join();
+
+    // approved by => single integer value
+    data.approvedBy = Object.entries(data?.approvedBy)?.map(([key, value]) => {
+      if (key === 'value') {
+        return value;
+      }
+    })?.join("");
+    data.approvedBy = parseInt(data?.approvedBy);
+    
+    data.requisitionType = parseInt(data?.requisitionType)
+    data.priority = parseInt(data?.priority)
+
+    data.totalAmount = getTotalAmount();
+    
     mutate(data);
   }
 
   // reset form
   function handleReset() {
-    reset();
+    reset({
+      approvedBy: ""
+    });
   }
 
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'requisitionDetails'
   });
+
+  // other functions
+  const watchRequisitionDetails = watch('requisitionDetails');
+
+  function getTotalAmount() {
+    const totalAmount = watchRequisitionDetails?.reduce((amount, requisitionList) => {
+      const numericValue = Number(requisitionList?.amount);
+      const totalAmount = isNaN(numericValue) ? amount : amount + numericValue
+      return totalAmount;
+    }, 0);
+
+    // setValue('totalAmount', totalAmount);
+    return totalAmount;
+  }
 
   return (
     <div className="card-body">
@@ -164,14 +205,14 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                                 className='fs-5'
                                 placeholder={`Select ${formField?.label}`}
                                 closeMenuOnSelect={false}
-                                isMulti
-                                options={_options}
+                                isMulti={formField?.name === 'approvedBy' ? false : true}
+                                options={users}
                                 {...field}
                               />
                             )}
                           />
                           {errors?.[formField?.name] && (
-                            <p className="text-danger m-0">Please Select Notify user email</p>
+                            <p className="text-danger m-0">Please Select user email</p>
                           )}
                         </div>
                       </div>
@@ -368,7 +409,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                       name={`totalAmount`}
                       control={control}
                       disabled={true}
-                      value={"99000323344"}
+                      value={getTotalAmount()}
                     />
                   </td>
 

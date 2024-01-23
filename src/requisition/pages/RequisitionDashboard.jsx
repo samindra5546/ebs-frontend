@@ -18,7 +18,7 @@ const quickItemList = [
 
 const headings = [
   { label: 'Date of requisition', className: "", key: 'requisitionDate', render: (value) => formatDatewithMonth(value) },
-  { label: 'Requisition ID', className: "", key: 'requisitionCode' },
+  { label: 'Requisition Code', className: "", key: 'requisitionCode' },
   { label: 'Requested By', className: "", key: 'requestedBy' },
   { label: 'Department', className: "", key: 'department' },
   { label: 'Approved By', className: "", key: 'approvedBy' },
@@ -187,6 +187,7 @@ function RequisitionDashboard() {
               <CommonTable
                 headings={headings}
                 data={allRequisitionData?.data}
+                isLoading={loadingRequisionData}
                 actionIcons={actionIcons}
                 page={0}
                 size={0}
