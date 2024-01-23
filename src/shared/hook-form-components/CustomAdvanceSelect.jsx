@@ -19,6 +19,7 @@ const CustomAdvanceSelect = ({
   isClearable = true,
   isCreatable = false,
   inlineLabel = true,
+  customStyles = {},
   onChange,
   onCreateOption,
   onSearch = (newValue, action) => {},
@@ -51,7 +52,7 @@ const CustomAdvanceSelect = ({
   };
 
   return (
-    <div className="row justify-content-between align-items-center">
+    <div className="row justify-content-between">
       {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
@@ -97,7 +98,8 @@ const CustomAdvanceSelect = ({
                     control: (baseStyles, state) => ({
                       ...baseStyles,
                       borderColor: error?.message ? 'red' : 'var(--primary)',
-                      borderRadius: 10
+                      borderRadius: 10,
+                      ...customStyles
                     })
                   }}
                   {...otherProps}
@@ -133,7 +135,8 @@ const CustomAdvanceSelect = ({
                     control: (baseStyles, state) => ({
                       ...baseStyles,
                       borderColor: error?.message ? 'red' : 'var(--primary)',
-                      borderRadius: 10
+                      borderRadius: 10,
+                      ...customStyles
                     })
                   }}
                   {...otherProps}

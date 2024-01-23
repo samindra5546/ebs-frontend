@@ -63,7 +63,7 @@ const CustomCheck = ({
     }
   };
   return (
-    <div className="row justify-content-between align-items-center">
+    <div className="row justify-content-between ">
       {(!hideLabel || !label) && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
@@ -81,8 +81,8 @@ const CustomCheck = ({
             type != 'checkbox' || isSingleSelect
               ? defaultValue
               : Array.isArray(defaultValue)
-                ? defaultValue
-                : [defaultValue]
+              ? defaultValue
+              : [defaultValue]
           }
           render={({ field, fieldState: { error } }) => (
             <div className="py-2">
@@ -155,3 +155,4 @@ const CustomCheck = ({
 };
 
 export default CustomCheck;
+
