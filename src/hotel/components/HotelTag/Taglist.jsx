@@ -73,7 +73,7 @@ const Taglist = () => {
   const { columnData } = useTableColumn({ columnsData });
 
   const {
-    data: tagListData = [],
+    data: tagListData ,
     isLoading: tagListDataLoading,
     refetch
   } = useGetQuery(['hotel-tags-list'], `/tags`);

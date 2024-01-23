@@ -101,7 +101,7 @@ const HotelLocationList = () => {
       <CustomTable
         isLoading={hotelLocationLoading}
         columns={columnData}
-        data={hotelLocation || []}
+        data={hotelLocation}
         title="Hotel Location List"
       />
     </Fragment>
