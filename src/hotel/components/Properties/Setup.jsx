@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Tab from 'react-bootstrap/Tab';
 import Tabs from 'react-bootstrap/Tabs';
 import GeneralSetup from './GeneralSetup';
+import { DashboardComp, FacilitiesSetupComp } from '.';
 
 const Setup = () => {
   const [activeTab, setActiveTab] = useState('general');
@@ -15,10 +16,10 @@ const Setup = () => {
         defaultActiveKey={activeTab}
         id="hotel-property"
         onSelect={(k) => setActiveTab(k)}
-        className="mb-3"
+        className="mb-3 custom-tab-1 custom-tab-primary"
         color="secondary">
         <Tab eventKey="dashboard" title="Dashboard">
-          Tab content for Dashboard
+          <DashboardComp />
         </Tab>
         <Tab eventKey="general" title="General">
           <div className="card">
@@ -28,7 +29,7 @@ const Setup = () => {
           </div>
         </Tab>
         <Tab eventKey="facilities" title="Facilities">
-          Tab content for Facilities
+          <FacilitiesSetupComp />
         </Tab>
         <Tab eventKey="rooms" title="Rooms">
           Tab content for Rooms
