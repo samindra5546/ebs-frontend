@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import Tab from 'react-bootstrap/Tab';
 import Tabs from 'react-bootstrap/Tabs';
 import GeneralSetup from './GeneralSetup';
+import { RoomSetup } from './RoomSetup';
+import { PhotoSetup } from './PhotoSetup';
 import { DashboardComp, FacilitiesSetupComp } from '.';
+import { PolicySetup } from './PolicySetup';
 
 const Setup = () => {
   const [activeTab, setActiveTab] = useState('general');
@@ -32,13 +35,13 @@ const Setup = () => {
           <FacilitiesSetupComp />
         </Tab>
         <Tab eventKey="rooms" title="Rooms">
-          Tab content for Rooms
+          <RoomSetup />
         </Tab>
         <Tab eventKey="photos" title="Photos">
-          Tab content for Photos
+          <PhotoSetup />
         </Tab>
         <Tab eventKey="policies" title="Policies">
-          Tab content for Policies
+          <PolicySetup />
         </Tab>
       </Tabs>
     </div>
@@ -46,4 +49,3 @@ const Setup = () => {
 };
 
 export default Setup;
-

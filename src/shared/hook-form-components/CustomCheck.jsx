@@ -81,8 +81,8 @@ const CustomCheck = ({
             type != 'checkbox' || isSingleSelect
               ? defaultValue
               : Array.isArray(defaultValue)
-              ? defaultValue
-              : [defaultValue]
+                ? defaultValue
+                : [defaultValue]
           }
           render={({ field, fieldState: { error } }) => (
             <div className="py-2">
@@ -155,4 +155,3 @@ const CustomCheck = ({
 };
 
 export default CustomCheck;
-
