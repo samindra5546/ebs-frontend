@@ -152,3 +152,19 @@ export const TableCellLargeText = ({ cellValue }) => {
   );
 };
 
+export const NestedCell = ({ props, type }) => {
+  return (
+    <>
+      {props.getValue()?.map((policyMethod, idx) => (
+        <div
+          className={`d-flex py-2 gap-2 align-items-center justify-content-center ${
+            idx === props.getValue()?.length - 1 ? `` : ` border-bottom`
+          }`}
+          key={idx + 1}>
+          {policyMethod[`${type}`]}
+        </div>
+      ))}
+    </>
+  );
+};
+
