@@ -28,6 +28,15 @@ const CRMMyUnarchivedRequestsTable = ({ data, dataLoading, refetch }) => {
       )
     },
     {
+      field: 'modifiedOn',
+      headerName: <>Last Updated</>,
+      renderCell: ({ value }) => (
+        <>
+          {dateFormatter(value)} :{timeFormatter(value)}
+        </>
+      )
+    },
+    {
       field: 'email',
       headerName: <>Email</>
     },
@@ -46,6 +55,10 @@ const CRMMyUnarchivedRequestsTable = ({ data, dataLoading, refetch }) => {
     {
       field: 'supportDescription',
       headerName: <>Support Description</>
+    },
+    {
+      field: 'remarks',
+      headerName: <>Remarks</>
     },
     {
       field: 'attachmentUrl',

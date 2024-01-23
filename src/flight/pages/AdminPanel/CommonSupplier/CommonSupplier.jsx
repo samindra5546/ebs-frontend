@@ -1,24 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import * as yup from 'yup';
-import ReactSelectInputController from '../../../../../common/components/FormComponents/ReactSelectInputController';
-import SelectInputController from '../../../../../common/components/FormComponents/SelectInputController';
-import SimpleFormActions from '../../../../../common/components/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../../../common/components/FormComponents/SimpleFormBuilder';
-import SwitchInputController from '../../../../../common/components/FormComponents/SwitchInputController';
-import TextAreaInputController from '../../../../../common/components/FormComponents/TextAreaInputController';
-import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
-import useValidatedForm from '../../../../../common/hooks/useValidatedForm';
-import { scrollToForm } from '../../../../../utilities/helperUtils';
-import { validateEmail } from '../../../../../utilities/validationUtils';
-import CustomTable from '../../../../components/Common/TableComponents/CustomTable';
-import TablePagination from '../../../../components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../../../components/Common/TableComponents/TableSearchBar';
-import PageTitle from '../../../../components/SharedLayouts/PageTitle';
-import { deleteConfirmation } from '../../../../helpers/swalConfirmations';
-import useFlightCreate from '../../../../hooks/useFlightCreate';
-import useFlightDelete from '../../../../hooks/useFlightDelete';
-import useFlightUpdate from '../../../../hooks/useFlightUpdate';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import { validateEmail } from '../../../../utilities/validationUtils';
+import useValidatedForm from '../../../../common/hooks/useValidatedForm';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
+import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../../../common/components/FormComponents/TextAreaInputController';
+import { scrollToForm } from '../../../../utilities/helperUtils';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import TablePagination from '../../../components/Common/TableComponents/TablePagination';
+import CustomTable from '../../../components/Common/TableComponents/CustomTable';
+import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
 
 const CommonSupplier = () => {
   const [supplierIdForUpdate, setSupplierIdForUpdate] = useState(null);
@@ -364,4 +364,3 @@ const CommonSupplier = () => {
 };
 
 export default CommonSupplier;
-

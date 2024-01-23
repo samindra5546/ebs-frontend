@@ -1,16 +1,5 @@
 import { lazy } from '@loadable/component';
-import DynamicDiscount from './components/Markup/DynamicDiscount/DynamicDiscount';
-import GeneralConfiguration from './pages/AdminPanel/General/GeneralConfiguration/GeneralConfiguration.jsx';
-import PaymentReceived from './pages/AdminPanel/General/Payment/PaymentReceived.jsx';
-import PaymentReceivedAll from './pages/AdminPanel/General/Payment/PaymentReceivedAll.jsx';
-import PaymentTransaction from './pages/AdminPanel/General/Payment/PaymentTransaction.jsx';
-import B2CService from './pages/Features/B2CService';
-import Blogs from './pages/Features/Blogs.jsx';
-import TicketIssueReport from './pages/Reports/TicketIssueReport.jsx';
 
-const PaymentSummaryReport = lazy(
-  () => import('./pages/AdminPanel/General/Payment/PaymentSummaryReport.jsx')
-);
 const RBDWiseSalesReport = lazy(
   () => import('./pages/Reports/RBDWiseSalesReport.jsx')
 );
@@ -26,7 +15,7 @@ const Organization = lazy(() => import('./pages/Organization/Organization'));
 
 // -- General
 const CommonSupplier = lazy(
-  () => import('./pages/AdminPanel/General/CommonSupplier')
+  () => import('./pages/AdminPanel/CommonSupplier/CommonSupplier')
 );
 const AirlineWiseSalesReport = lazy(
   () => import('./pages/Reports/AirlineWiseSalesReport.jsx')
@@ -196,7 +185,7 @@ const SupplierCommission = lazy(
 );
 
 // general module
-const Airlines = lazy(() => import('./components/General/Airlines/Airlines'));
+const Airlines = lazy(() => import('./pages/AdminPanel/Airlines/Airlines.jsx'));
 
 // Promotional Activities module
 const Campaign = lazy(
@@ -217,9 +206,7 @@ const Branch = lazy(() => import('./components/Configuration/Branch/Branch'));
 const Currency = lazy(
   () => import('./components/Configuration/Currency/Currency')
 );
-const Country = lazy(
-  () => import('./components/Configuration/Country/Country')
-);
+const Country = lazy(() => import('./pages/AdminPanel/Country/Country.jsx'));
 
 const SupplierType = lazy(
   () => import('./components/Configuration/SupplierType/SupplierTypes')
@@ -241,6 +228,32 @@ const TicketImportByPNR = lazy(
     import(
       './components/BookingAndTicket/AllTickets/TicketImport/TicketImportByPNR'
     )
+);
+
+const TicketIssueReport = lazy(
+  () => import('./pages/Reports/TicketIssueReport.jsx')
+);
+const Blogs = lazy(() => import('./pages/Features/Blogs.jsx'));
+const B2CService = lazy(() => import('./pages/Features/B2CService'));
+const DynamicDiscount = lazy(
+  () => import('./components/Markup/DynamicDiscount/DynamicDiscount')
+);
+const PaymentTransaction = lazy(
+  () => import('./pages/AdminPanel/Payment/PaymentTransaction.jsx')
+);
+const PaymentReceived = lazy(
+  () => import('./pages/AdminPanel/Payment/PaymentReceived.jsx')
+);
+const PaymentReceivedAll = lazy(
+  () => import('./pages/AdminPanel/Payment/PaymentReceivedAll.jsx')
+);
+const GeneralConfiguration = lazy(
+  () =>
+    import('./pages/AdminPanel/GeneralConfiguration/GeneralConfiguration.jsx')
+);
+
+const PaymentSummaryReport = lazy(
+  () => import('./pages/AdminPanel/Payment/PaymentSummaryReport.jsx')
 );
 //#endregion
 
