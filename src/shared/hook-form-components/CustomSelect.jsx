@@ -16,6 +16,7 @@ const CustomSelect = ({
   isMultiSelect = false,
   inlineLabel = true,
   handleChange,
+  isOptionDisabled = (option, selectValue) => false,
   handleSearch = (newValue, action) => {},
   position = '4/8' // 4 columns for label & 8 columns for field
 }) => {
@@ -60,6 +61,7 @@ const CustomSelect = ({
                   isMulti
                   options={options}
                   className="basic-multi-select"
+                  isOptionDisabled={isOptionDisabled}
                   styles={{
                     control: (baseStyles, state) => ({
                       ...baseStyles,
@@ -105,7 +107,13 @@ const CustomSelect = ({
                           ? item.displayName
                           : item?.name;
                       return (
-                        <option key={`${index}-${value}`} value={value}>
+                        <option
+                          key={`${index}-${value}`}
+                          value={value}
+                          disabled={isOptionDisabled(
+                            item,
+                            JSON.parse(JSON.stringify(options))
+                          )}>
                           {label}
                         </option>
                       );
