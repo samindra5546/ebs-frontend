@@ -1,4 +1,5 @@
 import { lazy } from '@loadable/component';
+import CRMMyUnarchivedRequests from './pages/CRMActionCenter/CRMMyUnarchivedRequests/CRMMyUnarchivedRequests';
 
 // CRM action center
 const CRMLeadsCreateForm = lazy(
@@ -130,6 +131,10 @@ const CRMRoutes = [
   {
     path: 'crm-leads-upload',
     element: <CRMLeadsUpload />
+  },
+  {
+    path: 'my-archived-requests',
+    element: <CRMMyUnarchivedRequests />
   }
 ];
 

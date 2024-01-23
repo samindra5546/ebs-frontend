@@ -1,5 +1,5 @@
 import moment from 'moment';
-import React from 'react';
+import React, { useMemo } from 'react';
 import DatePicker from 'react-datepicker';
 import { Controller } from 'react-hook-form';
 import FormLabel from '../components/FormLabel';
@@ -10,14 +10,19 @@ const CustomDatePicker = ({
   label = '',
   min,
   max,
+  defaultValue,
   isRequired = false,
   hideLabel = false,
   inlineLabel = true,
-  fieldCls = '',
-  labelCls = '',
-  defaultValue,
-  format = 'dd MMM, yyyy',
+  isRangePicker = false,
+  isWithPortal = false,
+  isClearable = false,
   showTimeInput = false,
+  placeholder = '',
+  size = 'medium',
+  format = 'dd MMM, yyyy',
+  position = '4/8', // 4 columns for label & 8 columns for field
+  separator = 'between',
   ...otherProps
 }) => {
   const today = defaultValue ? new Date(defaultValue) : new Date();
@@ -36,23 +41,48 @@ const CustomDatePicker = ({
     'November',
     'December'
   ];
+  const positionValue = useMemo(() => {
+    const arr = position?.split('/');
+    if (arr.length != 2) {
+      arr[1] = 12 - Number(arr[0]);
+    }
+    return arr;
+  }, [position]);
+
+  const formatDate = (date) => {
+    if (!showTimeInput) {
+      const current = new Date();
+      date.setHours(current.getHours());
+      date.setMinutes(current.getMinutes());
+      date.setSeconds(current.getSeconds());
+    }
+    return moment(date).format('YYYY-MM-DDTHH:mm:ss');
+  };
+
+  const generateDateVal = (date) =>
+    !date ? null : typeof date === 'string' ? new Date(date) : date;
+
+  const handleChange = (date, handler) => {
+    handler(
+      !isRangePicker
+        ? formatDate(date)
+        : [
+            date?.[0] ? formatDate(date[0]) : null,
+            date?.[1] ? formatDate(date[1]) : null
+          ]
+    );
+  };
   return (
-    <div className="row align-items-center">
+    <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
-          className={
-            labelCls ? labelCls : inlineLabel ? 'col-lg-4' : 'col-lg-12'
-          }>
-          <FormLabel title={label} required={isRequired} />
+          className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
+          <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
       <div
         className={
-          fieldCls
-            ? fieldCls
-            : inlineLabel && !hideLabel
-            ? 'col-lg-8'
-            : 'col-lg-12'
+          inlineLabel && !hideLabel ? `col-lg-${positionValue[1]}` : 'col-lg-12'
         }>
         <Controller
           name={name}
@@ -60,14 +90,17 @@ const CustomDatePicker = ({
           defaultValue={defaultValue}
           render={({ field: { value, onChange }, fieldState: { error } }) => {
             return (
-              <div className="customDatePickerWidth">
+              <div className="w-100">
                 <DatePicker
-                  className="form-control w-100"
+                  className="form-control"
                   minDate={min}
                   maxDate={max}
                   dateFormat={format}
                   showTimeInput={showTimeInput}
-                  placeholderText={format}
+                  placeholderText={placeholder ? placeholder : format}
+                  selectsRange={isRangePicker}
+                  withPortal={isWithPortal}
+                  isClearable={isClearable}
                   renderCustomHeader={({ date, changeYear, changeMonth }) => (
                     <div
                       style={{
@@ -99,17 +132,18 @@ const CustomDatePicker = ({
                     </div>
                   )}
                   selected={
-                    value && typeof value == 'string' ? new Date(value) : value
+                    !isRangePicker
+                      ? value && typeof value == 'string'
+                        ? new Date(value)
+                        : value
+                      : null
                   }
-                  onChange={(date) => {
-                    if (!showTimeInput) {
-                      const current = new Date();
-                      date.setHours(current.getHours());
-                      date.setMinutes(current.getMinutes());
-                      date.setSeconds(current.getSeconds());
-                    }
-                    onChange(moment(date).format('YYYY-MM-DDTHH:mm:ss'));
-                  }}
+                  startDate={
+                    !isRangePicker ? null : generateDateVal(value?.[0])
+                  }
+                  endDate={!isRangePicker ? null : generateDateVal(value?.[1])}
+                  onChange={(date) => handleChange(date, onChange)}
+                  value={value}
                   {...otherProps}
                 />
 

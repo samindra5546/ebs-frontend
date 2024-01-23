@@ -21,11 +21,12 @@ const CustomCheck = ({
   options = [], // [{label: "This is label", value: 1}]
   type = 'radio', // 'checkbox' | 'radio' | 'switch'
   position = '4/8', // label 4 column and input box 8 column
+  separator = 'between',
   hideLabel = false,
   label = '',
   inlineLabel = false,
   isRequired = false,
-  isSingleCheckbox = false,
+  isSingleSelect = false,
   isSwitchSingleItem = false,
   onChange
 }) => {
@@ -39,20 +40,23 @@ const CustomCheck = ({
 
   // Actions
   const handleChange = ({ type, value, prevState, handler }) => {
-    if (type == 'switch') {
+    if (
+      (type == 'switch' && isSwitchSingleItem) ||
+      (type == 'checkbox' && options.length === 1 && isSingleSelect)
+    ) {
       handler(!prevState);
       return;
-    } else if (type != 'checkbox' || isSingleCheckbox) {
+    } else if (
+      (type == 'switch' && !isSwitchSingleItem) ||
+      (type == 'checkbox' && options.length > 1 && isSingleSelect) ||
+      type == 'radio'
+    ) {
       handler(value);
       return;
-    }
-
-    if (!Array.isArray(prevState)) {
-      handler([value]);
-    } else if (options.length === 1) {
-      handler(!prevState);
-    } else {
-      if (prevState.includes(value)) {
+    } else if (type == 'checkbox' && options.length > 1 && !isSingleSelect) {
+      if (!Array.isArray(prevState)) {
+        handler([value]);
+      } else if (prevState.includes(value)) {
         handler(prevState.filter((item) => item != value));
       } else {
         handler([...prevState, value]);
@@ -60,8 +64,8 @@ const CustomCheck = ({
     }
   };
   return (
-    <div className="row justify-content-between align-items-center">
-      {(!hideLabel || !label) && (
+    <div className={`row justify-content-${separator}`}>
+      {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
           <FormLabel title={label} id={name} required={isRequired} />
@@ -75,14 +79,14 @@ const CustomCheck = ({
           name={name}
           control={control}
           defaultValue={
-            type != 'checkbox' && isSingleCheckbox
+            type != 'checkbox' || isSingleSelect
               ? defaultValue
               : Array.isArray(defaultValue)
               ? defaultValue
               : [defaultValue]
           }
           render={({ field, fieldState: { error } }) => (
-            <div className="py-2">
+            <div className="">
               {options.length > 0 && isSwitchSingleItem ? (
                 <Form.Check
                   key={`${name}`}

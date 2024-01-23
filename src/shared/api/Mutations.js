@@ -6,19 +6,51 @@ import MutationToaster from './MutationToaster';
 
 const queryDefault = {
   data: undefined,
+  dataUpdatedAt: undefined,
   error: undefined,
-  isLoading: false,
+  errorUpdatedAt: undefined,
+  failureCount: undefined,
+  failureReason: undefined,
+  fetchStatus: undefined,
   isError: false,
-  isSuccess: true
+  isFetched: false,
+  isFetchedAfterMount: false,
+  isFetching: false,
+  isInitialLoading: false,
+  isLoading: false,
+  isLoadingError: false,
+  isPaused: false,
+  isPending: false,
+  isPlaceholderData: false,
+  isRefetchError: false,
+  isRefetching: false,
+  isStale: false,
+  isSuccess: false,
+  refetch: () => {
+    throw Error('Query function not created!');
+  },
+  status: undefined
 };
 const mutationDefault = {
-  mutate: () => {},
-  reset: () => {},
+  data: undefined,
   error: undefined,
-  isLoading: false,
   isError: false,
+  isIdle: false,
+  isPending: false,
+  isPaused: false,
   isSuccess: false,
-  status: undefined
+  failureCount: undefined,
+  failureReason: undefined,
+  mutate: (data) => {
+    throw Error('Mutation function not created!');
+  },
+  mutateAsync: async (data) => {
+    throw Error('Mutation function not created!');
+  },
+  reset: () => {},
+  status: undefined,
+  submittedAt: undefined,
+  variables: undefined
 };
 
 export const useGetQuery = (

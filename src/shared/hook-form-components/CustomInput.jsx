@@ -18,6 +18,7 @@ const CustomInput = ({
   isFormattedValue = false,
   inlineLabel = true,
   isNumberLeftAlign = false,
+  separator = 'between',
   position = '4/8' // 4 columns for label & 8 columns for field
 }) => {
   const positionValue = useMemo(() => {
@@ -28,8 +29,8 @@ const CustomInput = ({
     return arr;
   }, [position]);
   return (
-    <div className="row justify-content-between align-items-center">
-      {(!hideLabel || !label) && (
+    <div className={`row justify-content-${separator}`}>
+      {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
           <FormLabel title={label} id={name} required={isRequired} />
@@ -48,17 +49,19 @@ const CustomInput = ({
               {!isMultiline ? (
                 <input
                   {...field}
-                  value={
-                    isFormattedValue ? numberFormat(field.value) : field.value
-                  }
+                  id={name}
                   onChange={
                     onChange
                       ? (e) => onChange(e, field.onChange)
                       : field.onChange
                   }
-                  {...conditions}
-                  id={name}
+                  value={
+                    isFormattedValue
+                      ? numberFormat(field.value)
+                      : field.value || ''
+                  }
                   type={type}
+                  placeholder={placeholder}
                   className={`form-control ${
                     error?.message && 'border-danger'
                   } ${
@@ -66,18 +69,18 @@ const CustomInput = ({
                       ? 'text-end'
                       : 'text-start'
                   }`}
-                  placeholder={placeholder}
+                  {...conditions}
                 />
               ) : (
                 <textarea
                   {...field}
-                  value={field?.value}
+                  id={name}
                   onChange={
                     onChange
                       ? (e) => onChange(e, field.onChange)
                       : field.onChange
                   }
-                  id={name}
+                  value={field?.value || ''}
                   rows={5}
                   type="text"
                   className="form-txtarea form-control"

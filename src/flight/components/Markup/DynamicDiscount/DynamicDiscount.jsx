@@ -25,8 +25,11 @@ const dynamicDiscountSchema = yup.object().shape({
     .max(200, 'Name can not be more than 200 characters'),
   discountCode: yup
     .string()
-    .required('Discount Code is required')
-    .max(50, 'Discount Code can not be more than 200 characters'),
+    .trim()
+    .required('Discount code is required')
+    .min(6, 'Discount code can not be less than 6 characters')
+    .max(200, 'Discount code can not be more than 200 characters')
+    .matches(/^[a-zA-Z0-9]*$/, 'Discount code must be alphanumeric'),
   description: yup
     .string()
     .required('Description is required')
@@ -116,7 +119,7 @@ const dynamicDiscountSchema = yup.object().shape({
     .typeError('The field cannot be left blank.')
     .required('The field cannot be left blank.')
     .min(1, 'Must be greater than zero.')
-    .max(50, 'Must be lower than 50 percent.')
+    .max(50, 'Must be lower than or equal 50 percent.')
     .test({
       name: 'is-decimal',
       message: 'Should have at most two decimal places',
@@ -127,7 +130,7 @@ const dynamicDiscountSchema = yup.object().shape({
     .typeError('The field cannot be left blank.')
     .required('The field cannot be left blank.')
     .min(1, 'Must be greater than zero.')
-    .max(20000, 'Must be lower than 20000 percent.')
+    .max(20000, 'Must be lower than or equal 20000')
     .test({
       name: 'is-decimal',
       message: 'Should have at most two decimal places',
@@ -442,5 +445,4 @@ const DynamicDiscount = () => {
 };
 
 export default DynamicDiscount;
-
 
