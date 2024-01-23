@@ -2,15 +2,41 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import FormLabel from '../../../shared/components/FormLabel';
 import {
   CustomInput,
   CustomSelect
 } from '../../../shared/hook-form-components';
-import FormLabel from '../../../shared/components/FormLabel';
+import CustomFileUpload from '../../../shared/hook-form-components/CustomFileUpload';
 
 const GeneralSetup = () => {
   const [generalSetupDefault, setGeneralSetupDefault] = useState({});
-  const generalSetupSchema = yup.object().shape();
+  const generalSetupSchema = yup.object().shape({
+    name: yup.string().required('Property name is required'),
+    propertyTypeId: yup
+      .number()
+      .transform((val, orig) => (orig == '' ? 0 : val))
+      .typeError('Property type is required')
+      .required('Property type is required'),
+    locationId: yup
+      .number()
+      .transform((val, orig) => (orig == '' ? 0 : val))
+      .typeError('Location is required')
+      .required('Location is required'),
+    countryId: yup
+      .number()
+      .transform((val, orig) => (orig == '' ? 0 : val))
+      .typeError('Location is required')
+      .required('Location is required'),
+    cityId: yup
+      .number()
+      .transform((val, orig) => (orig == '' ? 0 : val))
+      .typeError('Location is required')
+      .required('Location is required'),
+    address: yup.string().required('Area is required'),
+    latitude: yup.string().required('Latitude is required'),
+    longitude: yup.string().required('Longitude is required')
+  });
   const {
     handleSubmit,
     setValue,
@@ -43,13 +69,16 @@ const GeneralSetup = () => {
             label="Property Name"
             placeholder="Property name"
             position="3"
+            isRequired
           />
-          <CustomInput
+          <CustomSelect
             control={control}
-            name="type"
+            name="propertyTypeId"
             label="Property Type"
-            placeholder="Property type"
+            placeholder="Select property type"
+            options={[]}
             position="3"
+            isRequired
           />
           <CustomInput
             control={control}
@@ -66,21 +95,23 @@ const GeneralSetup = () => {
           </div>
           <CustomInput
             control={control}
-            name="totalNumberOfFloors"
+            name="numberOfFloor"
             label="Total Number of Floors"
             placeholder="Total number of floors"
           />
           <CustomInput
             control={control}
-            name="totalNumberOfRooms"
+            name="numberOfRoom"
             label="Total Number of Rooms"
             placeholder="Total number of rooms"
           />
-          <CustomInput
+
+          <CustomFileUpload
             control={control}
-            name="hotelLogo"
+            name="logo"
             label="Hotel Logo"
-            placeholder="Hotel logo"
+            btnText="Choose / Drop Logo"
+            height={80}
           />
         </div>
         <div className="col-lg-6 d-flex flex-column gap-3">
@@ -88,21 +119,30 @@ const GeneralSetup = () => {
           <hr />
           <CustomSelect
             control={control}
-            name="country"
+            name="locationId"
             options={[]}
-            label="Country"
+            label="Location"
             isRequired
           />
           <CustomSelect
             control={control}
-            name="district"
+            name="countryId"
             options={[]}
-            label="District"
+            label="Country"
+            conditions={{ disabled: true }}
+            isRequired
+          />
+          <CustomSelect
+            control={control}
+            name="cityId"
+            options={[]}
+            label="City"
+            conditions={{ disabled: true }}
             isRequired
           />
           <CustomInput
             control={control}
-            name="area"
+            name="address"
             label="Area"
             placeholder="Area"
             isRequired
@@ -110,7 +150,7 @@ const GeneralSetup = () => {
           <CustomInput
             control={control}
             name="road"
-            label="Road/Village/Thana"
+            label="Road/Village/thana"
             placeholder="Road/Village/Thana"
           />
           <CustomInput
