@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
 
 const TransactionLogSearchForm = ({
   setSearchQuery = () => {},
@@ -39,11 +40,18 @@ const TransactionLogSearchForm = ({
       controller: SelectInputController,
       inputProps: {
         options: [
-          {
-            id: 'Search',
-            name: 'Search'
-          }
-        ]
+          'Search',
+          'RePrice',
+          'Book',
+          'Ticket',
+          'FareRules',
+          'ImportPnr',
+          'Cancel',
+          'Auth'
+        ].map((type) => ({
+          id: type,
+          name: convertToTitleCase(type)
+        }))
       }
     }
   ];

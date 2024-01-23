@@ -4,23 +4,27 @@
       .accordion-button {
         justify-content: space-between;
         padding-right: 70px;
+        font-weight: 500;
+      }
+    }
 
-        .log-name {
-          font-weight: 500;
-        }
-
-        .log-type {
-          background-color: $primary;
-          color: $white;
-          padding: 0 10px;
-          border-radius: 0.35rem;
-        }
+    .log-accordion-body {
+      ._GzYRV {
+        background-color: $gray-100;
+        border-radius: 0.35rem;
       }
 
-      .accordion-body {
-        ._GzYRV {
-          background-color: $gray-100;
-          border-radius: 0.35rem;
+      .log-copy-container {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 10px;
+
+        .btn {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          padding: 5px 10px;
+          height: unset !important;
         }
       }
     }

@@ -1,16 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import React, { useState } from 'react';
+import CustomLoading from '../../../components/SharedLayouts/CustomLoading';
 import TransactionLogSearchForm from '../../../components/TransactionLog/TransactionLogSearchForm';
 import TransactionLogViewer from '../../../components/TransactionLog/TransactionLogViewer';
 
 const TransactionLogs = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeAccordionTabs, setActiveAccordionTabs] = useState([]);
 
-  const { data, isLoading } = useQuery(
-    ['transactionLogs'],
+  const { data = [], isLoading } = useQuery(
+    ['transactionLogs', searchQuery],
     async () => {
-      const { data } = await axios(
+      const { data = [] } = await axios(
         `http://18.138.20.165:6900/api/log?${searchQuery}`
       );
       return data;
@@ -36,10 +38,42 @@ const TransactionLogs = () => {
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">Transaction Logs</h4>
+
+          {!!searchQuery && !!data?.length && (
+            <div className="d-flex justify-content-end gap-3">
+              <button
+                className="btn btn-primary"
+                onClick={() => {
+                  setActiveAccordionTabs(
+                    new Array(10)?.fill(null)?.map((_, idx) => idx + 1)
+                  );
+                }}>
+                Expand All
+              </button>
+              <button
+                className="btn btn-primary"
+                onClick={() => {
+                  setActiveAccordionTabs([]);
+                }}>
+                Collapse All
+              </button>
+            </div>
+          )}
         </div>
         <div className="card-body">
           {searchQuery ? (
-            <TransactionLogViewer logData={data} isLoading={isLoading} />
+            <div>
+              {isLoading ? (
+                <CustomLoading fullscreen={false} />
+              ) : (
+                <TransactionLogViewer
+                  logData={data}
+                  isLoading={isLoading}
+                  setActiveAccordionTabs={setActiveAccordionTabs}
+                  activeAccordionTabs={activeAccordionTabs}
+                />
+              )}
+            </div>
           ) : (
             <div className="alert alert-info" role="alert">
               <p className="m-0 fs-5">
