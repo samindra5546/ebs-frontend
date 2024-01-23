@@ -32,17 +32,10 @@ export const FacilityTypeSetup = () => {
     .required();
 
   // hook form
-  const {
-    handleSubmit,
-    setValue,
-    reset,
-    control,
-    getValues,
-    formState: { errors }
-  } = useForm({
+  const { handleSubmit, setValue, reset, control, getValues } = useForm({
     mode: 'all',
     resolver: yupResolver(FacilityTypeSchema),
-    defaultValues: { isActive: true }
+    defaultValues: { name: '', description: '', isActive: true }
   });
 
   // facility type create mutation

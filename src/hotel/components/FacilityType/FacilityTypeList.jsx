@@ -1,6 +1,5 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { createColumnHelper } from '@tanstack/react-table';
 import {
   ActiveInactive,
   CreateOrBackToList,
@@ -11,10 +10,9 @@ import {
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 export const FacilityTypeList = () => {
-  const columnHelper = createColumnHelper();
-
   const {
     data: FacilityTypeListData = [],
     isLoading,
@@ -46,24 +44,29 @@ export const FacilityTypeList = () => {
     );
   };
 
-  const facilityTypeColumns = [
-    columnHelper.accessor('name', {
+  const columnsData = [
+    {
+      key: 'name',
       header: () => <span>Type Name</span>
-    }),
-    columnHelper.accessor('description', {
+    },
+    {
+      key: 'description',
       header: () => <span>Type Description</span>,
       cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
-    }),
-
-    columnHelper.accessor('isActive', {
+    },
+    {
+      key: 'isActive',
       header: () => <span>Status</span>,
-      cell: (props) => <ActiveInactive props={props} />
-    }),
-    columnHelper.accessor('id', {
+      cell: (p) => <ActiveInactive props={p} />
+    },
+    {
+      key: 'id',
       header: () => <span>Actions</span>,
       cell: facilityTypeActionFn
-    })
+    }
   ];
+
+  const { columnData } = useTableColumn({ columnsData });
 
   return (
     <Fragment>
@@ -77,7 +80,7 @@ export const FacilityTypeList = () => {
 
       <CustomTable
         isLoading={isLoading}
-        columns={facilityTypeColumns}
+        columns={columnData}
         data={FacilityTypeListData}
         title="Facility Type List"
       />
