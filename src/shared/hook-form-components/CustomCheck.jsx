@@ -21,6 +21,7 @@ const CustomCheck = ({
   options = [], // [{label: "This is label", value: 1}]
   type = 'radio', // 'checkbox' | 'radio' | 'switch'
   position = '4/8', // label 4 column and input box 8 column
+  separator = 'between',
   hideLabel = false,
   label = '',
   inlineLabel = false,
@@ -63,8 +64,8 @@ const CustomCheck = ({
     }
   };
   return (
-    <div className="row justify-content-between align-items-center">
-      {(!hideLabel || !label) && (
+    <div className={`row justify-content-${separator}`}>
+      {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
           <FormLabel title={label} id={name} required={isRequired} />
@@ -85,7 +86,7 @@ const CustomCheck = ({
               : [defaultValue]
           }
           render={({ field, fieldState: { error } }) => (
-            <div className="py-2">
+            <div className="">
               {options.length > 0 && isSwitchSingleItem ? (
                 <Form.Check
                   key={`${name}`}

@@ -75,7 +75,7 @@ const VisaBookingList = () => {
 
   const { data: inquiryData, isLoading: isInquiryDataLoading } = useVisaQuery(
     ['inquiry-number', debouncedInquirySearchTerm],
-    '/visaBooking/inquiryNumber/dropDown',
+    '/visaBooking/visaBookingInquiryNumber',
     {
       enabled: isModalOpen
     },
@@ -131,7 +131,7 @@ const VisaBookingList = () => {
   const onSubmit = (data) => {
     const formData = { pageNumber: 1, pageSize: 10 };
     if (data?.inquiryNumber)
-      formData.requestId = data?.inquiryNumber?.map((item) => item?.id);
+      formData.requestId = data?.inquiryNumber?.map((item) => item?.bookingId);
     if (data?.service)
       formData.visaServiceName = data?.service?.map((item) => item?.id);
     if (data?.mode) formData.visaModeId = data?.mode?.map((item) => item?.id);
@@ -470,4 +470,3 @@ const VisaBookingList = () => {
 };
 
 export default VisaBookingList;
-

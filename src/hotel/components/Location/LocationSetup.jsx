@@ -11,11 +11,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useLocation } from 'react-router-dom';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
-import {
-  useGetQuery,
-  usePostMutation,
-  usePutMutation
-} from '../../../shared/api/Mutations';
+import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 
 const LocationSetup = () => {
   const { state } = useLocation();

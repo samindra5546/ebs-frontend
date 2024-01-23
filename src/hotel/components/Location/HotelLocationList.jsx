@@ -82,7 +82,7 @@ const HotelLocationList = () => {
   const { columnData } = useTableColumn({ columnsData });
 
   const {
-    data: hotelLocation = [],
+    data: hotelLocation,
     isLoading: hotelLocationLoading,
     refetch
   } = useGetQuery(['hotel-location-list'], `/location`);
