@@ -18,6 +18,7 @@ const CustomSelect = ({
   handleChange,
   isOptionDisabled = (option, selectValue) => false,
   handleSearch = (newValue, action) => {},
+  separator = 'between',
   position = '4/8' // 4 columns for label & 8 columns for field
 }) => {
   const positionValue = useMemo(() => {
@@ -29,7 +30,7 @@ const CustomSelect = ({
   }, [position]);
 
   return (
-    <div className="row justify-content-between">
+    <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>

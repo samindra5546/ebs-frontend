@@ -20,10 +20,18 @@ const CustomAdvanceSelect = ({
   isCreatable = false,
   inlineLabel = true,
   customStyles = {},
+  getOptionLabel = (opt) =>
+    'label' in opt
+      ? opt.label
+      : 'displayName' in opt
+      ? opt.displayName
+      : opt?.name,
+  getOptionValue = (opt) => ('value' in opt ? opt.value : opt?.id),
   onChange,
   onCreateOption,
   onSearch = (newValue, action) => {},
   onBlur,
+  separator = 'between',
   position = '4/8', // 4 columns for label & 8 columns for field
   ...otherProps
 }) => {
@@ -52,7 +60,7 @@ const CustomAdvanceSelect = ({
   };
 
   return (
-    <div className="row justify-content-between">
+    <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
@@ -90,6 +98,8 @@ const CustomAdvanceSelect = ({
                   isMulti={isMultiSelect}
                   isSearchable={isSearchable}
                   isClearable={isClearable}
+                  getOptionLabel={getOptionLabel}
+                  getOptionValue={getOptionValue}
                   options={options}
                   onInputChange={onSearch}
                   onBlur={onBlur ? onBlur : field.onBlur}
@@ -124,6 +134,8 @@ const CustomAdvanceSelect = ({
                   isDisabled={isLoading}
                   isClearable={isClearable}
                   options={onCreateOption ? options : localOptions}
+                  getOptionLabel={getOptionLabel}
+                  getOptionValue={getOptionValue}
                   onCreateOption={
                     onCreateOption
                       ? onCreateOption

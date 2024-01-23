@@ -1,60 +1,73 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
+import React, { useEffect, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+
 import FormLabel from '../../../shared/components/FormLabel';
 import {
+  CustomAdvanceSelect,
+  CustomCheck,
+  CustomImageUpload,
   CustomInput,
   CustomSelect
 } from '../../../shared/hook-form-components';
-import CustomFileUpload from '../../../shared/hook-form-components/CustomFileUpload';
+import { generalSetupDefault, generalSetupSchema } from './GeneralSetupOptions';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
-const GeneralSetup = () => {
-  const [generalSetupDefault, setGeneralSetupDefault] = useState({});
-  const generalSetupSchema = yup.object().shape({
-    name: yup.string().required('Property name is required'),
-    propertyTypeId: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? 0 : val))
-      .typeError('Property type is required')
-      .required('Property type is required'),
-    locationId: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? 0 : val))
-      .typeError('Location is required')
-      .required('Location is required'),
-    countryId: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? 0 : val))
-      .typeError('Location is required')
-      .required('Location is required'),
-    cityId: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? 0 : val))
-      .typeError('Location is required')
-      .required('Location is required'),
-    address: yup.string().required('Area is required'),
-    latitude: yup.string().required('Latitude is required'),
-    longitude: yup.string().required('Longitude is required')
-  });
-  const {
-    handleSubmit,
-    setValue,
-    control,
-    getValues,
-    reset,
-    trigger,
-    formState: { errors }
-  } = useForm({
+const GeneralSetup = ({ property }) => {
+  const [newLocation, setNewLocation] = useState(null);
+
+  const { handleSubmit, setValue, control } = useForm({
     mode: 'all',
     resolver: yupResolver(generalSetupSchema),
     defaultValues: generalSetupDefault
   });
 
+  const [countryId] = useWatch({
+    control,
+    name: ['countryId']
+  });
+
+  // Queries
+  const { data: propertyTypeData } = useGetQuery(
+    ['property-type'],
+    '/propertyTypes'
+  );
+  const { data: countriesData } = useGetQuery(
+    ['countries'],
+    '/location/countryDropdown'
+  );
+  const { data: citiesData } = useGetQuery(
+    ['cities'],
+    '/location/cityDropdown',
+    {
+      enabled: !!countryId
+    },
+    {
+      countryId
+    }
+  );
+  const { data: locationsData } = useGetQuery(
+    ['locations'],
+    '/location/locationDropdown'
+  );
+
+  const handleLocationCreate = (value, action, handler) => {
+    if (action?.action == 'create') {
+      setNewLocation([value]);
+    }
+
+    handler(value);
+  };
+
   //   actions
   const onSubmit = (data) => {
     console.log({ data });
   };
+
+  useEffect(() => {
+    if (!property) return;
+    setValue('name', property?.label);
+  }, [property]);
   return (
     <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
       <div className="row gy-5">
@@ -68,16 +81,21 @@ const GeneralSetup = () => {
             name="name"
             label="Property Name"
             placeholder="Property name"
-            position="3"
             isRequired
+            conditions={{ disabled: true }}
+          />
+          <CustomInput
+            control={control}
+            name="owner"
+            label="Property Owner"
+            placeholder="Property owner"
           />
           <CustomSelect
             control={control}
             name="propertyTypeId"
             label="Property Type"
             placeholder="Select property type"
-            options={[]}
-            position="3"
+            options={propertyTypeData}
             isRequired
           />
           <CustomInput
@@ -85,7 +103,6 @@ const GeneralSetup = () => {
             name="rating"
             label="Property Rating"
             placeholder="Property rating"
-            position="3"
           />
         </div>
         <div className="col-lg-6 d-flex flex-column gap-3">
@@ -106,38 +123,54 @@ const GeneralSetup = () => {
             placeholder="Total number of rooms"
           />
 
-          <CustomFileUpload
+          {/* <CustomFileUpload
             control={control}
             name="logo"
             label="Hotel Logo"
             btnText="Choose / Drop Logo"
             height={80}
+          /> */}
+
+          <CustomImageUpload
+            control={control}
+            name="logo"
+            label="Property Logo"
+            btnText="Browse Logo"
+            isMultiUpload
+            // isDisabled
+            // isLoading
           />
+          {/* <div className="row">
+            <div className="col-lg-4">
+              <FormLabel title="Logo" />
+            </div>
+            <div className="col-lg-8">
+              <BrowseImage index={0} setFiles={setFiles} uploadingEnabled />
+              <ImageDisplay
+                deleteFn={(type, file) => {
+                  setFiles([]);
+                }}
+                images={files}
+                index={0}
+              />
+            </div>
+          </div> */}
         </div>
         <div className="col-lg-6 d-flex flex-column gap-3">
           <h4>Location Details</h4>
           <hr />
           <CustomSelect
             control={control}
-            name="locationId"
-            options={[]}
-            label="Location"
-            isRequired
-          />
-          <CustomSelect
-            control={control}
             name="countryId"
-            options={[]}
+            options={countriesData}
             label="Country"
-            conditions={{ disabled: true }}
             isRequired
           />
           <CustomSelect
             control={control}
             name="cityId"
-            options={[]}
-            label="City"
-            conditions={{ disabled: true }}
+            options={citiesData}
+            label="District"
             isRequired
           />
           <CustomInput
@@ -183,12 +216,26 @@ const GeneralSetup = () => {
             label="Distance from property"
             placeholder="Distance from property"
           />
-          <CustomInput
-            control={control}
-            name="destination"
-            label="Destination"
-            placeholder="Destination"
-          />
+          <div>
+            <CustomAdvanceSelect
+              control={control}
+              name="locationId"
+              options={locationsData}
+              label="Destination"
+              onChange={handleLocationCreate}
+              isRequired
+              isCreatable
+              getOptionLabel={(opt) => opt?.displayName}
+              getOptionValue={(opt) => opt?.id}
+            />
+            {newLocation && (
+              <div className="d-flex justify-content-end mt-2">
+                <button className="btn btn-outline-primary" type="button">
+                  Add Destination
+                </button>
+              </div>
+            )}
+          </div>
           <CustomInput
             control={control}
             name="description"
@@ -197,7 +244,7 @@ const GeneralSetup = () => {
             isMultiline
             conditions={{ rows: 3 }}
           />
-          <div className="row align-items-center">
+          <div className="row">
             <div className="col-4">
               <FormLabel title="Map Location" />
             </div>

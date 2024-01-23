@@ -18,6 +18,7 @@ const CustomImageUpload = ({
   isDisableIndex = false,
   onAfterImageChange,
   onDelete,
+  separator = 'between',
   position = '4/8' // 4 columns for label & 8 columns for field
 }) => {
   const selectorConditions = {};
@@ -42,7 +43,7 @@ const CustomImageUpload = ({
   };
 
   return (
-    <div className="row justify-content-between">
+    <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
