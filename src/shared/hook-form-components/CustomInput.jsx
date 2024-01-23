@@ -18,6 +18,7 @@ const CustomInput = ({
   isFormattedValue = false,
   inlineLabel = true,
   isNumberLeftAlign = false,
+  separator = 'between',
   position = '4/8' // 4 columns for label & 8 columns for field
 }) => {
   const positionValue = useMemo(() => {
@@ -28,8 +29,8 @@ const CustomInput = ({
     return arr;
   }, [position]);
   return (
-    <div className="row justify-content-between">
-      {(!hideLabel || !label) && (
+    <div className={`row justify-content-${separator}`}>
+      {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
           <FormLabel title={label} id={name} required={isRequired} />
