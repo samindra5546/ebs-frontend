@@ -35,17 +35,24 @@ const CustomAdvanceSelect = ({
     return arr;
   }, [position]);
 
-  const handleCreateOption = (newValue) => {
+  const handleCreateOption = (newValue, handler) => {
     if (newValue?.trim() == '') return;
-    setLocalOptions((prevState) => [
-      ...prevState,
-      { label: newValue, value: newValue.toLowerCase().replace(/\W/g, '') }
-    ]);
+    const newOpt = {
+      label: newValue,
+      value: newValue.toLowerCase().replace(/\W/g, '')
+    };
+    setLocalOptions((prevState) => [...prevState, newOpt]);
+
+    if (onChange) {
+      onChange(newOpt, { action: 'create' }, handler);
+    } else {
+      handler(newOpt);
+    }
   };
 
   return (
     <div className="row justify-content-between align-items-center">
-      {(!hideLabel || !label) && (
+      {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
           <FormLabel title={label} id={name} required={isRequired} />
@@ -116,7 +123,10 @@ const CustomAdvanceSelect = ({
                   isClearable={isClearable}
                   options={onCreateOption ? options : localOptions}
                   onCreateOption={
-                    onCreateOption ? onCreateOption : handleCreateOption
+                    onCreateOption
+                      ? onCreateOption
+                      : (newValue) =>
+                          handleCreateOption(newValue, field.onChange)
                   }
                   className="basic-multi-select"
                   styles={{
