@@ -63,7 +63,7 @@ const CustomCheck = ({
     }
   };
   return (
-    <div className="row justify-content-between align-items-center">
+    <div className="row justify-content-between ">
       {(!hideLabel || !label) && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>

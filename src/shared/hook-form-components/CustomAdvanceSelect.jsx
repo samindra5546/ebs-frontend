@@ -19,6 +19,7 @@ const CustomAdvanceSelect = ({
   isClearable = true,
   isCreatable = false,
   inlineLabel = true,
+  customStyles = {},
   onChange,
   onCreateOption,
   onSearch = (newValue, action) => {},
@@ -35,17 +36,24 @@ const CustomAdvanceSelect = ({
     return arr;
   }, [position]);
 
-  const handleCreateOption = (newValue) => {
+  const handleCreateOption = (newValue, handler) => {
     if (newValue?.trim() == '') return;
-    setLocalOptions((prevState) => [
-      ...prevState,
-      { label: newValue, value: newValue.toLowerCase().replace(/\W/g, '') }
-    ]);
+    const newOpt = {
+      label: newValue,
+      value: newValue.toLowerCase().replace(/\W/g, '')
+    };
+    setLocalOptions((prevState) => [...prevState, newOpt]);
+
+    if (onChange) {
+      onChange(newOpt, { action: 'create' }, handler);
+    } else {
+      handler(newOpt);
+    }
   };
 
   return (
-    <div className="row justify-content-between align-items-center">
-      {(!hideLabel || !label) && (
+    <div className="row justify-content-between">
+      {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
           <FormLabel title={label} id={name} required={isRequired} />
@@ -90,7 +98,8 @@ const CustomAdvanceSelect = ({
                     control: (baseStyles, state) => ({
                       ...baseStyles,
                       borderColor: error?.message ? 'red' : 'var(--primary)',
-                      borderRadius: 10
+                      borderRadius: 10,
+                      ...customStyles
                     })
                   }}
                   {...otherProps}
@@ -116,14 +125,18 @@ const CustomAdvanceSelect = ({
                   isClearable={isClearable}
                   options={onCreateOption ? options : localOptions}
                   onCreateOption={
-                    onCreateOption ? onCreateOption : handleCreateOption
+                    onCreateOption
+                      ? onCreateOption
+                      : (newValue) =>
+                          handleCreateOption(newValue, field.onChange)
                   }
                   className="basic-multi-select"
                   styles={{
                     control: (baseStyles, state) => ({
                       ...baseStyles,
                       borderColor: error?.message ? 'red' : 'var(--primary)',
-                      borderRadius: 10
+                      borderRadius: 10,
+                      ...customStyles
                     })
                   }}
                   {...otherProps}
