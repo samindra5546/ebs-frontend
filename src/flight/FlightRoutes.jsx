@@ -199,10 +199,8 @@ const Modules = lazy(() => import('./components/Security/Modules'));
 const Submodule = lazy(() => import('./components/Security/Submodule.jsx'));
 
 // configuration module
-const Company = lazy(
-  () => import('./components/Configuration/Company/Company')
-);
-const Branch = lazy(() => import('./components/Configuration/Branch/Branch'));
+const Company = lazy(() => import('./pages/AdminPanel/Company/Company.jsx'));
+const Branch = lazy(() => import('./pages/AdminPanel/Branch/Branch.jsx'));
 const Currency = lazy(
   () => import('./components/Configuration/Currency/Currency')
 );
