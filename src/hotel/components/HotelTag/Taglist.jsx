@@ -87,7 +87,7 @@ const Taglist = () => {
         // isBack
       />
 
-      <CreateOrBackToList path={'/hotel-tag-setup'} title={'Create'} />
+      <CreateOrBackToList path={'/hotel-tag-setup'} type="create" />
 
       <CustomTable
         isLoading={tagListDataLoading}

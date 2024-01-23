@@ -11,12 +11,12 @@ import {
   usePutMutation
 } from '../../../shared/api/Mutations';
 import {
+  CustomFileUpload,
   CustomInput,
   CustomSelect
 } from '../../../shared/hook-form-components';
 import FormLabel from '../../../shared/components/FormLabel';
 import CustomCheck from '../../../shared/hook-form-components/CustomCheck';
-import { TagImageDropzone } from './TagImageDropzone';
 import { imageDimensionChecker } from '../../../shared/utils/helperUtils';
 
 const TagSetup = () => {
@@ -283,12 +283,12 @@ const TagSetup = () => {
                           <FormLabel title="Category Icon" required />
                         </div>
                         <div className="col-lg-8">
-                          <TagImageDropzone
+                          <CustomFileUpload
+                            hideLabel
                             control={control}
-                            lenghtInfo={`(Width: 250px X Height: 250px)`}
                             aspectRatioInfo={'100/100'}
-                            // widthInfo={"350px"}
-                            registerName={'image'}
+                            selectorContent={`(Width: 250px X Height: 250px)`}
+                            name={'image'}
                             registerpath={(v) =>
                               setValue(`image.path`, v?.path)
                             }
