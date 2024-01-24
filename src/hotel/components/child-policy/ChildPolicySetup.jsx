@@ -197,7 +197,7 @@ export const ChildPolicySetup = () => {
       policyMethodFields.push(...data.policyMethods);
       policyMethodFields.length = data?.policyMethods?.length;
       data?.policyMethods?.map((item, index) => {
-        addUsedPolicyId(index, item.policyType);
+        addUsedPolicyId(index, item.policyTypeValue);
         setValue(`policyMethods.${index}.policyType`, item.policyTypeValue);
         setValue(`policyMethods.${index}.fee`, item.fee);
         setValue(`policyMethods.${index}.ageFrom`, item.ageFrom);
