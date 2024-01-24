@@ -13,19 +13,17 @@ const RatingFormBody = ({ propertyId }) => {
     overallRating: yup
       .number()
       .required('Overall rating is required')
-      .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid data. Enter only number'),
-    ratingOutOf: yup
-      .number()
-      .notRequired()
-      .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid data. Enter only number'),
+      .typeError('Overall rating is required'),
     ratingAreaId: yup.string().required('Major rating area is required')
   });
 
   const { control, handleSubmit, reset, clearErrors } = useForm({
     mode: 'all',
-    resolver: yupResolver(PropertyRatingSchema)
+    resolver: yupResolver(PropertyRatingSchema),
+    defaultValues: {
+      ratingOutOf: 0,
+      ratingAreaId: ''
+    }
   });
 
   // data for major rating area dropdown
@@ -42,26 +40,20 @@ const RatingFormBody = ({ propertyId }) => {
   );
 
   //   POST Add Property Rating
-  const { mutate: addRatingMutate } = usePostMutation(`/propertyWiseRating`, {
+  const { mutate: createMutate } = usePostMutation(`/propertyWiseRating`, {
     onSuccess: () => {
       reset(), clearErrors();
     }
   });
 
   const handleFormSubmit = async (data) => {
+    console.log({ data });
     const newObj = {
       ...data,
-      ratingOutOf: data?.ratingOutOf,
       ratingAreaId: parseInt(data?.ratingAreaId),
       propertyId: propertyId
     };
-    addRatingMutate(newObj);
-  };
-
-  const handleInputOnChange = (e, handleChange) => {
-    if (!Number.isNaN(parseInt(e.target.value)) || e.target.value === '') {
-      handleChange(e);
-    }
+    createMutate(newObj);
   };
 
   return (
@@ -78,8 +70,9 @@ const RatingFormBody = ({ propertyId }) => {
                 name="overallRating"
                 label="Overall Rating"
                 placeholder="Enter Overall Rating"
-                onChange={handleInputOnChange}
                 control={control}
+                type="number"
+                isNumberLeftAlign
               />
             </div>
           </div>
@@ -89,8 +82,9 @@ const RatingFormBody = ({ propertyId }) => {
                 name="ratingOutOf"
                 label="Rating Out Of"
                 placeholder="Enter Rating Out Of"
-                onChange={handleInputOnChange}
                 control={control}
+                type="number"
+                isNumberLeftAlign
               />
             </div>
           </div>
@@ -123,7 +117,7 @@ const RatingFormBody = ({ propertyId }) => {
               Save
             </button>
             <button
-              type="button"
+              type="reset"
               className="btn btn-danger"
               style={{
                 padding: '0 25px',

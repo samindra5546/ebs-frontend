@@ -15,14 +15,8 @@ const GuestReviewFormBody = ({ propertyId }) => {
   const PropertyReviewSchema = yup.object({
     rating: yup
       .number()
-      .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid data')
+      .typeError('Rating is required')
       .required('Rating is required'),
-    ratingOutOf: yup
-      .number()
-      .notRequired()
-      .transform((val, orig) => (orig == '' ? undefined : val))
-      .typeError('Invalid data'),
     aggregatorId: yup.string().required('Aggregator is required')
   });
 
@@ -30,8 +24,7 @@ const GuestReviewFormBody = ({ propertyId }) => {
     mode: 'all',
     resolver: yupResolver(PropertyReviewSchema),
     defaultValues: {
-      rating: '',
-      ratingOutOf: '',
+      ratingOutOf: 0,
       aggregatorId: '',
       reviewImages: []
     }
@@ -51,40 +44,38 @@ const GuestReviewFormBody = ({ propertyId }) => {
   );
 
   //   Add Property Rating
-  const { mutate: addGuestReviewMutate } = usePostMutation(
-    `/propertyWiseReview`,
-    {
-      onSuccess: () => {
-        reset(), clearErrors();
-      }
+  const { mutate: createMutate } = usePostMutation(`/propertyWiseReview`, {
+    onSuccess: () => {
+      reset(), clearErrors();
     }
-  );
+  });
 
   const formSubmit = (data) => {
     const formData = new FormData();
     formData.append('rating', data?.rating);
-    formData.append('reviewDate', data?.reviewDate);
-    formData.append('reviewerName', data?.reviewerName);
-    formData.append('comments', data?.comments);
+    if (data?.reviewDate) {
+      formData.append('reviewDate', data?.reviewDate);
+    }
+    if (data?.reviewerName) {
+      formData.append('reviewerName', data?.reviewerName);
+    }
+    if (data?.comments) {
+      formData.append('comments', data?.comments);
+    }
     formData.append('propertyId', propertyId);
     formData.append('aggregatorId', data?.aggregatorId);
-    data.ratingOutOf !== undefined &&
+    if (data.ratingOutOf) {
       formData.append('ratingOutOf', data?.ratingOutOf);
+    }
 
-    if (data?.reviewImages !== undefined) {
+    if (data?.reviewImages) {
       data?.reviewImages.map((reviewImage) => {
         if (reviewImage instanceof File) {
           formData.append('images', reviewImage);
         }
       });
     }
-    addGuestReviewMutate(formData);
-  };
-
-  const handleInputOnChange = (e, handleChange) => {
-    if (!Number.isNaN(parseInt(e.target.value)) || e.target.value === '') {
-      handleChange(e);
-    }
+    createMutate(formData);
   };
 
   return (
@@ -105,8 +96,9 @@ const GuestReviewFormBody = ({ propertyId }) => {
                       name="rating"
                       label="Rating"
                       placeholder="Enter rating"
-                      onChange={handleInputOnChange}
                       control={control}
+                      type="number"
+                      isNumberLeftAlign
                     />
                   </div>
                   <div className="col-lg-6 mb-3">
@@ -114,8 +106,9 @@ const GuestReviewFormBody = ({ propertyId }) => {
                       name="ratingOutOf"
                       label="Rating out of"
                       placeholder="Enter rating out of"
-                      onChange={handleInputOnChange}
                       control={control}
+                      type="number"
+                      isNumberLeftAlign
                     />
                   </div>
                 </div>
@@ -145,11 +138,10 @@ const GuestReviewFormBody = ({ propertyId }) => {
                   <div className="col-lg-6 mb-3">
                     <div className="form-group row">
                       <div className="col-lg-4">
-                        <FormLabel title="Review Date" required />
+                        <FormLabel title="Review Date" />
                       </div>
                       <div className="col-lg-8">
                         <CustomDatePicker
-                          isRequired
                           name="reviewDate"
                           label="Review Date"
                           hideLabel
@@ -218,7 +210,7 @@ const GuestReviewFormBody = ({ propertyId }) => {
               Save
             </button>
             <button
-              type="button"
+              type="reset"
               className="btn btn-danger"
               style={{
                 padding: '0 25px',
