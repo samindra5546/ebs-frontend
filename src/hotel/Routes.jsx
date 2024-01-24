@@ -25,6 +25,13 @@ const BedTypeList = lazy(() => import('./pages/BedTypeList'));
 const RoomViewList = lazy(() => import('./components/RoomView/RoomViewList'));
 const RoomViewSetup = lazy(() => import('./components/RoomView/RoomViewSetup'));
 
+const ServiceWiseSupplierList = lazy(
+  () => import('./components/ServiceWiseSupplier/ServiceWiseSupplierList')
+);
+const ServiceWiseSupplierSetup = lazy(
+  () => import('./components/ServiceWiseSupplier/ServiceWiseSupplierSetup')
+);
+
 const HotelRoutes = [
   {
     path: 'hotel',
@@ -97,6 +104,14 @@ const HotelRoutes = [
   {
     path: '/room-view-setup',
     element: <RoomViewSetup />
+  },
+  {
+    path: '/hotel-service-wise-supplier-list',
+    element: <ServiceWiseSupplierList />
+  },
+  {
+    path: '/service-wise-supplier-setup',
+    element: <ServiceWiseSupplierSetup />
   }
 ];
 
