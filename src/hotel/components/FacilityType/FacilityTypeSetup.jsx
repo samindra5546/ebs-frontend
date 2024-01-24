@@ -32,25 +32,22 @@ export const FacilityTypeSetup = () => {
     .required();
 
   // hook form
-  const { handleSubmit, setValue, reset, control, getValues } = useForm({
+  const { handleSubmit, setValue, reset, control } = useForm({
     mode: 'all',
     resolver: yupResolver(FacilityTypeSchema),
     defaultValues: { name: '', description: '', isActive: true }
   });
 
   // facility type create mutation
-  const { mutate: facilityTypeCreateMutate } = usePostMutation(
-    `/facilityType`,
-    {
-      onSuccess: (response) => {
-        setFacilityTypeId(response?.data?.data?.id);
-        setFormValues(response?.data?.data);
-      }
+  const { mutate: createMutate } = usePostMutation(`/facilityType`, {
+    onSuccess: (response) => {
+      setFacilityTypeId(response?.data?.data?.id);
+      setFormValues(response?.data?.data);
     }
-  );
+  });
 
   // facility type update mutation
-  const { mutate: facilityTypeUpdateMutate } = usePutMutation(
+  const { mutate: updateMutate } = usePutMutation(
     `/facilityType/${facilityTypeId}`,
     {
       onSuccess: (response) => {
@@ -68,12 +65,12 @@ export const FacilityTypeSetup = () => {
 
   const handleFormSubmit = (data) => {
     if (facilityTypeId) {
-      facilityTypeUpdateMutate({
+      updateMutate({
         id: facilityTypeId,
         ...data
       });
     } else {
-      facilityTypeCreateMutate(data);
+      createMutate(data);
     }
   };
 
@@ -101,10 +98,7 @@ export const FacilityTypeSetup = () => {
       />
       <div className="d-flex justify-content-between mb-4">
         <h2>Facility Type Setup</h2>
-        <CreateOrBackToList
-          path={'/hotel-facility-type-list'}
-          type={facilityTypeId ? 'Create' : 'Update'}
-        />
+        <CreateOrBackToList path={'/hotel-facility-type-list'} type="list" />
       </div>
 
       <div>
@@ -157,7 +151,7 @@ export const FacilityTypeSetup = () => {
 
           <div className="float-end">
             <button className="btn btn-secondary btn-sm">
-              {facilityTypeId ? 'Update' : 'Save'} Facility Type
+              {facilityTypeId ? 'Update' : 'Save'}
             </button>
 
             <button
