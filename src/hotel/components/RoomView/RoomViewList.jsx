@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { TableLoaderSkeleton } from '../../../tour/components/common/table';
 import { useHotelQuery } from '../../api/hotelQueryClient';
 import {
+  ActiveInactive,
   CreateOrBackToList,
   DeleteAction,
-  EditAction
+  EditAction,
+  TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
@@ -53,41 +55,17 @@ const RoomViewList = () => {
     {
       key: 'name',
       header: () => <span>Room View Name</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
+      cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
     },
     {
       key: 'description',
       header: () => <span>Description</span>,
-      cell: (p) => (
-        <>
-          <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-            {p.getValue()}
-          </div>
-        </>
-      )
+      cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
     },
     {
       key: 'isActive',
       header: () => <span>Status</span>,
-      cell: (props) => (
-        <>
-          {props.getValue() ? (
-            <div className="d-flex align-items-center">
-              <i className="fa fa-circle text-success me-1"></i> Active
-            </div>
-          ) : (
-            <div className="d-flex align-items-center">
-              <i className="fa fa-circle text-danger me-1"></i> Inactive
-            </div>
-          )}
-        </>
-      )
+      cell: (props) => <ActiveInactive props={props} />
     },
     {
       key: 'id',
