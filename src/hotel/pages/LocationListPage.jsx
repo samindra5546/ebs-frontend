@@ -1,8 +1,8 @@
 import React from 'react';
 import LocationListComponent from '../components/Location/HotelLocationList';
 
-const LocationPage = () => {
+const LocationListPage = () => {
   return <LocationListComponent />;
 };
 
-export default LocationPage;
+export default LocationListPage;
