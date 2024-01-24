@@ -16,4 +16,3 @@ const useTableColumn = ({ columnsData }) => {
 };
 
 export default useTableColumn;
-
