@@ -37,7 +37,9 @@ const TransactionLogs = () => {
       </div>
       <div className="card">
         <div className="card-header">
-          <h4 className="card-title">Transaction Logs</h4>
+          <h4 className="card-title">
+            Transaction Logs {!!data?.length && `(${data?.length})`}
+          </h4>
 
           {!!searchQuery && !!data?.length && (
             <div className="d-flex justify-content-end gap-3">
