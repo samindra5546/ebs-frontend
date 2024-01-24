@@ -22,6 +22,7 @@ const CustomCheck = ({
   type = 'radio', // 'checkbox' | 'radio' | 'switch'
   position = '4/8', // label 4 column and input box 8 column
   separator = 'between',
+  radioGap = 2,
   hideLabel = false,
   label = '',
   inlineLabel = false,
@@ -86,7 +87,12 @@ const CustomCheck = ({
               : [defaultValue]
           }
           render={({ field, fieldState: { error } }) => (
-            <div className="">
+            <div
+              className={
+                type === 'radio'
+                  ? `d-flex align-items-center gap-${radioGap}`
+                  : ``
+              }>
               {options.length > 0 && isSwitchSingleItem ? (
                 <Form.Check
                   key={`${name}`}
