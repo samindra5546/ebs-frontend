@@ -8,6 +8,7 @@ import { schema } from './RoomViewFormValidation';
 import PageTitle from '../../../../shared/components/Pagetitle';
 import CustomInput from '../../../../shared/hook-form-components/CustomInput';
 import { CustomCheck } from '../../../../shared/hook-form-components';
+import { usePostMutation } from '../../../../shared/api/Mutations';
 
 export const RoomViewCreation = () => {
   const { state } = useLocation();
@@ -37,7 +38,7 @@ export const RoomViewCreation = () => {
     resolver: yupResolver(schema)
   });
 
-  const { mutate: hotelPostMutation } = useHotelPost(`/roomViews`, {
+  const { mutate: hotelPostMutation } = usePostMutation(`/roomViews`, {
     onSuccess: (res) => {
       if (res) {
         setRoomViewId(res?.data?.data?.id);
