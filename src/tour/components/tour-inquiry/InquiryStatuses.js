@@ -14,6 +14,10 @@ export const InquiryStatuses = [
   {
     label: 'Closed',
     value: 4
+  },
+  {
+    label: 'Booked',
+    value: 5
   }
 ];
 export const VisaInquiryStatuses = [
