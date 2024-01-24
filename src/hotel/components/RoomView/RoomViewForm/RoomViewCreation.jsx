@@ -3,12 +3,11 @@ import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
-import { useHotelPost, useHotelPut } from '../../../api/hotelQueryClient';
 import { schema } from './RoomViewFormValidation';
 import PageTitle from '../../../../shared/components/Pagetitle';
 import CustomInput from '../../../../shared/hook-form-components/CustomInput';
 import { CustomCheck } from '../../../../shared/hook-form-components';
-import { usePostMutation } from '../../../../shared/api/Mutations';
+import { usePostMutation, usePutMutation } from '../../../../shared/api/Mutations';
 
 export const RoomViewCreation = () => {
   const { state } = useLocation();
@@ -46,7 +45,7 @@ export const RoomViewCreation = () => {
       }
     }
   });
-  const { mutate: hotelPutMutation } = useHotelPut(`/roomViews/${roomViewId}`, {
+  const { mutate: hotelPutMutation } = usePutMutation(`/roomViews/${roomViewId}`, {
     onSuccess: (res) => {
       if (res?.data) {
         setRoomViewId(res?.data?.data?.id);

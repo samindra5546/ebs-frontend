@@ -1,7 +1,6 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TableLoaderSkeleton } from '../../../tour/components/common/table';
-import { useHotelQuery } from '../../api/hotelQueryClient';
 import {
   ActiveInactive,
   CreateOrBackToList,
@@ -12,6 +11,7 @@ import {
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 const RoomViewList = () => {
   const navigate = useNavigate();
@@ -20,7 +20,7 @@ const RoomViewList = () => {
     data: roomViewList,
     isLoading: roomViewListLoading,
     refetch: roomViewListRefetch
-  } = useHotelQuery(['roomViewList'], '/roomViews', {
+  } = useGetQuery(['roomViewList'], '/roomViews', {
     onSuccess: (data) => {}
   });
 
