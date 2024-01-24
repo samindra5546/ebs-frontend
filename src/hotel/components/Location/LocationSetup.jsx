@@ -17,7 +17,6 @@ const LocationSetup = () => {
   const { state } = useLocation();
 
   const [countryId, setCountryId] = useState(state?.country?.id ?? '');
-  const [editableRowId, setEditableRowId] = useState(null);
 
   //country api
   const { data: countryResponse } = useGetQuery(
@@ -27,29 +26,18 @@ const LocationSetup = () => {
 
   // location create mutation
   const { mutate: locationCreateMutate, isLoading: locationSaveLoading } =
-    usePostMutation('/location', {
-      onSuccess: (response) => {
-        setEditableRowId(response?.data?.data);
-      }
-    });
+    usePostMutation('/location', {});
 
   // location upfate mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
-    usePutMutation(
-      state ? `/location/${state?.id}` : `/location/${editableRowId}`,
-      {
-        onSuccess: (response) => {
-          setEditableRowId(response?.data?.data);
-        }
-      }
-    );
+    usePutMutation(`/location/${state?.id}`);
 
   //edit data row response
   const { data: countryEditResponse } = useGetQuery(
     ['editRow'],
-    state ? `/location/${state?.id}` : `/location/${editableRowId}`,
+    `/location/${state?.id}`,
     {
-      enabled: !!state?.id || !!editableRowId
+      enabled: !!state?.id
     }
   );
 
@@ -107,16 +95,10 @@ const LocationSetup = () => {
   };
 
   useEffect(() => {
-    if (state || editableRowId) {
+    if (state) {
       updateHandler(countryEditResponse);
     }
-  }, [
-    state,
-    countryResponse,
-    countryEditResponse,
-    cityResponse,
-    editableRowId
-  ]);
+  }, [state, countryResponse, countryEditResponse, cityResponse]);
 
   useEffect(() => {
     if (state && watch('cityId')) {
@@ -135,9 +117,7 @@ const LocationSetup = () => {
   //onSubmit
   const onSubmit = (value) => {
     {
-      state || editableRowId
-        ? locationUpdateMutate(value)
-        : locationCreateMutate(value);
+      state ? locationUpdateMutate(value) : locationCreateMutate(value);
     }
   };
 
@@ -297,7 +277,7 @@ const LocationSetup = () => {
             disabled={locationUpdateLoading || locationSaveLoading}
             type="submit"
             className="px-5">
-            {state || editableRowId
+            {state
               ? locationUpdateLoading
                 ? 'Updating'
                 : 'Update'
@@ -315,9 +295,7 @@ const LocationSetup = () => {
             variant="secondary"
             type="button"
             onClick={() => {
-              state || editableRowId
-                ? updateHandler(countryEditResponse)
-                : reset();
+              state ? updateHandler(countryEditResponse) : reset();
             }}
             className="px-5">
             Reset
