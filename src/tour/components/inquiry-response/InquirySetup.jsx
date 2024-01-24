@@ -185,7 +185,7 @@ const InquirySetup = () => {
 
   const onSubmit = (data) => {
     if (data.inquiryStatus == 4) {
-      setValue('nextReminderDate', moment(null));
+      data.nextReminderDate = null;
     } else {
       const formattedNextReminderDate = moment
         .utc(data?.nextReminderDate || new Date())
@@ -239,8 +239,8 @@ const InquirySetup = () => {
                         urlPath === 'generalInquiry'
                           ? navigate('/general-inquiry')
                           : urlPath === 'tourPackageInquiry'
-                          ? navigate('/tour-package-inquiry')
-                          : navigate('/inquiry-response');
+                            ? navigate('/tour-package-inquiry')
+                            : navigate('/inquiry-response');
                       }}
                       style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
                       Back To List
