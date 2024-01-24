@@ -84,7 +84,7 @@ export const RoomViewCreation = () => {
           motherMenu="hotel service"
         />
 
-        <form id="roomViewForm" onSubmit={handleSubmit(onSubmit)}>
+        <form className="form-validation" onSubmit={handleSubmit(onSubmit)}>
           <div className="card">
             <div className="card-header">
               <h4 className="fw-bold">Room View Setup</h4>
