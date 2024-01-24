@@ -5,15 +5,15 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
-import CustomLoader from '../../SharedLayouts/CustomLoader';
-import PageTitle from '../../SharedLayouts/PageTitle';
-import HeroBannerTable from './HeroBannerTable';
+import CustomLoader from '../../../components/SharedLayouts/CustomLoader';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
+import HeroBannerTable from '../../../components/Configuration/HeroBanner/HeroBannerTable';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
-import ImageDropzone from '../../Common/ImageDropzone';
+import ImageDropzone from '../../../components/Common/ImageDropzone';
 
 const HeroBanner = () => {
   const inputFormRef = useRef(null);

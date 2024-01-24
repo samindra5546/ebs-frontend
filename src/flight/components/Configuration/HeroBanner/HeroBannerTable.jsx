@@ -21,7 +21,7 @@ const HeroBannerTable = ({
 
   // Delete mutation
   const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
-    endpoint: `/api/HeroBanner/Delete/${heroBannerId}`,
+    endpoint: `/api/HeroBanner/Delete`,
     onSuccess: (response) => {
       Swal.fire('Deleted!', `${response.data.message}`, 'success');
       refetch();
@@ -45,7 +45,7 @@ const HeroBannerTable = ({
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setHeroBannerId(id);
-          deleteMutate();
+          deleteMutate(id);
         }
       });
     }
@@ -64,7 +64,7 @@ const HeroBannerTable = ({
       }).then((result) => {
         if (result.isConfirmed) {
           setHeroBannerId(id);
-          statusUpdateMutation();
+          statusUpdateMutation(id);
         }
       });
     }
@@ -156,8 +156,9 @@ const HeroBannerTable = ({
             <i className="fas fa-edit"></i>
           </button>
           <button
-            className="btn btn-warning shadow btn-xs sharp me-1"
+            className="btn btn-success shadow btn-xs sharp me-1"
             title="Make active"
+            disabled={row?.isActive}
             onClick={() => statusUpdateHandler(row?.id)}>
             <i className="fas fa-gear"></i>
           </button>
