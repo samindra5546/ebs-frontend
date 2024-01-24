@@ -7,7 +7,10 @@ import { schema } from './RoomViewFormValidation';
 import PageTitle from '../../../../shared/components/Pagetitle';
 import CustomInput from '../../../../shared/hook-form-components/CustomInput';
 import { CustomCheck } from '../../../../shared/hook-form-components';
-import { usePostMutation, usePutMutation } from '../../../../shared/api/Mutations';
+import {
+  usePostMutation,
+  usePutMutation
+} from '../../../../shared/api/Mutations';
 
 export const RoomViewCreation = () => {
   const { state } = useLocation();
@@ -45,14 +48,17 @@ export const RoomViewCreation = () => {
       }
     }
   });
-  const { mutate: hotelPutMutation } = usePutMutation(`/roomViews/${roomViewId}`, {
-    onSuccess: (res) => {
-      if (res?.data) {
-        setRoomViewId(res?.data?.data?.id);
-        setInitialValues(res.data.data);
+  const { mutate: hotelPutMutation } = usePutMutation(
+    `/roomViews/${roomViewId}`,
+    {
+      onSuccess: (res) => {
+        if (res?.data) {
+          setRoomViewId(res?.data?.data?.id);
+          setInitialValues(res.data.data);
+        }
       }
     }
-  });
+  );
   useEffect(() => {
     if (state?.data?.id) {
       setRoomViewId(state?.data?.id);
@@ -79,7 +85,7 @@ export const RoomViewCreation = () => {
               ? 'hotel-room-view-list / Room View Creation'
               : 'hotel-room-view-list / Room View Update'
           }
-          motherMenu="hotel service"
+          motherMenu="Hotel Service"
         />
 
         <form className="form-validation" onSubmit={handleSubmit(onSubmit)}>
@@ -111,25 +117,17 @@ export const RoomViewCreation = () => {
 
               <div className="row mb-3">
                 <div className="col-xl-6">
-                  <div className="text-nowrap d-flex gap-2 align-items-center">
-                    <label
-                      role="button"
-                      className="col-lg-4 col-form-label user-select-none text-dark fw-bold"
-                      htmlFor="isActive">
-                      Status
-                    </label>
-                    <div className="col-lg-6">
-                      <CustomCheck
-                        name="isActive"
-                        control={control}
-                        label="Status"
-                        options={[
-                          { label: 'Active', value: true },
-                          { label: 'Inactive', value: false }
-                        ]}
-                      />
-                    </div>
-                  </div>
+                  <CustomCheck
+                    name="isActive"
+                    control={control}
+                    label="Status"
+                    isRequired
+                    options={[
+                      { label: 'Active', value: true },
+                      { label: 'Inactive', value: false }
+                    ]}
+                    inlineLabel
+                  />
                 </div>
               </div>
             </div>

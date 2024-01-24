@@ -80,7 +80,7 @@ const RoomViewList = () => {
     <Fragment>
       <PageTitle
         activeMenu={'Room View List'}
-        motherMenu="hotel service"
+        motherMenu="Hotel Service"
         pageContent={'Room View List : Room View'}
       />
 
