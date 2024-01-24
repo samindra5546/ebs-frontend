@@ -22,6 +22,7 @@ const CustomDatePicker = ({
   size = 'medium',
   format = 'dd MMM, yyyy',
   position = '4/8', // 4 columns for label & 8 columns for field
+  separator = 'between',
   ...otherProps
 }) => {
   const today = defaultValue ? new Date(defaultValue) : new Date();
@@ -72,7 +73,7 @@ const CustomDatePicker = ({
     );
   };
   return (
-    <div className="row justify-content-between align-items-center">
+    <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
