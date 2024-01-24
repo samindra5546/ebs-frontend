@@ -1,36 +1,36 @@
 import { Fragment } from 'react';
 import Dropzone from 'react-dropzone';
 import { Controller } from 'react-hook-form';
-import { sizeOfFile } from '../../../tour/tour-utils/helperUtils';
+import { sizeOfFile } from '../utils/helperUtils';
 
-const PropertyRatingImageDropzone = ({
+export const ImageDropzone = ({
   control,
+  lenghtInfo,
+  widthInfo,
   aspectRatioInfo,
-  registerName,
-  setValue,
-  index,
-  acceptType
+  registerName
 }) => {
   return (
     <Controller
       control={control}
       name={registerName}
-      render={({ field: { onChange, value }, fieldState: { error } }) => (
+      render={({ field: { onChange, value }, formState: { errors } }) => (
         <Fragment>
           <Dropzone
             onDrop={(files) => {
               onChange(files[0]);
-              setValue(`reviewImages.${index}.path`, files[0].name);
             }}
             noClick
-            accept={acceptType}>
+            accept={{
+              'image/svg': ['.svg']
+            }}>
             {({ getRootProps, getInputProps, open }) => (
               <div
                 {...getRootProps({
                   className: 'dropzone col-lg-10',
                   style: {
                     aspectRatio: aspectRatioInfo,
-                    // width: widthInfo,
+                    width: widthInfo,
                     maxHeight: 200
                   }
                 })}>
@@ -38,7 +38,7 @@ const PropertyRatingImageDropzone = ({
                 {!value ? (
                   <div className="dropzone__selector">
                     <p className="text-primary ">
-                      Drag and drop image from local device...
+                      Drag and drop your image here...
                     </p>
                     <p
                       className="text-primary "
@@ -46,7 +46,9 @@ const PropertyRatingImageDropzone = ({
                         fontSize: '12px',
                         fontStyle: 'italic'
                       }}>
-                      {/*{lenghtInfo}*/}
+                      {lenghtInfo}
+                      <br />
+                      <span className="px-4">Use Only SVG Image</span>
                     </p>
 
                     <button
@@ -72,13 +74,9 @@ const PropertyRatingImageDropzone = ({
                         objectFit: 'contain'
                       }}
                     />
-
                     <button
                       className="dropzone__preview__remove"
-                      onClick={() => {
-                        onChange(null);
-                        // clearErrors(`locationContents.${index}.position`)
-                      }}>
+                      onClick={() => onChange(null)}>
                       <i className="material-icons">close</i>
                     </button>
                   </div>
@@ -87,15 +85,15 @@ const PropertyRatingImageDropzone = ({
             )}
           </Dropzone>
           {!!value && typeof value !== 'string' && (
-            <p className="my-2 fs-12">
+            <p className="m-0 fs-12">
               {value?.name} ({sizeOfFile(value?.size)})
             </p>
           )}
-          {!!error && <p className="text-danger m-0">{error?.message}</p>}
+          {!!errors && (
+            <p className="text-danger m-0">{errors[registerName]?.message}</p>
+          )}
         </Fragment>
       )}
     />
   );
 };
-
-export default PropertyRatingImageDropzone;

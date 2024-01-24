@@ -427,6 +427,7 @@ const InquirySetup = () => {
                                     </label>
                                     <div className="col-lg-8">
                                       <input
+                                        autoComplete="off"
                                         type="text"
                                         className="form-control border-light"
                                         placeholder="Enter Response"
@@ -460,6 +461,7 @@ const InquirySetup = () => {
 
                                     <div className="col-lg-4">
                                       <CustomDatePicker
+                                        autoComplete="off"
                                         hideLabel
                                         id="nextReminderDate"
                                         name={'nextReminderDate'}

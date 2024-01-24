@@ -3,7 +3,10 @@ import { IoIosCloseCircleOutline } from 'react-icons/io';
 import FormLabel from '../../../tour/components/common/FormLabel';
 import { CustomSelect } from '../../../tour/components/hook-form-components';
 import React from 'react';
-import { InquiryStatuses, VisaInquiryStatuses } from '../../../tour/components/tour-inquiry/InquiryStatuses';
+import {
+  InquiryStatuses,
+  VisaInquiryStatuses
+} from '../../../tour/components/tour-inquiry/InquiryStatuses';
 import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
 
 export const VisaInquirySearchComponent = ({
@@ -59,13 +62,13 @@ export const VisaInquirySearchComponent = ({
                 label="Request ID"
                 options={inquiryNumbers}
                 inlineLabel={false}
-                handleSearch={(newValue, action) =>
-                  handleSearchState(newValue, action, 'inquiryId')
-                }
+                // handleSearch={(newValue, action) =>
+                //   handleSearchState(newValue, action, 'inquiryId')
+                // }
                 isMultiSelect
                 conditions={{
                   getOptionLabel: (option) => option?.inquiryNumber,
-                  getOptionValue: (option) => option?.Id,
+                  getOptionValue: (option) => option?.inquiryNumber,
                   isClearable: true
                 }}
               />
@@ -109,9 +112,9 @@ export const VisaInquirySearchComponent = ({
                 label="Booking Customer Name"
                 options={contactNames}
                 inlineLabel={false}
-                handleSearch={(newValue, action) =>
-                  handleSearchState(newValue, action, 'name')
-                }
+                // handleSearch={(newValue, action) =>
+                //   handleSearchState(newValue, action, 'name')
+                // }
                 isMultiSelect
                 conditions={{
                   getOptionLabel: (option) => option?.label,

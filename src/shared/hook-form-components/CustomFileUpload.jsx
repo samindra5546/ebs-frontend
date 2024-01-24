@@ -20,7 +20,8 @@ const CustomFileUpload = ({
   isRequired = false,
   isDisableIndex = false,
   trigger = () => {},
-  position = '4/8' // 4 columns for label & 8 columns for field
+  position = '4/8', // 4 columns for label & 8 columns for field
+  separator = 'between'
 }) => {
   const selectorConditions = {};
   if (isDisableIndex) {
@@ -35,7 +36,7 @@ const CustomFileUpload = ({
     return arr;
   }, [position]);
   return (
-    <div className="row justify-content-between align-items-center">
+    <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>

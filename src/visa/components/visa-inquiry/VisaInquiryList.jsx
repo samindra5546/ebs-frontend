@@ -185,7 +185,7 @@ const VisaInquiryList = () => {
       : (params.countryId = null);
     data?.mode ? (params.visaModeId = data?.mode) : (params.visaModeId = null);
     data?.name && data?.name?.length > 0
-      ? (params.customerName = data?.name?.map((item) => item?.name))
+      ? (params.customerName = data?.name?.map((item) => item?.value))
       : (params.customerName = null);
     data?.status && data?.status?.length > 0
       ? (params.status = data?.status?.map((item) => item?.value))

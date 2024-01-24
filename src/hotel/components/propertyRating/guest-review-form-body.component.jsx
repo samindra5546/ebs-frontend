@@ -1,11 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { Fragment } from 'react';
 import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
-import { PropertyRatingImageTable } from './PropertyRatingImageTable';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import {
+  CustomImageUpload,
   CustomInput,
   CustomSelect
 } from '../../../shared/hook-form-components';
@@ -26,14 +26,15 @@ const GuestReviewFormBody = ({ propertyId }) => {
     aggregatorId: yup.string().required('Aggregator is required')
   });
 
-  const { control, handleSubmit, reset, clearErrors, setValue } = useForm({
+  const { control, handleSubmit, reset, clearErrors } = useForm({
     mode: 'all',
-    resolver: yupResolver(PropertyReviewSchema)
-  });
-
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: `reviewImages`
+    resolver: yupResolver(PropertyReviewSchema),
+    defaultValues: {
+      rating: '',
+      ratingOutOf: '',
+      aggregatorId: '',
+      reviewImages: []
+    }
   });
 
   // data for major rating area dropdown
@@ -54,7 +55,7 @@ const GuestReviewFormBody = ({ propertyId }) => {
     `/propertyWiseReview`,
     {
       onSuccess: () => {
-        reset(), clearErrors(), remove();
+        reset(), clearErrors();
       }
     }
   );
@@ -71,16 +72,12 @@ const GuestReviewFormBody = ({ propertyId }) => {
       formData.append('ratingOutOf', data?.ratingOutOf);
 
     if (data?.reviewImages !== undefined) {
-      const reviewImagesFile = data?.reviewImages.map(
-        (contentItem) => contentItem?.images
-      );
-      reviewImagesFile.map((reviewImage) => {
+      data?.reviewImages.map((reviewImage) => {
         if (reviewImage instanceof File) {
           formData.append('images', reviewImage);
         }
       });
     }
-
     addGuestReviewMutate(formData);
   };
 
@@ -164,7 +161,7 @@ const GuestReviewFormBody = ({ propertyId }) => {
                 </div>
 
                 <div className="row">
-                  <div className="col-lg-12">
+                  <div className="col-lg-12 mb-3">
                     <div className="form-group row">
                       <div className="col-lg-2">
                         <FormLabel title="Comments" />
@@ -182,28 +179,29 @@ const GuestReviewFormBody = ({ propertyId }) => {
                     </div>
                   </div>
                 </div>
+
+                {/* upload images */}
+                <div className="row">
+                  <div className="col-lg-12">
+                    <div className="form-group row">
+                      <div className="col-lg-2">
+                        <FormLabel title="Upload Images" />
+                      </div>
+                      <div className="col-lg-6">
+                        <CustomImageUpload
+                          control={control}
+                          name={`reviewImages`}
+                          hideLabel
+                          aspectRatioInfo={'350/150'}
+                          isMultiUpload
+                          btnText="Browse Images"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </Fragment>
-
-        {/* Upload image */}
-        <Fragment>
-          <div className="card">
-            <Fragment>
-              <div className="card-header">
-                <h4 className="card-title">Upload Image</h4>
-              </div>
-              <div className="py-2 px-4">
-                <PropertyRatingImageTable
-                  setValue={setValue}
-                  control={control}
-                  fields={fields}
-                  append={append}
-                  remove={remove}
-                />
-              </div>
-            </Fragment>
           </div>
         </Fragment>
 
