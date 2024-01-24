@@ -62,7 +62,7 @@ export const RoomViewCreation = () => {
   }, [isEditMode, state]);
 
   const onSubmit = (formValues) => {
-    if (roomViewId || state?.data?.id) {
+    if (roomViewId) {
       hotelPutMutation({
         id: roomViewId,
         ...formValues
@@ -77,7 +77,7 @@ export const RoomViewCreation = () => {
       <>
         <PageTitle
           activeMenu={
-            !state?.data?.id && !roomViewId
+            !roomViewId
               ? 'hotel-room-view-list / Room View Creation'
               : 'hotel-room-view-list / Room View Update'
           }
