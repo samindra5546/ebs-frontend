@@ -337,7 +337,7 @@ const RefundReport = () => {
                     <thead className="thead-primary text-center">
                       <tr style={{ whiteSpace: 'nowrap', fontWeight: 'bold' }}>
                         <td colSpan={2}></td>
-                        <td className="frozen-column"></td>
+                        <td></td>
                         <td colSpan={4}></td>
                         <td colSpan={2}>Booking Date &amp; Time</td>
                         <td colSpan={2}>Issue Date &amp; Time</td>
@@ -406,9 +406,7 @@ const RefundReport = () => {
                             <tr>
                               <td>{(page - 1) * size + (i + 1)}</td>
                               <td>{data?.userCode}</td>
-                              <td className="frozen-column">
-                                {data?.userName}
-                              </td>
+                              <td>{data?.userName}</td>
                               <td>{data?.bookingId}</td>
                               <td>{data?.leadPax}</td>
                               <td>{data?.paxType}</td>
