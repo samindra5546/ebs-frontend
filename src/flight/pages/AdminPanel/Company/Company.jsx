@@ -17,11 +17,11 @@ import { handleOnErrorValidationMessage } from '../../../helpers/validationMessa
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightDelete from '../../../hooks/useFlightDelete';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import CustomTable from '../../Common/TableComponents/CustomTable';
-import TablePagination from '../../Common/TableComponents/TablePagination';
-import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
-import Loader from '../../SharedLayouts/Loader';
-import PageTitle from '../../SharedLayouts/PageTitle';
+import CustomTable from '../../../components/Common/TableComponents/CustomTable';
+import TablePagination from '../../../components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
+import Loader from '../../../components/SharedLayouts/Loader';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
 
 const Company = () => {
   const [companyId, setCompanyId] = useState('');

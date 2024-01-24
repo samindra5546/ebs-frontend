@@ -12,14 +12,14 @@ import SwitchInputController from '../../../../common/components/FormComponents/
 import TextAreaInputController from '../../../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { validateEmail } from '../../../../utilities/validationUtils';
+import CustomTable from '../../../components/Common/TableComponents/CustomTable';
+import TablePagination from '../../../components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightDelete from '../../../hooks/useFlightDelete';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import CustomTable from '../../Common/TableComponents/CustomTable';
-import TablePagination from '../../Common/TableComponents/TablePagination';
-import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
-import PageTitle from '../../SharedLayouts/PageTitle';
 
 const Branch = () => {
   const [branchId, setBranchId] = useState('');

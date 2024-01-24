@@ -40,6 +40,10 @@ const FilterFormBuilder = ({
     }
   }, []);
 
+  useEffect(() => {
+    !show && reset();
+  }, [show]);
+
   return (
     <div className={`collapsible ${show ? 'open' : ''}`}>
       <hr />
@@ -93,3 +97,4 @@ const FilterFormBuilder = ({
 };
 
 export default FilterFormBuilder;
+

@@ -1,9 +1,5 @@
 import { lazy } from '@loadable/component';
 
-const RBDWiseSalesReport = lazy(
-  () => import('./pages/Reports/RBDWiseSalesReport.jsx')
-);
-
 /**
 Always convert imports to lazy imports
 **/
@@ -12,6 +8,9 @@ Always convert imports to lazy imports
 // ---- Admin Panel
 // -- Admin
 const Organization = lazy(() => import('./pages/Organization/Organization'));
+const TransactionLogs = lazy(
+  () => import('./pages/AdminPanel/TransactionLogs/TransactionLogs.jsx')
+);
 
 // -- General
 const CommonSupplier = lazy(
@@ -199,10 +198,8 @@ const Modules = lazy(() => import('./components/Security/Modules'));
 const Submodule = lazy(() => import('./components/Security/Submodule.jsx'));
 
 // configuration module
-const Company = lazy(
-  () => import('./components/Configuration/Company/Company')
-);
-const Branch = lazy(() => import('./components/Configuration/Branch/Branch'));
+const Company = lazy(() => import('./pages/AdminPanel/Company/Company.jsx'));
+const Branch = lazy(() => import('./pages/AdminPanel/Branch/Branch.jsx'));
 const Currency = lazy(
   () => import('./components/Configuration/Currency/Currency')
 );
@@ -228,6 +225,10 @@ const TicketImportByPNR = lazy(
     import(
       './components/BookingAndTicket/AllTickets/TicketImport/TicketImportByPNR'
     )
+);
+
+const RBDWiseSalesReport = lazy(
+  () => import('./pages/Reports/RBDWiseSalesReport.jsx')
 );
 
 const TicketIssueReport = lazy(
@@ -289,6 +290,10 @@ const FlightRoutes = [
   {
     path: 'company',
     element: <Company />
+  },
+  {
+    path: 'transaction-logs',
+    element: <TransactionLogs />
   },
   {
     path: 'branch',
