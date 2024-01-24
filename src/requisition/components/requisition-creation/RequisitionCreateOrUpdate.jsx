@@ -14,6 +14,7 @@ import { allowOnlyIntegerNumber } from './../../../accounting/utils/commonFunc';
 import usePost from '../../hooks/usePost';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import useGETAcc from './../../../accounting/hooks/use-get.hook';
+import requisitionAPI from '../../helpers/requisitionAPI';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'reviewDate' },
@@ -51,13 +52,9 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
   const [pageSize, setPageSize] = useState(10);
 
   // post-req-on-success-callback
-  const onSuccess = (message) => {
-    console.log('message: ', message);
-    return; 
+  const onSuccess = (message, response) => {
     notifySuccess(message);
-    // reset();
-    refetchAllRequisitionData();
-    // closebtn();
+    handleReset();
   };
 
   // data fetching
@@ -65,7 +62,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
     data: currencyDropdownData,
     isLoading: currencyDropdownLoading
   } = useGETAcc(API.GET_CURRENCY_INFORMATION_DROPDOWN__URL);
-  
+
   const {
     data: userDropdownData,
     isLoading: isUserDropdownLoading
@@ -74,11 +71,13 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
   const users = userDropdownData?.data?.map((user) => ({
     label: user?.name,
     value: user?.id,
-    email: `${user?.name?.replace(/\s/g,'')}@gmail.com`
+    email: `${user?.name?.replace(/\s/g, '')}@gmail.com`
   }))
 
   // data mutation
-  const {mutate, isLoading: submitRequisition} = usePost(API.CREATE_REQUISITION__URL, onSuccess);
+  // const {
+  //   mutate, isLoading: attachmentIsLoading
+  // } = usePost(API.CREATE_REQUISITION_ATTACHMENT__URL, onSuccess)
 
   // form hook
   const {
@@ -87,6 +86,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
     handleSubmit,
     setValue,
     getValue,
+    setError,
     reset,
     watch,
     formState: { errors }
@@ -101,50 +101,88 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
         itemDescription: '',
         amount: 0,
         currencyInformationId: currencyDropdownData?.data?.[0]?.id,
-        currency: currencyDropdownData?.data?.[0]?.code,
-        currencyName: currencyDropdownData?.data?.[0]?.name,
-      }]
+      }],
+      totalAmountCurrency: currencyDropdownData?.data?.[0]?.code,
     },
     values: {
-      totalAmountCurrency: currencyDropdownData?.data?.[0]?.code,
       status: 1,
       requisitionDetails: [{
         itemDescription: '',
         amount: 0,
-        currencyInformationId: currencyDropdownData?.data?.[0]?.id,
-        currency: currencyDropdownData?.data?.[0]?.code,
-        currencyName: currencyDropdownData?.data?.[0]?.name,
-      }]
+        currencyInformationId: 1,
+      }],
+      totalAmountCurrency: currencyDropdownData?.data?.[0]?.code,
     }
   });
 
   // submit form
-  function onSubmit(data) {
+  async function onSubmit(data) {
     // notifyto => email string
-    data.notifyTo = data?.notifyTo?.map((user) => {
+    const notifyTo = data?.notifyTo?.map((user) => {
       return `${user?.email}`;
     })?.join();
 
     // approved by => single integer value
-    data.approvedBy = Object.entries(data?.approvedBy)?.map(([key, value]) => {
+    const _approvedBy = Object.entries(data?.approvedBy)?.map(([key, value]) => {
       if (key === 'value') {
         return value;
       }
     })?.join("");
-    data.approvedBy = parseInt(data?.approvedBy);
-    
-    data.requisitionType = parseInt(data?.requisitionType)
-    data.priority = parseInt(data?.priority)
+    const approvedBy = parseInt(_approvedBy);
 
-    data.totalAmount = getTotalAmount();
-    
-    mutate(data);
+    const requisitionType = parseInt(data?.requisitionType)
+    const priority = parseInt(data?.priority)
+
+    const totalAmount = getTotalAmount();
+
+    try {
+      const requisitionInputData = {
+        requisitionDate: data?.requisitionDate,
+        requisitionType: requisitionType,
+        subject: data?.subject,
+        priority: priority,
+        requiredDate: data?.requiredDate,
+        department: data?.department,
+        remarks: data?.remarks,
+        notifyTo: notifyTo,
+        approvedBy: approvedBy,
+        totalAmount: totalAmount,
+        requisitionDetails: data?.requisitionDetails,
+      };
+
+      const createRequisitionResponse = await requisitionAPI.post(API.CREATE_REQUISITION__URL, requisitionInputData)
+
+      const requisitionData = createRequisitionResponse?.data?.data ?? {};
+
+      if ((requisitionData?.id) && (data?.files?.length > 0)) {
+        try {
+          const formData = new FormData();
+          for (let i = 0; i < data?.files?.length; i++) {
+            formData.append('files', data?.files[i]);
+          }
+          formData.append('requisitionId', requisitionData?.id)
+
+          const createAttachemntResponse = await requisitionAPI.post(API.CREATE_REQUISITION_ATTACHMENT__URL, formData)
+
+          notifySuccess(createRequisitionResponse?.data?.message)
+          notifySuccess(createAttachemntResponse?.data?.message)
+          handleReset();
+        } catch (error) {
+          console.log("Error, ", error);
+        }
+      }
+    } catch (error) {
+      console.log("Error: ", error);
+    }
   }
 
   // reset form
   function handleReset() {
     reset({
-      approvedBy: ""
+      approvedBy: "",
+      notifyTo: null,
+      files: null,
+      totalAmountCurrency: currencyDropdownData?.data?.[0]?.code,
     });
   }
 
@@ -163,14 +201,13 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
       return totalAmount;
     }, 0);
 
-    // setValue('totalAmount', totalAmount);
-    return totalAmount;
+    return totalAmount ?? 0;
   }
 
   return (
     <div className="card-body">
       <div className="form-validation">
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(onSubmit)} encType={"multipart/form-data"}>
           <div className="row p-0 m-0">
             {
               formFields?.map((formField) => (
@@ -212,7 +249,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                             )}
                           />
                           {errors?.[formField?.name] && (
-                            <p className="text-danger m-0">Please Select user email</p>
+                            <p className="text-danger m-0">Please Select User</p>
                           )}
                         </div>
                       </div>
@@ -237,9 +274,9 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                               multiple={true}
                               lenghtInfo={`(Width: 250px X Height: 250px)`}
                               aspectRatioInfo={'100/100'}
-                              registerName={'image'}
+                              registerName={'files'}
                               registerpath={(v) =>
-                                setValue(`image.path`, v?.path)
+                                setValue(`files.path`, v?.path)
                               }
                             />
                           </div>
@@ -266,12 +303,12 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
             {/* ----- start approver remarks ----- */}
             {/* approval list table */}
             <h5 className='mt-5'># Remarks List</h5>
-              <CommonTable
-                headings={headings}
-                data={data}
-                page={0}
-                size={0}
-              />
+            <CommonTable
+              headings={headings}
+              data={data}
+              page={0}
+              size={0}
+            />
             {/* ----- end approver remarks ----- */}
 
             {/* ----- start requisition details table ----- */}
@@ -333,6 +370,16 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                           errors={errors}
                           onKeyPress={allowOnlyIntegerNumber}
                         />
+
+                        {errors?.requisitionDetails && (
+                          <div
+                            className="text-danger">
+                            {
+                              errors?.requisitionDetails[index]
+                                ?.amount?.message
+                            }
+                          </div>
+                        )}
                       </td>
 
                       {/* currency */}
@@ -340,12 +387,12 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                         <CommonInputFields
                           control={control}
                           type={'dropdown'}
-                          name={`requisitionDetails.${index}.currency`}
+                          name={`requisitionDetails.${index}.currencyInformationId`}
                           placeholder={'Select Currency'}
                           options={currencyDropdownData?.data}
                           dataLabel='code'
                           dataValue='code'
-                          disabled={true}
+                          disabled={false}
                           errors={errors}
                         />
                       </td>
@@ -376,7 +423,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                               append({
                                 itemDescription: "",
                                 amount: 0,
-                                currency: currencyDropdownData?.data?.[0]?.code
+                                currencyInformationId: currencyDropdownData?.data?.[0]?.id
                               });
                             }}
                           >
@@ -432,13 +479,13 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
             {/* ----- end requisition details table ----- */}
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <button
+              <button
                 type="button"
                 className="btn btn-danger mt-2"
-                onClick={() => reset()}>
+                onClick={handleReset}>
                 {"Clear"}
               </button>
-              
+
               <button type="submit" className="btn btn-primary mt-2">
                 {"Submit"}
               </button>

@@ -97,14 +97,6 @@ const FORM_FIELDS = [
     placeholder: 'Enter Email',
     required: true
   },
-  // ApprovedDate
-  {
-    type: 'date',
-    name: "approvedDate",
-    label: "Approved Date",
-    placeholder: "Approved Date",
-    required: true,
-  },
   // Attachment
   {
     type: 'text',

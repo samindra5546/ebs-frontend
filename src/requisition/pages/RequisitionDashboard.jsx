@@ -17,14 +17,15 @@ const quickItemList = [
 ];
 
 const headings = [
-  { label: 'Date of requisition', className: "", key: 'requisitionDate', render: (value) => formatDatewithMonth(value) },
+  { label: 'Requisition Date', className: "", key: 'requisitionDate', render: (value) => formatDatewithMonth(value) },
   { label: 'Requisition Code', className: "", key: 'requisitionCode' },
-  { label: 'Requested By', className: "", key: 'requestedBy' },
+  { label: 'Requested By', className: "", key: 'requestedUser' },
   { label: 'Department', className: "", key: 'department' },
-  { label: 'Approved By', className: "", key: 'approvedBy' },
+  { label: 'Approved By', className: "", key: 'approvedUser' },
   { label: 'Approver Email', className: "", key: 'approverEmail' },
+  { label: 'In Amount', className: "text-end", key: 'totalAmount' },
   { label: 'Priority', className: "", key: 'priority' },
-  { label: 'In Amount', className: "", key: 'totalAmount' },
+  { label: 'Status', className: "", key: 'status' },
 ];
 
 function RequisitionDashboard() {
@@ -189,8 +190,10 @@ function RequisitionDashboard() {
                 data={allRequisitionData?.data}
                 isLoading={loadingRequisionData}
                 actionIcons={actionIcons}
-                page={0}
-                size={0}
+                page={pageNo}
+                size={pageSize}
+                setPage={setPageNo}
+                setSize={setPageSize}
               />
             </div>
           </div>
