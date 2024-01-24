@@ -1,7 +1,7 @@
 import { lazy } from '@loadable/component';
 
 import LocationSetup from './components/Location/LocationSetup';
-const RoomViewList = lazy(() => import('./components/RoomView/RoomViewlist'));
+const RoomViewList = lazy(() => import('./components/RoomView/RoomViewList'));
 const RoomViewSetup = lazy(() => import('./components/RoomView/RoomViewSetup'));
 const LocationList = lazy(
   () => import('./components/Location/HotelLocationList')

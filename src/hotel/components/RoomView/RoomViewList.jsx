@@ -1,5 +1,4 @@
 import React, { Fragment } from 'react';
-import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
 import { TableLoaderSkeleton } from '../../../tour/components/common/table';
 import { useHotelQuery } from '../../api/hotelQueryClient';
@@ -12,7 +11,6 @@ import { CustomTable } from '../../../shared/components/table/CustomTable';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const RoomViewList = () => {
-  const columnHelper = createColumnHelper();
   const navigate = useNavigate();
 
   const {
