@@ -11,7 +11,11 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useLocation } from 'react-router-dom';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
-import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
 
 const LocationSetup = () => {
   const { state } = useLocation();
@@ -129,11 +133,8 @@ const LocationSetup = () => {
         pageContent={'Hotel Location Setup : Hotel Location'}
         // isBack
       />
-      <CreateOrBackToList
-        path={'/hotel-location-List'}
-        type='list'
-      />
-      <form id="stepOneForm" onSubmit={handleSubmit(onSubmit)}>
+      <CreateOrBackToList path={'/hotel-location-List'} type="list" />
+      <form id="hotelLocationForm" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <div className="card-header">
             <h4 className="fw-bold">Hotel Location Setup</h4>

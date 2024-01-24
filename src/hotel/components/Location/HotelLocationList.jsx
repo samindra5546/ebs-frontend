@@ -3,13 +3,13 @@ import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   ActiveInactive,
   CreateOrBackToList,
-  DeleteAction,
-  EditAction
+  EditAction,
+  DeleteAction
 } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
-import { useHotelQuery } from '../../api/hotelQueryClient';
 import { useNavigate } from 'react-router-dom';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 const HotelLocationList = () => {
   const hotelLocationtActionFn = ({ row }) => {
@@ -85,7 +85,7 @@ const HotelLocationList = () => {
     data: hotelLocation,
     isLoading: hotelLocationLoading,
     refetch
-  } = useHotelQuery(['hotel-location-list'], `/location`);
+  } = useGetQuery(['hotel-location-list'], `/location`);
 
   return (
     <Fragment>
