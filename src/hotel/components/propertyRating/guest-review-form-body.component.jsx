@@ -192,7 +192,6 @@ const GuestReviewFormBody = ({ propertyId }) => {
                           control={control}
                           name={`reviewImages`}
                           hideLabel
-                          aspectRatioInfo={'350/150'}
                           isMultiUpload
                           btnText="Browse Images"
                         />
