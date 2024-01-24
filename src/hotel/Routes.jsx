@@ -1,14 +1,9 @@
 import { lazy } from '@loadable/component';
 
-const PropertyRating = lazy(() => import('./pages/PropertyRating'));
-import LocationSetup from './components/Location/LocationSetup';
-const HotelPropertiesSetup = lazy(() => import('./pages/HotelPropertiesSetup'));
-const LocationList = lazy(() =>
-  import('./components/Location/HotelLocationList')
-);
 const LocationPage = lazy(() => import('./pages/LocationPage'));
 const TagSetup = lazy(() => import('./components/HotelTag/TagSetup'));
 const TagPage = lazy(() => import('./pages/TagPage'));
+const HotelPropertiesSetup = lazy(() => import('./pages/HotelPropertiesSetup'));
 const ChildPolicy = lazy(() => import('./pages/ChildPolicy'));
 const ChildPolicyList = lazy(() => import('./pages/ChildPolicyList'));
 
@@ -24,14 +19,12 @@ const ImageCategoryList = lazy(() => import('./pages/ImageCategoryList'));
 const BedTypeSetup = lazy(() => import('./pages/BedTypeSetup'));
 const BedTypeList = lazy(() => import('./pages/BedTypeList'));
 
+const PropertyRating = lazy(() => import('./pages/PropertyRating'));
+
 const HotelRoutes = [
   {
     path: 'hotel',
     element: <></>
-  },
-  {
-    path: '/hotel-property-rating',
-    element: <PropertyRating />
   },
   {
     path: '/hotel-location-list',
@@ -88,6 +81,10 @@ const HotelRoutes = [
   {
     path: 'hotel-child-policy-list',
     element: <ChildPolicyList />
+  },
+  {
+    path: '/hotel-property-rating',
+    element: <PropertyRating />
   }
 ];
 
