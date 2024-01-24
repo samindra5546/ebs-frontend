@@ -10,7 +10,6 @@ import { useNavigate } from 'react-router-dom';
 
 export const VisaServiceCreationStepTwo = ({
   formData,
-  setFormData,
   state,
   prevStep = () => {}
 }) => {
