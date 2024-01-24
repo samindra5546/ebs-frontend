@@ -120,7 +120,7 @@ export const useDeleteMutation = (apiEndPoint, options, config = {}) => {
   if (!ctx.baseURL || !ctx.server) return mutationDefault;
 
   return useMutation(
-    (id) => MutationToaster(ctx.server.delete(`${apiEndPoint}/${id}`, config)),
+    (id) => ctx.server.delete(`${apiEndPoint}/${id}`, config),
     {
       ...options
     }
@@ -150,4 +150,3 @@ export const usePostFileMutation = (apiEndPoint, options = {}, config) => {
     }
   );
 };
-
