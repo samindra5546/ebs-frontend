@@ -3,13 +3,13 @@ import React, { Fragment, useEffect, useRef, useState } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import * as yup from 'yup';
 import MyJoditEditor from '../../../tour/components/hook-form-components/MyJoditEditor';
-import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions'
 import { useLocation } from 'react-router-dom'
 import FormLabel from '../../../shared/components/FormLabel'
 import PageTitle from '../../../shared/components/Pagetitle'
 import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations'
 import { RefundPolicyDetails } from './RefundPolicyDetails';
 import { CustomInput, CustomCheck } from '../../../shared/hook-form-components';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
 export const RefundPolicySetup = () => {
   const {state} = useLocation();
@@ -210,8 +210,8 @@ export const RefundPolicySetup = () => {
         </h2>
         <CreateOrBackToList
           path={'/hotel-refund-policy-list'}
-          title={'Back To List'}
-        />{' '}
+          type='list'
+        />
       </div>
 
       <form
