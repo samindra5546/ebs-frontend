@@ -9,6 +9,7 @@ import {
 } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const RoomViewList = () => {
   const columnHelper = createColumnHelper();
@@ -49,8 +50,9 @@ const RoomViewList = () => {
     );
   };
 
-  const RoomViewColumns = [
-    columnHelper.accessor('name', {
+  const columnsData = [
+    {
+      key: 'name',
       header: () => <span>Room View Name</span>,
       cell: (p) => (
         <>
@@ -59,8 +61,9 @@ const RoomViewList = () => {
           </div>
         </>
       )
-    }),
-    columnHelper.accessor('description', {
+    },
+    {
+      key: 'description',
       header: () => <span>Description</span>,
       cell: (p) => (
         <>
@@ -69,8 +72,9 @@ const RoomViewList = () => {
           </div>
         </>
       )
-    }),
-    columnHelper.accessor('isActive', {
+    },
+    {
+      key: 'isActive',
       header: () => <span>Status</span>,
       cell: (props) => (
         <>
@@ -85,12 +89,15 @@ const RoomViewList = () => {
           )}
         </>
       )
-    }),
-    columnHelper.accessor('id', {
+    },
+    {
+      key: 'id',
       header: () => <span>Action</span>,
       cell: ({ row }) => roomViewListAction(row)
-    })
+    }
   ];
+
+  const { columnData } = useTableColumn({ columnsData });
 
   return (
     <Fragment>
@@ -108,8 +115,8 @@ const RoomViewList = () => {
         </button>
       </div>
 
-      <CustomTable   
-        columns={RoomViewColumns}
+      <CustomTable
+        columns={columnData}
         data={roomViewList}
         title="Room View List"
       />

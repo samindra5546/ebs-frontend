@@ -1,6 +1,6 @@
 import { createColumnHelper } from '@tanstack/react-table';
 
-const useTableColumn = ({ columnsData }) => {
+const useTableColumn = ({ columnsData = [] }) => {
   const columnHelper = createColumnHelper();
 
   return {
@@ -16,4 +16,3 @@ const useTableColumn = ({ columnsData }) => {
 };
 
 export default useTableColumn;
-
