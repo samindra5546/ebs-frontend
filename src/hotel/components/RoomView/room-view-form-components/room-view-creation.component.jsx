@@ -13,7 +13,7 @@ export const RoomViewCreation = () => {
   const { state } = useLocation();
   const [roomViewId, setRoomViewId] = useState('');
   const [isEditMode, setIsEditMode] = useState(!!state?.data);
-  const [init, setInit] = useState(
+  const [initialValues, setInitialValues] = useState(
     state?.data
       ? state.data
       : {
@@ -34,7 +34,7 @@ export const RoomViewCreation = () => {
     setValue
   } = useForm({
     mode: 'all',
-    defaultValues: init,
+    defaultValues: initialValues,
     resolver: yupResolver(schema)
   });
 
@@ -42,7 +42,7 @@ export const RoomViewCreation = () => {
     onSuccess: (res) => {
       if (res) {
         setRoomViewId(res?.data?.data?.id);
-        setInit(res.data.data);
+        setInitialValues(res.data.data);
         setIsEditMode(true);
       }
     }
@@ -51,7 +51,7 @@ export const RoomViewCreation = () => {
     onSuccess: (res) => {
       if (res?.data) {
         setRoomViewId(res?.data?.data?.id);
-        setInit(res.data.data);
+        setInitialValues(res.data.data);
       }
     }
   });
@@ -143,7 +143,7 @@ export const RoomViewCreation = () => {
               type="reset"
               className="px-5"
               onClick={() => {
-                isEditMode ? reset(init) : reset();
+                isEditMode ? reset(initialValues) : reset();
               }}>
               Reset
             </Button>
