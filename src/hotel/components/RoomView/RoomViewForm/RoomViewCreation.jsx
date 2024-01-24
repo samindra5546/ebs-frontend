@@ -4,7 +4,7 @@ import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import { useHotelPost, useHotelPut } from '../../../api/hotelQueryClient';
-import { schema } from './room-view-form-validation.';
+import { schema } from './RoomViewFormValidation';
 import PageTitle from '../../../../shared/components/Pagetitle';
 import CustomInput from '../../../../shared/hook-form-components/CustomInput';
 import { CustomCheck } from '../../../../shared/hook-form-components';
