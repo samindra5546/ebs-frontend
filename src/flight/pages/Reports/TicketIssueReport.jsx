@@ -91,7 +91,6 @@ const TicketIssueReport = () => {
             {/* new filter start  */}
             <div className="card-header">
               <h4 className="card-title">Ticket Issue Report Filter</h4>
-              <div className="form-group  d-flex gap-2"></div>
             </div>
             <div className="card-body">
               <ReportFilter
