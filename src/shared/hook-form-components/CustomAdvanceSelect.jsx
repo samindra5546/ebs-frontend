@@ -1,4 +1,4 @@
-import React, { Fragment, useMemo, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import CreatableSelect from 'react-select/creatable';
@@ -58,6 +58,11 @@ const CustomAdvanceSelect = ({
       handler(newOpt);
     }
   };
+
+  useEffect(() => {
+    if (!options) return;
+    setLocalOptions(options);
+  }, [options]);
 
   return (
     <div className={`row justify-content-${separator}`}>

@@ -95,6 +95,7 @@ const CustomImageUpload = ({
 
             const { getRootProps, getInputProps } = useDropzone({
               noDrag: true,
+              multiple: isMultiUpload,
               disabled: isLoading || isDisabled,
               noClick: isLoading || isDisabled,
               onDrop
