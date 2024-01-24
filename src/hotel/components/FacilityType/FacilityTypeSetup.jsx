@@ -43,7 +43,6 @@ export const FacilityTypeSetup = () => {
     `/facilityType`,
     {
       onSuccess: (response) => {
-        console.log({ response });
         setFacilityTypeId(response?.data?.data?.id);
         setFormValues(response?.data?.data);
       }
@@ -92,11 +91,6 @@ export const FacilityTypeSetup = () => {
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop
     });
-  };
-
-  const resetValues = () => {
-    reset();
-    console.log(getValues());
   };
 
   return (
@@ -171,7 +165,7 @@ export const FacilityTypeSetup = () => {
               onClick={() => {
                 facilityTypeId
                   ? navigate('/hotel-facility-type-list')
-                  : resetValues();
+                  : reset();
               }}
               className="btn btn-danger btn-sm ms-2">
               {facilityTypeId ? 'Cancel' : 'Reset'}
