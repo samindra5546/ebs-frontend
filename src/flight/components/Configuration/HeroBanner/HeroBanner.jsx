@@ -1,21 +1,23 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
-import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
-import ImageDropzone from '../../Common/ImageDropzone';
 import CustomLoader from '../../SharedLayouts/CustomLoader';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import HeroBannerTable from './HeroBannerTable';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import ImageDropzone from '../../Common/ImageDropzone';
 
 const HeroBanner = () => {
   const inputFormRef = useRef(null);
   const [heroBannerId, setHeroBannerId] = useState('');
-  const [heroBannerSingleData, setHeroBannerSingleData] = useState({});
   const { page, size } = useUrlPagination();
   const { ImageConfiguration = {} } = useConfigurationContext();
 
@@ -23,8 +25,6 @@ const HeroBanner = () => {
     ImageConfiguration?.HeroBannerImageUrlWidthForWeb;
   const HeroBannerImageUrlHeightForWeb =
     ImageConfiguration?.HeroBannerImageUrlHeightForWeb;
-  const HeroBannerAdsUrlWidth = ImageConfiguration?.HeroBannerAdsUrlWidth;
-  const HeroBannerAdsUrlHeight = ImageConfiguration?.HeroBannerAdsUrlHeight;
 
   // get all platform types
   const { data: { data: platformTypes = [] } = {} } = useQuery([
@@ -33,39 +33,45 @@ const HeroBanner = () => {
 
   let platformTypesData = platformTypes?.map((item = {}) => `${item?.id}`);
 
-  //getting all hero Banners
+  //getting all data
   const {
     data: heroBannerData = {},
     isLoading: heroBannerDataLoading,
     refetch
   } = useQuery(['/api/HeroBanner/GetAll']);
 
-  //POST Add Banner
-  const { isLoading: addHeroBannerLoading, mutate: addHeroBannerMutate } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.post('/api/HeroBanner/Add', payload)),
-      {
-        onSuccess: () => {
-          reset();
-          refetch();
-        }
+  //getting single country data
+  const { refetch: singleRefetch } = useQuery(
+    [`/api/HeroBanner/Get/${heroBannerId}`],
+    {
+      enabled: !!heroBannerId,
+      onSuccess: ({ data = {} }) => {
+        setFormValues(data);
       }
-    );
+    }
+  );
 
-  //update  Banner
-  const { isLoading: heroBannerUpdateLoading, mutate: heroBannerUpdateMutate } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.put('/api/HeroBanner/Update', payload)),
-      {
-        onSuccess: () => {
-          setHeroBannerId('');
-          refetch();
-          reset();
-        }
+  // POST Request
+  const { isLoading: addHeroBannerLoading, mutate: addHeroBannerMutate } =
+    useFlightCreate({
+      endpoint: '/api/HeroBanner/Add',
+      isMultiPart: true,
+      onSuccess: () => {
+        reset();
+        refetch();
       }
-    );
+    });
+  // PUT Request
+  const { isLoading: heroBannerUpdateLoading, mutate: heroBannerUpdateMutate } =
+    useFlightUpdate({
+      endpoint: '/api/HeroBanner/Update',
+      isMultiPart: true,
+      onSuccess: () => {
+        setHeroBannerId('');
+        refetch();
+        reset();
+      }
+    });
 
   //hero banner create schema
   const heroBannerSchema = yup
@@ -124,50 +130,36 @@ const HeroBanner = () => {
     .required();
 
   // hook form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    clearErrors,
-    setFocus,
-    control,
-    reset,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(
-      heroBannerId ? heroBannerUpdateSchema : heroBannerSchema
-    ),
-    defaultValues: {
-      imageUrl: undefined
-    }
-  });
+  const { handleSubmit, setValue, clearErrors, setFocus, control, reset } =
+    useForm({
+      mode: 'all',
+      resolver: yupResolver(
+        heroBannerId ? heroBannerUpdateSchema : heroBannerSchema
+      ),
+      defaultValues: {
+        imageUrl: undefined
+      }
+    });
 
   const handleFormSubmit = (data) => {
-    const formData = new FormData();
-    formData.append('headerText', data.headerText);
-    formData.append('subText', data.subText);
-    formData.append('isActive', data.isActive);
-    formData.append('platformTypes', data.platformTypes);
-
     if (typeof data.image === 'object') {
-      formData.append('image', data.image);
+      setValue('image', data.image);
     } else {
-      formData.append('image', null);
+      setValue('image', null);
     }
     if (typeof data.homeAdsImage === 'object') {
-      formData.append('homeAdsImage', data.homeAdsImage);
+      setValue('homeAdsImage', data.homeAdsImage);
     } else {
-      formData.append('homeAdsImage', null);
+      setValue('homeAdsImage', null);
     }
 
     if (!heroBannerId) {
       // top banner add mutation
-      addHeroBannerMutate(formData);
+      addHeroBannerMutate(data);
     } else {
-      formData.append('id', heroBannerId);
+      setValue('id', heroBannerId);
       // top banner update mutation
-      heroBannerUpdateMutate(formData);
+      heroBannerUpdateMutate(data);
     }
   };
 
@@ -181,18 +173,59 @@ const HeroBanner = () => {
     setFocus('headerText');
   };
 
-  const heroBannerUpdateHandler = (data) => {
+  const heroBannerUpdateHandler = (id) => {
     clearErrors();
-    setHeroBannerId(data?.id);
-    setHeroBannerSingleData(data);
-    setFormValues(data);
-
+    setHeroBannerId(id);
     setFocus('headerText');
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop
     });
   };
+
+  const formInputs = [
+    {
+      name: 'headerText',
+      label: 'Header Text',
+      required: true
+    },
+    {
+      name: 'subText',
+      label: 'Header Sub Text',
+      required: true
+    },
+    {
+      name: 'platformTypes',
+      label: 'Platform Type',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: platformTypes
+      }
+    },
+    {
+      name: 'image',
+      label: 'Hero Banner Image',
+      required: true,
+      controller: ImageDropzone,
+      inputProps: {
+        lengthInfo: `(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`,
+        aspectRatioInfo: 5 / 2,
+        registerName: 'image'
+      }
+    },
+    {
+      name: 'homeAdsImage',
+      label: 'Home Ads Image',
+      required: true,
+      controller: ImageDropzone,
+      inputProps: {
+        lengthInfo: `(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`,
+        aspectRatioInfo: 5 / 2,
+        registerName: 'homeAdsImage'
+      }
+    }
+  ];
 
   return (
     <div>
@@ -215,167 +248,21 @@ const HeroBanner = () => {
                 <form
                   className="form-valide"
                   onSubmit={handleSubmit(handleFormSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      {/* header text  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-banner-name">
-                          Header Text
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-banner-name"
-                            name="val-banner-name"
-                            placeholder="Type header sub text"
-                            {...register('headerText')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.headerText?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Header Sub text   */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-action-url">
-                          Header Sub Text
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-action-url"
-                            name="val-action-url"
-                            placeholder="Enter header sub text"
-                            {...register('subText')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.subText?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-from-currency">
-                          Platform Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-from-currency"
-                            name="val-from-currency"
-                            disabled={!!heroBannerId}
-                            {...register('platformTypes')}>
-                            <option hidden>Please select platform type</option>
-                            {platformTypes?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.platformTypes?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* form actions */}
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!heroBannerId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={addHeroBannerLoading}>
-                              {addHeroBannerLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={heroBannerUpdateLoading}>
-                              {heroBannerUpdateLoading
-                                ? 'Updating...'
-                                : 'Update'}
-                            </button>
-                          )}
-                          {heroBannerId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setFormValues(heroBannerSingleData);
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setHeroBannerId('');
-                            }}
-                            className="btn btn-danger">
-                            {heroBannerId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* Hero Banner Image */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Hero Banner Image
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-8">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`}
-                            aspectRatioInfo={
-                              HeroBannerImageUrlWidthForWeb /
-                              HeroBannerImageUrlHeightForWeb
-                            }
-                            registerName={'image'}
-                          />
-                        </div>
-                      </div>
-                      {/* Home Ads Image */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Home Ads Image
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-8">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Recommended size: Width: ${HeroBannerAdsUrlWidth}px X Height: ${HeroBannerAdsUrlHeight}px)`}
-                            aspectRatioInfo={
-                              HeroBannerAdsUrlWidth / HeroBannerAdsUrlHeight
-                            }
-                            registerName={'homeAdsImage'}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                    isSingleColumn
+                  />
+                  <SimpleFormActions
+                    onFormReset={() => {
+                      reset();
+                      setHeroBannerId('');
+                    }}
+                    onUpdateReset={() => singleRefetch()}
+                    isUpdating={heroBannerId}
+                    isLoading={addHeroBannerLoading || heroBannerUpdateLoading}
+                    isSingleColumn
+                  />
                 </form>
               </div>
             </div>
@@ -391,15 +278,14 @@ const HeroBanner = () => {
                 <CustomLoader />
               ) : (
                 <HeroBannerTable
-                  heroBannerData={heroBannerData.data}
-                  heroBannerUpdateHandler={heroBannerUpdateHandler}
-                  heroBannerDataLoading={heroBannerDataLoading}
+                  data={heroBannerData}
+                  updateHandler={heroBannerUpdateHandler}
+                  dataLoading={heroBannerDataLoading}
                   refetch={refetch}
                   clearErrors={clearErrors}
                   reset={reset}
                   size={size}
-                  heroBannerId={heroBannerId}
-                  setHeroBannerId={setHeroBannerId}
+                  id={heroBannerId}
                   page={page}
                 />
               )}
@@ -412,4 +298,3 @@ const HeroBanner = () => {
 };
 
 export default HeroBanner;
-
