@@ -347,9 +347,7 @@ const VoidReport = () => {
                       <tr>
                         <th>SL</th>
                         <th>User ID</th>
-                        <th style={{ position: 'sticky', left: '0' }}>
-                          User Name
-                        </th>
+                        <th>User Name</th>
                         <th>Booking ID</th>
                         <th>Pax Name</th>
                         <th>Pax Type</th>
