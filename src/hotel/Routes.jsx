@@ -24,6 +24,9 @@ const BedTypeList = lazy(() => import('./pages/BedTypeList'));
 
 const PropertyRating = lazy(() => import('./pages/PropertyRating'));
 
+const RoomViewList = lazy(() => import('./components/RoomView/RoomViewList'));
+const RoomViewSetup = lazy(() => import('./components/RoomView/RoomViewSetup'));
+
 const HotelRoutes = [
   {
     path: 'hotel',
@@ -92,6 +95,14 @@ const HotelRoutes = [
   {
     path: '/hotel-property-rating',
     element: <PropertyRating />
+  },
+  {
+    path: '/hotel-room-view-list',
+    element: <RoomViewList />
+  },
+  {
+    path: '/room-view-setup',
+    element: <RoomViewSetup />
   }
 ];
 
