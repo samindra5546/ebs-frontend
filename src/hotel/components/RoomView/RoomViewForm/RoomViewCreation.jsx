@@ -12,7 +12,6 @@ import { CustomCheck } from '../../../../shared/hook-form-components';
 export const RoomViewCreation = () => {
   const { state } = useLocation();
   const [roomViewId, setRoomViewId] = useState('');
-  const [isEditMode, setIsEditMode] = useState(!!state?.data);
   const [initialValues, setInitialValues] = useState(
     state?.data
       ? state.data
@@ -43,7 +42,6 @@ export const RoomViewCreation = () => {
       if (res) {
         setRoomViewId(res?.data?.data?.id);
         setInitialValues(res.data.data);
-        setIsEditMode(true);
       }
     }
   });
@@ -59,7 +57,7 @@ export const RoomViewCreation = () => {
     if (state?.data?.id) {
       setRoomViewId(state?.data?.id);
     }
-  }, [isEditMode, state]);
+  }, [state]);
 
   const onSubmit = (formValues) => {
     if (roomViewId) {
@@ -143,12 +141,12 @@ export const RoomViewCreation = () => {
               type="reset"
               className="px-5"
               onClick={() => {
-                isEditMode ? reset(initialValues) : reset();
+                roomViewId ? reset(initialValues) : reset();
               }}>
               Reset
             </Button>
             <Button variant="secondary" type="submit" className="px-5">
-              {isEditMode ? 'Update' : 'Save'}
+              {roomViewId ? 'Update' : 'Save'}
             </Button>
           </div>
         </form>
