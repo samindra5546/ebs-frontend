@@ -19,15 +19,11 @@ const ImageCategoryList = lazy(() => import('./pages/ImageCategoryList'));
 const BedTypeSetup = lazy(() => import('./pages/BedTypeSetup'));
 const BedTypeList = lazy(() => import('./pages/BedTypeList'));
 const FacilityType = lazy(() => import('./pages/FacilityType'));
-const FacilityTypeList = lazy(() =>
-  import('./components/FacilityType/FacilityTypeList')
+const FacilityTypeList = lazy(
+  () => import('./components/FacilityType/FacilityTypeList')
 );
 
 const HotelRoutes = [
-  {
-    path: 'hotel',
-    element: <></>
-  },
   {
     path: '/hotel-location-list',
     element: <LocationPage />
