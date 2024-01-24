@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { TableLoaderSkeleton } from '../../../tour/components/common/table';
 import { useHotelQuery } from '../../api/hotelQueryClient';
 import {
+  CreateOrBackToList,
   DeleteAction,
   EditAction
 } from '../../../shared/components/table/CustomTableActions';
@@ -106,11 +107,7 @@ const RoomViewList = () => {
       />
 
       <div className="d-flex justify-content-end gap-2 mb-4">
-        <button
-          className="btn btn-secondary"
-          onClick={() => navigate('/room-view-setup')}>
-          Create
-        </button>
+        <CreateOrBackToList path="/room-view-setup" type="create" />
       </div>
 
       <CustomTable

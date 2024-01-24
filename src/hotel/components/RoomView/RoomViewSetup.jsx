@@ -1,5 +1,5 @@
 import React, { Fragment } from 'react';
-import { RoomViewCreation } from './room-view-form-components/room-view-creation.component';
+import { RoomViewCreation } from './RoomViewForm/RoomViewCreation';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
 const RoomViewSetup = () => {
