@@ -15,6 +15,7 @@ import TourPageTitle from '../common/TourPageTitle';
 import formatDate from '../common/dateFormatter';
 import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -185,7 +186,7 @@ const InquirySetup = () => {
 
   const onSubmit = (data) => {
     if (data.inquiryStatus == 4) {
-      setValue('nextReminderDate', moment(null));
+      data.nextReminderDate = null;
     } else {
       const formattedNextReminderDate = moment
         .utc(data?.nextReminderDate || new Date())
@@ -233,18 +234,16 @@ const InquirySetup = () => {
                 <div className="card-header">
                   <h4 className="card-title">Package Inquiry Info</h4>
                   {urlPath && (
-                    <button
-                      className="btn"
-                      onClick={() => {
+                    <CreateOrBackToList
+                      path={
                         urlPath === 'generalInquiry'
-                          ? navigate('/general-inquiry')
+                          ? '/general-inquiry'
                           : urlPath === 'tourPackageInquiry'
-                          ? navigate('/tour-package-inquiry')
-                          : navigate('/inquiry-response');
-                      }}
-                      style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
-                      Back To List
-                    </button>
+                            ? '/tour-package-inquiry'
+                            : '/inquiry-response'
+                      }
+                      type="list"
+                    />
                   )}
                 </div>
 
