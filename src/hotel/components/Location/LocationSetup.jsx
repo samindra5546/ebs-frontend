@@ -22,6 +22,7 @@ const LocationSetup = () => {
 
   const [countryId, setCountryId] = useState(state?.country?.id ?? '');
   const [locationId, setLocationId] = useState('');
+  const [currentValue, setCurrentValue] = useState({});
 
   //country api
   const { data: countryResponse } = useGetQuery(
@@ -42,14 +43,14 @@ const LocationSetup = () => {
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
     usePutMutation(`/location/${state ? state?.id : locationId}`);
 
-  //edit data row response
-  const { data: countryEditResponse } = useGetQuery(
-    ['editRow'],
-    `/location/${state?.id}`,
-    {
-      enabled: !!state?.id
-    }
-  );
+  // //edit data row response
+  // const { data: countryEditResponse } = useGetQuery(
+  //   ['editRow'],
+  //   `/location/${state?.id}`,
+  //   {
+  //     enabled: !!state?.id
+  //   }
+  // );
 
   //city api
   const {
@@ -106,16 +107,16 @@ const LocationSetup = () => {
 
   useEffect(() => {
     if (state) {
-      updateHandler(countryEditResponse);
+      updateHandler(state);
     }
-  }, [state, countryResponse, countryEditResponse, cityResponse]);
+  }, [state, countryResponse, cityResponse]);
 
-  useEffect(() => {
-    if (state && watch('cityId')) {
-      setValue('cityId', countryEditResponse?.cityId);
-      // setValue("countryId", state?.country?.id)
-    }
-  }, [state, cityResponse]);
+  // useEffect(() => {
+  //   if (state && watch('cityId')) {
+  //     setValue('cityId', countryEditResponse?.cityId);
+  //     // setValue("countryId", state?.country?.id)
+  //   }
+  // }, [state, cityResponse]);
 
   const handleCountryChange = (e, handler) => {
     const selectedType = e.target.value;
@@ -131,7 +132,10 @@ const LocationSetup = () => {
         ? locationUpdateMutate(value)
         : locationCreateMutate(value);
     }
+    setCurrentValue(value);
   };
+
+  console.log({ state, currentValue, locationId });
 
   return (
     <div>
@@ -307,9 +311,7 @@ const LocationSetup = () => {
             variant="secondary"
             type="button"
             onClick={() => {
-              state || locationId
-                ? updateHandler(countryEditResponse)
-                : reset();
+              state || locationId ? updateHandler(currentValue) : reset();
             }}
             className="px-5">
             Reset
