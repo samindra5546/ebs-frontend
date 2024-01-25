@@ -21,6 +21,7 @@ const LocationSetup = () => {
   const { state } = useLocation();
 
   const [countryId, setCountryId] = useState(state?.country?.id ?? '');
+  const [locationId, setLocationId] = useState('');
 
   //country api
   const { data: countryResponse } = useGetQuery(
@@ -30,11 +31,16 @@ const LocationSetup = () => {
 
   // location create mutation
   const { mutate: locationCreateMutate, isLoading: locationSaveLoading } =
-    usePostMutation('/location', {});
+    usePostMutation('/location', {
+      onSuccess: (response) => {
+        setLocationId(response?.data?.data);
+        // setValue('id', response?.data?.data);
+      }
+    });
 
   // location upfate mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
-    usePutMutation(`/location/${state?.id}`);
+    usePutMutation(`/location/${state ? state?.id : locationId}`);
 
   //edit data row response
   const { data: countryEditResponse } = useGetQuery(
@@ -121,7 +127,9 @@ const LocationSetup = () => {
   //onSubmit
   const onSubmit = (value) => {
     {
-      state ? locationUpdateMutate(value) : locationCreateMutate(value);
+      state || locationId
+        ? locationUpdateMutate(value)
+        : locationCreateMutate(value);
     }
   };
 
@@ -281,7 +289,7 @@ const LocationSetup = () => {
             disabled={locationUpdateLoading || locationSaveLoading}
             type="submit"
             className="px-5">
-            {state
+            {state || locationId
               ? locationUpdateLoading
                 ? 'Updating'
                 : 'Update'
@@ -299,7 +307,9 @@ const LocationSetup = () => {
             variant="secondary"
             type="button"
             onClick={() => {
-              state ? updateHandler(countryEditResponse) : reset();
+              state || locationId
+                ? updateHandler(countryEditResponse)
+                : reset();
             }}
             className="px-5">
             Reset
