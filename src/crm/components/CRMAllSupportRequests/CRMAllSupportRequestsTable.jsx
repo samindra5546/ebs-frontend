@@ -253,6 +253,19 @@ const CRMAllSupportRequestsTable = ({ data, dataLoading, refetch }) => {
     }
   });
 
+  //UnArchive Mutation
+  const { mutate: unArchiveMutate } = useCrmUpdate({
+    endpoint: `/api/Support/ChangeStatusArchivedToUnArchived`,
+    onSuccess: () => {
+      refetch();
+      Swal.fire({
+        title: 'Successful!',
+        text: 'Support ticket has been Un-Archived.',
+        icon: 'success'
+      });
+    }
+  });
+
   // Assign to me Handler
   const assignToMeHandler = (supportId) => {
     if (supportId) {
@@ -265,12 +278,12 @@ const CRMAllSupportRequestsTable = ({ data, dataLoading, refetch }) => {
     }
   };
 
-  // Archive Handler
+  // UnArchive Handler
   const unarchiveHandler = (supportId) => {
     if (supportId) {
       unarchiveConfirmation().then(({ isConfirmed, value }) => {
         if (isConfirmed) {
-          archiveMutate({ supportId: supportId, remarks: value });
+          unArchiveMutate({ supportId: supportId, remarks: value });
         }
       });
     }
