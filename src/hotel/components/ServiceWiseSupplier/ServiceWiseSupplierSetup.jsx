@@ -47,7 +47,6 @@ const ServiceWiseSupplierSetup = () => {
     ['serviceWiseSuppliers'],
     `/serviceWiseSuppliers/commonSuppliers`
   );
-  console.log({ suppliersName });
   const { mutate: hotelPostMutation } = usePostMutation(
     `/serviceWiseSuppliers`,
     {
@@ -66,8 +65,6 @@ const ServiceWiseSupplierSetup = () => {
       setSelectedOption(selectedOption);
       handler(supplierIdValue);
       setValue('supplierId', supplierIdValue);
-    } else {
-      console.error('Invalid selected option:', selectedOption);
     }
   };
 
