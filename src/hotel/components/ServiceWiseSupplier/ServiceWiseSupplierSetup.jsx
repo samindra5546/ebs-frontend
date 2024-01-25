@@ -12,7 +12,7 @@ import {
   CustomInput
 } from '../../../shared/hook-form-components';
 
-const ServiceWiseSupplierSetup = () => {
+export const ServiceWiseSupplierSetup = () => {
   const { state } = useLocation();
   const [roomViewId, setRoomViewId] = useState('');
   const [initialValues, setInitialValues] = useState(
@@ -149,5 +149,3 @@ const ServiceWiseSupplierSetup = () => {
     </Fragment>
   );
 };
-
-export default ServiceWiseSupplierSetup;

@@ -10,7 +10,7 @@ import useTableColumn from '../../../shared/hooks/useTableColumn';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 
-const ServiceWiseSupplierList = () => {
+export const ServiceWiseSupplierList = () => {
   const {
     data: serviceWiseSuppliersList,
     isLoading: serviceWiseSuppliersListLoading,
@@ -101,5 +101,3 @@ const ServiceWiseSupplierList = () => {
     </Fragment>
   );
 };
-
-export default ServiceWiseSupplierList;
