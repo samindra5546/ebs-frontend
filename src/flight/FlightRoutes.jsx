@@ -161,7 +161,7 @@ const DefaultMarkup = lazy(
   () => import('./components/Markup/DefaultMarkup/DefaultMarkup')
 );
 const PaymentMethod = lazy(
-  () => import('./components/Payment/PaymentMethod/PaymentMethod')
+  () => import('./pages/AdminPanel/PaymentMethod/PaymentMethod.jsx')
 );
 const TopAirlines = lazy(
   () => import('./components/PromotionalActivities/TopAirlines/TopAirlines')
