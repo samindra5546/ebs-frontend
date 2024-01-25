@@ -156,7 +156,7 @@ const RoleWiseMenu = () => {
                         <label
                           className="col-lg-4 col-form-label"
                           htmlFor="val-serviceId">
-                          Service Name
+                          Submodule Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">

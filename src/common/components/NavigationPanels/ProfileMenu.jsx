@@ -7,7 +7,6 @@ import flightAPI from '../../../flight/helpers/flightAPI';
 import {
   getRefreshToken,
   removeModSrvcState,
-  removeStartedState,
   removeTokens
 } from '../../../utilities/localStorage';
 
@@ -24,7 +23,6 @@ const ProfileMenu = () => {
         removeTokens();
         queryClient.resetQueries();
         navigate('/login', { state: null });
-        removeStartedState();
         removeModSrvcState();
       }
     }
