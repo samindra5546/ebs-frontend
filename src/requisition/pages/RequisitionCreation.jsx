@@ -3,112 +3,125 @@ import PageTitle from './../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
 import RequisitionCreateOrUpdate from '../components/requisition-creation/RequisitionCreateOrUpdate';
-import { API } from '../../accounting/api/endpoints';
+import useGET from '../hooks/useGet';
+import { API } from '../api/endpoints';
 
-const FORM_FIELDS = [
-  // RequisitionDate
-  {
-    type: 'date',
-    name: "requisitionDate",
-    label: "Requisition Date",
-    placeholder: "Requisition Date",
-    disabled: true,
-    required: true,
-  },
-  // RequisitionType
-  {
-    name: 'requisitionType',
-    type: 'dropdown',
-    label: 'Requisition Type',
-    placeholder: 'Select Requisition Type',
-    options: [
-      { label: 'Purchase', value: 1 },
-      { label: 'Payment', value: 2 }
-    ],
-    dataLabel: 'label',
-    dataValue: 'value',
-    required: true,
-  },
-  // Subject 
-  {
-    type: 'text',
-    name: "subject",
-    label: "Subject",
-    placeholder: 'Subject',
-    required: true,
-  },
-  // Priority
-  {
-    name: 'priority',
-    type: 'dropdown',
-    label: 'Priority',
-    placeholder: 'Select Priority',
-    required: true,
-    options: [
-      { label: 'High', value: 1 },
-      { label: 'Low', value: 2 }
-    ],
-    dataLabel: 'label',
-    dataValue: 'value'
-  },
-  // RequiredDate
-  {
-    type: 'date',
-    name: "requiredDate",
-    label: "Required Date",
-    placeholder: "Required Date",
-    required: true,
-  },
-  // Department
-  {
-    type: 'text',
-    name: "department",
-    label: "Department",
-    placeholder: 'Department',
-    required: true,
-  },
-  // Remarks 
-  {
-    type: 'text',
-    name: "remarks",
-    label: "Remarks",
-    placeholder: 'Remarks',
-  },
-  // NotifyTo 
-  {
-    label: 'Notify To',
-    name: 'notifyTo',
-    type: 'dropdown',
-    // inputDisable: true,
-    // async url option
-    dataLabel: 'name',
-    dataValue: 'id',
-    placeholder: 'Enter Email',
-    required: true
-  },
-  // ApprovedBy
-  {
-    label: 'Approved By',
-    name: 'approvedBy',
-    type: 'dropdown',
-    // asyncOptionsUrl: API.GetDropdownForUsers,
-    dataLabel: 'name',
-    dataValue: 'id',
-    placeholder: 'Enter Email',
-    required: true
-  },
-  // Attachment
-  {
-    type: 'text',
-    name: "attachment",
-    label: "Attachment",
-    placeholder: 'Attachment',
-  },
-];
 
 function RequisitionCreation() {
   const {
     REQUISITION_TITLE__TXT, REQUISITION_CREATION__TXT } = BREADCRUMB_TEXT;
+
+  const { data: requisitionPriorityData } = useGET({ apiEndpoint: API.GET_REQUISITION_PRIORITY_DROPDOWN__URL });
+
+  const {data: requisitionTypeData} = useGET({apiEndpoint: API.GET_REQUISITION_TYPE_DROPDOWN__URL});
+
+  const {
+    data: userDropdownData,
+    isLoading: isUserDropdownLoading
+  } = useGET({
+    apiEndpoint: API.GET_USER_DROPDOWN__URL
+  });
+  
+  const users = userDropdownData?.data?.map((user) => ({
+    ...user,
+    label: user?.name,
+    value: user?.id,
+  }))
+
+
+  const FORM_FIELDS = [
+    // RequisitionDate
+    {
+      type: 'date',
+      name: "requisitionDate",
+      label: "Requisition Date",
+      placeholder: "Requisition Date",
+      disabled: true,
+      required: true,
+    },
+    // RequisitionType
+    {
+      name: 'requisitionType',
+      type: 'dropdown',
+      label: 'Requisition Type',
+      placeholder: 'Select Requisition Type',
+      options: requisitionTypeData?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      required: true,
+    },
+    // Subject 
+    {
+      type: 'text',
+      name: "subject",
+      label: "Subject",
+      placeholder: 'Subject',
+      required: true,
+    },
+    // Priority
+    {
+      name: 'priority',
+      type: 'dropdown',
+      label: 'Priority',
+      placeholder: 'Select Priority',
+      options: requisitionPriorityData?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      required: true,
+    },
+    // RequiredDate
+    {
+      type: 'date',
+      name: "requiredDate",
+      label: "Required Date",
+      placeholder: "Required Date",
+      required: true,
+    },
+    // Department
+    {
+      type: 'text',
+      name: "department",
+      label: "Department",
+      placeholder: 'Department',
+      required: true,
+    },
+    // Remarks 
+    {
+      type: 'text',
+      name: "remarks",
+      label: "Remarks",
+      placeholder: 'Remarks',
+    },
+    // NotifyTo 
+    {
+      label: 'Notify To',
+      name: 'notifyTo',
+      type: 'dropdown',
+      options: users,
+      dataLabel: 'name',
+      dataValue: 'id',
+      placeholder: 'Enter Email',
+      required: true
+    },
+    // ApprovedBy
+    {
+      label: 'Approved By',
+      name: 'approvedBy',
+      type: 'dropdown',
+      options: users,
+      dataLabel: 'name',
+      dataValue: 'id',
+      placeholder: 'Enter Email',
+      required: true
+    },
+    // Attachment
+    {
+      type: 'text',
+      name: "attachment",
+      label: "Attachment",
+      placeholder: 'Attachment',
+    },
+  ];
 
   return (
     <Fragment>

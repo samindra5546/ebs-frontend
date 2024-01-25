@@ -2,19 +2,20 @@ import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields, { Label } from '../../../accounting/components/common/CommonInputFields';
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
-import useGET from '../../hooks/useGet';
 import { API } from '../../api/endpoints';
 import Select from 'react-select';
 import CustomAttachment from '../custom/CustomAttachment';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import { allowOnlyIntegerNumber } from './../../../accounting/utils/commonFunc';
-import usePost from '../../hooks/usePost';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import useGETAcc from './../../../accounting/hooks/use-get.hook';
 import requisitionAPI from '../../helpers/requisitionAPI';
+import axiosErrorHandler from '../../helpers/axiosErrorHandler';
+import { useParams } from 'react-router-dom';
+import useGET from './../../hooks/useGet';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'reviewDate' },
@@ -47,15 +48,11 @@ const data = [
 ];
 
 export default function RequisitionCreateOrUpdate({ formFields }) {
-  const [showModal, setShowModal] = useState(false);
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const createUpdateCardHeaderRef = useRef(null);
+  const { id: requisitionId } = useParams();
 
-  // post-req-on-success-callback
-  const onSuccess = (message, response) => {
-    notifySuccess(message);
-    handleReset();
-  };
+  const [isEditing, setIsEditing] = useState(requisitionId ? true : false)
+  const [isCreateLoading, setIsCreateLoading] = useState(false);
 
   // data fetching
   const {
@@ -63,21 +60,20 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
     isLoading: currencyDropdownLoading
   } = useGETAcc(API.GET_CURRENCY_INFORMATION_DROPDOWN__URL);
 
-  const {
-    data: userDropdownData,
-    isLoading: isUserDropdownLoading
-  } = useGETAcc(API.GET_USER_DROPDOWN__URL);
+  const { data: requisitionData } = useGET({
+    apiEndpoint: `${API.GET_REQUISITION__URL}/${requisitionId}`,
+    isEnable: requisitionId ? true : false
+  })
 
-  const users = userDropdownData?.data?.map((user) => ({
-    label: user?.name,
-    value: user?.id,
-    email: `${user?.name?.replace(/\s/g, '')}@gmail.com`
-  }))
+  // const editValue = Object.keys(requisitionData)?.map((item) => {
+  //   console.log('item: ', item ?? "");
+  // })
 
-  // data mutation
-  // const {
-  //   mutate, isLoading: attachmentIsLoading
-  // } = usePost(API.CREATE_REQUISITION_ATTACHMENT__URL, onSuccess)
+  // console.log("Edit Values, ", Object.keys(requisitionData?.data)?.map(key => {
+    
+
+  //   return key["requisitionDetails"];
+  // }));
 
   // form hook
   const {
@@ -104,7 +100,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
       }],
       totalAmountCurrency: currencyDropdownData?.data?.[0]?.code,
     },
-    values: {
+    values: isEditing ? requisitionData?.data : {
       status: 1,
       requisitionDetails: [{
         itemDescription: '',
@@ -117,6 +113,8 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
 
   // submit form
   async function onSubmit(data) {
+    setIsCreateLoading(true)
+
     // notifyto => email string
     const notifyTo = data?.notifyTo?.map((user) => {
       return `${user?.email}`;
@@ -167,12 +165,16 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
           notifySuccess(createRequisitionResponse?.data?.message)
           notifySuccess(createAttachemntResponse?.data?.message)
           handleReset();
+
+          setIsCreateLoading(false)
         } catch (error) {
-          console.log("Error, ", error);
+          setIsCreateLoading(false)
+          axiosErrorHandler(error)
         }
       }
     } catch (error) {
-      console.log("Error: ", error);
+      setIsCreateLoading(false)
+      axiosErrorHandler(error)
     }
   }
 
@@ -205,10 +207,61 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
   }
 
   return (
-    <div className="card-body">
+    <div ref={createUpdateCardHeaderRef} className="card-body">
       <div className="form-validation">
         <form onSubmit={handleSubmit(onSubmit)} encType={"multipart/form-data"}>
           <div className="row p-0 m-0">
+            {/* requisition code field */}
+            {isEditing 
+            ? <div className="col-xs-12 col-lg-6">
+            <div className="form-group mb-3 row mb-3">
+              <label
+                className="col-lg-4 col-form-label mt-0"
+                htmlFor={'requsitionCode'}>
+                {"Requisition Code"}
+              </label>
+              <div className="col-lg-8">
+                <Controller
+                  className="form-control"
+                  style={{
+                    border: '1px solid #FFFFFF'
+                  }}
+                  name={'requisitionCode'}
+                  {...register('requisitionCode', {
+                    required: true
+                  })}
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      className='fs-5'
+                      placeholder={`Select Requisition Code`}
+                      closeMenuOnSelect={false}
+                      options={[
+                        {
+                          value: 1,
+                          label: "nabil",
+                          code: '00n'
+                        }, {
+                          value: 2,
+                          label: "nabila",
+                          code: '00nn'
+                        }, {
+                          value: 3,
+                          label: "nabilaa",
+                          code: '00nnn'
+                        },
+                      ]}
+                      {...field}
+                    />
+                  )}
+                />
+                {errors?.requisitionCode && (
+                  <p className="text-danger m-0">Please Select User</p>
+                )}
+              </div>
+            </div>
+          </div>
+            : null}
             {
               formFields?.map((formField) => (
                 <div
@@ -243,7 +296,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                                 placeholder={`Select ${formField?.label}`}
                                 closeMenuOnSelect={false}
                                 isMulti={formField?.name === 'approvedBy' ? false : true}
-                                options={users}
+                                options={formField?.options}
                                 {...field}
                               />
                             )}
@@ -332,11 +385,11 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                   return (
                     <tr key={item.id} >
                       <td
-                        className='fs-5'
                         style={{
                           maxWidth: '3rem',
                           whiteSpace: 'nowrap',
                           marginTop: '-20px',
+                          transform: 'translateY(-8px)'
                         }}>
                         {index + 1}
                       </td>
@@ -384,7 +437,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
 
                       {/* currency */}
                       <td style={{ width: '200px' }}>
-                        <CommonInputFields
+                        {/* <CommonInputFields
                           control={control}
                           type={'dropdown'}
                           name={`requisitionDetails.${index}.currencyInformationId`}
@@ -394,6 +447,20 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                           dataValue='code'
                           disabled={false}
                           errors={errors}
+                        /> */}
+                        <input
+                          className='form-control'
+                          type="text"
+                          disabled
+                          value={currencyDropdownData?.data?.[0]?.code}
+                          style={{
+                            transform: 'translateY(-8px)'
+                          }}
+                        />
+                        <input
+                          name={`requisitionDetails.${index}.currencyInformationId`}
+                          value={currencyDropdownData?.data?.[0]?.id}
+                          type='hidden'
                         />
                       </td>
 
@@ -401,7 +468,11 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                         style={{ width: '100px' }}
                       >
                         <div
-                          className={"d-flex justify-content-center align-items-center gap-2"} style={{ marginTop: -10 }}>
+                          className={"d-flex justify-content-center align-items-center gap-2"}
+                          style={{
+                            transform: 'translateY(-10px)'
+                          }}
+                        >
                           <button
                             type='button'
                             className='bg-white'
@@ -462,7 +533,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
 
                   {/* total amount currency */}
                   <td>
-                    <CommonInputFields
+                    {/* <CommonInputFields
                       control={control}
                       type={'dropdown'}
                       name={`totalAmountCurrency`}
@@ -471,6 +542,15 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                       dataValue='code'
                       disabled={true}
                       errors={errors}
+                    /> */}
+                    <input
+                      className='form-control'
+                      type="text"
+                      disabled
+                      value={currencyDropdownData?.data?.[0]?.code}
+                      style={{
+                        transform: 'translateY(-8px)'
+                      }}
                     />
                   </td>
                 </tr>
@@ -482,11 +562,17 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
               <button
                 type="button"
                 className="btn btn-danger mt-2"
-                onClick={handleReset}>
+                onClick={handleReset}
+                disabled={isCreateLoading}
+              >
                 {"Clear"}
               </button>
 
-              <button type="submit" className="btn btn-primary mt-2">
+              <button
+                type="submit"
+                className="btn btn-primary mt-2"
+                disabled={isCreateLoading}
+              >
                 {"Submit"}
               </button>
             </div>

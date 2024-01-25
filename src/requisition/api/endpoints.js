@@ -12,8 +12,13 @@ export const API = {
 
 
   // -- requisition --
+  GET_REQUISITION_TYPE_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForRequisitionTypes`,
+  GET_REQUISITION_PRIORITY_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForPriority`,
+
+  // CRUD
   CREATE_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/Add`, // create new
   GET_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/Get`, // get by id
+  GET_REQUISITION_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/GetDropDownForRequisition`,
   GET_ALL_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/GetAll`, // get all
   // -- attachemnt --
   CREATE_REQUISITION_ATTACHMENT__URL: `${REQUISITION__BASE_API_URL}/AddRequisitionAttachments`,
