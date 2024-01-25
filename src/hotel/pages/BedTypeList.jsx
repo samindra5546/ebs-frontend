@@ -1,8 +1,6 @@
 import React from 'react';
 import { BedTypeListComp } from '../components';
 
-const BedTypeList = () => {
-  return <BedTypeListComp />;
-};
+const BedTypeList = () => <BedTypeListComp />;
 
 export default BedTypeList;
