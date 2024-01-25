@@ -70,7 +70,7 @@ const EmailTemplate = lazy(
   () => import('./components/Configuration/EmailTemplate/EmailTemplate')
 );
 const HeroBanner = lazy(
-  () => import('./components/Configuration/HeroBanner/HeroBanner')
+  () => import('./pages/AdminPanel/HeroBanner/HeroBanner.jsx')
 );
 const SMSTemplate = lazy(
   () => import('./components/Configuration/SMSTemplate/SMSTemplate')

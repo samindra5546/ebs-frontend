@@ -4,13 +4,13 @@ import { Controller } from 'react-hook-form';
 import { sizeOfFile } from '../../helpers/utilities';
 
 const ImageDropzone = ({
-  control,
-  lengthInfo,
-  widthInfo,
-  aspectRatioInfo,
-  registerName,
-  imageWidth,
-  imageHeight
+  control = {},
+  lengthInfo = '',
+  widthInfo = '',
+  aspectRatioInfo = '',
+  registerName = '',
+  imageWidth = '',
+  imageHeight = ''
 }) => {
   async function convertLegacy(source, type) {
     let image = await createImageBitmap(source);
@@ -74,7 +74,7 @@ const ImageDropzone = ({
                   className={`dropzone__selector ${
                     value ? 'dropzone__selector__hidden' : ''
                   }`}>
-                  <p className="text-primary ">Drag and drop image here...</p>
+                  <p className="text-primary">Drag and drop image here...</p>
                   {lengthInfo && (
                     <p
                       className="text-primary "
