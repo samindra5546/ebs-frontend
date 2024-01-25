@@ -1,11 +1,11 @@
 import React, { Fragment, useState } from 'react';
 import Swal from 'sweetalert2';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import TablePagination from '../../Common/TableComponents/TablePagination';
-import Loader from '../../SharedLayouts/Loader';
-import CustomTable from '../../Common/TableComponents/CustomTable';
 import useFlightDelete from '../../../hooks/useFlightDelete';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
 
 const HeroBannerTable = ({
   data,
@@ -156,11 +156,16 @@ const HeroBannerTable = ({
             <i className="fas fa-edit"></i>
           </button>
           <button
-            className="btn btn-success shadow btn-xs sharp me-1"
+            className={'btn btn-success shadow btn-xs sharp me-1'}
             title="Make active"
             disabled={row?.isActive}
             onClick={() => statusUpdateHandler(row?.id)}>
-            <i className="fas fa-gear"></i>
+            <i
+              className={`${
+                row?.isActive
+                  ? 'fa-solid fa-toggle-on'
+                  : 'fa-solid fa-toggle-off'
+              }`}></i>
           </button>
           {deleteLoading && heroBannerId === row?.id ? (
             <Loader />
@@ -196,3 +201,4 @@ const HeroBannerTable = ({
 };
 
 export default HeroBannerTable;
+
