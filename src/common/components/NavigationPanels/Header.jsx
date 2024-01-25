@@ -47,7 +47,6 @@ const Header = () => {
   const [headerFix, setHeaderFix] = useState(false);
 
   const notifyConn = useSignalR();
-  // const b2cNotification = useSignalRB2C();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -112,10 +111,6 @@ const Header = () => {
   useLayoutEffect(() => {
     notifyConn?.on('PushNotification', handlePushNotification);
   }, [notifyConn]);
-
-  // useLayoutEffect(() => {
-  //   b2cNotification?.on("PushNotification", handlePushNotification);
-  // }, [b2cNotification]);
 
   return (
     <div
