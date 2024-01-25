@@ -63,7 +63,7 @@ const ImageDropzone = ({
             {({ getRootProps, getInputProps, open }) => (
               <div
                 {...getRootProps({
-                  className: 'dropzone col-lg-10',
+                  className: 'dropzone',
                   style: {
                     aspectRatio: aspectRatioInfo,
                     width: widthInfo

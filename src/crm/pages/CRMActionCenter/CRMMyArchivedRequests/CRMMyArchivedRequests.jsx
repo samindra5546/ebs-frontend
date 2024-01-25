@@ -5,9 +5,9 @@ import CRMAdvanceFilterIcon from '../../../components/CRMcommon/CRMAdvanceFilter
 import CRMAdvanceFilter from '../../../components/CRMcommon/CRMAdvanceFilter/CRMAdvanceFilter';
 import { useQuery } from '@tanstack/react-query';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import CRMMyUnarchivedRequestsTable from '../../../components/CRMMyUnarchivedRequests/CRMMyUnarchivedRequestsTable';
+import CRMMyArchivedRequestsTable from '../../../components/CRMMyArchivedRequestsTable/CRMMyArchivedRequestsTable';
 
-const CRMMyUnarchivedRequests = () => {
+const CRMMyArchivedRequests = () => {
   // URL Pagination data
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
     useUrlPagination();
@@ -20,9 +20,9 @@ const CRMMyUnarchivedRequests = () => {
 
   // GET All UnArchived Requests data
   const {
-    data: { data: allUnArchivedRequestData = {} } = {},
-    isLoading: allUnArchivedRequestIsLoading,
-    refetch: refetchAllUnArchivedRequest
+    data: { data: allArchivedData = {} } = {},
+    isLoading: allArchivedDataLoading,
+    refetch: refetchAllArchivedData
   } = useQuery(
     [
       `/api/Support/GetMyArchivedSupportTicket?SupportCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
@@ -56,14 +56,14 @@ const CRMMyUnarchivedRequests = () => {
           />
         </div>
         <div className="card-body table-container">
-          <CRMMyUnarchivedRequestsTable
-            data={allUnArchivedRequestData}
-            dataLoading={allUnArchivedRequestIsLoading}
+          <CRMMyArchivedRequestsTable
+            data={allArchivedData}
+            dataLoading={allArchivedDataLoading}
             page={page}
             setPage={setPage}
             size={size}
             setSize={setSize}
-            refetch={refetchAllUnArchivedRequest}
+            refetch={refetchAllArchivedData}
           />
         </div>
       </div>
@@ -71,4 +71,4 @@ const CRMMyUnarchivedRequests = () => {
   );
 };
 
-export default CRMMyUnarchivedRequests;
+export default CRMMyArchivedRequests;

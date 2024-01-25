@@ -7,7 +7,7 @@ import { convertToTitleCase } from '../../../utilities/helperUtils';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
 import { unarchiveConfirmation } from '../../utilities/helper/crmSwalConfirmations';
 
-const CRMMyUnarchivedRequestsTable = ({ data, dataLoading, refetch }) => {
+const CRMMyArchivedRequestsTable = ({ data, dataLoading, refetch }) => {
   // Table Columns
   const columns = [
     {
@@ -108,8 +108,8 @@ const CRMMyUnarchivedRequestsTable = ({ data, dataLoading, refetch }) => {
     }
   ];
 
-  //Archive Mutation
-  const { mutate: archiveMutate } = useCrmUpdate({
+  //UnArchive Mutation
+  const { mutate: unArchiveMutate } = useCrmUpdate({
     endpoint: `/api/Support/ChangeStatusArchivedToUnArchived`,
     onSuccess: () => {
       refetch();
@@ -126,7 +126,7 @@ const CRMMyUnarchivedRequestsTable = ({ data, dataLoading, refetch }) => {
     if (supportId) {
       unarchiveConfirmation().then(({ isConfirmed, value }) => {
         if (isConfirmed) {
-          archiveMutate({ supportId: supportId, remarks: value });
+          unArchiveMutate({ supportId: supportId, remarks: value });
         }
       });
     }
@@ -147,4 +147,4 @@ const CRMMyUnarchivedRequestsTable = ({ data, dataLoading, refetch }) => {
   );
 };
 
-export default CRMMyUnarchivedRequestsTable;
+export default CRMMyArchivedRequestsTable;
