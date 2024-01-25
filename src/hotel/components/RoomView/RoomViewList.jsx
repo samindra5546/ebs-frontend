@@ -13,7 +13,7 @@ import { CustomTable } from '../../../shared/components/table/CustomTable';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import { useGetQuery } from '../../../shared/api/Mutations';
 
-const RoomViewList = () => {
+export const RoomViewList = () => {
   const navigate = useNavigate();
 
   const {
@@ -96,5 +96,3 @@ const RoomViewList = () => {
     </Fragment>
   );
 };
-
-export default RoomViewList;
