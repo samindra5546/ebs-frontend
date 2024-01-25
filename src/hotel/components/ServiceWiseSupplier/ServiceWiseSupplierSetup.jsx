@@ -65,6 +65,7 @@ const ServiceWiseSupplierSetup = () => {
       const supplierIdValue = selectedOption.id || selectedOption.value;
       setSelectedOption(selectedOption);
       handler(supplierIdValue);
+      setValue('supplierId', supplierIdValue);
     } else {
       console.error('Invalid selected option:', selectedOption);
     }
@@ -136,7 +137,8 @@ const ServiceWiseSupplierSetup = () => {
                 type="reset"
                 className="px-5"
                 onClick={() => {
-                  reset();
+                  reset({ initialValues });
+                  setSelectedOption(null);
                 }}>
                 Reset
               </Button>
