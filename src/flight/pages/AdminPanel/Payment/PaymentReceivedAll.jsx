@@ -1,21 +1,19 @@
-import React, { useState } from 'react';
-import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import PaymentReceivedAllTable from '../../../components/General/Payment/PaymentReceivedAllTable';
+import AdvanceFilterIcon from '../../../components/Common/AdvanceFilter/AdvanceFilterIcon';
 import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
 import PaymentAdvanceFilter from '../../../components/General/Payment/PaymentAdvanceFilter';
-import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
-import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
-import AdvanceFilterIcon from '../../../components/Common/AdvanceFilter/AdvanceFilterIcon';
-import { downloadExcelCsvFile } from '../../../helpers/downloadExelCsvFile';
 import PaymentEmailModal from '../../../components/General/Payment/PaymentEmailModal';
-import ExcelCsvDownloadIcon from '../../../../common/components/DownloadCompoents/ExcelCsvDownloadIcon';
+import PaymentReceivedAllTable from '../../../components/General/Payment/PaymentReceivedAllTable';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
+import { downloadExcelCsvFile } from '../../../helpers/downloadExelCsvFile';
 
 // import { FaFileCsv } from 'react-icons/fa6';
 
 const PaymentReceivedAll = () => {
-  const [donwloadPayload, setDonwloadPayload] = useState({});
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
     useUrlPagination();
 
@@ -117,7 +115,7 @@ const PaymentReceivedAll = () => {
   );
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType) => {
+  const reportDonwloadhandler = (downloadType, donwloadPayload) => {
     downloadExcelCsvFile({
       payload: {
         ...donwloadPayload,
@@ -137,8 +135,6 @@ const PaymentReceivedAll = () => {
         <div className="card-header flex-wrap">
           <h4 className="card-title">Payment Received All</h4>
           <div className="d-flex gap-2 align-items-center ">
-            <ExcelCsvDownloadIcon onDownloadHandler={reportDonwloadhandler} />
-
             <TableSearchBar placeholderText={'Enter booking/Request id'} />
             <AdvanceFilterIcon
               show={show}
@@ -151,7 +147,7 @@ const PaymentReceivedAll = () => {
           show={show}
           searchFields={searchFields}
           setQueryFilters={setQueryFilters}
-          setExportPayload={setDonwloadPayload}
+          reportDonwloadhandler={reportDonwloadhandler}
         />
         <div className="card-body table-container">
           <PaymentReceivedAllTable
