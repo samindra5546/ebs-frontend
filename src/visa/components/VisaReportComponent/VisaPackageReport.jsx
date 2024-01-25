@@ -1,21 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useRef, useState } from 'react';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import ReportTable from './ReportTable';
-import {
-  CustomInput,
-  CustomSelect
-} from '../../../tour/components/hook-form-components';
-import {
-  useVisaPost,
-  useVisaPostFile,
-  useVisaQuery
-} from '../../visa-api/visaQueryClient';
-import FormLabel from '../../../tour/components/common/FormLabel';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import moment from 'moment';
 import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
+import { CustomSelect } from '../../../shared/hook-form-components';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { useGetQuery, usePostFileMutation, usePostMutation } from '../../../shared/api/Mutations';
 
 const VisaPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -59,7 +51,7 @@ const VisaPackageReport = () => {
 
   // get all country name list
   const { refetch: packagesNameRefetch, data: reportCountryList } =
-    useVisaQuery(
+    useGetQuery(
       ['country-name-list'],
       `/visaReport/usedCountryNameDropdown`,
 
@@ -74,7 +66,7 @@ const VisaPackageReport = () => {
     );
 
   // get all packages category dropdown
-  const { refetch: packagesRefetch, data: packagesNameList } = useVisaQuery(
+  const { refetch: packagesRefetch, data: packagesNameList } = useGetQuery(
     ['package-list'],
     `/visaReport/packageNameDropdown`,
 
@@ -88,7 +80,7 @@ const VisaPackageReport = () => {
     }
   );
   // detail report create mutation
-  const { mutate: visaDetailReportMutate } = useVisaPost(
+  const { mutate: visaDetailReportMutate } = usePostMutation(
     `/visaReport/visaBookingDetailsReport`,
 
     {
@@ -98,7 +90,7 @@ const VisaPackageReport = () => {
     }
   );
   // summary report create mutation
-  const { mutate: visaSummaryReportMutate } = useVisaPost(
+  const { mutate: visaSummaryReportMutate } = usePostMutation(
     `/visaReport/visaBookingSummaryReport`,
 
     {
@@ -111,12 +103,12 @@ const VisaPackageReport = () => {
   const {
     mutate: detailReportExcelMutate,
     isLoading: detailReportExcelLoading
-  } = useVisaPostFile(`/visaReport/visaBookingDetailsReportExcel`);
+  } = usePostFileMutation(`/visaReport/visaBookingDetailsReportExcel`);
   // Summary Report Excel Download
   const {
     mutate: summaryReportExcelMutate,
     isLoading: summaryReportExcelLoading
-  } = useVisaPostFile(`/visaReport/visaBookingSummaryReportExcel`);
+  } = usePostFileMutation(`/visaReport/visaBookingSummaryReportExcel`);
 
   const formattedDate = (date) => {
     return moment.utc(date).local().format('YYYY-MM-DD');
@@ -171,7 +163,7 @@ const VisaPackageReport = () => {
 
   return (
     <div>
-      <TourPageTitle activeMenu="Visa Package" motherMenu="Reports" />
+      <PageTitle activeMenu="Visa Package" motherMenu="Reports" />
       <div>
         <form className="form-valide" onSubmit={handleSubmit(onSearch)}>
           <Fragment>
