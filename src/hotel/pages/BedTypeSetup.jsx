@@ -1,8 +1,6 @@
 import React from 'react';
 import { BedTypeSetupComp } from '../components';
 
-const BedTypeSetup = () => {
-  return <BedTypeSetupComp />;
-};
+const BedTypeSetup = () => <BedTypeSetupComp />;
 
 export default BedTypeSetup;

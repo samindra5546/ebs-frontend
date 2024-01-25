@@ -1,8 +1,6 @@
 import React from 'react';
-import { ChildPolicyListComponent } from '../components/child-policy/ChildPolicyListComponent'
+import { ChildPolicyListComponent } from '../components/child-policy/ChildPolicyListComponent';
 
-const ChildPolicyList = () => {
-  return <ChildPolicyListComponent />;
-};
+const ChildPolicyList = () => <ChildPolicyListComponent />;
 
 export default ChildPolicyList;
