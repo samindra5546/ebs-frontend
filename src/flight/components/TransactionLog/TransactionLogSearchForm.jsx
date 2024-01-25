@@ -1,6 +1,6 @@
 import React from 'react';
 import { useForm } from 'react-hook-form';
-import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
@@ -37,8 +37,9 @@ const TransactionLogSearchForm = ({
     {
       name: 'logType',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
+        isClearable: true,
         options: [
           'Search',
           'RePrice',
