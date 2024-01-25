@@ -78,7 +78,7 @@ const FilterFormBuilder = ({
           <div className="form-group my-2">
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-primary px-3"
               //   disabled={isLoading}
             >
               Filter
@@ -86,7 +86,7 @@ const FilterFormBuilder = ({
             <button
               type="button"
               onClick={onFormReset}
-              className="btn btn-danger ms-2">
+              className="btn btn-danger ms-2 px-3">
               Reset
             </button>
           </div>
