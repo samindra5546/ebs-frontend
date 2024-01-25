@@ -70,18 +70,14 @@ const PaymentAdvanceFilter = ({
                 )}
               </div>
 
-              <div className="form-group my-2 d-flex justify-content-center">
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  //   disabled={isLoading}
-                >
+              <div className="form-group d-flex gap-2">
+                <button type="submit" className="btn btn-primary px-3">
                   Filter
                 </button>
                 <button
                   type="button"
                   onClick={onFormReset}
-                  className="btn btn-danger ms-2">
+                  className="btn btn-danger px-3">
                   Reset
                 </button>
               </div>
