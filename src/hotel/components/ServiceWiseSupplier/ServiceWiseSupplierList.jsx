@@ -17,15 +17,15 @@ const ServiceWiseSupplierList = () => {
   const navigate = useNavigate();
 
   const {
-    data: roomViewList,
-    isLoading: roomViewListLoading,
+    data: serviceWiseSuppliersList,
+    isLoading: serviceWiseSuppliersListLoading,
     refetch: roomViewListRefetch
-  } = useGetQuery(['roomViewList'], '/roomViews', {
+  } = useGetQuery(['serviceWiseSuppliersList'], '/serviceWiseSuppliers', {
     onSuccess: (data) => {}
   });
 
   const roomViewListAction = (row) => {
-    return roomViewListLoading ? (
+    return serviceWiseSuppliersListLoading ? (
       <TableLoaderSkeleton roleDeleteLoading />
     ) : (
       <>
@@ -73,12 +73,17 @@ const ServiceWiseSupplierList = () => {
       cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
     },
     {
-      key: 'emailAddress',
+      key: 'email',
       header: () => <span>Email Address</span>,
       cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
     },
     {
-      key: 'country',
+      key: 'address',
+      header: () => <span>Address</span>,
+      cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
+    },
+    {
+      key: 'countryName',
       header: () => <span>Country</span>,
       cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
     },
@@ -110,7 +115,7 @@ const ServiceWiseSupplierList = () => {
 
       <CustomTable
         columns={columnData}
-        data={roomViewList}
+        data={serviceWiseSuppliersList}
         title="Service Wise Supplier List"
       />
     </Fragment>
