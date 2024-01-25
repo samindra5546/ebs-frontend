@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Loader } from 'rsuite';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
@@ -17,6 +16,7 @@ import CustomTable from '../Common/TableComponents/CustomTable';
 import TablePagination from '../Common/TableComponents/TablePagination';
 import TableSearchBar from '../Common/TableComponents/TableSearchBar';
 import PageTitle from '../SharedLayouts/PageTitle';
+import Loader from '../SharedLayouts/Loader';
 
 const Modules = () => {
   const [moduleId, setModuleId] = useState('');
