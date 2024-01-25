@@ -26,8 +26,6 @@ export const ChildPolicyMethod = ({
 		if (isNoPay) {
 			clearErrors(`policyMethods.${index}.fee`);
 			setValue(`policyMethods.${index}.fee`, 0);
-		} else {
-			setValue(`policyMethods.${index}.fee`, 0);
 		}
 
 		addUsedPolicyId(index, selectedPolicyTypeId);
