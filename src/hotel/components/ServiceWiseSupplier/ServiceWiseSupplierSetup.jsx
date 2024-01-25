@@ -1,15 +1,14 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useState, Fragment } from 'react';
+import React, { useState, Fragment } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import { Button } from 'react-bootstrap';
 import { schema } from './ServiceWiseSupplierFormValidation';
-import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 import {
   CustomAdvanceSelect,
-  CustomCheck,
   CustomInput
 } from '../../../shared/hook-form-components';
 
@@ -20,12 +19,11 @@ const ServiceWiseSupplierSetup = () => {
     state?.data
       ? state.data
       : {
-          id: '',
-          name: '',
-          description: '',
-          isActive: true
+          supplierId: null,
+          remarks: ''
         }
   );
+  const [selectedOption, setSelectedOption] = useState(null);
 
   const {
     register,
@@ -41,41 +39,41 @@ const ServiceWiseSupplierSetup = () => {
     resolver: yupResolver(schema)
   });
 
-  const { mutate: hotelPostMutation } = usePostMutation(`/roomViews`, {
-    onSuccess: (res) => {
-      if (res) {
-        setRoomViewId(res?.data?.data?.id);
-        setInitialValues(res.data.data);
-      }
-    }
-  });
-  const { mutate: hotelPutMutation } = usePutMutation(
-    `/roomViews/${roomViewId}`,
+  const {
+    data: suppliersName,
+    isLoading,
+    refetch
+  } = useGetQuery(
+    ['serviceWiseSuppliers'],
+    `/serviceWiseSuppliers/commonSuppliers`
+  );
+  console.log({ suppliersName });
+  const { mutate: hotelPostMutation } = usePostMutation(
+    `/serviceWiseSuppliers`,
     {
       onSuccess: (res) => {
-        if (res?.data) {
+        if (res) {
           setRoomViewId(res?.data?.data?.id);
           setInitialValues(res.data.data);
         }
       }
     }
   );
-  useEffect(() => {
-    if (state?.data?.id) {
-      setRoomViewId(state?.data?.id);
-    }
-  }, [state]);
 
-  const onSubmit = (formValues) => {
-    if (roomViewId) {
-      hotelPutMutation({
-        id: roomViewId,
-        ...formValues
-      });
+  const handleSelectChange = (selectedOption, action, handler) => {
+    if (selectedOption && (selectedOption.id || selectedOption.value)) {
+      const supplierIdValue = selectedOption.id || selectedOption.value;
+      setSelectedOption(selectedOption);
+      handler(supplierIdValue);
     } else {
-      hotelPostMutation(formValues);
+      console.error('Invalid selected option:', selectedOption);
     }
   };
+
+  const onSubmit = (formValues) => {
+    hotelPostMutation(formValues);
+  };
+
   return (
     <Fragment>
       <div className="mb-4">
@@ -111,12 +109,12 @@ const ServiceWiseSupplierSetup = () => {
                   <div className="col-lg-6 mb-sm-3">
                     <CustomAdvanceSelect
                       control={control}
-                      name="hotelName"
+                      name="supplierId"
                       isRequired
-                      label="Supplier Name / Code"
-                      defaultValue=""
-                      options=""
-                      onChange=""
+                      label="Supplier Name"
+                      options={suppliersName}
+                      onChange={handleSelectChange}
+                      value={selectedOption}
                     />
                   </div>
                 </div>
@@ -129,22 +127,6 @@ const ServiceWiseSupplierSetup = () => {
                     placeholder="Write Remarks"
                   />
                 </div>
-
-                {/* <div className="row mb-3">
-                  <div className="col-xl-6">
-                    <CustomCheck
-                      name="isActive"
-                      control={control}
-                      label="Status"
-                      isRequired
-                      options={[
-                        { label: 'Active', value: true },
-                        { label: 'Inactive', value: false }
-                      ]}
-                      inlineLabel
-                    />
-                  </div>
-                </div> */}
               </div>
             </div>
 
@@ -154,12 +136,12 @@ const ServiceWiseSupplierSetup = () => {
                 type="reset"
                 className="px-5"
                 onClick={() => {
-                  roomViewId ? reset(initialValues) : reset();
+                  reset();
                 }}>
                 Reset
               </Button>
               <Button variant="secondary" type="submit" className="px-5">
-                {roomViewId ? 'Update' : 'Save'}
+                {'Save'}
               </Button>
             </div>
           </form>

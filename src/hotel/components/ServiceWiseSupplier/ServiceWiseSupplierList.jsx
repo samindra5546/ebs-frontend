@@ -1,12 +1,9 @@
 import React, { Fragment } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
 import { TableLoaderSkeleton } from '../../../tour/components/common/table';
 import {
-  ActiveInactive,
   CreateOrBackToList,
   DeleteAction,
-  EditAction,
   TableCellLargeText
 } from '../../../shared/components/table/CustomTableActions';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
@@ -14,8 +11,6 @@ import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 
 const ServiceWiseSupplierList = () => {
-  const navigate = useNavigate();
-
   const {
     data: serviceWiseSuppliersList,
     isLoading: serviceWiseSuppliersListLoading,
@@ -30,16 +25,6 @@ const ServiceWiseSupplierList = () => {
     ) : (
       <>
         <div className="d-flex gap-1 justify-content-center">
-          <EditAction
-            onCLick={() => {
-              navigate('/service-wise-supplier-setup', {
-                state: {
-                  data: row?.original
-                }
-              });
-            }}
-          />
-
           <DeleteAction
             title="Room View"
             apiEndpoint={`/roomViews`}
@@ -87,11 +72,6 @@ const ServiceWiseSupplierList = () => {
       header: () => <span>Country</span>,
       cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
     },
-    // {
-    //   key: 'isActive',
-    //   header: () => <span>Status</span>,
-    //   cell: (props) => <ActiveInactive props={props} />
-    // },
     {
       key: 'id',
       header: () => <span>Action</span>,
