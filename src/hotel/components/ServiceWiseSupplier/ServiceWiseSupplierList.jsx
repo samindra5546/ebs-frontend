@@ -27,7 +27,7 @@ const ServiceWiseSupplierList = () => {
         <div className="d-flex gap-1 justify-content-center">
           <DeleteAction
             title="Room View"
-            apiEndpoint={`/roomViews`}
+            apiEndpoint={`/serviceWiseSuppliers`}
             id={row?.original?.id}
             refetch={roomViewListRefetch}
           />
