@@ -7,7 +7,11 @@ import { schema } from './ServiceWiseSupplierFormValidation';
 import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
-import { CustomCheck, CustomInput } from '../../../shared/hook-form-components';
+import {
+  CustomAdvanceSelect,
+  CustomCheck,
+  CustomInput
+} from '../../../shared/hook-form-components';
 
 const ServiceWiseSupplierSetup = () => {
   const { state } = useLocation();
@@ -105,26 +109,28 @@ const ServiceWiseSupplierSetup = () => {
               <div className="card-body">
                 <div className="row mb-3">
                   <div className="col-lg-6 mb-sm-3">
-                    <CustomInput
-                      isRequired
-                      name="name"
+                    <CustomAdvanceSelect
                       control={control}
-                      label="Room View Name"
-                      placeholder="Write Room View Name"
+                      name="hotelName"
+                      isRequired
+                      label="Supplier Name / Code"
+                      defaultValue=""
+                      options=""
+                      onChange=""
                     />
                   </div>
                 </div>
                 <div className="col-lg-6 mb-sm-3">
                   <CustomInput
                     isMultiline
-                    name="description"
+                    name="remarks"
                     control={control}
-                    label="Description"
-                    placeholder="Write Description"
+                    label="Remarks"
+                    placeholder="Write Remarks"
                   />
                 </div>
 
-                <div className="row mb-3">
+                {/* <div className="row mb-3">
                   <div className="col-xl-6">
                     <CustomCheck
                       name="isActive"
@@ -138,7 +144,7 @@ const ServiceWiseSupplierSetup = () => {
                       inlineLabel
                     />
                   </div>
-                </div>
+                </div> */}
               </div>
             </div>
 

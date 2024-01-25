@@ -53,20 +53,40 @@ const ServiceWiseSupplierList = () => {
 
   const columnsData = [
     {
+      key: 'supplierCode',
+      header: () => <span>Supplier Code</span>,
+      cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
+    },
+    {
       key: 'name',
-      header: () => <span>Room View Name</span>,
+      header: () => <span>Name</span>,
       cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
     },
     {
-      key: 'description',
-      header: () => <span>Description</span>,
+      key: 'contactPerson',
+      header: () => <span>Contact Person</span>,
       cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
     },
     {
-      key: 'isActive',
-      header: () => <span>Status</span>,
-      cell: (props) => <ActiveInactive props={props} />
+      key: 'phone',
+      header: () => <span>Phone</span>,
+      cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
     },
+    {
+      key: 'emailAddress',
+      header: () => <span>Email Address</span>,
+      cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
+    },
+    {
+      key: 'country',
+      header: () => <span>Country</span>,
+      cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
+    },
+    // {
+    //   key: 'isActive',
+    //   header: () => <span>Status</span>,
+    //   cell: (props) => <ActiveInactive props={props} />
+    // },
     {
       key: 'id',
       header: () => <span>Action</span>,
@@ -91,7 +111,7 @@ const ServiceWiseSupplierList = () => {
       <CustomTable
         columns={columnData}
         data={roomViewList}
-        title="Room View List"
+        title="Service Wise Supplier List"
       />
     </Fragment>
   );
