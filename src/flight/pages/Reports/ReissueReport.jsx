@@ -1,10 +1,7 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import moment from 'moment';
 import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import {
@@ -12,22 +9,18 @@ import {
   getCurrentDateTime,
   timeFormatter
 } from '../../../utilities/dateFormatter';
-import { formatNum } from '../../../utilities/helperUtils';
+import { convertToTitleCase, formatNum } from '../../../utilities/helperUtils';
 import TablePagination from '../../components/Common/TableComponents/TablePagination';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
+import ReportFilter from './ReportFilter';
 
 const ReissueReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
   const [apiUrl, setApiUrl] = useState('');
-
-  const [downloadTypes] = useState([
-    { id: 'excel', name: 'Excel' },
-    { id: 'csv', name: 'CSV' }
-  ]);
 
   //download exel/CSV file handler
   const reportDonwloadhandler = (downloadType) => {
@@ -39,11 +32,7 @@ const ReissueReport = () => {
   };
 
   //getting report data
-  const {
-    isLoading: allDataLoading,
-    data: allData,
-    refetch
-  } = useQuery(
+  const { isLoading: allDataLoading, data: allData } = useQuery(
     [
       `/api/Report/GetReissueReport?PageNumber=${page}&PageSize=${size}&${apiUrl}`
     ],
@@ -55,48 +44,45 @@ const ReissueReport = () => {
     }
   );
 
-  const filter_schema = yup.object({
-    fromDate: yup
-      .string()
-      .required('From date is required')
-      .test('minToday', 'From date can not gretaer than today', (value) => {
-        return moment(value).isSameOrBefore(moment(), 'day');
-      }),
-    toDate: yup
-      .string()
-      .required('To date is required')
-      .test(
-        'minFromDate',
-        'To date can not gretaer than from date',
-        (value, schema) => {
-          if (!schema?.parent?.fromDate) return true;
-          return moment(value).isSameOrAfter(moment(schema?.parent?.fromDate));
-        }
-      )
-  });
-
-  //  Hook form for  validation  and  form  handling //
-  const {
-    register,
-    handleSubmit,
-    reset,
-    control,
-    watch,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(filter_schema)
-  });
-
-  //onSubmit
-  const onSubmit = (data) => {
-    const searchQuery = Object.entries(data)
-      .filter((query = []) => Boolean(query[1]))
-      .map(([key, value]) => `${key}=${value}`)
-      .join('&');
-
-    setApiUrl(searchQuery);
-  };
+  const searchFields = [
+    {
+      name: 'fromDate',
+      controller: DatePickerController,
+      required: true,
+      inputProps: {
+        max: getCurrentDateTime()
+      }
+    },
+    {
+      name: 'toDate',
+      controller: DatePickerController,
+      required: true,
+      inputProps: {
+        max: moment().format('YYYY-MM-DD 23:59')
+      }
+    },
+    {
+      name: 'bookingId'
+    },
+    {
+      name: 'userId'
+    },
+    {
+      name: 'ticketNumber'
+    },
+    {
+      name: 'airlinePNR'
+    },
+    {
+      name: 'supplierPNR'
+    },
+    {
+      name: 'reissueAirlinePNR'
+    },
+    {
+      name: 'reissueSupplierPNR'
+    }
+  ];
 
   return (
     <Fragment>
@@ -107,275 +93,14 @@ const ReissueReport = () => {
           <div className="card">
             <div className="card-header ">
               <h4 className="card-title">ReIssue Report Filter</h4>
-              <div className="form-group  d-flex gap-2">
-                <div className="">
-                  <select
-                    className="form-select"
-                    id="downloadType"
-                    name="downloadType"
-                    disabled={!allData?.data?.data}
-                    value={''}
-                    onChange={(e) => {
-                      reportDonwloadhandler(e.target.value);
-                    }}>
-                    <option value={''} hidden>
-                      Download As
-                    </option>
-                    {downloadTypes?.map(({ name = '', id = '' }) => (
-                      <option value={id} key={id}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
             </div>
             <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    {/* from date  */}
-                    <div className="col-xl-4">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="fromDate">
-                          From Date
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <DatePickerController
-                            name="fromDate"
-                            control={control}
-                            max={getCurrentDateTime()}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    {/* To date  */}
-                    <div className="col-xl-4">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="toDate ">
-                          To Date
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <DatePickerController
-                            name="toDate"
-                            control={control}
-                            min={watch('fromDate')}
-                            max={getCurrentDateTime()}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    {/* Booking ID   */}
-                    <div className="col-xl-4">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="bookingId">
-                          Booking ID
-                        </label>
-                        <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="bookingId"
-                            name="bookingId"
-                            placeholder="Enter Booking ID"
-                            {...register('bookingId')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.bookingId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    {/* User ID   */}
-                    <div className="col-xl-4">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="userId">
-                          User ID
-                        </label>
-                        <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="userId"
-                            name="userId"
-                            placeholder="Enter User ID"
-                            {...register('userId')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.userId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Ticket Number   */}
-                    <div className="col-xl-4">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="ticketNumber">
-                          Ticket Number
-                        </label>
-                        <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="ticketNumber"
-                            name="ticketNumber"
-                            placeholder="Enter Ticket Number"
-                            {...register('ticketNumber')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.ticketNumber?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Airline PNR   */}
-                    <div className="col-xl-4">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="airlinePNR">
-                          Airline PNR
-                        </label>
-                        <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="airlinePNR"
-                            name="airlinePNR"
-                            placeholder="Enter Airline PNR"
-                            {...register('airlinePNR')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.airlinePNR?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Supplier PNR   */}
-                    <div className="col-xl-4">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="supplierPNR">
-                          Supplier PNR
-                        </label>
-                        <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="supplierPNR"
-                            name="supplierPNR"
-                            placeholder="Enter Supplier PNR"
-                            {...register('supplierPNR')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.supplierPNR?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Reissue Airline PNR   */}
-                    <div className="col-xl-4">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="reissueAirlinePNR">
-                          Reissue Airline PNR
-                        </label>
-                        <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="reissueAirlinePNR"
-                            name="reissueAirlinePNR"
-                            placeholder="Enter ReissueAirline PNR"
-                            {...register('reissueAirlinePNR')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.reissueAirlinePNR?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Reissue Supplier PNR   */}
-                    <div className="col-xl-4">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="reissueSupplierPNR">
-                          Reissue Supplier PNR
-                        </label>
-                        <div className="col-lg-12">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="reissueSupplierPNR"
-                            name="reissueSupplierPNR"
-                            placeholder="Enter Reissue Supplier PNR"
-                            {...register('reissueSupplierPNR')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.reissueSupplierPNR?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* action button  */}
-                    <div className="form-group mb-3 row gap-2">
-                      <div className="col-lg-12  d-flex justify-content-center align-items-center flex-wrap  gap-1 ">
-                        <button
-                          type="submit"
-                          className="btn btn-primary"
-                          disabled={apiUrl && allDataLoading}
-                          onClick={() => allData?.data?.data && refetch()}>
-                          {apiUrl && allDataLoading ? 'Searching...' : 'Search'}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-danger"
-                          onClick={() => {
-                            reset();
-                            setApiUrl('');
-                          }}>
-                          Reset
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </form>
-              </div>
+              <ReportFilter
+                searchFields={searchFields}
+                reportDonwloadhandler={reportDonwloadhandler}
+                apiUrl={apiUrl}
+                setApiUrl={setApiUrl}
+              />
             </div>
 
             <div className="card-body">
@@ -385,9 +110,15 @@ const ReissueReport = () => {
                     responsive
                     className="primary-table-bordered table-bordered">
                     <thead className="thead-primary text-center">
-                      <tr style={{ whiteSpace: 'nowrap', fontWeight: 'bold' }}>
+                      <tr
+                        className="text-white"
+                        style={{
+                          whiteSpace: 'nowrap',
+                          fontWeight: 'bold',
+                          backgroundColor: '#824dff'
+                        }}>
                         <td colSpan={2}></td>
-                        <td className="frozen-column"></td>
+                        <td></td>
                         <td colSpan={5}></td>
                         <td colSpan={2}>Booking Date &amp; Time</td>
                         <td colSpan={2}>Issue Date &amp; Time</td>
@@ -400,13 +131,12 @@ const ReissueReport = () => {
                         <td>Re-Issue Route</td>
                         <td colSpan={2}>All Departures</td>
                         <td colSpan={2}>All Arrivals</td>
+                        <td colSpan={19}></td>
                       </tr>
                       <tr>
                         <th>SL</th>
                         <th>User ID</th>
-                        <th style={{ position: 'sticky', left: '0' }}>
-                          User Name
-                        </th>
+                        <th>User Name</th>
                         <th>Booking ID</th>
                         <th>Pax Name</th>
                         <th>Pax Type</th>
@@ -475,9 +205,7 @@ const ReissueReport = () => {
                             <tr>
                               <td>{(page - 1) * size + (i + 1)}</td>
                               <td>{data?.userCode}</td>
-                              <td className="frozen-column">
-                                {data?.userName}
-                              </td>
+                              <td>{data?.userName}</td>
                               <td>{data?.bookingId}</td>
                               <td>{data?.leadPax}</td>
                               <td>{data?.paxType}</td>
@@ -557,7 +285,7 @@ const ReissueReport = () => {
                               </td>
                               <td>{formatNum(data?.otherChargesforReIssue)}</td>
                               <td>{formatNum(data?.reIssueInvoiceAmount)}</td>
-                              <td>{data?.ticketStatus}</td>
+                              <td>{convertToTitleCase(data?.ticketStatus)}</td>
                             </tr>
                           </Fragment>
                         ))}
