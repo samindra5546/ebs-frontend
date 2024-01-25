@@ -17,6 +17,7 @@ const CustomImageUpload = ({
   isRequired = false,
   isDisableIndex = false,
   onAfterImageChange,
+  onImageChange,
   onDelete,
   separator = 'between',
   position = '4/8' // 4 columns for label & 8 columns for field
@@ -58,43 +59,44 @@ const CustomImageUpload = ({
           control={control}
           name={name}
           render={({ field: { onChange, value }, fieldState: { error } }) => {
-            const onDrop = useCallback(
-              (acceptedFiles) => {
-                if (onChange) {
-                  onChange(isMultiUpload ? acceptedFiles : acceptedFiles[0]);
-                  return;
-                }
+            const onDrop = (acceptedFiles) => {
+              console.log('call from onDrop');
+              if (onImageChange) {
+                onImageChange(isMultiUpload ? acceptedFiles : acceptedFiles[0]);
+                return;
+              }
 
-                if (isMultiUpload) {
-                  const current = nestedKey ? value?.[nestedKey] : value;
-                  if (Array.isArray(current)) {
-                    const filteredFiles = acceptedFiles.filter(
-                      (file) =>
-                        current.findIndex(
-                          (storedFile) => storedFile.path === file.path
-                        ) === -1
-                    );
-                    onChange(
-                      nestedKey
-                        ? {
-                            ...value,
-                            [nestedKey]: [...value[nestedKey], ...filteredFiles]
-                          }
-                        : filteredFiles
-                    );
-                  }
+              if (isMultiUpload) {
+                const current = nestedKey ? value?.[nestedKey] : value;
+                console.log({ current });
+                if (Array.isArray(current)) {
+                  const filteredFiles = acceptedFiles.filter(
+                    (file) =>
+                      current.findIndex(
+                        (storedFile) => storedFile.path === file.path
+                      ) === -1
+                  );
+                  onChange(
+                    nestedKey
+                      ? {
+                          ...value,
+                          [nestedKey]: [...value[nestedKey], ...filteredFiles]
+                        }
+                      : [...value, ...filteredFiles]
+                  );
                 } else {
-                  onChange(acceptedFiles[0]);
+                  onChange(acceptedFiles);
                 }
+              } else {
+                onChange(acceptedFiles[0]);
+              }
 
-                onAfterImageChange &&
-                  onAfterImageChange(acceptedFiles, value, onChange);
-              },
-              [nestedKey]
-            );
-
+              onAfterImageChange &&
+                onAfterImageChange(acceptedFiles, value, onChange);
+            };
             const { getRootProps, getInputProps } = useDropzone({
               noDrag: true,
+              multiple: isMultiUpload,
               disabled: isLoading || isDisabled,
               noClick: isLoading || isDisabled,
               onDrop

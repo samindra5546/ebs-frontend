@@ -1,22 +1,33 @@
 import { lazy } from '@loadable/component';
 
-const LocationPage = lazy(() => import('./pages/LocationPage'));
-const TagSetup = lazy(() => import('./components/HotelTag/TagSetup'));
-const TagPage = lazy(() => import('./pages/TagPage'));
+const LocationListPage = lazy(() => import('./pages/LocationListPage'));
+const LocationSetupPage = lazy(() => import('./pages/LocationSetupPage'));
+
+const TagSetupPage = lazy(() => import('./pages/TagSetupPage'));
+const TagListPage = lazy(() => import('./pages/TagListPage'));
+
 const HotelPropertiesSetup = lazy(() => import('./pages/HotelPropertiesSetup'));
-const LocationList = lazy(() => import('./components/Location/HotelLocationList'));
+
 const ChildPolicy = lazy(() => import('./pages/ChildPolicy'));
 const ChildPolicyList = lazy(() => import('./pages/ChildPolicyList'));
+
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
 const RefundPolicyList = lazy(() => import('./pages/RefundPolicyList'));
+
 const PropertyTypeSetup = lazy(() => import('./pages/PropertyTypeSetup'));
 const PropertyTypeList = lazy(() => import('./pages/PropertyTypeList'));
+
 const RoomTypeSetup = lazy(() => import('./pages/RoomTypeSetup'));
 const RoomTypeList = lazy(() => import('./pages/RoomTypeList'));
+
 const ImageCategorySetup = lazy(() => import('./pages/ImageCategorySetup'));
 const ImageCategoryList = lazy(() => import('./pages/ImageCategoryList'));
+
 const BedTypeSetup = lazy(() => import('./pages/BedTypeSetup'));
 const BedTypeList = lazy(() => import('./pages/BedTypeList'));
+
+const RoomViewList = lazy(() => import('./components/RoomView/RoomViewList'));
+const RoomViewSetup = lazy(() => import('./components/RoomView/RoomViewSetup'));
 
 const HotelRoutes = [
   {
@@ -25,7 +36,11 @@ const HotelRoutes = [
   },
   {
     path: '/hotel-location-list',
-    element: <LocationPage />
+    element: <LocationListPage />
+  },
+  {
+    path: '/hotel-location',
+    element: <LocationSetupPage />
   },
   {
     path: '/hotel-properties',
@@ -65,11 +80,11 @@ const HotelRoutes = [
   },
   {
     path: '/hotel-tag-setup',
-    element: <TagSetup />
+    element: <TagSetupPage />
   },
   {
     path: '/hotel-tag-list',
-    element: <TagPage />
+    element: <TagListPage />
   },
   {
     path: 'hotel-child-policy',
@@ -77,15 +92,23 @@ const HotelRoutes = [
   },
   {
     path: 'hotel-child-policy-list',
-    element: <ChildPolicyList/>
+    element: <ChildPolicyList />
   },
   {
     path: 'hotel-refund-policy',
-    element: <RefundPolicy/>
+    element: <RefundPolicy />
   },
   {
     path: 'hotel-refund-policy-list',
-    element: <RefundPolicyList/>
+    element: <RefundPolicyList />
+  },
+  {
+    path: '/hotel-room-view-list',
+    element: <RoomViewList />
+  },
+  {
+    path: '/room-view-setup',
+    element: <RoomViewSetup />
   }
 ];
 

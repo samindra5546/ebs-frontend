@@ -1,8 +1,6 @@
 import React from 'react';
 import Taglist from '../components/HotelTag/Taglist';
 
-const TagPage = () => {
-  return <Taglist />;
-};
+const TagListPage = () => <Taglist />;
 
-export default TagPage;
+export default TagListPage;
