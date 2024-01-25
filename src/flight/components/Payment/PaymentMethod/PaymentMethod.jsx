@@ -11,6 +11,9 @@ import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import ImageDropzone from '../../Common/ImageDropzone';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import PaymentMethodTable from './PaymentMethodTable';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
 
 const PaymentMethod = () => {
   const [paymentMethodId, setPaymentMethodId] = useState('');
@@ -39,7 +42,7 @@ const PaymentMethod = () => {
     }
   });
 
-  const { data: { data: paymentMethodForUpdate } = {} } = useQuery(
+  const { refetch: singleRefetch } = useQuery(
     [`/api/PaymentMethod/Get/${paymentMethodId}`],
     {
       enabled: !!paymentMethodId,
@@ -150,10 +153,10 @@ const PaymentMethod = () => {
     })
     .required();
 
-  // payment method  create mutation
+  // POST Request
   const {
-    mutate: paymentMethodAddMutate,
-    isLoading: paymentMethodCreationLoading
+    isLoading: paymentMethodCreationLoading,
+    mutate: paymentMethodAddMutate
   } = useFlightCreate({
     endpoint: '/api/PaymentMethod/Add',
     isMultiPart: true,
@@ -163,7 +166,7 @@ const PaymentMethod = () => {
     }
   });
 
-  // payment method update mutation
+  // PUT Request
   const {
     mutate: paymentMethodUpdateMutate,
     isLoading: paymentMethodUpdateLoading
@@ -178,15 +181,7 @@ const PaymentMethod = () => {
   });
 
   // payment method submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    reset,
-    setFocus,
-    control,
-    formState: { errors }
-  } = useForm({
+  const { handleSubmit, setValue, reset, setFocus, control } = useForm({
     mode: 'all',
     resolver: yupResolver(
       paymentMethodId ? paymentMethodUpdateSchema : paymentMethodCreateSchema
@@ -197,31 +192,22 @@ const PaymentMethod = () => {
   });
 
   const onSubmit = (data) => {
-    const formData = new FormData();
-    formData.append('name', data.name);
-    formData.append('paymentGatewayChannel', data.paymentGatewayChannel);
-    formData.append('paymentGatewayCardType', data.paymentGatewayCardType);
-    formData.append('gatewayChargeRate', data.gatewayChargeRate);
-    formData.append('isApplicableForB2CUser', data.isApplicableForB2CUser);
-    formData.append('isCash', data.isCash);
-    formData.append('isActive', data.isActive);
-    formData.append('isBank', data.isBank);
     if (typeof data.logo === 'object') {
-      formData.append('logo', data.logo);
+      setValue('logo', data.logo);
     } else {
-      formData.append('logo', null);
+      setValue('logo', null);
     }
 
     if (paymentMethodId) {
-      formData.append('id', paymentMethodId);
-      paymentMethodUpdateMutate(formData);
+      paymentMethodUpdateMutate(data);
     } else {
-      paymentMethodAddMutate(formData);
+      paymentMethodAddMutate(data);
     }
   };
 
   const setFormValues = (data) => {
     reset();
+    setValue('id', data.id);
     setValue('name', data.name);
     setValue('logo', data.logoUrl);
     setValue('paymentGatewayChannel', `${data.paymentGatewayChannel}`);
@@ -238,6 +224,62 @@ const PaymentMethod = () => {
       top: inputFormRef.current?.offsetTop
     });
   };
+
+  const formInputs = [
+    {
+      name: 'name',
+      label: 'Method Name',
+      required: true
+    },
+    {
+      name: 'isCash',
+      label: 'Is Cash',
+      controller: SwitchInputController
+    },
+    {
+      name: 'paymentGatewayChannel',
+      label: 'Gatway Channel',
+      required: true
+    },
+    {
+      name: 'isApplicableForB2CUser',
+      label: 'Applicable For B2C',
+      controller: SwitchInputController
+    },
+    {
+      name: 'paymentGatewayCardType',
+      label: 'Gatway Card Type',
+      required: true
+    },
+    {
+      name: 'isBank',
+      label: 'Is Bank',
+      controller: SwitchInputController
+    },
+    {
+      name: 'gatewayChargeRate',
+      label: 'Gateway Charge Rate(%)',
+      required: true
+    },
+
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController
+    },
+
+    {
+      name: 'logo',
+      label: 'Logo',
+      required: true,
+      controller: ImageDropzone,
+      inputProps: {
+        lengthInfo: `(Recommended size: Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`,
+        aspectRatioInfo: 6 / 2,
+        registerName: 'logo'
+      }
+    }
+  ];
 
   return (
     <Fragment>
@@ -259,276 +301,21 @@ const PaymentMethod = () => {
             <div className="card-body">
               <div className="form-validation">
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-payment-method">
-                          Method Name
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-payment-method"
-                            name="val-payment-method"
-                            placeholder="Enter payment method name"
-                            {...register('name')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-channel">
-                          Gatway Channel
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="number"
-                            className="form-control"
-                            id="val-channel"
-                            name="val-channel"
-                            placeholder="Enter payment gateway channel"
-                            {...register('paymentGatewayChannel')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.paymentGatewayChannel?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-card-channel">
-                          Gatway Card Type
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="number"
-                            className="form-control"
-                            id="val-card-channel"
-                            name="val-card-channel"
-                            placeholder="Enter payment gateway card type"
-                            {...register('paymentGatewayCardType')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.paymentGatewayCardType?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-gatewayChargeRate">
-                          Gateway Charge Rate(%)
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="number"
-                            step={'any'}
-                            className="form-control"
-                            id="val-gatewayChargeRate"
-                            name="val-gatewayChargeRate"
-                            placeholder="Enter payment gateway charge rate"
-                            {...register('gatewayChargeRate')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.gatewayChargeRate?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isApplicableForB2CUser">
-                          Applicable For B2C
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id="isApplicableForB2CUser"
-                              {...register('isApplicableForB2CUser')}
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="isApplicableForB2CUser">
-                              Yes
-                            </label>
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors.isApplicableForB2CUser?.message}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isActive">
-                          Status
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id="isActive"
-                              {...register('isActive')}
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="isActive">
-                              Active
-                            </label>
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors.isActive?.message}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* image */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Logo
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-7">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Recommended size: Width: ${PaymentMethodImageUrlWidth}px X Height: ${PaymentMethodImageUrlHeight}px)`}
-                            aspectRatioInfo={6 / 2}
-                            registerName={'logo'}
-                          />
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isCash">
-                          Is Cash
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id="isCash"
-                              {...register('isCash')}
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="isCash">
-                              Yes
-                            </label>
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors.isCash?.message}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isBank">
-                          Is Bank
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id="isBank"
-                              {...register('isBank')}
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="isBank">
-                              Yes
-                            </label>
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors.isBank?.message}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!paymentMethodId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={paymentMethodCreationLoading}>
-                              {paymentMethodCreationLoading
-                                ? `Saving...`
-                                : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={paymentMethodUpdateLoading}>
-                              {paymentMethodUpdateLoading
-                                ? 'Updating...'
-                                : 'Update'}
-                            </button>
-                          )}
-                          {paymentMethodId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setFormValues(paymentMethodForUpdate);
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setPaymentMethodId('');
-                            }}
-                            className="btn btn-danger">
-                            {paymentMethodId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+                  <SimpleFormActions
+                    onFormReset={() => {
+                      reset();
+                      setPaymentMethodId('');
+                    }}
+                    onUpdateReset={() => singleRefetch()}
+                    isUpdating={paymentMethodId}
+                    isLoading={
+                      paymentMethodCreationLoading || paymentMethodUpdateLoading
+                    }
+                  />
                 </form>
               </div>
             </div>
@@ -542,16 +329,16 @@ const PaymentMethod = () => {
             </div>
             <div className="card-body">
               <PaymentMethodTable
-                allPaymentMethods={allPaymentMethods}
+                data={allPaymentMethods}
+                dataLoading={allPaymentMethodLoading}
                 page={page}
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                allPaymentMethodLoading={allPaymentMethodLoading}
                 refetch={refetch}
                 reset={reset}
-                setPaymentMethodId={setPaymentMethodId}
-                paymentMethodId={paymentMethodId}
+                setId={setPaymentMethodId}
+                id={paymentMethodId}
               />
             </div>
           </div>
