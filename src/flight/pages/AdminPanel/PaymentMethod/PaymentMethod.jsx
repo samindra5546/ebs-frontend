@@ -234,7 +234,10 @@ const PaymentMethod = () => {
     {
       name: 'isCash',
       label: 'Is Cash',
-      controller: SwitchInputController
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes'
+      }
     },
     {
       name: 'paymentGatewayChannel',
@@ -244,7 +247,10 @@ const PaymentMethod = () => {
     {
       name: 'isApplicableForB2CUser',
       label: 'Applicable For B2C',
-      controller: SwitchInputController
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes'
+      }
     },
     {
       name: 'paymentGatewayCardType',
@@ -254,7 +260,10 @@ const PaymentMethod = () => {
     {
       name: 'isBank',
       label: 'Is Bank',
-      controller: SwitchInputController
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes'
+      }
     },
     {
       name: 'gatewayChargeRate',
@@ -265,7 +274,10 @@ const PaymentMethod = () => {
     {
       name: 'isActive',
       label: 'Status',
-      controller: SwitchInputController
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active'
+      }
     },
 
     {
