@@ -120,7 +120,7 @@ const Organization = () => {
   //#endregion
 
   //#region Organization Mutations
-  const { mutate: greetingsCreateMutation, isLoading: organizationCreateLoading } =
+  const { mutate: organizationCreateMutation, isLoading: organizationCreateLoading } =
     useFlightCreate({
       endpoint: '/api/Organization/Add',
       onSuccess: () => {
@@ -129,7 +129,7 @@ const Organization = () => {
       }
     });
 
-  const { mutate: greetingsUpdateMutation, isLoading: organizationUpdateLoading } =
+  const { mutate: organizationUpdateMutation, isLoading: organizationUpdateLoading } =
     useFlightUpdate({
       endpoint: '/api/Organization/Update',
       onSuccess: () => {
@@ -149,9 +149,9 @@ const Organization = () => {
   const handleFormSubmit = (data) => {
     if (organizationIdForUpdate?.id) {
       data['id'] = organizationIdForUpdate?.id;
-      greetingsUpdateMutation(data);
+      organizationUpdateMutation(data);
     } else {
-      greetingsCreateMutation(data);
+      organizationCreateMutation(data);
     }
   };
 
