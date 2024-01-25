@@ -9,6 +9,10 @@ const CustomImageUpload = ({
   hideLabel,
   nestedKey = '',
   label = '',
+  cardClass = '',
+  cardSize = '',
+  imageStyle,
+  imageViewStyles = {},
   inlineLabel = true,
   isDisabled = false,
   isLoading = false,
@@ -26,6 +30,12 @@ const CustomImageUpload = ({
   if (isDisableIndex) {
     selectorConditions.style = { zIndex: 0 };
   }
+
+  const cardSizes = useMemo(
+    () =>
+      cardSize && typeof cardSize === 'string' ? cardSize.split('/') : null,
+    [cardSize]
+  );
 
   const positionValue = useMemo(() => {
     const arr = position?.split('/');
@@ -59,41 +69,44 @@ const CustomImageUpload = ({
           control={control}
           name={name}
           render={({ field: { onChange, value }, fieldState: { error } }) => {
-            const onDrop = (acceptedFiles) => {
-              console.log('call from onDrop');
-              if (onImageChange) {
-                onImageChange(isMultiUpload ? acceptedFiles : acceptedFiles[0]);
-                return;
-              }
-
-              if (isMultiUpload) {
-                const current = nestedKey ? value?.[nestedKey] : value;
-                console.log({ current });
-                if (Array.isArray(current)) {
-                  const filteredFiles = acceptedFiles.filter(
-                    (file) =>
-                      current.findIndex(
-                        (storedFile) => storedFile.path === file.path
-                      ) === -1
+            const onDrop = useCallback(
+              (acceptedFiles) => {
+                if (onImageChange) {
+                  onImageChange(
+                    isMultiUpload ? acceptedFiles : acceptedFiles[0]
                   );
-                  onChange(
-                    nestedKey
-                      ? {
-                          ...value,
-                          [nestedKey]: [...value[nestedKey], ...filteredFiles]
-                        }
-                      : [...value, ...filteredFiles]
-                  );
-                } else {
-                  onChange(acceptedFiles);
+                  return;
                 }
-              } else {
-                onChange(acceptedFiles[0]);
-              }
 
-              onAfterImageChange &&
-                onAfterImageChange(acceptedFiles, value, onChange);
-            };
+                if (isMultiUpload) {
+                  const current = nestedKey ? value?.[nestedKey] : value;
+                  if (Array.isArray(current)) {
+                    const filteredFiles = acceptedFiles.filter(
+                      (file) =>
+                        current.findIndex(
+                          (storedFile) => storedFile.path === file.path
+                        ) === -1
+                    );
+                    onChange(
+                      nestedKey
+                        ? {
+                            ...value,
+                            [nestedKey]: [...value[nestedKey], ...filteredFiles]
+                          }
+                        : [...value, ...filteredFiles]
+                    );
+                  } else {
+                    onChange(acceptedFiles);
+                  }
+                } else {
+                  onChange(acceptedFiles[0]);
+                }
+
+                onAfterImageChange &&
+                  onAfterImageChange(acceptedFiles, value, onChange);
+              },
+              [nestedKey, onImageChange, onAfterImageChange, onChange, value]
+            );
             const { getRootProps, getInputProps } = useDropzone({
               noDrag: true,
               multiple: isMultiUpload,
@@ -135,17 +148,25 @@ const CustomImageUpload = ({
                 </div>
 
                 {isMultiUpload && Array.isArray(value) && value?.length > 0 ? (
-                  <div className="d-flex gap-4 flex-wrap py-4">
+                  <div
+                    className="row rt-scrollbar"
+                    style={{ ...imageViewStyles }}>
                     {value.map((file, index) => (
-                      <ImageItem
-                        key={index}
-                        file={file}
-                        handleDelete={handleDelete}
-                        onChange={onChange}
-                        onDelete={onDelete}
-                        index={index}
-                        value={value}
-                      />
+                      <div
+                        className={cardClass || 'col-lg-4 g-2 gy-4'}
+                        key={index}>
+                        <ImageItem
+                          file={file}
+                          handleDelete={handleDelete}
+                          onChange={onChange}
+                          onDelete={onDelete}
+                          index={index}
+                          value={value}
+                          cardSizes={cardSizes}
+                          imageStyle={imageStyle}
+                          isMultiUpload={isMultiUpload}
+                        />
+                      </div>
                     ))}
                   </div>
                 ) : !isMultiUpload && value && !Array.isArray(value) ? (
@@ -154,6 +175,9 @@ const CustomImageUpload = ({
                     handleDelete={handleDelete}
                     onChange={onChange}
                     onDelete={onDelete}
+                    cardSizes={cardSizes}
+                    imageStyle={imageStyle}
+                    isMultiUpload={isMultiUpload}
                   />
                 ) : null}
 
@@ -175,22 +199,27 @@ const ImageItem = ({
   handleDelete,
   onChange,
   index = 0,
-  value = null
+  value = null,
+  cardSizes,
+  imageStyle = {},
+  isMultiUpload
 }) => {
   return (
     <div
       key={file?.path}
-      className="position-relative"
+      className="position-relative border"
       style={{
-        height: '150px',
-        width: '150px'
+        height: cardSizes && Array.isArray(cardSizes) ? cardSizes[1] : '150px',
+        width: cardSizes && Array.isArray(cardSizes) ? cardSizes[0] : '150px'
       }}>
       <img
         style={{
-          width: '100%',
+          width: isMultiUpload ? '100%' : 'auto',
+          maxWidth: !isMultiUpload ? '100%' : 'unset',
           height: '100%',
-          objectFit: 'cover',
-          objectPosition: 'center'
+          objectFit: isMultiUpload ? 'cover' : 'auto',
+          objectPosition: 'center',
+          ...imageStyle
         }}
         src={URL.createObjectURL(file)}
       />
@@ -207,7 +236,7 @@ const ImageItem = ({
           height: '1.7rem',
           top: '-0.7rem',
           right: '-0.7rem',
-          zIndex: '100',
+          zIndex: '1',
           fontSize: '0.8rem'
         }}>
         <i className="fa-solid fa-x"></i>
