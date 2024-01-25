@@ -70,7 +70,7 @@ const Branch = () => {
   );
   //getting Organization
   const { data: { data: currency = [] } = {} } = useQuery([
-    `/api/Currency/DropdownForCurrencies`
+    `/api/CommonDropdown/GetDropdownForCurrency`
   ]);
   //getting company
   const { data: { data: company = [] } = {} } = useQuery(
@@ -91,7 +91,9 @@ const Branch = () => {
   );
 
   //branch create validation schema
+  let organizationData = organiazation?.map((item = {}) => `${item?.id}`);
   let companyData = company?.map((item = {}) => `${item?.id}`);
+  let currencyData = currency?.map((item = {}) => `${item?.id}`);
   const branch_schema = yup
     .object({
       name: yup
@@ -106,6 +108,14 @@ const Branch = () => {
       companyId: yup
         .mixed()
         .oneOf(companyData ?? [], 'Choose a company')
+        .required(),
+      organizationId: yup
+        .mixed()
+        .oneOf(organizationData ?? [], 'Choose a Organization')
+        .required(),
+      currencyInformationId: yup
+        .mixed()
+        .oneOf(currencyData ?? [], 'Choose a currency')
         .required(),
       email: validateEmail()
         .required('Email is required')
@@ -212,7 +222,10 @@ const Branch = () => {
     },
     {
       name: 'contactnumber',
-      label: 'Contact Number'
+      label: 'Contact Number',
+      inputProps: {
+        placeholder: 'Enter Contact Number'
+      }
     },
     {
       name: 'organizationId',
@@ -252,21 +265,23 @@ const Branch = () => {
       label: 'Youtube'
     },
     {
-      name: 'branchCode'
+      name: 'branchCode',
+      required: true
     },
     {
       name: 'notificationEmail'
     },
     {
-      name: 'shortName'
-    },
-    {
       name: 'currencyInformationId',
       label: 'Currency',
       controller: SelectInputController,
+      required: true,
       inputProps: {
         options: currency
       }
+    },
+    {
+      name: 'shortName'
     },
     {
       name: 'isActive',
@@ -440,14 +455,14 @@ const Branch = () => {
           <button
             className="btn btn-primary shadow btn-xs sharp me-1"
             title="Assign to me"
-            disabled={branchId === row?.id}
+            disabled={branchId === row?.id || row?.branchCode === '000'}
             onClick={() => setBranchId(row?.id)}>
             <i className="fas fa-edit"></i>
           </button>
           <button
             className="btn btn-danger shadow btn-xs sharp me-1"
             title="Archive"
-            disabled={branchDeleteLoading}
+            disabled={branchDeleteLoading || row?.branchCode === '000'}
             onClick={() => deleteHandler(row?.id)}>
             <i className="fa fa-trash"></i>
           </button>

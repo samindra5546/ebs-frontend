@@ -1,7 +1,7 @@
+import moment from 'moment';
 import React from 'react';
 import { Accordion } from 'react-bootstrap';
 import { JsonView } from 'react-json-view-lite';
-import { prettyDateTime } from '../../../utilities/dateFormatter';
 import copyToClipboard from '../../helpers/copyToClipboard';
 
 const getParsedData = (jsonData) => {
@@ -40,7 +40,8 @@ const TransactionLogViewer = ({
                   }>
                   <p className="m-0">{log?.logName + log?.logType}</p>
                   <p className="m-0">
-                    {prettyDateTime('2023-09-06T12:04:47.9982963')}
+                    {!!log?.logTime &&
+                      moment(log?.logTime).format('DD MMM YYYY - hh:mm:ss A')}
                   </p>
                 </Accordion.Header>
                 <Accordion.Body>
