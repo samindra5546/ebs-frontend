@@ -119,8 +119,6 @@ const LocationSetup = () => {
     setCurrentValue(value);
   };
 
-  console.log({ state, currentValue, locationId });
-
   return (
     <div>
       <PageTitle
