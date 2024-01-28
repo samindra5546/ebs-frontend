@@ -7,7 +7,7 @@ import TicketHistoryDetailsPopup from './Popups/TicketHistoryDetailsPopup';
 
 // convert Data to tree node for rc tree
 const convertToTreeNode = (data = [], parentKey = 0) => {
-  return data?.map((item, idx) => {
+  return data?.map((item) => {
     const key = `${parentKey}-${item.parentId}-${item.bookingId}`;
     const node = {
       key,
@@ -30,8 +30,6 @@ const TicketHistoryTreeView = ({ bookingId }) => {
   const [pageY, setPageY] = useState(0);
   const [menuNode, setMenuNode] = useState({});
 
-  const [expandTree, setExpandTree] = useState(true);
-
   // ticket history details popup all state and handler
   const [ticketBookingId, setTicketBookingId] = useState('');
   const [show, setShow] = useState(false);
@@ -48,8 +46,6 @@ const TicketHistoryTreeView = ({ bookingId }) => {
       enabled: !!bookingId
     }
   );
-
-  console.log(bookingId);
 
   // tree data function invoke
   const treeDataNodes = convertToTreeNode(
@@ -94,7 +90,7 @@ const TicketHistoryTreeView = ({ bookingId }) => {
             showLine={true}
             selectable={true}
             defaultExpandedKeys={[`0-${ticketHistoryData?.bookingId}`]}
-            defaultExpandAll={expandTree}
+            defaultExpandAll={true}
             expandAction="click"
             treeData={rootNode}
             onRightClick={handleContextMenu}
