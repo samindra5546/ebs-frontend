@@ -1,8 +1,25 @@
-import { Fragment, useCallback, useMemo } from 'react';
+import { Fragment, useCallback, useMemo, useState } from 'react';
 import { Table } from 'react-bootstrap';
+import { AiOutlineCloseCircle } from 'react-icons/ai';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
+
+const filterData = (data = [], searchText = '') => {
+  if (!searchText) return data;
+
+  return data.filter((item) => {
+    return Object.keys(item).some((key) => {
+      if (typeof item[key] === 'string' || typeof item[key] === 'number') {
+        return item[key]
+          .toString()
+          .toLowerCase()
+          .includes(searchText.toLowerCase());
+      }
+      return false;
+    });
+  });
+};
 
 const CustomTable = ({
   tableLoading = false,
@@ -10,6 +27,9 @@ const CustomTable = ({
   data = [],
   responsive = true
 }) => {
+  const [searchText, setSearchText] = useState('');
+  const filteredData = filterData(data, searchText);
+
   const renderHeader = useCallback(
     (
       { headerClasses = 'text-capitalize', headerName = '', field = '' },
@@ -34,29 +54,29 @@ const CustomTable = ({
       },
       index,
       item
-    ) => {
-      return (
-        <td
-          key={`table-body-cell-for${field}-${item?.id ?? index}`}
-          className={`${bodyClasses}`}>
-          {renderCell({
-            index,
-            row: item,
-            value: item[field] ?? ''
-          })}
-        </td>
-      );
-    },
-    [data]
+    ) => (
+      <td
+        key={`table-body-cell-for${field}-${item?.id ?? index}`}
+        className={`${bodyClasses}`}>
+        {renderCell({
+          index,
+          row: item,
+          value: item[field] ?? ''
+        })}
+      </td>
+    ),
+    [filteredData]
   );
 
   const tableBody = useMemo(
     () => (
       <tbody>
-        {!data || !Array.isArray(data) || data?.length === 0 ? (
+        {!filteredData ||
+        !Array.isArray(filteredData) ||
+        filteredData.length === 0 ? (
           <TableEmptyMessage />
         ) : (
-          data?.map((item, idx) => (
+          filteredData.map((item, idx) => (
             <tr key={`table-body-row-${idx}`}>
               {columns.map((col) => renderColumn(col, idx, item))}
             </tr>
@@ -64,43 +84,47 @@ const CustomTable = ({
         )}
       </tbody>
     ),
-    [data, columns]
+    [filteredData, columns]
   );
 
   return (
-    <Table
-      responsive={responsive}
-      className="primary-table-bordered table-bordered table-container">
-      <thead className="thead-primary">
-        <tr>
-          {!!columns &&
-            Array.isArray(columns) &&
-            columns?.length > 0 &&
-            columns?.map(renderHeader)}
-        </tr>
-      </thead>
+    <>
+      <div className="mb-2 d-flex gap-2 justify-content-end">
+        <div className="table-filter-input">
+          <input
+            type="text"
+            className="form-control"
+            id="val-search"
+            name="val-search"
+            placeholder="Search table data..."
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+          />
 
-      {tableLoading ? <TableLoaderSkeleton /> : tableBody}
-    </Table>
+          {Boolean(searchText) && (
+            <AiOutlineCloseCircle
+              className="search-close"
+              onClick={() => setSearchText('')}
+            />
+          )}
+        </div>
+      </div>
+      <Table
+        responsive={responsive}
+        className="primary-table-bordered table-bordered table-container">
+        <thead className="thead-primary">
+          <tr>
+            {!!columns &&
+              Array.isArray(columns) &&
+              columns.length > 0 &&
+              columns.map(renderHeader)}
+          </tr>
+        </thead>
+
+        {tableLoading ? <TableLoaderSkeleton /> : tableBody}
+      </Table>
+    </>
   );
 };
 
 export default CustomTable;
-
-/**
- * Example of how to structure the 'columns' array when using the 'CustomTable' component.
- * Each column object should have the following properties:
- *   - headerClasses (string, optional): CSS classes for the header cell.
- *   - headerName (string, optional): Text to display in the header cell.
- *   - field (string): Field name associated with the column, should match the property name in the 'data' array.
- *   - bodyClasses (string, optional): CSS classes for the body cell.
- *   - renderCell (function, optional): Function to render the cell content. It receives an object with the 'row' and 'value' properties.
- *
- * const columns = [
- *   {
- *     headerName: "Name",
- *     field: "name",
- *     // ... other optional properties
- *   },
- * ];
- */
