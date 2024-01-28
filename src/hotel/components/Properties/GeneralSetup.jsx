@@ -11,20 +11,20 @@ import {
   CustomSelect
 } from '../../../shared/hook-form-components';
 import { generalSetupDefault, generalSetupSchema } from './GeneralSetupOptions';
-import { useGetQuery } from '../../../shared/api/Mutations';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 
 const GeneralSetup = ({ property }) => {
   const [newLocation, setNewLocation] = useState(null);
 
-  const { handleSubmit, setValue, control } = useForm({
+  const { handleSubmit, setValue, control, setError } = useForm({
     mode: 'all',
     resolver: yupResolver(generalSetupSchema),
     defaultValues: generalSetupDefault
   });
 
-  const [countryId] = useWatch({
+  const [countryId, cityId] = useWatch({
     control,
-    name: ['countryId']
+    name: ['countryId', 'cityId']
   });
 
   // Queries
@@ -48,8 +48,19 @@ const GeneralSetup = ({ property }) => {
   );
   const { data: locationsData } = useGetQuery(
     ['locations'],
-    '/location/locationDropdown'
+    '/location/dropdownCountryCity',
+    {
+      enabled: !!countryId && !!cityId
+    },
+    {
+      countryId,
+      cityId
+    }
   );
+
+  const { mutate: PropertyMutation } = usePostMutation('/property', {
+    onSuccess: () => console.log('property mutation success!')
+  });
 
   const handleLocationCreate = (value, action, handler) => {
     if (action?.action == 'create') {
@@ -59,9 +70,38 @@ const GeneralSetup = ({ property }) => {
     handler(value);
   };
 
+  //   {
+  //     message?: Message;
+  //     type?: LiteralUnion<keyof RegisterOptions, string>;
+  //     types?: MultipleFieldErrors;
+  // }
+
   //   actions
   const onSubmit = (data) => {
-    console.log({ data });
+    if (!data?.locationId?.id) {
+      setError(
+        'locationId',
+        { message: 'Destination is required, if new click "Add Destination"' },
+        { shouldFocus: true }
+      );
+      return;
+    }
+
+    const { logo, ...form } = data;
+    console.log({ logo });
+    const formData = new FormData();
+    formData.append(
+      'request',
+      JSON.stringify({
+        ...form,
+        locationId: form?.locationId?.id,
+        logoPath: logo?.path,
+        mapLink: `https://www.google.com/maps/search/?api=1&query=${form?.latitude},${form?.longitude}`
+      })
+    );
+    formData.append('logoImage', logo, logo?.path);
+
+    PropertyMutation(formData);
   };
 
   useEffect(() => {
@@ -100,7 +140,7 @@ const GeneralSetup = ({ property }) => {
           />
           <CustomInput
             control={control}
-            name="rating"
+            name="startRating"
             label="Property Rating"
             placeholder="Property rating"
           />
@@ -115,12 +155,16 @@ const GeneralSetup = ({ property }) => {
             name="numberOfFloor"
             label="Total Number of Floors"
             placeholder="Total number of floors"
+            type="number"
+            isNumberLeftAlign
           />
           <CustomInput
             control={control}
             name="numberOfRoom"
             label="Total Number of Rooms"
             placeholder="Total number of rooms"
+            type="number"
+            isNumberLeftAlign
           />
 
           {/* <CustomFileUpload
@@ -136,25 +180,12 @@ const GeneralSetup = ({ property }) => {
             name="logo"
             label="Property Logo"
             btnText="Browse Logo"
-            isMultiUpload
+            isRequired
+            cardSize="100%/150px"
+            imageViewStyles={{ maxHeight: '350px', overflowY: 'scroll' }}
             // isDisabled
             // isLoading
           />
-          {/* <div className="row">
-            <div className="col-lg-4">
-              <FormLabel title="Logo" />
-            </div>
-            <div className="col-lg-8">
-              <BrowseImage index={0} setFiles={setFiles} uploadingEnabled />
-              <ImageDisplay
-                deleteFn={(type, file) => {
-                  setFiles([]);
-                }}
-                images={files}
-                index={0}
-              />
-            </div>
-          </div> */}
         </div>
         <div className="col-lg-6 d-flex flex-column gap-3">
           <h4>Location Details</h4>
@@ -225,8 +256,8 @@ const GeneralSetup = ({ property }) => {
               onChange={handleLocationCreate}
               isRequired
               isCreatable
-              getOptionLabel={(opt) => opt?.displayName}
-              getOptionValue={(opt) => opt?.id}
+              // getOptionLabel={(opt) => opt?.displayName}
+              // getOptionValue={(opt) => opt?.id}
             />
             {newLocation && (
               <div className="d-flex justify-content-end mt-2">

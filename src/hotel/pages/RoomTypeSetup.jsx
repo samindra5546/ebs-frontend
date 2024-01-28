@@ -1,8 +1,6 @@
 import React from 'react';
 import { RoomTypeSetupComp } from '../components';
 
-const RoomTypeSetup = () => {
-  return <RoomTypeSetupComp />;
-};
+const RoomTypeSetup = () => <RoomTypeSetupComp />;
 
 export default RoomTypeSetup;
