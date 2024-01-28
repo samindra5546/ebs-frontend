@@ -22,12 +22,12 @@ const ImageCategoryList = lazy(() => import('./pages/ImageCategoryList'));
 const BedTypeSetup = lazy(() => import('./pages/BedTypeSetup'));
 const BedTypeList = lazy(() => import('./pages/BedTypeList'));
 const FacilityType = lazy(() => import('./pages/FacilityType'));
-const FacilityTypeList = lazy(() =>
-  import('./components/FacilityType/FacilityTypeList')
+const FacilityTypeList = lazy(
+  () => import('./components/FacilityType/FacilityTypeList')
 );
 
-const RoomViewList = lazy(() => import('./components/RoomView/RoomViewList'));
-const RoomViewSetup = lazy(() => import('./components/RoomView/RoomViewSetup'));
+const RoomViewListPage = lazy(() => import('./pages/RoomViewListPage'));
+const RoomViewSetupPage = lazy(() => import('./pages/RoomViewSetupPage'));
 
 const HotelRoutes = [
   {
@@ -100,11 +100,11 @@ const HotelRoutes = [
   },
   {
     path: '/hotel-room-view-list',
-    element: <RoomViewList />
+    element: <RoomViewListPage />
   },
   {
     path: '/room-view-setup',
-    element: <RoomViewSetup />
+    element: <RoomViewSetupPage />
   }
 ];
 
