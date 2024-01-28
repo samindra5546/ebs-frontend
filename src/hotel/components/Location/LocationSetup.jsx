@@ -17,6 +17,7 @@ import {
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import CustomSubmitComponent from '../../../shared/hook-form-components/CustomSubmitComponent';
 
 const LocationSetup = () => {
   const { state } = useLocation();
@@ -259,35 +260,17 @@ const LocationSetup = () => {
           </div>
         </div>
 
-        <div className="d-flex justify-content-end gap-2">
-          <Button
-            variant="secondary"
-            disabled={locationUpdateLoading || locationSaveLoading}
-            type="submit"
-            className="px-5">
-            {state || locationId
-              ? locationUpdateLoading
-                ? 'Updating'
-                : 'Update'
-              : locationSaveLoading
-                ? 'Saving'
-                : 'Save'}
-          </Button>
-          <Button
-            style={{
-              backgroundColor: '#FFFFFF',
-              color: '#362465',
-              border: '1px solid #777777',
-              fontWeight: 'bold'
-            }}
-            variant="secondary"
-            type="button"
-            onClick={() => {
-              state || locationId ? updateHandler(currentValue) : reset();
-            }}
-            className="px-5">
-            Reset
-          </Button>
+        <div className="">
+          <CustomSubmitComponent
+            onSave={handleSubmit}
+            state={state}
+            rowId={locationId}
+            loading={locationUpdateLoading || locationSaveLoading}
+            currentValue={currentValue}
+            onReset={() =>
+              state || locationId ? updateHandler(currentValue) : reset()
+            }
+          />
         </div>
       </form>
     </div>
