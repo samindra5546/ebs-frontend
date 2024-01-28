@@ -22,9 +22,11 @@ const ImageCategoryList = lazy(() => import('./pages/ImageCategoryList'));
 const BedTypeSetup = lazy(() => import('./pages/BedTypeSetup'));
 const BedTypeList = lazy(() => import('./pages/BedTypeList'));
 const FacilityType = lazy(() => import('./pages/FacilityType'));
-const FacilityTypeList = lazy(
-  () => import('./components/FacilityType/FacilityTypeList')
+const FacilityTypeList = lazy(() =>
+  import('./components/FacilityType/FacilityTypeList')
 );
+
+const PropertyRating = lazy(() => import('./pages/PropertyRating'));
 
 const RoomViewListPage = lazy(() => import('./pages/RoomViewListPage'));
 const RoomViewSetupPage = lazy(() => import('./pages/RoomViewSetupPage'));
@@ -89,6 +91,10 @@ const HotelRoutes = [
   {
     path: 'hotel-child-policy-list',
     element: <ChildPolicyList />
+  },
+  {
+    path: '/hotel-property-rating',
+    element: <PropertyRating />
   },
   {
     path: '/hotel-facility-type',
