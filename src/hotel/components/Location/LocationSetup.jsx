@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import {
+  CustomCheck,
   CustomInput,
   CustomSelect
 } from '../../../shared/hook-form-components';
@@ -21,6 +22,8 @@ const LocationSetup = () => {
   const { state } = useLocation();
 
   const [countryId, setCountryId] = useState(state?.country?.id ?? '');
+  const [locationId, setLocationId] = useState('');
+  const [currentValue, setCurrentValue] = useState({});
 
   //country api
   const { data: countryResponse } = useGetQuery(
@@ -30,20 +33,16 @@ const LocationSetup = () => {
 
   // location create mutation
   const { mutate: locationCreateMutate, isLoading: locationSaveLoading } =
-    usePostMutation('/location', {});
+    usePostMutation('/location', {
+      onSuccess: (response) => {
+        setLocationId(response?.data?.data);
+        // setValue('id', response?.data?.data);
+      }
+    });
 
   // location upfate mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
-    usePutMutation(`/location/${state?.id}`);
-
-  //edit data row response
-  const { data: countryEditResponse } = useGetQuery(
-    ['editRow'],
-    `/location/${state?.id}`,
-    {
-      enabled: !!state?.id
-    }
-  );
+    usePutMutation(`/location/${state ? state?.id : locationId}`);
 
   //city api
   const {
@@ -78,7 +77,8 @@ const LocationSetup = () => {
       latitude: '',
       longitude: '',
       countryId: '',
-      cityId: ''
+      cityId: '',
+      isActive: true
     },
     resolver: yupResolver(HotelLocationSchema)
   });
@@ -100,16 +100,9 @@ const LocationSetup = () => {
 
   useEffect(() => {
     if (state) {
-      updateHandler(countryEditResponse);
+      updateHandler(state);
     }
-  }, [state, countryResponse, countryEditResponse, cityResponse]);
-
-  useEffect(() => {
-    if (state && watch('cityId')) {
-      setValue('cityId', countryEditResponse?.cityId);
-      // setValue("countryId", state?.country?.id)
-    }
-  }, [state, cityResponse]);
+  }, [state, countryResponse, cityResponse]);
 
   const handleCountryChange = (e, handler) => {
     const selectedType = e.target.value;
@@ -121,8 +114,11 @@ const LocationSetup = () => {
   //onSubmit
   const onSubmit = (value) => {
     {
-      state ? locationUpdateMutate(value) : locationCreateMutate(value);
+      state || locationId
+        ? locationUpdateMutate(value)
+        : locationCreateMutate(value);
     }
+    setCurrentValue(value);
   };
 
   return (
@@ -245,31 +241,19 @@ const LocationSetup = () => {
             </div>
             <div className="row mb-3">
               <div className="col-xl-6">
-                <div className="text-nowrap d-flex gap-2 align-items-center">
-                  <label
-                    role="button"
-                    className="col-lg-4 col-form-label user-select-none text-dark fw-bold"
-                    htmlFor="isActive">
-                    Status
-                  </label>
-                  <div className="col-lg-6 form-check form-switch">
-                    <input
-                      defaultChecked={
-                        watch('isActive') != undefined
-                          ? watch('isActive')
-                          : true
-                      }
-                      className="form-check-input"
-                      type="checkbox"
-                      role="switch"
-                      id="isActive"
-                      {...register('isActive')}
-                    />
-                    <label htmlFor="isActive" className="form-check-label mx-2">
-                      {getValues('isActive') == true ? 'Active' : 'Inactive'}
-                    </label>
-                  </div>
-                </div>
+                <CustomCheck
+                  type="switch"
+                  label="Status"
+                  name="isActive"
+                  control={control}
+                  isRequired
+                  options={[
+                    { label: 'Active', value: true },
+                    { label: 'Inactive', value: false }
+                  ]}
+                  isSwitchSingleItem
+                  inlineLabel
+                />
               </div>
             </div>
           </div>
@@ -281,7 +265,7 @@ const LocationSetup = () => {
             disabled={locationUpdateLoading || locationSaveLoading}
             type="submit"
             className="px-5">
-            {state
+            {state || locationId
               ? locationUpdateLoading
                 ? 'Updating'
                 : 'Update'
@@ -299,7 +283,7 @@ const LocationSetup = () => {
             variant="secondary"
             type="button"
             onClick={() => {
-              state ? updateHandler(countryEditResponse) : reset();
+              state || locationId ? updateHandler(currentValue) : reset();
             }}
             className="px-5">
             Reset

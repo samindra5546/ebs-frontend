@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
@@ -19,7 +19,6 @@ import { CreateOrBackToList } from '../../../shared/components/table/CustomTable
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
-  const navigate = useNavigate();
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null);
   const [urlPath, setUrlPath] = useState('');
