@@ -32,7 +32,6 @@ const SupplierTypes = () => {
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
   const [supplierTypeId, setSupplierTypeId] = useState('');
-  const [singleSupplierType, setSingleSupplierType] = useState('');
 
   // Module submit form
   const {
@@ -97,7 +96,6 @@ const SupplierTypes = () => {
       mutationToaster(flightAPI.put('/api/SupplierType/Update', payload)),
     {
       onSuccess: () => {
-        setSingleSupplierType(null);
         refetch();
         reset();
       }
@@ -109,7 +107,7 @@ const SupplierTypes = () => {
       addSupplierTypeMutation({ ...data });
     } else {
       updateSupplierTypeMutation({
-        ...singleSupplierType,
+        id: supplierTypeId,
         ...data
       });
       setSupplierTypeId('');

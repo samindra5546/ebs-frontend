@@ -112,32 +112,13 @@ const ReportFilter = ({
           )}
         </div>
         <div className="form-group me-2 d-flex gap-2">
-          <button
-            type="submit"
-            name="view"
-            className="btn btn-primary px-3"
-            // onClick={() => setSubmitType('view')}
-          >
+          <button type="submit" name="view" className="btn btn-primary px-3">
             <FaEye style={{ fontSize: '17px', marginTop: -3 }} /> View
           </button>
-          <button
-            type="submit"
-            name="excel"
-            // onClick={() => {
-            //   onDownloadHandler('excel');
-            //   setSubmitType('excel');
-            // }}
-            className="btn btn-success px-3">
+          <button type="submit" name="excel" className="btn btn-success px-3">
             <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} /> Excel
           </button>
-          <button
-            type="submit"
-            name="csv"
-            // onClick={() => {
-            //   onDownloadHandler('csv');
-            //   setSubmitType('csv');
-            // }}
-            className="btn btn-success px-3">
+          <button type="submit" name="csv" className="btn btn-success px-3">
             <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
             CSV
           </button>
