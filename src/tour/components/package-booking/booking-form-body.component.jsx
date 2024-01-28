@@ -932,6 +932,9 @@ export const BookingFormBody = ({
                   placeholder="Select audience"
                   isRequired
                   disabled={fetchedFormData?.inquiryType === 2}
+                  // for tour package based inquiries, which are identified by inquiryType 2 in the backend,
+                  // packageFor, tourName, tourDirection and packageMode will remain disabled,
+                  // because they come with the respective package they belong to.
                   control={control}
                 />
                 {!nonInputVariables?.isPackageActivityBased ? (

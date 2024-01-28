@@ -567,9 +567,17 @@ const BookedPackageListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={false}
-                  onClick={() => handleRadioChange(false)}
+                  onClick={() => {
+                    if (hajjUmrahPackage) {
+                      handleRadioChange(false);
+                    }
+                  }}
                   defaultChecked={!state}
-                  style={{ height: '20px', width: '20px', cursor: 'pointer' }}
+                  style={{
+                    height: '20px',
+                    width: '20px',
+                    ...(hajjUmrahPackage ? { cursor: 'pointer' } : null)
+                  }}
                 />
                 <label htmlFor="tour" className="ms-2 me-3">
                   <span style={{ fontSize: '18px' }}>Tour Package</span>
@@ -581,9 +589,17 @@ const BookedPackageListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={true}
-                  onClick={() => handleRadioChange(true)}
+                  onClick={() => {
+                    if (!hajjUmrahPackage) {
+                      handleRadioChange(true);
+                    }
+                  }}
                   defaultChecked={!!state}
-                  style={{ height: '20px', width: '20px', cursor: 'pointer' }}
+                  style={{
+                    height: '20px',
+                    width: '20px',
+                    ...(!hajjUmrahPackage ? { cursor: 'pointer' } : null)
+                  }}
                 />
                 <label htmlFor="hajj" className="ms-2 ">
                   <span style={{ fontSize: '18px' }}>Hajj Package</span>
