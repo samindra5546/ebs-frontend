@@ -247,12 +247,13 @@ const CodInquiryRequestResponse = () => {
       label: 'Next Reminder Date',
       required:
         watch('cashOnDeliveryInquiryResponses.inquiryStatus') !==
-          `${INQUIRY_CLOSED_STATUS}` ||
-        watch('cashOnDeliveryInquiryResponses.inquiryStatus') !==
-          `${INQUIRY_DECLINED_STATUS}`,
+        `${INQUIRY_CLOSED_STATUS}`,
       controller: DatePickerController,
       inputProps: {
-        min: getCurrentDateTime()
+        min: getCurrentDateTime(),
+        readOnly:
+          watch('cashOnDeliveryInquiryResponses.inquiryStatus') ===
+          `${INQUIRY_CLOSED_STATUS}`
       }
     },
     {

@@ -25,6 +25,15 @@ const CRMArchivedRequestsTable = ({ data, dataLoading }) => {
       )
     },
     {
+      field: 'modifiedOn',
+      headerName: <>Last Updated</>,
+      renderCell: ({ value }) => (
+        <>
+          {dateFormatter(value)} :{timeFormatter(value)}
+        </>
+      )
+    },
+    {
       field: 'email',
       headerName: <>Email</>
     },
@@ -43,6 +52,10 @@ const CRMArchivedRequestsTable = ({ data, dataLoading }) => {
     {
       field: 'supportDescription',
       headerName: <>Support Description</>
+    },
+    {
+      field: 'remarks',
+      headerName: <>Remarks</>
     },
     {
       field: 'attachmentUrl',
