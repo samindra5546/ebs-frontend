@@ -21,15 +21,24 @@ const ImageCategoryList = lazy(() => import('./pages/ImageCategoryList'));
 
 const BedTypeSetup = lazy(() => import('./pages/BedTypeSetup'));
 const BedTypeList = lazy(() => import('./pages/BedTypeList'));
+const FacilityType = lazy(() => import('./pages/FacilityType'));
+const FacilityTypeList = lazy(() =>
+  import('./components/FacilityType/FacilityTypeList')
+);
 
-const RoomViewList = lazy(() => import('./components/RoomView/RoomViewList'));
-const RoomViewSetup = lazy(() => import('./components/RoomView/RoomViewSetup'));
+const PropertyRating = lazy(() => import('./pages/PropertyRating'));
+
+const RoomViewListPage = lazy(() => import('./pages/RoomViewListPage'));
+const RoomViewSetupPage = lazy(() => import('./pages/RoomViewSetupPage'));
+
+const ServiceWiseSupplierListPage = lazy(
+  () => import('./pages/ServiceWiseSupplierListPage')
+);
+const ServiceWiseSupplierSetupPage = lazy(
+  () => import('./pages/ServiceWiseSupplierSetupPage')
+);
 
 const HotelRoutes = [
-  {
-    path: 'hotel',
-    element: <></>
-  },
   {
     path: '/hotel-location-list',
     element: <LocationListPage />
@@ -91,12 +100,32 @@ const HotelRoutes = [
     element: <ChildPolicyList />
   },
   {
+    path: '/hotel-property-rating',
+    element: <PropertyRating />
+  },
+  {
+    path: '/hotel-facility-type',
+    element: <FacilityType />
+  },
+  {
+    path: '/hotel-facility-type-list',
+    element: <FacilityTypeList />
+  },
+  {
     path: '/hotel-room-view-list',
-    element: <RoomViewList />
+    element: <RoomViewListPage />
   },
   {
     path: '/room-view-setup',
-    element: <RoomViewSetup />
+    element: <RoomViewSetupPage />
+  },
+  {
+    path: '/hotel-service-wise-supplier-list',
+    element: <ServiceWiseSupplierListPage />
+  },
+  {
+    path: '/service-wise-supplier-setup',
+    element: <ServiceWiseSupplierSetupPage />
   }
 ];
 

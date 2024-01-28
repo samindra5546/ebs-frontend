@@ -1,6 +1,5 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TableLoaderSkeleton } from '../../../tour/components/common/table';
 import {
   ActiveInactive,
   CreateOrBackToList,
@@ -13,7 +12,7 @@ import { CustomTable } from '../../../shared/components/table/CustomTable';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import { useGetQuery } from '../../../shared/api/Mutations';
 
-const RoomViewList = () => {
+export const RoomViewList = () => {
   const navigate = useNavigate();
 
   const {
@@ -25,9 +24,7 @@ const RoomViewList = () => {
   });
 
   const roomViewListAction = (row) => {
-    return roomViewListLoading ? (
-      <TableLoaderSkeleton roleDeleteLoading />
-    ) : (
+    return (
       <>
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
@@ -91,10 +88,9 @@ const RoomViewList = () => {
       <CustomTable
         columns={columnData}
         data={roomViewList}
+        isLoading={roomViewListLoading}
         title="Room View List"
       />
     </Fragment>
   );
 };
-
-export default RoomViewList;
