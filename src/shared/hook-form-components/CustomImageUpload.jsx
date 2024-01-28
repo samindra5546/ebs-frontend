@@ -111,6 +111,7 @@ const CustomImageUpload = ({
           control={control}
           name={name}
           render={({ field: { onChange, value }, fieldState: { error } }) => {
+            console.log({ value });
             const onDrop = useCallback(
               (acceptedFiles) => {
                 if (onImageChange) {
@@ -189,11 +190,13 @@ const CustomImageUpload = ({
                   </div>
                 </div>
 
-                {isMultiUpload && Array.isArray(value) && value?.length > 0 ? (
+                {isMultiUpload &&
+                !!nestedKey &&
+                Array.isArray(value?.[nestedKey]) ? (
                   <div
                     className="row rt-scrollbar"
                     style={{ ...imageViewStyles }}>
-                    {value.map((file, index) => (
+                    {value[nestedKey].map((file, index) => (
                       <div
                         className={cardClass || 'col-lg-4 g-2 gy-4'}
                         key={index}>
@@ -211,9 +214,11 @@ const CustomImageUpload = ({
                       </div>
                     ))}
                   </div>
-                ) : !isMultiUpload && value && !Array.isArray(value) ? (
+                ) : !isMultiUpload &&
+                  !!nestedKey &&
+                  !Array.isArray(value?.[nestedKey]) ? (
                   <ImageItem
-                    file={value}
+                    file={value[nestedKey]}
                     handleDelete={handleDelete}
                     onChange={onChange}
                     onDelete={onDelete}
