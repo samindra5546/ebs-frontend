@@ -6,7 +6,11 @@ import { Controller, useForm } from 'react-hook-form';
 import { DatePicker } from 'rsuite';
 import * as yup from 'yup';
 
-const AdvanceFilter = ({ show, setAdvanceSearchQuery, isBookingStatus }) => {
+const AdvanceFilter = ({
+  show,
+  setAdvanceSearchQuery,
+  isBookingStatus = false
+}) => {
   //.........getting Flight Type data.........//
   const { data: { data: flightTypesData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
@@ -66,11 +70,6 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery, isBookingStatus }) => {
                         Booking From Date
                       </label>
                       <div className="col-lg-12">
-                        {/* <DatePickerController
-                          control={control}
-                          id="BookingStartDate"
-                          name={"BookingStartDate"}
-                        /> */}
                         <Controller
                           name={'BookingStartDate'}
                           control={control}
@@ -304,13 +303,13 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery, isBookingStatus }) => {
                   )}
                   {/* action button  */}
                   <div className="form-group mb-3 row gap-2">
-                    <div className="col-lg-12  d-flex justify-content-center align-items-center flex-wrap  gap-1 ">
-                      <button type="submit" className="btn btn-primary">
+                    <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2">
+                      <button type="submit" className="btn btn-primary px-3">
                         Filter
                       </button>
                       <button
                         type="button"
-                        className="btn btn-danger"
+                        className="btn btn-danger px-3"
                         onClick={() => {
                           reset();
                           setAdvanceSearchQuery('');
