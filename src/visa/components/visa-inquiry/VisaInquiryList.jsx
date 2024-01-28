@@ -103,41 +103,42 @@ const VisaInquiryList = () => {
       toDate: yup.string().optional().nullable()
     })
     .test({
-      test: function (values, schema) {
-        const nonNullFields = Object.values(values).filter((value) => {
-          return (
-            value !== null &&
-            value !== undefined &&
-            Array.isArray(value) &&
-            value.length !== 0
-          );
+      test: function (values) {
+        const isAnyFieldFilled = Object.entries(values).some(([key, value]) => {
+          if (Array.isArray(value)) {
+            return value.length > 0;
+          } else if (key === 'mode') {
+            return value !== null && value !== undefined;
+          } else {
+            return value !== null && value !== undefined;
+          }
         });
+
+        if (!isAnyFieldFilled) {
+          return this.createError({
+            path: 'search',
+            message: 'At least one field must be filled'
+          });
+        }
         if (values.fromDate && !values.toDate) {
-          return schema.createError({
+          return this.createError({
             path: 'toDate',
-            message: 'To Date cannot be blank when from Date is set'
+            message: 'To Date cannot be blank when From Date is set'
           });
         } else if (values.toDate && !values.fromDate) {
-          if (!values.fromDate) {
-            return schema.createError({
-              path: 'fromDate',
-              message: 'From Date cannot be blank when To Date is set'
-            });
-          }
+          return this.createError({
+            path: 'fromDate',
+            message: 'From Date cannot be blank when To Date is set'
+          });
         } else if (values.fromDate && values.toDate) {
           let fromDate = new Date(values.fromDate);
           let toDate = new Date(values.toDate);
           if (fromDate > toDate) {
-            return schema.createError({
+            return this.createError({
               path: 'fromDate',
               message: 'From Date cannot be larger than To Date'
             });
           }
-        } else if (nonNullFields.length === 0) {
-          return schema.createError({
-            path: 'search',
-            message: ' At least one field must be filled'
-          });
         }
         return true;
       }
