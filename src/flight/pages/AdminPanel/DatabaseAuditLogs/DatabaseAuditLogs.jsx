@@ -30,7 +30,6 @@ const DatabaseAuditLogs = () => {
     if (searchQuery === newSearchQuery) {
       refetchAuditLogs();
     }
-    setActiveAccordionTabs([]);
   };
 
   return (

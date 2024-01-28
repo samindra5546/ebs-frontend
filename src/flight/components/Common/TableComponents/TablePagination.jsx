@@ -29,7 +29,7 @@ const TablePagination = ({ totalPages = null, totalRecords = null }) => {
           </div>
 
           {!!totalRecords && (
-            <p>
+            <p className="m-0">
               Showing
               <b> {showingFrom} </b>
               to
