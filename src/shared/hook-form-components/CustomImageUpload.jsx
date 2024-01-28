@@ -96,10 +96,12 @@ const CustomImageUpload = ({
   };
 
   return (
-    <div className={`row justify-content-${separator} align-items-center`}>
+    <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
-          className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
+          className={
+            inlineLabel ? `col-lg-${positionValue[0]} pt-1` : 'col-lg-12'
+          }>
           <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
@@ -111,7 +113,6 @@ const CustomImageUpload = ({
           control={control}
           name={name}
           render={({ field: { onChange, value }, fieldState: { error } }) => {
-            console.log({ value });
             const onDrop = useCallback(
               (acceptedFiles) => {
                 if (onImageChange) {
@@ -139,10 +140,18 @@ const CustomImageUpload = ({
                         : [...value, ...filteredFiles]
                     );
                   } else {
-                    onChange(acceptedFiles);
+                    onChange(
+                      nestedKey
+                        ? { ...value, [nestedKey]: acceptedFiles }
+                        : acceptedFiles
+                    );
                   }
                 } else {
-                  onChange(acceptedFiles[0]);
+                  onChange(
+                    nestedKey
+                      ? { ...value, [nestedKey]: acceptedFiles[0] }
+                      : acceptedFiles[0]
+                  );
                 }
 
                 onAfterImageChange &&
@@ -190,29 +199,34 @@ const CustomImageUpload = ({
                   </div>
                 </div>
 
-                {isMultiUpload &&
-                !!nestedKey &&
-                Array.isArray(value?.[nestedKey]) ? (
+                {(isMultiUpload &&
+                  !!nestedKey &&
+                  Array.isArray(value?.[nestedKey])) ||
+                (isMultiUpload &&
+                  !nestedKey &&
+                  Array.isArray(nestedKey ? value?.[nestedKey] : value)) ? (
                   <div
                     className="row rt-scrollbar"
                     style={{ ...imageViewStyles }}>
-                    {value[nestedKey].map((file, index) => (
-                      <div
-                        className={cardClass || 'col-lg-4 g-2 gy-4'}
-                        key={index}>
-                        <ImageItem
-                          file={file}
-                          handleDelete={handleDelete}
-                          onChange={onChange}
-                          onDelete={onDelete}
-                          index={index}
-                          value={value}
-                          cardSizes={cardSizes}
-                          imageStyle={imageStyle}
-                          isMultiUpload={isMultiUpload}
-                        />
-                      </div>
-                    ))}
+                    {(nestedKey ? value[nestedKey] : value).map(
+                      (file, index) => (
+                        <div
+                          className={cardClass || 'col-lg-4 g-2 gy-4'}
+                          key={index}>
+                          <ImageItem
+                            file={file}
+                            handleDelete={handleDelete}
+                            onChange={onChange}
+                            onDelete={onDelete}
+                            index={index}
+                            value={value}
+                            cardSizes={cardSizes}
+                            imageStyle={imageStyle}
+                            isMultiUpload={isMultiUpload}
+                          />
+                        </div>
+                      )
+                    )}
                   </div>
                 ) : !isMultiUpload &&
                   !!nestedKey &&
