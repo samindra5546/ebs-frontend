@@ -29,6 +29,9 @@
   overflow-x: hidden;
   overflow-y: auto;
 
+  scrollbar-width: auto;
+  scrollbar-color: $primary #f5f5f5;
+
   &::-webkit-scrollbar {
     background-color: #f5f5f5;
     width: 0.5rem;
@@ -48,10 +51,10 @@
   }
 
   &::-webkit-scrollbar-thumb:hover {
-    background-color: darken($primary, 10%);
+    background-color: darken($primary, 5%);
   }
 
   &::-webkit-scrollbar-thumb:active {
-    background-color: lighten($primary, 10%);
+    background-color: darken($primary, 10%);
   }
 }
