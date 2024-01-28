@@ -1,7 +1,49 @@
-import { Fragment, useCallback, useMemo, useState } from 'react';
-import FormLabel from '../components/FormLabel';
-import { Controller } from 'react-hook-form';
+import PropTypes from 'prop-types';
+import { Fragment, useCallback, useMemo } from 'react';
 import { useDropzone } from 'react-dropzone';
+import { Controller } from 'react-hook-form';
+import FormLabel from '../components/FormLabel';
+
+/**
+ * CustomImageUpload Component - A component for handling custom image uploads.
+ *
+ * @component
+ * @example
+ * // Example usage:
+ * <CustomImageUpload
+ *   control={controlInstance}
+ *   name="image"
+ *   label="Upload Image"
+ *   onImageChange={handleImageChange}
+ *   onDelete={handleImageDelete}
+ *   isMultiUpload={true}
+ *   // ... other props
+ * />
+ *
+ * @param {Object}   props - The properties of the CustomImageUpload component.
+ * @param {import('react-hook-form').Control} props.control - React Hook Form control instance.
+ * @param {string}   props.name - The name of the input field.
+ * @param {boolean}  [props.hideLabel] - Whether to hide the label.
+ * @param {string}   [props.nestedKey] - The nested key for the input field.
+ * @param {string}   [props.label] - The label for the input field.
+ * @param {string}   [props.cardClass] - Additional class for the card container.
+ * @param {string}   [props.cardSize] - Size of the card container.
+ * @param {string}   [props.imageStyle] - Style for the uploaded image.
+ * @param {Object}   [props.imageViewStyles] - Additional styles for the image view.
+ * @param {boolean}  [props.inlineLabel=true] - Whether the label should be displayed inline.
+ * @param {boolean}  [props.isDisabled=false] - Whether the input is disabled.
+ * @param {boolean}  [props.isLoading=false] - Whether the component is in a loading state.
+ * @param {boolean}  [props.isMultiUpload=false] - Whether multiple files can be uploaded.
+ * @param {string}   [props.btnText='Browse'] - The text for the upload button.
+ * @param {boolean}  [props.isRequired=false] - Whether the input is required.
+ * @param {boolean}  [props.isDisableIndex=false] - Whether to disable the index.
+ * @param {Function} [props.onAfterImageChange] - Callback function after image change.
+ * @param {Function} [props.onImageChange] - Callback function when an image is changed.
+ * @param {Function} [props.onDelete] - Callback function when an image is deleted.
+ * @param {string}   [props.separator='between'] - Separator between label and field.
+ * @param {string}   [props.position='4/8'] - Position of the component (columns).
+ * @returns {JSX.Element} - React component representing the CustomImageUpload.
+ */
 
 const CustomImageUpload = ({
   control,
@@ -57,7 +99,9 @@ const CustomImageUpload = ({
     <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
-          className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
+          className={
+            inlineLabel ? `col-lg-${positionValue[0]} pt-1` : 'col-lg-12'
+          }>
           <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
@@ -96,10 +140,18 @@ const CustomImageUpload = ({
                         : [...value, ...filteredFiles]
                     );
                   } else {
-                    onChange(acceptedFiles);
+                    onChange(
+                      nestedKey
+                        ? { ...value, [nestedKey]: acceptedFiles }
+                        : acceptedFiles
+                    );
                   }
                 } else {
-                  onChange(acceptedFiles[0]);
+                  onChange(
+                    nestedKey
+                      ? { ...value, [nestedKey]: acceptedFiles[0] }
+                      : acceptedFiles[0]
+                  );
                 }
 
                 onAfterImageChange &&
@@ -147,31 +199,40 @@ const CustomImageUpload = ({
                   </div>
                 </div>
 
-                {isMultiUpload && Array.isArray(value) && value?.length > 0 ? (
+                {(isMultiUpload &&
+                  !!nestedKey &&
+                  Array.isArray(value?.[nestedKey])) ||
+                (isMultiUpload &&
+                  !nestedKey &&
+                  Array.isArray(nestedKey ? value?.[nestedKey] : value)) ? (
                   <div
                     className="row rt-scrollbar"
                     style={{ ...imageViewStyles }}>
-                    {value.map((file, index) => (
-                      <div
-                        className={cardClass || 'col-lg-4 g-2 gy-4'}
-                        key={index}>
-                        <ImageItem
-                          file={file}
-                          handleDelete={handleDelete}
-                          onChange={onChange}
-                          onDelete={onDelete}
-                          index={index}
-                          value={value}
-                          cardSizes={cardSizes}
-                          imageStyle={imageStyle}
-                          isMultiUpload={isMultiUpload}
-                        />
-                      </div>
-                    ))}
+                    {(nestedKey ? value[nestedKey] : value).map(
+                      (file, index) => (
+                        <div
+                          className={cardClass || 'col-lg-4 g-2 gy-4'}
+                          key={index}>
+                          <ImageItem
+                            file={file}
+                            handleDelete={handleDelete}
+                            onChange={onChange}
+                            onDelete={onDelete}
+                            index={index}
+                            value={value}
+                            cardSizes={cardSizes}
+                            imageStyle={imageStyle}
+                            isMultiUpload={isMultiUpload}
+                          />
+                        </div>
+                      )
+                    )}
                   </div>
-                ) : !isMultiUpload && value && !Array.isArray(value) ? (
+                ) : !isMultiUpload &&
+                  !!nestedKey &&
+                  !Array.isArray(value?.[nestedKey]) ? (
                   <ImageItem
-                    file={value}
+                    file={value[nestedKey]}
                     handleDelete={handleDelete}
                     onChange={onChange}
                     onDelete={onDelete}
@@ -190,8 +251,6 @@ const CustomImageUpload = ({
     </div>
   );
 };
-
-export default CustomImageUpload;
 
 const ImageItem = ({
   file,
@@ -243,5 +302,32 @@ const ImageItem = ({
       </div>
     </div>
   );
+};
+
+export default CustomImageUpload;
+
+// prettier-ignore
+CustomImageUpload.propTypes = {
+  control           : PropTypes.object.isRequired,
+  name              : PropTypes.string.isRequired,
+  hideLabel         : PropTypes.bool,
+  nestedKey         : PropTypes.string,
+  label             : PropTypes.string,
+  cardClass         : PropTypes.string,
+  cardSize          : PropTypes.string,
+  imageStyle        : PropTypes.string,
+  imageViewStyles   : PropTypes.object,
+  inlineLabel       : PropTypes.bool,
+  isDisabled        : PropTypes.bool,
+  isLoading         : PropTypes.bool,
+  isMultiUpload     : PropTypes.bool,
+  btnText           : PropTypes.string,
+  isRequired        : PropTypes.bool,
+  isDisableIndex    : PropTypes.bool,
+  onAfterImageChange: PropTypes.func,
+  onImageChange     : PropTypes.func,
+  onDelete          : PropTypes.func,
+  separator         : PropTypes.string,
+  position          : PropTypes.string
 };
 

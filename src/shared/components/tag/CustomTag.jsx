@@ -2,7 +2,17 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 /**
- * @function CustomTag
+ * CustomTag - A component for tag
+ *
+ * Use of tag component
+ *
+ * @component
+ * @example
+ * // Example usage:
+ * ```jsx
+ *  <CustomTag count={99} isActive={true} type="Test" label="Test Tag" />
+ * ```
+ *
  * @param {Object}    props - CustomTag component's props
  * @param {number}    props.count - Count number
  * @param {string=}   props.type - group or type name
@@ -11,13 +21,7 @@ import PropTypes from 'prop-types';
  * @param {Boolean=}  props.isActive - Is tag active or not?
  * @param {Function=} props.onClick - Click event handler
  * @param {Function=} props.onDelete - Delete icon click event handler
- *
- * Use of tag component
- *
- * @example Usage:
- * ```jsx
- *  <CustomTag count={99} isActive={true} type="Test" label="Test Tag" />
- * ```
+ * @returns {JSX.Element} - React component representing the CustomImageUpload.
  */
 const CustomTag = ({
   count,
@@ -70,9 +74,7 @@ export default CustomTag;
 // prettier-ignore
 CustomTag.propTypes = {
   isActive: PropTypes.bool,
-    /** The counter value */
-  count: PropTypes.number.isRequired,
-    /** The tag label */
+  count   : PropTypes.number.isRequired,
   label   : PropTypes.string.isRequired,
   type    : PropTypes.string,
   key     : PropTypes.string,
