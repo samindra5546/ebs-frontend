@@ -9,7 +9,7 @@ import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomCheck, CustomInput } from '../../../shared/hook-form-components';
 import { Button } from 'react-bootstrap';
 
-const RoomViewSetup = () => {
+export const RoomViewSetup = () => {
   const { state } = useLocation();
   const [roomViewId, setRoomViewId] = useState('');
   const [initialValues, setInitialValues] = useState(
@@ -159,5 +159,3 @@ const RoomViewSetup = () => {
     </Fragment>
   );
 };
-
-export default RoomViewSetup;
