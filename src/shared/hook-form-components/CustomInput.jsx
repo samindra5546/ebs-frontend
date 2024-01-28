@@ -1,7 +1,52 @@
+import PropTypes from 'prop-types';
 import React, { Fragment, useMemo } from 'react';
-import FormLabel from '../components/FormLabel';
 import { Controller } from 'react-hook-form';
+import FormLabel from '../components/FormLabel';
 import { numberFormat } from '../utils/numberFormat';
+
+/**
+ * CustomInput Component - A customizable input component using React Hook Form's Controller.
+ *
+ * @component
+ * @example
+ * // Example usage:
+ * <CustomInput
+ *   name="username"
+ *   label="Username"
+ *   defaultValue=""
+ *   placeholder="Enter your username"
+ *   control={controlInstance}
+ *   isRequired={true}
+ *   type="text"
+ *   conditions={{ readOnly: true }}
+ *   onChange={handleInputChange}
+ *   hideLabel={false}
+ *   isMultiline={false}
+ *   isFormattedValue={false}
+ *   inlineLabel={true}
+ *   isNumberLeftAlign={false}
+ *   separator="between"
+ *   position="4/8"
+ * />
+ *
+ * @param {Object}   props - The properties of the CustomInput component.
+ * @param {string}   props.name - The name of the input field.
+ * @param {string}   [props.label=''] - The label for the input field.
+ * @param {*}        [props.defaultValue] - The default value for the input field.
+ * @param {string}   [props.placeholder] - The placeholder text for the input field.
+ * @param {import('react-hook-form').Control} props.control - React Hook Form control instance.
+ * @param {boolean}  [props.isRequired=false] - Whether the input is required.
+ * @param {string}   [props.type='text'] - The type of the input field ('text', 'number', etc.).
+ * @param {Object}   [props.conditions={}] - Additional conditions to be applied to the input field.
+ * @param {Function} [props.onChange] - Callback function triggered on input change.
+ * @param {boolean}  [props.hideLabel=false] - Whether to hide the label.
+ * @param {boolean}  [props.isMultiline=false] - Whether the input is a multiline textarea.
+ * @param {boolean}  [props.isFormattedValue=false] - Whether the input value is formatted (e.g., number formatting).
+ * @param {boolean}  [props.inlineLabel=true] - Whether the label should be displayed inline.
+ * @param {boolean}  [props.isNumberLeftAlign=false] - Whether numbers should be left-aligned in the input field.
+ * @param {string}   [props.separator='between'] - Separator between label and field.
+ * @param {string}   [props.position='4/8'] - Position of the component (columns).
+ */
 
 const CustomInput = ({
   name,
@@ -18,6 +63,7 @@ const CustomInput = ({
   isFormattedValue = false,
   inlineLabel = true,
   isNumberLeftAlign = false,
+  separator = 'between',
   position = '4/8' // 4 columns for label & 8 columns for field
 }) => {
   const positionValue = useMemo(() => {
@@ -28,8 +74,8 @@ const CustomInput = ({
     return arr;
   }, [position]);
   return (
-    <div className="row justify-content-between align-items-center">
-      {(!hideLabel || !label) && (
+    <div className={`row justify-content-${separator}`}>
+      {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
           <FormLabel title={label} id={name} required={isRequired} />
@@ -97,4 +143,24 @@ const CustomInput = ({
 };
 
 export default CustomInput;
+
+// prettier-ignore
+CustomInput.propTypes = {
+  name             : PropTypes.string.isRequired,
+  label            : PropTypes.string,
+  defaultValue     : PropTypes.any,
+  placeholder      : PropTypes.string,
+  control          : PropTypes.object.isRequired,   // or PropTypes.instanceOf(Control)
+  isRequired       : PropTypes.bool,
+  type             : PropTypes.string,
+  conditions       : PropTypes.object,
+  onChange         : PropTypes.func,
+  hideLabel        : PropTypes.bool,
+  isMultiline      : PropTypes.bool,
+  isFormattedValue : PropTypes.bool,
+  inlineLabel      : PropTypes.bool,
+  isNumberLeftAlign: PropTypes.bool,
+  separator        : PropTypes.string,
+  position         : PropTypes.string,
+};
 

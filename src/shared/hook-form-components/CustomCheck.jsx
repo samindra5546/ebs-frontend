@@ -1,17 +1,49 @@
-import React, { Fragment, useMemo } from 'react';
-import FormLabel from '../components/FormLabel';
-import { Controller } from 'react-hook-form';
+import PropTypes from 'prop-types';
+import React, { useMemo } from 'react';
 import Form from 'react-bootstrap/Form';
+import { Controller } from 'react-hook-form';
+import FormLabel from '../components/FormLabel';
 
 /**
- * onChange
- * @param ({
-            type: "checkbox"
-            prevState: field.value,
-            value: item.value,
-            handler: field.onChange
-          }) 
- * @returns void
+ * CustomCheck Component - A customizable checkbox, radio, or switch input component.
+ *
+ * @component
+ * @example
+ * // Example usage:
+ * <CustomCheck
+ *   name="myCheckbox"
+ *   control={controlInstance}
+ *   defaultValue={true}
+ *   options={[{ label: "Option 1", value: 1 }, { label: "Option 2", value: 2 }]}
+ *   type="checkbox"
+ *   position="4/8"
+ *   separator="between"
+ *   hideLabel={false}
+ *   label="Select Options"
+ *   inlineLabel={false}
+ *   isRequired={true}
+ *   isSingleSelect={false}
+ *   isSwitchSingleItem={false}
+ *   onChange={handleCheckboxChange}
+ * />
+ *
+ * @param {Object}   props - The properties of the CustomCheck component.
+ * @param {string}   props.name - The name of the input field.
+ * @param {import('react-hook-form').Control} props.control - React Hook Form control instance.
+ * @param {*}        [props.defaultValue] - The default value for the input field.
+ * @param {Array}    [props.options] - An array of options for checkboxes, radios, or switches.
+ * @param {string}   [props.type='radio'] - The type of input: 'checkbox', 'radio', or 'switch'.
+ * @param {string}   [props.position='4/8'] - Position of the component (columns).
+ * @param {string}   [props.separator='between'] - Separator between label and field.
+ * @param {number}   [props.radioGap=2] - Gap between radio inputs if type is 'radio'.
+ * @param {boolean}  [props.hideLabel=false] - Whether to hide the label.
+ * @param {string}   [props.label=''] - The label for the input field.
+ * @param {boolean}  [props.inlineLabel=false] - Whether the label should be displayed inline.
+ * @param {boolean}  [props.isRequired=false] - Whether the input is required.
+ * @param {boolean}  [props.isSingleSelect=false] - Whether only one option can be selected.
+ * @param {boolean}  [props.isSwitchSingleItem=false] - Whether a switch should behave as a single-item switch.
+ * @param {Function} [props.onChange] - Callback function triggered on input change.
+ * @returns {JSX.Element} - React component representing the CustomCheck.
  */
 
 const CustomCheck = ({
@@ -21,6 +53,8 @@ const CustomCheck = ({
   options = [], // [{label: "This is label", value: 1}]
   type = 'radio', // 'checkbox' | 'radio' | 'switch'
   position = '4/8', // label 4 column and input box 8 column
+  separator = 'between',
+  radioGap = 2,
   hideLabel = false,
   label = '',
   inlineLabel = false,
@@ -63,8 +97,8 @@ const CustomCheck = ({
     }
   };
   return (
-    <div className="row justify-content-between align-items-center">
-      {(!hideLabel || !label) && (
+    <div className={`row justify-content-${separator}`}>
+      {!hideLabel && (
         <div
           className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
           <FormLabel title={label} id={name} required={isRequired} />
@@ -85,7 +119,12 @@ const CustomCheck = ({
               : [defaultValue]
           }
           render={({ field, fieldState: { error } }) => (
-            <div className="py-2">
+            <div
+              className={
+                type === 'radio'
+                  ? `d-flex align-items-center gap-${radioGap}`
+                  : ``
+              }>
               {options.length > 0 && isSwitchSingleItem ? (
                 <Form.Check
                   key={`${name}`}
@@ -155,4 +194,28 @@ const CustomCheck = ({
 };
 
 export default CustomCheck;
+
+// prettier-ignore
+CustomCheck.propTypes = {
+  name        : PropTypes.string.isRequired,
+  control     : PropTypes.object.isRequired,
+  defaultValue: PropTypes.any,
+  options     : PropTypes.arrayOf(
+    PropTypes.shape({
+      label: PropTypes.string,
+      value: PropTypes.any
+    })
+  ),
+  type              : PropTypes.oneOf(['checkbox', 'radio', 'switch']),
+  position          : PropTypes.string,
+  separator         : PropTypes.string,
+  radioGap          : PropTypes.number,
+  hideLabel         : PropTypes.bool,
+  label             : PropTypes.string,
+  inlineLabel       : PropTypes.bool,
+  isRequired        : PropTypes.bool,
+  isSingleSelect    : PropTypes.bool,
+  isSwitchSingleItem: PropTypes.bool,
+  onChange          : PropTypes.func
+};
 

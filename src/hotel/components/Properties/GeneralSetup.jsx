@@ -1,60 +1,113 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
+import React, { useEffect, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+
 import FormLabel from '../../../shared/components/FormLabel';
 import {
+  CustomAdvanceSelect,
+  CustomCheck,
+  CustomImageUpload,
   CustomInput,
   CustomSelect
 } from '../../../shared/hook-form-components';
-import CustomFileUpload from '../../../shared/hook-form-components/CustomFileUpload';
+import { generalSetupDefault, generalSetupSchema } from './GeneralSetupOptions';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 
-const GeneralSetup = () => {
-  const [generalSetupDefault, setGeneralSetupDefault] = useState({});
-  const generalSetupSchema = yup.object().shape({
-    name: yup.string().required('Property name is required'),
-    propertyTypeId: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? 0 : val))
-      .typeError('Property type is required')
-      .required('Property type is required'),
-    locationId: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? 0 : val))
-      .typeError('Location is required')
-      .required('Location is required'),
-    countryId: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? 0 : val))
-      .typeError('Location is required')
-      .required('Location is required'),
-    cityId: yup
-      .number()
-      .transform((val, orig) => (orig == '' ? 0 : val))
-      .typeError('Location is required')
-      .required('Location is required'),
-    address: yup.string().required('Area is required'),
-    latitude: yup.string().required('Latitude is required'),
-    longitude: yup.string().required('Longitude is required')
-  });
-  const {
-    handleSubmit,
-    setValue,
-    control,
-    getValues,
-    reset,
-    trigger,
-    formState: { errors }
-  } = useForm({
+const GeneralSetup = ({ property }) => {
+  const [newLocation, setNewLocation] = useState(null);
+
+  const { handleSubmit, setValue, control, setError } = useForm({
     mode: 'all',
     resolver: yupResolver(generalSetupSchema),
     defaultValues: generalSetupDefault
   });
 
+  const [countryId, cityId] = useWatch({
+    control,
+    name: ['countryId', 'cityId']
+  });
+
+  // Queries
+  const { data: propertyTypeData } = useGetQuery(
+    ['property-type'],
+    '/propertyTypes'
+  );
+  const { data: countriesData } = useGetQuery(
+    ['countries'],
+    '/location/countryDropdown'
+  );
+  const { data: citiesData } = useGetQuery(
+    ['cities'],
+    '/location/cityDropdown',
+    {
+      enabled: !!countryId
+    },
+    {
+      countryId
+    }
+  );
+  const { data: locationsData } = useGetQuery(
+    ['locations'],
+    '/location/dropdownCountryCity',
+    {
+      enabled: !!countryId && !!cityId
+    },
+    {
+      countryId,
+      cityId
+    }
+  );
+
+  const { mutate: PropertyMutation } = usePostMutation('/property', {
+    onSuccess: () => console.log('property mutation success!')
+  });
+
+  const handleLocationCreate = (value, action, handler) => {
+    if (action?.action == 'create') {
+      setNewLocation([value]);
+    }
+
+    handler(value);
+  };
+
+  //   {
+  //     message?: Message;
+  //     type?: LiteralUnion<keyof RegisterOptions, string>;
+  //     types?: MultipleFieldErrors;
+  // }
+
   //   actions
   const onSubmit = (data) => {
-    console.log({ data });
+    if (!data?.locationId?.id) {
+      setError(
+        'locationId',
+        { message: 'Destination is required, if new click "Add Destination"' },
+        { shouldFocus: true }
+      );
+      return;
+    }
+
+    const { logo, ...form } = data;
+    console.log({ logo });
+    const formData = new FormData();
+    formData.append(
+      'request',
+      JSON.stringify({
+        ...form,
+        locationId: form?.locationId?.id,
+        logoPath: logo?.path,
+        mapLink: `https://www.google.com/maps/search/?api=1&query=${form?.latitude},${form?.longitude}`
+      })
+    );
+    formData.append('logoImage', logo, logo?.path);
+
+    PropertyMutation(formData);
   };
+
+  useEffect(() => {
+    if (!property) return;
+    setValue('name', property?.label);
+  }, [property]);
   return (
     <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
       <div className="row gy-5">
@@ -68,24 +121,28 @@ const GeneralSetup = () => {
             name="name"
             label="Property Name"
             placeholder="Property name"
-            position="3"
             isRequired
+            conditions={{ disabled: true }}
+          />
+          <CustomInput
+            control={control}
+            name="owner"
+            label="Property Owner"
+            placeholder="Property owner"
           />
           <CustomSelect
             control={control}
             name="propertyTypeId"
             label="Property Type"
             placeholder="Select property type"
-            options={[]}
-            position="3"
+            options={propertyTypeData}
             isRequired
           />
           <CustomInput
             control={control}
-            name="rating"
+            name="startRating"
             label="Property Rating"
             placeholder="Property rating"
-            position="3"
           />
         </div>
         <div className="col-lg-6 d-flex flex-column gap-3">
@@ -98,20 +155,36 @@ const GeneralSetup = () => {
             name="numberOfFloor"
             label="Total Number of Floors"
             placeholder="Total number of floors"
+            type="number"
+            isNumberLeftAlign
           />
           <CustomInput
             control={control}
             name="numberOfRoom"
             label="Total Number of Rooms"
             placeholder="Total number of rooms"
+            type="number"
+            isNumberLeftAlign
           />
 
-          <CustomFileUpload
+          {/* <CustomFileUpload
             control={control}
             name="logo"
             label="Hotel Logo"
             btnText="Choose / Drop Logo"
             height={80}
+          /> */}
+
+          <CustomImageUpload
+            control={control}
+            name="logo"
+            label="Property Logo"
+            btnText="Browse Logo"
+            isRequired
+            cardSize="100%/150px"
+            imageViewStyles={{ maxHeight: '350px', overflowY: 'scroll' }}
+            // isDisabled
+            // isLoading
           />
         </div>
         <div className="col-lg-6 d-flex flex-column gap-3">
@@ -119,25 +192,16 @@ const GeneralSetup = () => {
           <hr />
           <CustomSelect
             control={control}
-            name="locationId"
-            options={[]}
-            label="Location"
-            isRequired
-          />
-          <CustomSelect
-            control={control}
             name="countryId"
-            options={[]}
+            options={countriesData}
             label="Country"
-            conditions={{ disabled: true }}
             isRequired
           />
           <CustomSelect
             control={control}
             name="cityId"
-            options={[]}
-            label="City"
-            conditions={{ disabled: true }}
+            options={citiesData}
+            label="District"
             isRequired
           />
           <CustomInput
@@ -183,12 +247,26 @@ const GeneralSetup = () => {
             label="Distance from property"
             placeholder="Distance from property"
           />
-          <CustomInput
-            control={control}
-            name="destination"
-            label="Destination"
-            placeholder="Destination"
-          />
+          <div>
+            <CustomAdvanceSelect
+              control={control}
+              name="locationId"
+              options={locationsData}
+              label="Destination"
+              onChange={handleLocationCreate}
+              isRequired
+              isCreatable
+              // getOptionLabel={(opt) => opt?.displayName}
+              // getOptionValue={(opt) => opt?.id}
+            />
+            {newLocation && (
+              <div className="d-flex justify-content-end mt-2">
+                <button className="btn btn-outline-primary" type="button">
+                  Add Destination
+                </button>
+              </div>
+            )}
+          </div>
           <CustomInput
             control={control}
             name="description"
@@ -197,7 +275,7 @@ const GeneralSetup = () => {
             isMultiline
             conditions={{ rows: 3 }}
           />
-          <div className="row align-items-center">
+          <div className="row">
             <div className="col-4">
               <FormLabel title="Map Location" />
             </div>

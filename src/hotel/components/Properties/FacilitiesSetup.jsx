@@ -2,6 +2,7 @@ import React from 'react';
 import CustomTitle from '../../../shared/components/CustomTitle';
 import CustomTree from '../../../shared/hook-form-components/CustomTree';
 import { useForm } from 'react-hook-form';
+import { CustomCheck } from '../../../shared/hook-form-components';
 
 const FacilitiesSetup = () => {
   const data = [
