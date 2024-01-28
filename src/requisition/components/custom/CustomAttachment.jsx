@@ -49,7 +49,8 @@ const CustomAttachment = ({
   widthInfo,
   aspectRatioInfo,
   registerName,
-  multiple
+  multiple,
+  savedFiles
 }) => {
   let prevFiles;
 
@@ -175,9 +176,21 @@ const CustomAttachment = ({
                   </div>
                 )}
 
+                {/* previews_files */}
+                {savedFiles?.length > 0
+                  ? savedFiles?.map((sFile) => (
+                    <img
+                      key={sFile?.id}
+                      className='position-relative img-sizing'
+                      src={`${sFile?.baseUrl}/${sFile?.filePath}`}
+                      alt={sFile?.createdDate}
+                      style={{ aspectRatio: aspectRatioInfo }}
+                    />))
+                  : null}
+
                 {/* clear all  */}
                 {
-                  value && (
+                  (value || savedFiles?.length > 0) && (
                     <button
                       type='button'
                       className="dropzone__preview__remove border border-danger px-2 py-1 clear-all-btn"
@@ -193,7 +206,7 @@ const CustomAttachment = ({
                 }
                 {/* add more */}
                 {
-                  value && (
+                  (value || savedFiles?.length > 0) && (
                     <button
                       type='button'
                       className="dropzone__preview__remove px-2 py-1 border border-primary add-more-btn"

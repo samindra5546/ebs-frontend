@@ -6,6 +6,7 @@ const REQUISITION__BASE_API_URL = `${ApiPrefix}/Requisition`
 export const API = {
   // -- user -- 
   GET_USER_DROPDOWN__URL: `${USER__BASE_API_URL}/DropdownForUsers`,
+  GET_USER_BY_NAME: `${USER__BASE_API_URL}/GetByUserName`,
 
   // -- currency --
   GET_CURRENCY_INFORMATION_DROPDOWN__URL: `${CURRENCY_INFORMATION__BASE_API_URL}/GetDropdownForCurrency`,

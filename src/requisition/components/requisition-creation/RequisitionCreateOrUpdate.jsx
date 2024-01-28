@@ -14,8 +14,6 @@ import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 import useGETAcc from './../../../accounting/hooks/use-get.hook';
 import requisitionAPI from '../../helpers/requisitionAPI';
 import axiosErrorHandler from '../../helpers/axiosErrorHandler';
-import { useParams } from 'react-router-dom';
-import useGET from './../../hooks/useGet';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'reviewDate' },
@@ -47,9 +45,15 @@ const data = [
   },
 ];
 
-export default function RequisitionCreateOrUpdate({ formFields }) {
+export default function RequisitionCreateOrUpdate({ 
+  formFields,  
+  requisitionId, 
+  requisitionData,
+  requisitionDropdownList,
+  usersList,
+  setRequisitionId
+}) {
   const createUpdateCardHeaderRef = useRef(null);
-  const { id: requisitionId } = useParams();
 
   const [isEditing, setIsEditing] = useState(requisitionId ? true : false)
   const [isCreateLoading, setIsCreateLoading] = useState(false);
@@ -59,21 +63,28 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
     data: currencyDropdownData,
     isLoading: currencyDropdownLoading
   } = useGETAcc(API.GET_CURRENCY_INFORMATION_DROPDOWN__URL);
-
-  const { data: requisitionData } = useGET({
-    apiEndpoint: `${API.GET_REQUISITION__URL}/${requisitionId}`,
-    isEnable: requisitionId ? true : false
+  
+  const selectedRequisitionCode = requisitionDropdownList?.filter((item) => item?.value === requisitionData?.requisitionCode);
+  
+  const selectedNotifyList = requisitionData?.notifyTo?.split(',')
+  const _selectedNotifyList = usersList?.filter((user) => {
+    if (selectedNotifyList?.includes(user?.email)) {
+      return user
+    }
   })
 
-  // const editValue = Object.keys(requisitionData)?.map((item) => {
-  //   console.log('item: ', item ?? "");
-  // })
+  const selectedApprovedByList = usersList?.filter((item) => {
+    return item.id === requisitionData?.approvedBy
+  });
+  const _selectedApprovedBy = selectedApprovedByList?.[0]
 
-  // console.log("Edit Values, ", Object.keys(requisitionData?.data)?.map(key => {
-    
 
-  //   return key["requisitionDetails"];
-  // }));
+  const _requisitionData = {
+    ...requisitionData,
+    requisitionCode: selectedRequisitionCode, 
+    notifyTo: _selectedNotifyList,
+    approvedBy: _selectedApprovedBy
+  };
 
   // form hook
   const {
@@ -100,7 +111,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
       }],
       totalAmountCurrency: currencyDropdownData?.data?.[0]?.code,
     },
-    values: isEditing ? requisitionData?.data : {
+    values: isEditing ? _requisitionData : {
       status: 1,
       requisitionDetails: [{
         itemDescription: '',
@@ -206,6 +217,9 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
     return totalAmount ?? 0;
   }
 
+  const currentRequisitionVal = watch('requisitionCode');
+  setRequisitionId(currentRequisitionVal?.id)
+
   return (
     <div ref={createUpdateCardHeaderRef} className="card-body">
       <div className="form-validation">
@@ -236,21 +250,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                       className='fs-5'
                       placeholder={`Select Requisition Code`}
                       closeMenuOnSelect={false}
-                      options={[
-                        {
-                          value: 1,
-                          label: "nabil",
-                          code: '00n'
-                        }, {
-                          value: 2,
-                          label: "nabila",
-                          code: '00nn'
-                        }, {
-                          value: 3,
-                          label: "nabilaa",
-                          code: '00nnn'
-                        },
-                      ]}
+                      options={requisitionDropdownList}
                       {...field}
                     />
                   )}
@@ -331,6 +331,7 @@ export default function RequisitionCreateOrUpdate({ formFields }) {
                               registerpath={(v) =>
                                 setValue(`files.path`, v?.path)
                               }
+                              savedFiles={requisitionData?.requisitionAttachments}
                             />
                           </div>
                         </div>
