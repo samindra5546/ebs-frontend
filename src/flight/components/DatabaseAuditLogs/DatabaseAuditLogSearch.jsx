@@ -59,7 +59,7 @@ const DatabaseAuditLogSearch = ({
       controller: ReactSelectInputController,
       inputProps: {
         isClearable: true,
-        options: ['INSERT', 'UPDATE'].map((action) => ({
+        options: ['Insert', 'Update', 'Delete'].map((action) => ({
           id: action,
           name: action
         }))
