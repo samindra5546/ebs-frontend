@@ -77,7 +77,7 @@ export const ServiceWiseSupplierSetup = () => {
       <div className="mb-4">
         <CreateOrBackToList
           path="/hotel-service-wise-supplier-list"
-          type="Back to List"
+          type="list"
         />
       </div>
 
