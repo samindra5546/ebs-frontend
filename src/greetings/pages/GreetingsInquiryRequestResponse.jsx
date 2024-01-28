@@ -169,14 +169,13 @@ const GreetingsInquiryRequestResponse = () => {
       name: 'inquiryResponse.nextReminderDate',
       label: 'Next Reminder Date',
       required:
-        watch('inquiryResponseDto.inquiryStatus') !==
-          `${INQUIRY_CLOSED_STATUS}` ||
-        watch('inquiryResponseDto.inquiryStatus') !==
-          `${INQUIRY_DECLINED_STATUS}`,
+        watch('inquiryResponse.inquiryStatus') !== `${INQUIRY_CLOSED_STATUS}`,
       controller: DatePickerController,
       inputProps: {
         min: getCurrentDateTime(),
-        max: watch('inquiryRegistration.flightDate')
+        max: watch('inquiryRegistration.flightDate'),
+        readOnly:
+          watch('inquiryResponse.inquiryStatus') === `${INQUIRY_CLOSED_STATUS}`
       }
     },
     {

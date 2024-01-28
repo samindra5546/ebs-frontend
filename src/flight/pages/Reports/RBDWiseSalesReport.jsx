@@ -1,26 +1,24 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
+import moment from 'moment';
+import React, { Fragment, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
+import { FaEye } from 'react-icons/fa';
+import { MdFileDownload } from 'react-icons/md';
 import Select from 'react-select';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import { formatNum } from '../../../utilities/helperUtils';
+import { validateDate } from '../../../utilities/validationUtils';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
 import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import useFlightCreate from '../../hooks/useFlightCreate';
-import { getCurrentDateTime } from '../../../utilities/dateFormatter';
-import { formatNum } from '../../../utilities/helperUtils';
 
 const RBDWiseSalesReport = () => {
-  const [downloadTypes] = useState([
-    { id: 'excel', name: 'Excel' },
-    { id: 'csv', name: 'CSV' }
-  ]);
-  const [donwloadPayload, setDonwloadPayload] = useState({});
-
   //.........getting sector Type data.........//
   const { data: { data: sectorsData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
@@ -43,7 +41,7 @@ const RBDWiseSalesReport = () => {
   });
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType) => {
+  const reportDonwloadhandler = (downloadType, donwloadPayload) => {
     downloadExcelCsvFile({
       payload: { ...donwloadPayload, type: downloadType },
       apiEndoint: '/api/Report/GetRBDWiseSalesReportExport',
@@ -53,18 +51,33 @@ const RBDWiseSalesReport = () => {
   };
 
   const filter_schema = yup.object({
-    fromDate: yup.string().trim().required('From date is required'),
-    toDate: yup.string().trim().required('To date is required')
+    fromDate: validateDate().required('From date is required'),
+    toDate: validateDate()
+      .required('To date is required')
+      .min(yup.ref('fromDate'), 'To date must be greater than from date')
   });
 
   //  Hook form for  validation  and  form  handling //
-  const { register, handleSubmit, reset, control, watch } = useForm({
+  const { handleSubmit, reset, control, watch, setValue } = useForm({
     mode: 'all',
     resolver: yupResolver(filter_schema)
   });
 
+  const defaultValues = {
+    fromDate: moment().format('YYYY-MM-DD 00:00'),
+    toDate: moment().format('YYYY-MM-DD 23:59')
+  };
+
+  useEffect(() => {
+    if (typeof defaultValues === 'object') {
+      Object.entries(defaultValues)?.map(([key, value]) => {
+        setValue(key, value);
+      });
+    }
+  }, []);
+
   //onSubmit
-  const onSubmit = (data) => {
+  const onSubmit = (data, e) => {
     const {
       fromDate = '',
       toDate = '',
@@ -89,7 +102,18 @@ const RBDWiseSalesReport = () => {
     };
 
     if (fromDate && toDate) {
-      setDonwloadPayload(payload);
+      const submitter = e?.nativeEvent?.submitter;
+
+      if (submitter?.name === 'excel') {
+        reportDonwloadhandler('excel', payload);
+        return;
+      }
+
+      if (submitter?.name === 'csv') {
+        reportDonwloadhandler('csv', payload);
+        return;
+      }
+
       allRBDReportsDataMutate(payload);
     }
   };
@@ -141,35 +165,13 @@ const RBDWiseSalesReport = () => {
           <div className="card">
             <div className="card-header ">
               <h4 className="card-title">RBD Wise Sales Filter</h4>
-              <div className="form-group  d-flex gap-2">
-                <div className="">
-                  <select
-                    className="form-select"
-                    id="downloadType"
-                    name="downloadType"
-                    disabled={!allRBDReportsData?.data?.data}
-                    {...register('type')}
-                    onChange={(e) => {
-                      reportDonwloadhandler(e.target.value);
-                    }}>
-                    <option value={''} hidden>
-                      Download As
-                    </option>
-                    {downloadTypes?.map(({ name = '', id = '' }) => (
-                      <option value={id} key={id}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
             </div>
             <div className="card-body">
               <div className="form-validation">
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     {/* from date  */}
-                    <div className="col-xl-4">
+                    <div className="col-xl-3">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
@@ -187,7 +189,7 @@ const RBDWiseSalesReport = () => {
                       </div>
                     </div>
                     {/* To date  */}
-                    <div className="col-xl-4">
+                    <div className="col-xl-3">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
@@ -206,7 +208,7 @@ const RBDWiseSalesReport = () => {
                       </div>
                     </div>
                     {/* sector / flighType  */}
-                    <div className="col-xl-4">
+                    <div className="col-xl-3">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
@@ -236,7 +238,7 @@ const RBDWiseSalesReport = () => {
                       </div>
                     </div>
                     {/* high/log // filterType  */}
-                    <div className="col-xl-4">
+                    <div className="col-xl-3">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
@@ -279,19 +281,39 @@ const RBDWiseSalesReport = () => {
                     </div>
                     {/* action button  */}
                     <div className="form-group mb-3 row gap-2">
-                      <div className="col-lg-12  d-flex justify-content-center align-items-center flex-wrap  gap-1 ">
+                      <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2 ">
                         <button
                           type="submit"
-                          className="btn btn-primary"
+                          name="view"
+                          className="btn btn-primary px-3"
                           disabled={allRBDReportsDataLoading}>
-                          {allRBDReportsDataLoading ? 'Searching...' : 'Search'}
+                          <FaEye style={{ fontSize: '17px', marginTop: -3 }} />
+                          {allRBDReportsDataLoading ? ' Viewing...' : ' View'}
+                        </button>
+                        <button
+                          type="submit"
+                          name="excel"
+                          className="btn btn-success px-3">
+                          <MdFileDownload
+                            style={{ fontSize: '18px', marginTop: -3 }}
+                          />{' '}
+                          Excel
+                        </button>
+                        <button
+                          type="submit"
+                          name="csv"
+                          className="btn btn-success px-3">
+                          <MdFileDownload
+                            style={{ fontSize: '18px', marginTop: -3 }}
+                          />
+                          CSV
                         </button>
                         <button
                           type="button"
-                          className="btn btn-danger"
+                          className="btn btn-danger px-3"
                           onClick={() => {
                             queryReset();
-                            reset();
+                            reset({ ...defaultValues });
                           }}>
                           Reset
                         </button>

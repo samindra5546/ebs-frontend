@@ -1,8 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import JoditEditor from 'jodit-react';
 import React, { Fragment, useRef, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
@@ -13,14 +12,18 @@ import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
+import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 
 const B2CService = () => {
   const [b2cServiceId, setB2cServiceId] = useState('');
   const inputFormRef = useRef(null);
+
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-
-  const editor = useRef(null);
 
   const { ImageConfiguration = {} } = useConfigurationContext();
 
@@ -124,7 +127,7 @@ const B2CService = () => {
             })
             .required('Icon is required');
         } else {
-          return yup.string().required();
+          return yup.string().required('This is required field');
         }
       }),
       bannerImage: yup.lazy((value) => {
@@ -136,7 +139,7 @@ const B2CService = () => {
             })
             .required('Banner image is required');
         } else {
-          return yup.string().required();
+          return yup.string().required('This is required field');
         }
       }),
       featuredIconImage: yup.lazy((value) => {
@@ -148,7 +151,7 @@ const B2CService = () => {
             })
             .required('Featured image is required');
         } else {
-          return yup.string().required();
+          return yup.string().required('This is required field');
         }
       })
     })
@@ -178,19 +181,11 @@ const B2CService = () => {
     });
 
   // submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    control,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(b2c_service_schema)
-  });
+  const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
+    useForm({
+      mode: 'all',
+      resolver: yupResolver(b2c_service_schema)
+    });
 
   // on submit
   const onSubmit = (data) => {
@@ -233,6 +228,74 @@ const B2CService = () => {
     });
   };
 
+  const formInputs = [
+    {
+      name: 'name',
+      label: 'Name',
+      required: true
+    },
+    {
+      name: 'platformType',
+      label: 'Platform Type',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: platformTypes
+      }
+    },
+    {
+      name: 'serviceCode',
+      label: 'Service',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: b2cServiceCode
+      }
+    },
+
+    {
+      name: 'isFeatured',
+      label: 'Featured Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes'
+      }
+    },
+    {
+      name: 'bannerImage',
+      label: 'Banner Image',
+      required: true,
+      controller: ImageDropzone,
+      inputProps: {
+        lengthInfo: `(Recommended size: Width: ${B2CServiceBannerImageUrlWidth}px X Height: ${B2CServiceBannerImageUrlHeight}px)`,
+        aspectRatioInfo: 6 / 2,
+        registerName: 'bannerImage'
+      }
+    },
+    {
+      name: 'iconImage',
+      label: 'Icon',
+      required: true,
+      controller: ImageDropzone,
+      inputProps: {
+        lengthInfo: `(Recommended size: Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`,
+        aspectRatioInfo: 6 / 2,
+        registerName: 'iconImage'
+      }
+    },
+    {
+      name: 'featuredIconImage',
+      label: 'Featured Icon',
+      required: true,
+      controller: ImageDropzone,
+      inputProps: {
+        lengthInfo: `(Recommended size: Width: ${B2CServiceFeaturedImageUrlWidth}px X Height: ${B2CServiceFeaturedImageUrlHeight}px)`,
+        aspectRatioInfo: 6 / 2,
+        registerName: 'featuredIconImage'
+      }
+    }
+  ];
+
   return (
     <Fragment>
       <div ref={inputFormRef} />
@@ -253,236 +316,40 @@ const B2CService = () => {
             <div className="card-body">
               <div className="form-validation">
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      {/* Name  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-b2c-service-name">
-                          Name
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-b2c-service-name"
-                            name="val-b2c-service-name"
-                            placeholder="Enter B2C service name"
-                            autoComplete="on"
-                            {...register('name')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Service Code  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-from-serviceCode">
-                          Service
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-from-serviceCode"
-                            name="val-from-serviceCode"
-                            // disabled={!!singleCurrencyCon?.id}
-                            {...register('serviceCode')}>
-                            <option hidden>Please select service</option>
-                            {b2cServiceCode?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.serviceCode?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* PlatformType  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-from-platformType">
-                          Platform Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-from-platformType"
-                            name="val-from-platformType"
-                            {...register('platformType')}>
-                            <option hidden>Select Platform Type</option>
-                            {platformTypes?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.platformType?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Banner image */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Banner Image
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-7">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Recommended size: Width: ${B2CServiceBannerImageUrlWidth}px X Height: ${B2CServiceBannerImageUrlHeight}px)`}
-                            registerName={'bannerImage'}
-                            aspectRatioInfo={6 / 2}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* icon */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Icon
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-7">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Recommended size: Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`}
-                            registerName={'iconImage'}
-                            aspectRatioInfo={6 / 2}
-                          />
-                        </div>
-                      </div>
-                      {/* Featured image */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Featured Icon
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-7">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Recommended size: Width: ${B2CServiceFeaturedImageUrlWidth}px X Height: ${B2CServiceFeaturedImageUrlHeight}px)`}
-                            registerName={'featuredIconImage'}
-                            aspectRatioInfo={6 / 2}
-                          />
-                        </div>
-                      </div>
-                      {/* isFeatured input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isFeatured">
-                          Featured Status
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              defaultChecked
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id="isFeatured"
-                              {...register('isFeatured')}
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="isFeatured">
-                              Yes
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+
+                  <div className="row form-group">
                     <div className="col-xl-12">
                       {/* Description input */}
                       <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-2 col-form-label"
-                          htmlFor="val-description">
+                          className="col-xl-2 col-form-label"
+                          htmlFor="description">
                           Description
                         </label>
-                        <div className="col-lg-9">
-                          <Controller
-                            name="description"
+                        <div className="col-xl-9">
+                          <RichTextEditorController
                             control={control}
-                            defaultValue=""
-                            render={({ field: { onChange, value } }) => (
-                              <JoditEditor
-                                ref={editor}
-                                config={{
-                                  minHeight: 350,
-                                  uploader: {
-                                    insertImageAsBase64URI: true
-                                  }
-                                }}
-                                value={value}
-                                onBlur={(newContent) => onChange(newContent)}
-                              />
-                            )}
+                            name="description"
                           />
                         </div>
                       </div>
                     </div>
-                    <div className="col-xl-6">
-                      {/* action button  */}
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!b2cServiceId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={b2cServiceAddMutateLoading}>
-                              {b2cServiceAddMutateLoading
-                                ? `Saving...`
-                                : 'Save'}
-                            </button>
-                          ) : (
-                            <button type="submit" className="btn btn-primary">
-                              {b2cServiceUpdateLoading
-                                ? 'Updating...'
-                                : 'Update'}
-                            </button>
-                          )}
-                          {b2cServiceId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                singleDataRefetch();
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setB2cServiceId('');
-                            }}
-                            className="btn btn-danger">
-                            {b2cServiceId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
                   </div>
+                  <SimpleFormActions
+                    onFormReset={() => {
+                      reset();
+                      setB2cServiceId('');
+                    }}
+                    onUpdateReset={() => singleDataRefetch()}
+                    isUpdating={b2cServiceId}
+                    isLoading={
+                      b2cServiceAddMutateLoading || b2cServiceUpdateLoading
+                    }
+                  />
                 </form>
               </div>
             </div>

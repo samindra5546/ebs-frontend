@@ -1,35 +1,49 @@
+import moment from 'moment';
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import { FaFilter } from 'react-icons/fa';
+import { MdFileDownload } from 'react-icons/md';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const PaymentAdvanceFilter = ({
   searchFields = [],
   show = false,
   setQueryFilters = () => {},
-  defaultValues = {},
-  setExportPayload = {}
+  reportDonwloadhandler
 }) => {
   // hook form initialized
   const { control, handleSubmit, reset, setValue } = useForm();
 
   //   form Submit handler
-  const onFormSubmit = (data) => {
+  const onFormSubmit = (data, e) => {
+    const submitter = e?.nativeEvent?.submitter;
+
     const searchQuery = Object.entries(data)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
 
-    if (searchQuery) {
-      setQueryFilters(searchQuery);
+    if (submitter?.name === 'excel') {
+      reportDonwloadhandler('excel', searchQuery);
+      return;
     }
-    if (data) {
-      setExportPayload(data);
+
+    if (submitter?.name === 'csv') {
+      reportDonwloadhandler('csv', searchQuery);
+      return;
     }
+
+    setQueryFilters(searchQuery);
+  };
+
+  const defaultValues = {
+    FromDate: moment().format('YYYY-MM-DD 00:00'),
+    ToDate: moment().format('YYYY-MM-DD 23:59')
   };
 
   const onFormReset = () => {
-    reset();
+    reset({ ...defaultValues });
     setQueryFilters('');
   };
 
@@ -40,6 +54,7 @@ const PaymentAdvanceFilter = ({
       });
     }
   }, []);
+
   return (
     <div className={`collapsible ${show ? 'open' : ''}`}>
       <div className="card m-0">
@@ -72,18 +87,32 @@ const PaymentAdvanceFilter = ({
                 )}
               </div>
 
-              <div className="form-group my-2 d-flex justify-content-center">
+              <div className="form-group d-flex gap-2">
                 <button
                   type="submit"
-                  className="btn btn-primary"
-                  //   disabled={isLoading}
-                >
+                  className="btn btn-primary px-3"
+                  name="view">
+                  <FaFilter style={{ fontSize: '10px', marginTop: -3 }} />{' '}
                   Filter
+                </button>
+                <button
+                  type="submit"
+                  name="excel"
+                  className="btn btn-success px-3">
+                  <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />{' '}
+                  Excel
+                </button>
+                <button
+                  type="submit"
+                  name="csv"
+                  className="btn btn-success px-3">
+                  <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
+                  CSV
                 </button>
                 <button
                   type="button"
                   onClick={onFormReset}
-                  className="btn btn-danger ms-2">
+                  className="btn btn-danger px-3">
                   Reset
                 </button>
               </div>

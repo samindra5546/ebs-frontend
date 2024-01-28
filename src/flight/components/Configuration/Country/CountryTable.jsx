@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
-import { Table } from 'react-bootstrap';
-
 import Swal from 'sweetalert2';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import Loader from '../../SharedLayouts/Loader';
-import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
-import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 import useFlightDelete from '../../../hooks/useFlightDelete';
+import CustomTable from '../../Common/TableComponents/CustomTable';
 
 const CountryTable = ({
   data,
@@ -16,8 +13,7 @@ const CountryTable = ({
   page,
   size,
   refetch,
-  countryId: countryIdFromParent,
-  setCountryId: setCountryIdFromParent
+  id
 }) => {
   const [countryId, setCountryId] = useState('');
 
@@ -26,8 +22,8 @@ const CountryTable = ({
     endpoint: '/api/Country/Delete',
     onSuccess: () => {
       Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
+      setCountryId('');
       refetch();
-      setCountryIdFromParent(null);
     }
   });
 
@@ -42,73 +38,62 @@ const CountryTable = ({
     }
   };
 
+  const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'name',
+      headerName: 'Country Name'
+    },
+    {
+      field: 'shortCode',
+      headerName: 'Code'
+    },
+    {
+      field: 'nationality',
+      headerName: 'Nationality'
+    },
+
+    {
+      field: 'action',
+      headerClasses: 'w-10 text-center',
+      renderCell: ({ row }) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <button
+            onClick={() => updateHandler(row?.id)}
+            disabled={id === row?.id}
+            className="btn btn-primary shadow btn-xs sharp me-1">
+            <i className="fas fa-edit"></i>
+          </button>
+          {deleteLoading && countryId === row?.id ? (
+            <Loader />
+          ) : (
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              onClick={() => {
+                deleteHandler(row?.id);
+                setCountryId(row?.id);
+              }}>
+              <i className="fa fa-trash"></i>
+            </button>
+          )}
+        </div>
+      )
+    }
+  ];
+
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered">
-        <thead className="thead-primary">
-          <tr>
-            <th scope="col" className="text-center" style={{ width: '3%' }}>
-              SL
-            </th>
-            <th scope="col">Name</th>
-            <th scope="col">Code</th>
-            <th scope="col">Nationality</th>
-            <th scope="col" className="text-center" style={{ width: '5%' }}>
-              Action
-            </th>
-          </tr>
-        </thead>
-
-        {dataLoading ? (
-          <TableLoaderSkeleton rowCount={size} />
-        ) : (
-          <tbody>
-            {!data?.data?.length ? (
-              <TableEmptyMessage />
-            ) : (
-              data?.data?.map((item, idx) => {
-                const {
-                  id = '',
-                  name = '',
-                  shortCode = '',
-                  nationality = ''
-                } = item;
-                return (
-                  <tr key={idx}>
-                    <th className="text-center">
-                      {(page - 1) * size + (idx + 1)}
-                    </th>
-                    <td>{name}</td>
-                    <td>{shortCode}</td>
-                    <td>{nationality}</td>
-                    <td>
-                      <div className="d-flex gap-1 justify-content-center">
-                        <button
-                          onClick={() => updateHandler(id)}
-                          disabled={countryIdFromParent === id}
-                          className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-edit"></i>
-                        </button>
-                        {deleteLoading && countryId === id ? (
-                          <Loader deleteLoading />
-                        ) : (
-                          <button
-                            className="btn btn-danger shadow btn-xs sharp"
-                            onClick={() => {
-                              deleteHandler(id);
-                            }}>
-                            <i className="fa fa-trash"></i>
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        )}
-      </Table>
+      <CustomTable
+        columns={columns}
+        data={data?.data}
+        tableLoading={dataLoading}
+      />
 
       <TablePagination
         totalPages={data?.totalPages}
