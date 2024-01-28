@@ -1,6 +1,24 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
+/**
+ * @function CustomTag
+ * @param {Object} props - CustomTag component's props
+ * @param {number} props.count - Count number
+ * @param {string=} props.type - group or type name
+ * @param {string=} props.key - Tag key
+ * @param {string} props.label - Tag label
+ * @param {Boolean=} props.isActive - Is tag active or not?
+ * @param {Function=} props.onClick - Click event handler
+ * @param {Function=} props.onDelete - Delete icon click event handler
+ *
+ * Use of tag component
+ *
+ * @example Usage:
+ * ```jsx
+ *  <CustomTag count={99} isActive={true} type="Test" label="Test Tag" />
+ * ```
+ */
 const CustomTag = ({
   count,
   type,
@@ -51,7 +69,9 @@ export default CustomTag;
 
 CustomTag.propTypes = {
   isActive: PropTypes.bool,
+  /** The counter value */
   count: PropTypes.number.isRequired,
+  /** The tag label */
   label: PropTypes.string.isRequired,
   type: PropTypes.string,
   key: PropTypes.string,
