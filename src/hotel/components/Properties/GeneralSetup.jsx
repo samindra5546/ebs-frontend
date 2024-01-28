@@ -12,6 +12,7 @@ import {
 } from '../../../shared/hook-form-components';
 import { generalSetupDefault, generalSetupSchema } from './GeneralSetupOptions';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import CustomTag from '../../../shared/components/tag/CustomTag';
 
 const GeneralSetup = ({ property }) => {
   const [newLocation, setNewLocation] = useState(null);
@@ -285,6 +286,40 @@ const GeneralSetup = ({ property }) => {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+      <div className="row">
+        <div className="col-6 row">
+          <div className="col-4">
+            <CustomTag
+              count={0}
+              isActive={false}
+              type="Test"
+              // label="Test Tag"
+            />
+          </div>
+          <div className="col-4">
+            <CustomTag
+              count={99}
+              isActive={true}
+              type="Test"
+              label="Test Tag"
+            />
+          </div>
+          <div className="col-4">
+            <CustomTag
+              count={20}
+              isActive={false}
+              type="Test"
+              label="Test Tag"
+            />
+          </div>
+          <CustomImageUpload
+            control={control}
+            name="testImagesUpload"
+            label="Upload Images"
+            nestedKey=""
+          />
         </div>
       </div>
       <div className="d-flex justify-content-end align-items-center mt-5">
