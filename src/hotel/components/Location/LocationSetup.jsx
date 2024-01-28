@@ -43,15 +43,6 @@ const LocationSetup = () => {
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
     usePutMutation(`/location/${state ? state?.id : locationId}`);
 
-  // //edit data row response
-  // const { data: countryEditResponse } = useGetQuery(
-  //   ['editRow'],
-  //   `/location/${state?.id}`,
-  //   {
-  //     enabled: !!state?.id
-  //   }
-  // );
-
   //city api
   const {
     data: cityResponse,
@@ -110,13 +101,6 @@ const LocationSetup = () => {
       updateHandler(state);
     }
   }, [state, countryResponse, cityResponse]);
-
-  // useEffect(() => {
-  //   if (state && watch('cityId')) {
-  //     setValue('cityId', countryEditResponse?.cityId);
-  //     // setValue("countryId", state?.country?.id)
-  //   }
-  // }, [state, cityResponse]);
 
   const handleCountryChange = (e, handler) => {
     const selectedType = e.target.value;
