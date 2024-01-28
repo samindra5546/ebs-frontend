@@ -1,6 +1,5 @@
 import React, { Fragment } from 'react';
 import { useGetQuery } from '../../../shared/api/Mutations';
-import { TableLoaderSkeleton } from '../../../tour/components/common/table';
 import {
   CreateOrBackToList,
   DeleteAction,
@@ -14,22 +13,20 @@ export const ServiceWiseSupplierList = () => {
   const {
     data: serviceWiseSuppliersList,
     isLoading: serviceWiseSuppliersListLoading,
-    refetch: roomViewListRefetch
+    refetch: serviceWiseSupplierListRefetch
   } = useGetQuery(['serviceWiseSuppliersList'], '/serviceWiseSuppliers', {
     onSuccess: (data) => {}
   });
 
-  const roomViewListAction = (row) => {
-    return serviceWiseSuppliersListLoading ? (
-      <TableLoaderSkeleton roleDeleteLoading />
-    ) : (
+  const serviceWiseSuppliersListAction = (row) => {
+    return (
       <>
         <div className="d-flex gap-1 justify-content-center">
           <DeleteAction
-            title="Room View"
+            title="Service Wise Suppliers"
             apiEndpoint={`/serviceWiseSuppliers`}
             id={row?.original?.id}
-            refetch={roomViewListRefetch}
+            refetch={serviceWiseSupplierListRefetch}
           />
         </div>
       </>
@@ -75,7 +72,7 @@ export const ServiceWiseSupplierList = () => {
     {
       key: 'id',
       header: () => <span>Action</span>,
-      cell: ({ row }) => roomViewListAction(row)
+      cell: ({ row }) => serviceWiseSuppliersListAction(row)
     }
   ];
 
@@ -96,6 +93,7 @@ export const ServiceWiseSupplierList = () => {
       <CustomTable
         columns={columnData}
         data={serviceWiseSuppliersList}
+        isLoading={serviceWiseSuppliersListLoading}
         title="Service Wise Supplier List"
       />
     </Fragment>
