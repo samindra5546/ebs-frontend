@@ -31,6 +31,13 @@ const PropertyRating = lazy(() => import('./pages/PropertyRating'));
 const RoomViewListPage = lazy(() => import('./pages/RoomViewListPage'));
 const RoomViewSetupPage = lazy(() => import('./pages/RoomViewSetupPage'));
 
+const ServiceWiseSupplierListPage = lazy(
+  () => import('./pages/ServiceWiseSupplierListPage')
+);
+const ServiceWiseSupplierSetupPage = lazy(
+  () => import('./pages/ServiceWiseSupplierSetupPage')
+);
+
 const HotelRoutes = [
   {
     path: '/hotel-location-list',
@@ -111,6 +118,14 @@ const HotelRoutes = [
   {
     path: '/room-view-setup',
     element: <RoomViewSetupPage />
+  },
+  {
+    path: '/hotel-service-wise-supplier-list',
+    element: <ServiceWiseSupplierListPage />
+  },
+  {
+    path: '/service-wise-supplier-setup',
+    element: <ServiceWiseSupplierSetupPage />
   }
 ];
 
