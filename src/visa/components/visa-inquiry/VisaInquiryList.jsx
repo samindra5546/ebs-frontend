@@ -113,12 +113,14 @@ const VisaInquiryList = () => {
             return value !== null && value !== undefined;
           }
         });
-
         if (!isAnyFieldFilled) {
           return this.createError({
             path: 'search',
             message: 'At least one field must be filled'
           });
+        }
+        if (isAnyFieldFilled) {
+          trigger('search');
         }
         if (values.fromDate && !values.toDate) {
           return this.createError({
@@ -169,6 +171,7 @@ const VisaInquiryList = () => {
     handleSubmit,
     control,
     reset,
+    trigger,
     formState: { errors }
   } = useForm({
     mode: 'all',
