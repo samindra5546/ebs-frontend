@@ -363,8 +363,8 @@ const BookedPackageListComponent = () => {
     }
   });
 
-  const handleRadioChange = () => {
-    setHajjUmrahPackage((state) => !state);
+  const handleRadioChange = (value) => {
+    setHajjUmrahPackage(value);
     resetForm();
   };
 
@@ -567,7 +567,7 @@ const BookedPackageListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={false}
-                  onClick={handleRadioChange}
+                  onClick={() => handleRadioChange(false)}
                   defaultChecked={!state}
                   style={{ height: '20px', width: '20px', cursor: 'pointer' }}
                 />
@@ -581,7 +581,7 @@ const BookedPackageListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={true}
-                  onClick={handleRadioChange}
+                  onClick={() => handleRadioChange(true)}
                   defaultChecked={!!state}
                   style={{ height: '20px', width: '20px', cursor: 'pointer' }}
                 />
