@@ -1,7 +1,56 @@
+import PropTypes from 'prop-types';
 import React, { Fragment, useMemo } from 'react';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import FormLabel from '../components/FormLabel';
+
+/**
+ * CustomSelect Component - A customizable select component using React Hook Form's Controller.
+ *
+ * @component
+ * @example
+ * // Example usage:
+ * <CustomSelect
+ *   name="city"
+ *   label="Select City"
+ *   defaultValue=""
+ *   options={[
+ *     { label: 'New York', value: 'ny' },
+ *     { label: 'Los Angeles', value: 'la' },
+ *     { label: 'Chicago', value: 'chi' },
+ *   ]}
+ *   control={controlInstance}
+ *   placeholder="Choose a city"
+ *   hideLabel={false}
+ *   isRequired={true}
+ *   conditions={{ isDisabled: false }}
+ *   isMultiSelect={false}
+ *   inlineLabel={true}
+ *   handleChange={handleSelectChange}
+ *   isOptionDisabled={(option, selectValue) => false}
+ *   handleSearch={(newValue, action) => {}}
+ *   separator="between"
+ *   position="4/8"
+ * />
+ *
+ * @param {Object}   props - The properties of the CustomSelect component.
+ * @param {string}   props.name - The name of the input field.
+ * @param {string}   [props.label=''] - The label for the input field.
+ * @param {*}        [props.defaultValue] - The default value for the input field.
+ * @param {Array}    props.options - The array of options for the select.
+ * @param {import('react-hook-form').Control} props.control - React Hook Form control instance.
+ * @param {string}   [props.placeholder=''] - The placeholder text for the select.
+ * @param {boolean}  [props.hideLabel=false] - Whether to hide the label.
+ * @param {boolean}  [props.isRequired=false] - Whether the input is required.
+ * @param {Object}   [props.conditions={}] - Additional conditions to be applied to the input field.
+ * @param {boolean}  [props.isMultiSelect=false] - Whether the select allows multiple selections.
+ * @param {boolean}  [props.inlineLabel=true] - Whether the label should be displayed inline.
+ * @param {Function} [props.handleChange] - Callback function triggered on select change.
+ * @param {Function} [props.isOptionDisabled] - Function to determine if an option should be disabled.
+ * @param {Function} [props.handleSearch] - Callback function triggered on search input change (for multi-select).
+ * @param {string}   [props.separator='between'] - Separator between label and field.
+ * @param {string}   [props.position='4/8'] - Position of the component (columns).
+ */
 
 const CustomSelect = ({
   name,
@@ -131,4 +180,29 @@ const CustomSelect = ({
 };
 
 export default CustomSelect;
+
+// prettier-ignore
+CustomSelect.propTypes = {
+  name        : PropTypes.string.isRequired,
+  label       : PropTypes.string,
+  defaultValue: PropTypes.any,
+  options     : PropTypes.arrayOf(
+    PropTypes.shape({
+      label: PropTypes.string.isRequired,
+      value: PropTypes.any.isRequired
+    })
+  ).isRequired,
+  control         : PropTypes.object.isRequired,   // or PropTypes.instanceOf(Control)
+  placeholder     : PropTypes.string,
+  hideLabel       : PropTypes.bool,
+  isRequired      : PropTypes.bool,
+  conditions      : PropTypes.object,
+  isMultiSelect   : PropTypes.bool,
+  inlineLabel     : PropTypes.bool,
+  handleChange    : PropTypes.func,
+  isOptionDisabled: PropTypes.func,
+  handleSearch    : PropTypes.func,
+  separator       : PropTypes.string,
+  position        : PropTypes.string
+};
 
