@@ -1,11 +1,12 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 
 const CustomTag = ({
-  isActive,
   count,
-  label = '',
   type,
   key,
+  label,
+  isActive = false,
   onClick,
   onDelete
 }) => {
@@ -47,4 +48,14 @@ const CustomTag = ({
 };
 
 export default CustomTag;
+
+CustomTag.propTypes = {
+  isActive: PropTypes.bool,
+  count: PropTypes.number.isRequired,
+  label: PropTypes.string.isRequired,
+  type: PropTypes.string,
+  key: PropTypes.string,
+  onClick: PropTypes.func,
+  onDelete: PropTypes.func
+};
 
