@@ -45,7 +45,7 @@ const TablePagination = ({ totalPages = null, totalRecords = null }) => {
               <ReactPaginate
                 activeClassName={'item active-pagination'}
                 breakClassName={'item break-me '}
-                breakLabel="..."
+                breakLabel=". . . ."
                 containerClassName={'pagination'}
                 disabledClassName={'disabled-page'}
                 marginPagesDisplayed={2}

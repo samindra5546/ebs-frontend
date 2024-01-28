@@ -325,7 +325,7 @@
 .react__pagination {
   .item {
     align-items: center;
-    color: #a57fff;
+    color: $accent;
     cursor: pointer;
     display: flex;
     justify-content: center;
@@ -337,7 +337,7 @@
       display: flex;
       justify-content: center;
       height: 1.9rem;
-      width: 1.9rem;
+      min-width: 1.9rem;
     }
   }
 
@@ -346,9 +346,9 @@
   }
 
   .active-pagination {
-    border-radius: 40px;
+    border-radius: 0.75rem;
     color: #fff;
-    background-color: #a57fff;
+    background-color: $primary;
   }
 
   .next {
@@ -378,6 +378,7 @@
     height: 60px;
     left: 0;
   }
+
   .disabled-link {
     color: #808e9b;
     cursor: default;

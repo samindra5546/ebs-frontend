@@ -7,7 +7,7 @@ import SimpleFormActions from '../../../common/components/FormComponents/SimpleF
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 
 const DatabaseAuditLogSearch = ({
-  setSearchQuery = () => {},
+  handleSearchSubmit = () => {},
   isLoading = false
 }) => {
   const {
@@ -26,12 +26,12 @@ const DatabaseAuditLogSearch = ({
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
 
-    setSearchQuery(searchQuery);
+    handleSearchSubmit(searchQuery);
   };
 
   const onFormReset = () => {
     reset();
-    setSearchQuery('');
+    handleSearchSubmit('');
   };
 
   const formInputs = [

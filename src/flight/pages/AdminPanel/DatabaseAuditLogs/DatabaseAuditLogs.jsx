@@ -10,7 +10,11 @@ const DatabaseAuditLogs = () => {
   const [activeAccordionTabs, setActiveAccordionTabs] = useState([]);
   const { page, size } = useUrlPagination();
 
-  const { data: { data: auditLogs = [] } = {}, isLoading } = useQuery(
+  const {
+    data: { data: auditLogs = [] } = {},
+    isLoading: isAuditLogsLoading,
+    refetch: refetchAuditLogs
+  } = useQuery(
     [`/api/AuditLog/GetAll?PageNumber=${page}&PageSize=${size}&${searchQuery}`],
     {
       enabled: Boolean(searchQuery),
@@ -19,6 +23,16 @@ const DatabaseAuditLogs = () => {
       }
     }
   );
+
+  const handleSearchSubmit = (newSearchQuery) => {
+    setSearchQuery(newSearchQuery);
+
+    if (searchQuery === newSearchQuery) {
+      refetchAuditLogs();
+    }
+    setActiveAccordionTabs([]);
+  };
+
   return (
     <div className="transaction-log-container">
       <div className="card">
@@ -27,8 +41,8 @@ const DatabaseAuditLogs = () => {
         </div>
         <div className="card-body">
           <DatabaseAuditLogSearch
-            setSearchQuery={setSearchQuery}
-            isLoading={!!searchQuery && isLoading}
+            handleSearchSubmit={handleSearchSubmit}
+            isLoading={!!searchQuery && isAuditLogsLoading}
           />
         </div>
       </div>
@@ -63,12 +77,12 @@ const DatabaseAuditLogs = () => {
         <div className="card-body">
           {searchQuery ? (
             <div>
-              {isLoading ? (
+              {isAuditLogsLoading ? (
                 <CustomLoading fullscreen={false} />
               ) : (
                 <DatabaseAuditLogViewer
                   logData={auditLogs}
-                  isLoading={isLoading}
+                  isLoading={isAuditLogsLoading}
                   setActiveAccordionTabs={setActiveAccordionTabs}
                   activeAccordionTabs={activeAccordionTabs}
                 />
