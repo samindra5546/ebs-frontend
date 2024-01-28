@@ -75,7 +75,7 @@ export const RoomViewSetup = () => {
   return (
     <Fragment>
       <div className="mb-4">
-        <CreateOrBackToList path="/hotel-room-view-list" type="Back to List" />
+        <CreateOrBackToList path="/hotel-room-view-list" type="list" />
       </div>
 
       <div className="d-flex justify-content-between mb-3 gap-3">

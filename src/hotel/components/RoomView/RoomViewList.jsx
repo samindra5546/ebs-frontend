@@ -1,6 +1,5 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TableLoaderSkeleton } from '../../../tour/components/common/table';
 import {
   ActiveInactive,
   CreateOrBackToList,
@@ -25,9 +24,7 @@ export const RoomViewList = () => {
   });
 
   const roomViewListAction = (row) => {
-    return roomViewListLoading ? (
-      <TableLoaderSkeleton roleDeleteLoading />
-    ) : (
+    return (
       <>
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
@@ -91,6 +88,7 @@ export const RoomViewList = () => {
       <CustomTable
         columns={columnData}
         data={roomViewList}
+        isLoading={roomViewListLoading}
         title="Room View List"
       />
     </Fragment>
