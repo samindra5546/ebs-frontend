@@ -30,7 +30,7 @@ const ChargeManagement = () => {
         })
         .test(
           'greaterThanZero',
-          'Min 1 digit, Max input value 99, after Decimal point 2 digits.',
+          'Min 1 digit, Max input value 100, after Decimal point 2 digits.',
           (value, context) => {
             // Check the condition based on type
             if (context.parent.platformFeesType === 'P') {
