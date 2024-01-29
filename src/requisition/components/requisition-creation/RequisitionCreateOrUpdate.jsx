@@ -62,6 +62,7 @@ export default function RequisitionCreateOrUpdate({
 
   const _requisitionData = {
     ...requisitionData,
+    id: requisitionId,
     requisitionCode: selectedRequisitionCode, 
     notifyTo: _selectedNotifyList,
     approvedBy: _selectedApprovedBy,
@@ -160,7 +161,6 @@ export default function RequisitionCreateOrUpdate({
         setIsCreateLoading(false)
         axiosErrorHandler(error)
       }
-
     } else {
       try {
         const requisitionInputData = { 

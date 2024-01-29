@@ -74,6 +74,7 @@ const CommonTable = ({
                               }}
                               className={` btn  shadow btn-xs sharp me-1 ${action.bgColor}`}
                               style={{ backgroundColor: action.bgColor }} // Set the background color
+                              disabled={action?.disableHandler(item)}
                             >
                               {action?.icon}
                             </button>

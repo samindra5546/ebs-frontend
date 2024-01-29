@@ -4,20 +4,13 @@ import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
 import DashboardQuickInfo from '../components/requisition-dashboard/DashboardQuickInfo';
 import CommonTable from '../../accounting/components/common/CommonTable';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdApproval, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
 import useGET from '../hooks/useGet';
 import { API } from '../api/endpoints';
 import { formatDatewithMonth } from '../../utilities/dateFormatter';
 import { useNavigate } from 'react-router-dom';
 import { REUISITION_UPDATE__ROUTE_PATH } from '../utils/routePathName';
-import entry from 'react-time-picker';
-
-const quickItemList = [
-  { id: 1, label: "To be approved", value: '05' },
-  { id: 2, label: "Approved", value: '25' },
-  { id: 3, label: "Send Back", value: '05' },
-];
 
 const headings = [
   { label: 'Requisition Date', className: "", key: 'requisitionDate', render: (value) => formatDatewithMonth(value) },
@@ -137,14 +130,22 @@ function RequisitionDashboard() {
         replace: true
       }),
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      disableHandler: () => false,
     },
     {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
-      handler: () => alert('delete clicked'),
-      bgColor: 'btn-danger',
-      tooltip: 'Delete'
-    }
+      icon: <MdApproval color="white" size={16} />, // approved icon
+      handler: () => alert('Approved clicked'),
+      bgColor: 'btn-primary',
+      tooltip: 'Approved',
+      disableHandler: (item) => {
+        if (item?.status?.toString() === 'Pending') {
+          return false;
+        } 
+
+        return true;
+      }
+    } 
   ];
 
   // data fetching
@@ -155,6 +156,10 @@ function RequisitionDashboard() {
       pageSize,
       pageNumber: pageNo
     }
+  })
+
+  const {data: dashboardStatusCount} = useGET({
+    apiEndpoint: API.GET_DASHBOARD_STATUS_COUNT
   })
 
   return (
@@ -181,7 +186,8 @@ function RequisitionDashboard() {
             />
 
             {/* dashboard quick info */}
-            {!searchLayout && <DashboardQuickInfo quickItemList={quickItemList} />}
+            {!searchLayout
+              && <DashboardQuickInfo statusData={dashboardStatusCount?.data} />}
 
             {searchLayout && (
               <CommonFilterFields
