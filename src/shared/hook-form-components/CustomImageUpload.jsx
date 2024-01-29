@@ -40,8 +40,29 @@ import FormLabel from '../components/FormLabel';
  * @param {Function} [props.onAfterImageChange] - Callback function after image change.
  * @param {Function} [props.onImageChange] - Callback function when an image is changed.
  * @param {Function} [props.onDelete] - Callback function when an image is deleted.
- * @param {string}   [props.separator='between'] - Separator between label and field.
+ * @param {Separator}   [props.separator='between'] - Separator between label and field.
+ *
+ * - The separator value for justifying content.
+ *
+ * - Possible values are: 'start', 'center', 'end', 'between', or 'around'.
+ *
+ * Example:
+ * ```js
+ * separator="start"
+ * // This means justify-content-start
+ * ```
  * @param {string}   [props.position='4/8'] - Position of the component (columns).
+ *
+ * - The position prop specifies the number of columns for label and input field,
+ *   formatted as 'label-columns/input-columns'.
+ *
+ * - Default value is '4/8', meaning 4 columns for the label and 8 columns for the input field.
+ *
+ * Example:
+ * ```js
+ * position="3/9"
+ * // This means 3 columns for the label and 9 columns for the input field.
+ * ```
  * @returns {JSX.Element} - React component representing the CustomImageUpload.
  */
 
@@ -96,10 +117,12 @@ const CustomImageUpload = ({
   };
 
   return (
-    <div className={`row justify-content-${separator} align-items-center`}>
+    <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
-          className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
+          className={
+            inlineLabel ? `col-lg-${positionValue[0]} pt-1` : 'col-lg-12'
+          }>
           <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
@@ -138,10 +161,18 @@ const CustomImageUpload = ({
                         : [...value, ...filteredFiles]
                     );
                   } else {
-                    onChange(acceptedFiles);
+                    onChange(
+                      nestedKey
+                        ? { ...value, [nestedKey]: acceptedFiles }
+                        : acceptedFiles
+                    );
                   }
                 } else {
-                  onChange(acceptedFiles[0]);
+                  onChange(
+                    nestedKey
+                      ? { ...value, [nestedKey]: acceptedFiles[0] }
+                      : acceptedFiles[0]
+                  );
                 }
 
                 onAfterImageChange &&
@@ -189,31 +220,40 @@ const CustomImageUpload = ({
                   </div>
                 </div>
 
-                {isMultiUpload && Array.isArray(value) && value?.length > 0 ? (
+                {(isMultiUpload &&
+                  !!nestedKey &&
+                  Array.isArray(value?.[nestedKey])) ||
+                (isMultiUpload &&
+                  !nestedKey &&
+                  Array.isArray(nestedKey ? value?.[nestedKey] : value)) ? (
                   <div
                     className="row rt-scrollbar"
                     style={{ ...imageViewStyles }}>
-                    {value.map((file, index) => (
-                      <div
-                        className={cardClass || 'col-lg-4 g-2 gy-4'}
-                        key={index}>
-                        <ImageItem
-                          file={file}
-                          handleDelete={handleDelete}
-                          onChange={onChange}
-                          onDelete={onDelete}
-                          index={index}
-                          value={value}
-                          cardSizes={cardSizes}
-                          imageStyle={imageStyle}
-                          isMultiUpload={isMultiUpload}
-                        />
-                      </div>
-                    ))}
+                    {(nestedKey ? value[nestedKey] : value).map(
+                      (file, index) => (
+                        <div
+                          className={cardClass || 'col-lg-4 g-2 gy-4'}
+                          key={index}>
+                          <ImageItem
+                            file={file}
+                            handleDelete={handleDelete}
+                            onChange={onChange}
+                            onDelete={onDelete}
+                            index={index}
+                            value={value}
+                            cardSizes={cardSizes}
+                            imageStyle={imageStyle}
+                            isMultiUpload={isMultiUpload}
+                          />
+                        </div>
+                      )
+                    )}
                   </div>
-                ) : !isMultiUpload && value && !Array.isArray(value) ? (
+                ) : !isMultiUpload &&
+                  !!nestedKey &&
+                  !Array.isArray(value?.[nestedKey]) ? (
                   <ImageItem
-                    file={value}
+                    file={value[nestedKey]}
                     handleDelete={handleDelete}
                     onChange={onChange}
                     onDelete={onDelete}
@@ -308,7 +348,7 @@ CustomImageUpload.propTypes = {
   onAfterImageChange: PropTypes.func,
   onImageChange     : PropTypes.func,
   onDelete          : PropTypes.func,
-  separator         : PropTypes.string,
+  separator         : PropTypes.oneOf(['start', 'center', 'end', 'between', 'around']),
   position          : PropTypes.string
 };
 

@@ -79,7 +79,7 @@ export const DeclineAction = ({ onCLick }) => {
         placement="top"
         overlay={
           <Tooltip placement="top" className="in" id="tooltip-top">
-            Cancel
+            Decline
           </Tooltip>
         }>
         <button className="btn btn-danger shadow btn-xs sharp">
@@ -189,3 +189,4 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
 const SimpleTableHeader = ({ title = 'Header' }) => {
   return <span> {title}</span>;
 };
+
