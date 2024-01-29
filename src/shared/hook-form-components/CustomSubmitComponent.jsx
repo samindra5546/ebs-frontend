@@ -1,13 +1,7 @@
 import React from 'react';
 import { Button } from 'react-bootstrap';
 
-const CustomSubmitComponent = ({
-  onReset,
-  loading,
-  updateMood,
-  updateHandler
-}) => {
-  console.log({ updateMood });
+const CustomSubmit = ({ loading, updateMood, onReset = () => {} }) => {
   return (
     <div className="d-flex justify-content-end gap-2">
       <Button
@@ -32,7 +26,7 @@ const CustomSubmitComponent = ({
           fontWeight: 'bold'
         }}
         variant="secondary"
-        onClick={updateHandler}
+        onClick={() => onReset()}
         type="reset"
         className="px-5">
         Reset
@@ -41,4 +35,4 @@ const CustomSubmitComponent = ({
   );
 };
 
-export default CustomSubmitComponent;
+export default CustomSubmit;
