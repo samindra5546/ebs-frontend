@@ -33,8 +33,29 @@ import FormLabel from '../components/FormLabel';
  * @param {*}        [props.defaultValue] - The default value for the input field.
  * @param {Array}    [props.options] - An array of options for checkboxes, radios, or switches.
  * @param {string}   [props.type='radio'] - The type of input: 'checkbox', 'radio', or 'switch'.
+ * @param {Separator}   [props.separator='between'] - Separator between label and field.
+ *
+ * - The separator value for justifying content.
+ *
+ * - Possible values are: 'start', 'center', 'end', 'between', or 'around'.
+ *
+ * Example:
+ * ```js
+ * separator="start"
+ * // This means justify-content-start
+ * ```
  * @param {string}   [props.position='4/8'] - Position of the component (columns).
- * @param {string}   [props.separator='between'] - Separator between label and field.
+ *
+ * - The position prop specifies the number of columns for label and input field,
+ *   formatted as 'label-columns/input-columns'.
+ *
+ * - Default value is '4/8', meaning 4 columns for the label and 8 columns for the input field.
+ *
+ * Example:
+ * ```js
+ * position="3/9"
+ * // This means 3 columns for the label and 9 columns for the input field.
+ * ```
  * @param {number}   [props.radioGap=2] - Gap between radio inputs if type is 'radio'.
  * @param {boolean}  [props.hideLabel=false] - Whether to hide the label.
  * @param {string}   [props.label=''] - The label for the input field.
@@ -208,7 +229,7 @@ CustomCheck.propTypes = {
   ),
   type              : PropTypes.oneOf(['checkbox', 'radio', 'switch']),
   position          : PropTypes.string,
-  separator         : PropTypes.string,
+  separator         : PropTypes.oneOf(['start', 'center', 'end', 'between', 'around']),
   radioGap          : PropTypes.number,
   hideLabel         : PropTypes.bool,
   label             : PropTypes.string,
