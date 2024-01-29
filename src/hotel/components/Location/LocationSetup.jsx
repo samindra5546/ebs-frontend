@@ -65,13 +65,16 @@ const LocationSetup = () => {
         setLocationId(response?.data?.data);
         setValue('id', response?.data?.data);
         setCurrentValue(getValues());
-        // setValue('id', response?.data?.data);
       }
     });
 
   // location upfate mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
-    usePutMutation(`/location`);
+    usePutMutation(`/location`, {
+      onSuccess: () => {
+        setCurrentValue(getValues());
+      }
+    });
 
   //city api
   const { data: cityResponse, isLoading: cityIsLoading } = useGetQuery(
@@ -97,20 +100,7 @@ const LocationSetup = () => {
 
   //onSubmit
   const onSubmit = (value) => {
-    value.id
-      ? locationUpdateMutate(value)
-      : locationCreateMutate(value);
-  };
-
-
-  // const cityList = [...cityResponse];
-
-  const resetForm = () => {
-    if (state) {
-      reset();
-    } else {
-      reset(currentValue);
-    }
+    value.id ? locationUpdateMutate(value) : locationCreateMutate(value);
   };
 
   return (
@@ -252,7 +242,7 @@ const LocationSetup = () => {
           <CustomSubmit
             updateMood={!!state || !!locationId}
             loading={locationUpdateLoading || locationSaveLoading}
-            onReset={resetForm}
+            onReset={() => reset(currentValue)}
           />
         </div>
       </form>
