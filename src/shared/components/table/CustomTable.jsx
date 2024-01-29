@@ -16,7 +16,7 @@ import useUrlPagination from '../../hooks/useUrlPagination';
 export const CustomTable = ({
   columns,
   title,
-  data,
+  data = [],
   serverPagination = false,
   isLoading = false
 }) => {
@@ -40,7 +40,7 @@ export const CustomTable = ({
     onGlobalFilterChanged: setGlobalFilter,
 
     state: {
-      globalFilter: globalFilter.trim(),
+      globalFilter: globalFilter.trim()
     }
   });
 

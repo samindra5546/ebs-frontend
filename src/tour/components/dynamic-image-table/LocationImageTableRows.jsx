@@ -138,9 +138,9 @@ const LocationImageTableRows = ({
                       {error && (
                         <p className="text-danger m-0">{error?.message}</p>
                       )}
-                      {errors && !error && (
+                      {errors?.locationContents  && !error && (
                         <p className="text-danger m-0">
-                          {errors?.locationContents?.hasOwnProperty(index) &&
+                          {index in errors.locationContents &&
                             errors?.locationContents[index]?.positionError
                               ?.message}
                         </p>
@@ -152,22 +152,7 @@ const LocationImageTableRows = ({
             </div>
           </div>
 
-          {/* <div className="mb-3">
-            <label className="col-form-label" htmlFor="position">
-              Select Position
-              <span className="text-danger ps-1">*</span>
-            </label>
-            <select className=" form-select  " defaultValue={''} {...register(`locationContents.${index}.position`)}>
-              <option value={''} hidden>
-                --Select--
-              </option>
-              {allImagePosition?.map(({ name = '', id = '' }) => (
-                <option value={id} key={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </div> */}
+
 
           <div className="d-flex justify-content-end">
             <button

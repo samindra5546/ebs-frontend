@@ -183,7 +183,7 @@ const InquirySetup = () => {
 
   const onSubmit = (data) => {
     if (data.inquiryStatus == 5) {
-      setValue('nextReminderDate', null);
+      data.nextReminderDate = null;
     } else {
       const formattedNextReminderDate = moment
         .utc(data?.nextReminderDate || new Date())
@@ -296,7 +296,7 @@ const InquirySetup = () => {
                                   <div className="form-group mb-1 row">
                                     <label
                                       className="col-lg-3 col-form-label"
-                                      htmlFor="responseDate">
+                                      htmlFor="dateOfInquiry">
                                       Request Date
                                     </label>
                                     <div className="col-lg-8 pt-1">
@@ -421,7 +421,7 @@ const InquirySetup = () => {
                                   <div className="form-group mb-1 row">
                                     <label
                                       className="col-lg-3 col-form-label"
-                                      htmlFor="responseDate">
+                                      htmlFor="departureDate">
                                       Preffered Journey Date
                                     </label>
                                     <div className="col-lg-8 pt-1">
@@ -466,7 +466,7 @@ const InquirySetup = () => {
                                   <div className="form-group mb-1 row">
                                     <label
                                       className="col-lg-3 col-form-label"
-                                      htmlFor="responseDate">
+                                      htmlFor="inquiryMessage">
                                       Message from Customers
                                     </label>
                                     <div className="col-lg-8 pt-1">
@@ -520,6 +520,7 @@ const InquirySetup = () => {
                                     </label>
                                     <div className="col-lg-8">
                                       <input
+                                        autoComplete="off"
                                         type="text"
                                         className="form-control border-light"
                                         placeholder="Enter Response"
@@ -552,6 +553,7 @@ const InquirySetup = () => {
 
                                       <div className="col-lg-4">
                                         <CustomDatePicker
+                                          autoComplete="off"
                                           hideLabel
                                           id="nextReminderDate"
                                           name={'nextReminderDate'}
