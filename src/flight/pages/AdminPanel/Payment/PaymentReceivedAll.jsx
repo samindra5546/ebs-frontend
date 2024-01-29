@@ -11,8 +11,6 @@ import PaymentReceivedAllTable from '../../../components/General/Payment/Payment
 import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { downloadExcelCsvFile } from '../../../helpers/downloadExelCsvFile';
 
-// import { FaFileCsv } from 'react-icons/fa6';
-
 const PaymentReceivedAll = () => {
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
     useUrlPagination();
@@ -62,12 +60,13 @@ const PaymentReceivedAll = () => {
       controller: DatePickerController
     },
     {
-      label: 'Payment Date Selection',
+      label: 'Date Type',
       name: 'PaymentDateSelection',
       controller: ReactSelectInputController,
       inputProps: {
         options: paymentDateOptionData,
-        isClearable: true
+        isClearable: false,
+        defaultValue: 2
       }
     },
     {
