@@ -27,7 +27,7 @@ const CustomSubmit = ({ loading, updateMood, onReset = () => {} }) => {
         }}
         variant="secondary"
         onClick={() => onReset()}
-        type="reset"
+        type="button"
         className="px-5">
         Reset
       </Button>

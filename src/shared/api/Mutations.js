@@ -99,14 +99,11 @@ export const usePutMutation = (apiEndPoint, options, ...config) => {
   if (!ctx.baseURL || !ctx.server) return mutationDefault;
 
   return useMutation(
-    (payload, id) =>
-      MutationToaster(
-        ctx.server.put(
-          id ? `${apiEndPoint}/${id}` : apiEndPoint,
-          payload,
-          config
-        )
-      ),
+    ({ id, ...rest}) => {
+      return MutationToaster(
+        ctx.server.put(id ? `${apiEndPoint}/${id}` : apiEndPoint, rest, config)
+      );
+    },
     { ...options }
   );
 };

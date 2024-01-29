@@ -39,7 +39,7 @@ const LocationSetup = () => {
           isActive: true
         }
   );
-  const { handleSubmit, control, reset, setValue } = useForm({
+  const { handleSubmit, control, reset, setValue, getValues } = useForm({
     mode: 'all',
     defaultValues: currentValue,
     resolver: yupResolver(HotelLocationSchema)
@@ -52,12 +52,6 @@ const LocationSetup = () => {
     exact: true
   });
 
-  const formWatch = useWatch({
-    control,
-    exact: true
-  });
-
-
   //country api
   const { data: countryResponse } = useGetQuery(
     ['country'],
@@ -69,6 +63,8 @@ const LocationSetup = () => {
     usePostMutation('/location', {
       onSuccess: (response) => {
         setLocationId(response?.data?.data);
+        setValue('id', response?.data?.data);
+        setCurrentValue(getValues());
         // setValue('id', response?.data?.data);
       }
     });
@@ -102,14 +98,20 @@ const LocationSetup = () => {
   //onSubmit
   const onSubmit = (value) => {
     value.id
-      ? locationUpdateMutate(value, value.id)
+      ? locationUpdateMutate(value)
       : locationCreateMutate(value);
   };
 
-  // console.log({ state, locationId, currentValue });
-  console.log({ currentValue });
 
   // const cityList = [...cityResponse];
+
+  const resetForm = () => {
+    if (state) {
+      reset();
+    } else {
+      reset(currentValue);
+    }
+  };
 
   return (
     <div>
@@ -250,9 +252,7 @@ const LocationSetup = () => {
           <CustomSubmit
             updateMood={!!state || !!locationId}
             loading={locationUpdateLoading || locationSaveLoading}
-            onReset={() => {
-              reset({});
-            }}
+            onReset={resetForm}
           />
         </div>
       </form>
