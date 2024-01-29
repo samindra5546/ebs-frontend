@@ -8,30 +8,27 @@ import TablePagination from '../../Common/TableComponents/TablePagination';
 import Loader from '../../SharedLayouts/Loader';
 
 const AirlinesTable = ({
-  allAirlines,
-  allAirlinesLoading,
-  airlineUpdateHandler,
+  data,
+  dataLoading,
+  updateHandler,
   refetch,
   reset,
-  airlineId: airlineIdFromParent,
-  setAirlineId: setAirlineIdFromParent
+  id
 }) => {
   const { page, size } = useUrlPagination();
   const [airlineId, setAirlineId] = useState('');
 
   // Delete mutation
-  const { mutate: airlineDeleteMutation, isLoading: airlineDeleteLoading } =
-    useFlightDelete({
-      endpoint: '/api/Airline/Delete',
-      onSuccess: () => {
-        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
+    endpoint: '/api/Airline/Delete',
+    onSuccess: () => {
+      Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
 
-        setAirlineId(null);
-        setAirlineIdFromParent(null);
-        refetch();
-        reset();
-      }
-    });
+      setAirlineId('');
+      refetch();
+      reset();
+    }
+  });
 
   const airlineDeleteHandler = (id) => {
     // setOpen(true);
@@ -39,7 +36,7 @@ const AirlinesTable = ({
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setAirlineId(id);
-          airlineDeleteMutation(id);
+          deleteMutate(id);
         }
       });
     }
@@ -82,12 +79,12 @@ const AirlinesTable = ({
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <button
-            onClick={() => airlineUpdateHandler(row?.id)}
-            disabled={airlineIdFromParent === row?.id}
+            onClick={() => updateHandler(row?.id)}
+            disabled={id === row?.id}
             className="btn btn-primary shadow btn-xs sharp me-1">
             <i className="fas fa-edit"></i>
           </button>
-          {airlineDeleteLoading && airlineId === row?.id ? (
+          {deleteLoading && airlineId === row?.id ? (
             <Loader />
           ) : (
             <button
@@ -108,13 +105,13 @@ const AirlinesTable = ({
     <>
       <CustomTable
         columns={columns}
-        data={allAirlines?.data}
-        tableLoading={allAirlinesLoading}
+        data={data?.data}
+        tableLoading={dataLoading}
       />
 
       <TablePagination
-        totalPages={allAirlines?.totalPages}
-        totalRecords={allAirlines?.totalRecords}
+        totalPages={data?.totalPages}
+        totalRecords={data?.totalRecords}
       />
     </>
   );

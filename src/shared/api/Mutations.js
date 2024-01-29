@@ -99,7 +99,14 @@ export const usePutMutation = (apiEndPoint, options, ...config) => {
   if (!ctx.baseURL || !ctx.server) return mutationDefault;
 
   return useMutation(
-    (payload) => MutationToaster(ctx.server.put(apiEndPoint, payload, config)),
+    (payload, id) =>
+      MutationToaster(
+        ctx.server.put(
+          id ? `${apiEndPoint}/${id}` : apiEndPoint,
+          payload,
+          config
+        )
+      ),
     { ...options }
   );
 };
@@ -120,7 +127,7 @@ export const useDeleteMutation = (apiEndPoint, options, config = {}) => {
   if (!ctx.baseURL || !ctx.server) return mutationDefault;
 
   return useMutation(
-    (id) => MutationToaster(ctx.server.delete(`${apiEndPoint}/${id}`, config)),
+    (id) => ctx.server.delete(`${apiEndPoint}/${id}`, config),
     {
       ...options
     }
@@ -150,4 +157,3 @@ export const usePostFileMutation = (apiEndPoint, options = {}, config) => {
     }
   );
 };
-

@@ -1,9 +1,6 @@
 import React from 'react';
 import { HotelPropertiesSetupComp } from '../components/Properties';
 
-const HotelPropertiesSetup = () => {
-  return <HotelPropertiesSetupComp />;
-};
+const HotelPropertiesSetup = () => <HotelPropertiesSetupComp />;
 
 export default HotelPropertiesSetup;
-

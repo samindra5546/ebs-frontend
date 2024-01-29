@@ -15,13 +15,13 @@ import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 import PaymentMethodDraggableItem from './PaymentMethodDraggableItem';
 
 const PaymentMethodTable = ({
-  allPaymentMethods,
+  data,
   size,
-  allPaymentMethodLoading,
+  dataLoading,
   refetch,
   reset,
-  paymentMethodId: paymentMethodIdFromParent,
-  setPaymentMethodId: setPaymentMethodIdfromParent
+  id,
+  setId
 }) => {
   const [paymentMethodId, setPaymentMethodId] = useState('');
 
@@ -34,7 +34,6 @@ const PaymentMethodTable = ({
       refetch();
       reset();
       setPaymentMethodId('');
-      setPaymentMethodIdfromParent('');
     }
   });
   const paymentMethodDeleteHandler = (id) => {
@@ -64,15 +63,11 @@ const PaymentMethodTable = ({
       return;
     }
 
-    const targetIndex = allPaymentMethods?.data?.findIndex(
-      (e) => e.id === over?.id
-    );
-    const activeIndex = allPaymentMethods?.data?.findIndex(
-      (e) => e.id === active?.id
-    );
+    const targetIndex = data?.data?.findIndex((e) => e.id === over?.id);
+    const activeIndex = data?.data?.findIndex((e) => e.id === active?.id);
 
     const payload = {
-      reOrderList: allPaymentMethods?.data?.map((item, index) => {
+      reOrderList: data?.data?.map((item, index) => {
         let priority = index + 1;
 
         if (index === activeIndex) {
@@ -143,7 +138,7 @@ const PaymentMethodTable = ({
           </tr>
         </thead>
 
-        {allPaymentMethodLoading || reorderLoading ? (
+        {dataLoading || reorderLoading ? (
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
@@ -151,16 +146,16 @@ const PaymentMethodTable = ({
               collisionDetection={closestCenter}
               onDragEnd={handleDragEnd}>
               <SortableContext
-                items={allPaymentMethods?.data ?? []}
+                items={data?.data ?? []}
                 strategy={verticalListSortingStrategy}>
-                {allPaymentMethods?.data?.map((paymentMethod = {}, i) => (
+                {data?.data?.map((paymentMethod = {}, i) => (
                   <PaymentMethodDraggableItem
                     i={i}
                     key={i}
                     paymentMethod={paymentMethod}
-                    paymentMethodUpdateHandler={setPaymentMethodIdfromParent}
+                    paymentMethodUpdateHandler={setId}
                     paymentMethodDeleteHandler={paymentMethodDeleteHandler}
-                    paymentMethodIdFromParent={paymentMethodIdFromParent}
+                    paymentMethodIdFromParent={id}
                   />
                 ))}
               </SortableContext>

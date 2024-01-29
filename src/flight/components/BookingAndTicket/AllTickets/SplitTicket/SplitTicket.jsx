@@ -36,12 +36,22 @@ const SplitTicket = () => {
             .required('Next action is required'),
           invoiceIds: yup
             .array()
-            .when('nextAction', ([value], schema) =>
-              value !== 2
+            .when('nextAction', (nextAction, schema) =>
+              nextAction !== 2
                 ? schema.notRequired()
                 : schema.min(1, 'Invoice IDs are required')
             )
-            .transform((p) => p?.map((item) => item?.id)),
+            .transform((p) => p?.map((item) => item?.id))
+            .test({
+              name: 'defaultInvoiceCannotCoExistWithOtherInvoices',
+              message: 'Default invoice cannot co-exist with other invoices',
+              test: (value, context) => {
+                if (context?.parent?.nextAction === 2) {
+                  return !(value?.includes(0) && value?.length > 1);
+                }
+                return true;
+              }
+            }),
           passengersInfoSplitETicket: yup
             .array()
             .of(

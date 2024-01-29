@@ -73,7 +73,11 @@ const VisaBookingSetup = () => {
       searchText: debouncedInquirySearchTerm
     }
   );
-  const { data: selectedInquiry, isLoading: isSelectedInquiry } = useGetQuery(
+  const {
+    data: selectedInquiry,
+    isLoading: isSelectedInquiry,
+    refetch: inquiryNumDataRefetch
+  } = useGetQuery(
     ['inquiry-number', inquiryNum],
     '/visaBooking/inquiryNumber/dropDown',
     {
@@ -152,8 +156,9 @@ const VisaBookingSetup = () => {
 
   const { mutate: submitVisaBooking } = usePostMutation('/visaBooking', {
     onSuccess: (data) => {
-      setBookingId(data?.data?.data);
       reset();
+      setBookingId(data?.data?.data);
+      inquiryNumDataRefetch();
     }
   });
 

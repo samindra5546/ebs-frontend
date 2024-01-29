@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
@@ -15,10 +15,10 @@ import TourPageTitle from '../common/TourPageTitle';
 import formatDate from '../common/dateFormatter';
 import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
-  const navigate = useNavigate();
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null);
   const [urlPath, setUrlPath] = useState('');
@@ -185,7 +185,7 @@ const InquirySetup = () => {
 
   const onSubmit = (data) => {
     if (data.inquiryStatus == 4) {
-      setValue('nextReminderDate', moment(null));
+      data.nextReminderDate = null;
     } else {
       const formattedNextReminderDate = moment
         .utc(data?.nextReminderDate || new Date())
@@ -233,18 +233,16 @@ const InquirySetup = () => {
                 <div className="card-header">
                   <h4 className="card-title">Package Inquiry Info</h4>
                   {urlPath && (
-                    <button
-                      className="btn"
-                      onClick={() => {
+                    <CreateOrBackToList
+                      path={
                         urlPath === 'generalInquiry'
-                          ? navigate('/general-inquiry')
+                          ? '/general-inquiry'
                           : urlPath === 'tourPackageInquiry'
-                            ? navigate('/tour-package-inquiry')
-                            : navigate('/inquiry-response');
-                      }}
-                      style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
-                      Back To List
-                    </button>
+                          ? '/tour-package-inquiry'
+                          : '/inquiry-response'
+                      }
+                      type="list"
+                    />
                   )}
                 </div>
 
@@ -427,6 +425,7 @@ const InquirySetup = () => {
                                     </label>
                                     <div className="col-lg-8">
                                       <input
+                                        autoComplete="off"
                                         type="text"
                                         className="form-control border-light"
                                         placeholder="Enter Response"
@@ -460,6 +459,7 @@ const InquirySetup = () => {
 
                                     <div className="col-lg-4">
                                       <CustomDatePicker
+                                        autoComplete="off"
                                         hideLabel
                                         id="nextReminderDate"
                                         name={'nextReminderDate'}

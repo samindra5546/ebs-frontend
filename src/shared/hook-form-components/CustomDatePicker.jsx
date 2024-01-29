@@ -1,8 +1,76 @@
 import moment from 'moment';
-import React from 'react';
+import PropTypes from 'prop-types';
+import React, { useMemo } from 'react';
 import DatePicker from 'react-datepicker';
 import { Controller } from 'react-hook-form';
 import FormLabel from '../components/FormLabel';
+
+/**
+ * CustomDatePicker Component - A customizable date picker component using React Hook Form's Controller and react-datepicker.
+ *
+ * @component
+ *
+ * @example
+ * // Example usage:
+ * <CustomDatePicker
+ *   name="datePicker"
+ *   label="Select Date"
+ *   defaultValue=""
+ *   placeholder="Select a date"
+ *   control={controlInstance}
+ *   isRequired={true}
+ *   showTimeInput={true}
+ *   isRangePicker={false}
+ *   separator="between"
+ *   position="4/8"
+ *   min={new Date('01-01-2000')}
+ *   max={new Date()}
+ * />
+ *
+ * @param {Object}   props - The properties of the CustomDatePicker component.
+ * @param {string}   props.name - The name for the input field.
+ * @param {string}   [props.label=''] - The label for the input field.
+ * @param {Date}     [props.min] - The minimum date allowed in the date picker.
+ * @param {Date}     [props.max] - The maximum date allowed in the date picker.
+ * @param {*}        [props.defaultValue] - The default value for the input field.
+ * @param {string}   [props.placeholder] - The placeholder text for the input field.
+ * @param {import('react-hook-form').Control} props.control - React Hook Form control instance.
+ * @param {boolean}  [props.isRequired=false] - Whether the input is required.
+ * @param {boolean}  [props.hideLabel=false] - Whether to hide the label.
+ * @param {boolean}  [props.inlineLabel=true] - Whether the label should be displayed inline.
+ * @param {boolean}  [props.isRangePicker=false] - Whether it's a range picker.
+ * @param {boolean}  [props.isWithPortal=false] - Whether the date picker should render with a portal.
+ * @param {boolean}  [props.isClearable=false] - Whether the date picker should be clearable.
+ * @param {boolean}  [props.showTimeInput=false] - Whether to show time input in the date picker.
+ * @param {string}   [props.size='medium'] - The size of the date picker ('small', 'medium', 'large').
+ * @param {string}   [props.format='dd MMM, yyyy'] - The format of the displayed date.
+ * @param {string}   [props.position='4/8'] - Position of the component (columns).
+ *
+ * - The position prop specifies the number of columns for label and input field,
+ *   formatted as 'label-columns/input-columns'.
+ *
+ * - Default value is '4/8', meaning 4 columns for the label and 8 columns for the input field.
+ *
+ * Example:
+ * ```js
+ * position="3/9"
+ * // This means 3 columns for the label and 9 columns for the input field.
+ * ```
+ * @param {Separator} [props.separator='between'] - Separator between label and field.
+ *
+ * - The separator value for justifying content.
+ *
+ * - Possible values are: 'start', 'center', 'end', 'between', or 'around'.
+ *
+ * Example:
+ * ```js
+ * separator="start"
+ * ```
+ * // @ts-ignore
+ * @param {...any}   [props.otherProps] - Any additional props that can be passed to the react-datepicker component.
+ *
+ * @returns {JSX.Element} - React component representing the CustomDatePicker.
+ */
 
 const CustomDatePicker = ({
   control,
@@ -10,14 +78,19 @@ const CustomDatePicker = ({
   label = '',
   min,
   max,
+  defaultValue,
   isRequired = false,
   hideLabel = false,
   inlineLabel = true,
-  fieldCls = '',
-  labelCls = '',
-  defaultValue,
-  format = 'dd MMM, yyyy',
+  isRangePicker = false,
+  isWithPortal = false,
+  isClearable = false,
   showTimeInput = false,
+  placeholder = '',
+  size = 'medium',
+  format = 'dd MMM, yyyy',
+  position = '4/8', // 4 columns for label & 8 columns for field
+  separator = 'between',
   ...otherProps
 }) => {
   const today = defaultValue ? new Date(defaultValue) : new Date();
@@ -36,23 +109,48 @@ const CustomDatePicker = ({
     'November',
     'December'
   ];
+  const positionValue = useMemo(() => {
+    const arr = position?.split('/');
+    if (arr.length != 2) {
+      arr[1] = 12 - Number(arr[0]);
+    }
+    return arr;
+  }, [position]);
+
+  const formatDate = (date) => {
+    if (!showTimeInput) {
+      const current = new Date();
+      date.setHours(current.getHours());
+      date.setMinutes(current.getMinutes());
+      date.setSeconds(current.getSeconds());
+    }
+    return moment(date).format('YYYY-MM-DDTHH:mm:ss');
+  };
+
+  const generateDateVal = (date) =>
+    !date ? null : typeof date === 'string' ? new Date(date) : date;
+
+  const handleChange = (date, handler) => {
+    handler(
+      !isRangePicker
+        ? formatDate(date)
+        : [
+            date?.[0] ? formatDate(date[0]) : null,
+            date?.[1] ? formatDate(date[1]) : null
+          ]
+    );
+  };
   return (
-    <div className="row align-items-center">
+    <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
-          className={
-            labelCls ? labelCls : inlineLabel ? 'col-lg-4' : 'col-lg-12'
-          }>
-          <FormLabel title={label} required={isRequired} />
+          className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
+          <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
       <div
         className={
-          fieldCls
-            ? fieldCls
-            : inlineLabel && !hideLabel
-            ? 'col-lg-8'
-            : 'col-lg-12'
+          inlineLabel && !hideLabel ? `col-lg-${positionValue[1]}` : 'col-lg-12'
         }>
         <Controller
           name={name}
@@ -60,14 +158,17 @@ const CustomDatePicker = ({
           defaultValue={defaultValue}
           render={({ field: { value, onChange }, fieldState: { error } }) => {
             return (
-              <div className="customDatePickerWidth">
+              <div className="w-100">
                 <DatePicker
-                  className="form-control w-100"
+                  className="form-control"
                   minDate={min}
                   maxDate={max}
                   dateFormat={format}
                   showTimeInput={showTimeInput}
-                  placeholderText={format}
+                  placeholderText={placeholder ? placeholder : format}
+                  selectsRange={isRangePicker}
+                  withPortal={isWithPortal}
+                  isClearable={isClearable}
                   renderCustomHeader={({ date, changeYear, changeMonth }) => (
                     <div
                       style={{
@@ -99,17 +200,18 @@ const CustomDatePicker = ({
                     </div>
                   )}
                   selected={
-                    value && typeof value == 'string' ? new Date(value) : value
+                    !isRangePicker
+                      ? value && typeof value == 'string'
+                        ? new Date(value)
+                        : value
+                      : null
                   }
-                  onChange={(date) => {
-                    if (!showTimeInput) {
-                      const current = new Date();
-                      date.setHours(current.getHours());
-                      date.setMinutes(current.getMinutes());
-                      date.setSeconds(current.getSeconds());
-                    }
-                    onChange(moment(date).format('YYYY-MM-DDTHH:mm:ss'));
-                  }}
+                  startDate={
+                    !isRangePicker ? null : generateDateVal(value?.[0])
+                  }
+                  endDate={!isRangePicker ? null : generateDateVal(value?.[1])}
+                  onChange={(date) => handleChange(date, onChange)}
+                  value={value}
                   {...otherProps}
                 />
 
@@ -124,6 +226,29 @@ const CustomDatePicker = ({
 };
 
 export default CustomDatePicker;
+
+// prettier-ignore
+CustomDatePicker.propTypes = {
+  name         : PropTypes.string.isRequired,
+  label        : PropTypes.string,
+  min          : PropTypes.instanceOf(Date),
+  max          : PropTypes.instanceOf(Date),
+  defaultValue : PropTypes.any,
+  placeholder  : PropTypes.string,
+  control      : PropTypes.object.isRequired,
+  isRequired   : PropTypes.bool,
+  hideLabel    : PropTypes.bool,
+  inlineLabel  : PropTypes.bool,
+  isRangePicker: PropTypes.bool,
+  isWithPortal : PropTypes.bool,
+  isClearable  : PropTypes.bool,
+  showTimeInput: PropTypes.bool,
+  size         : PropTypes.oneOf(['small', 'medium', 'large']),
+  format       : PropTypes.string,
+  position     : PropTypes.string,
+  separator    : PropTypes.oneOf(['start', 'center', 'end', 'between', 'around']),
+  otherProps   : PropTypes.any
+};
 
 function range(start, end, step) {
   // Initialize an empty array to store the range

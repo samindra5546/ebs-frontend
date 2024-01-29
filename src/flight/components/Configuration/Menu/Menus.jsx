@@ -150,7 +150,7 @@ const Menus = () => {
                     <label
                       className="col-lg-4 col-form-label"
                       htmlFor="val-subModuleId">
-                      Service Name
+                      Submodule Name
                       <span className="text-danger">&nbsp;*</span>
                     </label>
                     <div className="col-lg-6">

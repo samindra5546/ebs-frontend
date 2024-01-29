@@ -8,6 +8,7 @@ export const AppSelectControlled = ({
   items,
   placeholder,
   isRequired,
+  disabled,
   onChange = () => {}
 }) => {
   return (
@@ -29,7 +30,8 @@ export const AppSelectControlled = ({
                 onChange={(e) => {
                   field.onChange(e);
                   onChange(e);
-                }}>
+                }}
+                disabled={disabled}>
                 <option value={0} hidden>
                   {placeholder || 'Select one'}
                 </option>
