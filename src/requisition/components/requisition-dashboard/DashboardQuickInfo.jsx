@@ -5,7 +5,7 @@ import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 function DashboardQuickInfo({ quickItemList }) {
   return (
     <div
-      className='m-3 mx-4'
+      className='m-3 mx-4 mb-0'
       style={{
         maxWidth: 'fit-content'
       }}>
@@ -13,6 +13,8 @@ function DashboardQuickInfo({ quickItemList }) {
         style={{
           border: '1px dashed rgba(0, 0, 0, 0.15)',
           borderRadius: 7,
+          marginBottom: 0,
+          height: 'auto'
         }}
       >
         <Card.Header
@@ -28,7 +30,7 @@ function DashboardQuickInfo({ quickItemList }) {
           </span>
         </Card.Header>
 
-        <Card.Body className='px-3 py-2'>
+        <Card.Body className='px-3 py-2 h-auto'>
           <div className="d-flex flex-column">
             {quickItemList?.map((quickItem) => (
               <div

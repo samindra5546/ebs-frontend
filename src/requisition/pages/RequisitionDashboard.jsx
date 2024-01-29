@@ -6,6 +6,12 @@ import DashboardQuickInfo from '../components/requisition-dashboard/DashboardQui
 import CommonTable from '../../accounting/components/common/CommonTable';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
+import useGET from '../hooks/useGet';
+import { API } from '../api/endpoints';
+import { formatDatewithMonth } from '../../utilities/dateFormatter';
+import { useNavigate } from 'react-router-dom';
+import { REUISITION_UPDATE__ROUTE_PATH } from '../utils/routePathName';
+import entry from 'react-time-picker';
 
 const quickItemList = [
   { id: 1, label: "To be approved", value: '05' },
@@ -14,14 +20,15 @@ const quickItemList = [
 ];
 
 const headings = [
-  { label: 'Date of requisition', className: "", key: 'dateOfRequisition' },
-  { label: 'Requisition ID', className: "", key: 'requisitionId' },
-  { label: 'Requested By', className: "", key: 'requestedBy' },
+  { label: 'Requisition Date', className: "", key: 'requisitionDate', render: (value) => formatDatewithMonth(value) },
+  { label: 'Requisition Code', className: "", key: 'requisitionCode' },
+  { label: 'Requested By', className: "", key: 'requestedUser' },
   { label: 'Department', className: "", key: 'department' },
-  { label: 'Approved By', className: "", key: 'approvedBy' },
+  { label: 'Approved By', className: "", key: 'approvedUser' },
   { label: 'Approver Email', className: "", key: 'approverEmail' },
+  { label: 'In Amount', className: "text-end", key: 'totalAmount' },
   { label: 'Priority', className: "", key: 'priority' },
-  { label: 'In Amount', className: "", key: 'amount' },
+  { label: 'Status', className: "", key: 'status' },
 ];
 
 function RequisitionDashboard() {
@@ -30,6 +37,10 @@ function RequisitionDashboard() {
   // states
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const navigate = useNavigate();
 
   const searchFields = [
     // request id
@@ -118,12 +129,13 @@ function RequisitionDashboard() {
     },
   ];
 
-
   // actions
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
-      handler: () => alert('Edit Clicked'),
+      handler: (item) => navigate(`${REUISITION_UPDATE__ROUTE_PATH}/${item?.id}`, {
+        replace: true
+      }),
       bgColor: 'btn-primary',
       tooltip: 'Edit'
     },
@@ -134,6 +146,16 @@ function RequisitionDashboard() {
       tooltip: 'Delete'
     }
   ];
+
+  // data fetching
+  
+  const {data: allRequisitionData, isLoading: loadingRequisionData, refetch: refetchAllRequisitionData} = useGET({
+    apiEndpoint: API.GET_ALL_REQUISITION__URL,
+    queryParams: {
+      pageSize,
+      pageNumber: pageNo
+    }
+  })
 
   return (
     <Fragment>
@@ -172,10 +194,13 @@ function RequisitionDashboard() {
             <div className="card-body">
               <CommonTable
                 headings={headings}
-                data={[]}
+                data={allRequisitionData?.data}
+                isLoading={loadingRequisionData}
                 actionIcons={actionIcons}
-                page={0}
-                size={0}
+                page={pageNo}
+                size={pageSize}
+                setPage={setPageNo}
+                setSize={setPageSize}
               />
             </div>
           </div>

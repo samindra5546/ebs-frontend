@@ -1,10 +1,30 @@
 import * as yup from 'yup';
 
+const notifySchema = yup.object().shape({
+  value: yup.number().min(1).required("Notify email is required"),
+})
+
+const requisitionDetailsSchema = yup.object().shape({
+  itemDescription: yup.string().required("Item Description is required"),
+  amount: yup.number()
+    .min(1, "Amount must be greater than 0")
+    .transform((value) => (isNaN(value) ? undefined : value))
+    .required("Amount is required")
+})
+
 const RequisitionSchema = yup.object({
   priority: yup.string().required("Priority is required"),
+  requisitionType: yup.string().required("Requisition Type is required"),
   department: yup.string().required("Departement is required"),
+  subject: yup.string().required("Subject is required"),
   requiredDate: yup.date().required("Required Date is required"),
-  approvedDate: yup.date().required("Approved Date is required")
+  approvedBy: yup.object().shape({
+    value: yup.number().required("Approved By is required.")
+  }),
+  notifyTo: yup.array().of(notifySchema)
+  .min(1, 'At least one notify mail is required')
+  .required("Notify mail is required"),
+  requisitionDetails: yup.array().of(requisitionDetailsSchema)
 });
 
 export default RequisitionSchema;
