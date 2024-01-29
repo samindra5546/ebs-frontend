@@ -16,10 +16,12 @@ export const ChildPolicySetup = () => {
   const inputFormRef = useRef(null);
   const [childPolicyId, setChildPolicyId] = useState(null);
   const [currentChildPolicy, setCurrentChildPolicy] = useState({});
-  const [usedPolicyTypeIds, setUsedPolicyTypeIds] = useState(new Map());
-  const fullPayId = 1;
-  const partialPayId = 2;
-  const noPayId = 3;
+  const [usedPolicyTypeIds, setUsedPolicyTypeIds] = useState({});
+  const policyTypeIds = Object.freeze({
+    fullPayId: 1,
+    partialPayId: 2,
+    noPayId: 3
+  });
 
   const cpSchema = yup
     .object({
@@ -45,7 +47,7 @@ export const ChildPolicySetup = () => {
               "Fee must be greater than 0 for Full and Partial Pay",
               function (value) {
                 const policyType = this.parent.policyType;
-                return !(policyType === fullPayId || policyType === partialPayId) || value > 0;
+                return !(policyType === policyTypeIds.fullPayId || policyType === policyTypeIds.partialPayId) || value > 0;
               }
             )
             .test(
@@ -53,7 +55,7 @@ export const ChildPolicySetup = () => {
               "Fee must be 0 for Zero Pay",
               function (value) {
                 const policyType = this.parent.policyType;
-                return !(policyType === noPayId) || value <= 0;
+                return !(policyType === policyTypeIds.noPayId) || value <= 0;
               }
             ),
           ageFrom: yup
@@ -165,27 +167,27 @@ export const ChildPolicySetup = () => {
     });
   }
 
-  const addUsedPolicyId = (index, value) => {
-    setUsedPolicyTypeIds((prevState) => {
-      const map = new Map(prevState);
-      map.set(index, value);
-      return map;
-    });
-  };
-
-  const removeUsedPolicyId = (index) => {
-    setUsedPolicyTypeIds((prevState) => {
-      const map = new Map(prevState);
-      map.delete(index);
-      for (let key of usedPolicyTypeIds.keys()) {
-        if (key > index) {
-          let value = map.get(key);
-          map.delete(key);
-          map.set(key-1, value);
-        }
-      }
-      return map;
-    });
+  const updateUsedPolicyIds = (index, value) => {
+    if (value) {
+      setUsedPolicyTypeIds((prevState) => {
+        return {
+          ...prevState,
+          [index]: value
+        };
+      });
+    } else {
+      setUsedPolicyTypeIds((prevState) => {
+        const newState = { ...prevState };
+        delete newState[index];
+        Object.keys(newState).forEach((key) => {
+          if (parseInt(key) > index) {
+            newState[key - 1] = newState[key];
+            delete newState[key];
+          }
+        });
+        return newState;
+      });
+    }
   };
 
   const setFormValues = (data) => {
@@ -197,7 +199,7 @@ export const ChildPolicySetup = () => {
       policyMethodFields.push(...data.policyMethods);
       policyMethodFields.length = data?.policyMethods?.length;
       data?.policyMethods?.map((item, index) => {
-        addUsedPolicyId(index, item.policyTypeValue);
+        updateUsedPolicyIds(index, item.policyTypeValue);
         setValue(`policyMethods.${index}.policyType`, item.policyTypeValue);
         setValue(`policyMethods.${index}.fee`, item.fee);
         setValue(`policyMethods.${index}.ageFrom`, item.ageFrom);
@@ -319,11 +321,9 @@ export const ChildPolicySetup = () => {
                     append={appendPolicyMethod}
                     remove={removePolicyMethod}
                     policyTypeList={policyTypeList}
+                    policyTypeIds={policyTypeIds}
                     usedPolicyTypeIds={usedPolicyTypeIds}
-                    addUsedPolicyId={addUsedPolicyId}
-                    removeUsedPolicyId={removeUsedPolicyId}
-                    fullPayId={fullPayId}
-                    noPayId={noPayId}
+                    updateUsedPolicyIds={updateUsedPolicyIds}
                   />
                 ))}
               </div>
@@ -346,6 +346,7 @@ export const ChildPolicySetup = () => {
                       reset();
                       clearErrors();
                       setFormValues({});
+                      setUsedPolicyTypeIds({});
                     } else {
                       setFormValues(currentChildPolicy);
                     }

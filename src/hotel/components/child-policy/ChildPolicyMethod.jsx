@@ -12,23 +12,21 @@ export const ChildPolicyMethod = ({
 	remove,
 	trigger,
 	policyTypeList,
+	policyTypeIds,
 	usedPolicyTypeIds,
-	addUsedPolicyId,
-	removeUsedPolicyId,
-	fullPayId,
-	noPayId
+	updateUsedPolicyIds
 }) => {
 	const handlePolicyTypeChange = (e, handler, index) => {
 		handler(e);
 		const selectedPolicyTypeId = parseInt(e.target.value);
-		const isNoPay = selectedPolicyTypeId === noPayId;
+		const isNoPay = selectedPolicyTypeId === policyTypeIds.noPayId;
 
 		if (isNoPay) {
 			clearErrors(`policyMethods.${index}.fee`);
 			setValue(`policyMethods.${index}.fee`, 0);
 		}
 
-		addUsedPolicyId(index, selectedPolicyTypeId);
+		updateUsedPolicyIds(index, selectedPolicyTypeId);
 	};
 
 	return (
@@ -47,8 +45,11 @@ export const ChildPolicyMethod = ({
 								options={policyTypeList}
 								handleChange={(e, handler) => handlePolicyTypeChange(e, handler, index)}
 								isOptionDisabled={(option) => {
-									for (let value of usedPolicyTypeIds.values()) {
-										if (option.value === value && (value === fullPayId || value === noPayId)) return true;
+									for (let value of Object.values(usedPolicyTypeIds)) {
+										if (option.value === value &&
+											(value === policyTypeIds.fullPayId || value === policyTypeIds.noPayId)) {
+											return true;
+										}
 									}
 									return false;
 								}}
@@ -63,7 +64,7 @@ export const ChildPolicyMethod = ({
 								isRequired={true}
 								inlineLabel={false}
 								conditions={{
-									disabled: parseInt(watch(`policyMethods.${index}.policyType`)) === noPayId
+									disabled: parseInt(watch(`policyMethods.${index}.policyType`)) === policyTypeIds.noPayId
 								}}
 							/>
 						</div>
@@ -113,7 +114,7 @@ export const ChildPolicyMethod = ({
 						style={{ padding: '10px' }}
 						onClick={() => {
 							remove(index);
-							removeUsedPolicyId(index);
+							updateUsedPolicyIds(index, null);
 						}}>
 						<span className="fa fa-trash"></span>
 					</button>

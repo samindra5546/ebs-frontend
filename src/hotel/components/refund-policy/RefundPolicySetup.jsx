@@ -16,10 +16,12 @@ export const RefundPolicySetup = () => {
   const inputFormRef = useRef(null);
   const [refundPolicyId, setRefundPolicyId] = useState(null);
   const [currentRefundPolicy, setCurrentRefundPolicy] = useState({});
-  const [usedPolicyTypeIds, setUsedPolicyTypeIds] = useState(new Map());
-  const fullRefundId = 1;
-  const partialRefundId = 2;
-  const noRefundId = 3;
+  const [usedPolicyTypeIds, setUsedPolicyTypeIds] = useState({});
+  const policyTypeIds = Object.freeze({
+    fullRefundId: 1,
+    partialRefundId: 2,
+    noRefundId: 3
+  });
 
   const rpSchema = yup
     .object({
@@ -45,7 +47,7 @@ export const RefundPolicySetup = () => {
               "Must be greater than 0 and less than 100 for Partial Refund",
               function (value) {
                 const policyTypeId = this.parent.policyTypeId;
-                return !(policyTypeId === partialRefundId) || (value > 0 && value < 100);
+                return !(policyTypeId === policyTypeIds.partialRefundId) || (value > 0 && value < 100);
               }
             ),
           priorDaysFrom: yup
@@ -146,27 +148,27 @@ export const RefundPolicySetup = () => {
     });
   }
 
-  const addUsedPolicyId = (index, value) => {
-    setUsedPolicyTypeIds((prevState) => {
-      const map = new Map(prevState);
-      map.set(index, value);
-      return map;
-    });
-  };
-
-  const removeUsedPolicyId = (index) => {
-    setUsedPolicyTypeIds((prevState) => {
-      const map = new Map(prevState);
-      map.delete(index);
-      for (let key of usedPolicyTypeIds.keys()) {
-        if (key > index) {
-          let value = map.get(key);
-          map.delete(key);
-          map.set(key-1, value);
-        }
-      }
-      return map;
-    });
+  const updateUsedPolicyIds = (index, value) => {
+    if (value) {
+      setUsedPolicyTypeIds((prevState) => {
+        return {
+          ...prevState,
+          [index]: value
+        };
+      });
+    } else {
+      setUsedPolicyTypeIds((prevState) => {
+        const newState = { ...prevState };
+        delete newState[index];
+        Object.keys(newState).forEach((key) => {
+          if (parseInt(key) > index) {
+            newState[key - 1] = newState[key];
+            delete newState[key];
+          }
+        });
+        return newState;
+      });
+    }
   };
 
   const setFormValues = (data) => {
@@ -178,7 +180,7 @@ export const RefundPolicySetup = () => {
       policyMethodFields.push(...data.policyDetails);
       policyMethodFields.length = data?.policyDetails?.length;
       data?.policyDetails?.map((item, index) => {
-        addUsedPolicyId(index, item.policyTypeId);
+        updateUsedPolicyIds(index, item.policyTypeId);
         setValue(`policyDetails.${index}.policyTypeId`, item.policyTypeId);
         setValue(`policyDetails.${index}.refundPercentage`, item.refundPercentage);
         setValue(`policyDetails.${index}.priorDaysFrom`, item.priorDaysFrom);
@@ -300,11 +302,9 @@ export const RefundPolicySetup = () => {
                     append={appendPolicyMethod}
                     remove={removePolicyMethod}
                     policyTypeList={policyTypeList}
+                    policyTypeIds={policyTypeIds}
                     usedPolicyTypeIds={usedPolicyTypeIds}
-                    addUsedPolicyId={addUsedPolicyId}
-                    removeUsedPolicyId={removeUsedPolicyId}
-                    fullRefundId={fullRefundId}
-                    noRefundId={noRefundId}
+                    updateUsedPolicyIds={updateUsedPolicyIds}
                   />
                 ))}
               </div>
@@ -327,6 +327,7 @@ export const RefundPolicySetup = () => {
                       reset();
                       clearErrors();
                       setFormValues({});
+                      setUsedPolicyTypeIds({});
                     } else {
                       setFormValues(currentRefundPolicy);
                     }

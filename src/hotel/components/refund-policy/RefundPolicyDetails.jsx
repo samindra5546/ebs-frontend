@@ -11,17 +11,15 @@ export const RefundPolicyDetails = ({
   append,
   remove,
   policyTypeList,
+  policyTypeIds,
   usedPolicyTypeIds,
-  addUsedPolicyId,
-  removeUsedPolicyId,
-  fullRefundId,
-  noRefundId
+  updateUsedPolicyIds
 }) => {
   const handlePolicyTypeChange = (e, handler, index) => {
     handler(e);
     const selectedPolicyTypeId = parseInt(e.target.value);
-    const isFullRefund = selectedPolicyTypeId === fullRefundId;
-    const isNoRefund = selectedPolicyTypeId === noRefundId;
+    const isFullRefund = selectedPolicyTypeId === policyTypeIds.fullRefundId;
+    const isNoRefund = selectedPolicyTypeId === policyTypeIds.noRefundId;
 
     if (isFullRefund || isNoRefund) {
       clearErrors(`policyDetails.${index}.refundPercentage`);
@@ -37,7 +35,7 @@ export const RefundPolicyDetails = ({
       setValue(`policyDetails.${index}.maxAdjustmentDays`, 0);
     }
 
-    addUsedPolicyId(index, selectedPolicyTypeId);
+    updateUsedPolicyIds(index, selectedPolicyTypeId);
   };
 
   return (
@@ -56,8 +54,11 @@ export const RefundPolicyDetails = ({
                 options={policyTypeList}
                 handleChange={(e, handler) => handlePolicyTypeChange(e, handler, index)}
                 isOptionDisabled={(option) => {
-                  for (let value of usedPolicyTypeIds.values()) {
-                    if (option.id === value && (value === fullRefundId || value === noRefundId)) return true;
+                  for (let value of Object.values(usedPolicyTypeIds)) {
+                    if (option.id === value &&
+                      (value === policyTypeIds.fullRefundId || value === policyTypeIds.noRefundId)) {
+                      return true;
+                    }
                   }
                   return false;
                 }}
@@ -73,8 +74,8 @@ export const RefundPolicyDetails = ({
                 inlineLabel={false}
                 conditions={{
                   disabled:
-                    parseInt(watch(`policyDetails.${index}.policyTypeId`)) === noRefundId ||
-                    parseInt(watch(`policyDetails.${index}.policyTypeId`)) === fullRefundId
+                    parseInt(watch(`policyDetails.${index}.policyTypeId`)) === policyTypeIds.noRefundId ||
+                    parseInt(watch(`policyDetails.${index}.policyTypeId`)) === policyTypeIds.fullRefundId
                 }}
               />
             </div>
@@ -126,7 +127,7 @@ export const RefundPolicyDetails = ({
             style={{ padding: '10px' }}
             onClick={() => {
               remove(index);
-              removeUsedPolicyId(index);
+              updateUsedPolicyIds(index, null);
             }}>
             <span className="fa fa-trash"></span>
           </button>
