@@ -6,6 +6,10 @@ import FormLabel from '../components/FormLabel';
 import PropTypes from 'prop-types';
 
 /**
+ * @typedef {'start' | 'center' | 'end' | 'between' | 'around'} Separator
+ */
+
+/**
  * CustomAdvanceSelect Component - A customizable advanced select input component.
  *
  * @component
@@ -53,6 +57,7 @@ import PropTypes from 'prop-types';
  * @param {boolean}  [props.isClearable=true] - Whether the input is clearable.
  * @param {boolean}  [props.isCreatable=false] - Whether new options can be created.
  * @param {boolean}  [props.inlineLabel=true] - Whether the label should be displayed inline.
+ * @param {boolean}  [props.isLabelCenter=true] - Whether the label should be displayed in center position.
  * @param {Object}   [props.customStyles={}] - Additional custom styles for the component.
  * @param {Function} [props.getOptionLabel] - Function to extract the label from an option.
  * @param {Function} [props.getOptionValue] - Function to extract the value from an option.
@@ -60,8 +65,29 @@ import PropTypes from 'prop-types';
  * @param {Function} [props.onCreateOption] - Callback function triggered when a new option is created.
  * @param {Function} [props.onSearch] - Callback function triggered on input search.
  * @param {Function} [props.onBlur] - Callback function triggered on input blur.
- * @param {string}   [props.separator='between'] - Separator between label and field.
+ * @param {Separator}   [props.separator='between'] - Separator between label and field.
+ *
+ * - The separator value for justifying content.
+ *
+ * - Possible values are: 'start', 'center', 'end', 'between', or 'around'.
+ *
+ * Example:
+ * ```js
+ * separator="start"
+ * // This means justify-content-start
+ * ```
  * @param {string}   [props.position='4/8'] - Position of the component (columns).
+ *
+ * - The position prop specifies the number of columns for label and input field,
+ *   formatted as 'label-columns/input-columns'.
+ *
+ * - Default value is '4/8', meaning 4 columns for the label and 8 columns for the input field.
+ *
+ * Example:
+ * ```js
+ * position="3/9"
+ * // This means 3 columns for the label and 9 columns for the input field.
+ * ```
  * @param {...any}   [props.otherProps] - Any other additional props supported by the Select component.
  * @returns {JSX.Element} - React component representing the CustomAdvanceSelect.
  */
@@ -80,6 +106,7 @@ const CustomAdvanceSelect = ({
   isClearable = true,
   isCreatable = false,
   inlineLabel = true,
+  isLabelCenter = false,
   customStyles = {},
   getOptionLabel = (opt) =>
     'label' in opt
@@ -129,7 +156,13 @@ const CustomAdvanceSelect = ({
     <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
-          className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
+          className={
+            inlineLabel
+              ? `col-lg-${positionValue[0]} ${
+                  isLabelCenter ? 'align-self-center' : ''
+                }`
+              : 'col-lg-12'
+          }>
           <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
@@ -251,6 +284,7 @@ CustomAdvanceSelect.propTypes = {
   isClearable   : PropTypes.bool,
   isCreatable   : PropTypes.bool,
   inlineLabel   : PropTypes.bool,
+  isLabelCenter : PropTypes.bool,
   customStyles  : PropTypes.object,
   getOptionLabel: PropTypes.func,
   getOptionValue: PropTypes.func,
@@ -258,7 +292,7 @@ CustomAdvanceSelect.propTypes = {
   onCreateOption: PropTypes.func,
   onSearch      : PropTypes.func,
   onBlur        : PropTypes.func,
-  separator     : PropTypes.string,
+  separator     : PropTypes.oneOf(['start', 'center', 'end', 'between', 'around']),
   position      : PropTypes.string,
   ...PropTypes.any  // Other additional props supported by the Select component
 };

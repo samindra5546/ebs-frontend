@@ -1,17 +1,43 @@
+import PropTypes from 'prop-types';
 import React from 'react';
 import Form from 'react-bootstrap/Form';
 import { Controller } from 'react-hook-form';
 import FormLabel from '../components/FormLabel';
 
 /**
- * onChange
- * @param ({
-            type: "checkbox"
-            prevState: field.value,
-            value: item.value,
-            handler: field.onChange
-          }) 
- * @returns void
+ * CustomTree Component - A customizable tree component using React Hook Form's Controller.
+ *
+ * @component
+ *
+ * @example
+ * // Example usage:
+ * <CustomTree
+ *   name="treeInput"
+ *   control={controlInstance}
+ *   defaultValue={null}
+ *   options={[
+ *     { label: "Option 1", value: 1, checked: true },
+ *     { label: "Option 2", value: 2, checked: false }
+ *   ]}
+ *   type="checkbox"
+ *   hideLabel={false}
+ *   label="Select Options"
+ *   isRequired={true}
+ *   isShowAsGroupName={false}
+ *   onChange={handleTreeChange}
+ * />
+ *
+ * @param {Object}   props - The properties of the CustomTree component.
+ * @param {string}   props.name - The name for the input field.
+ * @param {Object}   props.control - React Hook Form control instance.
+ * @param {Array}    [props.defaultValue=null] - The default value for the input field.
+ * @param {Array}    [props.options=[]] - The array of options for the tree component.
+ * @param {string}   [props.type='checkbox'] - The type of tree component ('checkbox' | 'radio' | 'switch').
+ * @param {boolean}  [props.hideLabel=false] - Whether to hide the label.
+ * @param {string}   [props.label=''] - The label for the tree component.
+ * @param {boolean}  [props.isRequired=false] - Whether the input is required.
+ * @param {boolean}  [props.isShowAsGroupName=false] - Whether to show options as a group name.
+ * @param {Function} [props.onChange] - Callback function triggered on tree component change.
  */
 
 const CustomTree = ({
@@ -109,6 +135,26 @@ const CustomTree = ({
 };
 
 export default CustomTree;
+
+// prettier-ignore
+CustomTree.propTypes = {
+  name             : PropTypes.string.isRequired,
+  control          : PropTypes.object.isRequired,
+  defaultValue     : PropTypes.array,
+  options          : PropTypes.arrayOf(
+    PropTypes.shape({
+      label        : PropTypes.string.isRequired,
+      value        : PropTypes.any,
+      checked      : PropTypes.bool.isRequired
+    })
+  ),
+  type             : PropTypes.oneOf(['checkbox', 'radio', 'switch']),
+  hideLabel        : PropTypes.bool,
+  label            : PropTypes.string,
+  isRequired       : PropTypes.bool,
+  isShowAsGroupName: PropTypes.bool,
+  onChange         : PropTypes.func
+};
 
 const SingleOption = ({
   name,

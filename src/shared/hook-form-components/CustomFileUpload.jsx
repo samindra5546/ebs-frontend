@@ -43,8 +43,31 @@ import { sizeOfFile } from '../utils/helperUtils';
  * @param {boolean} [props.isRequired=false] - Whether the input is required.
  * @param {boolean} [props.isDisableIndex=false] - Whether to disable the index.
  * @param {Function} [props.trigger=() => {}] - Trigger function to be called on file changes.
- * @param {string} [props.position='4/8'] - Position of the component (columns).
- * @param {string} [props.separator='between'] - Separator between label and field.
+ * @param {Separator}   [props.separator='between'] - Separator between label and field.
+ *
+ * - The separator value for justifying content.
+ *
+ * - Possible values are: 'start', 'center', 'end', 'between', or 'around'.
+ *
+ * Example:
+ * ```js
+ * separator="start"
+ * // This means justify-content-start
+ * ```
+ * @param {string}   [props.position='4/8'] - Position of the component (columns).
+ *
+ * - The position prop specifies the number of columns for label and input field,
+ *   formatted as 'label-columns/input-columns'.
+ *
+ * - Default value is '4/8', meaning 4 columns for the label and 8 columns for the input field.
+ *
+ * Example:
+ * ```js
+ * position="3/9"
+ * // This means 3 columns for the label and 9 columns for the input field.
+ * ```
+ *
+ * @returns {JSX.Element} - React component representing the CustomFileUpload.
  */
 
 const CustomFileUpload = ({
@@ -194,6 +217,6 @@ CustomFileUpload.propTypes = {
   isDisableIndex : PropTypes.bool,
   trigger        : PropTypes.func,
   position       : PropTypes.string,
-  separator      : PropTypes.string,
+  separator      : PropTypes.oneOf(['start', 'center', 'end', 'between', 'around']),
 };
 
