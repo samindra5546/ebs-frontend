@@ -19,6 +19,7 @@ function RequisitionCreation() {
   const { id: rId } = useParams();
 
   const [requisitionId, setRequisitionId] = useState(rId)
+  const [editReqId, setEditReqId] = useState(requisitionId);
 
   const { data: requisitionDropdownData } = useGET({
     apiEndpoint: `${API.GET_REQUISITION_DROPDOWN__URL}`,
@@ -51,7 +52,6 @@ function RequisitionCreation() {
     apiEndpoint: `${API.GET_REQUISITION__URL}/${requisitionId}`,
     // isEnable: requisitionId ? true : false
   })
-console.log('id: ', requisitionId);
 
   const users = userDropdownData?.data?.map((user) => ({
     ...user,
@@ -184,6 +184,7 @@ console.log('id: ', requisitionId);
               requisitionData={requisitionData?.data} requisitionDropdownList={requisitionDropdownList}
               usersList={users}
               setRequisitionId={setRequisitionId}
+              setEditReqId={setEditReqId}
             />
           </div>
 

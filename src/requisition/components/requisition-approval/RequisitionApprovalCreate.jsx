@@ -383,7 +383,7 @@ function RequisitionApprovalCreate({ formFields }) {
                       name={`totalAmount`}
                       control={control}
                       disabled={true}
-                      value={"99000323344"}
+                      value={"0"}
                     />
                   </td>
 
