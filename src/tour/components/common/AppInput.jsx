@@ -3,6 +3,7 @@ export const AppInput = ({
   label,
   onChange,
   isRequired,
+  disabled = false,
   name,
   twoColumns, // this makes the input to span two columns with proper appearance
   register,
@@ -25,6 +26,7 @@ export const AppInput = ({
           name={name}
           placeholder={placeholder}
           {...(register && name && register(name, { onChange }))}
+          disabled={disabled}
         />
         {errors && <p className="text-danger m-0">{errors?.[name]?.message}</p>}
       </div>
