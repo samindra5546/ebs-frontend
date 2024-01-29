@@ -5,6 +5,10 @@ import FormLabel from '../components/FormLabel';
 import { numberFormat } from '../utils/numberFormat';
 
 /**
+ * @typedef {'start' | 'center' | 'end' | 'between' | 'around'} Separator
+ */
+
+/**
  * CustomInput Component - A customizable input component using React Hook Form's Controller.
  *
  * @component
@@ -44,8 +48,31 @@ import { numberFormat } from '../utils/numberFormat';
  * @param {boolean}  [props.isFormattedValue=false] - Whether the input value is formatted (e.g., number formatting).
  * @param {boolean}  [props.inlineLabel=true] - Whether the label should be displayed inline.
  * @param {boolean}  [props.isNumberLeftAlign=false] - Whether numbers should be left-aligned in the input field.
- * @param {string}   [props.separator='between'] - Separator between label and field.
+ * @param {Separator}   [props.separator='between'] - Separator between label and field.
+ *
+ * - The separator value for justifying content.
+ *
+ * - Possible values are: 'start', 'center', 'end', 'between', or 'around'.
+ *
+ * Example:
+ * ```js
+ * separator="start"
+ * // This means justify-content-start
+ * ```
  * @param {string}   [props.position='4/8'] - Position of the component (columns).
+ *
+ * - The position prop specifies the number of columns for label and input field,
+ *   formatted as 'label-columns/input-columns'.
+ *
+ * - Default value is '4/8', meaning 4 columns for the label and 8 columns for the input field.
+ *
+ * Example:
+ * ```js
+ * position="3/9"
+ * // This means 3 columns for the label and 9 columns for the input field.
+ * ```
+ *
+ * @returns {JSX.Element} - React component representing the CustomInput.
  */
 
 const CustomInput = ({
@@ -160,7 +187,7 @@ CustomInput.propTypes = {
   isFormattedValue : PropTypes.bool,
   inlineLabel      : PropTypes.bool,
   isNumberLeftAlign: PropTypes.bool,
-  separator        : PropTypes.string,
+  separator        : PropTypes.oneOf(['start', 'center', 'end', 'between', 'around']),
   position         : PropTypes.string,
 };
 

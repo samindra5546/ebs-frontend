@@ -257,13 +257,14 @@ const GroupFareInquiryRequestResponse = () => {
       label: 'Next Reminder Date',
       required:
         watch('inquiryResponseDto.inquiryStatus') !==
-          `${INQUIRY_CLOSED_STATUS}` ||
-        watch('inquiryResponseDto.inquiryStatus') !==
-          `${INQUIRY_DECLINED_STATUS}`,
+        `${INQUIRY_CLOSED_STATUS}`,
       controller: DatePickerController,
       inputProps: {
         min: getCurrentDate(),
-        max: watch('journeyDate')
+        max: watch('journeyDate'),
+        readOnly:
+          watch('inquiryResponseDto.inquiryStatus') ===
+          `${INQUIRY_CLOSED_STATUS}`
       }
     },
     {
