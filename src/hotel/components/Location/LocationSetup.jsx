@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Button } from 'react-bootstrap';
 import {
   CustomCheck,
   CustomInput,
@@ -24,7 +23,18 @@ const LocationSetup = () => {
 
   const [countryId, setCountryId] = useState(state?.country?.id ?? '');
   const [locationId, setLocationId] = useState('');
-  const [currentValue, setCurrentValue] = useState({});
+  const [currentValue, setCurrentValue] = useState({
+    locationName: '',
+    description: '',
+    locationMapLink: '',
+    localLanguage: '',
+    weather: '',
+    latitude: '',
+    longitude: '',
+    countryId: '',
+    cityId: '',
+    isActive: true
+  });
 
   //country api
   const { data: countryResponse } = useGetQuery(
@@ -46,11 +56,7 @@ const LocationSetup = () => {
     usePutMutation(`/location/${state ? state?.id : locationId}`);
 
   //city api
-  const {
-    data: cityResponse,
-    refetch: cityRefetch,
-    isLoading: cityIsLoading
-  } = useGetQuery(
+  const { data: cityResponse, isLoading: cityIsLoading } = useGetQuery(
     [`city + ${countryId}`],
     `/location/cityDropdown?countryId=${countryId}`,
     {
@@ -62,25 +68,13 @@ const LocationSetup = () => {
     register,
     handleSubmit,
     control,
-    getValues,
     watch,
     reset,
     formState: { errors },
     setValue
   } = useForm({
     mode: 'all',
-    defaultValues: {
-      locationName: '',
-      description: '',
-      locationMapLink: '',
-      localLanguage: '',
-      weather: '',
-      latitude: '',
-      longitude: '',
-      countryId: '',
-      cityId: '',
-      isActive: true
-    },
+    defaultValues: { currentValue },
     resolver: yupResolver(HotelLocationSchema)
   });
 
@@ -114,6 +108,7 @@ const LocationSetup = () => {
 
   //onSubmit
   const onSubmit = (value) => {
+    console.log({ value });
     {
       state || locationId
         ? locationUpdateMutate(value)
@@ -121,6 +116,9 @@ const LocationSetup = () => {
     }
     setCurrentValue(value);
   };
+
+  // console.log({ state, locationId, currentValue });
+  console.log({ currentValue });
 
   return (
     <div>
@@ -263,13 +261,10 @@ const LocationSetup = () => {
         <div className="">
           <CustomSubmitComponent
             onSave={handleSubmit}
-            state={state}
-            rowId={locationId}
+            updateMood={state ? state : locationId}
+            // updateHandler={() => updateHandler(currentValue)}
             loading={locationUpdateLoading || locationSaveLoading}
-            currentValue={currentValue}
-            onReset={() =>
-              state || locationId ? updateHandler(currentValue) : reset()
-            }
+            onReset={reset}
           />
         </div>
       </form>

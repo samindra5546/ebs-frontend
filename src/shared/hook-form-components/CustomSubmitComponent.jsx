@@ -2,25 +2,20 @@ import React from 'react';
 import { Button } from 'react-bootstrap';
 
 const CustomSubmitComponent = ({
-  onSave,
   onReset,
   loading,
-  state,
-  rowId,
-  currentValue
+  updateMood,
+  updateHandler
 }) => {
-  const handleSaveOrUpdate = () => {
-    onSave();
-  };
+  console.log({ updateMood });
   return (
     <div className="d-flex justify-content-end gap-2">
       <Button
         variant="secondary"
         disabled={loading}
         type="submit"
-        className="px-5"
-        onClick={handleSaveOrUpdate}>
-        {state || rowId
+        className="px-5">
+        {updateMood
           ? loading
             ? 'Updating'
             : 'Update'
@@ -37,8 +32,8 @@ const CustomSubmitComponent = ({
           fontWeight: 'bold'
         }}
         variant="secondary"
-        type="button"
-        onClick={onReset}
+        onClick={updateHandler}
+        type="reset"
         className="px-5">
         Reset
       </Button>
