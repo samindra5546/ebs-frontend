@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
 
 export const PolicyTypeTableRows = ({
   index,
@@ -10,12 +9,9 @@ export const PolicyTypeTableRows = ({
   errors,
   append,
   setValue,
-  cleanErrors
+  cleanErrors,
+  policyTypes
 }) => {
-  const { data: policyTypes } = useTourQuery(
-    ['policyTypes'],
-    '/refundPolicies/policyTypes'
-  );
   const policyTypeId = useWatch({
     control,
     name: `policyMethods.${index}.policyTypeId`,
@@ -100,12 +96,30 @@ export const PolicyTypeTableRows = ({
                 }`}
                 id={`policyMethods.${index}.policyTypeId`}
                 name={`policyMethods.${index}.policyTypeId`}
-                {...field}>
+                {...field}
+                // onChange={(e) => {
+                //   field.onChange(e);
+                //   const refundPolicyTypeId = parseInt(e.target.value);
+
+                //   if (refundPolicyTypeId != 2) {
+                //     // Disabling the items for id 1 and 3
+                //     if (Array.isArray(policyTypes)) {
+                //       setPolicyTypes?.((prev) =>
+                //         prev.map((policyType) =>
+                //           policyType.id === refundPolicyTypeId
+                //             ? { ...policyType, disabled: true }
+                //             : policyType
+                //         )
+                //       );
+                //     }
+                //   }
+                // }}
+              >
                 <option value={0} hidden>
                   Select one
                 </option>
-                {policyTypes?.map(({ id, name }) => (
-                  <option value={id} key={id}>
+                {policyTypes?.map(({ id, name, disabled }) => (
+                  <option value={id} key={id} disabled={disabled}>
                     {name}
                   </option>
                 ))}
