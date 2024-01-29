@@ -30,7 +30,7 @@ const AuthorizedOutlet = () => {
       </Helmet>
       <NavigationPanels />
       <div className="content-body">
-        <div className="container-fluid">
+        <div className="container-fluid main-content-scroll">
           <div className="outlet-container">
             <motion.div
               key={pathname}

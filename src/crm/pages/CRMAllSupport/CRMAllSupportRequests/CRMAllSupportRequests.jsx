@@ -14,7 +14,7 @@ const CRMAllSupportRequests = () => {
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
-  const [advanceSearchQuery, setAdvanceSearchQuery] = useState({});
+  const [advanceSearchQuery, setAdvanceSearchQuery] = useState('');
 
   const {
     data: { data: allSupportRequestData = {} } = {},
