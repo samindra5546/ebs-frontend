@@ -23,7 +23,7 @@ const ReissueReport = () => {
   const [apiUrl, setApiUrl] = useState('');
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType) => {
+  const reportDonwloadhandler = (downloadType, apiUrl) => {
     downloadExcelCsvFileGet({
       apiEndoint: `/api/Report/GetReissueReportExport?Type=${downloadType}&${apiUrl}`,
       fileName: 'ReIssueReport',
