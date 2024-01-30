@@ -1,26 +1,38 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect, useRef, useState } from 'react'
-import { useFieldArray, useForm } from 'react-hook-form'
+import React, { Fragment, useEffect, useRef, useState } from 'react';
+import { useFieldArray, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import MyJoditEditor from '../../../tour/components/hook-form-components/MyJoditEditor';
-import { useLocation } from 'react-router-dom'
-import { ChildPolicyMethod } from './ChildPolicyMethod'
-import FormLabel from '../../../shared/components/FormLabel'
-import PageTitle from '../../../shared/components/Pagetitle'
-import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations'
+import { useLocation } from 'react-router-dom';
+import { ChildPolicyMethod } from './ChildPolicyMethod';
+import FormLabel from '../../../shared/components/FormLabel';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 import { CustomInput, CustomCheck } from '../../../shared/hook-form-components';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
 export const ChildPolicySetup = () => {
   const {state} = useLocation();
   const inputFormRef = useRef(null);
-  const [childPolicyId, setChildPolicyId] = useState(null);
-  const [currentChildPolicy, setCurrentChildPolicy] = useState({});
   const [usedPolicyTypeIds, setUsedPolicyTypeIds] = useState({});
+
   const policyTypeIds = Object.freeze({
     fullPayId: 1,
     partialPayId: 2,
     noPayId: 3
+  });
+
+  const [formValues, setFormValues] = useState(state ? state : {
+    id: null,
+    name: '',
+    description: '',
+    isActive: true,
+    policyMethods: [{
+      policyTypeId: null,
+      fee: 0,
+      ageFrom: 0,
+      ageTo: 0
+    }]
   });
 
   const cpSchema = yup
@@ -34,7 +46,7 @@ export const ChildPolicySetup = () => {
       isActive: yup.boolean(),
       policyMethods: yup.array().of(
         yup.object().shape({
-          policyType: yup
+          policyTypeId: yup
             .number()
             .typeError("Must be a valid type")
             .required("Policy type is required"),
@@ -46,7 +58,7 @@ export const ChildPolicySetup = () => {
               "full-or-partial-pay",
               "Fee must be greater than 0 for Full and Partial Pay",
               function (value) {
-                const policyType = this.parent.policyType;
+                const policyType = this.parent.policyTypeId;
                 return !(policyType === policyTypeIds.fullPayId || policyType === policyTypeIds.partialPayId) || value > 0;
               }
             )
@@ -54,7 +66,7 @@ export const ChildPolicySetup = () => {
               "zero-pay",
               "Fee must be 0 for Zero Pay",
               function (value) {
-                const policyType = this.parent.policyType;
+                const policyType = this.parent.policyTypeId;
                 return !(policyType === policyTypeIds.noPayId) || value <= 0;
               }
             ),
@@ -100,14 +112,7 @@ export const ChildPolicySetup = () => {
     formState: { errors }
   } = useForm({
     mode: 'all',
-    defaultValues: {
-      policyMethods: [{
-        policyType: '',
-        fee: 0,
-        ageFrom: 0,
-        ageTo: 0
-      }]
-    },
+    defaultValues: formValues,
     resolver: yupResolver(cpSchema)
   });
 
@@ -125,47 +130,25 @@ export const ChildPolicySetup = () => {
     `/childPolicies/policyTypes`
   );
 
-  const { mutate: cpCreateMutate } = usePostMutation(`/childPolicies`, {
+  const { mutate: cpCreateMutate } = usePostMutation('/childPolicies', {
     onSuccess: (response) => {
-      const data = response?.data?.data;
-      setFormValues(data);
-      setCurrentChildPolicy(data);
-      setChildPolicyId(data.id);
+      setFormValues(response?.data?.data);
     }
   });
 
-  const { mutate: cpUpdateMutate } = usePutMutation(
-    `/childPolicies/${childPolicyId}`,
-    {
-      onSuccess: (response) => {
-        const data = response?.data?.data;
-        setFormValues(data);
-        setCurrentChildPolicy(data);
-      }
+  const { mutate: cpUpdateMutate } = usePutMutation('/childPolicies', {
+    onSuccess: (response) => {
+      setFormValues(response?.data?.data);
     }
-  );
+  });
 
   const onSubmit = (data) => {
-    if (!childPolicyId) {
+    if (!data.id) {
       cpCreateMutate(data);
     } else {
-      cpUpdateMutate(data);
+      cpUpdateMutate(data, data.id);
     }
   };
-
-  const populateInputFields = (data) => {
-    setFormValues(data);
-    setChildPolicyId(data?.id);
-    setCurrentChildPolicy(data);
-    scrollToFormHead();
-  }
-
-  const scrollToFormHead = () => {
-    window.scrollTo({
-      behavior: 'smooth',
-      top: inputFormRef.current?.offsetTop
-    });
-  }
 
   const updateUsedPolicyIds = (index, value) => {
     if (value) {
@@ -190,27 +173,20 @@ export const ChildPolicySetup = () => {
     }
   };
 
-  const setFormValues = (data) => {
-    clearErrors();
-    setValue('name', data?.name);
-    setValue('description', data?.description);
-    setValue('isActive', data?.isActive);
-    if (data?.policyMethods?.length > 0) {
-      policyMethodFields.push(...data.policyMethods);
-      policyMethodFields.length = data?.policyMethods?.length;
-      data?.policyMethods?.map((item, index) => {
-        updateUsedPolicyIds(index, item.policyTypeValue);
-        setValue(`policyMethods.${index}.policyType`, item.policyTypeValue);
-        setValue(`policyMethods.${index}.fee`, item.fee);
-        setValue(`policyMethods.${index}.ageFrom`, item.ageFrom);
-        setValue(`policyMethods.${index}.ageTo`, item.ageTo);
-      });
-    }
-  };
+  const resetUsedPolicyIds = (data) => {
+    const initialUsedPolicyIds = {};
+    data?.policyMethods?.map((item, index) => {
+      initialUsedPolicyIds[index] = item.policyTypeId
+    });
+    setUsedPolicyTypeIds(initialUsedPolicyIds);
+  }
 
   useEffect(() => {
     if (state) {
-      populateInputFields(state);
+      setFormValues(prevState => ({...prevState, ...state}));
+      state?.policyMethods?.map((item, index) => {
+        updateUsedPolicyIds(index, item.policyTypeId);
+      });
     }
   }, [state, policyTypeList]);
 
@@ -236,8 +212,6 @@ export const ChildPolicySetup = () => {
 
       <form
         className="form-valide"
-        action="#"
-        method="post"
         onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
           <div className="col-lg-12">
@@ -336,20 +310,14 @@ export const ChildPolicySetup = () => {
             <div className='form-group p-0'>
               <div className='col-lg-12 p-0 text-end'>
                 <button type='submit' className='btn btn-secondary me-3'>
-                  {!childPolicyId ? 'Save Policy' : 'Update Policy'}
+                  {!formValues.id ? 'Save Policy' : 'Update Policy'}
                 </button>
                 <button
                   type='button'
                   className='btn btn-outline-secondary me-3'
                   onClick={() => {
-                    if (!childPolicyId) {
-                      reset();
-                      clearErrors();
-                      setFormValues({});
-                      setUsedPolicyTypeIds({});
-                    } else {
-                      setFormValues(currentChildPolicy);
-                    }
+                    reset(formValues);
+                    resetUsedPolicyIds(formValues);
                   }}>
                   Reset
                 </button>

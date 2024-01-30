@@ -1,12 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { Fragment, useEffect, useRef, useState } from 'react'
-import { useFieldArray, useForm } from 'react-hook-form'
+import React, { Fragment, useEffect, useRef, useState } from 'react';
+import { useFieldArray, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import MyJoditEditor from '../../../tour/components/hook-form-components/MyJoditEditor';
-import { useLocation } from 'react-router-dom'
-import FormLabel from '../../../shared/components/FormLabel'
-import PageTitle from '../../../shared/components/Pagetitle'
-import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations'
+import { useLocation } from 'react-router-dom';
+import FormLabel from '../../../shared/components/FormLabel';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 import { RefundPolicyDetails } from './RefundPolicyDetails';
 import { CustomInput, CustomCheck } from '../../../shared/hook-form-components';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
@@ -14,13 +14,26 @@ import { CreateOrBackToList } from '../../../shared/components/table/CustomTable
 export const RefundPolicySetup = () => {
   const {state} = useLocation();
   const inputFormRef = useRef(null);
-  const [refundPolicyId, setRefundPolicyId] = useState(null);
-  const [currentRefundPolicy, setCurrentRefundPolicy] = useState({});
   const [usedPolicyTypeIds, setUsedPolicyTypeIds] = useState({});
+
   const policyTypeIds = Object.freeze({
     fullRefundId: 1,
     partialRefundId: 2,
     noRefundId: 3
+  });
+
+  const [formValues, setFormValues] = useState(state ? state : {
+    id: null,
+    name: '',
+    description: '',
+    isActive: true,
+    policyDetails: [{
+      policyTypeId: null,
+      refundPercentage: 0,
+      priorDaysFrom: 0,
+      priorDaysTo: 0,
+      maxAdjustmentDays: 0
+    }]
   });
 
   const rpSchema = yup
@@ -80,15 +93,7 @@ export const RefundPolicySetup = () => {
     formState: { errors }
   } = useForm({
     mode: 'all',
-    defaultValues: {
-      policyDetails: [{
-        policyTypeId: '',
-        refundPercentage: 0,
-        priorDaysFrom: 0,
-        priorDaysTo: 0,
-        maxAdjustmentDays: 0
-      }]
-    },
+    defaultValues: formValues,
     resolver: yupResolver(rpSchema)
   });
 
@@ -106,47 +111,25 @@ export const RefundPolicySetup = () => {
     `/refundPolicies/policyTypes`
   );
 
-  const { mutate: rpCreateMutate } = usePostMutation(`/refundPolicies`, {
+  const { mutate: rpCreateMutate } = usePostMutation('/refundPolicies', {
     onSuccess: (response) => {
-      const data = response?.data?.data;
-      setFormValues(data);
-      setCurrentRefundPolicy(data);
-      setRefundPolicyId(data.id);
+      setFormValues(response?.data?.data);
     }
   });
 
-  const { mutate: rpUpdateMutate } = usePutMutation(
-    `/refundPolicies/${refundPolicyId}`,
-    {
-      onSuccess: (response) => {
-        const data = response?.data?.data;
-        setFormValues(data);
-        setCurrentRefundPolicy(data);
-      }
+  const { mutate: rpUpdateMutate } = usePutMutation('/refundPolicies', {
+    onSuccess: (response) => {
+      setFormValues(response?.data?.data);
     }
-  );
+  });
 
   const onSubmit = (data) => {
-    if (!refundPolicyId) {
+    if (!data.id) {
       rpCreateMutate(data);
     } else {
-      rpUpdateMutate(data);
+      rpUpdateMutate(data, data.id);
     }
   };
-
-  const populateInputFields = (data) => {
-    setFormValues(data);
-    setRefundPolicyId(data?.id);
-    setCurrentRefundPolicy(data);
-    scrollToFormHead();
-  }
-
-  const scrollToFormHead = () => {
-    window.scrollTo({
-      behavior: 'smooth',
-      top: inputFormRef.current?.offsetTop
-    });
-  }
 
   const updateUsedPolicyIds = (index, value) => {
     if (value) {
@@ -171,28 +154,20 @@ export const RefundPolicySetup = () => {
     }
   };
 
-  const setFormValues = (data) => {
-    clearErrors();
-    setValue('name', data?.name);
-    setValue('description', data?.description);
-    setValue('isActive', data?.isActive);
-    if (data?.policyDetails?.length > 0) {
-      policyMethodFields.push(...data.policyDetails);
-      policyMethodFields.length = data?.policyDetails?.length;
-      data?.policyDetails?.map((item, index) => {
-        updateUsedPolicyIds(index, item.policyTypeId);
-        setValue(`policyDetails.${index}.policyTypeId`, item.policyTypeId);
-        setValue(`policyDetails.${index}.refundPercentage`, item.refundPercentage);
-        setValue(`policyDetails.${index}.priorDaysFrom`, item.priorDaysFrom);
-        setValue(`policyDetails.${index}.priorDaysTo`, item.priorDaysTo);
-        setValue(`policyDetails.${index}.maxAdjustmentDays`, item.maxAdjustmentDays);
-      });
-    }
-  };
+  const resetUsedPolicyIds = (data) => {
+    const initialUsedPolicyIds = {};
+    data?.policyDetails?.map((item, index) => {
+      initialUsedPolicyIds[index] = item.policyTypeId
+    });
+    setUsedPolicyTypeIds(initialUsedPolicyIds);
+  }
 
   useEffect(() => {
     if (state) {
-      populateInputFields(state);
+      setFormValues(prevState => ({...prevState, ...state}));
+      state?.policyDetails?.map((item, index) => {
+        updateUsedPolicyIds(index, item.policyTypeId);
+      });
     }
   }, [state, policyTypeList]);
 
@@ -218,8 +193,6 @@ export const RefundPolicySetup = () => {
 
       <form
         className="form-valide"
-        action="#"
-        method="post"
         onSubmit={handleSubmit(onSubmit)}>
         <div className="row">
           <div className="col-lg-12">
@@ -317,20 +290,14 @@ export const RefundPolicySetup = () => {
             <div className='form-group p-0'>
               <div className='col-lg-12 p-0 text-end'>
                 <button type='submit' className='btn btn-secondary me-3'>
-                  {!refundPolicyId ? 'Save Policy' : 'Update Policy'}
+                  {!formValues.id ? 'Save Policy' : 'Update Policy'}
                 </button>
                 <button
                   type='button'
                   className='btn btn-outline-secondary me-3'
                   onClick={() => {
-                    if (!refundPolicyId) {
-                      reset();
-                      clearErrors();
-                      setFormValues({});
-                      setUsedPolicyTypeIds({});
-                    } else {
-                      setFormValues(currentRefundPolicy);
-                    }
+                    reset(formValues);
+                    resetUsedPolicyIds(formValues);
                   }}>
                   Reset
                 </button>

@@ -13,7 +13,7 @@ import { CustomTable } from '../../../shared/components/table/CustomTable'
 import { useGetQuery } from '../../../shared/api/Mutations'
 
 export const ChildPolicyListComponent = () => {
-  const { data = [], isLoading, refetch } = useGetQuery(
+  const { data, isLoading, refetch } = useGetQuery(
     ['hotel_child_policy_list'],
     `/childPolicies`
   );

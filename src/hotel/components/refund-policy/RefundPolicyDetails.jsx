@@ -53,15 +53,12 @@ export const RefundPolicyDetails = ({
                 inlineLabel={false}
                 options={policyTypeList}
                 handleChange={(e, handler) => handlePolicyTypeChange(e, handler, index)}
-                isOptionDisabled={(option) => {
-                  for (let value of Object.values(usedPolicyTypeIds)) {
-                    if (option.id === value &&
-                      (value === policyTypeIds.fullRefundId || value === policyTypeIds.noRefundId)) {
-                      return true;
-                    }
-                  }
-                  return false;
-                }}
+                isOptionDisabled={(option) =>
+                  Object.values(usedPolicyTypeIds).find(
+                    (value) => option.id === value &&
+                      (value === policyTypeIds.fullRefundId ||
+                        value === policyTypeIds.noRefundId)) != undefined
+                }
               />
             </div>
             <div className="col-lg-3 col-md-6 mb-3">
@@ -117,7 +114,13 @@ export const RefundPolicyDetails = ({
             type="button"
             className="btn btn-sm btn-success mb-3"
             style={{ padding: '10px' }}
-            onClick={() => append({}, { shouldFocus: false })}>
+            onClick={() => append({
+              policyTypeId: null,
+              refundPercentage: 0,
+              priorDaysFrom: 0,
+              priorDaysTo: 0,
+              maxAdjustmentDays: 0
+            }, { shouldFocus: false })}>
             <span className="fa fa-plus-circle"></span>
           </button>
           <button

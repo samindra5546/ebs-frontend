@@ -36,7 +36,7 @@ export const ChildPolicyMethod = ({
 					<div className="row">
 						<div className="col-lg-3 col-md-6 mb-3">
 							<CustomSelect
-								name={`policyMethods.${index}.policyType`}
+								name={`policyMethods.${index}.policyTypeId`}
 								control={control}
 								placeholder="Select One..."
 								label="Policy Type"
@@ -44,15 +44,12 @@ export const ChildPolicyMethod = ({
 								inlineLabel={false}
 								options={policyTypeList}
 								handleChange={(e, handler) => handlePolicyTypeChange(e, handler, index)}
-								isOptionDisabled={(option) => {
-									for (let value of Object.values(usedPolicyTypeIds)) {
-										if (option.value === value &&
-											(value === policyTypeIds.fullPayId || value === policyTypeIds.noPayId)) {
-											return true;
-										}
-									}
-									return false;
-								}}
+								isOptionDisabled={(option) =>
+									Object.values(usedPolicyTypeIds).find(
+										(value) => option.value === value &&
+											(value === policyTypeIds.fullPayId ||
+												value === policyTypeIds.noPayId)) != undefined
+								}
 							/>
 						</div>
 						<div className="col-lg-3 col-md-6 mb-3">
@@ -64,7 +61,7 @@ export const ChildPolicyMethod = ({
 								isRequired={true}
 								inlineLabel={false}
 								conditions={{
-									disabled: parseInt(watch(`policyMethods.${index}.policyType`)) === policyTypeIds.noPayId
+									disabled: parseInt(watch(`policyMethods.${index}.policyTypeId`)) === policyTypeIds.noPayId
 								}}
 							/>
 						</div>
@@ -104,7 +101,12 @@ export const ChildPolicyMethod = ({
 						type="button"
 						className="btn btn-sm btn-success mb-3"
 						style={{ padding: '10px' }}
-						onClick={() => append({}, { shouldFocus: false })}>
+						onClick={() => append({
+							policyTypeId: null,
+							fee: 0,
+							ageFrom: 0,
+							ageTo: 0
+						}, { shouldFocus: false })}>
 						<span className="fa fa-plus-circle"></span>
 					</button>
 					<button
