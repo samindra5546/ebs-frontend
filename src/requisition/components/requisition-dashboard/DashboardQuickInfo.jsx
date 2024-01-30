@@ -9,7 +9,8 @@ function DashboardQuickInfo({ statusData }) {
     <div
       className='m-3 mx-4 mb-0'
       style={{
-        maxWidth: 'fit-content'
+        minWidth: 200,
+        maxWidth: 'max-content'
       }}>
       <Card
         style={{
