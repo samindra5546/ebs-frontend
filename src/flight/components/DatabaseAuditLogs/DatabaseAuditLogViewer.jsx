@@ -13,6 +13,19 @@ const getParsedData = (jsonData) => {
   }
 };
 
+const getBgColorClass = (logName) => {
+  const logNameLower = logName?.toLowerCase();
+  if (logNameLower?.includes('insert')) {
+    return 'insert-background';
+  } else if (logNameLower?.includes('update')) {
+    return 'update-background';
+  } else if (logNameLower?.includes('delete')) {
+    return 'delete-background';
+  } else {
+    return '';
+  }
+};
+
 const DatabaseAuditLogViewer = ({
   logData = {},
   activeAccordionTabs,
@@ -30,7 +43,7 @@ const DatabaseAuditLogViewer = ({
               <Accordion.Item
                 eventKey={idx + 1}
                 key={log.id}
-                className="log-accordion-item">
+                className={`log-accordion-item ${getBgColorClass(log?.auditAction)}`}>
                 <Accordion.Header
                   onClick={() =>
                     setActiveAccordionTabs((prev = []) =>

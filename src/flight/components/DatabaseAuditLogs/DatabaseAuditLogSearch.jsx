@@ -22,7 +22,12 @@ const DatabaseAuditLogSearch = ({
   const searchSchema = yup
     .object()
     .shape({
-      TableName: yup.string().trim().required('Table name required')
+      TableName: yup.string().trim().required('Table name required'),
+      TablePrimaryKey: yup
+        .number()
+        .transform((p, o) => (o === '' ? null : p))
+        .positive('Must be greater than 0')
+        .notRequired()
     })
     .required();
 
@@ -89,6 +94,13 @@ const DatabaseAuditLogSearch = ({
         isClearable: true,
         options: userOptions,
         isLoading: isUserOptionsLoading
+      }
+    },
+    {
+      name: 'TablePrimaryKey',
+      label: 'Primary Key',
+      inputProps: {
+        type: 'number'
       }
     }
   ];
