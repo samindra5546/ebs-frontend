@@ -49,7 +49,9 @@ export const VisaServiceCreationStepTwo = ({
     mutate: coutryWiseVisaUpdateMutate,
     isLoading: countryWiseVisaUpdateLoading
   } = useVisaPut(`/countryWiseVisaService/${updatedServiceId}`, {
-    onSuccess: (response) => {}
+    onSuccess: () => {
+      prevStep();
+    }
   });
 
   const onSubmit = (data) => {
@@ -57,9 +59,11 @@ export const VisaServiceCreationStepTwo = ({
 
     const { inheritFrom, ...newObj } = dataObj;
 
-    !state
-      ? !countryWiseVisaPostLoading && coutryWiseVisaPostMutate(newObj)
-      : !countryWiseVisaUpdateLoading && coutryWiseVisaUpdateMutate(newObj);
+    if (!state) {
+      coutryWiseVisaPostMutate(newObj);
+    } else {
+      coutryWiseVisaUpdateMutate(newObj);
+    }
   };
 
   useEffect(() => {

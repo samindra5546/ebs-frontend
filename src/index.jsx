@@ -7,6 +7,7 @@ import App from './App';
 import ThemeContext from './context/ThemeContext';
 import UserProvider from './context/UserProvider';
 import flightQueryClient from './flight/helpers/flightQueryClient';
+import './utilities/encryptionInterceptorInjection';
 import './utilities/tokenInterceptorInjection';
 import './scss/main.scss';
 

@@ -77,7 +77,14 @@ const TicketImportByPNR = () => {
           ? schema.min(1, 'Invoice IDs are required')
           : schema.notRequired()
       )
-      .transform((p) => p?.map((item) => item?.id)),
+      .transform((p) => p?.map((item) => item?.id))
+      .test({
+        name: 'defaultInvoiceCannotCoExistWithOtherInvoices',
+        message: 'Default invoice cannot co-exist with other invoices',
+        test: (value) => {
+          return !(value?.includes(0) && value?.length > 1);
+        }
+      }),
     passengerDetails: yup
       .array()
       .of(
