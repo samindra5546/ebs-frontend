@@ -183,7 +183,7 @@ const PaymentSummaryReport = () => {
             setApiUrl={setQueryFilters}
           />
         </div>
-        {allPaymentData?.data?.length && queryFilters && (
+        {allPaymentData?.data && queryFilters && (
           <div className="card-body">
             <CustomTable
               columns={tableColumns}

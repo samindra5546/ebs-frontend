@@ -1,6 +1,6 @@
 import moment from 'moment';
 import React, { useEffect } from 'react';
-import { FaFilter } from 'react-icons/fa';
+import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import * as yup from 'yup';
 import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
@@ -114,7 +114,7 @@ const PaymentAdvanceFilter = ({
 
         <div className="form-group d-flex gap-2">
           <button type="submit" className="btn btn-primary px-3" name="view">
-            <FaFilter style={{ fontSize: '10px', marginTop: -3 }} /> Filter
+            <FaEye style={{ fontSize: '16px', marginTop: -3 }} /> View
           </button>
           <button type="submit" name="excel" className="btn btn-success px-3">
             <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} /> Excel
