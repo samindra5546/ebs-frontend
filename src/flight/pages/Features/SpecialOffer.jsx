@@ -28,7 +28,6 @@ const SpecialOffers = () => {
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [singleSpecialOffers, setSpecialOffers] = useState('');
 
   const {
     isLoading: allSpecialOffersLoading,
@@ -143,10 +142,7 @@ const SpecialOffers = () => {
     .required();
 
   //getting Single Data
-  const {
-    data: { data: specialOffersSingleData = {} } = {},
-    refetch: specialOffersSingleRefetch
-  } = useQuery(
+  const { refetch: specialOffersSingleRefetch } = useQuery(
     [`/api/SpecialOffer/Get/${specialOffersId}`],
 
     {
@@ -183,28 +179,19 @@ const SpecialOffers = () => {
       refetch();
       reset();
       setSpecialOffersId('');
-      setSpecialOffers('');
     }
   });
 
   // special offers submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    control,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(
-      specialOffersId
-        ? specialoffers_update_schema
-        : specialoffers_create_schema
-    )
-  });
+  const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
+    useForm({
+      mode: 'all',
+      resolver: yupResolver(
+        specialOffersId
+          ? specialoffers_update_schema
+          : specialoffers_create_schema
+      )
+    });
 
   const onSubmit = (data) => {
     const formData = new FormData();
@@ -231,7 +218,6 @@ const SpecialOffers = () => {
   };
   // special offers update handler
   const specialOffersUpdateHandler = (data) => {
-    setSpecialOffers(data);
     setSpecialOffersId(data?.id);
     clearErrors();
     setValue('name', data.name);
