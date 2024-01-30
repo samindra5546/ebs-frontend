@@ -12,6 +12,11 @@ import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
+import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 
 const SpecialOffers = () => {
   const [specialOffersId, setSpecialOffersId] = useState('');
@@ -23,7 +28,6 @@ const SpecialOffers = () => {
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-  const [singleSpecialOffers, setSpecialOffers] = useState('');
 
   const {
     isLoading: allSpecialOffersLoading,
@@ -84,7 +88,11 @@ const SpecialOffers = () => {
         .required(),
       webUrl: yup
         .string()
-        .url('Enter a valid web url')
+        .matches(
+          /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
+          'Enter correct url!'
+        )
+        .max(2000, 'Web url should be less than 2000 characters')
         .required('Web url required'),
       image: yup
         .mixed()
@@ -112,7 +120,11 @@ const SpecialOffers = () => {
         .required(),
       webUrl: yup
         .string()
-        .url('Enter a valid web url')
+        .matches(
+          /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
+          'Enter correct url!'
+        )
+        .max(2000, 'Web url should be less than 2000 characters')
         .required('Web url required'),
       image: yup.lazy((value) => {
         if (typeof value === 'object') {
@@ -130,10 +142,7 @@ const SpecialOffers = () => {
     .required();
 
   //getting Single Data
-  const {
-    data: { data: specialOffersSingleData = {} } = {},
-    refetch: specialOffersSingleRefetch
-  } = useQuery(
+  const { refetch: specialOffersSingleRefetch } = useQuery(
     [`/api/SpecialOffer/Get/${specialOffersId}`],
 
     {
@@ -160,35 +169,29 @@ const SpecialOffers = () => {
     });
 
   // special offers update mutation
-  const { mutate: specialOffersUpdateMutate } = useFlightUpdate({
+  const {
+    mutate: specialOffersUpdateMutate,
+    isLoading: specialOffersUpdateLoading
+  } = useFlightUpdate({
     endpoint: '/api/SpecialOffer/Update',
     isMultiPart: true,
     onSuccess: () => {
       refetch();
       reset();
       setSpecialOffersId('');
-      setSpecialOffers('');
     }
   });
 
   // special offers submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    control,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(
-      specialOffersId
-        ? specialoffers_update_schema
-        : specialoffers_create_schema
-    )
-  });
+  const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
+    useForm({
+      mode: 'all',
+      resolver: yupResolver(
+        specialOffersId
+          ? specialoffers_update_schema
+          : specialoffers_create_schema
+      )
+    });
 
   const onSubmit = (data) => {
     const formData = new FormData();
@@ -215,7 +218,6 @@ const SpecialOffers = () => {
   };
   // special offers update handler
   const specialOffersUpdateHandler = (data) => {
-    setSpecialOffers(data);
     setSpecialOffersId(data?.id);
     clearErrors();
     setValue('name', data.name);
@@ -232,6 +234,75 @@ const SpecialOffers = () => {
       top: inputFormRef.current?.offsetTop
     });
   };
+
+  const formInputs = [
+    {
+      name: 'name',
+      label: 'Name',
+      required: true
+    },
+    {
+      name: 'isTrending',
+      label: 'Is Trending',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes'
+      }
+    },
+    {
+      name: 'platformType',
+      label: 'Platform Type',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: platformTypes
+      }
+    },
+
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active'
+      }
+    },
+    {
+      name: 'serviceCode',
+      label: 'Service',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: serviceCodes
+      }
+    },
+    {
+      name: 'webUrl',
+      label: 'Web URL',
+      type: 'url',
+      required: true
+    },
+    {
+      name: 'image',
+      label: 'Image',
+      required: true,
+      controller: ImageDropzone,
+      inputProps: {
+        lengthInfo: `(Recommended size: Width: ${SpecialOfferImageWidth}px X Height: ${SpecialOfferImageHeight}px)`,
+        aspectRatioInfo: 6 / 2,
+        registerName: 'image'
+      }
+    },
+    {
+      name: 'description',
+      label: 'Description',
+      required: true,
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 2
+      }
+    }
+  ];
 
   return (
     <Fragment>
@@ -253,249 +324,22 @@ const SpecialOffers = () => {
             <div className="card-body">
               <div className="form-validation">
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      {/* Special Offers Name */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-company-name">
-                          Special Offers Name
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-company-name"
-                            name="val-company-name"
-                            placeholder="Enter hot deals name"
-                            {...register('name')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Platform Types */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-organization-name">
-                          Platform Types
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-platform"
-                            name="val-platform"
-                            defaultValue={singleSpecialOffers.platformType}
-                            {...register('platformType')}>
-                            <option value={''} hidden>
-                              Please select platform type
-                            </option>
-                            {platformTypes?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.platformType?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
 
-                      {/* Service Code */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-serviceCode">
-                          Service Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-serviceCode"
-                            name="val-serviceCode"
-                            defaultValue={specialOffersSingleData.serviceCode}
-                            {...register('serviceCode')}>
-                            <option value={''} hidden>
-                              Please select service code
-                            </option>
-                            {serviceCodes?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.serviceCode?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* is trending  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isTrending">
-                          Is Trending
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              defaultChecked
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id="isTrending"
-                              {...register('isTrending')}
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="isTrending">
-                              Yes
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                      {/* status  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isActive">
-                          Status
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              defaultChecked
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id="isActive"
-                              {...register('isActive')}
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="isTrending">
-                              Active
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* Web URL */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-web-url">
-                          Web URL
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="url"
-                            className="form-control"
-                            id="val-web-url"
-                            name="val-web-url"
-                            placeholder="Enter web URL"
-                            {...register('webUrl')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.webUrl?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Description */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-description">
-                          Description
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <textarea
-                            className="form-txtarea form-control"
-                            id="val-description"
-                            name="val-description"
-                            rows="3"
-                            placeholder="Type description here..."
-                            {...register('description')}></textarea>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.description?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* image  */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Image
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-7">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Recommended size: Width: ${SpecialOfferImageWidth}px X Height: ${SpecialOfferImageHeight}px)`}
-                            aspectRatioInfo={6 / 2}
-                            registerName={'image'}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* action  */}
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!specialOffersId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={specialOffersLoading}>
-                              {specialOffersLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button type="submit" className="btn btn-primary">
-                              Update
-                            </button>
-                          )}
-                          {specialOffersId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                specialOffersSingleRefetch();
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setSpecialOffersId('');
-                            }}
-                            className="btn btn-danger">
-                            {specialOffersId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <SimpleFormActions
+                    onFormReset={() => {
+                      reset();
+                      setSpecialOffersId('');
+                    }}
+                    onUpdateReset={() => specialOffersSingleRefetch()}
+                    isUpdating={specialOffersId}
+                    isLoading={
+                      specialOffersLoading || specialOffersUpdateLoading
+                    }
+                  />
                 </form>
               </div>
             </div>
@@ -516,8 +360,8 @@ const SpecialOffers = () => {
                 size={size}
                 setSize={setSize}
                 refetch={refetch}
-                specialOffersId={specialOffersId}
-                setSpecialOffersId={setSpecialOffersId}
+                id={specialOffersId}
+                setId={setSpecialOffersId}
               />
             </div>
           </div>
@@ -528,4 +372,3 @@ const SpecialOffers = () => {
 };
 
 export default SpecialOffers;
-

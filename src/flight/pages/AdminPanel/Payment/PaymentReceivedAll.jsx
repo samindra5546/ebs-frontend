@@ -62,7 +62,8 @@ const PaymentReceivedAll = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: paymentDateOptionData,
-        isClearable: true
+        isClearable: false,
+        defaultValue: 2
       }
     },
     {
