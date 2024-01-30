@@ -1,18 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
+import moment from 'moment';
 import React, { useState } from 'react';
-import { dateFormatter } from '../../../../utilities/dateFormatter';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
-import PageTitle from '../../../components/SharedLayouts/PageTitle';
-import FilterFormBuilder from '../../../../common/components/FormComponents/FilterFormBuilder';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import { dateFormatter } from '../../../../utilities/dateFormatter';
 import CustomTable from '../../../components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../components/Common/TableComponents/TablePagination';
-import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { downloadExcelCsvFile } from '../../../helpers/downloadExelCsvFile';
-import ExcelCsvDownloadIcon from '../../../../common/components/DownloadCompoents/ExcelCsvDownloadIcon';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import ReportFilter from '../../Reports/ReportFilter';
 
 const PaymentSummaryReport = () => {
-  const [queryFilters, setQueryFilters] = useState('serviceId=0');
+  const [queryFilters, setQueryFilters] = useState('');
   const { page, size, rollbackPageByRecords } = useUrlPagination();
 
   const { data: { data: allServices = [] } = {} } = useQuery([
@@ -22,17 +22,26 @@ const PaymentSummaryReport = () => {
     '/api/PaymentReceive/GetDropdownForPaymentStatus'
   ]);
 
-  const keyValuePairs = queryFilters.split('&');
-  const resultObject = {};
-  keyValuePairs.forEach((pair) => {
-    const [key, value] = pair.split('=');
-    resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
-  });
-
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType) => {
+  const reportDonwloadhandler = (downloadType, searchQuery) => {
+    const keyValuePairs = searchQuery.split('&');
+    const resultObject = {};
+    keyValuePairs.forEach((pair) => {
+      const [key, value] = pair.split('=');
+      resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
+    });
+    const finalObject = {
+      ...resultObject,
+      fromDate: moment(resultObject.fromDate, 'YYYY-MM-DD HH:mm').format(
+        'YYYY-MM-DDTHH:mm:ss.SSS'
+      ),
+      toDate: moment(resultObject.toDate, 'YYYY-MM-DD HH:mm').format(
+        'YYYY-MM-DDTHH:mm:ss.SSS'
+      )
+    };
+
     downloadExcelCsvFile({
-      payload: { ...resultObject, type: downloadType },
+      payload: { ...finalObject, type: downloadType },
       apiEndoint: '/api/Report/GetPaymentSummaryReportNExport',
       fileName: 'PaymentSummaryReport',
       type: downloadType
@@ -74,7 +83,7 @@ const PaymentSummaryReport = () => {
     },
     {
       field: 'netInvoiceAmount',
-      headerName: 'totalServiceAmount'
+      headerName: 'Total Service Amount'
     },
     {
       field: 'totalPaidAmount',
@@ -82,11 +91,11 @@ const PaymentSummaryReport = () => {
     },
     {
       field: 'totalDueAmount',
-      headerName: 'totalDue'
+      headerName: 'Total Due'
     },
     {
       field: 'totalSupplierCost',
-      headerName: 'supplierPayment'
+      headerName: 'Supplier Payment'
     },
     {
       field: 'grossMargin'
@@ -98,6 +107,24 @@ const PaymentSummaryReport = () => {
   ];
 
   const searchFields = [
+    {
+      name: 'fromDate',
+      label: 'From Date (Booking)',
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        required: true
+      }
+    },
+    {
+      name: 'toDate',
+      label: 'To Date (Boooking)',
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        required: true
+      }
+    },
     {
       label: 'Select Service',
       name: 'serviceId',
@@ -115,25 +142,7 @@ const PaymentSummaryReport = () => {
       }
     },
     {
-      name: 'fromDate',
-      headerName: 'From Date (Booking)',
-      controller: DatePickerController,
-      inputProps: {
-        required: true,
-        dateOnly: true
-      }
-    },
-    {
-      name: 'toDate',
-      headerName: 'To Date (Boooking)',
-      controller: DatePickerController,
-      inputProps: {
-        required: true,
-        dateOnly: true
-      }
-    },
-    {
-      name: 'BookingStatus',
+      name: 'paymentStatus',
       controller: ReactSelectInputController,
       inputProps: {
         options: allStatus,
@@ -143,7 +152,7 @@ const PaymentSummaryReport = () => {
   ];
 
   const {
-    data: { data: allCodPaymentData = {} } = {},
+    data: { data: allPaymentData = {} } = {},
     isLoading: allCodPaymentLoading
   } = useQuery(
     [
@@ -151,6 +160,7 @@ const PaymentSummaryReport = () => {
       queryFilters
     ],
     {
+      enabled: !!queryFilters,
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       }
@@ -163,29 +173,30 @@ const PaymentSummaryReport = () => {
 
       <div className="card">
         <div className="card-header d-block">
-          <div className="d-flex justify-content-between gap-2">
-            <h4 className="card-title">Payment Summary Report</h4>
-            <ExcelCsvDownloadIcon onDownloadHandler={reportDonwloadhandler} />
-          </div>
-          <FilterFormBuilder
-            show={true}
-            searchFields={searchFields}
-            setQueryFilters={setQueryFilters}
-          />
+          <h4 className="card-title">Payment Summary Report</h4>
         </div>
-
         <div className="card-body">
-          <CustomTable
-            columns={tableColumns}
-            data={allCodPaymentData?.data}
-            tableLoading={allCodPaymentLoading}
-          />
-
-          <TablePagination
-            totalPages={allCodPaymentData?.totalPages}
-            totalRecords={allCodPaymentData?.totalRecords}
+          <ReportFilter
+            searchFields={searchFields}
+            reportDonwloadhandler={reportDonwloadhandler}
+            apiUrl={queryFilters}
+            setApiUrl={setQueryFilters}
           />
         </div>
+        {allPaymentData?.data?.length && queryFilters && (
+          <div className="card-body">
+            <CustomTable
+              columns={tableColumns}
+              data={allPaymentData?.data}
+              tableLoading={allCodPaymentLoading}
+            />
+
+            <TablePagination
+              totalPages={allPaymentData?.totalPages}
+              totalRecords={allPaymentData?.totalRecords}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
