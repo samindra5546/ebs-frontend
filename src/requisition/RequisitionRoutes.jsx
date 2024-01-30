@@ -15,11 +15,15 @@ const RequisitionRoutes = [
     element: <RequisitionCreation />,
   },
   {
-    path: `${REQUISITION_UPDATE__ROUTE_PATH}/:id`,
+    path: `${REQUISITION_CREATION__ROUTE_PATH}/:id`,
     element: <RequisitionCreation />
   },
   {
     path: REQUISITION_APPROVAL__ROUTE_PATH,
+    element: <RequisitionApproval />
+  },
+  {
+    path: `${REQUISITION_APPROVAL__ROUTE_PATH}/:id`,
     element: <RequisitionApproval />
   },
 ]

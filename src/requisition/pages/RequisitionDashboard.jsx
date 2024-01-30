@@ -167,19 +167,33 @@ function RequisitionDashboard() {
       dataLabel: 'name',
       dataValue: 'id'
     },
-    // from date
+    // required from date
     {
       label: "Required From Date",
-      name: "RequiredDateFrom",
+      name: "requiredDateFrom",
       type: 'date',
       placeholder: "Select Required Form Date"
     },
-    // to date
+    // required to date
     {
       label: "Required To Date",
-      name: "RequiredDateTo",
+      name: "requiredDateTo",
       type: 'date',
       placeholder: "Select Required To Date"
+    },
+    // requisition from date
+    {
+      label: "Requisition From Date",
+      name: "createdDateFrom",
+      type: 'date',
+      placeholder: "Select Requisition Form Date"
+    },
+    // requisition to date
+    {
+      label: "Requisition To Date",
+      name: "createdDateTo",
+      type: 'date',
+      placeholder: "Select Requisition To Date"
     },
   ];
 
@@ -187,7 +201,7 @@ function RequisitionDashboard() {
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
-      handler: (item) => navigate(`${REQUISITION_UPDATE__ROUTE_PATH}/${item?.id}`, {
+      handler: (item) => navigate(`${REQUISITION_CREATION__ROUTE_PATH}/${item?.id}`, {
         replace: true
       }),
       bgColor: 'btn-primary',
@@ -196,8 +210,8 @@ function RequisitionDashboard() {
     },
     {
       icon: <MdApproval color="white" size={16} />, // approved icon
-      handler: () => navigate(`${REQUISITION_APPROVAL__ROUTE_PATH}`),
-      bgColor: 'btn-primary',
+      handler: (item) => navigate(`${REQUISITION_APPROVAL__ROUTE_PATH}/${item?.id}`),
+      bgColor: 'btn-success',
       tooltip: 'Approved',
       disableHandler: (item) => {
         if (item?.status?.toString() === 'Pending') {

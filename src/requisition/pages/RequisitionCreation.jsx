@@ -5,8 +5,9 @@ import CommonCardHeader from '../../accounting/components/common/CommonCardHeade
 import RequisitionCreateOrUpdate from '../components/requisition-creation/RequisitionCreateOrUpdate';
 import useGET from '../hooks/useGet';
 import { API } from '../api/endpoints';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useUserContext } from './../../context/UserProvider';
+import { REQUISITION_CREATION__ROUTE_PATH } from '../utils/routePathName';
 
 const {
   REQUISITION_TITLE__TXT,
@@ -20,6 +21,8 @@ function RequisitionCreation() {
 
   const [requisitionId, setRequisitionId] = useState(rId)
   const [editReqId, setEditReqId] = useState(requisitionId);
+
+  const navigate = useNavigate();
 
   const { data: requisitionDropdownData } = useGET({
     apiEndpoint: `${API.GET_REQUISITION_DROPDOWN__URL}`,
@@ -36,7 +39,8 @@ function RequisitionCreation() {
     }
   })
 
-  const { data: requisitionPriorityData } = useGET({ apiEndpoint: API.GET_REQUISITION_PRIORITY_DROPDOWN__URL,
+  const { data: requisitionPriorityData } = useGET({
+    apiEndpoint: API.GET_REQUISITION_PRIORITY_DROPDOWN__URL,
   });
 
   const { data: requisitionTypeData } = useGET({ apiEndpoint: API.GET_REQUISITION_TYPE_DROPDOWN__URL });
@@ -167,15 +171,9 @@ function RequisitionCreation() {
             <CommonCardHeader
               title={requisitionId
                 ? REQUISITION_UPDATE__TXT : REQUISITION_CREATION__TXT}
-            // handleAdd={handleAddBtn}
-            // handleClose={handleCloseBtn}
-            // setSearchLayout={setSearchLayout}
-            // searchlayout={searchlayout}
-            // showfilter
-            // addbtn={addbtn}
-            // handleExport={handleExport}
-            // enableExport
-            // excelIsLoading={excelLoading}
+              handleAdd={() => navigate(REQUISITION_CREATION__ROUTE_PATH)}
+              disabledAdd={requisitionId ? false : true}
+              disabledFilter={true}
             />
 
             <RequisitionCreateOrUpdate

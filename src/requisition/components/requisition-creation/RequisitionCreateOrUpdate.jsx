@@ -132,7 +132,7 @@ export default function RequisitionCreateOrUpdate({
       try {
         const requisitionInputData = {
           id: data?.id,
-          requisitionCode: data?.requisitionCode?.[0]?.id,
+          requisitionCode: data?.requisitionCode?.[0]?.code,
           requisitionDate: data?.requisitionDate,
           requisitionType: requisitionType,
           subject: data?.subject,

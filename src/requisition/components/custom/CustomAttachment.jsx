@@ -50,7 +50,8 @@ const CustomAttachment = ({
   aspectRatioInfo,
   registerName,
   multiple,
-  savedFiles
+  savedFiles,
+  disableClearAddBtn = false
 }) => {
   let prevFiles;
 
@@ -106,7 +107,12 @@ const CustomAttachment = ({
                   }
                 })}>
                 <input {...getInputProps()} />
-                {!value ? (
+                
+                {console.log('val: ', value)}
+                {console.log('dis btn: ', disableClearAddBtn)}
+                {console.log('saved files: ', savedFiles?.length)}
+
+                {((!value) || (savedFiles?.length === 0)) ? (
                   <div className="dropzone__selector">
                     <p className="text-primary ">
                       Drag and drop your image/pdf here...
@@ -178,18 +184,30 @@ const CustomAttachment = ({
 
                 {/* previews_files */}
                 {savedFiles?.length > 0
-                  ? savedFiles?.map((sFile) => (
-                    <img
+                  ? savedFiles?.map((sFile) => {
+                    if (sFile?.filePath?.endsWith('.pdf')) {
+                      return (<embed
+                      key={sFile.filePath}
+                        className='pdf-loading position-relative img-sizing'
+                        src={`${sFile?.baseUrl}/${sFile?.filePath}`}
+                        style={{aspectRatio: aspectRatioInfo}}
+                        type="application/pdf"
+                      />)
+                    }
+
+                    return (<img
                       key={sFile?.id}
                       className='position-relative img-sizing'
                       src={`${sFile?.baseUrl}/${sFile?.filePath}`}
                       alt={sFile?.createdDate}
                       style={{ aspectRatio: aspectRatioInfo }}
-                    />))
+                    />)
+                  })
                   : null}
 
                 {/* clear all  */}
                 {
+                  !disableClearAddBtn ? 
                   (value || savedFiles?.length > 0) && (
                     <button
                       type='button'
@@ -202,10 +220,11 @@ const CustomAttachment = ({
                       Clear All
                       {/* <i className="material-icons">close</i> */}
                     </button>
-                  )
+                  ) : null
                 }
                 {/* add more */}
                 {
+                  !disableClearAddBtn ?
                   (value || savedFiles?.length > 0) && (
                     <button
                       type='button'
@@ -217,7 +236,7 @@ const CustomAttachment = ({
                     >
                       Add More
                     </button>
-                  )
+                  ) : null
                 }
               </div>
             )}
