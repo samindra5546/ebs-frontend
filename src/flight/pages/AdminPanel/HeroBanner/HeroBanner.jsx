@@ -194,6 +194,18 @@ const HeroBanner = () => {
       label: 'Header Sub Text',
       required: true
     },
+
+    {
+      name: 'image',
+      label: 'Hero Banner Image',
+      required: true,
+      controller: ImageDropzone,
+      inputProps: {
+        lengthInfo: `(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`,
+        aspectRatioInfo: 6 / 2,
+        registerName: 'image'
+      }
+    },
     {
       name: 'platformTypes',
       label: 'Platform Type',
@@ -204,24 +216,13 @@ const HeroBanner = () => {
       }
     },
     {
-      name: 'image',
-      label: 'Hero Banner Image',
-      required: true,
-      controller: ImageDropzone,
-      inputProps: {
-        lengthInfo: `(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`,
-        aspectRatioInfo: 5 / 2,
-        registerName: 'image'
-      }
-    },
-    {
       name: 'homeAdsImage',
       label: 'Home Ads Image',
       required: true,
       controller: ImageDropzone,
       inputProps: {
         lengthInfo: `(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`,
-        aspectRatioInfo: 5 / 2,
+        aspectRatioInfo: 6 / 2,
         registerName: 'homeAdsImage'
       }
     }
@@ -251,7 +252,7 @@ const HeroBanner = () => {
                   <SimpleFormBuilder
                     control={control}
                     formInputs={formInputs}
-                    isSingleColumn
+                    // isSingleColumn
                   />
                   <SimpleFormActions
                     onFormReset={() => {
@@ -261,7 +262,7 @@ const HeroBanner = () => {
                     onUpdateReset={() => singleRefetch()}
                     isUpdating={heroBannerId}
                     isLoading={addHeroBannerLoading || heroBannerUpdateLoading}
-                    isSingleColumn
+                    // isSingleColumn
                   />
                 </form>
               </div>

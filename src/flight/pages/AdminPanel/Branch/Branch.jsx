@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
@@ -68,7 +68,7 @@ const Branch = () => {
       }
     }
   );
-  //getting Organization
+  //getting currency
   const { data: { data: currency = [] } = {} } = useQuery([
     `/api/CommonDropdown/GetDropdownForCurrency`
   ]);
@@ -120,6 +120,10 @@ const Branch = () => {
       email: validateEmail()
         .required('Email is required')
         .max(200, 'Email can not be more than 200 characters'),
+      notificationEmail: validateEmail().max(
+        200,
+        'Email can not be more than 200 characters'
+      ),
       branchCode: yup
         .string()
         .trim()
@@ -132,15 +136,18 @@ const Branch = () => {
       facebookUrl: yup
         .string()
         .trim()
-        .max(200, 'Facebook url can not be more than 200 characters'),
+        .max(200, 'Facebook url can not be more than 200 characters')
+        .url('Enter currect url!'),
       instagramUrl: yup
         .string()
         .trim()
-        .max(200, 'Instagram url can not be more than 200 characters'),
+        .max(200, 'Instagram url can not be more than 200 characters')
+        .url('Enter currect url!'),
       youTubeUrl: yup
         .string()
         .trim()
         .max(200, 'Youtube url can not be more than 200 characters')
+        .url('Enter currect url!')
     })
     .required();
 
@@ -173,7 +180,7 @@ const Branch = () => {
   };
 
   // Module submit form
-  const { handleSubmit, setValue, setFocus, reset, control } = useForm({
+  const { handleSubmit, setValue, setFocus, reset, control, watch } = useForm({
     mode: 'all',
     resolver: yupResolver(branch_schema)
   });
@@ -238,7 +245,8 @@ const Branch = () => {
     },
     {
       name: 'facebookUrl',
-      label: 'Facebook'
+      label: 'Facebook',
+      type: 'url'
     },
     {
       name: 'companyId',
@@ -454,14 +462,14 @@ const Branch = () => {
         <div className="d-flex gap-1 justify-content-center">
           <button
             className="btn btn-primary shadow btn-xs sharp me-1"
-            title="Assign to me"
+            title="Edit"
             disabled={branchId === row?.id || row?.branchCode === '000'}
             onClick={() => setBranchId(row?.id)}>
             <i className="fas fa-edit"></i>
           </button>
           <button
             className="btn btn-danger shadow btn-xs sharp me-1"
-            title="Archive"
+            title="Delete"
             disabled={branchDeleteLoading || row?.branchCode === '000'}
             onClick={() => deleteHandler(row?.id)}>
             <i className="fa fa-trash"></i>
@@ -470,6 +478,13 @@ const Branch = () => {
       )
     }
   ];
+
+  // get organiazation id for getting company
+  const organiazationId = watch('organizationId');
+
+  useEffect(() => {
+    setOrgId(organiazationId);
+  }, [organiazationId]);
 
   return (
     <Fragment>
@@ -490,11 +505,7 @@ const Branch = () => {
             </div>
             <div className="card-body">
               <div className="form-validation">
-                <form
-                  className="form-valide"
-                  action="#"
-                  method="post"
-                  onSubmit={handleSubmit(onSubmit)}>
+                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
                   <SimpleFormBuilder
                     control={control}
                     formInputs={formInputs}
@@ -502,7 +513,7 @@ const Branch = () => {
                   <SimpleFormActions
                     onFormReset={handleFormReset}
                     onUpdateReset={() => setFormValues(singleBranch)}
-                    isUpdating={!!branchId}
+                    isUpdating={branchId}
                     isLoading={branchLoading || branchUpdateLoading}
                   />
                 </form>

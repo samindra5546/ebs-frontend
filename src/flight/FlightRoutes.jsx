@@ -11,6 +11,9 @@ const Organization = lazy(() => import('./pages/Organization/Organization'));
 const TransactionLogs = lazy(
   () => import('./pages/AdminPanel/TransactionLogs/TransactionLogs.jsx')
 );
+const DatabaseAuditLogs = lazy(
+  () => import('./pages/AdminPanel/DatabaseAuditLogs/DatabaseAuditLogs.jsx')
+);
 
 // -- General
 const CommonSupplier = lazy(
@@ -161,7 +164,7 @@ const DefaultMarkup = lazy(
   () => import('./components/Markup/DefaultMarkup/DefaultMarkup')
 );
 const PaymentMethod = lazy(
-  () => import('./components/Payment/PaymentMethod/PaymentMethod')
+  () => import('./pages/AdminPanel/PaymentMethod/PaymentMethod.jsx')
 );
 const TopAirlines = lazy(
   () => import('./components/PromotionalActivities/TopAirlines/TopAirlines')
@@ -294,6 +297,10 @@ const FlightRoutes = [
   {
     path: 'transaction-logs',
     element: <TransactionLogs />
+  },
+  {
+    path: 'database-audit-logs',
+    element: <DatabaseAuditLogs />
   },
   {
     path: 'branch',
