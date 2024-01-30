@@ -5,6 +5,7 @@
     background-color: #f5f5f5;
     width: 0.5rem;
     height: 0.5rem;
+    display: block !important;
   }
 
   &::-webkit-scrollbar-track {
@@ -35,6 +36,7 @@
   &::-webkit-scrollbar {
     background-color: #f5f5f5;
     width: 0.5rem;
+    display: block !important;
   }
 
   &::-webkit-scrollbar-track {

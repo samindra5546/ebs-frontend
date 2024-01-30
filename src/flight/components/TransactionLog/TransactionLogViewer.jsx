@@ -12,6 +12,19 @@ const getParsedData = (jsonData) => {
   }
 };
 
+const getBgColorClass = (logName) => {
+  const logNameLower = logName?.toLowerCase();
+  if (logNameLower?.includes('b2c')) {
+    return 'b2c-background';
+  } else if (logNameLower?.includes('admin')) {
+    return 'admin-background';
+  } else if (logNameLower?.includes('supplier')) {
+    return 'supplier-background';
+  } else {
+    return 'other-background';
+  }
+};
+
 const TransactionLogViewer = ({
   logData = [],
   activeAccordionTabs,
@@ -29,7 +42,7 @@ const TransactionLogViewer = ({
               <Accordion.Item
                 eventKey={idx + 1}
                 key={log.logName}
-                className="log-accordion-item">
+                className={`log-accordion-item ${getBgColorClass(log?.logName)}`}>
                 <Accordion.Header
                   onClick={() =>
                     setActiveAccordionTabs((prev) =>

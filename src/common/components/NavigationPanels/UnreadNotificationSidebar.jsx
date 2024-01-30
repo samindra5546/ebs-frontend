@@ -15,19 +15,19 @@ const statusIcons = {
   500: <TbBrandBooking className="bg-white fs-1 rounded-circle p-1" />,
   600: <LuFileWarning className="bg-white fs-1 rounded-circle p-1" />,
   101: <HiOutlineTicket className="bg-white fs-1 rounded-circle p-1" />,
-  100: <TbTicketOff className="bg-white fs-1 rounded-circle p-1" />,
+  100: <TbTicketOff className="bg-white fs-1 rounded-circle p-1" />
 };
 
 const statusColors = {
   500: 'success',
   600: 'danger',
   101: 'success',
-  100: 'danger',
+  100: 'danger'
 };
 
 const UnreadNotificationSidebar = ({
   notifications = [],
-  refetchNotification = false,
+  refetchNotification = false
   // setPushNotificationType = () => {},
 }) => {
   const [updateId, setUpdateId] = useState(null);
@@ -37,15 +37,15 @@ const UnreadNotificationSidebar = ({
       () =>
         mutationToaster(
           flightAPI.put('/api/PushNotification/Update', {
-            id: updateId,
-          }),
+            id: updateId
+          })
         ),
       {
         onSuccess: () => {
           setUpdateId(null);
           refetchNotification();
-        },
-      },
+        }
+      }
     );
 
   const handleNotificationClick = (id) => {

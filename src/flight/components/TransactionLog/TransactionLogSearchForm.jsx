@@ -1,15 +1,26 @@
 import React from 'react';
-import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
 
 const TransactionLogSearchForm = ({
   setSearchQuery = () => {},
   isLoading = false
 }) => {
-  const { control, handleSubmit, reset } = useForm();
+  const searchSchema = yup
+    .object()
+    .shape({
+      uniqueTransId: yup
+        .string()
+        .trim()
+        .required('Unique Transaction ID required')
+    })
+    .required();
+
+  const { control, handleSubmit, reset } = useValidatedForm(searchSchema);
 
   const onFormSubmit = (data) => {
     const searchQuery = Object.entries(data)
@@ -36,7 +47,6 @@ const TransactionLogSearchForm = ({
     },
     {
       name: 'logType',
-      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         isClearable: true,
