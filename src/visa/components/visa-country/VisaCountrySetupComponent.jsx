@@ -114,6 +114,7 @@ export const VisaCountrySetupComponent = () => {
       formData={formData}
       setFormData={setFormData}
       visaCountryId={visaCountryId}
+      setVisaCountryId={setVisaCountryId}
     />
   ];
 

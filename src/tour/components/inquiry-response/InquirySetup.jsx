@@ -238,8 +238,8 @@ const InquirySetup = () => {
                         urlPath === 'generalInquiry'
                           ? '/general-inquiry'
                           : urlPath === 'tourPackageInquiry'
-                            ? '/tour-package-inquiry'
-                            : '/inquiry-response'
+                          ? '/tour-package-inquiry'
+                          : '/inquiry-response'
                       }
                       type="list"
                     />
