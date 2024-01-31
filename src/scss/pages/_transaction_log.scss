@@ -3,9 +3,9 @@ $colors: (
   admin-background: #efdec466,
   supplier-background: #83dcf766,
   other-background: #b0cfed66,
-  insert-background: #c4f0c4,
-  update-background: #d6e6f5,
-  delete-background: #f6c4c4
+  insert-background: #c4f0c466,
+  update-background: #d6e6f566,
+  delete-background: #f6c4c466
 );
 
 .transaction-log-container {
@@ -32,6 +32,7 @@ $colors: (
       ._GzYRV {
         background-color: $gray-100;
         border-radius: 0.35rem;
+        padding: 10px;
       }
 
       .log-copy-container {
