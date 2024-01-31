@@ -1,13 +1,10 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
-import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import flightAPI from '../../../../flight/helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import RichTextEditor from '../../Common/RichTextEditor';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
@@ -15,9 +12,9 @@ import PageTitle from '../../SharedLayouts/PageTitle';
 import EmailTemplateTable from './EmailTemplateTable';
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
-import RichTextEditorController from '../../../../common/components/FormComponents/RichTextEditorController';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import useFlightCreate from '../../../hooks/useFlightCreate';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 
 const EmailTemplate = () => {
   const inputFormRef = useRef(null);
@@ -48,14 +45,12 @@ const EmailTemplate = () => {
   // Module submit form
   const {
     control,
-    register,
     handleSubmit,
     setValue,
     setFocus,
     reset,
     clearErrors,
-    watch,
-    formState: { errors }
+    watch
   } = useForm({
     mode: 'all',
     resolver: yupResolver(validationSchema)
@@ -195,7 +190,7 @@ const EmailTemplate = () => {
       name: 'notificationAreaId',
       label: 'Notification Area',
       required: true,
-      controller: SelectInputController,
+      controller: ReactSelectInputController,
       inputProps: {
         options: notificationAreaData
       }
@@ -318,6 +313,7 @@ const EmailTemplate = () => {
                 setSize={setSize}
                 refetch={refetch}
                 setId={setEmailId}
+                id={emailId}
               />
             </div>
           </div>
