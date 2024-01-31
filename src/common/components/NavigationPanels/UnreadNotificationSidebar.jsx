@@ -19,14 +19,14 @@ const TICKET_MODERATION = 101;
 const GROUPFARE_INQUIRY_REGISTRATION = 500;
 const GREETINGS_INQUIRY_REGISTRATION = 600;
 
-const statusIcons = {
+const STATUS_ICONS = {
   [GROUPFARE_INQUIRY_REGISTRATION]: FaPlane,
   [GREETINGS_INQUIRY_REGISTRATION]: FaEnvelopeOpenText,
   [TICKET_MODERATION]: FaTicketAlt,
   [FAILED_AUTO_TICKET]: FaExclamationTriangle
 };
 
-const statusColors = {
+const STATUS_COLOR_CLASS = {
   [GROUPFARE_INQUIRY_REGISTRATION]: 'success',
   [GREETINGS_INQUIRY_REGISTRATION]: 'success',
   [TICKET_MODERATION]: 'success',
@@ -50,13 +50,15 @@ const UnreadNotificationSidebar = ({
   );
 
   const handleNavigation = (path) => {
-    if (path) {
-      navigate(path);
-      handleSidebarClose();
-    }
+    if (!path) return;
+
+    navigate(path);
+    handleSidebarClose();
   };
 
   const handleNotificationOnClick = (data) => {
+    if (!data) return;
+
     switch (data?.pushNotificationType) {
       case FAILED_AUTO_TICKET:
         handleNavigation(
@@ -99,9 +101,9 @@ const UnreadNotificationSidebar = ({
             <ul className="timeline">
               {notifications?.map((notification, index) => {
                 const notificationIconBgColor =
-                  statusColors[notification?.pushNotificationType];
+                  STATUS_COLOR_CLASS[notification?.pushNotificationType];
                 const NotificationIcon =
-                  statusIcons[notification?.pushNotificationType];
+                  STATUS_ICONS[notification?.pushNotificationType];
 
                 return (
                   <li
