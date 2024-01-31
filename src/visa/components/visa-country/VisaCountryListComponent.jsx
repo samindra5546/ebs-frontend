@@ -84,42 +84,6 @@ export const VisaCountryListComponent = () => {
 
   const { columnData } = useTableColumn({ columnsData });
 
-  // const visaCountryColumns = [
-  //   columnHelper.accessor('visaCountryName', {
-  //     header: () => <span>Country Name</span>
-  //   }),
-  //   columnHelper.accessor('visaCountryCode', {
-  //     header: () => <span>Country Code</span>,
-  //     cell: (p) => (
-  //       <>
-  //         <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-  //           {p.getValue()}
-  //         </div>
-  //       </>
-  //     )
-  //   }),
-
-  //   columnHelper.accessor('isActive', {
-  //     header: () => <span>Status</span>,
-  //     cell: (props) => (
-  //       <>
-  //         {props.getValue() ? (
-  //           <div className="d-flex align-items-center">
-  //             <i className="fa fa-circle text-success me-1"></i> Active
-  //           </div>
-  //         ) : (
-  //           <div className="d-flex align-items-center">
-  //             <i className="fa fa-circle text-danger me-1"></i> Inactive
-  //           </div>
-  //         )}
-  //       </>
-  //     )
-  //   }),
-  //   columnHelper.accessor('id', {
-  //     header: () => <span>Actions</span>,
-  //     cell: visaTypeActionFn
-  //   })
-  // ];
 
   return (
     <Fragment>
