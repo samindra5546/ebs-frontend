@@ -177,23 +177,22 @@ const Users = () => {
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-userName">
-                          Name
+                          htmlFor="val-email">
+                          Email
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
-                            ref={inputFormRef}
-                            type="text"
+                            type="email"
                             className="form-control"
-                            id="val-userName"
-                            name="val-userName"
-                            placeholder="Enter name"
-                            {...register('userName')}
+                            id="val-email"
+                            name="val-email"
+                            placeholder="Enter email"
+                            {...register('email')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.userName?.message}
+                              {errors.email?.message}
                             </p>
                           )}
                         </div>
@@ -231,31 +230,32 @@ const Users = () => {
                           </div>
                         </div>
                       )}
-
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-4 col-form-label"
-                          htmlFor="val-email">
-                          Email
+                          htmlFor="val-userName">
+                          Name
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input
-                            type="email"
+                            ref={inputFormRef}
+                            type="text"
                             className="form-control"
-                            id="val-email"
-                            name="val-email"
-                            placeholder="Enter email"
-                            {...register('email')}
+                            id="val-userName"
+                            name="val-userName"
+                            placeholder="Enter name"
+                            {...register('userName')}
                           />
                           {errors && (
                             <p className="text-danger m-0">
-                              {errors.email?.message}
+                              {errors.userName?.message}
                             </p>
                           )}
                         </div>
                       </div>
                     </div>
+
                     <div className="col-xl-6">
                       <div className="form-group mb-3 row">
                         <label
