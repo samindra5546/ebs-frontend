@@ -220,7 +220,7 @@ function RequisitionDashboard() {
       bgColor: 'btn-success',
       tooltip: 'Approved',
       disableHandler: (item) => {
-        if ((item?.approverId === userData?.id) && (item?.status?.toString() === 'Pending')) {
+        if ((item?.approvedBy === userData?.id) && (item?.status?.toString() === 'Pending')) {
           return false;
         } 
 

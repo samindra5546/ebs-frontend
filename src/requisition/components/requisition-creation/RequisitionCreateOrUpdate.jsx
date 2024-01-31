@@ -168,16 +168,53 @@ export default function RequisitionCreateOrUpdate({
 
         if ((_deletedIds?.length > 0) && (data?.files?.length > 0)) {
           // remove and create new attachment
+          const formData = new FormData();
+          for (let i = 0; i < _deletedIds?.length; i++) {
+            formData.append('deletedId', _deletedIds[i]);
+          }
+          for (let i = 0; i < data.files?.length; i++) {
+            formData.append('files', data?.files?.[i]);
+          }
+          formData.append('requisitionId', parseInt(data?.id))
+
+          await requisitionAPI.put(API.UPDATE_REQUISITION_ATTACHEMENT__URL, formData)
+
+          notifySuccess("Requisition Attachment Updated Successfully")
+
+          setIsCreateLoading(false)
+          handleReset();
+
         } else if (data?.files?.length > 0) {
           // create new attachments
+          const formData = new FormData();
+          for (let i = 0; i < _deletedIds?.length; i++) {
+            formData.append('deletedId', _deletedIds[i]);
+          }
+            for (let i = 0; i < data?.files?.length; i++) {
+              formData.append('files', data?.files[i]);
+            }
+            formData.append('requisitionId', parseInt(data?.id))
+  
+            await requisitionAPI.post(API.CREATE_REQUISITION_ATTACHMENT__URL, formData)
+
+            notifySuccess("Requisition Attachment Updated Successfully")
+
+            setIsCreateLoading(false)
+            handleReset();
         } else if (_deletedIds?.length > 0) {
           // remove attachments
           try {
-            await requisitionAPI.put(API.UPDATE_REQUISITION_ATTACHEMENT__URL, {
-              requisitionId: parseInt(data?.id),
-              deletedId: _deletedIds,
-              files: []
-            })
+            const formData = new FormData();
+            for (let i = 0; i < _deletedIds?.length; i++) {
+              formData.append('deletedId', _deletedIds[i]);
+            }
+
+              formData.append('files', null);
+
+            formData.append('requisitionId', parseInt(data?.id))
+            
+            await requisitionAPI.put(API.UPDATE_REQUISITION_ATTACHEMENT__URL, formData)
+
             notifySuccess("Requisition Attachment Updated Successfully")
 
             setIsCreateLoading(false)
