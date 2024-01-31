@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useLayoutEffect, useReducer, useState } from 'react';
 import { Dropdown } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
+import { ERROR_NOTIFICATION_TYPES } from '../../../constants/notificationVariables';
 import {
   notifyError,
   notifySuccess
@@ -10,17 +11,20 @@ import useSignalR from '../../../flight/hooks/useSignalR';
 import UnreadNotificationSidebar from './UnreadNotificationSidebar';
 
 // REDUCER LOGICS
+const SET_INITIAL_NOTIFICATIONS = 'SET_INITIAL_NOTIFICATIONS';
+const ADD_NEW_NOTIFICATION = 'ADD_NEW_NOTIFICATION';
+
 function pushNotificationReducer(state, action) {
   let slicedNotifications;
 
   switch (action.type) {
-    case 'SET_INITIAL_NOTIFICATIONS':
+    case SET_INITIAL_NOTIFICATIONS:
       return {
         unreadNotifications: action.payload?.data,
         unreadCount: action.payload?.totalRecords
       };
 
-    case 'ADD_NOTIFICATION':
+    case ADD_NEW_NOTIFICATION:
       slicedNotifications = state.unreadNotifications?.slice(0, 19);
       return {
         unreadNotifications: [action.payload, ...slicedNotifications],
@@ -49,25 +53,25 @@ const NotificationToggle = () => {
     setShowSidebar(false);
   };
 
-  const {
-    data: { data: notificationData } = {},
-    refetch: refetchUnreadNotifications
-  } = useQuery([
-    `/api/PushNotification/GetAll?PushNotificationFilterTypes=3&PageNumber=1&PageSize=10`
-  ]);
-
-  useLayoutEffect(() => {
-    dispatch({ type: 'SET_INITIAL_NOTIFICATIONS', payload: notificationData });
-  }, [notificationData]);
+  const { refetch: refetchUnreadNotifications } = useQuery(
+    [
+      `/api/PushNotification/GetAll?PushNotificationFilterTypes=3&PageNumber=1&PageSize=10`
+    ],
+    {
+      onSuccess: ({ data }) => {
+        dispatch({ type: SET_INITIAL_NOTIFICATIONS, payload: data });
+      }
+    }
+  );
 
   const handlePushNotification = (notification) => {
-    if ([100].includes(notification?.pushNotificationType)) {
+    if (ERROR_NOTIFICATION_TYPES.includes(notification?.pushNotificationType)) {
       notifyError(`${notification?.message}`);
     } else {
       notifySuccess(`${notification?.message}`);
     }
 
-    dispatch({ type: 'ADD_NOTIFICATION', payload: notification });
+    dispatch({ type: ADD_NEW_NOTIFICATION, payload: notification });
   };
 
   useLayoutEffect(() => {
