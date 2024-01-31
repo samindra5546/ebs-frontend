@@ -13,6 +13,11 @@ import RichTextEditor from '../../Common/RichTextEditor';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import EmailTemplateTable from './EmailTemplateTable';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import RichTextEditorController from '../../../../common/components/FormComponents/RichTextEditorController';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import useFlightCreate from '../../../hooks/useFlightCreate';
 
 const EmailTemplate = () => {
   const inputFormRef = useRef(null);
@@ -113,17 +118,14 @@ const EmailTemplate = () => {
   const {
     mutate: addEmailTemplateMutation,
     isLoading: addEmailTemplateLoading
-  } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.post('/api/EmailTemplate/Add', payload)),
-    {
-      onSuccess: () => {
-        refetch();
-        setEditorData('');
-        reset();
-      }
+  } = useFlightCreate({
+    endpoint: '/api/EmailTemplate/Add',
+    onSuccess: () => {
+      refetch();
+      setEditorData('');
+      reset();
     }
-  );
+  });
 
   // Update Mutation
   const {
@@ -188,12 +190,38 @@ const EmailTemplate = () => {
     }
   };
 
+  const formInputs = [
+    {
+      name: 'notificationAreaId',
+      label: 'Notification Area',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: notificationAreaData
+      }
+    },
+    {
+      name: 'notificationReceiverId',
+      label: 'Receiver',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: notificationReceiverAreaData
+      }
+    },
+    {
+      name: 'subject',
+      label: 'Subject',
+      required: true
+    }
+  ];
+
   return (
     <Fragment>
       <PageTitle activeMenu="Email Template" motherMenu="Configuration" />
 
       <div className="row">
-        <div className="col-lg-12">
+        <div className="col-xl-12">
           <div ref={inputFormRef} />
           <div className="card">
             <div className="card-header">
@@ -207,93 +235,24 @@ const EmailTemplate = () => {
                 <form
                   className="form-valide"
                   onSubmit={handleSubmit(formSubmitHandler)}>
-                  <div className="row">
-                    <div className="col-xl-12">
-                      {/* notification area input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-3 col-form-label"
-                          htmlFor="val-notificationAreaId">
-                          Notification Area
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <ReactSelectInputController
-                            control={control}
-                            name={'notificationAreaId'}
-                            options={notificationAreaData ?? []}
-                          />
-                        </div>
-                      </div>
-                      {/* Receiver  input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-3 col-form-label"
-                          htmlFor="val-receiverId">
-                          Receiver
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-receiverId"
-                            name="notificationReceiverId"
-                            {...register('notificationReceiverId')}>
-                            <option value={''} hidden>
-                              Please select one
-                            </option>
-                            {notificationReceiverAreaData?.map(
-                              ({ name = '', id = '' }) => (
-                                <option value={id} key={id}>
-                                  {name}
-                                </option>
-                              )
-                            )}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors?.notificationReceiverId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* email subject input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-3 col-form-label"
-                          htmlFor="val-name">
-                          Subject
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-subject"
-                            name="subject"
-                            placeholder="Enter email subject"
-                            maxLength={200}
-                            {...register('subject')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.subject?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                    isSingleColumn
+                  />
 
+                  <div className="row form-group">
+                    <div className="col-xl-10">
                       {/* Body input */}
                       <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-3 col-form-label"
+                          className="col-xl-3 col-form-label"
                           htmlFor="val-body">
                           Body
-                          <span className="text-danger">&nbsp;*</span>
+                          {/* <span className="text-danger">&nbsp;*</span> */}
                         </label>
-                        <div className="col-lg-9">
+                        <div className="col-xl-9">
                           <div className="pb-3">
-                            {' '}
                             Format:
                             {notificationOptionData?.length > 0 ? (
                               notificationOptionData?.map(
@@ -322,61 +281,31 @@ const EmailTemplate = () => {
                           />
                         </div>
                       </div>
-
-                      {/* action buttons */}
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!emailId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={addEmailTemplateLoading}>
-                              {addEmailTemplateLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={updateEmailTemplateLoading}>
-                              {updateEmailTemplateLoading
-                                ? 'Updating...'
-                                : 'Update'}
-                            </button>
-                          )}
-                          {emailId && (
-                            <button
-                              type="button"
-                              className="btn btn-info"
-                              onClick={() => {
-                                singleDataRefetch();
-                              }}>
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setEmailTemplateUpdate({});
-                              setEmailId('');
-                              setEditorData('');
-                            }}
-                            className="btn btn-danger">
-                            {emailId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
                     </div>
                   </div>
+                  <SimpleFormActions
+                    onFormReset={() => {
+                      setEmailTemplateUpdate({});
+                      setEmailId('');
+                      setEditorData('');
+                      reset();
+                    }}
+                    onUpdateReset={() => singleDataRefetch()}
+                    isUpdating={emailId}
+                    isLoading={
+                      addEmailTemplateLoading || updateEmailTemplateLoading
+                    }
+                    isSingleColumn
+                  />
                 </form>
               </div>
             </div>
           </div>
         </div>
-        <div className="col-lg-12">
+        <div className="col-xl-12">
           <div className="card">
             <div className="card-header d-flex flex-wrap justify-content-between gap-2">
-              <h4 className="card-title col-lg-8">Email Template List</h4>
+              <h4 className="card-title col-xl-8">Email Template List</h4>
               <TableSearchBar />
             </div>
             <div className="card-body">
