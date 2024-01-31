@@ -85,7 +85,7 @@ const BannerDraggableItem = ({
       <td className="sticky-col-right">
         <div className="d-flex gap-1 justify-content-center ">
           <button
-            onClick={() => bannerUpdateHandler(bannerItem)}
+            onClick={() => bannerUpdateHandler(bannerItem.id)}
             className="btn btn-primary shadow btn-xs sharp me-1"
             disabled={bannerIdFromParent === bannerItem?.id}>
             <i className="fas fa-edit"></i>
