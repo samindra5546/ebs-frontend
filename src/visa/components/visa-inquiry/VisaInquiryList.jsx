@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { declineConfirmation } from '../../../shared/utils/swal';
 import {
+  ActiveInactive,
   BookingAction,
   DeclineAction,
   ResponseAction
@@ -366,15 +367,12 @@ const VisaInquiryList = () => {
         );
       }
     },
+
     {
       key: 'inquiryStatus',
       header: () => <span>Status</span>,
       cell: ({ row }) => {
-        return (
-          <div className="class-for-name d-flex gap-1 justify-content-center">
-            {statusMapping[row.original.inquiryStatus]}
-          </div>
-        );
+        <ActiveInactive props={row.original.inquiryStatus} />;
       }
     },
 
@@ -422,7 +420,7 @@ const VisaInquiryList = () => {
         <CustomTable
           isLoading={visaInquiriesLoading}
           columns={columnData}
-          data={allVisaInquiries?.data?.content || []}
+          data={allVisaInquiries?.data?.content}
           title="Visa Inquiry List"
           serverPagination
         />
