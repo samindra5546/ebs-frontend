@@ -222,7 +222,7 @@ const VisaInquiryList = () => {
 
   //decline mutate
   const { mutate: visaInquiryDeclineMutate } = usePatchMutation(
-    `visaInquiries/${visaInquiryId}/decline`,
+    `visaInquiries/decline/${visaInquiryId}`,
     {
       onSuccess: () => {
         Swal.fire('Declined!', `Visa Inquiry has been declined.`, 'success');
@@ -236,7 +236,7 @@ const VisaInquiryList = () => {
       declineConfirmation().then((result) => {
         if (result.isConfirmed) {
           setVisaInquiryId(visaInquiryId);
-          visaInquiryDeclineMutate();
+          visaInquiryDeclineMutate(visaInquiryId);
         }
       });
     }
