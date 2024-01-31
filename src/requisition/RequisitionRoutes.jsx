@@ -1,5 +1,6 @@
 import { lazy } from "@loadable/component"
 import { REQUISITION_APPROVAL__ROUTE_PATH, REQUISITION_CREATION__ROUTE_PATH, REQUISITION_DASHBOARD__ROUTE_PATH, REQUISITION_UPDATE__ROUTE_PATH } from "./utils/routePathName";
+import { DeleteIdProvider } from "./context/DeleteIdContext";
 
 const RequisitionDashboard = lazy(() => import('./pages/RequisitionDashboard'));
 const RequisitionCreation = lazy(() => import("./pages/RequisitionCreation")); 
@@ -16,7 +17,9 @@ const RequisitionRoutes = [
   },
   {
     path: `${REQUISITION_CREATION__ROUTE_PATH}/:id`,
-    element: <RequisitionCreation />
+    element: (<DeleteIdProvider>
+      <RequisitionCreation />
+    </DeleteIdProvider>)
   },
   {
     path: REQUISITION_APPROVAL__ROUTE_PATH,

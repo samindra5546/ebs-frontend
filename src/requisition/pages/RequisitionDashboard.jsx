@@ -206,7 +206,13 @@ function RequisitionDashboard() {
       }),
       bgColor: 'btn-primary',
       tooltip: 'Edit',
-      disableHandler: () => false,
+      disableHandler: (item) => {
+        if ((item?.requestedBy !== userData?.id) && ((item?.status?.toString() === 'Pending') || (item?.status?.toString() === 'sendBack'))) {
+          return true;
+        }
+
+        return false;
+      },
     },
     {
       icon: <MdApproval color="white" size={16} />, // approved icon
@@ -214,7 +220,7 @@ function RequisitionDashboard() {
       bgColor: 'btn-success',
       tooltip: 'Approved',
       disableHandler: (item) => {
-        if (item?.status?.toString() === 'Pending') {
+        if ((item?.approverId === userData?.id) && (item?.status?.toString() === 'Pending')) {
           return false;
         } 
 

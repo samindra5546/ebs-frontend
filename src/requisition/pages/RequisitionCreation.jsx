@@ -60,8 +60,8 @@ function RequisitionCreation() {
   const users = userDropdownData?.data?.map((user) => ({
     ...user,
     label: user?.name,
-    value: user?.id,
-  }))
+    value: user?.id
+  }))?.filter((item) => item?.value !== userData?.id)
 
   const FORM_FIELDS = [
     // RequisitionDate

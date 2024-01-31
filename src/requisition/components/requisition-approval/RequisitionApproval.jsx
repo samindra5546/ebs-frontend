@@ -16,11 +16,12 @@ import useGETAcc from './../../../accounting/hooks/use-get.hook';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import requisitionAPI from '../../helpers/requisitionAPI';
 import axiosErrorHandler from '../../helpers/axiosErrorHandler';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 
 const headings = [
-  { label: "Review Date", className: "w-33", key: 'reviewDate' },
-  { label: "Remarks", className: "w-33", key: 'remarks' },
-  { label: "Review Given By", className: "w-33", key: 'reviewGivenBy' },
+  { label: "Review Date", className: "w-33", key: 'createdDate', render: (value) => formatDatewithMonth(value) },
+  { label: "Remarks", className: "w-33", key: 'approverRemarks' },
+  { label: "Review Given By", className: "w-33", key: 'givenBy' },
 ];
 
 function RequisitionApprovalCreate({
@@ -574,12 +575,12 @@ function RequisitionApprovalCreate({
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <button
-                type="button"
+                type="submit"
                 className="btn btn-danger mt-2"
                 onClick={handleReset}
                 disabled={isCreateLoading}
               >
-                {"Clear"}
+                {"Save"}
               </button>
 
               <button
@@ -588,7 +589,7 @@ function RequisitionApprovalCreate({
                 disabled={isCreateLoading}
                 onClick={() => setIsSendForApproval(true)}
               >
-                {"Send For Approval"}
+                {"Reject"}
               </button>
 
               <button
@@ -597,7 +598,16 @@ function RequisitionApprovalCreate({
                 disabled={isCreateLoading}
                 onClick={() => setIsSendForApproval(false)}
               >
-                {isEditing ? "Update" : "Submit"}
+                {"Send Back"}
+              </button>
+
+              <button
+                type="submit"
+                className="btn btn-primary mt-2"
+                disabled={isCreateLoading}
+                onClick={() => setIsSendForApproval(false)}
+              >
+                {"Approve"}
               </button>
             </div>
           </div>

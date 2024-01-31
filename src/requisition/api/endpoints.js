@@ -18,15 +18,22 @@ export const API = {
 
   // CRUD
   // -- create
-  CREATE_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/Add`, // create new
+  // create new
+  CREATE_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/Add`,
   SEND_FOR_APPROVAL__URL: `${REQUISITION__BASE_API_URL}/SendForApporval`,
-  // get
+  // get dropdown api's start ** // 
   GET_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/Get`, // get by id
   GET_REQUISITION_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/GetDropDownForRequisition`,
   GET_REQUISITION_STATUS_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForStatusType`,
-  GET_ALL_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/GetAll`, // get all
+  // get dropdown api's end ** //
+  // get all requisition data
+  GET_ALL_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/GetAll`, 
   GET_DASHBOARD_STATUS_COUNT: `${REQUISITION__BASE_API_URL}/GetRequistionStatusCount`,
+  // update requisiton
   UPDATE_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/Update`,
   // -- attachemnt --
+  // create attachment
   CREATE_REQUISITION_ATTACHMENT__URL: `${REQUISITION__BASE_API_URL}/AddRequisitionAttachments`,
+  // udpate attachment
+  UPDATE_REQUISITION_ATTACHEMENT__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionAttachments`,
 }

@@ -2,7 +2,7 @@ import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields, { Label } from '../../../accounting/components/common/CommonInputFields';
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useContext, useEffect, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { API } from '../../api/endpoints';
@@ -14,6 +14,7 @@ import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 import useGETAcc from './../../../accounting/hooks/use-get.hook';
 import requisitionAPI from '../../helpers/requisitionAPI';
 import axiosErrorHandler from '../../helpers/axiosErrorHandler';
+import { DeleteIdContext } from '../../context/DeleteIdContext';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'reviewDate' },
@@ -29,9 +30,13 @@ export default function RequisitionCreateOrUpdate({
   usersList,
   setRequisitionId
 }) {
+  const [isEditing, setIsEditing] = useState(requisitionId ? true : false)
+  
   const createUpdateCardHeaderRef = useRef(null);
 
-  const [isEditing, setIsEditing] = useState(requisitionId ? true : false)
+  const {deletedIds} = useContext(DeleteIdContext);
+  const _deletedIds = deletedIds?.filter((item) => item !== '');
+
   const [isCreateLoading, setIsCreateLoading] = useState(false);
   const [isSendForApproval, setIsSendForApproval] = useState(false);
 
@@ -51,14 +56,13 @@ export default function RequisitionCreateOrUpdate({
   })
 
   const selectedApprovedByList = usersList?.filter((item) => {
-    return item.id === requisitionData?.approvedBy
+    return item?.id === requisitionData?.approvedBy
   });
   const _selectedApprovedBy = selectedApprovedByList?.[0]
 
   const selectedRequisitionDetails = requisitionData?.requisitionDetails.map((item) => {
     return item
   });
-
 
   const _requisitionData = {
     ...requisitionData,
@@ -130,9 +134,9 @@ export default function RequisitionCreateOrUpdate({
     if (isEditing) {
       // Updating
       try {
-        const requisitionInputData = {
-          id: data?.id,
-          requisitionCode: data?.requisitionCode?.[0]?.code,
+        const requisitionInputDataUpdate = {
+          id: parseInt(data?.id),
+          requisitionCode: data?.requisitionCode?.[0]?.value,
           requisitionDate: data?.requisitionDate,
           requisitionType: requisitionType,
           subject: data?.subject,
@@ -145,21 +149,50 @@ export default function RequisitionCreateOrUpdate({
           totalAmount: totalAmount,
           requisitionDetails: data?.requisitionDetails,
         };
+
+        console.log(requisitionInputDataUpdate);
   
         // send for approval --
         if (isSendForApproval) {
-          const sendForApprovalResponse = await requisitionAPI.put(API.SEND_FOR_APPROVAL__URL, requisitionInputData);
+          const sendForApprovalResponse = await requisitionAPI.put(API.SEND_FOR_APPROVAL__URL, requisitionInputDataUpdate);
   
           notifySuccess(sendForApprovalResponse)
         }
   
-        const updateRequisitionResponse = await requisitionAPI.put(API.UPDATE_REQUISITION__URL, requisitionInputData);
+        const updateRequisitionResponse = await requisitionAPI.put(API.UPDATE_REQUISITION__URL, requisitionInputDataUpdate);
 
-        notifySuccess("Send for approval: ", updateRequisitionResponse?.data?.message)
+        notifySuccess("Requisition Updated Successfully: ", updateRequisitionResponse?.data?.message)
 
+        setIsCreateLoading(false)
+        handleReset();
+
+        if ((_deletedIds?.length > 0) && (data?.files?.length > 0)) {
+          // remove and create new attachment
+        } else if (data?.files?.length > 0) {
+          // create new attachments
+        } else if (_deletedIds?.length > 0) {
+          // remove attachments
+          try {
+            await requisitionAPI.put(API.UPDATE_REQUISITION_ATTACHEMENT__URL, {
+              requisitionId: parseInt(data?.id),
+              deletedId: _deletedIds,
+              files: []
+            })
+            notifySuccess("Requisition Attachment Updated Successfully")
+
+            setIsCreateLoading(false)
+            handleReset();
+
+          } catch (error) {
+            axiosErrorHandler(error)
+          }
+        }
       } catch (error) {
         setIsCreateLoading(false)
         axiosErrorHandler(error)
+
+        setIsCreateLoading(false)
+        handleReset();
       }
     } else {
       try {
@@ -250,8 +283,6 @@ export default function RequisitionCreateOrUpdate({
 
     return totalAmount ?? 0;
   }
-
-  // const currentRequisitionVal = watch('requisitionCode');
 
   return (
     <div ref={createUpdateCardHeaderRef} className="card-body">
@@ -608,21 +639,21 @@ export default function RequisitionCreateOrUpdate({
               </button>
 
               <button
-                type='submit'
-                className="btn btn-primary mt-2"
-                disabled={isCreateLoading}
-                onClick={() => setIsSendForApproval(true)}
-              >
-                {"Send For Approval"}
-              </button>
-
-              <button
                 type="submit"
                 className="btn btn-primary mt-2"
                 disabled={isCreateLoading}
                 onClick={() => setIsSendForApproval(false)}
               >
                 {isEditing ? "Update" : "Submit"}
+              </button>
+
+              <button
+                type='submit'
+                className="btn btn-primary mt-2"
+                disabled={isCreateLoading}
+                onClick={() => setIsSendForApproval(true)}
+              >
+                {"Send For Approval"}
               </button>
             </div>
           </div>
