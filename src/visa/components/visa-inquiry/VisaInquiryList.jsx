@@ -26,7 +26,6 @@ import { CustomTable } from './../../../shared/components/table/CustomTable';
 import useUrlPagination from './../../../shared/hooks/useUrlPagination';
 import PageTitle from './../../../shared/components/Pagetitle';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
-// import { useVisaPatch } from './../../visa-api/visaQueryClient';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
