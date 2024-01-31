@@ -14,21 +14,12 @@ import BlogsTable from '../../components/Features/Blogs/BlogsTable';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
-import { useConfigurationContext } from '../../context/ConfigurationProvider';
 
 const Blogs = () => {
   const [blogId, setBlogId] = useState('');
   const inputFormRef = useRef(null);
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-
-  const { ImageConfiguration = {} } = useConfigurationContext();
-
-  const mobileBannerImageWidth = ImageConfiguration?.mobileBannerImageWidth;
-  const mobileBannerImageHeight = ImageConfiguration?.mobileBannerImageHeight;
-
-  const webBannerImageHeight = ImageConfiguration?.webBannerImageHeight;
-  const webBannerImageWidth = ImageConfiguration?.webBannerImageWidth;
 
   // getting All data
   const {
