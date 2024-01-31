@@ -1,13 +1,10 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
-import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
 import ImageDropzone from '../../Common/ImageDropzone';
-import CustomLoader from '../../SharedLayouts/CustomLoader';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import BannersTable from './BannersTable';
 import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
@@ -21,7 +18,6 @@ const Banner = () => {
   const { page, size, setPage, setSize } = useUrlPagination();
   const inputFormRef = useRef(null);
   const [bannerId, setBannerId] = useState('');
-  const [bannerSingleData, setBannerSingleData] = useState({});
   const { ImageConfiguration = {} } = useConfigurationContext();
 
   const BannerImageUrlWidth = ImageConfiguration?.BannerImageUrlWidth;

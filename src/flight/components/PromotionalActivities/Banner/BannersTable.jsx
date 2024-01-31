@@ -1,19 +1,12 @@
 import { DndContext, closestCenter } from '@dnd-kit/core';
-import { useMutation } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
-import flightAPI from '../../../helpers/flightAPI';
-import Loader from '../../SharedLayouts/Loader';
-
 import {
   SortableContext,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
-import mutationToaster from '../../../helpers/mutationToaster';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
-import CustomLoader from '../../SharedLayouts/CustomLoader';
 import BannerDraggableItem from './BannerDraggableItem';
 import useFlightDelete from '../../../hooks/useFlightDelete';
 import useFlightCreate from '../../../hooks/useFlightCreate';
