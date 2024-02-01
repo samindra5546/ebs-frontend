@@ -21,9 +21,7 @@ const AuthorizedOutlet = () => {
   }
 
   return (
-    <div
-      id="main-wrapper"
-      className={`show ${menuToggle ? 'menu-toggle' : ''} `}>
+    <div id="main-wrapper" className={` ${menuToggle ? 'menu-toggle' : ''} `}>
       <Helmet>
         <title>FirstTrip - Admin</title>
       </Helmet>
