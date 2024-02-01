@@ -214,7 +214,7 @@ const DefaultMarkup = () => {
   const formInputs = [
     {
       name: 'supplierId',
-      lable: 'Supplier Name',
+      label: 'Supplier Name',
       required: true,
       controller: SelectInputController,
       inputProps: {
