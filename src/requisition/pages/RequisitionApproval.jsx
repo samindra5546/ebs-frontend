@@ -21,7 +21,7 @@ function RequisitionApproval() {
     const { data: requisitionDropdownData } = useGET({
       apiEndpoint: `${API.GET_REQUISITION_DROPDOWN__URL}`,
       queryParams: {
-        createdBy: userData?.id
+        approvedBy: userData?.id
       }
     });
   

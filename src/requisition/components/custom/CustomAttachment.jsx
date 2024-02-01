@@ -243,7 +243,7 @@ const CustomAttachment = ({
           </Dropzone>
 
           {/* previews_files */}
-          {savedFiles && <div className="d-flex mt-3 gap-3 overflow-auto">
+          {savedFiles && <div className="d-flex mt-3 gap-3 overflow-auto" style={{flexWrap: 'wrap'}}>
             {_savedFiles?.length > 0
               ? _savedFiles?.map((sFile) => {
                 if (sFile?.filePath?.endsWith('.pdf')) {

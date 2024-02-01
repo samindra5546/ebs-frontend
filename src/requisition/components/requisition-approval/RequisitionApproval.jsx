@@ -17,11 +17,13 @@ import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 import requisitionAPI from '../../helpers/requisitionAPI';
 import axiosErrorHandler from '../../helpers/axiosErrorHandler';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { useNavigate } from 'react-router-dom';
+import { REQUISITION_DASHBOARD__ROUTE_PATH } from './../../utils/routePathName';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'createdDate', render: (value) => formatDatewithMonth(value) },
   { label: "Remarks", className: "w-33", key: 'approverRemarks' },
-  { label: "Review Given By", className: "w-33", key: 'givenBy' },
+  { label: "Review Given By", className: "w-33", key: 'createdUser' },
 ];
 
 function RequisitionApprovalCreate({
@@ -29,17 +31,15 @@ function RequisitionApprovalCreate({
   requisitionId,
   requisitionData,
   requisitionDropdownList,
-  usersList,
-  setRequisitionId
+  usersList
 }) {
   const [showModal, setShowModal] = useState(false);
-  const [currentStatusCode, setCurrentStatusCode] = useState(null);
 
   const createUpdateCardHeaderRef = useRef(null);
 
   const [isEditing, setIsEditing] = useState(requisitionId ? true : false)
   const [isCreateLoading, setIsCreateLoading] = useState(false);
-  const [isSendForApproval, setIsSendForApproval] = useState(false);
+  const [approvalStatus, setApprovalStatus] = useState('');
 
   // status code
   const status_code = {
@@ -49,6 +49,8 @@ function RequisitionApprovalCreate({
     sendBack: 4,
     sendForApproval: 5
   }
+
+  const navigate = useNavigate();
 
   // data fetching
   const {
@@ -74,7 +76,6 @@ function RequisitionApprovalCreate({
     return item
   });
 
-
   const _requisitionData = {
     ...requisitionData,
     id: requisitionId,
@@ -99,6 +100,7 @@ function RequisitionApprovalCreate({
     resolver: yupResolver(RequisitionSchema),
     defaultValues: isEditing ? _requisitionData : {
       requisitionDate: new Date(),
+      approverRemarks: '',
       remarks: '',
       subject: '',
       department: '',
@@ -110,7 +112,6 @@ function RequisitionApprovalCreate({
       totalAmountCurrency: currencyDropdownData?.data?.[0]?.code,
     },
     values: isEditing ? _requisitionData : {
-      status: 1,
       requisitionDetails: [{
         itemDescription: '',
         amount: 0,
@@ -123,118 +124,23 @@ function RequisitionApprovalCreate({
   // submit form
   async function onSubmit(data) {
     setIsCreateLoading(true)
-    // notifyto => email string
-    const notifyTo = data?.notifyTo?.map((user) => {
-      return `${user?.email}`;
-    })?.join();
-
-    // approved by => single integer value
-    const _approvedBy = Object.entries(data?.approvedBy)?.map(([key, value]) => {
-      if (key === 'value') {
-        return value;
+    
+    try {
+      const userInputData = {
+        requisitionId: parseInt(data?.id),
+        status: approvalStatus,
+        remarks: data?.approverRemarks
       }
-    })?.join("");
-    const approvedBy = parseInt(_approvedBy);
 
-    const requisitionType = parseInt(data?.requisitionType)
+      await requisitionAPI.put(API.APPROVE_STATUS_REQUISITION__URL, userInputData)
 
-    const priority = parseInt(data?.priority)
-
-    const totalAmount = getTotalAmount();
-
-    if (isEditing) {
-      // Updating
-      try {
-        const requisitionInputData = {
-          id: data?.id,
-          requisitionCode: data?.requisitionCode?.[0]?.id,
-          requisitionDate: data?.requisitionDate,
-          requisitionType: requisitionType,
-          subject: data?.subject,
-          priority: priority,
-          requiredDate: data?.requiredDate,
-          department: data?.department,
-          remarks: data?.remarks,
-          notifyTo: notifyTo,
-          approvedBy: approvedBy,
-          totalAmount: totalAmount,
-          requisitionDetails: data?.requisitionDetails,
-        };
-
-        // send for approval --
-        if (isSendForApproval) {
-          const sendForApprovalResponse = await requisitionAPI.put(API.SEND_FOR_APPROVAL__URL, requisitionInputData);
-
-          notifySuccess(sendForApprovalResponse)
-        }
-
-        const updateRequisitionResponse = await requisitionAPI.put(API.UPDATE_REQUISITION__URL, requisitionInputData);
-
-        notifySuccess("Send for approval: ", updateRequisitionResponse?.data?.message)
-
-      } catch (error) {
-        setIsCreateLoading(false)
-        axiosErrorHandler(error)
-      }
-    } else {
-      try {
-        const requisitionInputData = {
-          requisitionDate: data?.requisitionDate,
-          requisitionType: requisitionType,
-          subject: data?.subject,
-          priority: priority,
-          requiredDate: data?.requiredDate,
-          department: data?.department,
-          remarks: data?.remarks,
-          notifyTo: notifyTo,
-          approvedBy: approvedBy,
-          totalAmount: totalAmount,
-          requisitionDetails: data?.requisitionDetails,
-        };
-
-        // send for approval --
-        if (isSendForApproval) {
-          const sendForApprovalResponse = await requisitionAPI.put(API.SEND_FOR_APPROVAL__URL, requisitionInputData);
-
-          notifySuccess(sendForApprovalResponse)
-        }
-
-        // creating --
-        const createRequisitionResponse = await requisitionAPI.post(API.CREATE_REQUISITION__URL, requisitionInputData)
-
-        const requisitionData = createRequisitionResponse?.data?.data ?? {};
-        notifySuccess("Requisition: ", createRequisitionResponse?.data?.message)
-
-        if (data?.files?.length === 0) {
-          handleReset();
-          setIsCreateLoading(false)
-        }
-
-        // attachment creations --
-        if ((requisitionData?.id) && (data?.files?.length > 0) && !isSendForApproval) {
-          try {
-            const formData = new FormData();
-            for (let i = 0; i < data?.files?.length; i++) {
-              formData.append('files', data?.files[i]);
-            }
-            formData.append('requisitionId', requisitionData?.id)
-
-            const createAttachemntResponse = await requisitionAPI.post(API.CREATE_REQUISITION_ATTACHMENT__URL, formData)
-
-
-            notifySuccess("Attachment: ", createAttachemntResponse?.data?.message)
-            handleReset();
-
-            setIsCreateLoading(false)
-          } catch (error) {
-            setIsCreateLoading(false)
-            axiosErrorHandler(error)
-          }
-        }
-      } catch (error) {
-        setIsCreateLoading(false)
-        axiosErrorHandler(error)
-      }
+      notifySuccess("Successfully Update")
+      handleReset();
+      setIsCreateLoading(false);
+      navigate(REQUISITION_DASHBOARD__ROUTE_PATH);
+    } catch (error) {
+      setIsCreateLoading(false)
+      axiosErrorHandler(error)
     }
   }
 
@@ -515,16 +421,6 @@ function RequisitionApprovalCreate({
 
                   {/* total amount currency */}
                   <td>
-                    {/* <CommonInputFields
-                      control={control}
-                      type={'dropdown'}
-                      name={`totalAmountCurrency`}
-                      options={currencyDropdownData?.data}
-                      dataLabel='code'
-                      dataValue='code'
-                      disabled={true}
-                      errors={errors}
-                    /> */}
                     <input
                       className='form-control'
                       type="text"
@@ -574,29 +470,21 @@ function RequisitionApprovalCreate({
             {/* ----- end approver remarks ----- */}
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-              <button
-                type="submit"
-                className="btn btn-danger mt-2"
-                onClick={handleReset}
-                disabled={isCreateLoading}
-              >
-                {"Save"}
-              </button>
 
               <button
                 type='submit'
-                className="btn btn-primary mt-2"
+                className="btn btn-danger mt-2"
                 disabled={isCreateLoading}
-                onClick={() => setIsSendForApproval(true)}
+                onClick={() => setApprovalStatus(status_code?.rejected)}
               >
                 {"Reject"}
               </button>
 
               <button
                 type="submit"
-                className="btn btn-primary mt-2"
+                className="btn btn-secondary mt-2"
                 disabled={isCreateLoading}
-                onClick={() => setIsSendForApproval(false)}
+                onClick={() => setApprovalStatus(status_code?.sendBack)}
               >
                 {"Send Back"}
               </button>
@@ -605,7 +493,7 @@ function RequisitionApprovalCreate({
                 type="submit"
                 className="btn btn-primary mt-2"
                 disabled={isCreateLoading}
-                onClick={() => setIsSendForApproval(false)}
+                onClick={() => setApprovalStatus(status_code?.approved)}
               >
                 {"Approve"}
               </button>

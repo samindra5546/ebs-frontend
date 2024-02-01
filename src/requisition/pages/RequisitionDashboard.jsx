@@ -19,7 +19,7 @@ const headings = [
   { label: 'Requisition Code', className: "", key: 'requisitionCode' },
   { label: 'Requested By', className: "", key: 'requestedUser' },
   { label: 'Department', className: "", key: 'department' },
-  { label: 'Approved By', className: "", key: 'approvedUser' },
+  { label: 'Approved By', className: "", key: 'approver' },
   { label: 'Approver Email', className: "", key: 'approverEmail' },
   { label: 'In Amount', className: "text-end", key: 'totalAmount' },
   { label: 'Priority', className: "", key: 'priority' },
@@ -207,12 +207,19 @@ function RequisitionDashboard() {
       bgColor: 'btn-primary',
       tooltip: 'Edit',
       disableHandler: (item) => {
-        if ((item?.requestedBy !== userData?.id) && ((item?.status?.toString() === 'Pending') || (item?.status?.toString() === 'sendBack'))) {
-          return true;
+        if ((item?.requestedBy === userData?.id) && ((item?.status?.toString() === 'Pending') || (item?.status?.toString() === 'sendBack'))) {
+          return false;
         }
 
-        return false;
+        return true;
       },
+      isShow: (item) => {
+        if ((item?.requestedBy === userData?.id) && ((item?.status?.toString() === 'Pending') || (item?.status?.toString() === 'sendBack'))) {
+          return {display: 'inline-block'};
+        }
+
+        return {display: 'none'};
+      }
     },
     {
       icon: <MdApproval color="white" size={16} />, // approved icon
@@ -220,11 +227,18 @@ function RequisitionDashboard() {
       bgColor: 'btn-success',
       tooltip: 'Approved',
       disableHandler: (item) => {
-        if ((item?.approvedBy === userData?.id) && (item?.status?.toString() === 'Pending')) {
+        if ((item?.approvedBy === userData?.id) && (item?.status?.toString() === 'SendForApproval')) {
           return false;
         } 
 
         return true;
+      },
+      isShow: (item) => {
+        if ((item?.approvedBy === userData?.id) && (item?.status?.toString() === 'SendForApproval')) {
+          return {display: 'inline-block'};
+        } 
+
+        return {display: 'none'};
       }
     } 
   ];
