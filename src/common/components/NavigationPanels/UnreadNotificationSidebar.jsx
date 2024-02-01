@@ -1,98 +1,135 @@
 import { useMutation } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import React from 'react';
 import { Dropdown } from 'react-bootstrap';
-import { HiOutlineTicket } from 'react-icons/hi';
-import { LuFileWarning } from 'react-icons/lu';
-import { TbBrandBooking, TbTicketOff } from 'react-icons/tb';
+import {
+  FaEnvelopeOpenText,
+  FaExclamationTriangle,
+  FaPlane,
+  FaTicketAlt
+} from 'react-icons/fa';
+
 import PerfectScrollbar from 'react-perfect-scrollbar';
-import { Link } from 'react-router-dom';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { Link, useNavigate } from 'react-router-dom';
 import flightAPI from '../../../flight/helpers/flightAPI';
-import mutationToaster from '../../../flight/helpers/mutationToaster';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../utilities/helperUtils';
+
+const FAILED_AUTO_TICKET = 100;
+const TICKET_MODERATION = 101;
+const GROUPFARE_INQUIRY_REGISTRATION = 500;
+const GREETINGS_INQUIRY_REGISTRATION = 600;
 
 const statusIcons = {
-  500: <TbBrandBooking className="bg-white fs-1 rounded-circle p-1" />,
-  600: <LuFileWarning className="bg-white fs-1 rounded-circle p-1" />,
-  101: <HiOutlineTicket className="bg-white fs-1 rounded-circle p-1" />,
-  100: <TbTicketOff className="bg-white fs-1 rounded-circle p-1" />,
+  [GROUPFARE_INQUIRY_REGISTRATION]: FaPlane,
+  [GREETINGS_INQUIRY_REGISTRATION]: FaEnvelopeOpenText,
+  [TICKET_MODERATION]: FaTicketAlt,
+  [FAILED_AUTO_TICKET]: FaExclamationTriangle
 };
 
 const statusColors = {
-  500: 'success',
-  600: 'danger',
-  101: 'success',
-  100: 'danger',
+  [GROUPFARE_INQUIRY_REGISTRATION]: 'success',
+  [GREETINGS_INQUIRY_REGISTRATION]: 'success',
+  [TICKET_MODERATION]: 'success',
+  [FAILED_AUTO_TICKET]: 'danger'
 };
 
 const UnreadNotificationSidebar = ({
   notifications = [],
-  refetchNotification = false,
-  // setPushNotificationType = () => {},
+  refetchNotification = () => {},
+  handleSidebarClose = () => {}
 }) => {
-  const [updateId, setUpdateId] = useState(null);
+  const navigate = useNavigate();
 
-  const { mutate: readNotificationMutation, isLoading: readLoading } =
-    useMutation(
-      () =>
-        mutationToaster(
-          flightAPI.put('/api/PushNotification/Update', {
-            id: updateId,
-          }),
-        ),
-      {
-        onSuccess: () => {
-          setUpdateId(null);
-          refetchNotification();
-        },
-      },
-    );
+  const { mutateAsync: readNotificationMutation } = useMutation(
+    (payload) => flightAPI.put('/api/PushNotification/Update', payload),
+    {
+      onSuccess: () => {
+        refetchNotification();
+      }
+    }
+  );
 
-  const handleNotificationClick = (id) => {
-    if (id) {
-      setUpdateId(id);
-      readNotificationMutation();
+  const handleNavigation = (path) => {
+    if (path) {
+      navigate(path);
+      handleSidebarClose();
+    }
+  };
+
+  const handleNotificationOnClick = (data) => {
+    switch (data?.pushNotificationType) {
+      case FAILED_AUTO_TICKET:
+        handleNavigation(
+          `/failed-auto-tickets/invoice-registry/${data?.bookingId}`
+        );
+        break;
+
+      case TICKET_MODERATION:
+        handleNavigation(
+          `/ticket-moderation/invoice-registry/${data?.bookingId}`
+        );
+        break;
+
+      case GROUPFARE_INQUIRY_REGISTRATION:
+        handleNavigation(
+          `/group-fare-inquiry-request-response/${data?.bookingId}`
+        );
+        break;
+
+      case GREETINGS_INQUIRY_REGISTRATION:
+        handleNavigation(
+          `/greetings-inquiry-request-response/${data?.bookingId}`
+        );
+        break;
+
+      default:
+        break;
+    }
+
+    if (!data?.readBy && !data?.readTime) {
+      readNotificationMutation({ id: data?.id });
     }
   };
 
   return (
     <div className="notification_container">
-      <Dropdown.Menu
-        align="right"
-        className="mt-2 dropdown-menu dropdown-menu-end">
+      <Dropdown.Menu className="mt-2 dropdown-menu dropdown-menu-end">
         <PerfectScrollbar className="widget-media dz-scroll p-3">
           {notifications?.length ? (
             <ul className="timeline">
-              {notifications?.map((notification, index) => (
-                <li
-                  key={index}
-                  className="notification-item"
-                  onClick={() => handleNotificationClick(notification?.id)}>
-                  <div className="timeline-panel">
-                    <div
-                      className={`media me-2 text-${
-                        statusColors[notification?.pushNotificationType]
-                      }`}>
-                      {readLoading && updateId === notification?.id ? (
-                        <Loader />
-                      ) : (
-                        statusIcons[notification?.pushNotificationType]
-                      )}
+              {notifications?.map((notification, index) => {
+                const notificationIconBgColor =
+                  statusColors[notification?.pushNotificationType];
+                const NotificationIcon =
+                  statusIcons[notification?.pushNotificationType];
+
+                return (
+                  <li
+                    key={index}
+                    className="notification-item"
+                    onClick={() => handleNotificationOnClick(notification)}>
+                    <div className="timeline-panel">
+                      <div
+                        className={`media me-2 text-${notificationIconBgColor}`}>
+                        {<NotificationIcon className="fs-2 text-accent" />}
+                      </div>
+                      <div className="media-body">
+                        <p className="notification_type_name">
+                          {convertToTitleCase(
+                            notification?.pushNotificationTypeName
+                          )}
+                        </p>
+                        <p className="notification_message">
+                          {notification?.message}
+                        </p>
+                        <small className="d-block">
+                          {prettyDateTime(notification?.sendTime)}
+                        </small>
+                      </div>
                     </div>
-                    <div className="media-body">
-                      <p className="notification_type_name">
-                        {notification?.pushNotificationTypeName}
-                      </p>
-                      <p className="notification_message">
-                        {notification?.message}
-                      </p>
-                      <small className="d-block">
-                        {prettyDateTime(notification?.sendTime)}
-                      </small>
-                    </div>
-                  </div>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <div className="text-primary fs-5 text-center mt-2">

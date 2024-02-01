@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { useLayoutEffect, useReducer } from 'react';
+import React, { useLayoutEffect, useReducer, useState } from 'react';
 import { Dropdown } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
 import {
   notifyError,
-  notifySuccess,
+  notifySuccess
 } from '../../../flight/components/SharedLayouts/Toaster';
 import useSignalR from '../../../flight/hooks/useSignalR';
 import UnreadNotificationSidebar from './UnreadNotificationSidebar';
@@ -17,14 +17,14 @@ function pushNotificationReducer(state, action) {
     case 'SET_INITIAL_NOTIFICATIONS':
       return {
         unreadNotifications: action.payload?.data,
-        unreadCount: action.payload?.totalRecords,
+        unreadCount: action.payload?.totalRecords
       };
 
     case 'ADD_NOTIFICATION':
       slicedNotifications = state.unreadNotifications?.slice(0, 19);
       return {
         unreadNotifications: [action.payload, ...slicedNotifications],
-        unreadCount: state.unreadCount + 1,
+        unreadCount: state.unreadCount + 1
       };
 
     default:
@@ -34,22 +34,26 @@ function pushNotificationReducer(state, action) {
 
 const initialState = {
   unreadNotifications: [],
-  unreadCount: 0,
+  unreadCount: 0
 };
 
 const NotificationToggle = () => {
-  //   const [pushNotificationType, setPushNotificationType] = useState('');
+  const [showSidebar, setShowSidebar] = useState(false);
   const notifyConn = useSignalR();
   const [{ unreadNotifications, unreadCount }, dispatch] = useReducer(
     pushNotificationReducer,
-    initialState,
+    initialState
   );
+
+  const handleSidebarClose = () => {
+    setShowSidebar(false);
+  };
 
   const {
     data: { data: notificationData } = {},
-    refetch: refetchUnreadNotifications,
+    refetch: refetchUnreadNotifications
   } = useQuery([
-    `/api/PushNotification/GetAll?PushNotificationFilterTypes=3&PageNumber=1&PageSize=10`,
+    `/api/PushNotification/GetAll?PushNotificationFilterTypes=3&PageNumber=1&PageSize=10`
   ]);
 
   useLayoutEffect(() => {
@@ -71,7 +75,10 @@ const NotificationToggle = () => {
   }, [notifyConn]);
 
   return (
-    <Dropdown as="li" className="nav-item dropdown notification_dropdown">
+    <Dropdown
+      show={showSidebar}
+      onToggle={() => setShowSidebar((prev) => !prev)}
+      className="nav-item dropdown notification_dropdown">
       <Dropdown.Toggle
         className="nav-link i-false c-pointer header-nav-toggle notification_toggle"
         variant="">
@@ -85,7 +92,7 @@ const NotificationToggle = () => {
       <UnreadNotificationSidebar
         notifications={unreadNotifications}
         refetchNotification={refetchUnreadNotifications}
-        // setPushNotificationType={setPushNotificationType}
+        handleSidebarClose={handleSidebarClose}
       />
     </Dropdown>
   );
