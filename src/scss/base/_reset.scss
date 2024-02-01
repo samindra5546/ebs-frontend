@@ -259,6 +259,7 @@ h6,
     margin-top: 2.5rem;
   }
   .container-fluid {
+    height: calc(100vh - 5rem) !important;
     display: flex;
     flex-direction: column;
     padding-top: 1.875rem;
@@ -277,6 +278,33 @@ h6,
 
     .outlet-container {
       flex-grow: 1;
+
+      $animation-duration: 0.8s;
+      $animation-ease: cubic-bezier(
+        0.25,
+        0.8,
+        0.25,
+        1
+      ); // Custom ease for smoother transition
+
+      @keyframes fadeInAnimation {
+        0% {
+          opacity: 0;
+          transform: translateY(-10px);
+          box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0);
+        }
+      }
+
+      .fade-in {
+        opacity: 0;
+        animation: fadeInAnimation $animation-duration $animation-ease;
+        animation-fill-mode: forwards;
+      }
     }
   }
 }
