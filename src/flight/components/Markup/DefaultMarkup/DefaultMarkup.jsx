@@ -70,10 +70,10 @@ const DefaultMarkup = () => {
     '/api/CommonDropdown/DropdownForCalculationTypes'
   ]);
 
-  let typeData = markupType?.map((item = {}) => `${item?.id}`);
+  let typeData = markupType?.map((item = {}) => item?.id);
 
   //deault markup create validation schema
-  let suppliersData = suppliers?.map((item = {}) => `${item?.id}`);
+  let suppliersData = suppliers?.map((item = {}) => item?.id);
   const markup_create_schema = yup
     .object({
       markupType: yup
@@ -112,7 +112,8 @@ const DefaultMarkup = () => {
           }
         ),
       supplierId: yup
-        .mixed()
+        .number()
+        .typeError('Please select supplier')
         .oneOf(suppliersData ?? [], 'Please select a supplier')
         .required()
     })
