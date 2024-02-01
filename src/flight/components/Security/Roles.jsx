@@ -129,11 +129,10 @@ const Roles = () => {
   );
 
   // role submit form
-  const { handleSubmit, setValue, setFocus, control, clearErrors, reset } =
-    useForm({
-      mode: 'all',
-      resolver: yupResolver(role_schema)
-    });
+  const { handleSubmit, setValue, setFocus, control, reset } = useForm({
+    mode: 'all',
+    resolver: yupResolver(role_schema)
+  });
 
   const onSubmit = (data) => {
     if (roleId) {
@@ -172,8 +171,7 @@ const Roles = () => {
 
   // role update handler
   const roleUpdateHandler = (data) => {
-    setRoleId(data?.id);
-    clearErrors();
+    reset();
     setValue('name', data.name);
     setFocus('name');
     window.scrollTo({

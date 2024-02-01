@@ -257,6 +257,7 @@ const Users = () => {
     },
     {
       field: 'isActive',
+      headerName: 'Status',
       renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
     },
     {
