@@ -105,7 +105,7 @@ const CustomSelect = ({
     <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
-          className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
+          className={inlineLabel ? `col-lg-${positionValue[0]}` : `col-lg-12 ${!inlineLabel ? 'mb-2' : ''}`}>
           <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
