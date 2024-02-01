@@ -1,37 +1,20 @@
 import { useMutation } from '@tanstack/react-query';
 import React from 'react';
 import { Dropdown } from 'react-bootstrap';
-import {
-  FaEnvelopeOpenText,
-  FaExclamationTriangle,
-  FaPlane,
-  FaTicketAlt
-} from 'react-icons/fa';
-
+import { FaEnvelopeOpenText } from 'react-icons/fa';
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import { Link, useNavigate } from 'react-router-dom';
+import {
+  FAILED_AUTO_TICKET,
+  GREETINGS_INQUIRY_REGISTRATION,
+  GROUPFARE_INQUIRY_REGISTRATION,
+  STATUS_COLOR_CLASS,
+  STATUS_ICONS,
+  TICKET_MODERATION
+} from '../../../constants/notificationVariables';
 import flightAPI from '../../../flight/helpers/flightAPI';
 import { prettyDateTime } from '../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
-
-const FAILED_AUTO_TICKET = 100;
-const TICKET_MODERATION = 101;
-const GROUPFARE_INQUIRY_REGISTRATION = 500;
-const GREETINGS_INQUIRY_REGISTRATION = 600;
-
-const statusIcons = {
-  [GROUPFARE_INQUIRY_REGISTRATION]: FaPlane,
-  [GREETINGS_INQUIRY_REGISTRATION]: FaEnvelopeOpenText,
-  [TICKET_MODERATION]: FaTicketAlt,
-  [FAILED_AUTO_TICKET]: FaExclamationTriangle
-};
-
-const statusColors = {
-  [GROUPFARE_INQUIRY_REGISTRATION]: 'success',
-  [GREETINGS_INQUIRY_REGISTRATION]: 'success',
-  [TICKET_MODERATION]: 'success',
-  [FAILED_AUTO_TICKET]: 'danger'
-};
 
 const UnreadNotificationSidebar = ({
   notifications = [],
@@ -50,13 +33,15 @@ const UnreadNotificationSidebar = ({
   );
 
   const handleNavigation = (path) => {
-    if (path) {
-      navigate(path);
-      handleSidebarClose();
-    }
+    if (!path) return;
+
+    navigate(path);
+    handleSidebarClose();
   };
 
   const handleNotificationOnClick = (data) => {
+    if (!data) return;
+
     switch (data?.pushNotificationType) {
       case FAILED_AUTO_TICKET:
         handleNavigation(
@@ -99,9 +84,10 @@ const UnreadNotificationSidebar = ({
             <ul className="timeline">
               {notifications?.map((notification, index) => {
                 const notificationIconBgColor =
-                  statusColors[notification?.pushNotificationType];
+                  STATUS_COLOR_CLASS[notification?.pushNotificationType];
                 const NotificationIcon =
-                  statusIcons[notification?.pushNotificationType];
+                  STATUS_ICONS[notification?.pushNotificationType] ||
+                  FaEnvelopeOpenText;
 
                 return (
                   <li
@@ -138,10 +124,11 @@ const UnreadNotificationSidebar = ({
           )}
         </PerfectScrollbar>
 
-        <Dropdown.Item className="see-all-link">
-          <Link to="/push-notification">
-            See all notifications <i className="ti-arrow-right" />
-          </Link>
+        <Dropdown.Item
+          as={Link}
+          className="see-all-link"
+          to="/push-notification">
+          See all notifications <i className="ti-arrow-right" />
         </Dropdown.Item>
       </Dropdown.Menu>
     </div>
