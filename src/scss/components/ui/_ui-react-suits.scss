@@ -10,14 +10,17 @@
 
     .rs-input-group {
       border: unset;
+      height: 2.5rem !important;
 
       input {
         border-radius: 0.625rem;
         z-index: inherit;
+        height: 2.5rem !important;
       }
 
       .rs-input-group-addon {
         z-index: inherit;
+        height: 2.5rem !important;
       }
     }
 

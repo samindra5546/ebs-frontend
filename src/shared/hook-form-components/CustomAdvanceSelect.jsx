@@ -3,6 +3,94 @@ import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import CreatableSelect from 'react-select/creatable';
 import FormLabel from '../components/FormLabel';
+import PropTypes from 'prop-types';
+
+/**
+ * @typedef {'start' | 'center' | 'end' | 'between' | 'around'} Separator
+ */
+
+/**
+ * CustomAdvanceSelect Component - A customizable advanced select input component.
+ *
+ * @component
+ * @example
+ * // Example usage:
+ * <CustomAdvanceSelect
+ *   name="mySelect"
+ *   label="Select Options"
+ *   defaultValue={null}
+ *   options={[
+ *     { label: "Option 1", value: 1 },
+ *     { label: "Option 2", value: 2 }
+ *   ]}
+ *   control={controlInstance}
+ *   hideLabel={false}
+ *   isRequired={true}
+ *   isLoading={false}
+ *   isMultiSelect={false}
+ *   isSearchable={true}
+ *   isClearable={true}
+ *   isCreatable={false}
+ *   inlineLabel={true}
+ *   customStyles={{ backgroundColor: 'lightgray' }}
+ *   getOptionLabel={(opt) => opt.label}
+ *   getOptionValue={(opt) => opt.value}
+ *   onChange={handleSelectChange}
+ *   onCreateOption={handleCreateOption}
+ *   onSearch={handleSearch}
+ *   onBlur={handleBlur}
+ *   separator="between"
+ *   position="4/8"
+ * />
+ *
+ * @param {Object}   props - The properties of the CustomAdvanceSelect component.
+ * @param {string}   props.name - The name of the input field.
+ * @param {string}   [props.label=''] - The label for the input field.
+ * @param {*}        [props.defaultValue] - The default value for the input field.
+ * @param {Array}    [props.options] - An array of options for the select input.
+ * @param {import('react-hook-form').Control} props.control - React Hook Form control instance.
+ * @param {boolean}  [props.hideLabel=false] - Whether to hide the label.
+ * @param {boolean}  [props.isRequired=false] - Whether the input is required.
+ * @param {boolean}  [props.isLoading=false] - Whether the component is in a loading state.
+ * @param {boolean}  [props.isMultiSelect=false] - Whether multiple values can be selected.
+ * @param {boolean}  [props.isSearchable=true] - Whether the input is searchable.
+ * @param {boolean}  [props.isClearable=true] - Whether the input is clearable.
+ * @param {boolean}  [props.isCreatable=false] - Whether new options can be created.
+ * @param {boolean}  [props.inlineLabel=true] - Whether the label should be displayed inline.
+ * @param {boolean}  [props.isLabelCenter=true] - Whether the label should be displayed in center position.
+ * @param {Object}   [props.customStyles={}] - Additional custom styles for the component.
+ * @param {Function} [props.getOptionLabel] - Function to extract the label from an option.
+ * @param {Function} [props.getOptionValue] - Function to extract the value from an option.
+ * @param {Function} [props.onChange] - Callback function triggered on input change.
+ * @param {Function} [props.onCreateOption] - Callback function triggered when a new option is created.
+ * @param {Function} [props.onSearch] - Callback function triggered on input search.
+ * @param {Function} [props.onBlur] - Callback function triggered on input blur.
+ * @param {Separator}   [props.separator='between'] - Separator between label and field.
+ *
+ * - The separator value for justifying content.
+ *
+ * - Possible values are: 'start', 'center', 'end', 'between', or 'around'.
+ *
+ * Example:
+ * ```js
+ * separator="start"
+ * // This means justify-content-start
+ * ```
+ * @param {string}   [props.position='4/8'] - Position of the component (columns).
+ *
+ * - The position prop specifies the number of columns for label and input field,
+ *   formatted as 'label-columns/input-columns'.
+ *
+ * - Default value is '4/8', meaning 4 columns for the label and 8 columns for the input field.
+ *
+ * Example:
+ * ```js
+ * position="3/9"
+ * // This means 3 columns for the label and 9 columns for the input field.
+ * ```
+ * @param {...any}   [props.otherProps] - Any other additional props supported by the Select component.
+ * @returns {JSX.Element} - React component representing the CustomAdvanceSelect.
+ */
 
 const CustomAdvanceSelect = ({
   name,
@@ -10,7 +98,6 @@ const CustomAdvanceSelect = ({
   defaultValue,
   options,
   control,
-  placeholder = '',
   hideLabel = false,
   isRequired = false,
   isLoading = false,
@@ -19,6 +106,7 @@ const CustomAdvanceSelect = ({
   isClearable = true,
   isCreatable = false,
   inlineLabel = true,
+  isLabelCenter = false,
   customStyles = {},
   getOptionLabel = (opt) =>
     'label' in opt
@@ -68,7 +156,13 @@ const CustomAdvanceSelect = ({
     <div className={`row justify-content-${separator}`}>
       {!hideLabel && (
         <div
-          className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
+          className={
+            inlineLabel
+              ? `col-lg-${positionValue[0]} ${
+                  isLabelCenter ? 'align-self-center' : ''
+                }`
+              : 'col-lg-12'
+          }>
           <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
@@ -169,4 +263,37 @@ const CustomAdvanceSelect = ({
 };
 
 export default CustomAdvanceSelect;
+
+// prettier-ignore
+CustomAdvanceSelect.propTypes = {
+  name        : PropTypes.string.isRequired,
+  label       : PropTypes.string,
+  defaultValue: PropTypes.any,
+  options     : PropTypes.arrayOf(
+    PropTypes.shape({
+      label: PropTypes.string.isRequired,
+      value: PropTypes.any.isRequired
+    })
+  ),
+  control       : PropTypes.object.isRequired,   // or PropTypes.instanceOf(Control)
+  hideLabel     : PropTypes.bool,
+  isRequired    : PropTypes.bool,
+  isLoading     : PropTypes.bool,
+  isMultiSelect : PropTypes.bool,
+  isSearchable  : PropTypes.bool,
+  isClearable   : PropTypes.bool,
+  isCreatable   : PropTypes.bool,
+  inlineLabel   : PropTypes.bool,
+  isLabelCenter : PropTypes.bool,
+  customStyles  : PropTypes.object,
+  getOptionLabel: PropTypes.func,
+  getOptionValue: PropTypes.func,
+  onChange      : PropTypes.func,
+  onCreateOption: PropTypes.func,
+  onSearch      : PropTypes.func,
+  onBlur        : PropTypes.func,
+  separator     : PropTypes.oneOf(['start', 'center', 'end', 'between', 'around']),
+  position      : PropTypes.string,
+  ...PropTypes.any  // Other additional props supported by the Select component
+};
 

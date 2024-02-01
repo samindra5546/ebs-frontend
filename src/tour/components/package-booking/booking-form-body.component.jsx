@@ -742,7 +742,17 @@ export const BookingFormBody = ({
     }
   };
 
-  // const formWatch = useWatch({ control });
+  /**
+   * packageFor, tourName, tourDirection and packageMode will remain disabled (because they belong to their corresponding tour package)
+   * for all cases except when generalInquiry is loaded, since it has no tour package associated with it.
+   * Even for bookings created with generalInquiry have a custom package, so it also follows the same rule.
+   */
+  const shouldPackagePropertyFieldBeImmutable = () => {
+    return (
+      fetchedFormData?.inquiryType === 2 ||
+      (fetchedFormData?.inquiryType === 1 && fetchedFormData?.bookingNumber)
+    );
+  };
 
   return (
     <form onSubmit={onSubmit} noValidate>
@@ -931,6 +941,7 @@ export const BookingFormBody = ({
                   label="Package For"
                   placeholder="Select audience"
                   isRequired
+                  disabled={shouldPackagePropertyFieldBeImmutable()}
                   control={control}
                 />
                 {!nonInputVariables?.isPackageActivityBased ? (
@@ -969,6 +980,7 @@ export const BookingFormBody = ({
                   label="Tour Name"
                   placeholder="Enter tour name"
                   isRequired
+                  disabled={shouldPackagePropertyFieldBeImmutable()}
                   register={register}
                   errors={errors}
                 />
@@ -979,6 +991,7 @@ export const BookingFormBody = ({
                   label="Tour Direction"
                   placeholder="Select tour direction"
                   isRequired
+                  disabled={shouldPackagePropertyFieldBeImmutable()}
                   control={control}
                 />
 
@@ -1012,6 +1025,7 @@ export const BookingFormBody = ({
                   label="Package Mode"
                   placeholder="Select package mode"
                   isRequired
+                  disabled={shouldPackagePropertyFieldBeImmutable()}
                   control={control}
                 />
 

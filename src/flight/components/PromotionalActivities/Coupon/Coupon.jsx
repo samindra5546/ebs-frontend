@@ -10,6 +10,7 @@ import { getCurrentDateTime } from '../../../../utilities/dateFormatter';
 import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
+import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import CouponTable from './CouponTable';
 import PaymentTable from './PaymentTable';
@@ -615,6 +616,7 @@ const Coupon = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between gap-2">
               <h4 className="card-title">Coupons List</h4>
+              <TableSearchBar placeholderText="Enter Coupon Code" />
             </div>
             <div className="card-body">
               <CouponTable

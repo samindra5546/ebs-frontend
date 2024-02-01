@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
@@ -234,8 +234,8 @@ const InquirySetup = () => {
                         urlPath === 'generalInquiry'
                           ? '/general-inquiry'
                           : urlPath === 'tourPackageInquiry'
-                            ? '/tour-package-inquiry'
-                            : '/inquiry-response'
+                          ? '/tour-package-inquiry'
+                          : '/inquiry-response'
                       }
                       type="list"
                     />
@@ -618,3 +618,4 @@ const InquirySetup = () => {
 };
 
 export default InquirySetup;
+

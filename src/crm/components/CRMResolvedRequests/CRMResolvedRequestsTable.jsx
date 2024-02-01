@@ -54,6 +54,10 @@ const CRMResolvedRequestsTable = ({ data, dataLoading }) => {
       headerName: <>Support Description</>
     },
     {
+      field: 'remarks',
+      headerName: <>Remarks</>
+    },
+    {
       field: 'attachmentUrl',
       headerName: <>attachment</>,
       renderCell: ({ value }) => {
