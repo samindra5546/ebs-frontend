@@ -48,18 +48,27 @@ const VisaInquiryList = () => {
     mutate,
     data: allVisaInquiries,
     isLoading: visaInquiriesLoading
-  } = usePostMutation(`/visaInquiries/search?page=${page}&size=${size}`, {
-    isDisableToaster: true,
-    onSuccess: (data) => {
-      if (data?.data) {
-        const { content, ...rest } = data.data;
-        setPagination(rest);
-        if (isSearchOn) {
-          setIsModalOpen(false);
+  } = usePostMutation(
+    `/visaInquiries/search`,
+    {
+      isDisableToaster: true,
+      onSuccess: (data) => {
+        if (data?.data) {
+          const { content, ...rest } = data.data;
+          setPagination(rest);
+          if (isSearchOn) {
+            setIsModalOpen(false);
+          }
         }
       }
+    },
+    {
+      params: {
+        page,
+        size
+      }
     }
-  });
+  );
 
   const { data: inquiryNumbers } = useGetQuery(
     [searchState?.inquiryId],
@@ -386,7 +395,7 @@ const VisaInquiryList = () => {
     }
   ];
 
-  const { columnData } = useTableColumn({ columnsData });
+  const { columnData  : visaInquiryColumn} = useTableColumn({ columnsData });
 
   return (
     <Fragment>
@@ -422,7 +431,7 @@ const VisaInquiryList = () => {
       {!visaInquiriesLoading && (
         <CustomTable
           isLoading={visaInquiriesLoading}
-          columns={columnData}
+          columns={visaInquiryColumn}
           data={allVisaInquiries?.data?.content}
           title="Visa Inquiry List"
           serverPagination
