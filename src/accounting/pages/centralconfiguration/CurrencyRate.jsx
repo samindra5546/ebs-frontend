@@ -50,7 +50,7 @@ const searchFields = [
   }
 ];
 
-const { CONFIG_TITLE_TXT, CURRENCY_RATE_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, CURRENCY_RATE_TXT, CURRENCY_RATE_LIST_TXT, CURRENCY_RATE_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 const CurrencyRate = () => {
   const [searchlayout, setSearchLayout] = useState(false);
@@ -131,7 +131,7 @@ const CurrencyRate = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Currency Rate'}
+              title={addbtn ? CURRENCY_RATE_CREATE_TXT : CURRENCY_RATE_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

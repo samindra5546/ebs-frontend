@@ -105,6 +105,8 @@ export const API = {
   FinancialDateTransection: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
   GetPostedList: `${ApiPrefix}/Transaction/GetAllPostedVoucher?`,
   GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
+  // pre-posting
+  GET_PREPOSTING_TRANSACTION_BY_ID_API: `${ApiPrefix}/PrePostingTransaction/Get/`,
 
   //template of transaction
   DropDownListAccountingTemplate: `${ApiPrefix}/AccountingTemplate/DropdownForAccTemplate`,
@@ -152,5 +154,22 @@ export const API = {
   //Periodical Process
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get
   PostDayOpenClose: `${ApiPrefix}/ValidTransactionDate/DayOpenClose`,
-  GetAllOpenCloseDate: `${ApiPrefix}/ValidTransactionDate/GetAllTransactionDates`
+  GetAllOpenCloseDate: `${ApiPrefix}/ValidTransactionDate/GetAllTransactionDates`,
+  POST_PREPOSTING_YEAR_CLOSING_API: `${ApiPrefix}/Transaction/PrePostingForYearClosing`,
+
+  // ota integration
+  GET_ALL_MAPPING_API: `${ApiPrefix}/Mapping/GetAll?`, // get api for [common, supplier, chart-of-parent-account]
+  // common coa
+  COMMON_COA_MAP_EXPORT_API: `${ApiPrefix}/`, // get
+  // supplier coa
+  SUPPLIER_COA_MAP_EXPORT_API: `${ApiPrefix}/`, // get
+  // voucher wise particular map
+  GET_VOUCHER_WISE_PARTICULAR_MAP_API: `${ApiPrefix}/Mapping/GetAllVoucherTypeandParticularMap?`, // get
+  VOUCHER_WISE_PARTICULAR_MAP_EXPORT_API: `${ApiPrefix}/`, // get
+  // chart of parent account map
+  CHART_OF_PARENT_ACCOUNT_MAP_EXPORT_API: `${ApiPrefix}/`, // get
+  // map dropdowns
+  DROPDOWN_FOR_OPERATIONS_MAP_API: `${ApiPrefix}/Mapping/DropdownForOperations`,
+  DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API: `${ApiPrefix}/Mapping/DropdownForVoucherParticulars`,
+  DROPDOWN_FOR_VOUCHER_TYPES_MAP_API: `${ApiPrefix}/Mapping/DropdownForVoucherTypes`
 };

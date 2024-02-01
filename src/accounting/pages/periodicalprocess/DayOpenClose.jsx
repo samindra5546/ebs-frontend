@@ -1,7 +1,10 @@
 import React, { Fragment, useState } from 'react';
 import { RiCheckboxCircleFill, RiCloseCircleFill } from 'react-icons/ri';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import {
+  formatDatewithMonth,
+  formatDatewithTime
+} from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
@@ -12,7 +15,7 @@ import useGET from '../../hooks/use-get.hook';
 import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 
-const { PPROCESS_TITLE_TXT, DAYOC_TXT } = BREADCRUMB_TEXT.pprocess;
+const { PPROCESS_TITLE_TXT, DAYOC_TXT, DAYOC_LIST_TXT, DAYOC_CREATE_TXT } = BREADCRUMB_TEXT.pprocess;
 
 const headings = [
   {
@@ -31,6 +34,16 @@ const headings = [
     }
   },
   {
+    label: 'Modified Date',
+    className: 'w-25',
+    key: 'modifiedDate',
+    render: (value) => {
+      if (value) {
+        return formatDatewithTime(value);
+      }
+    }
+  },
+  {
     label: 'Status',
     className: 'w-20 text-center',
     key: 'isDateOpened',
@@ -38,17 +51,13 @@ const headings = [
       if (value === false) {
         return (
           <CommonTooltip text="Inactive" placement="top">
-            <span className="text-white p-2 rounded">
-              <RiCloseCircleFill className="text-danger fs-2" />
-            </span>
+            ❌
           </CommonTooltip>
         );
       } else {
         return (
           <CommonTooltip text="Active" placement="top">
-            <span className="text-white  p-2 rounded  ">
-              <RiCheckboxCircleFill className="text-success fs-2" />
-            </span>
+           ✔️
           </CommonTooltip>
         );
       }
@@ -108,7 +117,7 @@ const DayOpenClose = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title="Day Open and Closing"
+              title={addbtn ? DAYOC_CREATE_TXT : DAYOC_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

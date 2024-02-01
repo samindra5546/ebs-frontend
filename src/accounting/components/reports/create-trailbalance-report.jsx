@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { useUserContext } from '../../../context/UserProvider';
@@ -7,6 +7,8 @@ import { dateFormatter } from '../../../utilities/dateFormatter';
 import { FORM_TEXTS } from '../../utils/formText';
 import TrailBalanceReportSchema from '../centralconfiguration/validation/trailbalancevalidationschema';
 import CommonInputFields from '../common/CommonInputFields';
+import useGET from '../../hooks/use-get.hook';
+import { API } from '../../api/endpoints';
 
 const { PREVIEW, CLEAR } = FORM_TEXTS;
 
@@ -14,6 +16,8 @@ const CreateTrailbalanceReport = ({ fields }) => {
   const { userData } = useUserContext();
 
   const [isDisable, setIsDisable] = useState(false);
+  
+  const {data: branchData} = useGET(API.Branchdropdownyear);
 
   const {
     register,
@@ -45,11 +49,15 @@ const CreateTrailbalanceReport = ({ fields }) => {
       fromDate: dateFormatter(data?.fromDate),
       toDate: dateFormatter(data?.toDate)
     });
-    window.open(`/trailBalancePreview?${searchParams.toString()}`, '_blank');
+    window.open(
+      `/trail-balance-report-preview?${searchParams.toString()}`,
+      '_blank'
+    );
   };
 
   const getSelectedValue = (obj) => {
     setValue('branchName', obj?.name ?? '');
+    setValue('branchId', obj?.id ?? '');
 
     if (obj?.name) {
       setIsDisable(false);
@@ -63,6 +71,14 @@ const CreateTrailbalanceReport = ({ fields }) => {
     const fLabel = `${label.name} - ${label.code}`;
     return fLabel;
   };
+
+  // side-effects
+  useEffect(() => {
+    if (branchData) {
+      const defaultBranch = branchData?.data?.[0];
+      getSelectedValue(defaultBranch);
+    }
+  }, [branchData])
 
   return (
     <div className="card-body">
@@ -80,7 +96,10 @@ const CreateTrailbalanceReport = ({ fields }) => {
                 <fieldset
                   key={item?.index}
                   className="border border-2  rounded"
-                  style={{ marginBottom: '2%', paddingLeft: '2%' }}>
+                  style={{
+                    marginBottom: '2%',
+                    paddingLeft: item?.name === 'BranchSelection' ? '1%' : '2%'
+                  }}>
                   <legend className="float-none w-auto fs-4 fw-bold">
                     {item?.title}
                   </legend>
@@ -103,7 +122,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
                         </div>
                       ))}
                     </div>
-                  ) : item?.name === 'dateRange' ? (
+                  ) : item?.name === 'DateRange' ? (
                     <div className="row">
                       {item?.options?.map((field, index) => (
                         <div key={index} className="col-md-6">
@@ -120,17 +139,19 @@ const CreateTrailbalanceReport = ({ fields }) => {
                     </div>
                   ) : item?.name === 'Others' ? (
                     <div className="row">
-                      {item?.options?.map((field, index) => (
-                        <div key={index} className="col-md-6">
-                          <CommonInputFields
-                            errors={errors}
-                            type={field?.type}
-                            name={field?.name}
-                            control={control}
-                            {...field}
-                          />
-                        </div>
-                      ))}
+                      <div className="d-flex gap-4">
+                        {item?.options?.map((field, index) => (
+                          <div key={index}>
+                            <CommonInputFields
+                              errors={errors}
+                              type={field?.type}
+                              name={field?.name}
+                              control={control}
+                              {...field}
+                            />
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   ) : (
                     <div key={index}>

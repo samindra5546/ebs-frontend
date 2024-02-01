@@ -20,13 +20,11 @@ export const CreateOrUpdatePolicy = ({
   const [currency, setCurrency] = useState('');
   // Get fetch policydropdown
   const { data: policydata } = useGET(API.policyDropdown);
-  console.log('Edititem', edititem);
 
   const fetchApiData = async (id) => {
     const PolicyByIdEndpoint = `${API.getPolicyId}/${id}`;
     try {
       const response = await accountingAxiosInstance.get(PolicyByIdEndpoint);
-      console.log('PolicyEbyId', response);
 
       setValue(
         'branchId',
@@ -60,9 +58,9 @@ export const CreateOrUpdatePolicy = ({
     // },
   });
 
-  const { data } = useGET(API.Branchdropdownyear + '?isActive=true');
-
-  console.log('Data', data);
+  const { data } = useGET(
+    API.Branchdropdownyear + '?isActive=true&includeHeadOffice=true'
+  );
 
   let option = data?.data?.map((item) => ({
     label: item?.name,
@@ -90,7 +88,6 @@ export const CreateOrUpdatePolicy = ({
       policyRuleId: data?.policyRuleId
     };
     PolicydUpdate(payload);
-    reset();
   };
 
   // clear form state
@@ -154,7 +151,7 @@ export const CreateOrUpdatePolicy = ({
                         required: true
                       })}
                       style={{ lineHeight: '100%' }}
-                      className={'form-select  px-3 p-1'}
+                      className={'form-select px-3 p-1'}
                       name="policyRuleId"
                       onChange={(e) => {
                         const selectedName =
@@ -204,6 +201,7 @@ export const CreateOrUpdatePolicy = ({
                           closeMenuOnSelect={false}
                           isMulti
                           options={option}
+                          className='fs-5'
                         />
                       )}
                     />

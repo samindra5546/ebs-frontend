@@ -16,6 +16,7 @@ import CommonFilterFields from '../../components/common/CommonFilterFields';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
+import useIsSearching from '../../hooks/useIsSearching';
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
@@ -34,7 +35,7 @@ const searchFields = [
   }
 ];
 
-const { CONFIG_TITLE_TXT, WEEKEND_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, WEEKEND_TXT, WEEKEND_LIST_TXT, WEEKEND_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 const Weekend = () => {
   // All Use State .......
@@ -71,6 +72,9 @@ const Weekend = () => {
     }
   };
 
+  // check is searching or not
+  const isSearching = useIsSearching(searchValues);
+
   // Get fetch all weekend
   const {
     data: datas,
@@ -79,7 +83,7 @@ const Weekend = () => {
     error: Error,
     refetch: Rfetech
   } = useGET(
-    API.getallWeekend + `PageNumber=${page}&PageSize=${size}`,
+    API.getallWeekend + `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues
   );
   //heading
@@ -156,7 +160,7 @@ const Weekend = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Weekend List'}
+              title={addbtn ? WEEKEND_CREATE_TXT : WEEKEND_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

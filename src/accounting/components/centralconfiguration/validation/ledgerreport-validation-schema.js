@@ -1,7 +1,7 @@
 import * as yup from 'yup';
 const LedgerReportSchema = yup
   .object({
-    AccountNumber: yup.string().required('Account number is Required'),
+    accountNumber: yup.string().required('Account number is Required'),
     fromDate: yup
       .date()
       .required('Form Date is Required')

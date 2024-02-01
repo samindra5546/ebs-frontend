@@ -5,6 +5,7 @@ import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagin
 import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton';
 import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 import CommonTooltip from './CommonTooltip';
+import TableNoDataFound from './TableNoDataFound';
 
 const CommonTable = ({
   headings,
@@ -48,13 +49,7 @@ const CommonTable = ({
         ) : (
           <tbody>
             {data?.data?.length === 0 || data?.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={headings?.length + 1}
-                  className="text-center text-danger">
-                  No data found
-                </td>
-              </tr>
+              <TableNoDataFound colSpan={headings?.length + 2}/>
             ) : (
               (data?.data || data)?.map((item, index) => (
                 <tr key={index}>
@@ -78,7 +73,8 @@ const CommonTable = ({
                                 scrollToTopOnAction();
                               }}
                               className={` btn  shadow btn-xs sharp me-1 ${action.bgColor}`}
-                              style={{ backgroundColor: action.bgColor }} // Set the background color
+                              style={{ backgroundColor: action.bgColor, ...action?.isShow && action?.isShow(item) }} // Set the background color
+                              disabled={action?.disableHandler && action?.disableHandler(item)}
                             >
                               {action?.icon}
                             </button>

@@ -9,6 +9,7 @@ import CommonTable from '../../../components/common/CommonTable';
 import usePost from '../../../hooks/use-post.hook';
 import formatDate from '../../../utils/formatDate';
 import CommonInputFields from '../../common/CommonInputFields';
+import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
 function CreateVoucherReviewPost({
   closebtn,
   voucherInfo,
@@ -18,6 +19,7 @@ function CreateVoucherReviewPost({
   postData,
   setPost
 }) {
+  console.log('voucher info: ', voucherInfo);
   // add transaction success function
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -106,10 +108,10 @@ function CreateVoucherReviewPost({
                   TNX No - {voucherInfo?.transNo}
                 </Badge>
                 <Badge bg="success" className="mb-2 ">
-                  TXN Date - {formatDate(voucherInfo?.transDate)}
+                  TXN Date - {formatDatewithMonth(voucherInfo?.transDate)}
                 </Badge>
                 <Badge bg="primary" className="mb-2">
-                  Value Date - {formatDate(voucherInfo?.clearingDate)}
+                  Value Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
                 </Badge>
               </div>
             </fieldset>

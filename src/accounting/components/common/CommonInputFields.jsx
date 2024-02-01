@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Controller } from 'react-hook-form';
 
 //import component
@@ -10,6 +10,8 @@ import ReactDatePicker from 'react-datepicker';
 import useGET from '../../hooks/use-get.hook';
 import useClickOutside from '../../hooks/useClickOutside';
 import formatDate from '../../utils/formatDate';
+
+import styles from "./CommonInputFields.module.css";
 
 function CommonInputFields({
   label,
@@ -216,6 +218,7 @@ export const CustomCheckbox = ({ name, control, text, ...props }) => {
           className="fw-none"
           label={text}
           checked={value}
+          style={{ fontSize: 16, fontWeight: 'normal', marginBottom: 0 }}
           {...props}
           {...rest}
         />
@@ -238,7 +241,7 @@ const CustomRadioGroup = ({
     value: option[dataValue] ?? ''
   }));
   return (
-    <div className=" d-flex gap-4 fs-4">
+    <div className=" d-flex gap-4 fs-5">
       {_options?.map((option, index) => (
         <label key={index}>
           <Controller
@@ -382,11 +385,20 @@ export const CustomDropdown = ({
     null,
     Boolean(asyncOptionsUrl)
   );
+
   const optionList = options ?? data?.data ?? [];
   const _options = optionList?.map((option) => ({
     label: (fnCustomLabel ? option : option[dataLabel]) ?? '',
     value: option[dataValue] ?? ''
   }));
+
+  const fnShowPlaceholderItem = () => {
+    if (asyncOptionsUrl) {
+      if (isLoading) return 'Loading...';
+      if (!_options?.length) return (placeholder ?? 'No options are available');
+    }
+    return placeholder;
+  };
 
   return (
     <Controller
@@ -394,25 +406,31 @@ export const CustomDropdown = ({
       control={control}
       render={({ field: { value, onChange: fieldOnChange, ...rest } }) => {
         const handleOnChange = (e) => {
-          fieldOnChange(e.target.value); // Update the form field value with the selected option
+          fieldOnChange(e?.target?.value); // Update the form field value with the selected option
           getSelectedValue &&
             getSelectedValue(
               optionList?.find(
                 (item) =>
-                  item?.[dataValue].toString() === e.target.value.toString()
+                  item?.[dataValue]?.toString() === e?.target?.value?.toString()
               )
             );
         };
+
         return (
           <Form.Select
             onChange={handleOnChange}
             {...rest}
             disabled={props?.disabled}
             defaultValue=""
-            value={value ?? ''}>
-            <option value="">
-              {isLoading && !_options.length ? 'Loading...' : placeholder}
-            </option>
+            value={value ?? ''}
+            className={`${styles['form-select']}`}
+            style={{
+              opacity: props.disabled ? value ? 0.9 : 0.7 : 1,
+              color: props.disabled ? value ? '#000' : "#333" : "#000",
+              transition: "all .3s ease-in-out"
+            }}
+            >
+            <option value="">{fnShowPlaceholderItem()}</option>
             {_options?.length &&
               _options.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -510,7 +528,9 @@ export const AutoComplete = ({
   asyncOptionsUrl,
   dataValue,
   getSelectedValue,
+  onUseMemo = true,
   inputDisable,
+  onPasteAutoFill = false,
   ...props
 }) => {
   const elementRef = useRef(null);
@@ -531,6 +551,7 @@ export const AutoComplete = ({
           null,
           options ? false : Boolean(inputRef?.current?.value)
         );
+
         const optionList = options
           ? options?.filter((option) =>
               option[dataLabel]
@@ -559,7 +580,7 @@ export const AutoComplete = ({
           if (!onFocus && data?.data?.length === 1 && value) {
             getSelectedValue && getSelectedValue(data?.data[0]);
           }
-        }, [value, data?.data?.length]);
+        }, [onUseMemo ? (value, data?.data?.length) : null]);
 
         const handleOnChange = (selected) => {
           onChange(selected?.value); // Update the form field value with the selected option
@@ -567,7 +588,9 @@ export const AutoComplete = ({
           if (inputDisable) {
             // Check if the selected value is in the available options
             if (
-              !_options.some((option) => option.value.includes(selected?.value))
+              !_options?.some((option) =>
+                option?.value?.includes(selected?.value)
+              )
             ) {
               // If not, reset the field value
               onChange('');
@@ -582,29 +605,41 @@ export const AutoComplete = ({
           }
           setOnFocus(false);
         };
+
         const _handleInputChange = (e) => {
           const selectedValue = e.target.value;
           onChange(selectedValue);
+        };
 
-          if (inputDisable && selectedValue) {
-            // Check if the selected value is in the available options
-            if (
-              value &&
-              !_options.some((option) => option.value.includes(selectedValue))
-            ) {
-              // If not, reset the field value
-              onChange('');
-              return;
+        useEffect(() => {
+          if (onPasteAutoFill) {
+            const selectedValue = inputRef?.current?.value
+              ?.toString()
+              ?.toLowerCase();
+
+            if (inputDisable && selectedValue) {
+              // Check if the selected value is in the available options
+              if (
+                value &&
+                !_options?.some((option) =>
+                  option?.value?.includes(selectedValue)
+                )
+              ) {
+                // If not, reset the field value
+                onChange('');
+                return;
+              }
+            }
+
+            if (getSelectedValue) {
+              getSelectedValue(
+                optionList?.find((item) => item?.[dataValue] === selectedValue),
+                selectedValue
+              );
             }
           }
+        }, [onPasteAutoFill ? data : null]);
 
-          if (getSelectedValue) {
-            getSelectedValue(
-              optionList?.find((item) => item?.[dataValue] === selectedValue),
-              selectedValue
-            );
-          }
-        };
         return (
           <div style={{ position: 'relative', width: '100%' }} ref={elementRef}>
             <Form.Control
@@ -670,10 +705,10 @@ export const CustomFieldLayout = ({
           {helpingText && (
             <Form.Text className="text-muted">{helpingText}</Form.Text>
           )}
-          {errors[name] && (
+          {errors?.[name] && (
             <Form.Text className="text-danger">
               {' '}
-              {errors[name]?.message}
+              {errors?.[name]?.message}
             </Form.Text>
           )}
         </Col>
@@ -683,10 +718,10 @@ export const CustomFieldLayout = ({
 };
 
 // Label Component
-export const Label = ({ label, required }) =>
+export const Label = ({ label, required, className, style }) =>
   label ? (
-    <Form.Label className={'fs-5 d-flex w-100'}>
-      <span> {label} </span>
+    <Form.Label className={`fs-5 d-flex w-100 ${className}`}>
+      <span style={style}> {label} </span>
       {required && <span className="text-danger">*</span>}
     </Form.Label>
   ) : (

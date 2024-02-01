@@ -11,16 +11,14 @@ import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection
  * 
 **/
 
-const PROD_ACCOUNTING_ADMIN_BASE_URL =
-  import.meta.env.VITE_ACCOUNTING_ADMIN_PROD_URL ??
-  'http://192.168.145.195:6060';
+const ACCOUNTING_BASE_URL__FALLBACK = 'http://192.168.61.26:5300';
 
-export const ACCOUNTING_ADMIN_BASE_URL =
-  import.meta.env.VITE_ACCOUNTING_ADMIN_BASE_URL ??
-  PROD_ACCOUNTING_ADMIN_BASE_URL;
+export const ACCOUNTING_BASE_URL =
+  import.meta.env.VITE_ACCOUNTING_BASE_URL ??
+  ACCOUNTING_BASE_URL__FALLBACK;
 
 const accountingAxiosInstance = axios.create({
-  baseURL: ACCOUNTING_ADMIN_BASE_URL
+  baseURL: ACCOUNTING_BASE_URL
 });
 
 // inject Token Interceptors
