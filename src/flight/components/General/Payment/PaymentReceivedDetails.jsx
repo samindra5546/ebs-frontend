@@ -40,12 +40,17 @@ const PaymentReceivedDetails = ({
     '/api/PaymentReceive/GetDropdownForVoucherParticulars'
   ]);
   const paymentMethodIds = paymentMethodData?.map((item) => `${item.id}`);
+  const chartOfAccountIds = chartOfAccountIdData?.map((item) => item.id);
 
   // schema
   const schema = yup.object().shape({
     paymentMethodId: yup
       .mixed()
       .oneOf(paymentMethodIds, 'Choose one payment method')
+      .required('This is required'),
+    chartOfAccountId: yup
+      .mixed()
+      .oneOf(chartOfAccountIds, 'Choose one chart of account')
       .required('This is required'),
     paymentAmount: yup
       .string()
@@ -121,6 +126,7 @@ const PaymentReceivedDetails = ({
     {
       name: 'chartOfAccountId',
       label: 'Chart of accounts',
+      required: true,
       controller: ReactSelectInputController,
       inputProps: {
         options: chartOfAccountIdData
