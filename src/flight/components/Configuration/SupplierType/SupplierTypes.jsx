@@ -38,7 +38,7 @@ const SupplierTypes = () => {
   const [supplierTypeId, setSupplierTypeId] = useState('');
 
   // Module submit form
-  const { control, handleSubmit, setValue, setFocus, reset, clearErrors } =
+  const { control, handleSubmit, setValue, setFocus, reset } =
     useForm({
       mode: 'all',
       resolver: yupResolver(supplierTypeSchema)
@@ -136,7 +136,7 @@ const SupplierTypes = () => {
   };
 
   const setFormValues = (data) => {
-    clearErrors();
+    reset();
     setValue('name', data?.name);
     setValue('description', data?.description);
     setFocus('name');

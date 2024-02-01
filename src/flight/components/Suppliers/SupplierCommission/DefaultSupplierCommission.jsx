@@ -147,7 +147,7 @@ const DefaultSupplierCommission = () => {
     );
 
   // supplier commission submit form
-  const { control, handleSubmit, setValue, setFocus, reset, clearErrors } =
+  const { control, handleSubmit, setValue, setFocus, reset } =
     useForm({
       mode: 'all',
       resolver: yupResolver(supplierSchema)
@@ -189,7 +189,7 @@ const DefaultSupplierCommission = () => {
   };
 
   const setFormValues = (data) => {
-    clearErrors();
+    reset();
     setValue('supplierId', data.supplierId);
     setValue('commissionType', `${data.commissionType}`);
     setValue('commissionValue', `${data.commissionValue}`);

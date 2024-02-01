@@ -178,15 +178,7 @@ const Supplier = () => {
     .required();
 
   // Module submit form
-  const {
-    handleSubmit,
-    setValue,
-    setFocus,
-    clearErrors,
-    reset,
-    watch,
-    control
-  } = useForm({
+  const { handleSubmit, setValue, setFocus, reset, watch, control } = useForm({
     mode: 'all',
     resolver: yupResolver(supplierSchema)
   });
@@ -246,7 +238,7 @@ const Supplier = () => {
   };
   // supplier update handler
   const setFormValues = (data) => {
-    clearErrors();
+    reset();
     setSupplierId(data?.id);
     setValue('name', data.name);
     setValue('description', data.description);

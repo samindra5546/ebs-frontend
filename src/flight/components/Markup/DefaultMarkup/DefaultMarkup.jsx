@@ -150,7 +150,7 @@ const DefaultMarkup = () => {
   );
 
   const setFormValues = (data) => {
-    clearErrors();
+    reset();
     setValue('supplierId', data?.supplierId);
     setValue('markupType', `${data?.markupType}`);
     setValue('markupValue', `${data?.markupValue}`);
@@ -177,11 +177,10 @@ const DefaultMarkup = () => {
   };
 
   // markup submit form
-  const { control, handleSubmit, setValue, setFocus, reset, clearErrors } =
-    useForm({
-      mode: 'all',
-      resolver: yupResolver(markup_create_schema)
-    });
+  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
+    mode: 'all',
+    resolver: yupResolver(markup_create_schema)
+  });
 
   // user Delete mutation
   const { mutate: markupDeleteMutate } = useMutation(
