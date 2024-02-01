@@ -171,6 +171,7 @@ const InquirySetup = () => {
   const { mutate: responseUpdate, isLoading: responseUpdateLoading } =
     usePutMutation(`/visaInquiryResponse/${latestResponseRow}`, {
       onSuccess: () => {
+        responseHistoryRefetch();
         setValue('responseText', '');
         setValue('nextReminderDate', null);
         setLatestResponseRow('');
@@ -716,4 +717,3 @@ const InquirySetup = () => {
 };
 
 export default InquirySetup;
-

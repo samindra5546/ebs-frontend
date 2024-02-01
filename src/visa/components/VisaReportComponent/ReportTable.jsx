@@ -1,6 +1,5 @@
 import React from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
-import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 
 const ReportTable = ({ data, reportValue = '1', isLoading }) => {
