@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { declineConfirmation } from '../../../shared/utils/swal';
 import {
-  ActiveInactive,
   BookingAction,
   DeclineAction,
   ResponseAction
@@ -372,7 +371,11 @@ const VisaInquiryList = () => {
       key: 'inquiryStatus',
       header: () => <span>Status</span>,
       cell: ({ row }) => {
-        <ActiveInactive props={row.original.inquiryStatus} />;
+        return (
+          <div className="class-for-name d-flex gap-1 justify-content-center">
+            {statusMapping[row.original.inquiryStatus]}
+          </div>
+        );
       }
     },
 
