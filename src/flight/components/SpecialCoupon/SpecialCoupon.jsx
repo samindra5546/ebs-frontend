@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -8,11 +8,14 @@ import DatePickerController from '../../../common/components/FormComponents/Date
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { getCurrentDateTime } from '../../../utilities/dateFormatter';
 import { validAndActivationValidationSchemaInject } from '../../helpers/commonValidationSchemas';
-import flightAPI from '../../helpers/flightAPI';
-import mutationToaster from '../../helpers/mutationToaster';
 import TableSearchBar from '../Common/TableComponents/TableSearchBar';
 import PageTitle from '../SharedLayouts/PageTitle';
 import SpecialCouponTable from './SpecialCouponTable';
+import useFlightCreate from '../../hooks/useFlightCreate';
+import useFlightUpdate from '../../hooks/useFlightUpdate';
+import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 
 const SpecialCoupon = () => {
   const [specialCouponId, setSpecialCouponId] = useState('');
@@ -37,15 +40,13 @@ const SpecialCoupon = () => {
     }
   );
 
-  const { data: { data: couponForUpdate } = {} } = useQuery(
-    [`/api/SpecialCoupon/Get/${specialCouponId}`],
-    {
+  const { data: { data: couponForUpdate } = {}, refetch: singleDataFetch } =
+    useQuery([`/api/SpecialCoupon/Get/${specialCouponId}`], {
       enabled: !!specialCouponId,
       onSuccess: ({ data }) => setFormValues(data)
-    }
-  );
+    });
 
-  //coupon create validation schema
+  //schema
   const couponSchema = yup
     .object({
       code: yup
@@ -53,7 +54,7 @@ const SpecialCoupon = () => {
         .trim()
         .required('Coupon code is required')
         .min(6, 'Coupon code can not be less than 6 characters')
-        .max(200, 'Coupon code can not be more than 200 characters')
+        .max(12, 'Coupon code can not be more than 12 characters')
         .matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric'),
       discountRate: yup
         .number()
@@ -84,11 +85,10 @@ const SpecialCoupon = () => {
     })
     .required();
 
-  // coupon create mutation
-  const { mutate: couponAddMutate, isLoading: couponLoading } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.post('/api/SpecialCoupon/Add', payload)),
+  // ADD mutation
+  const { mutate: couponAddMutate, isLoading: couponLoading } = useFlightCreate(
     {
+      endpoint: '/api/SpecialCoupon/Add',
       onSuccess: () => {
         reset();
         refetch();
@@ -96,19 +96,16 @@ const SpecialCoupon = () => {
     }
   );
 
-  // coupon update mutation
+  // UPDATE mutation
   const { mutate: couponUpdateMutate, isLoading: couponUpdateLoading } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.put('/api/SpecialCoupon/Update', payload)),
-      {
-        onSuccess: () => {
-          refetch();
-          reset();
-          setSpecialCouponId('');
-        }
+    useFlightUpdate({
+      endpoint: '/api/SpecialCoupon/Update',
+      onSuccess: () => {
+        refetch();
+        reset();
+        setSpecialCouponId('');
       }
-    );
+    });
 
   const couponUpdateSchema = validAndActivationValidationSchemaInject(
     couponSchema,
@@ -118,13 +115,12 @@ const SpecialCoupon = () => {
   // coupon submit form
   const {
     control,
-    register,
+
     handleSubmit,
     setValue,
     setFocus,
     reset,
-    watch,
-    formState: { errors }
+    watch
   } = useForm({
     mode: 'all',
     resolver: yupResolver(couponUpdateSchema),
@@ -165,6 +161,81 @@ const SpecialCoupon = () => {
     });
   };
 
+  const formInputs = [
+    {
+      name: 'code',
+      label: 'Code',
+      required: true
+    },
+    {
+      name: 'validFrom',
+      label: 'Valid From (Flight Date)',
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        readOnly: moment(couponForUpdate?.validFrom).isBefore(moment()),
+        min: getCurrentDateTime()
+      }
+    },
+    {
+      name: 'discountRate',
+      label: 'Discount Rate (%)',
+      required: true
+    },
+    {
+      name: 'validTo',
+      label: 'Valid To',
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        readOnly: moment(couponForUpdate?.validTo).isBefore(moment()),
+        min: watch('validFrom') || getCurrentDateTime()
+      }
+    },
+    {
+      name: 'maximumDiscountAmount',
+      label: 'Max Discount Amount',
+      required: true
+    },
+    {
+      name: 'activationStart',
+      label: 'Activation Start (Search Date)',
+      controller: DatePickerController,
+      inputProps: {
+        readOnly: moment(
+          couponForUpdate?.activationStart ?? couponForUpdate?.validFrom
+        ).isBefore(moment()),
+        min: getCurrentDateTime(),
+        max: watch('validFrom')
+      }
+    },
+    {
+      name: 'maximumUseLimit',
+      label: 'Maximum Use Limit',
+      required: true
+    },
+    {
+      name: 'activationEnd',
+      label: 'Activation End',
+      controller: DatePickerController,
+      inputProps: {
+        readOnly: moment(
+          couponForUpdate?.activationEnd ?? couponForUpdate?.validTo
+        ).isBefore(moment()),
+        min: watch('activationStart') || getCurrentDateTime(),
+        max: watch('validTo')
+      }
+    },
+    {
+      name: 'isAllowWithCoupon',
+      label: 'Offer Allow',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Yes'
+      }
+    }
+  ];
+
   return (
     <Fragment>
       <div ref={inputFormRef} />
@@ -181,259 +252,19 @@ const SpecialCoupon = () => {
             <div className="card-body">
               <div className="form-validation">
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-code">
-                          Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            ref={inputFormRef}
-                            type="text"
-                            className="form-control"
-                            id="val-code"
-                            name="val-code"
-                            placeholder="Enter coupon code"
-                            {...register('code')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.code?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Discount type input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-discountRate">
-                          Discount Rate (%)
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="number"
-                            step="any"
-                            className="form-control"
-                            id="val-discountRate"
-                            name="discountRate"
-                            placeholder="Enter discount rate"
-                            {...register('discountRate')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors?.discountRate?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Discount amount input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-maximumDiscountAmount">
-                          Max Discount Amount
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="number"
-                            step="any"
-                            className="form-control"
-                            id="val-maximumDiscountAmount"
-                            name="maximumDiscountAmount"
-                            placeholder="Enter maximum discount amount"
-                            {...register('maximumDiscountAmount')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.maximumDiscountAmount?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-max-limit">
-                          Maximum Use Limit
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            ref={inputFormRef}
-                            type="number"
-                            className="form-control"
-                            id="val-max-limit"
-                            name="val-max-limit"
-                            placeholder="Enter maximum use limit"
-                            {...register('maximumUseLimit')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.maximumUseLimit?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* specialCoupon Status  */}
-                      <div className="form-group mb-3 row align-items-center">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive">
-                          Offer Allow
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              id="isAllowWithCoupon"
-                              className="form-check-input"
-                              role="switch"
-                              type="checkbox"
-                              {...register('isAllowWithCoupon')}
-                            />
-                            <label
-                              htmlFor="isAllowWithCoupon"
-                              className="form-check-label">
-                              Yes
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-validFrom">
-                          Valid From
-                          <small className="fs-12"> (Flight Date)</small>
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <DatePickerController
-                            id="val-validFrom"
-                            name={'validFrom'}
-                            control={control}
-                            readOnly={moment(
-                              couponForUpdate?.validFrom
-                            ).isBefore(moment())}
-                            min={getCurrentDateTime()}
-                          />
-                        </div>
-                      </div>
-                      {/* Valid to date input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-validTo">
-                          Valid To
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <DatePickerController
-                            id="val-validTo"
-                            name={'validTo'}
-                            control={control}
-                            readOnly={moment(couponForUpdate?.validTo).isBefore(
-                              moment()
-                            )}
-                            min={watch('validFrom') || getCurrentDateTime()}
-                          />
-                        </div>
-                      </div>
-                      {/* Activation start date input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-activationStart">
-                          Activation Start
-                          <small className="fs-12"> (Search Date)</small>
-                        </label>
-                        <div className="col-lg-6">
-                          <DatePickerController
-                            id="val-activationStart"
-                            name={'activationStart'}
-                            control={control}
-                            readOnly={moment(
-                              couponForUpdate?.activationStart ??
-                                couponForUpdate?.validFrom
-                            ).isBefore(moment())}
-                            min={getCurrentDateTime()}
-                            max={watch('validFrom')}
-                          />
-                        </div>
-                      </div>
-                      {/* Activation end date input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-activationEnd">
-                          Activation End
-                        </label>
-                        <div className="col-lg-6">
-                          <DatePickerController
-                            id="val-activationEnd"
-                            name={'activationEnd'}
-                            control={control}
-                            readOnly={moment(
-                              couponForUpdate?.activationEnd ??
-                                couponForUpdate?.validTo
-                            ).isBefore(moment())}
-                            min={
-                              watch('activationStart') || getCurrentDateTime()
-                            }
-                            max={watch('validTo')}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!couponForUpdate?.id ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={couponLoading}>
-                              {couponLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={couponUpdateLoading}>
-                              {couponUpdateLoading ? 'Updating...' : 'Update'}
-                            </button>
-                          )}
-                          {!!couponForUpdate?.id && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setFormValues(couponForUpdate);
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setSpecialCouponId('');
-                            }}
-                            className="btn btn-danger">
-                            {couponForUpdate?.id ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+                  <SimpleFormActions
+                    onFormReset={() => {
+                      reset();
+                      setSpecialCouponId('');
+                    }}
+                    onUpdateReset={() => singleDataFetch()}
+                    isUpdating={specialCouponId}
+                    isLoading={couponLoading || couponUpdateLoading}
+                  />
                 </form>
               </div>
             </div>
@@ -447,8 +278,8 @@ const SpecialCoupon = () => {
             </div>
             <div className="card-body">
               <SpecialCouponTable
-                allCoupons={allCoupons}
-                allCouponsLoading={allCouponsLoading}
+                data={allCoupons?.data}
+                dataLoading={allCouponsLoading}
                 page={page}
                 setPage={setPage}
                 size={size}
@@ -456,8 +287,8 @@ const SpecialCoupon = () => {
                 couponUpdateHandler={couponUpdateHandler}
                 refetch={refetch}
                 reset={reset}
-                specialCouponId={specialCouponId}
-                setSpecialCouponId={setSpecialCouponId}
+                id={specialCouponId}
+                setId={setSpecialCouponId}
               />
             </div>
           </div>
