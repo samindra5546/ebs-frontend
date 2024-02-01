@@ -6,16 +6,12 @@ import { useLocation } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
 import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
 import TourPageTitle from '../common/TourPageTitle';
 import formatDate from '../common/dateFormatter';
 import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -102,7 +98,7 @@ const InquirySetup = () => {
     isLoading: allLocationLoading,
     refetch: inquiryRefetch,
     data: allInquiryIdList
-  } = useTourQuery(
+  } = useGetQuery(
     [`inquiry_list + ${inquiryNumber}`],
     `/tourInquiryResponses/inquiryNumber/list?inquiryNumber=${inquiryNumber}`
   );
@@ -123,7 +119,7 @@ const InquirySetup = () => {
     isLoading: inquiryResponseLoading,
     refetch: inquiryResponseRefetch,
     data: inquiryResponseByIdData
-  } = useTourQuery(
+  } = useGetQuery(
     ['inquiryResponseById', selectedInquiryId],
     `/tourInquiryResponses/tourInquiry?id=${selectedInquiryId}`,
 
@@ -143,7 +139,7 @@ const InquirySetup = () => {
     isLoading: inquiryHistoryListLoading,
     refetch: responseHistoryRefetch,
     data: inquiryHistoryListById
-  } = useTourQuery(
+  } = useGetQuery(
     ['inquiryHistoryListById', selectedInquiryId, page, size],
     `/tourInquiryResponses/inquiryId?inquiryId=${selectedInquiryId}`,
     {
@@ -153,7 +149,7 @@ const InquirySetup = () => {
 
   //submit response
   const { mutate: inquiryResponseAdd, isLoading: inquiryResponseAddLoading } =
-    useTourPost('/tourInquiryResponses', {
+    usePostMutation('/tourInquiryResponses', {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');
@@ -169,7 +165,7 @@ const InquirySetup = () => {
 
   // updtae 1sr row history data
   const { mutate: responseUpdate, isLoading: responseUpdateLoading } =
-    useTourPut(`/tourInquiryResponses/inquiryResponse/${latestResponseRow}`, {
+    usePutMutation(`/tourInquiryResponses/inquiryResponse/${latestResponseRow}`, {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');

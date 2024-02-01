@@ -1,20 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import {
-  useTourPost,
-  useTourPostFile,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
 import * as yup from 'yup';
 import ReportTable from './ReportTable';
-import {
-  CustomInput,
-  CustomSelect
-} from '../../components/hook-form-components';
-import TourPageTitle from '../../components/common/TourPageTitle';
 import moment from 'moment';
 import CustomDatePicker from '../hook-form-components/CustomDatePicker';
+import { CustomSelect } from '../../../shared/hook-form-components';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { useGetQuery, usePostFileMutation, usePostMutation } from '../../../shared/api/Mutations';
 
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -46,7 +39,7 @@ const TourPackageReport = () => {
     packageType: ''
   };
 
-  const { control, handleSubmit, reset, setValue, register, getValues, watch } =
+  const { control, handleSubmit, reset, register, getValues } =
     useForm({
       mode: 'all',
       defaultValues: initialValues,
@@ -60,7 +53,7 @@ const TourPackageReport = () => {
 
   // get all packge mode list
   const { refetch: packageModeListRefetch, data: packageModeList } =
-    useTourQuery(
+    useGetQuery(
       ['package-mode-list'],
       `/tourPackages/packageModes`,
 
@@ -75,7 +68,7 @@ const TourPackageReport = () => {
     );
 
   // get all used location list
-  const { refetch, data: allUsedLocationList } = useTourQuery(
+  const { refetch, data: allUsedLocationList } = useGetQuery(
     ['used-location-list'],
     `/locations/locationUsedDropdown`,
 
@@ -89,7 +82,7 @@ const TourPackageReport = () => {
     }
   );
   // get all packages name list
-  const { refetch: packagesNameRefetch, data: packagesName } = useTourQuery(
+  const { refetch: packagesNameRefetch, data: packagesName } = useGetQuery(
     ['package-name-list'],
     `/tourPackages/packageNameDropdown`,
 
@@ -104,7 +97,7 @@ const TourPackageReport = () => {
   );
   // get all packages category dropdown
   const { refetch: packagesCategoryRefetch, data: packagesCategory } =
-    useTourQuery(
+    useGetQuery(
       ['package-category-list'],
       `/tourPackages/categoryDropdown`,
 
@@ -118,17 +111,18 @@ const TourPackageReport = () => {
       }
     );
   // detail report create mutation
-  const { mutate: tourDetailReportMutate } = useTourPost(
-    `/tourReports/packageDetailsReport`,
+  const { mutate: tourDetailReportMutate, isLoading: detailReportLoading } =
+    usePostMutation(
+      `/tourReports/packageDetailsReport`,
 
-    {
-      onSuccess: (data) => {
-        setDetailsReportData(data?.data);
+      {
+        onSuccess: (data) => {
+          setDetailsReportData(data?.data);
+        }
       }
-    }
-  );
+    );
   // summary report create mutation
-  const { mutate: tourSummaryReportMutate } = useTourPost(
+  const { mutate: tourSummaryReportMutate , isLoading  : summaryReportLoading} = usePostMutation(
     `/tourReports/packageDetailsSummaryReport`,
 
     {
@@ -141,12 +135,12 @@ const TourPackageReport = () => {
   const {
     mutate: detailReportExcelMutate,
     isLoading: detailReportExcelLoading
-  } = useTourPostFile(`/tourReports/detailsReport/exportExcel`);
+  } = usePostFileMutation(`/tourReports/detailsReport/exportExcel`);
   // Summary Report Excel Download
   const {
     mutate: summaryReportExcelMutate,
     isLoading: summaryReportExcelLoading
-  } = useTourPostFile(`/tourReports/summaryReport/exportExcel`);
+  } = usePostFileMutation(`/tourReports/summaryReport/exportExcel`);
 
   const formattedDate = (x) => {
     return moment.utc(x).local().format('YYYY-MM-DD');
@@ -205,7 +199,7 @@ const TourPackageReport = () => {
 
   return (
     <div>
-      <TourPageTitle activeMenu="Tour Package" motherMenu="Reports" />
+      <PageTitle activeMenu="Tour Package" motherMenu="Reports" />
 
       <div>
         <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
@@ -415,6 +409,7 @@ const TourPackageReport = () => {
       <Fragment>
         <div className="card">
           <ReportTable
+            isLoading={summaryReportLoading || detailReportLoading}
             reportValue={getValues('reportType')}
             data={
               getValues('reportType') == '1'

@@ -9,12 +9,13 @@ import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import formatDate from '../../../tour/components/common/dateFormatter';
 import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
 import useTourUrlPagination from '../../../tour/hooks/useTourUrlPagination';
-import {
-  useVisaPost,
-  useVisaPut,
-  useVisaQuery
-} from '../../visa-api/visaQueryClient';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -102,7 +103,7 @@ const InquirySetup = () => {
     isLoading: allInquiryIdListLoading,
     refetch: allInquiryIdListRefetch,
     data: allInquiryIdList
-  } = useVisaQuery(
+  } = useGetQuery(
     [`inquiry_list + ${inquiryNumber}`],
     `/visaInquiryResponse/inquiryNumber/list?inquiryNumber=${inquiryNumber}`
   );
@@ -123,7 +124,7 @@ const InquirySetup = () => {
     isLoading: inquiryResponseLoading,
     refetch: inquiryResponseRefetch,
     data: inquiryResponseByIdData
-  } = useVisaQuery(
+  } = useGetQuery(
     ['inquiryResponseById', selectedInquiryId],
     `/visaInquiryResponse/visaInquiry?id=${selectedInquiryId}`,
 
@@ -143,7 +144,7 @@ const InquirySetup = () => {
     isLoading: inquiryHistoryListLoading,
     refetch: responseHistoryRefetch,
     data: inquiryHistoryListById
-  } = useVisaQuery(
+  } = useGetQuery(
     ['inquiryHistoryListById', selectedInquiryId, page, size],
     `/visaInquiryResponse/inquiryId?inquiryId=${selectedInquiryId}`,
     {
@@ -153,7 +154,7 @@ const InquirySetup = () => {
 
   //submit response
   const { mutate: inquiryResponseAdd, isLoading: inquiryResponseAddLoading } =
-    useVisaPost('/visaInquiryResponse', {
+    usePostMutation('/visaInquiryResponse', {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');
@@ -168,7 +169,7 @@ const InquirySetup = () => {
 
   // updtae 1sr row history data
   const { mutate: responseUpdate, isLoading: responseUpdateLoading } =
-    useVisaPut(`/visaInquiryResponse/${latestResponseRow}`, {
+    usePutMutation(`/visaInquiryResponse/${latestResponseRow}`, {
       onSuccess: () => {
         setValue('responseText', '');
         setValue('nextReminderDate', null);
@@ -232,16 +233,14 @@ const InquirySetup = () => {
                 <div className="card-header">
                   <h4 className="card-title">Visa Service Inquiry Info</h4>
                   {urlPath && (
-                    <button
-                      className="btn"
-                      onClick={() => {
+                    <CreateOrBackToList
+                      path={
                         urlPath === 'visa-inquiry-list'
-                          ? navigate('/visa-inquiry-list')
-                          : navigate('/inquiry-response-visa');
-                      }}
-                      style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
-                      Back To List
-                    </button>
+                          ? '/visa-inquiry-list'
+                          : '/inquiry-response-visa'
+                      }
+                      type="list"
+                    />
                   )}
                 </div>
 

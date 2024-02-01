@@ -1,8 +1,8 @@
 import React from 'react';
-import { CustomTourTableClient } from '../../components/common/CustomTourTableClient';
 import { createColumnHelper } from '@tanstack/react-table';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 
-const ReportTable = ({ data, reportValue = '1' }) => {
+const ReportTable = ({ isLoading, data, reportValue = '1' }) => {
   const columnHelper = createColumnHelper();
 
   const detailReportListColumns = [
@@ -102,15 +102,15 @@ const ReportTable = ({ data, reportValue = '1' }) => {
     }),
     columnHelper.accessor('amount', {
       header: () => <span>Amount</span>
-    }),
-   
+    })
   ];
 
   return (
     <div>
       {reportValue == '1' ? (
         <>
-          <CustomTourTableClient
+          <CustomTable
+            isLoading={isLoading}
             columns={detailReportListColumns}
             data={data?.reportList || []}
             title="Tour Package Details Report"
@@ -118,7 +118,8 @@ const ReportTable = ({ data, reportValue = '1' }) => {
         </>
       ) : (
         <>
-          <CustomTourTableClient
+          <CustomTable
+            isLoading={isLoading}
             columns={summaryReportListColumns}
             data={data?.summaryReport || []}
             title="Tour Package Summary Report"
