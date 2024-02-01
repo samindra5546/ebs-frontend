@@ -73,7 +73,8 @@ const CommonTable = ({
                                 scrollToTopOnAction();
                               }}
                               className={` btn  shadow btn-xs sharp me-1 ${action.bgColor}`}
-                              style={{ backgroundColor: action.bgColor }} // Set the background color
+                              style={{ backgroundColor: action.bgColor, ...action?.isShow && action?.isShow(item) }} // Set the background color
+                              disabled={action?.disableHandler && action?.disableHandler(item)}
                             >
                               {action?.icon}
                             </button>
