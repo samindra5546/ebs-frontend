@@ -4,8 +4,10 @@ import { useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import ReportTable from './ReportTable';
 import moment from 'moment';
-import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
-import { CustomSelect } from '../../../shared/hook-form-components';
+import {
+  CustomDatePicker,
+  CustomSelect
+} from '../../../shared/hook-form-components';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { useGetQuery, usePostFileMutation, usePostMutation } from '../../../shared/api/Mutations';
 
@@ -50,20 +52,19 @@ const VisaPackageReport = () => {
   });
 
   // get all country name list
-  const { refetch: packagesNameRefetch, data: reportCountryList } =
-    useGetQuery(
-      ['country-name-list'],
-      `/visaReport/usedCountryNameDropdown`,
+  const { refetch: packagesNameRefetch, data: reportCountryList } = useGetQuery(
+    ['country-name-list'],
+    `/visaReport/usedCountryNameDropdown`,
 
-      {
-        select: (res) =>
-          res?.map((entry) => ({
-            id: entry?.id,
-            value: entry?.id,
-            label: entry?.displayName
-          }))
-      }
-    );
+    {
+      select: (res) =>
+        res?.map((entry) => ({
+          id: entry?.id,
+          value: entry?.id,
+          label: entry?.displayName
+        }))
+    }
+  );
 
   // get all packages category dropdown
   const { refetch: packagesRefetch, data: packagesNameList } = useGetQuery(
@@ -265,6 +266,7 @@ const VisaPackageReport = () => {
                       control={control}
                       min={minFromDate}
                       max={maxFromDate}
+                      autoComplete="off"
                     />
                   </div>
                 </div>
@@ -281,6 +283,7 @@ const VisaPackageReport = () => {
                       control={control}
                       min={minToDate}
                       max={maxToDate}
+                      autoComplete="off"
                     />
                   </div>
                 </div>
