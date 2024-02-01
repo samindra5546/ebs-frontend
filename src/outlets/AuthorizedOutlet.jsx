@@ -28,11 +28,9 @@ const AuthorizedOutlet = () => {
       <NavigationPanels />
       <div className="content-body">
         <div className="container-fluid">
-          <div className="outlet-container">
+          <div key={pathname} className="outlet-container">
             <Suspense fallback={<CustomLoading />}>
-              <div key={pathname} className="fade-in">
-                <Outlet />
-              </div>
+              <Outlet />
             </Suspense>
           </div>
           <Footer />
