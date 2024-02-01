@@ -2,7 +2,7 @@ import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields, { Label } from '../../../accounting/components/common/CommonInputFields';
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useContext, useEffect, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { API } from '../../api/endpoints';
@@ -14,35 +14,45 @@ import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 import useGETAcc from './../../../accounting/hooks/use-get.hook';
 import requisitionAPI from '../../helpers/requisitionAPI';
 import axiosErrorHandler from '../../helpers/axiosErrorHandler';
+import { DeleteIdContext } from '../../context/DeleteIdContext';
+import { useNavigate } from 'react-router-dom';
+import { REQUISITION_DASHBOARD__ROUTE_PATH } from '../../utils/routePathName';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 
 const headings = [
-  { label: "Review Date", className: "w-33", key: 'reviewDate' },
-  { label: "Remarks", className: "w-33", key: 'remarks' },
-  { label: "Review Given By", className: "w-33", key: 'reviewGivenBy' },
+  { label: "Review Date", className: "w-33", key: 'createdDate', render: (value) => formatDatewithMonth(value) },
+  { label: "Remarks", className: "w-33", key: 'approverRemarks' },
+  { label: "Review Given By", className: "w-33", key: 'createdUser' },
 ];
 
-export default function RequisitionCreateOrUpdate({ 
-  formFields,  
-  requisitionId, 
+export default function RequisitionCreateOrUpdate({
+  formFields,
+  requisitionId,
   requisitionData,
   requisitionDropdownList,
   usersList,
   setRequisitionId
 }) {
-  const createUpdateCardHeaderRef = useRef(null);
-
   const [isEditing, setIsEditing] = useState(requisitionId ? true : false)
+
+  const createUpdateCardHeaderRef = useRef(null);
+  const navigate = useNavigate();
+
+  const { deletedIds } = useContext(DeleteIdContext);
+  const _deletedIds = deletedIds?.filter((item) => item !== '');
+
   const [isCreateLoading, setIsCreateLoading] = useState(false);
   const [isSendForApproval, setIsSendForApproval] = useState(false);
 
+  const gotoDashBoard = () => navigate(REQUISITION_DASHBOARD__ROUTE_PATH)
   // data fetching
   const {
     data: currencyDropdownData,
     isLoading: currencyDropdownLoading
   } = useGETAcc(API.GET_CURRENCY_INFORMATION_DROPDOWN__URL);
-  
+
   const selectedRequisitionCode = requisitionDropdownList?.filter((item) => item?.value === requisitionData?.requisitionCode);
-  
+
   const selectedNotifyList = requisitionData?.notifyTo?.split(',')
   const _selectedNotifyList = usersList?.filter((user) => {
     if (selectedNotifyList?.includes(user?.email)) {
@@ -51,7 +61,7 @@ export default function RequisitionCreateOrUpdate({
   })
 
   const selectedApprovedByList = usersList?.filter((item) => {
-    return item.id === requisitionData?.approvedBy
+    return item?.id === requisitionData?.approvedBy
   });
   const _selectedApprovedBy = selectedApprovedByList?.[0]
 
@@ -59,10 +69,10 @@ export default function RequisitionCreateOrUpdate({
     return item
   });
 
-
   const _requisitionData = {
     ...requisitionData,
-    requisitionCode: selectedRequisitionCode, 
+    id: requisitionId,
+    requisitionCode: selectedRequisitionCode,
     notifyTo: _selectedNotifyList,
     approvedBy: _selectedApprovedBy,
     requisitionDetails: selectedRequisitionDetails,
@@ -81,7 +91,7 @@ export default function RequisitionCreateOrUpdate({
     formState: { errors }
   } = useForm({
     resolver: yupResolver(RequisitionSchema),
-    defaultValues: isEditing ? _requisitionData :  {
+    defaultValues: isEditing ? _requisitionData : {
       requisitionDate: new Date(),
       remarks: '',
       subject: '',
@@ -121,7 +131,7 @@ export default function RequisitionCreateOrUpdate({
     const approvedBy = parseInt(_approvedBy);
 
     const requisitionType = parseInt(data?.requisitionType)
-    
+
     const priority = parseInt(data?.priority)
 
     const totalAmount = getTotalAmount();
@@ -129,9 +139,9 @@ export default function RequisitionCreateOrUpdate({
     if (isEditing) {
       // Updating
       try {
-        const requisitionInputData = {
-          id: data?.id,
-          requisitionCode: data?.requisitionCode?.[0]?.id,
+        const requisitionInputDataUpdate = {
+          id: parseInt(data?.id),
+          requisitionCode: data?.requisitionCode?.[0]?.value,
           requisitionDate: data?.requisitionDate,
           requisitionType: requisitionType,
           subject: data?.subject,
@@ -144,26 +154,118 @@ export default function RequisitionCreateOrUpdate({
           totalAmount: totalAmount,
           requisitionDetails: data?.requisitionDetails,
         };
-  
+
         // send for approval --
         if (isSendForApproval) {
-          const sendForApprovalResponse = await requisitionAPI.put(API.SEND_FOR_APPROVAL__URL, requisitionInputData);
-  
+          const sendForApprovalResponse = await requisitionAPI.put(API.SEND_FOR_APPROVAL__URL, requisitionInputDataUpdate);
+
           notifySuccess(sendForApprovalResponse)
+
+          gotoDashBoard()
         }
+
+        const updateRequisitionResponse = await requisitionAPI.put(API.UPDATE_REQUISITION__URL, requisitionInputDataUpdate);
+
+        notifySuccess("Requisition Updated Successfully: ", updateRequisitionResponse?.data?.message)
+
+        setIsCreateLoading(false)
+
+        if ((_deletedIds?.length > 0) && (data?.files?.length > 0)) {
+          // remove and create new attachment
+          const formData = new FormData();
+          for (let i = 0; i < _deletedIds?.length; i++) {
+            formData.append('deletedId', String(_deletedIds[i]));
+          }
+          for (let i = 0; i < data.files?.length; i++) {
+            formData.append('files', data?.files?.[i]);
+          }
+          formData.append('requisitionId', parseInt(data?.id))
+
+          try {
+            await requisitionAPI.post(API.UPDATE_REQUISITION_ATTACHEMENT__URL, formData, {
+              headers: {
+                'Content-Type': 'multipart/form-data',
+              }
+            })
   
-        const updateRequisitionResponse = await requisitionAPI.put(API.UPDATE_REQUISITION__URL, requisitionInputData);
+            notifySuccess("Requisition Attachment Updated Successfully")
+  
+            setIsCreateLoading(false)
+            handleReset();
+            gotoDashBoard();
+          } catch (error) {
+            axiosErrorHandler(error)
+          }
+        } else if (data?.files?.length > 0) {
+          // create new attachments
+          const formData = new FormData();
+          for (let i = 0; i < _deletedIds?.length; i++) {
+            formData.append('deletedId', String(_deletedIds[i]));
+          }
+          const deletedIds = JSON.stringify(_deletedIds);
+          formData.append('deletedId', deletedIds);
+          for (let i = 0; i < data?.files?.length; i++) {
+            formData.append('files', data?.files[i]);
+          }
+          formData.append('requisitionId', parseInt(data?.id))
 
-        notifySuccess("Send for approval: ", updateRequisitionResponse?.data?.message)
+          try {
+            await requisitionAPI.post(API.CREATE_REQUISITION_ATTACHMENT__URL, formData, {
+              headers: {
+                'Content-Type': 'multipart/form-data',
+              }
+            })
+  
+            notifySuccess("Requisition Attachment Updated Successfully")
+  
+            setIsCreateLoading(false)
+            handleReset();
+            gotoDashBoard();
+          } catch (error) {
+            axiosErrorHandler(error)
+          }
+        } else if (_deletedIds?.length > 0) {
+          // remove attachments
+          try {
+            const formData = new FormData();
+            for (let i = 0; i < _deletedIds?.length; i++) {
+              formData.append('DeletedId', String(_deletedIds[i]));
+            }
+            for (let i = 0; i < data?.files?.length; i++) {
+              formData.append('Files', data?.files?.[i]);
+            }
 
+            formData.append('RequisitionId', parseInt(data?.id))
+
+            try {
+              await requisitionAPI.post(API.UPDATE_REQUISITION_ATTACHEMENT__URL, formData, {
+                headers: {
+                  'Content-Type': 'multipart/form-data',
+                }
+              })
+
+              notifySuccess("Requisition Attachment Updated Successfully")
+  
+              setIsCreateLoading(false)
+              handleReset();
+              gotoDashBoard();
+            } catch (error) {
+              axiosErrorHandler(error)
+            }
+          } catch (error) {
+            axiosErrorHandler(error)
+          }
+        }
+
+        setIsCreateLoading(false)
+        handleReset();
       } catch (error) {
         setIsCreateLoading(false)
         axiosErrorHandler(error)
       }
-
     } else {
       try {
-        const requisitionInputData = { 
+        const requisitionInputData = {
           requisitionDate: data?.requisitionDate,
           requisitionType: requisitionType,
           subject: data?.subject,
@@ -180,21 +282,22 @@ export default function RequisitionCreateOrUpdate({
         // send for approval --
         if (isSendForApproval) {
           const sendForApprovalResponse = await requisitionAPI.put(API.SEND_FOR_APPROVAL__URL, requisitionInputData);
-  
+
           notifySuccess(sendForApprovalResponse)
+          gotoDashBoard()
         }
-  
+
         // creating --
         const createRequisitionResponse = await requisitionAPI.post(API.CREATE_REQUISITION__URL, requisitionInputData)
-  
+
         const requisitionData = createRequisitionResponse?.data?.data ?? {};
         notifySuccess("Requisition: ", createRequisitionResponse?.data?.message)
-  
+
         if (data?.files?.length === 0) {
           handleReset();
           setIsCreateLoading(false)
         }
-  
+
         // attachment creations --
         if ((requisitionData?.id) && (data?.files?.length > 0) && !isSendForApproval) {
           try {
@@ -203,19 +306,21 @@ export default function RequisitionCreateOrUpdate({
               formData.append('files', data?.files[i]);
             }
             formData.append('requisitionId', requisitionData?.id)
-  
+
             const createAttachemntResponse = await requisitionAPI.post(API.CREATE_REQUISITION_ATTACHMENT__URL, formData)
-  
-            
+
+
             notifySuccess("Attachment: ", createAttachemntResponse?.data?.message)
             handleReset();
-  
+
             setIsCreateLoading(false)
           } catch (error) {
             setIsCreateLoading(false)
             axiosErrorHandler(error)
           }
         }
+        
+        gotoDashBoard()
       } catch (error) {
         setIsCreateLoading(false)
         axiosErrorHandler(error)
@@ -251,8 +356,6 @@ export default function RequisitionCreateOrUpdate({
     return totalAmount ?? 0;
   }
 
-  // const currentRequisitionVal = watch('requisitionCode');
-
   return (
     <div ref={createUpdateCardHeaderRef} className="card-body">
       <div className="form-validation">
@@ -260,41 +363,41 @@ export default function RequisitionCreateOrUpdate({
           <div className="row p-0 m-0">
             {/* requisition code field */}
             <div className="col-xs-12 col-lg-6">
-            <div className="form-group mb-3 row mb-3">
-              <label
-                className="col-lg-4 col-form-label mt-0"
-                htmlFor={'requsitionCode'}>
-                {"Requisition Code"}
-              </label>
-              <div className="col-lg-8">
-                <Controller
-                  className="form-control"
-                  style={{
-                    border: '1px solid #FFFFFF'
-                  }}
-                  name={'requisitionCode'}
-                  {...register('requisitionCode', {
-                    required: true
-                  })}
-                  disabled={true}
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      className='fs-5'
-                      placeholder={isEditing ? `Select Requisition Code` : "System Generated Code"}
-                      closeMenuOnSelect={false}
-                      options={requisitionDropdownList}
-                      isDisabled={true}
-                      {...field}
-                    />
+              <div className="form-group mb-3 row mb-3">
+                <label
+                  className="col-lg-4 col-form-label mt-0"
+                  htmlFor={'requsitionCode'}>
+                  {"Requisition Code"}
+                </label>
+                <div className="col-lg-8">
+                  <Controller
+                    className="form-control"
+                    style={{
+                      border: '1px solid #FFFFFF'
+                    }}
+                    name={'requisitionCode'}
+                    {...register('requisitionCode', {
+                      required: true
+                    })}
+                    disabled={true}
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        className='fs-5'
+                        placeholder={isEditing ? `Select Requisition Code` : "System Generated Code"}
+                        closeMenuOnSelect={false}
+                        options={requisitionDropdownList}
+                        isDisabled={true}
+                        {...field}
+                      />
+                    )}
+                  />
+                  {errors?.requisitionCode && (
+                    <p className="text-danger m-0">Please Select User</p>
                   )}
-                />
-                {errors?.requisitionCode && (
-                  <p className="text-danger m-0">Please Select User</p>
-                )}
+                </div>
               </div>
             </div>
-          </div>
             {
               formFields?.map((formField) => (
                 <div
@@ -608,21 +711,21 @@ export default function RequisitionCreateOrUpdate({
               </button>
 
               <button
-                type='submit'
-                className="btn btn-primary mt-2"
-                disabled={isCreateLoading}
-                onClick={() => setIsSendForApproval(true)}
-              >
-                {"Send For Approval"}
-              </button>
-
-              <button
                 type="submit"
                 className="btn btn-primary mt-2"
                 disabled={isCreateLoading}
                 onClick={() => setIsSendForApproval(false)}
               >
                 {isEditing ? "Update" : "Submit"}
+              </button>
+
+              <button
+                type='submit'
+                className="btn btn-primary mt-2"
+                disabled={isCreateLoading}
+                onClick={() => setIsSendForApproval(true)}
+              >
+                {"Send For Approval"}
               </button>
             </div>
           </div>

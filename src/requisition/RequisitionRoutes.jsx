@@ -1,5 +1,6 @@
 import { lazy } from "@loadable/component"
-import { REUISITION_APPROVAL__ROUTE_PATH, REUISITION_CREATION__ROUTE_PATH, REUISITION_DASHBOARD__ROUTE_PATH, REUISITION_UPDATE__ROUTE_PATH } from "./utils/routePathName";
+import { REQUISITION_APPROVAL__ROUTE_PATH, REQUISITION_CREATION__ROUTE_PATH, REQUISITION_DASHBOARD__ROUTE_PATH, REQUISITION_UPDATE__ROUTE_PATH } from "./utils/routePathName";
+import { DeleteIdProvider } from "./context/DeleteIdContext";
 
 const RequisitionDashboard = lazy(() => import('./pages/RequisitionDashboard'));
 const RequisitionCreation = lazy(() => import("./pages/RequisitionCreation")); 
@@ -7,19 +8,25 @@ const RequisitionApproval = lazy(() => import("./pages/RequisitionApproval"));
 
 const RequisitionRoutes = [
   {
-    path: REUISITION_DASHBOARD__ROUTE_PATH,
+    path: REQUISITION_DASHBOARD__ROUTE_PATH,
     element: <RequisitionDashboard />
   },
   {
-    path: REUISITION_CREATION__ROUTE_PATH,
+    path: REQUISITION_CREATION__ROUTE_PATH,
     element: <RequisitionCreation />,
   },
   {
-    path: `${REUISITION_DASHBOARD__ROUTE_PATH}/${REUISITION_UPDATE__ROUTE_PATH}/:id`,
-    element: <RequisitionCreation />
+    path: `${REQUISITION_CREATION__ROUTE_PATH}/:id`,
+    element: (<DeleteIdProvider>
+      <RequisitionCreation />
+    </DeleteIdProvider>)
   },
   {
-    path: REUISITION_APPROVAL__ROUTE_PATH,
+    path: REQUISITION_APPROVAL__ROUTE_PATH,
+    element: <RequisitionApproval />
+  },
+  {
+    path: `${REQUISITION_APPROVAL__ROUTE_PATH}/:id`,
     element: <RequisitionApproval />
   },
 ]

@@ -4,60 +4,128 @@ import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
 import DashboardQuickInfo from '../components/requisition-dashboard/DashboardQuickInfo';
 import CommonTable from '../../accounting/components/common/CommonTable';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdApproval, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
 import useGET from '../hooks/useGet';
 import { API } from '../api/endpoints';
 import { formatDatewithMonth } from '../../utilities/dateFormatter';
 import { useNavigate } from 'react-router-dom';
-import { REUISITION_UPDATE__ROUTE_PATH } from '../utils/routePathName';
-import entry from 'react-time-picker';
-
-const quickItemList = [
-  { id: 1, label: "To be approved", value: '05' },
-  { id: 2, label: "Approved", value: '25' },
-  { id: 3, label: "Send Back", value: '05' },
-];
+import { REQUISITION_APPROVAL__ROUTE_PATH, REQUISITION_CREATION__ROUTE_PATH, REQUISITION_UPDATE__ROUTE_PATH } from '../utils/routePathName';
+import { useUserContext } from '../../context/UserProvider';
+import useIsSearching from '../../accounting/hooks/useIsSearching';
 
 const headings = [
   { label: 'Requisition Date', className: "", key: 'requisitionDate', render: (value) => formatDatewithMonth(value) },
   { label: 'Requisition Code', className: "", key: 'requisitionCode' },
   { label: 'Requested By', className: "", key: 'requestedUser' },
   { label: 'Department', className: "", key: 'department' },
-  { label: 'Approved By', className: "", key: 'approvedUser' },
+  { label: 'Approved By', className: "", key: 'approver' },
   { label: 'Approver Email', className: "", key: 'approverEmail' },
   { label: 'In Amount', className: "text-end", key: 'totalAmount' },
   { label: 'Priority', className: "", key: 'priority' },
   { label: 'Status', className: "", key: 'status' },
 ];
 
+const { REQUISITION_TITLE__TXT, REQUISITION_DASHBOARD__TXT } = BREADCRUMB_TEXT;
+
 function RequisitionDashboard() {
-  const { REQUISITION_TITLE__TXT, REQUISITION_DASHBOARD__TXT } = BREADCRUMB_TEXT;
+  const { userData } = useUserContext();
 
   // states
   const [searchLayout, setSearchLayout] = useState(false);
+  const [addBtn, setAddBtn] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [searchPage, setSearchPage] = useState(1);
 
   const navigate = useNavigate();
 
+  function handleAddBtn() {
+    navigate(REQUISITION_CREATION__ROUTE_PATH)
+  }
+
+  function handleCloseSearchLayout() {
+    setSearchLayout(false);
+    refetch();
+  }
+
+  // data fetching
+  // -- requisition data --
+  const isSearching = useIsSearching(searchValues);
+
+  const { data: allRequisitionData, isLoading: loadingRequisionData, refetch } = useGET({
+    apiEndpoint:
+      `${API.GET_ALL_REQUISITION__URL}?PageNumber=${isSearching
+        ? searchPage
+        : pageNo}&PageSize=${pageSize}`,
+    queryParams: searchValues
+  })
+
+  // -- status count
+  const {data: dashboardStatusCount} = useGET({
+    apiEndpoint: API.GET_DASHBOARD_STATUS_COUNT
+  })
+
+  // -- requisition dropdown
+  const { data: requisitionDropdownData } = useGET({
+    apiEndpoint: `${API.GET_REQUISITION_DROPDOWN__URL}`,
+    queryParams: {
+      createdBy: userData?.id
+    }
+  });
+
+  const requisitionDropdownList = requisitionDropdownData?.data?.map((requisition) => {
+    return {
+      id: requisition?.id,
+      label: requisition?.code,
+      value: requisition?.id,
+    }
+  })
+
+  // -- status dropdown
+  const {data: requisitionStatusDropdownData } = useGET({
+    apiEndpoint: API.GET_REQUISITION_STATUS_DROPDOWN__URL,
+  })
+
+  const _requisitionStatus = requisitionStatusDropdownData?.data?.map((status) => {
+    return {
+      ...status,
+      name: status?.name === 'SentBack' ? 'Sent Back' : status?.name
+    }
+  })
+
+  // -- requisition priority dropdown
+  const {data: requisitionPriorityDropdownData} = useGET({
+    apiEndpoint: API?.GET_REQUISITION_PRIORITY_DROPDOWN__URL
+  })
+
+  // -- user dropdown data
+  const {
+    data: userDropdownData
+  } = useGET({
+    apiEndpoint: API.GET_USER_DROPDOWN__URL
+  });
+
+
+  // start filtering & table-action
   const searchFields = [
-    // request id
+    // request code
     {
-      type: 'autocomplete',
-      name: 'requisitionId',
-      label: 'Requisition ID',
-      dataLabel: 'requisitionId',
-      dataValue: 'requisitionId',
-      placeholder: "Enter Requisition ID"
+      label: 'Requisition Code',
+      name: 'requisitionCode',
+      type: 'dropdown',
+      options: requisitionDropdownList,
+      dataLabel: 'label',
+      dataValue: 'label',
+      placeholder: 'Enter Requisition Code',
     },
     // department name
     {
-      label: 'Department Name',
-      name: 'departmentName',
       type: 'text',
-      placeholder: 'Enter Department Name'
+      name: "department",
+      label: "Department",
+      placeholder: 'Department',
     },
     // status
     {
@@ -65,33 +133,29 @@ function RequisitionDashboard() {
       name: 'status',
       type: 'dropdown',
       placeholder: 'All',
-      required: true,
-      options: [
-        {
-          label: 'Active',
-          value: true
-        },
-        {
-          label: 'Inactive',
-          value: false
-        }
-      ],
-      dataLabel: 'label',
-      dataValue: 'value'
+      options: _requisitionStatus,
+      dataLabel: 'name',
+      dataValue: 'id'
     },
     // requested by
     {
-      label: 'Request By',
-      name: 'requestBy',
-      type: 'text',
-      placeholder: 'Enter Requested By Name'
+      label: 'Requested By',
+      name: 'CreatedBy',
+      type: 'dropdown',
+      options: userDropdownData?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      placeholder: 'All',
     },
     // approved by
     {
       label: 'Approved By',
       name: 'approvedBy',
-      type: 'text',
-      placeholder: 'Enter Approved By Name'
+      type: 'dropdown',
+      options: userDropdownData?.data,
+      dataLabel: 'name',
+      dataValue: 'id',
+      placeholder: 'All',
     },
     // priority
     {
@@ -99,33 +163,37 @@ function RequisitionDashboard() {
       name: 'priority',
       type: 'dropdown',
       placeholder: 'All',
-      required: true,
-      options: [
-        {
-          label: 'High',
-          value: 'HIGH'
-        },
-        {
-          label: 'Low',
-          value: 'LOW'
-        }
-      ],
-      dataLabel: 'label',
-      dataValue: 'value'
+      options: requisitionPriorityDropdownData?.data,
+      dataLabel: 'name',
+      dataValue: 'id'
     },
-    // from date
+    // required from date
     {
-      label: "From Date",
-      name: "fromDate",
+      label: "Required From Date",
+      name: "requiredDateFrom",
       type: 'date',
-      placeholder: "Select Form Date"
+      placeholder: "Select Required Form Date"
     },
-    // to date
+    // required to date
     {
-      label: "To Date",
-      name: "toDate",
+      label: "Required To Date",
+      name: "requiredDateTo",
       type: 'date',
-      placeholder: "Select To Date"
+      placeholder: "Select Required To Date"
+    },
+    // requisition from date
+    {
+      label: "Requisition From Date",
+      name: "createdDateFrom",
+      type: 'date',
+      placeholder: "Select Requisition Form Date"
+    },
+    // requisition to date
+    {
+      label: "Requisition To Date",
+      name: "createdDateTo",
+      type: 'date',
+      placeholder: "Select Requisition To Date"
     },
   ];
 
@@ -133,29 +201,48 @@ function RequisitionDashboard() {
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
-      handler: (item) => navigate(`${REUISITION_UPDATE__ROUTE_PATH}/${item?.id}`, {
+      handler: (item) => navigate(`${REQUISITION_CREATION__ROUTE_PATH}/${item?.id}`, {
         replace: true
       }),
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      disableHandler: (item) => {
+        if ((item?.requestedBy === userData?.id) && ((item?.status?.toString() === 'Pending') || (item?.status?.toString() === 'sendBack'))) {
+          return false;
+        }
+
+        return true;
+      },
+      isShow: (item) => {
+        if ((item?.requestedBy === userData?.id) && ((item?.status?.toString() === 'Pending') || (item?.status?.toString() === 'sendBack'))) {
+          return {display: 'inline-block'};
+        }
+
+        return {display: 'none'};
+      }
     },
     {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
-      handler: () => alert('delete clicked'),
-      bgColor: 'btn-danger',
-      tooltip: 'Delete'
-    }
-  ];
+      icon: <MdApproval color="white" size={16} />, // approved icon
+      handler: (item) => navigate(`${REQUISITION_APPROVAL__ROUTE_PATH}/${item?.id}`),
+      bgColor: 'btn-success',
+      tooltip: 'Approved',
+      disableHandler: (item) => {
+        if ((item?.approvedBy === userData?.id) && (item?.status?.toString() === 'SendForApproval')) {
+          return false;
+        } 
 
-  // data fetching
-  
-  const {data: allRequisitionData, isLoading: loadingRequisionData, refetch: refetchAllRequisitionData} = useGET({
-    apiEndpoint: API.GET_ALL_REQUISITION__URL,
-    queryParams: {
-      pageSize,
-      pageNumber: pageNo
-    }
-  })
+        return true;
+      },
+      isShow: (item) => {
+        if ((item?.approvedBy === userData?.id) && (item?.status?.toString() === 'SendForApproval')) {
+          return {display: 'inline-block'};
+        } 
+
+        return {display: 'none'};
+      }
+    } 
+  ];
+  // end filtering & table-action
 
   return (
     <Fragment>
@@ -169,25 +256,25 @@ function RequisitionDashboard() {
           <div className="card">
             <CommonCardHeader
               title={REQUISITION_DASHBOARD__TXT}
-              // handleAdd={handleAddBtn}
-              // handleClose={handleCloseBtn}
+              handleAdd={handleAddBtn}
+              handleClose={handleCloseSearchLayout}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               showfilter
-              // addbtn={addbtn}
-              // handleExport={handleExport}
-              // enableExport
-              // excelIsLoading={excelLoading}
+              addbtn={addBtn}
             />
 
             {/* dashboard quick info */}
-            {!searchLayout && <DashboardQuickInfo quickItemList={quickItemList} />}
+            {!searchLayout
+              && <DashboardQuickInfo statusData={dashboardStatusCount?.data} />}
 
             {searchLayout && (
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={setSearchValues}
-                // refetch={refetch}
+                searchValues={searchValues}
+                refetch={refetch}
+                setSearchPage={setSearchPage}
               />
             )}
 
@@ -197,9 +284,9 @@ function RequisitionDashboard() {
                 data={allRequisitionData?.data}
                 isLoading={loadingRequisionData}
                 actionIcons={actionIcons}
-                page={pageNo}
+                page={isSearching ? searchPage : pageNo}
+                setPage={isSearching ? setSearchPage : setPageNo}
                 size={pageSize}
-                setPage={setPageNo}
                 setSize={setPageSize}
               />
             </div>

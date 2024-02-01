@@ -2,12 +2,15 @@ import React, { Fragment } from 'react'
 import { Card } from 'react-bootstrap';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 
-function DashboardQuickInfo({ quickItemList }) {
+function DashboardQuickInfo({ statusData }) {
+  const statusDataList =  Object.keys(statusData ?? {}) ?? [];
+
   return (
     <div
       className='m-3 mx-4 mb-0'
       style={{
-        maxWidth: 'fit-content'
+        minWidth: 200,
+        maxWidth: 'max-content'
       }}>
       <Card
         style={{
@@ -32,18 +35,19 @@ function DashboardQuickInfo({ quickItemList }) {
 
         <Card.Body className='px-3 py-2 h-auto'>
           <div className="d-flex flex-column">
-            {quickItemList?.map((quickItem) => (
+            {statusDataList?.length > 0 ? statusDataList?.map((key) => (
               <div
-                key={quickItem?.id}
+                key={key}
                 className='d-flex justify-content-between align-items-center gap-5'
               >
                 <div
                   className="flex-auto"
                   style={{
                     fontSize: 16,
-                    lineHeight: '28px'
+                    lineHeight: '28px',
+                    textTransform: 'capitalize'
                   }}>
-                  {quickItem?.label}
+                  {key.toLowerCase() === 'sentback' ? "Sent Back" : key.toLowerCase()}
                 </div>
                 <div
                   className="flex-1"
@@ -52,10 +56,10 @@ function DashboardQuickInfo({ quickItemList }) {
                     fontWeight: 500
                   }}
                 >
-                  {quickItem?.value}
+                  {statusData[key]}
                 </div>
               </div>
-            ))}
+            )) : null}
           </div>
         </Card.Body>
       </Card>
