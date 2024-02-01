@@ -1,40 +1,38 @@
-import {
-  useTourPatch,
-  useTourPost,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import declineConfirmation from '../../tour-utils/swal/decline-confirmation';
-import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import {
-  BookingAction,
-  DeclineAction,
-  ResponseAction
-} from '../common/CustomTourTableActions';
-import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import TourPageTitle from '../common/TourPageTitle';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { PACKAGE_BOOKING } from '../../constants/constants';
-import TableCellLargeText from '../common/TableCellLargeText';
 import { Button } from 'react-bootstrap';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { AdvanceSearchComponentForInquiry } from '../tour-inquiry/AdvanceSearchComponentForInquiry';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import {
   actionableStatusMapping,
   customerTypeMapping,
   statusMapping
 } from '../common/CommonTypes';
+import {
+  BookingAction,
+  DeclineAction,
+  ResponseAction,
+  TableCellLargeText
+} from '../../../shared/components/table/CustomTableActions';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import {
+  useGetQuery,
+  usePatchMutation,
+  usePostMutation
+} from '../../../shared/api/Mutations';
+import { declineConfirmation } from '../../../shared/utils/swal';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
-
-  const columnHelper = createColumnHelper();
 
   const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -47,7 +45,7 @@ const TourPackageInquiryListComponent = () => {
     setPage,
     setSize,
     setPagination
-  } = useTourUrlPagination();
+  } = useUrlPagination();
   const [searchState, setSearchState] = useState({
     inquiryId: '',
     bookingNumber: '',
@@ -70,7 +68,7 @@ const TourPackageInquiryListComponent = () => {
     endDate: null
   };
 
-  const { data: inquiryNumbers } = useTourQuery(
+  const { data: inquiryNumbers } = useGetQuery(
     [searchState?.inquiryId, hajjUmrahPackage],
     `tourInquiries/inquiryNumbers/dropDown`,
     { enabled: isModalOpen },
@@ -81,7 +79,7 @@ const TourPackageInquiryListComponent = () => {
     }
   );
 
-  const { data: locations } = useTourQuery(
+  const { data: locations } = useGetQuery(
     [searchState?.location, hajjUmrahPackage],
     `tourInquiries/inquiryLocations/dropDown`,
     {
@@ -91,7 +89,7 @@ const TourPackageInquiryListComponent = () => {
     { inquiryLocation: searchState?.location, isHajjUmrah: hajjUmrahPackage }
   );
 
-  const { data: names } = useTourQuery(
+  const { data: names } = useGetQuery(
     [searchState?.name, hajjUmrahPackage],
     `tourInquiries/names/dropDown`,
     {
@@ -101,7 +99,7 @@ const TourPackageInquiryListComponent = () => {
     { name: searchState?.name, inquiryType: 2, isHajjUmrah: hajjUmrahPackage }
   );
 
-  const { data: mobileNumbers } = useTourQuery(
+  const { data: mobileNumbers } = useGetQuery(
     [searchState?.mobile, hajjUmrahPackage],
     `tourInquiries/mobileNumbers/dropDown`,
     {
@@ -115,7 +113,7 @@ const TourPackageInquiryListComponent = () => {
     }
   );
 
-  const { data: packageNames } = useTourQuery(
+  const { data: packageNames } = useGetQuery(
     [searchState?.package, hajjUmrahPackage],
     `tourPackages/packageNames/DropDown`,
     { enabled: isModalOpen },
@@ -210,9 +208,8 @@ const TourPackageInquiryListComponent = () => {
     mutate,
     data: tourPackageInquiries,
     isLoading: tourPackageInquiriesLoading
-  } = useTourPost(
-    `/tourInquiries/tourPackageInquiries/search?page=${page}&size=${size}
-    &isUmrah=${hajjUmrahPackage}`,
+  } = usePostMutation(
+    `/tourInquiries/tourPackageInquiries/search`,
     {
       isDisableToaster: true,
       onSuccess: (data) => {
@@ -223,6 +220,13 @@ const TourPackageInquiryListComponent = () => {
             setIsModalOpen(false);
           }
         }
+      }
+    },
+    {
+      params: {
+        isUmrah: hajjUmrahPackage,
+        page,
+        size
       }
     }
   );
@@ -275,7 +279,7 @@ const TourPackageInquiryListComponent = () => {
   const {
     mutate: tourPackageInquiryDeclineMutate,
     isLoading: tourPackageInquiryDeclineLoading
-  } = useTourPatch(`tourInquiries/decline/${tourPackageInquiryId}`, {
+  } = usePatchMutation(`tourInquiries/decline`, {
     onSuccess: () => {
       Swal.fire(
         'Declined!',
@@ -291,7 +295,7 @@ const TourPackageInquiryListComponent = () => {
       declineConfirmation().then((result) => {
         if (result.isConfirmed) {
           setTourPackageInquiryId(tourInquiryId);
-          tourPackageInquiryDeclineMutate();
+          tourPackageInquiryDeclineMutate({ id: tourInquiryId });
         }
       });
     }
@@ -338,11 +342,10 @@ const TourPackageInquiryListComponent = () => {
       </>
     ) : null;
   };
-  const PackageInquiryColumns = [
-    columnHelper.accessor('inquiryNumber', {
-      header: () => <span>Inquiry ID</span>
-    }),
-    columnHelper.accessor('personalInfo', {
+  const columnsData = [
+    { key: 'inquiryNumber', header: () => <span>Inquiry ID</span> },
+    {
+      key: 'personalInfo',
       header: () => <span>Personal Info</span>,
       accessorFn: (row) => `${row?.name} ${row?.email}`,
       cell: ({ row }) => {
@@ -357,8 +360,9 @@ const TourPackageInquiryListComponent = () => {
           </div>
         );
       }
-    }),
-    columnHelper.accessor('dateOfInquiry', {
+    },
+    {
+      key: 'dateOfInquiry',
       header: () => <span>Date of Inquiry</span>,
       cell: (p) => (
         <div
@@ -367,21 +371,14 @@ const TourPackageInquiryListComponent = () => {
           {p.getValue()}
         </div>
       )
-    }),
-    columnHelper.accessor('mobileNumber', {
-      header: () => <span>Mobile</span>
-    }),
-    columnHelper.accessor('tourCode', {
-      header: () => <span>Tour Code</span>
-    }),
-    columnHelper.accessor('packageName', {
-      header: () => <span>Package Name</span>
-    }),
-    columnHelper.accessor('inquiryLocation', {
-      header: () => <span>Location</span>
-    }),
+    },
+    { key: 'mobileNumber', header: () => <span>Mobile</span> },
+    { key: 'tourCode', header: () => <span>Tour Code</span> },
+    { key: 'packageName', header: () => <span>Package Name</span> },
+    { key: 'inquiryLocation', header: () => <span>Location</span> },
     //
-    columnHelper.accessor('preferredJourneyDate', {
+    {
+      key: 'preferredJourneyDate',
       header: () => <span>Preferred Date</span>,
       cell: (p) => (
         <div
@@ -390,8 +387,9 @@ const TourPackageInquiryListComponent = () => {
           {p.getValue()}
         </div>
       )
-    }),
-    columnHelper.accessor('nextReminderDate', {
+    },
+    {
+      key: 'nextReminderDate',
       header: () => <span>Next Reminder Date</span>,
       cell: (p) => (
         <div
@@ -400,12 +398,14 @@ const TourPackageInquiryListComponent = () => {
           {p.getValue()}
         </div>
       )
-    }),
-    columnHelper.accessor('requirement', {
+    },
+    {
+      key: 'requirement',
       header: () => <span>Requirement</span>,
       cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
-    }),
-    columnHelper.accessor('customerTypes', {
+    },
+    {
+      key: 'customerTypes',
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
         return (
@@ -414,8 +414,9 @@ const TourPackageInquiryListComponent = () => {
           </div>
         );
       }
-    }),
-    columnHelper.accessor('inquiryStatus', {
+    },
+    {
+      key: 'inquiryStatus',
       header: () => <span>Status</span>,
       cell: ({ row }) => {
         return (
@@ -424,16 +425,22 @@ const TourPackageInquiryListComponent = () => {
           </div>
         );
       }
-    }),
+    },
 
-    columnHelper.accessor('id', {
+    {
+      key: 'id',
       header: () => <span>Action</span>,
       cell: ({ row }) => tourPackageInquiryActionFn(row)
-    })
+    }
   ];
+
+  const { columnData: tourPackageInquiryColumn } = useTableColumn({
+    columnsData
+  });
+
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={
           !hajjUmrahPackage ? `Tour Package Inquiry` : `Hajj Package Inquiry`
         }
@@ -489,14 +496,14 @@ const TourPackageInquiryListComponent = () => {
         </Button>
       </div>
       <div>
-        {!tourPackageInquiriesLoading && (
-          <CustomTourTableClient
-            columns={PackageInquiryColumns}
-            data={tourPackageInquiries?.data?.content || []}
-            title="Tour Package Inquiry List"
-            serverPagination={true}
-          />
-        )}
+        <CustomTable
+          isLoading={tourPackageInquiriesLoading}
+          columns={tourPackageInquiryColumn}
+          data={tourPackageInquiries?.data?.content}
+          title="Tour Package Inquiry List"
+          serverPagination={true}
+        />
+
         <AdvanceSearchComponentForInquiry
           isModalOpen={isModalOpen}
           setIsModalOpen={setIsModalOpen}
