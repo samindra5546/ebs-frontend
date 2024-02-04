@@ -89,6 +89,7 @@ const HotDeals = () => {
           /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
           'Enter correct url!'
         )
+        .max(2000, 'Web url should be less than 2000 characters')
         .required('Web url required'),
       image: yup
         .mixed()
@@ -116,7 +117,11 @@ const HotDeals = () => {
         .required(),
       webUrl: yup
         .string()
-        .url('Enter a valid web url')
+        .matches(
+          /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
+          'Enter correct url!'
+        )
+        .max(2000, 'Web url should be less than 2000 characters')
         .required('Web url required'),
       image: yup.lazy((value) => {
         if (typeof value === 'object') {
@@ -335,7 +340,8 @@ const HotDeals = () => {
                 size={size}
                 setSize={setSize}
                 refetch={refetch}
-                setHotDealsId={setHotDealsId}
+                setId={setHotDealsId}
+                id={hotDealsId}
               />
             </div>
           </div>

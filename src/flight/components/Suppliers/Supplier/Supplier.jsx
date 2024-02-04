@@ -3,21 +3,30 @@ import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
+import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../../../common/components/FormComponents/TextAreaInputController';
+import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import { notifyError } from '../../SharedLayouts/Toaster';
-import SupplierTable from './SupplierTable';
 
 const Supplier = () => {
   const [supplierId, setSupplierId] = useState('');
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   //.........getting Type data.........//
   const { data: { data: feesType = [] } = {} } = useQuery([
@@ -29,7 +38,7 @@ const Supplier = () => {
   //getting all data
   const {
     isLoading: allSupplierLoading,
-    data: allSupplier = {},
+    data: { data: allSupplier = {} } = {},
     refetch: allSupplierRefetch
   } = useQuery(
     [
@@ -44,18 +53,14 @@ const Supplier = () => {
   );
 
   //getting Single Data
-  const { refetch: singleDataRefetch } = useQuery(
+  const { data: { data: singleSupplierType = {} } = {} } = useQuery(
     [`/api/Supplier/Get/${supplierId}`],
 
     {
       enabled: !!supplierId,
       cacheTime: 0,
       onSuccess: ({ data }) => {
-        supplierUpdateHandler(data);
-      },
-      onError: (error) => {
-        console.log(error);
-        toast.error(error.response.data.message);
+        setFormValues(data);
       }
     }
   );
@@ -72,7 +77,7 @@ const Supplier = () => {
     }
   );
 
-  const isAggreator = supplierType
+  const aggreator = supplierType
     ?.find((supplier) => supplier?.name?.toLowerCase() === 'aggregator')
     ?.id?.toString();
 
@@ -151,7 +156,7 @@ const Supplier = () => {
       feesType: yup
         .mixed()
         .when('supplierTypeId', (supplierTypeId, schema) =>
-          supplierTypeId[0] === isAggreator
+          supplierTypeId[0] === aggreator
             ? schema
                 .required('Fees Type is required')
                 .oneOf(feesTypeData ?? [], 'Choose a type')
@@ -160,7 +165,7 @@ const Supplier = () => {
       feesValue: yup
         .string()
         .when('supplierTypeId', (supplierTypeId, schema) =>
-          supplierTypeId[0] === isAggreator
+          supplierTypeId[0] === aggreator
             ? schema
                 .required('Fees Value is required')
                 .matches(
@@ -173,25 +178,39 @@ const Supplier = () => {
     .required();
 
   // Module submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    clearErrors,
-    reset,
-    watch,
-    formState: { errors }
-  } = useForm({
+  const { handleSubmit, setValue, setFocus, reset, watch, control } = useForm({
     mode: 'all',
     resolver: yupResolver(supplierSchema)
   });
+
+  // Delete mutation
+  const { mutate: supplierDeleteMutate } = useFlightDelete({
+    endpoint: '/api/Supplier/Delete',
+    onSuccess: (response) => {
+      Swal.fire('Deleted!', `${response.data.message}`, 'success');
+      allSupplierRefetch();
+      reset();
+    }
+  });
+
+  const supplierDeleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setSupplierId(id);
+          supplierDeleteMutate(id);
+        }
+      });
+    }
+  };
+
+  const isAggreator = watch('supplierTypeId') === aggreator;
 
   const onSubmit = (data) => {
     if (supplierId) {
       data.id = supplierId;
       supplierUpdateMutate(
-        watch('supplierTypeId') === isAggreator
+        watch('supplierTypeId') === aggreator
           ? {
               ...data,
               supplierTypeId: parseInt(data.supplierTypeId),
@@ -207,7 +226,7 @@ const Supplier = () => {
       );
     } else {
       supplierCreateMutate(
-        watch('supplierTypeId') === isAggreator
+        watch('supplierTypeId') === aggreator
           ? data
           : {
               ...data,
@@ -218,8 +237,8 @@ const Supplier = () => {
     }
   };
   // supplier update handler
-  const supplierUpdateHandler = (data) => {
-    clearErrors();
+  const setFormValues = (data) => {
+    reset();
     setSupplierId(data?.id);
     setValue('name', data.name);
     setValue('description', data.description);
@@ -238,6 +257,148 @@ const Supplier = () => {
     });
   };
 
+  const formInputs = [
+    {
+      name: 'name',
+      label: 'Supplier Name',
+      required: true
+    },
+    {
+      name: 'supplierCode',
+      required: true
+    },
+    {
+      name: 'supplierTypeId',
+      label: 'Supplier Type',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: supplierType
+      }
+    },
+    {
+      name: 'supplierShortCode',
+      required: true
+    },
+    {
+      name: 'feesType',
+      required: true,
+      hideField: !isAggreator,
+      controller: SelectInputController,
+      inputProps: {
+        options: feesType
+      }
+    },
+    {
+      name: 'currencyId',
+      label: 'Currency',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: currency
+      }
+    },
+    {
+      name: 'feesValue',
+      required: true,
+      hideField: !isAggreator,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'supplierColorCode',
+      required: true,
+      inputProps: {
+        type: 'color'
+      }
+    },
+    {
+      name: 'description',
+      label: 'Supplier Description',
+      required: true,
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 2
+      }
+    },
+    {
+      name: 'isActive',
+      controller: SwitchInputController
+    }
+  ];
+
+  const filterFromInputs = formInputs?.filter((item) => !item?.hideField);
+
+  const handleFormReset = () => {
+    reset();
+    setSupplierId(null);
+  };
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => index + 1
+    },
+    {
+      field: 'name',
+      headerName: 'Supplier Name'
+    },
+    {
+      field: 'supplierTypeName',
+      headerName: 'Supplier Type'
+    },
+    {
+      field: 'currencyName',
+      headerName: 'Currency'
+    },
+    {
+      field: 'description'
+    },
+    {
+      field: 'supplierCode'
+    },
+    {
+      field: 'supplierShortCode'
+    },
+    {
+      field: 'supplierColorCode',
+      headerName: 'Color',
+      renderCell: ({ value }) => (
+        <input type="color" className="" disabled value={value ?? 'N/A'} />
+      )
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
+    },
+    {
+      filed: 'Action',
+      headerClasses: 'w-10 text-center',
+      renderCell: ({ row }) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <button
+            onClick={() => setSupplierId(row?.id)}
+            disabled={supplierId === row?.id}
+            className="btn btn-primary shadow btn-xs sharp me-1">
+            <i className="fas fa-edit"></i>
+          </button>
+          <button
+            className="btn btn-danger shadow btn-xs sharp"
+            onClick={() => {
+              supplierDeleteHandler(row?.id);
+            }}>
+            <i className="fa fa-trash"></i>
+          </button>
+        </div>
+      )
+    }
+  ];
+
   return (
     <Fragment>
       <div ref={inputFormRef} />
@@ -253,323 +414,17 @@ const Supplier = () => {
             </div>
             <div className="card-body">
               <div className="form-validation">
-                <form
-                  className="form-valide"
-                  action="#"
-                  method="post"
-                  onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      {/* supplier name  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-name">
-                          Supplier Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-name"
-                            name="val-name"
-                            placeholder="Enter supplier name"
-                            {...register('name')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/*  Supplier Type*/}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-supplierTypeId">
-                          Supplier Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-supplierTypeId"
-                            name="val-supplierTypeId"
-                            {...register('supplierTypeId')}>
-                            <option value={''} hidden>
-                              Select a type{' '}
-                            </option>
-                            {supplierType?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.supplierTypeId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {watch('supplierTypeId') === isAggreator && (
-                        <>
-                          <div className="form-group mb-3 row">
-                            <label
-                              className="col-lg-4 col-form-label"
-                              htmlFor="val-feesType">
-                              Fees Type
-                              <span className="text-danger">&nbsp;*</span>
-                            </label>
-                            <div className="col-lg-6">
-                              <select
-                                className="form-select"
-                                id="val-feesType"
-                                name="val-feesType"
-                                defaultValue={''}
-                                {...register('feesType')}>
-                                {feesType?.map(({ id, name }) => (
-                                  <option key={id} value={id}>
-                                    {name}
-                                  </option>
-                                ))}
-                              </select>
-                              {errors && (
-                                <p className="text-danger m-0">
-                                  {errors.feesType?.message}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                          <div className="form-group mb-3 row">
-                            <label
-                              className="col-lg-4 col-form-label"
-                              htmlFor="val-feesValue">
-                              Fees Value
-                              <span className="text-danger">&nbsp;*</span>
-                            </label>
-                            <div className="col-lg-6">
-                              <input
-                                type="number"
-                                className="form-control"
-                                id="val-feesValue"
-                                name="val-feesValue"
-                                placeholder="Enter Platform Fees value"
-                                {...register('feesValue')}
-                              />
-                              {errors && (
-                                <p className="text-danger m-0">
-                                  {errors.feesValue?.message}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </>
-                      )}
-
-                      {/*Currency*/}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-supplierTypeId">
-                          Currency
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-currencyId"
-                            name="val-currencyId"
-                            {...register('currencyId')}>
-                            <option value={''} hidden>
-                              Select One{' '}
-                            </option>
-                            {currency?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.currencyId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Supplier Description */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-description">
-                          Supplier Description
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <textarea
-                            className="form-txtarea form-control"
-                            id="val-description"
-                            name="val-description"
-                            rows="3"
-                            placeholder="Add Description"
-                            {...register('description')}></textarea>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.description?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* supplier Code  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-supplierCode">
-                          Supplier Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-supplierCode"
-                            name="val-supplierCode"
-                            placeholder="Enter Supplier Code"
-                            {...register('supplierCode')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.supplierCode?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* supplier Short code  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-supplierShortCode">
-                          Supplier Short Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-supplierShortCode"
-                            name="val-supplierShortCode"
-                            placeholder="Enter Short Code"
-                            {...register('supplierShortCode')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.supplierShortCode?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* supplier color code  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-supplierColorCode">
-                          Supplier Color Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-2">
-                          <input
-                            type="color"
-                            className="form-control"
-                            id="val-supplierColorCode"
-                            name="val-supplierColorCode"
-                            {...register('supplierColorCode')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.supplierColorCode?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* supplier Status  */}
-                      <div className="form-group mb-3 row align-items-center">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive">
-                          Status
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              id="isActive"
-                              className="form-check-input"
-                              role="switch"
-                              type="checkbox"
-                              {...register('isActive')}
-                            />
-                            <label
-                              htmlFor="isActive"
-                              className="form-check-label">
-                              Active
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isActive?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!supplierId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={supplierCreateLoading}>
-                              {supplierCreateLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={supplierUpdateLoading}>
-                              {supplierUpdateLoading ? 'Updating...' : 'Update'}
-                            </button>
-                          )}
-                          {supplierId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                singleDataRefetch();
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setSupplierId('');
-                            }}
-                            className="btn btn-danger">
-                            {supplierId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={filterFromInputs}
+                  />
+                  <SimpleFormActions
+                    onFormReset={handleFormReset}
+                    onUpdateReset={() => setFormValues(singleSupplierType)}
+                    isUpdating={!!supplierId}
+                    isLoading={supplierCreateLoading || supplierUpdateLoading}
+                  />
                 </form>
               </div>
             </div>
@@ -583,17 +438,15 @@ const Supplier = () => {
             </div>
 
             <div className="card-body">
-              <SupplierTable
-                allSupplier={allSupplier}
-                allSupplierLoading={allSupplierLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                refetch={allSupplierRefetch}
-                reset={reset}
-                supplierId={supplierId}
-                setId={setSupplierId}
+              <CustomTable
+                columns={tableColumns}
+                data={allSupplier?.data}
+                tableLoading={allSupplierLoading}
+              />
+
+              <TablePagination
+                totalPages={allSupplier?.totalPages}
+                totalRecords={allSupplier?.totalRecords}
               />
             </div>
           </div>
