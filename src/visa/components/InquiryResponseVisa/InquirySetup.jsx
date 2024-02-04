@@ -1,14 +1,13 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Controller } from 'react-hook-form';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import { useLocation } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import formatDate from '../../../tour/components/common/dateFormatter';
-import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
-import useTourUrlPagination from '../../../tour/hooks/useTourUrlPagination';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 import {
   useGetQuery,
@@ -16,10 +15,11 @@ import {
   usePutMutation
 } from '../../../shared/api/Mutations';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import PageTitle from '../../../shared/components/Pagetitle';
+import CustomInput from '../../../shared/hook-form-components/CustomInput';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
-  const navigate = useNavigate();
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null);
   const [urlPath, setUrlPath] = useState('');
@@ -58,16 +58,12 @@ const InquirySetup = () => {
   };
 
   //pagination
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useTourUrlPagination();
+  const { page, size } = useUrlPagination();
 
   //location create schema
   const inquiryResponseSchema = yup
     .object({
-      responseText: yup
-        .string('Please enter a valid response text')
-        .trim()
-        .required('Response Text is required.'),
+      responseText: yup.string().trim().required('Response Text is required.'),
       nextReminderDate: yup.date().when('inquiryStatus', {
         is: 2 || '2',
         then: () =>
@@ -81,6 +77,11 @@ const InquirySetup = () => {
     })
     .required();
 
+  const initialValues = {
+    responseText: '',
+    nextReminderDate: ''
+  };
+
   // Location submit form
   const {
     register,
@@ -92,10 +93,9 @@ const InquirySetup = () => {
     control,
     watch,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(inquiryResponseSchema)
-    // defaultValues: initialFormData,
+  } = useHookForm({
+    schema: inquiryResponseSchema,
+    defaultValues: initialValues
   });
 
   // get all Inquiry ID's list
@@ -212,7 +212,7 @@ const InquirySetup = () => {
 
   return (
     <>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Visa Inquiry Request Response'}
         motherMenu="Visa Service"
         pageContent="Inquiry Setup"
@@ -304,7 +304,7 @@ const InquirySetup = () => {
                                         type="text"
                                         placeholder="Enter description">
                                         {inquiryResponseByIdData &&
-                                          formatDate(
+                                          dateFormatter(
                                             inquiryResponseByIdData?.dateOfInquiry
                                           )}
                                       </p>
@@ -429,7 +429,7 @@ const InquirySetup = () => {
                                         type="text"
                                         placeholder="Enter description">
                                         {inquiryResponseByIdData &&
-                                          formatDate(
+                                          dateFormatter(
                                             inquiryResponseByIdData?.departureDate
                                           )}
                                       </p>
@@ -496,7 +496,7 @@ const InquirySetup = () => {
                                         type="text"
                                         placeholder="Enter description">
                                         {inquiryResponseByIdData &&
-                                          formatDate(
+                                          dateFormatter(
                                             inquiryResponseByIdData?.responseDate
                                           )}
                                       </p>
@@ -510,28 +510,15 @@ const InquirySetup = () => {
                               <div className="row">
                                 <div className="col-lg-12">
                                   <div className="form-group mb-3 row">
-                                    <label
-                                      className="col-md-4 col-lg-3 col-sm-6 col-form-label"
-                                      htmlFor="responseText">
-                                      Response Text
-                                      <span className="text-danger ps-1">
-                                        *
-                                      </span>
-                                    </label>
-                                    <div className="col-lg-8">
-                                      <input
-                                        autoComplete="off"
-                                        type="text"
-                                        className="form-control border-light"
-                                        placeholder="Enter Response"
-                                        {...register('responseText')}
-                                      />
-                                      {errors && (
-                                        <p className="text-danger m-0">
-                                          {errors?.responseText?.message}
-                                        </p>
-                                      )}
-                                    </div>
+                                    <CustomInput
+                                      isRequired
+                                      label="Response Text"
+                                      control={control}
+                                      name="responseText"
+                                      separator="start"
+                                      position="3/4"
+                                      placeholder="Write Your Response"
+                                    />
                                   </div>
                                 </div>
                               </div>
@@ -542,27 +529,19 @@ const InquirySetup = () => {
                                 <div className="row">
                                   <div className="col-lg-12">
                                     <div className="form-group mb-3 row">
-                                      <label
-                                        htmlFor="nextReminderDate"
-                                        className="col-lg-3 col-form-label">
-                                        Next Reminder Date
-                                        <span className="text-danger ps-1">
-                                          *
-                                        </span>
-                                      </label>
-
-                                      <div className="col-lg-4">
-                                        <CustomDatePicker
-                                          autoComplete="off"
-                                          hideLabel
-                                          id="nextReminderDate"
-                                          name={'nextReminderDate'}
-                                          control={control}
-                                          min={moment(new Date())
-                                            .add(1, 'days')
-                                            .toDate()}
-                                        />
-                                      </div>
+                                      <CustomDatePicker
+                                        separator="start"
+                                        position="3/4"
+                                        autoComplete="off"
+                                        isRequired
+                                        label="Next Reminder Date"
+                                        id="nextReminderDate"
+                                        name={'nextReminderDate'}
+                                        control={control}
+                                        min={moment(new Date())
+                                          .add(1, 'days')
+                                          .toDate()}
+                                      />
                                     </div>
                                   </div>
                                 </div>

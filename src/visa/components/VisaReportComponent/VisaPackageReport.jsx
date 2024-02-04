@@ -81,7 +81,7 @@ const VisaPackageReport = () => {
     }
   );
   // detail report create mutation
-  const { mutate: visaDetailReportMutate } = usePostMutation(
+  const { mutate: visaDetailReportMutate , isLoading : detailReportLoading } = usePostMutation(
     `/visaReport/visaBookingDetailsReport`,
 
     {
@@ -91,7 +91,7 @@ const VisaPackageReport = () => {
     }
   );
   // summary report create mutation
-  const { mutate: visaSummaryReportMutate } = usePostMutation(
+  const { mutate: visaSummaryReportMutate, isLoading : summaryReportLoading } = usePostMutation(
     `/visaReport/visaBookingSummaryReport`,
 
     {
@@ -353,6 +353,7 @@ const VisaPackageReport = () => {
 
       <Fragment>
         <ReportTable
+        isLoading={summaryReportLoading || detailReportLoading}
           reportValue={getValues('reportType')}
           data={
             getValues('reportType') == '1'
