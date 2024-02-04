@@ -13,6 +13,7 @@ import TextInputController from '../../../../common/components/FormComponents/Te
 import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import { getCurrentDate } from '../../../../utilities/dateFormatter';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 
 const PaymentReceivedDetails = ({
   serviceId = '',
@@ -34,13 +35,22 @@ const PaymentReceivedDetails = ({
   const { data: { data: paymentMethodData = [] } = {} } = useQuery([
     '/api/PaymentMethod/DropdownForPaymentMethods'
   ]);
+  //.........getting chart Of Account Id Data.........//
+  const { data: { data: chartOfAccountIdData = [] } = {} } = useQuery([
+    '/api/PaymentReceive/GetDropdownForVoucherParticulars'
+  ]);
   const paymentMethodIds = paymentMethodData?.map((item) => `${item.id}`);
+  const chartOfAccountIds = chartOfAccountIdData?.map((item) => item.id);
 
   // schema
   const schema = yup.object().shape({
     paymentMethodId: yup
       .mixed()
       .oneOf(paymentMethodIds, 'Choose one payment method')
+      .required('This is required'),
+    chartOfAccountId: yup
+      .mixed()
+      .oneOf(chartOfAccountIds, 'Choose one chart of account')
       .required('This is required'),
     paymentAmount: yup
       .string()
@@ -112,6 +122,18 @@ const PaymentReceivedDetails = ({
     }
   ];
 
+  const formInputs2 = [
+    {
+      name: 'chartOfAccountId',
+      label: 'Chart of accounts',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: chartOfAccountIdData
+      }
+    }
+  ];
+
   return (
     <div className="card">
       <div className="card-header">
@@ -122,6 +144,35 @@ const PaymentReceivedDetails = ({
           <div className="col-xl-6">
             {/* Form  */}
             {inputFields.map(
+              ({
+                name = ' ',
+                label = '',
+                controller: InputController = TextInputController,
+                inputProps = {},
+                required = false
+              }) => (
+                <div className={`col-xl-12 form-group mb-3 row`} key={name}>
+                  <div className="col-xl-4">
+                    <FormInputLabel
+                      label={label || convertToTitleCase(name)}
+                      inputName={name}
+                      required={required}
+                    />
+                  </div>
+                  <div className="col-xl-8">
+                    <InputController
+                      control={control}
+                      name={name}
+                      {...inputProps}
+                    />
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+          <div className="col-xl-6">
+            {/* Form  */}
+            {formInputs2.map(
               ({
                 name = ' ',
                 label = '',

@@ -2,13 +2,18 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
-import SupplierTypeTable from './SupplierTypesTable';
 
 // supplier type validation schema
 const supplierTypeSchema = yup
@@ -29,23 +34,15 @@ const supplierTypeSchema = yup
 const SupplierTypes = () => {
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
   const [supplierTypeId, setSupplierTypeId] = useState('');
 
   // Module submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(supplierTypeSchema)
-  });
+  const { control, handleSubmit, setValue, setFocus, reset } =
+    useForm({
+      mode: 'all',
+      resolver: yupResolver(supplierTypeSchema)
+    });
 
   //getting supplierType data
   const {
@@ -64,7 +61,7 @@ const SupplierTypes = () => {
   );
 
   //getting single supplierType data
-  const { refetch: singleRefetch } = useQuery(
+  const { data: { data: singleSupplierType = {} } = {} } = useQuery(
     [`/api/SupplierType/Get/${supplierTypeId}`],
     {
       enabled: !!supplierTypeId,
@@ -102,7 +99,7 @@ const SupplierTypes = () => {
     }
   );
 
-  const formSubmitHandler = (data) => {
+  const onSubmit = (data) => {
     if (!supplierTypeId) {
       addSupplierTypeMutation({ ...data });
     } else {
@@ -114,20 +111,94 @@ const SupplierTypes = () => {
     }
   };
 
-  const selectForUpdateHandler = (id) => {
-    clearErrors();
-    setSupplierTypeId(id);
+  // service Delete mutation
+  const { mutate: deleteMutate } = useMutation(
+    () => flightAPI.delete(`/api/SupplierType/Delete/${supplierTypeId}`),
+    {
+      onSuccess: (response) => {
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
+        refetch();
+        reset();
+        setSupplierTypeId('');
+      }
+    }
+  );
+
+  const deleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setSupplierTypeId(id);
+          deleteMutate();
+        }
+      });
+    }
+  };
+
+  const setFormValues = (data) => {
+    reset();
+    setValue('name', data?.name);
+    setValue('description', data?.description);
+    setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop - 100
     });
   };
 
-  const setFormValues = (data) => {
-    clearErrors();
-    setValue('name', data?.name);
-    setValue('description', data?.description);
-    setFocus('name');
+  const formInputs = [
+    {
+      name: 'name',
+      required: true
+    },
+    {
+      name: 'description',
+      required: true
+    }
+  ];
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => index + 1
+    },
+    {
+      field: 'name'
+    },
+    {
+      field: 'description'
+    },
+    {
+      field: 'action',
+      headerClasses: 'w-10 text-center',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              onClick={() => setSupplierTypeId(row?.id)}
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              disabled={supplierTypeId === row?.id}>
+              <i className="fas fa-edit"></i>
+            </button>
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              onClick={() => {
+                deleteHandler(row?.id);
+              }}>
+              <i className="fa fa-trash"></i>
+            </button>
+          </div>
+        );
+      }
+    }
+  ];
+
+  const handleFormReset = () => {
+    reset();
+    setSupplierTypeId(null);
   };
 
   return (
@@ -146,101 +217,19 @@ const SupplierTypes = () => {
             <div className="card-body">
               <div className="form-validation">
                 {/* input form section */}
-                <form
-                  className="form-valide"
-                  onSubmit={handleSubmit(formSubmitHandler)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      {/* name input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-name">
-                          Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-name"
-                            name="val-name"
-                            placeholder="Enter name"
-                            {...register('name')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* description input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-description">
-                          Description
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <textarea
-                            className="form-txtarea form-control"
-                            id="val-description"
-                            name="val-description"
-                            rows="3"
-                            placeholder="Add description...."
-                            {...register('description')}></textarea>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.description?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* action buttons */}
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!supplierTypeId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={addSupplierTypeLoading}>
-                              {addSupplierTypeLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={updateSupplierTypeLoading}>
-                              {updateSupplierTypeLoading
-                                ? 'Updating...'
-                                : 'Update'}
-                            </button>
-                          )}
-                          {supplierTypeId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                singleRefetch();
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setSupplierTypeId(null);
-                            }}
-                            className="btn btn-danger">
-                            {supplierTypeId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+                  <SimpleFormActions
+                    onFormReset={handleFormReset}
+                    onUpdateReset={() => setFormValues(singleSupplierType)}
+                    isUpdating={!!supplierTypeId}
+                    isLoading={
+                      addSupplierTypeLoading || updateSupplierTypeLoading
+                    }
+                  />
                 </form>
               </div>
             </div>
@@ -253,18 +242,15 @@ const SupplierTypes = () => {
               <TableSearchBar />
             </div>
             <div className="card-body">
-              <SupplierTypeTable
-                data={supplierTypeData}
-                dataLoading={supplierTypeDataLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                updateHandler={selectForUpdateHandler}
-                refetch={refetch}
-                reset={reset}
-                supplierTypeId={supplierTypeId}
-                setSupplierTypeId={setSupplierTypeId}
+              <CustomTable
+                columns={tableColumns}
+                data={supplierTypeData?.data}
+                tableLoading={supplierTypeDataLoading}
+              />
+
+              <TablePagination
+                totalPages={supplierTypeData?.totalPages}
+                totalRecords={supplierTypeData?.totalRecords}
               />
             </div>
           </div>

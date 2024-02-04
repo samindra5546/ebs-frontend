@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 
 const DatabaseAuditLogSearch = ({
   handleSearchSubmit = () => {},
@@ -18,7 +19,20 @@ const DatabaseAuditLogSearch = ({
   const { data: { data: userOptions } = {}, isLoading: isUserOptionsLoading } =
     useQuery(['/api/CommonDropdown/GetDropdownForAllUsers']);
 
-  const { control, handleSubmit, reset } = useForm();
+  const searchSchema = yup
+    .object()
+    .shape({
+      TableName: yup.string().trim().required('Table name required'),
+      TablePrimaryKey: yup
+        .number()
+        .transform((p, o) => (o === '' ? null : p))
+        .positive('Must be greater than 0')
+        .notRequired()
+    })
+    .required();
+
+  const { control, handleSubmit, watch, reset } =
+    useValidatedForm(searchSchema);
 
   const onFormSubmit = (data) => {
     const searchQuery = Object.entries(data)
@@ -48,11 +62,18 @@ const DatabaseAuditLogSearch = ({
     },
     {
       name: 'FromDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        max: new Date()
+      }
     },
     {
       name: 'ToDate',
-      controller: DatePickerController
+      controller: DatePickerController,
+      inputProps: {
+        min: watch('FromDate', null),
+        max: new Date()
+      }
     },
     {
       name: 'AuditAction',
@@ -73,6 +94,13 @@ const DatabaseAuditLogSearch = ({
         isClearable: true,
         options: userOptions,
         isLoading: isUserOptionsLoading
+      }
+    },
+    {
+      name: 'TablePrimaryKey',
+      label: 'Primary Key',
+      inputProps: {
+        type: 'number'
       }
     }
   ];

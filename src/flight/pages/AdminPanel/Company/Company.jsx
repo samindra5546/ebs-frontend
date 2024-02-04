@@ -11,17 +11,17 @@ import SimpleFormBuilder from '../../../../common/components/FormComponents/Simp
 import TextAreaInputController from '../../../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { validateEmail } from '../../../../utilities/validationUtils';
+import CustomTable from '../../../components/Common/TableComponents/CustomTable';
+import TablePagination from '../../../components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
+import Loader from '../../../components/SharedLayouts/Loader';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightDelete from '../../../hooks/useFlightDelete';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import CustomTable from '../../../components/Common/TableComponents/CustomTable';
-import TablePagination from '../../../components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
-import Loader from '../../../components/SharedLayouts/Loader';
-import PageTitle from '../../../components/SharedLayouts/PageTitle';
 
 const Company = () => {
   const [companyId, setCompanyId] = useState('');
@@ -62,7 +62,7 @@ const Company = () => {
     }
   );
 
-  // getting Ticket histoy details data
+  // getting single company data
   const { data: { data: singleCompanyData } = {} } = useQuery(
     [`/api/Company/Get/${companyId}`],
     {

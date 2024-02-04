@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import React, { Suspense, useContext } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
@@ -22,40 +21,17 @@ const AuthorizedOutlet = () => {
   }
 
   return (
-    <div
-      id="main-wrapper"
-      className={`show ${menuToggle ? 'menu-toggle' : ''} `}>
+    <div id="main-wrapper" className={` ${menuToggle ? 'menu-toggle' : ''} `}>
       <Helmet>
         <title>FirstTrip - Admin</title>
       </Helmet>
       <NavigationPanels />
       <div className="content-body">
-        <div className="container-fluid main-content-scroll">
-          <div className="outlet-container">
-            <motion.div
-              key={pathname}
-              initial="initial"
-              animate="in"
-              variants={{
-                initial: {
-                  opacity: 0
-                },
-                in: {
-                  opacity: 1
-                },
-                out: {
-                  opacity: 0
-                }
-              }}
-              transition={{
-                type: 'tween',
-                ease: 'easeInOut',
-                duration: 0.8
-              }}>
-              <Suspense fallback={<CustomLoading />}>
-                <Outlet />
-              </Suspense>
-            </motion.div>
+        <div className="container-fluid">
+          <div key={pathname} className="outlet-container">
+            <Suspense fallback={<CustomLoading />}>
+              <Outlet />
+            </Suspense>
           </div>
           <Footer />
         </div>

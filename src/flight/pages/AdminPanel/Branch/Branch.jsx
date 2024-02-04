@@ -217,7 +217,7 @@ const Branch = () => {
       top: inputFormRef.current?.offsetTop
     });
   };
-
+  // form input define
   const formInputs = [
     {
       name: 'name',
@@ -328,7 +328,7 @@ const Branch = () => {
       });
     }
   };
-
+  // table columns define
   const tableColumns = [
     {
       field: 'id',

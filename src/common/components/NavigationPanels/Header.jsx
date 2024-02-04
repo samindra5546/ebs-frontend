@@ -33,7 +33,7 @@ const Header = () => {
 
     // methods
     handleModuleIdChange,
-    handleServiceIdChange,
+    handleServiceIdChange
   } = useMenuContext();
 
   const handleModuleChange = (id) => {
@@ -60,7 +60,7 @@ const Header = () => {
                 {/* module selector */}
                 <div
                   className="form-group col-md-3 p-0 d-none d-md-block"
-                  style={{ width: '150px' }}>
+                  style={{ width: '200px' }}>
                   <select
                     className="form-select"
                     id="val-modules"
@@ -84,7 +84,7 @@ const Header = () => {
                 {/* service selector */}
                 <div
                   className="form-group col-md-3 p-0 d-none d-md-block"
-                  style={{ width: '150px' }}>
+                  style={{ width: '200px' }}>
                   <select
                     className="form-select"
                     id="val-services"

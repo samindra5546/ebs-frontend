@@ -1,37 +1,25 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import JoditEditor from 'jodit-react';
 import React, { Fragment, useRef, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import ImageDropzone from '../../components/Common/ImageDropzone';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
-import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
 import BlogsTable from '../../components/Features/Blogs/BlogsTable';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 
 const Blogs = () => {
   const [blogId, setBlogId] = useState('');
   const inputFormRef = useRef(null);
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
-
-  const editor = useRef(null);
-
-  const { ImageConfiguration = {} } = useConfigurationContext();
-
-  const B2CServiceBannerImageUrlWidth =
-    ImageConfiguration?.B2CServiceBannerImageUrlWidth;
-  const B2CServiceBannerImageUrlHeight =
-    ImageConfiguration?.B2CServiceBannerImageUrlHeight;
-  const B2CServiceFeaturedImageUrlWidth =
-    ImageConfiguration?.B2CServiceFeaturedImageUrlWidth;
-  const B2CServiceFeaturedImageUrlHeight =
-    ImageConfiguration?.B2CServiceFeaturedImageUrlHeight;
 
   // getting All data
   const {
@@ -126,19 +114,11 @@ const Blogs = () => {
     });
 
   // submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    control,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(schema)
-  });
+  const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
+    useForm({
+      mode: 'all',
+      resolver: yupResolver(schema)
+    });
 
   // on submit
   const onSubmit = (data) => {
@@ -161,8 +141,8 @@ const Blogs = () => {
     clearErrors();
     setValue('id', data.id);
     setValue('headerName', data.headerName);
-    setValue('contentBody', `${data.contentBody}`);
-    setValue('webBannerImage', `${data.webBannerPath}`);
+    setValue('contentBody', data.contentBody);
+    setValue('webBannerImage', data.webBannerPath);
     setValue('mobileBannerImage', data.mobileBannerPath);
     setFocus('headerName');
     window.scrollTo({
@@ -170,6 +150,37 @@ const Blogs = () => {
       top: inputFormRef.current?.offsetTop
     });
   };
+
+  const formInputs = [
+    {
+      name: 'webBannerImage',
+      label: 'Web Banner Image',
+      required: true,
+      controller: ImageDropzone,
+      inputProps: {
+        lengthInfo: `(Recommended size: Width: 650px X Height: 200px)`,
+        aspectRatioInfo: 6 / 2,
+        registerName: 'webBannerImage'
+      }
+    },
+
+    {
+      name: 'mobileBannerImage',
+      label: 'Mobile Banner Image',
+      required: true,
+      controller: ImageDropzone,
+      inputProps: {
+        lengthInfo: `(Recommended size: Width: 100px X Height: 30px)`,
+        aspectRatioInfo: 6 / 2,
+        registerName: 'mobileBannerImage'
+      }
+    },
+    {
+      name: 'headerName',
+      label: 'Blog Title',
+      required: true
+    }
+  ];
 
   return (
     <Fragment>
@@ -191,142 +202,38 @@ const Blogs = () => {
             <div className="card-body">
               <div className="form-validation">
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      {/* Name  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-headerName">
-                          Blog Title
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-headerName"
-                            name="val-headerName"
-                            placeholder="Enter title here"
-                            autoComplete="on"
-                            {...register('headerName')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.headerName?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
 
-                      {/*  Web Banner Image */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Web Banner Image
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-7">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Recommended size: Width: ${B2CServiceFeaturedImageUrlWidth}px X Height: ${B2CServiceFeaturedImageUrlHeight}px)`}
-                            registerName={'webBannerImage'}
-                            aspectRatioInfo={6 / 2}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* Mobile Banner image */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Mobile Banner Image
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-7">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Recommended size: Width: ${B2CServiceBannerImageUrlWidth}px X Height: ${B2CServiceBannerImageUrlHeight}px)`}
-                            registerName={'mobileBannerImage'}
-                            aspectRatioInfo={6 / 2}
-                          />
-                        </div>
-                      </div>
-                    </div>
+                  <div className="row form-group">
                     <div className="col-xl-12">
-                      {/* ContentBody input */}
+                      {/* contentBody */}
                       <div className="form-group mb-3 row">
                         <label
-                          className="col-lg-2 col-form-label"
-                          htmlFor="val-description">
+                          className="col-xl-2 col-form-label"
+                          htmlFor="contentBody">
                           Content Body
-                          <span className="text-danger ps-1">*</span>
                         </label>
-                        <div className="col-lg-9">
-                          <Controller
-                            name="contentBody"
+                        <div className="col-xl-9 ">
+                          <RichTextEditorController
                             control={control}
-                            defaultValue=""
-                            render={({ field: { onChange, value } }) => (
-                              <JoditEditor
-                                ref={editor}
-                                config={{
-                                  minHeight: 350,
-                                  uploader: {
-                                    insertImageAsBase64URI: true
-                                  }
-                                }}
-                                value={value}
-                                onBlur={(newContent) => onChange(newContent)}
-                              />
-                            )}
+                            name="contentBody"
                           />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.contentBody?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* action button  */}
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!blogId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={blogAddMutateLoading}>
-                              {blogAddMutateLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button type="submit" className="btn btn-primary">
-                              {blogUpdateLoading ? 'Updating...' : 'Update'}
-                            </button>
-                          )}
-                          {blogId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                singleDataRefetch();
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setBlogId('');
-                            }}
-                            className="btn btn-danger">
-                            {blogId ? 'Cancel' : 'Reset'}
-                          </button>
                         </div>
                       </div>
                     </div>
                   </div>
+                  <SimpleFormActions
+                    onFormReset={() => {
+                      reset();
+                      setBlogId('');
+                    }}
+                    onUpdateReset={() => singleDataRefetch()}
+                    isUpdating={blogId}
+                    isLoading={blogAddMutateLoading || blogUpdateLoading}
+                  />
                 </form>
               </div>
             </div>
@@ -359,5 +266,3 @@ const Blogs = () => {
 };
 
 export default Blogs;
-
-

@@ -7,7 +7,9 @@ Always convert imports to lazy imports
 
 // ---- Admin Panel
 // -- Admin
-const Organization = lazy(() => import('./pages/Organization/Organization'));
+const Organization = lazy(
+  () => import('./pages/AdminPanel/Organization/Organization.jsx')
+);
 const TransactionLogs = lazy(
   () => import('./pages/AdminPanel/TransactionLogs/TransactionLogs.jsx')
 );
