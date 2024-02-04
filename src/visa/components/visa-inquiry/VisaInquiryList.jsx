@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { declineConfirmation } from '../../../shared/utils/swal';
 import {
-  ActiveInactive,
   BookingAction,
   DeclineAction,
   ResponseAction
@@ -49,18 +48,27 @@ const VisaInquiryList = () => {
     mutate,
     data: allVisaInquiries,
     isLoading: visaInquiriesLoading
-  } = usePostMutation(`/visaInquiries/search?page=${page}&size=${size}`, {
-    isDisableToaster: true,
-    onSuccess: (data) => {
-      if (data?.data) {
-        const { content, ...rest } = data.data;
-        setPagination(rest);
-        if (isSearchOn) {
-          setIsModalOpen(false);
+  } = usePostMutation(
+    `/visaInquiries/search`,
+    {
+      isDisableToaster: true,
+      onSuccess: (data) => {
+        if (data?.data) {
+          const { content, ...rest } = data.data;
+          setPagination(rest);
+          if (isSearchOn) {
+            setIsModalOpen(false);
+          }
         }
       }
+    },
+    {
+      params: {
+        page,
+        size
+      }
     }
-  });
+  );
 
   const { data: inquiryNumbers } = useGetQuery(
     [searchState?.inquiryId],
@@ -372,7 +380,11 @@ const VisaInquiryList = () => {
       key: 'inquiryStatus',
       header: () => <span>Status</span>,
       cell: ({ row }) => {
-        <ActiveInactive props={row.original.inquiryStatus} />;
+        return (
+          <div className="class-for-name d-flex gap-1 justify-content-center">
+            {statusMapping[row.original.inquiryStatus]}
+          </div>
+        );
       }
     },
 
@@ -383,7 +395,7 @@ const VisaInquiryList = () => {
     }
   ];
 
-  const { columnData } = useTableColumn({ columnsData });
+  const { columnData  : visaInquiryColumn} = useTableColumn({ columnsData });
 
   return (
     <Fragment>
@@ -419,7 +431,7 @@ const VisaInquiryList = () => {
       {!visaInquiriesLoading && (
         <CustomTable
           isLoading={visaInquiriesLoading}
-          columns={columnData}
+          columns={visaInquiryColumn}
           data={allVisaInquiries?.data?.content}
           title="Visa Inquiry List"
           serverPagination
