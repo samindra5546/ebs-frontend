@@ -1,15 +1,10 @@
-import { useMutation } from '@tanstack/react-query';
-import React, { useState } from 'react';
-import { Table } from 'react-bootstrap';
-import Swal from 'sweetalert2';
+import React from 'react';
+import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
-import flightAPI from '../../../helpers/flightAPI';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
-import Loader from '../../SharedLayouts/Loader';
-import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
-import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 
 const CouponTable = ({
   data,
@@ -20,165 +15,110 @@ const CouponTable = ({
   couponId: couponIdFromParent,
   setCouponId: setCouponIdFromParent
 }) => {
-  const [couponId, setCouponId] = useState('');
-
   // coupon Delete mutation
-  const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
-    () => flightAPI.delete(`/api/Coupon/Delete/${couponId}`),
-    {
-      onSuccess: () => {
-        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
-        refetch();
-      },
-      onError: handleOnErrorValidationMessage
+  const { mutate: deleteMutate } = useFlightDelete({
+    endpoint: '/api/Coupon/Delete',
+    onSuccess: () => {
+      refetch();
     }
-  );
+  });
 
   const deleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setCouponId(id);
-          deleteMutate();
+          deleteMutate(id);
         }
       });
     }
   };
 
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center sticky-col-left',
+      bodyClasses: 'text-center fw-bold sticky-col-left',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'code'
+    },
+    {
+      field: 'couponPaymentMethods',
+      renderCell: ({ value }) =>
+        value?.map((m_type, idx) => (
+          <span className="badge badge-pill badge-primary m-1" key={idx + 1}>
+            {m_type?.paymentMethodName}
+          </span>
+        ))
+    },
+    {
+      field: 'discountRate',
+      renderCell: ({ value }) => value + '%'
+    },
+    {
+      field: 'maximumDiscountAmount',
+      headerName: 'Max Discount',
+      renderCell: ({ value }) => value?.toLocaleString('en-IN')
+    },
+    {
+      field: 'flightTypeName',
+      headerName: 'Flight Type'
+    },
+    {
+      field: 'validFrom',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'validTo',
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    },
+    {
+      field: 'activationStart',
+      renderCell: ({ value }) => (value ? prettyDateTime(value, true) : 'N/A')
+    },
+    {
+      field: 'activationEnd',
+      renderCell: ({ value }) => (value ? prettyDateTime(value, true) : 'N/A')
+    },
+    {
+      field: 'isActive',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
+    },
+    {
+      field: 'actions',
+      headerClasses: 'text-center sticky-col-right w-5',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              onClick={() => setCouponIdFromParent(row?.id)}
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              disabled={couponIdFromParent === row?.id}>
+              <i className="fas fa-edit"></i>
+            </button>
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              onClick={() => {
+                deleteHandler(row?.id);
+              }}>
+              <i className="fa fa-trash"></i>
+            </button>
+          </div>
+        );
+      }
+    }
+  ];
+
   return (
     <>
-      <Table
-        responsive
-        className="primary-table-bordered table-bordered table-container">
-        <thead className="thead-primary">
-          <tr>
-            <th scope="col" className="text-center" style={{ width: '5%' }}>
-              SL
-            </th>
-            <th scope="col" className="">
-              Code
-            </th>
-            <th scope="col" className="">
-              Payment method
-            </th>
-            <th scope="col" className="">
-              Discount Rate
-            </th>
-            <th scope="col" className="">
-              Maximum Discount
-            </th>
-            <th scope="col" className="">
-              Flight Type Name
-            </th>
-            <th scope="col" className="">
-              Valid From
-            </th>
-            <th scope="col" className="">
-              Valid To
-            </th>
-            <th scope="col" className="">
-              Activation Start
-            </th>
-            <th scope="col" className="">
-              Activation End
-            </th>
-            <th scope="col" className="">
-              Status
-            </th>
-
-            <th
-              scope="col"
-              className="text-center sticky-col-right"
-              style={{ width: '7%' }}>
-              Action
-            </th>
-          </tr>
-        </thead>
-        {dataLoading ? (
-          <TableLoaderSkeleton rowCount={size} />
-        ) : (
-          <tbody>
-            {!data?.data?.length ? (
-              <TableEmptyMessage />
-            ) : (
-              data?.data?.map((item, idx) => {
-                const {
-                  code,
-                  id: coupon_id,
-                  discountRate,
-                  maximumDiscountAmount,
-                  couponPaymentMethods,
-                  isActive,
-                  validFrom,
-                  validTo,
-                  activationStart,
-                  activationEnd,
-                  flightTypeName
-                } = item;
-
-                return (
-                  <tr key={idx}>
-                    <th className="text-center">
-                      {(page - 1) * size + (idx + 1)}
-                    </th>
-                    <td>{code}</td>
-                    <td>
-                      {couponPaymentMethods.map((m_type, idx) => (
-                        <span
-                          className="badge badge-pill badge-primary m-1"
-                          key={idx + 1}>
-                          {m_type?.paymentMethodName}
-                        </span>
-                      ))}
-                    </td>
-                    <td>{discountRate}%</td>
-                    <td>{maximumDiscountAmount?.toLocaleString('en-IN')}</td>
-                    <td>{flightTypeName}</td>
-                    <td>{prettyDateTime(validFrom, true)}</td>
-                    <td>{prettyDateTime(validTo, true)}</td>
-                    <td>{prettyDateTime(activationStart, true)}</td>
-                    <td>{prettyDateTime(activationEnd, true)}</td>
-                    <td>
-                      {isActive ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i>{' '}
-                          Active
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i>{' '}
-                          Inactive
-                        </div>
-                      )}
-                    </td>
-                    <td className="sticky-col-right">
-                      <div className="d-flex gap-1 justify-content-center">
-                        <button
-                          onClick={() => setCouponIdFromParent(coupon_id)}
-                          className="btn btn-primary shadow btn-xs sharp me-1"
-                          disabled={couponIdFromParent === coupon_id}>
-                          <i className="fas fa-edit"></i>
-                        </button>
-                        {deleteLoading && couponId === coupon_id ? (
-                          <Loader deleteLoading />
-                        ) : (
-                          <button
-                            className="btn btn-danger shadow btn-xs sharp"
-                            onClick={() => {
-                              deleteHandler(coupon_id);
-                            }}>
-                            <i className="fa fa-trash"></i>
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        )}
-      </Table>
+      <CustomTable
+        columns={tableColumns}
+        data={data?.data}
+        tableLoading={dataLoading}
+      />
 
       <TablePagination
         totalPages={data?.totalPages}

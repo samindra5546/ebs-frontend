@@ -90,8 +90,7 @@ const DatabaseAuditLogs = () => {
           ) : (
             <div className="alert alert-info" role="alert">
               <p className="m-0 fs-5">
-                Search with Unique Transaction ID and Log Type to view the Audit
-                Log.
+                Search with Table name to view the Audit Log.
               </p>
             </div>
           )}

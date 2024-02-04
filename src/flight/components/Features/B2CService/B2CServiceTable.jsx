@@ -191,4 +191,3 @@ const B2CServiceTable = ({
 };
 
 export default B2CServiceTable;
-

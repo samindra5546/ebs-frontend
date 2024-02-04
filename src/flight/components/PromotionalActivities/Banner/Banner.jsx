@@ -1,20 +1,23 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
-import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
 import ImageDropzone from '../../Common/ImageDropzone';
-import CustomLoader from '../../SharedLayouts/CustomLoader';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import BannersTable from './BannersTable';
+import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const Banner = () => {
+  const { page, size, setPage, setSize } = useUrlPagination();
   const inputFormRef = useRef(null);
   const [bannerId, setBannerId] = useState('');
-  const [bannerSingleData, setBannerSingleData] = useState({});
   const { ImageConfiguration = {} } = useConfigurationContext();
 
   const BannerImageUrlWidth = ImageConfiguration?.BannerImageUrlWidth;
@@ -27,32 +30,35 @@ const Banner = () => {
     refetch
   } = useQuery(['/api/Banner/GetAll']);
 
+  //get by id
+  const { refetch: singleRefetch } = useQuery([`/api/Banner/Get/${bannerId}`], {
+    enabled: !!bannerId,
+    onSuccess: ({ data }) => setFormValues(data)
+  });
+
   //POST Add Banner
-  const { isLoading: addBannerLoading, mutate: addBannerMutate } = useMutation(
-    (payload) => mutationToaster(flightAPI.post('/api/Banner/Add', payload)),
-    {
+  const { isLoading: addBannerLoading, mutate: addBannerMutate } =
+    useFlightCreate({
+      endpoint: '/api/Banner/Add',
+      isMultiPart: true,
       onSuccess: () => {
         reset();
         refetch();
       }
-    }
-  );
-
-  //update  Banner
+    });
+  //PUT Mutation
   const { isLoading: bannerUpdateLoading, mutate: bannerUpdateMutate } =
-    useMutation(
-      (payload) =>
-        mutationToaster(flightAPI.put('/api/Banner/Update', payload)),
-      {
-        onSuccess: () => {
-          setBannerId('');
-          refetch();
-          reset();
-        }
+    useFlightUpdate({
+      endpoint: '/api/Banner/Update',
+      isMultiPart: true,
+      onSuccess: () => {
+        setBannerId('');
+        refetch();
+        reset();
       }
-    );
+    });
 
-  //banner create schema
+  //validation schema
   const bannerSchema = yup
     .object({
       name: yup
@@ -99,17 +105,7 @@ const Banner = () => {
     .required();
 
   // hook form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    clearErrors,
-    setFocus,
-    // watch,
-    control,
-    reset,
-    formState: { errors }
-  } = useForm({
+  const { handleSubmit, setValue, setFocus, control, reset } = useForm({
     mode: 'all',
     resolver: yupResolver(bannerId ? bannerUpdateSchema : bannerSchema),
     defaultValues: {
@@ -118,41 +114,32 @@ const Banner = () => {
   });
 
   const handleFormSubmit = (data) => {
-    const formData = new FormData();
-    formData.append('name', data.name);
-    formData.append('action', data.action);
-    formData.append('isActive', data.isActive);
+    setValue('name', data.name);
+    setValue('action', data.action);
+    setValue('isActive', data.isActive);
 
     if (typeof data.image === 'object') {
-      formData.append('image', data.image);
+      setValue('image', data.image);
     } else {
-      formData.append('image', null);
+      setValue('image', null);
     }
 
     if (!bannerId) {
       // top banner add mutation
-      addBannerMutate(formData);
+      addBannerMutate(data);
     } else {
-      formData.append('id', bannerId);
       // top banner update mutation
-      bannerUpdateMutate(formData);
+      bannerUpdateMutate(data);
     }
   };
 
   const setFormValues = (data) => {
+    reset();
+    setValue('id', data.id);
     setValue('name', data?.name);
     setValue('action', data?.action);
     setValue('isActive', data?.isActive);
     setValue('image', data?.imageUrl);
-
-    setFocus('name');
-  };
-
-  const bannerUpdateHandler = (data) => {
-    clearErrors();
-    setBannerId(data?.id);
-    setBannerSingleData(data);
-    setFormValues(data);
 
     setFocus('name');
     window.scrollTo({
@@ -160,6 +147,42 @@ const Banner = () => {
       top: inputFormRef.current?.offsetTop
     });
   };
+
+  const formInputs = [
+    {
+      name: 'name',
+      label: 'Name',
+      required: true
+    },
+    {
+      name: 'action',
+      label: 'Action URL',
+      type: 'url',
+      required: true,
+      inputProps: {
+        placeholder: 'Enter action url'
+      }
+    },
+    {
+      name: 'image',
+      label: 'Banner Image',
+      required: true,
+      controller: ImageDropzone,
+      inputProps: {
+        lengthInfo: `(Recommended size: Width: ${BannerImageUrlWidth}px X Height: ${BannerImageUrlHeight}px)`,
+        aspectRatioInfo: 6 / 2,
+        registerName: 'image'
+      }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active'
+      }
+    }
+  ];
 
   return (
     <div>
@@ -182,157 +205,19 @@ const Banner = () => {
                 <form
                   className="form-valide"
                   onSubmit={handleSubmit(handleFormSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      {/* Banner name  */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-banner-name">
-                          Name
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-banner-name"
-                            name="val-banner-name"
-                            placeholder="Type banner name"
-                            {...register('name')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Action URL   */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-action-url">
-                          Action URL
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="url"
-                            className="form-control"
-                            id="val-action-url"
-                            name="val-action-url"
-                            placeholder="Enter action URL"
-                            {...register('action')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.action?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* supplier Status  */}
-                      <div className="form-group mb-3 row align-items-center">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive">
-                          Status
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              id="isActive"
-                              role="switch"
-                              className="form-check-input"
-                              type="checkbox"
-                              defaultChecked={true}
-                              {...register('isActive')}
-                            />
-                            <label
-                              htmlFor="isActive"
-                              className="form-check-label">
-                              Active
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isActive?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* form actions */}
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!bannerId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={addBannerLoading}>
-                              {addBannerLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={bannerUpdateLoading}>
-                              {bannerUpdateLoading ? 'Updating...' : 'Update'}
-                            </button>
-                          )}
-                          {bannerId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setFormValues(bannerSingleData);
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setBannerId('');
-                            }}
-                            className="btn btn-danger">
-                            {bannerId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* image */}
-                      <div className="form-group mb-3 row">
-                        <label className="col-lg-4 col-form-label">
-                          Banner Image
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-8">
-                          <ImageDropzone
-                            control={control}
-                            lengthInfo={`(Recommended size: Width: ${BannerImageUrlWidth}px X Height: ${BannerImageUrlHeight}px)`}
-                            aspectRatioInfo={
-                              BannerImageUrlWidth / BannerImageUrlHeight
-                            }
-                            registerName={'image'}
-                          />
-                          {bannerSingleData?.imageUrl && (
-                            <a
-                              href={bannerSingleData?.imageUrl}
-                              target="_blank"
-                              rel="noopener noreferrer">
-                              Click to view
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+                  <SimpleFormActions
+                    onFormReset={() => {
+                      reset();
+                      setBannerId('');
+                    }}
+                    onUpdateReset={() => singleRefetch()}
+                    isUpdating={bannerId}
+                    isLoading={addBannerLoading || bannerUpdateLoading}
+                  />
                 </form>
               </div>
             </div>
@@ -344,20 +229,17 @@ const Banner = () => {
               <h4 className="card-title">Banner List</h4>
             </div>
             <div className="card-body">
-              {bannerDataLoading ? (
-                <CustomLoader />
-              ) : (
-                <BannersTable
-                  bannerData={bannerData.data}
-                  bannerUpdateHandler={bannerUpdateHandler}
-                  bannerDataLoading={bannerDataLoading}
-                  refetch={refetch}
-                  clearErrors={clearErrors}
-                  reset={reset}
-                  setBannerId={setBannerId}
-                  bannerId={bannerId}
-                />
-              )}
+              <BannersTable
+                data={bannerData}
+                dataLoading={bannerDataLoading}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                refetch={refetch}
+                setId={setBannerId}
+                id={bannerId}
+              />
             </div>
           </div>
         </div>

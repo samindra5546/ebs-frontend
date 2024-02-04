@@ -1,19 +1,45 @@
 import moment from 'moment';
 import React, { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { FaFilter } from 'react-icons/fa';
+import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
+import * as yup from 'yup';
+import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
+import useValidatedForm from '../../../../common/hooks/useValidatedForm';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const PaymentAdvanceFilter = ({
   searchFields = [],
-  show = false,
   setQueryFilters = () => {},
   reportDonwloadhandler
 }) => {
   // hook form initialized
-  const { control, handleSubmit, reset, setValue } = useForm();
+
+  const filter_schema = yup.object({
+    paymentDateSelection: yup
+      .string()
+      .required('Payment date type is required'),
+    fromDate: yup
+      .string()
+      .required('From date is required')
+      .test('minToday', 'From date can not greter than today', (value) => {
+        return moment(value).isSameOrBefore(moment(), 'day');
+      }),
+    toDate: yup
+      .string()
+      .required('To date is required')
+      .test(
+        'minFromDate',
+        'To date can not greter than from date',
+        (value, schema) => {
+          if (!schema?.parent?.fromDate) return true;
+          return moment(value).isSameOrAfter(moment(schema?.parent?.fromDate));
+        }
+      )
+  });
+
+  const { control, handleSubmit, reset, setValue } =
+    useValidatedForm(filter_schema);
 
   //   form Submit handler
   const onFormSubmit = (data, e) => {
@@ -38,8 +64,9 @@ const PaymentAdvanceFilter = ({
   };
 
   const defaultValues = {
-    FromDate: moment().format('YYYY-MM-DD 00:00'),
-    ToDate: moment().format('YYYY-MM-DD 23:59')
+    fromDate: moment().format('YYYY-MM-DD 00:00'),
+    toDate: moment().format('YYYY-MM-DD 23:59'),
+    paymentDateSelection: 1
   };
 
   const onFormReset = () => {
@@ -56,70 +83,54 @@ const PaymentAdvanceFilter = ({
   }, []);
 
   return (
-    <div className={`collapsible ${show ? 'open' : ''}`}>
-      <div className="card m-0">
-        <div className="card-body py-3">
-          <div className="form-validation">
-            <form className="form-valide" onSubmit={handleSubmit(onFormSubmit)}>
-              <div className="form-group row">
-                {searchFields?.map(
-                  ({
-                    name = '',
-                    label = '',
-                    controller: InputController = TextInputController,
-                    inputProps = {}
-                  }) => (
-                    <div className={'form-group mb-3 col-xl-3'} key={name}>
-                      <div>
-                        <label className="fs-5" htmlFor={`input-${name}`}>
-                          {`${label || convertToTitleCase(name)}:`}
-                        </label>
-                      </div>
-                      <div>
-                        <InputController
-                          control={control}
-                          name={name}
-                          {...inputProps}
-                        />
-                      </div>
-                    </div>
-                  )
-                )}
+    <div className="form-validation">
+      <form className="form-valide" onSubmit={handleSubmit(onFormSubmit)}>
+        <div className="form-group row">
+          {searchFields?.map(
+            ({
+              name = '',
+              label = '',
+              required = false,
+              controller: InputController = TextInputController,
+              inputProps = {}
+            }) => (
+              <div className={'form-group mb-3 col-xl-3'} key={name}>
+                <FormInputLabel
+                  label={label || convertToTitleCase(name)}
+                  inputName={name}
+                  required={required}
+                />
+                <div>
+                  <InputController
+                    control={control}
+                    name={name}
+                    {...inputProps}
+                  />
+                </div>
               </div>
-
-              <div className="form-group d-flex gap-2">
-                <button
-                  type="submit"
-                  className="btn btn-primary px-3"
-                  name="view">
-                  <FaFilter style={{ fontSize: '10px', marginTop: -3 }} />{' '}
-                  Filter
-                </button>
-                <button
-                  type="submit"
-                  name="excel"
-                  className="btn btn-success px-3">
-                  <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />{' '}
-                  Excel
-                </button>
-                <button
-                  type="submit"
-                  name="csv"
-                  className="btn btn-success px-3">
-                  <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
-                  CSV
-                </button>
-                <button
-                  type="button"
-                  onClick={onFormReset}
-                  className="btn btn-danger px-3">
-                  Reset
-                </button>
-              </div>
-            </form>
-          </div>
+            )
+          )}
         </div>
-      </div>
+
+        <div className="form-group d-flex gap-2">
+          <button type="submit" className="btn btn-primary px-3" name="view">
+            <FaEye style={{ fontSize: '16px', marginTop: -3 }} /> View
+          </button>
+          <button type="submit" name="excel" className="btn btn-success px-3">
+            <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} /> Excel
+          </button>
+          <button type="submit" name="csv" className="btn btn-success px-3">
+            <MdFileDownload style={{ fontSize: '18px', marginTop: -3 }} />
+            CSV
+          </button>
+          <button
+            type="button"
+            onClick={onFormReset}
+            className="btn btn-danger px-3">
+            Reset
+          </button>
+        </div>
+      </form>
     </div>
   );
 };
