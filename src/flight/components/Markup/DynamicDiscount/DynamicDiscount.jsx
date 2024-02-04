@@ -33,7 +33,7 @@ const dynamicDiscountSchema = yup.object().shape({
   description: yup
     .string()
     .required('Description is required')
-    .max(2000, 'Description can not be more than 200 characters'),
+    .max(500, 'Description can not be more than 500 characters'),
   suppliers: yup.array().min(1, 'Suppliers are required'),
   tripTypes: yup.array().min(1, 'Trip types are required'),
   cabinClasses: yup.array().min(1, 'Cabin classes are required'),
@@ -137,7 +137,7 @@ const dynamicDiscountSchema = yup.object().shape({
       test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
     }),
   isActive: yup.boolean().required('isActive is required'),
-  remarks: yup.string()
+  remarks: yup.string().max(500, 'Remarks can not be more than 500 characters')
 });
 
 const DynamicDiscount = () => {
