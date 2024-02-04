@@ -1,8 +1,8 @@
 import * as yup from 'yup';
 
-export const HotelLocationSchema = yup
+export const HotelDestinationSchema = yup
   .object({
-    locationName: yup.string().trim().required('Location name is required'),
+    locationName: yup.string().trim().required('Destination name is required'),
     description: yup
       .string()
       .trim()
@@ -11,7 +11,7 @@ export const HotelLocationSchema = yup
     localLanguage: yup.string().trim().nullable(),
     latitude: yup.string().nullable(),
     longitude: yup.string().nullable(),
-    locationMapLink: yup.string().required('Location Map Link is required'),
+    locationMapLink: yup.string().required('Destination Map Link is required'),
     weather: yup.string().nullable(),
     isActive: yup.boolean(),
     countryId: yup.string().required('Country is required'),

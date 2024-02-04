@@ -1,12 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   CustomCheck,
   CustomInput,
   CustomSelect
 } from '../../../shared/hook-form-components';
-
 import { useForm, useWatch } from 'react-hook-form';
-import { HotelLocationSchema } from './HotelLocationSchema';
+import { HotelDestinationSchema } from './HotelDestinationSchema';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useLocation } from 'react-router-dom';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
@@ -18,7 +17,7 @@ import {
 } from '../../../shared/api/Mutations';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
-const LocationSetup = () => {
+const DestinationSetup = () => {
   const { state } = useLocation();
 
   const [locationId, setLocationId] = useState('');
@@ -42,7 +41,7 @@ const LocationSetup = () => {
   const { handleSubmit, control, reset, setValue, getValues } = useForm({
     mode: 'all',
     defaultValues: currentValue,
-    resolver: yupResolver(HotelLocationSchema)
+    resolver: yupResolver(HotelDestinationSchema)
   });
 
   const countryWatch = useWatch({
@@ -250,4 +249,4 @@ const LocationSetup = () => {
   );
 };
 
-export default LocationSetup;
+export default DestinationSetup;

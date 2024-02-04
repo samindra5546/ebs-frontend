@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import useTableColumn from '../../../shared/hooks/useTableColumn';
 import { useGetQuery } from '../../../shared/api/Mutations';
 
-const HotelLocationList = () => {
+const HotelDestinationList = () => {
   const hotelLocationtActionFn = ({ row }) => {
     const navigate = useNavigate();
 
@@ -19,7 +19,7 @@ const HotelLocationList = () => {
       <div className="d-flex gap-1 justify-content-center">
         <EditAction
           onCLick={() => {
-            navigate('/hotel-location', {
+            navigate('/hotel-destination', {
               state: row?.original
             });
           }}
@@ -108,4 +108,4 @@ const HotelLocationList = () => {
   );
 };
 
-export default HotelLocationList;
+export default HotelDestinationList;
