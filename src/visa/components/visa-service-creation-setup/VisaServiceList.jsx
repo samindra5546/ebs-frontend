@@ -1,17 +1,20 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { useVisaQuery, useVisaPost } from '../../visa-api/visaQueryClient';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
-import { EditAction, DeleteAction } from '../common/CustomVisaTableActions';
 import { TableLoaderSkeleton } from '../../../tour/components/common/table';
-import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 import { CiFilter } from 'react-icons/ci';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
-import FormLabel from '../../../tour/components/common/FormLabel';
 import { Controller, useForm } from 'react-hook-form';
 import { Button, Modal } from 'react-bootstrap';
-import { CustomSelect } from '../../../tour/components/hook-form-components';
+import {
+  DeleteAction,
+  EditAction
+} from '../../../shared/components/table/CustomTableActions';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomSelect } from '../../../shared/hook-form-components';
+import FormLabel from '../../../shared/components/FormLabel';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 
 const VisaServiceList = () => {
   const columnHelper = createColumnHelper();
@@ -31,14 +34,7 @@ const VisaServiceList = () => {
     }
   });
 
-  const {
-    handleSubmit,
-    setValue,
-    control,
-    getValues,
-    reset,
-    formState: { errors }
-  } = useForm({
+  const { handleSubmit, control, reset } = useForm({
     mode: 'all',
     defaultValues: advanceSearchDefault
   });
@@ -46,7 +42,7 @@ const VisaServiceList = () => {
   const {
     mutate,
     data: searchData,
-    isLoading
+    isLoading: searchDataLoading
   } = useVisaPost(`/countryWiseVisaService/search`, {
     isDisableToaster: true,
     onSuccess: (res) => {
@@ -254,7 +250,7 @@ const VisaServiceList = () => {
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Country Wise Visa Service List'}
         motherMenu="Visa Service"
         pageContent={'Visa Service List : Visa Service'}
@@ -411,14 +407,14 @@ const VisaServiceList = () => {
                 variant="secondary"
                 className="px-5"
                 type="submit"
-                disabled={isLoading}>
+                disabled={searchDataLoading}>
                 Search
               </Button>
               <Button
                 variant="outline-secondary"
                 className="px-5"
                 onClick={handleReset}
-                disabled={isLoading}>
+                disabled={searchDataLoading}>
                 Reset
               </Button>
             </div>
@@ -426,7 +422,8 @@ const VisaServiceList = () => {
         </form>
       </Modal>
 
-      <CustomVisaTableClient
+      <CustomTable
+        isLoading={searchDataLoading ?? countryWiseVisaServiceListLoading}
         columns={VisaServiceColumns}
         data={searchData?.data ? searchData?.data : countryWiseVisaServiceList}
         title="Country Wise Visa Service List"

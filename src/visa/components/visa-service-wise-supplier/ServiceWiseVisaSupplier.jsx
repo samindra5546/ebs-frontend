@@ -1,11 +1,10 @@
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import React, { Fragment, useRef, useState } from 'react';
 import Select from 'react-select';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
+import useHookForm from '../../../shared/hooks/useHookForm';
 import * as yup from 'yup';
 import { VisaSupplierListComponent } from './VisaSupplierListComponent';
-import { useVisaPost, useVisaQuery } from '../../visa-api/visaQueryClient';
+import { usePostMutation, useGetQuery } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 export const ServiceWiseVisaSupplier = () => {
   const inputFormRef = useRef(null);
@@ -25,7 +24,7 @@ export const ServiceWiseVisaSupplier = () => {
 
   //POST Add Visa Supplier
   const { mutate: addVisaSupplierMutate, isLoading: addVisaSupplierLoading } =
-    useVisaPost(`/visaSuppliers`, {
+    usePostMutation(`/visaSuppliers`, {
       onSuccess: () => {
         setIsSaveSuccess(true);
         handleReset();
@@ -39,9 +38,8 @@ export const ServiceWiseVisaSupplier = () => {
     clearErrors,
     reset,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(visaSupplierSchema)
+  } = useHookForm({
+    schema: visaSupplierSchema
   });
 
   const handleReset = () => {
@@ -71,7 +69,7 @@ export const ServiceWiseVisaSupplier = () => {
   };
 
   // get all common supplier list
-  const { data: allSupplierList } = useVisaQuery(
+  const { data: allSupplierList } = useGetQuery(
     [`supplier_list`],
     `/visaSuppliers/supplierDropDown`
   );
@@ -83,7 +81,7 @@ export const ServiceWiseVisaSupplier = () => {
 
   return (
     <>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Service Wise Supplier List'}
         motherMenu="Visa Configurations"
         pageContent="Service Wise Supplier List"
