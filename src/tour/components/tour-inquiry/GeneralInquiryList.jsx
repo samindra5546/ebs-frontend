@@ -1,40 +1,37 @@
-import {
-  useTourPatch,
-  useTourPost,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { declineConfirmation } from '../../tour-utils/swal';
+import { PACKAGE_BOOKING } from '../../constants/constants';
+import * as yup from 'yup';
+import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
+import {
+  useGetQuery,
+  usePatchMutation,
+  usePostMutation
+} from '../../../shared/api/Mutations';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   BookingAction,
   DeclineAction,
-  ResponseAction
-} from '../common/CustomTourTableActions';
-import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import { PACKAGE_BOOKING } from '../../constants/constants';
-import TableCellLargeText from '../common/TableCellLargeText';
-import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { AdvanceSearchComponentForInquiry } from './AdvanceSearchComponentForInquiry';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
+  ResponseAction,
+  TableCellLargeText
+} from '../../../shared/components/table/CustomTableActions';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { declineConfirmation } from '../../../shared/utils/swal';
 import {
   actionableStatusMapping,
   customerTypeMapping,
   statusMapping
 } from '../common/CommonTypes';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
   const navigate = useNavigate();
-  const columnHelper = createColumnHelper();
   const [generalInquiryId, setGeneralInquiryId] = useState(null);
   const [isSearchOn, setIsSearchOn] = useState(false);
   const [searchParam, setSearchParam] = useState({});
-  const { page, size, setPage, setSize, setPagination } =
-    useTourUrlPagination();
+  const { page, size, setPage, setSize, setPagination } = useUrlPagination();
   const [searchState, setSearchState] = useState({
     inquiryId: '',
     bookingNumber: '',
@@ -56,8 +53,8 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     endDate: null
   };
   //decline mutate
-  const { mutate: generalInquiryDeclineMutate } = useTourPatch(
-    `tourInquiries/decline/${generalInquiryId}`,
+  const { mutate: generalInquiryDeclineMutate } = usePatchMutation(
+    `tourInquiries/decline`,
     {
       onSuccess: () => {
         Swal.fire('Declined!', `Tour Inquiry has been declined.`, 'success');
@@ -71,13 +68,13 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       declineConfirmation().then((result) => {
         if (result.isConfirmed) {
           setGeneralInquiryId(tourInquiryId);
-          generalInquiryDeclineMutate();
+          generalInquiryDeclineMutate({ id: tourInquiryId });
         }
       });
     }
   };
 
-  const { data: inquiryNumbers } = useTourQuery(
+  const { data: inquiryNumbers } = useGetQuery(
     [searchState?.inquiryId],
     `tourInquiries/inquiryNumbers/dropDown`,
     { enabled: isModalOpen },
@@ -88,7 +85,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     }
   );
 
-  const { data: locations } = useTourQuery(
+  const { data: locations } = useGetQuery(
     [searchState?.location],
     `tourInquiries/inquiryLocations/dropDown`,
     {
@@ -98,7 +95,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     { inquiryLocation: searchState?.location, isHajjUmrah: false }
   );
 
-  const { data: names } = useTourQuery(
+  const { data: names } = useGetQuery(
     [searchState?.name],
     `tourInquiries/names/dropDown`,
     {
@@ -108,7 +105,7 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     { name: searchState?.name, inquiryType: 1, isHajjUmrah: false }
   );
 
-  const { data: mobileNumbers } = useTourQuery(
+  const { data: mobileNumbers } = useGetQuery(
     [searchState?.mobile],
     `tourInquiries/mobileNumbers/dropDown`,
     {
@@ -184,9 +181,8 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     control,
     reset,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(advanceSearchSchema),
+  } = useHookForm({
+    schema: advanceSearchSchema,
     defaultValues: advanceSearchDefault
   });
 
@@ -201,8 +197,8 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
     mutate,
     data: allGeneralInquiries,
     isLoading: generalInquiriesLoading
-  } = useTourPost(
-    `/tourInquiries/generalInquiries/search?page=${page}&size=${size}`,
+  } = usePostMutation(
+    `/tourInquiries/generalInquiries/search`,
     {
       isDisableToaster: true,
       onSuccess: (data) => {
@@ -213,6 +209,12 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
             setIsModalOpen(false);
           }
         }
+      }
+    },
+    {
+      params: {
+        page,
+        size
       }
     }
   );
@@ -291,11 +293,10 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
       </>
     ) : null;
   };
-  const GeneralInquiryColumns = [
-    columnHelper.accessor('inquiryNumber', {
-      header: () => <span>Inquiry ID</span>
-    }),
-    columnHelper.accessor('tagIdentifier', {
+  const columnsData = [
+    { key: 'inquiryNumber', header: () => <span>Inquiry ID</span> },
+    {
+      key: 'tagIdentifier',
       header: () => <span>Personal Info</span>,
       accessorFn: (row) => `${row?.name} ${row?.email}`,
 
@@ -311,8 +312,9 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
           </div>
         );
       }
-    }),
-    columnHelper.accessor('dateOfInquiry', {
+    },
+    {
+      key: 'dateOfInquiry',
       header: () => <span>Date of Inquiry</span>,
       cell: (p) => (
         <div
@@ -321,18 +323,13 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
           {p.getValue()}
         </div>
       )
-    }),
-    columnHelper.accessor('mobileNumber', {
-      header: () => <span>Mobile</span>
-    }),
-    columnHelper.accessor('inquiryLocation', {
-      header: () => <span>Destination</span>
-    }),
-    columnHelper.accessor('customerLocation', {
-      header: () => <span>Leaving From</span>
-    }),
+    },
+    { key: 'mobileNumber', header: () => <span>Mobile</span> },
+    { key: 'inquiryLocation', header: () => <span>Destination</span> },
+    { key: 'customerLocation', header: () => <span>Leaving From</span> },
     //
-    columnHelper.accessor('preferredJourneyDate', {
+    {
+      key: 'preferredJourneyDate',
       header: () => <span>Preferred Date</span>,
       cell: (p) => (
         <div
@@ -341,8 +338,9 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
           {p.getValue()}
         </div>
       )
-    }),
-    columnHelper.accessor('nextReminderDate', {
+    },
+    {
+      key: 'nextReminderDate',
       header: () => <span>Next Reminder Date</span>,
       cell: (p) => (
         <div
@@ -351,12 +349,14 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
           {p.getValue()}
         </div>
       )
-    }),
-    columnHelper.accessor('requirement', {
+    },
+    {
+      key: 'requirement',
       header: () => <span>Requirement</span>,
       cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
-    }),
-    columnHelper.accessor('customerTypes', {
+    },
+    {
+      key: 'customerTypes',
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
         return (
@@ -365,8 +365,9 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
           </div>
         );
       }
-    }),
-    columnHelper.accessor('inquiryStatus', {
+    },
+    {
+      key: 'inquiryStatus',
       header: () => <span>Status</span>,
       cell: ({ row }) => {
         return (
@@ -375,25 +376,29 @@ const GeneralInquiryList = ({ isModalOpen, setIsModalOpen }) => {
           </div>
         );
       }
-    }),
+    },
 
-    columnHelper.accessor('id', {
+    {
+      key: 'id',
       header: () => <span>Action</span>,
       cell: ({ row }) => (
         <div style={{ padding: '5px' }}>{generalInquiryActionFn(row)}</div>
       )
-    })
+    }
   ];
+
+  const { columnData: generalInquiryColumn } = useTableColumn({ columnsData });
+
   return (
     <Fragment>
-      {!generalInquiriesLoading && (
-        <CustomTourTableClient
-          columns={GeneralInquiryColumns}
-          data={allGeneralInquiries?.data?.content || []}
-          title="General Inquiry List"
-          serverPagination={true}
-        />
-      )}
+      <CustomTable
+        isLoading={generalInquiriesLoading}
+        columns={generalInquiryColumn}
+        data={allGeneralInquiries?.data?.content}
+        title="General Inquiry List"
+        serverPagination={true}
+      />
+
       <AdvanceSearchComponentForInquiry
         isModalOpen={isModalOpen}
         setIsModalOpen={setIsModalOpen}

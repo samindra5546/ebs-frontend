@@ -5,13 +5,13 @@ import { Controller, useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import TourPageTitle from '../common/TourPageTitle';
-import formatDate from '../common/dateFormatter';
-import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { CustomDatePicker } from '../../../shared/hook-form-components';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -54,7 +54,7 @@ const InquirySetup = () => {
 
   //pagination
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useTourUrlPagination();
+    useUrlPagination();
 
   //location create schema
   const inquiryResponseSchema = yup
@@ -209,7 +209,7 @@ const InquirySetup = () => {
 
   return (
     <>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Package Inquiry Response'}
         motherMenu="Package"
         pageContent="Inquiry Setup"
@@ -234,8 +234,8 @@ const InquirySetup = () => {
                         urlPath === 'generalInquiry'
                           ? '/general-inquiry'
                           : urlPath === 'tourPackageInquiry'
-                          ? '/tour-package-inquiry'
-                          : '/inquiry-response'
+                            ? '/tour-package-inquiry'
+                            : '/inquiry-response'
                       }
                       type="list"
                     />
@@ -375,7 +375,7 @@ const InquirySetup = () => {
                                       type="text"
                                       placeholder="Enter description"
                                       {...register('dateOfInquiry')}>
-                                      {formatDate(
+                                      {dateFormatter(
                                         inquiryResponseByIdData?.dateOfInquiry
                                       )}
                                     </p>
@@ -397,7 +397,7 @@ const InquirySetup = () => {
                                     <p
                                       type="text"
                                       placeholder="Enter description">
-                                      {formatDate(
+                                      {dateFormatter(
                                         inquiryResponseByIdData?.responseDate
                                       )}
                                     </p>
