@@ -25,7 +25,7 @@ const headings = [
   { label: "Remarks", className: "w-33", key: 'approverRemarks' },
   { label: "Review Given By", className: "w-33", key: 'createdUser' },
 ];
-
+ 
 function RequisitionApprovalCreate({
   formFields,
   requisitionId,

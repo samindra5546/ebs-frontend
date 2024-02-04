@@ -160,6 +160,15 @@ function RequisitionApproval() {
     },
   ];
 
+  
+  const badge_status_code = {
+    1: 'Pending',
+    2: 'Approved',
+    3: 'Rejected',
+    4: 'Sent Back',
+    5: 'Send For Approval'
+  }
+
   return (
     <Fragment>
       <PageTitle
@@ -174,6 +183,8 @@ function RequisitionApproval() {
               title={REQUISITION_APPROVAL__TXT}
               disabledAdd={true}
               disabledFilter={true}
+              showCardBadge={requisitionId ? true : false}
+              badgeContent={badge_status_code[requisitionData?.data?.status] ?? ""}
             />
 
             <RequisitionApprovalComponent
