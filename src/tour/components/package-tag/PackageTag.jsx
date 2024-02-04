@@ -1,16 +1,15 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import TourPageTitle from '../common/TourPageTitle';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import { CreateOrBackToList } from '../common/CustomTourTableActions';
 import { useLocation, useNavigate } from 'react-router-dom';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 export const PackageTag = () => {
   const { state } = useLocation();
@@ -21,14 +20,14 @@ export const PackageTag = () => {
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useTourUrlPagination();
+    useUrlPagination();
 
   //getting all package tag data
   const {
     isLoading: allPackageTagLoading,
     data: allPackageTag,
     refetch
-  } = useTourQuery(['packageTags', page, size], `/packageTags`, {
+  } = useGetQuery(['packageTags', page, size], `/packageTags`, {
     onSuccess: (data) => {
       rollbackPageByRecords(data?.totalElements);
     }
@@ -36,7 +35,7 @@ export const PackageTag = () => {
 
   // package tag create mutation
   const { mutate: packageTagCreateMutate, isLoading: packageTagCreateLoading } =
-    useTourPost('/packageTags', {
+    usePostMutation('/packageTags', {
       onSuccess: (response) => {
         refetch();
         setPackageTagId(response?.data?.id);
@@ -47,7 +46,7 @@ export const PackageTag = () => {
 
   // package tag update mutation
   const { mutate: packageTagUpdateMutate, isLoading: packageTagUpdateLoading } =
-    useTourPut('/packageTags/updatePackageTag', {
+    usePutMutation('/packageTags', {
       onSuccess: (response) => {
         refetch();
         setPackageTagId(response?.data?.id);
@@ -56,7 +55,7 @@ export const PackageTag = () => {
       }
     });
 
-  const { data: tagIdentifierList } = useTourQuery(
+  const { data: tagIdentifierList } = useGetQuery(
     ['tag_identifier'],
     `/tagIdentifiers/forPackage`
   );
@@ -124,9 +123,8 @@ export const PackageTag = () => {
     reset,
     watch,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(packageTagSchema),
+  } = useHookForm({
+    schema: packageTagSchema,
     defaultValues: {
       isActive: true,
       isApplicableForHajjUmrah: false,
@@ -182,7 +180,7 @@ export const PackageTag = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <TourPageTitle
+      <PageTitle
         activeMenu={
           showTagList
             ? `Package Tag List`
@@ -199,7 +197,7 @@ export const PackageTag = () => {
       <div className="d-flex justify-content-between align-items-center p-1">
         <h2>Package Tag Setup</h2>
 
-        <CreateOrBackToList path={'/package-tag-list'} title={'Back To List'} />
+        <CreateOrBackToList path={'/package-tag-list'} type={'list'} />
       </div>
 
       <div className="row">

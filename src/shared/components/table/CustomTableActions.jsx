@@ -18,7 +18,7 @@ export const BookingAction = ({ onCLick }) => {
   return <ActionButton type="booking" onCLick={onCLick} />;
 };
 export const DeclineAction = ({ onCLick }) => {
-  return <ActionButton type="decline" onCLick={onCLick} />;
+  return <ActionButton type="decline" label='Decline' onCLick={onCLick} />;
 };
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {
