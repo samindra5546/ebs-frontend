@@ -3,6 +3,7 @@ import { AiOutlineClose, AiOutlineFilter } from 'react-icons/ai';
 import { MdAdd, MdDownload } from 'react-icons/md';
 import CommonTooltip from './CommonTooltip';
 import LoadingButton from './LoadingButton';
+import { BsListUl } from 'react-icons/bs';
 
 const CommonCardHeader = ({
   title,
@@ -18,7 +19,9 @@ const CommonCardHeader = ({
   handleExport,
   excelIsLoading,
   showCardBadge,
-  badgeContent
+  badgeContent,
+  showList = false,
+  showListAction,
 }) => {
   return (
     <div
@@ -124,7 +127,18 @@ const CommonCardHeader = ({
             )
           )}
 
-          
+          {showList && <CommonTooltip text="List" placement="top">
+              <button
+                type="button"
+                className="btn btn-primary d-inline-flex text-center p-1"
+                onClick={() => showListAction && showListAction()}>
+                <BsListUl
+                  className="p-0 font-bold fs-3"
+                  size={26}
+                  color="#FFFFFF"
+                />
+              </button>
+            </CommonTooltip>}
         </div>
       </div>
     </div>

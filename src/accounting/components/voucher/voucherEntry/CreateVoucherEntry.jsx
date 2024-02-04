@@ -6,7 +6,6 @@ import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { toast } from 'react-toastify';
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
@@ -22,7 +21,7 @@ import Swal from "sweetalert2";
 
 import styles from "./CreateVoucherEntry.module.css";
 
-function CreateVoucherEntry({ closebtn, editItem, refetch }) {
+function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
   const [tempId, setTempId] = useState();
@@ -533,26 +532,6 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
               </legend>
               {item?.name === 'voucherDetails' && (
                 <>
-                  {/* <div className="d-flex justify-content-end me-4">
-                    <Button
-                      variant="success"
-                      style={{ width: "140px" }}
-                      type="button"
-                      onClick={() => {
-                        append({
-                          serialNo: fields?.length + 1,
-                          accountNo: "",
-                          accName: "",
-                          drAmount: "",
-                          crAmount: "",
-                          accountParticular: "",
-                          chartofAccountId: 0,
-                        });
-                      }}
-                    >
-                      Add More
-                    </Button>
-                  </div> */}
                   <div className="row">
                     <Table
                       responsive
@@ -921,15 +900,20 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
             </fieldset>
           ))}
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <Button type="submit" variant="primary" className="mt-2">
-              {editItem?.id ? UPDATE : SUBMIT}
-            </Button>
             <button
               type="button"
               className="btn btn-danger mt-2"
               onClick={fnClear}>
               {CLEAR}
             </button>
+
+            <button type="button" onClick={gotoVoucherList} className='btn btn-secondary mt-2'>
+              Back
+            </button>
+
+            <Button type="submit" variant="primary" className="mt-2">
+              {editItem?.id ? UPDATE : SUBMIT}
+            </Button>
           </div>
         </form>
         <SearchModal
