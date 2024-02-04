@@ -8,6 +8,7 @@ import {
   SUPPLIER_COA_MAP_PATH,
   VOUCHER_WISE_PARTICULAR_MAP_PATH
 } from '../accounting/utilities/pathName';
+import TransactionReports from './pages/reports/TransactionReport/TransactionReports';
 
 /**
 Always convert imports to lazy imports
@@ -204,6 +205,10 @@ const AccountingRoutes = [
   {
     path: 'transaction-report',
     element: <TransactionReport />
+  },
+  {
+    path: 'transaction-reports',
+    element: <TransactionReports />
   },
   {
     path: 'ledger-report',
