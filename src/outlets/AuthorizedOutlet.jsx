@@ -7,6 +7,7 @@ import Footer from '../common/components/NavigationPanels/Footer';
 import { ThemeContext } from '../context/ThemeContext';
 import { useUserContext } from '../context/UserProvider';
 import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
+import MenuProvider from '../context/MenuProvider';
 
 const AuthorizedOutlet = () => {
   const { menuToggle } = useContext(ThemeContext);
@@ -22,6 +23,7 @@ const AuthorizedOutlet = () => {
   }
 
   return (
+    <MenuProvider>
     <div
       id="main-wrapper"
       className={`show ${menuToggle ? 'menu-toggle' : ''} `}>
@@ -61,6 +63,7 @@ const AuthorizedOutlet = () => {
         </div>
       </div>
     </div>
+    </MenuProvider>
   );
 };
 
