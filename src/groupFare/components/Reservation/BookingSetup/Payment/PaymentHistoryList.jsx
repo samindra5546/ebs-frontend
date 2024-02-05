@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
+import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 import CustomTable from '../../../../../flight/components/Common/TableComponents/CustomTable';
 import { dateFormatter } from '../../../../../utilities/dateFormatter';
 import SendPaymentClaimEmail from './SendPaymentClaimEmail';
-import useUrlPagination from '../../../../../common/hooks/useUrlPagination';
 
 const PaymentHistoryList = ({ paymentHistory, paymentHistoryLoading }) => {
   const { page, size } = useUrlPagination();
@@ -38,27 +38,32 @@ const PaymentHistoryList = ({ paymentHistory, paymentHistoryLoading }) => {
       field: 'paymentSource'
     },
     {
-      field: 'remarks'
+      field: 'paymentGatewayName'
     },
     {
       field: 'transactionReferenceNumber',
       headerName: 'Reference Number'
     },
     {
+      field: 'remarks'
+    },
+    {
       field: 'action',
       headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
-      renderCell: ({ row }) => {
+      renderCell: ({ row, index }) => {
         return (
-          <div className="d-flex gap-1 justify-content-center">
-            <button
-              className="btn btn-warning shadow btn-xs sharp"
-              title="Send Email"
-              onClick={() => setSelectedRow(row)}>
-              <i className="fas fa-envelope"></i>
-            </button>
-          </div>
+          index === 0 && (
+            <div className="d-flex gap-1 justify-content-center">
+              <button
+                className="btn btn-warning shadow btn-xs sharp"
+                title="Send Email"
+                onClick={() => setSelectedRow(row)}>
+                <i className="fas fa-envelope"></i>
+              </button>
+            </div>
+          )
         );
       }
     }
@@ -91,3 +96,5 @@ const PaymentHistoryList = ({ paymentHistory, paymentHistoryLoading }) => {
 };
 
 export default PaymentHistoryList;
+
+

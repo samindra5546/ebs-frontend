@@ -48,7 +48,7 @@ const CRMAllLeadsTable = ({ data, dataLoading }) => {
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <button
-            className="btn btn-warning shadow btn-xs sharp me-1"
+            className="btn btn-primary shadow btn-xs sharp me-1"
             title="Update"
             onClick={() => {
               navigate(`/crm-create-lead?leadsId=${row.id}`);
@@ -76,3 +76,4 @@ const CRMAllLeadsTable = ({ data, dataLoading }) => {
 };
 
 export default CRMAllLeadsTable;
+

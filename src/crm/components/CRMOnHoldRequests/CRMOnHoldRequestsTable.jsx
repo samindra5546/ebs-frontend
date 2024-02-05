@@ -8,7 +8,7 @@ const CRMOnHoldRequestsTable = ({ data, dataLoading }) => {
   // Table Columns
   const columns = [
     {
-      field: 'supportId',
+      field: 'supportCode',
       headerName: <>Support ID</>
     },
     {
@@ -18,6 +18,15 @@ const CRMOnHoldRequestsTable = ({ data, dataLoading }) => {
     {
       field: 'createdOn',
       headerName: <>Generated on</>,
+      renderCell: ({ value }) => (
+        <>
+          {dateFormatter(value)} :{timeFormatter(value)}
+        </>
+      )
+    },
+    {
+      field: 'modifiedOn',
+      headerName: <>Last Updated</>,
       renderCell: ({ value }) => (
         <>
           {dateFormatter(value)} :{timeFormatter(value)}
@@ -43,6 +52,10 @@ const CRMOnHoldRequestsTable = ({ data, dataLoading }) => {
     {
       field: 'supportDescription',
       headerName: <>Support Description</>
+    },
+    {
+      field: 'remarks',
+      headerName: <>Remarks</>
     },
     {
       field: 'attachmentUrl',

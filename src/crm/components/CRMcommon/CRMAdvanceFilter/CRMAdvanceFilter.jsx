@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 
 const CRMAdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
@@ -18,10 +19,10 @@ const CRMAdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
   ]);
 
   const filterFileds = [
-    // {
-    //   name: 'CustomerId',
-    //   controller: TextInputController
-    // },
+    {
+      name: 'CustomerId',
+      controller: TextInputController
+    },
     {
       name: 'ServiceId',
       controller: SelectInputController,
@@ -43,9 +44,7 @@ const CRMAdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
       .filter((query = []) => Boolean(query[1]))
       ?.map(([key, value]) => `${key}=${value}`)
       .join('&');
-    if (searchQuery) {
-      setAdvanceSearchQuery(searchQuery);
-    }
+    setAdvanceSearchQuery(searchQuery);
   };
 
   return (

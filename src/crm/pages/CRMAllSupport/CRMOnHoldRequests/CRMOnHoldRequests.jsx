@@ -14,7 +14,7 @@ const CRMOnHoldRequests = () => {
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
-  const [advanceSearchQuery, setAdvanceSearchQuery] = useState({});
+  const [advanceSearchQuery, setAdvanceSearchQuery] = useState('');
 
   const {
     data: { data: onHoldRequestsData = {} } = {},
@@ -22,7 +22,7 @@ const CRMOnHoldRequests = () => {
     refetch: refetchAllUnAssignedRequest
   } = useQuery(
     [
-      `/api/Support/GetOnHoldRequest?CustomerId=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      `/api/Support/GetOnHoldRequest?SupportCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
     ],
     {
       onSuccess: ({ response = {} }) => {
@@ -38,7 +38,7 @@ const CRMOnHoldRequests = () => {
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">On-Hold Requests List</h4>
           <div className="d-flex gap-2 align-items-center">
-            <TableSearchBar placeholderText={'Enter Customer Id'} />
+            <TableSearchBar placeholderText={'Enter Support Id'} />
             <CRMAdvanceFilterIcon
               show={show}
               handleShow={handleShow}

@@ -1,11 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useState } from 'react';
+import moment from 'moment';
+import React, { Fragment, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
+import { FaEye } from 'react-icons/fa';
+import { MdFileDownload } from 'react-icons/md';
 import Select from 'react-select';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
+import { getCurrentDateTime } from '../../../utilities/dateFormatter';
+import { formatNum } from '../../../utilities/helperUtils';
 import { validateDate } from '../../../utilities/validationUtils';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
@@ -14,12 +19,6 @@ import { downloadExcelCsvFile } from '../../helpers/downloadExelCsvFile';
 import useFlightCreate from '../../hooks/useFlightCreate';
 
 const AirlineWiseSalesReport = () => {
-  const [downloadTypes] = useState([
-    { id: 'excel', name: 'Excel' },
-    { id: 'csv', name: 'CSV' }
-  ]);
-  const [donwloadPayload, setDonwloadPayload] = useState({});
-
   //.........getting sector Type data.........//
   const { data: { data: sectorsData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
@@ -52,7 +51,7 @@ const AirlineWiseSalesReport = () => {
   });
 
   //download exel/CSV file handler
-  const reportDonwloadhandler = (downloadType) => {
+  const reportDonwloadhandler = (downloadType, donwloadPayload) => {
     downloadExcelCsvFile({
       payload: { ...donwloadPayload, type: downloadType },
       apiEndoint: '/api/Report/GetAirlineWiseSalesReportExport',
@@ -69,13 +68,26 @@ const AirlineWiseSalesReport = () => {
   });
 
   //  Hook form for  validation  and  form  handling //
-  const { register, handleSubmit, reset, control, watch } = useForm({
+  const { handleSubmit, reset, control, watch, setValue } = useForm({
     mode: 'all',
     resolver: yupResolver(filter_schema)
   });
 
+  const defaultValues = {
+    fromDate: moment().format('YYYY-MM-DD 00:00'),
+    toDate: moment().format('YYYY-MM-DD 23:59')
+  };
+
+  useEffect(() => {
+    if (typeof defaultValues === 'object') {
+      Object.entries(defaultValues)?.map(([key, value]) => {
+        setValue(key, value);
+      });
+    }
+  }, []);
+
   //onSubmit
-  const onSubmit = (data) => {
+  const onSubmit = (data, e) => {
     const {
       fromDate = '',
       toDate = '',
@@ -92,27 +104,34 @@ const AirlineWiseSalesReport = () => {
       toDate,
       tripTypeIds: tripTypeIds.map((item) => item.id),
       flightTypeIds: flightTypeIds.map((item) => item.id),
-      filterTypeId: filterTypeId ? parseInt(filterTypeId) : null,
+      filterTypeId:
+        filterTypeId === 0 || filterTypeId === 1
+          ? parseInt(filterTypeId)
+          : null,
       airlineIds: airlinesIds.map((item) => item.id)
     };
 
     if (fromDate && toDate) {
-      setDonwloadPayload(payload);
+      const submitter = e?.nativeEvent?.submitter;
+
+      if (submitter?.name === 'excel') {
+        reportDonwloadhandler('excel', payload);
+        return;
+      }
+
+      if (submitter?.name === 'csv') {
+        reportDonwloadhandler('csv', payload);
+        return;
+      }
+
       allAirlinesReportsDataMutate(payload);
     }
   };
 
-  const fromDate = watch('fromDate');
-  const toDate = watch('toDate');
-
   const totalSalesAmount = allAirlinesReportsData?.data?.data?.reduce(
     (sum, data) => {
       const mainSalesAmount = data?.salesAmount;
-      const detailsSalesAmount = data?.detailsList.reduce(
-        (detailsSum, details) => detailsSum + details.salesAmount,
-        0
-      );
-      return sum + mainSalesAmount + detailsSalesAmount;
+      return sum + mainSalesAmount;
     },
     0
   );
@@ -156,35 +175,13 @@ const AirlineWiseSalesReport = () => {
           <div className="card">
             <div className="card-header ">
               <h4 className="card-title">Airline Wise Sales Filter</h4>
-              <div className="form-group  d-flex gap-2">
-                <div className="">
-                  <select
-                    className="form-select"
-                    id="downloadType"
-                    name="downloadType"
-                    disabled={!allAirlinesReportsData?.data?.data}
-                    {...register('type')}
-                    onChange={(e) => {
-                      reportDonwloadhandler(e.target.value);
-                    }}>
-                    <option value={''} hidden>
-                      Download As
-                    </option>
-                    {downloadTypes?.map(({ name = '', id = '' }) => (
-                      <option value={id} key={id}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
             </div>
             <div className="card-body">
               <div className="form-validation">
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
                   <div className="row">
                     {/* from date  */}
-                    <div className="col-xl-4">
+                    <div className="col-xl-3">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
@@ -196,12 +193,13 @@ const AirlineWiseSalesReport = () => {
                           <DatePickerController
                             name="fromDate"
                             control={control}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
                     </div>
                     {/* To date  */}
-                    <div className="col-xl-4">
+                    <div className="col-xl-3">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
@@ -213,12 +211,14 @@ const AirlineWiseSalesReport = () => {
                           <DatePickerController
                             name="toDate"
                             control={control}
+                            min={watch('fromDate')}
+                            max={getCurrentDateTime()}
                           />
                         </div>
                       </div>
                     </div>
                     {/* Airlines   */}
-                    <div className="col-xl-4">
+                    <div className="col-xl-3">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
@@ -241,7 +241,6 @@ const AirlineWiseSalesReport = () => {
                                 classNamePrefix="select"
                                 placeholder="Select one or more"
                                 {...field}
-                                isDisabled={!fromDate || !toDate}
                               />
                             )}
                           />
@@ -249,7 +248,7 @@ const AirlineWiseSalesReport = () => {
                       </div>
                     </div>
                     {/* sector / flighType  */}
-                    <div className="col-xl-4">
+                    <div className="col-xl-3">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
@@ -272,7 +271,6 @@ const AirlineWiseSalesReport = () => {
                                 classNamePrefix="select"
                                 placeholder="Select one or more"
                                 {...field}
-                                isDisabled={!fromDate || !toDate}
                               />
                             )}
                           />
@@ -280,7 +278,7 @@ const AirlineWiseSalesReport = () => {
                       </div>
                     </div>
                     {/* route /tripType  */}
-                    <div className="col-xl-4">
+                    <div className="col-xl-3">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
@@ -303,15 +301,14 @@ const AirlineWiseSalesReport = () => {
                                 classNamePrefix="select"
                                 placeholder="Select one or more"
                                 {...field}
-                                isDisabled={!fromDate || !toDate}
                               />
                             )}
                           />
                         </div>
                       </div>
                     </div>
-                    {/* high/log // filterType  */}
-                    <div className="col-xl-4">
+                    {/* high/low // filterType  */}
+                    <div className="col-xl-3">
                       <div className="form-group mb-3 row">
                         <label
                           className="col-lg-12 col-form-label"
@@ -319,41 +316,76 @@ const AirlineWiseSalesReport = () => {
                           High/Low
                         </label>
                         <div className="col-lg-12">
-                          <select
-                            className="form-select"
-                            id="filterTypeId"
-                            name="filterTypeId"
-                            {...register('filterTypeId')}
-                            disabled={!fromDate || !toDate}>
-                            <option value={''} hidden>
-                              Select one
-                            </option>
-                            {lowToHighData?.map(({ name = '', id = '' }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
+                          <Controller
+                            control={control}
+                            name={'filterTypeId'}
+                            defaultValue={[]}
+                            render={({ field }) => (
+                              <Select
+                                menuShouldScrollIntoView
+                                isClearable
+                                inputId={'filterTypeId'}
+                                options={lowToHighData}
+                                getOptionLabel={(option) => option?.name}
+                                getOptionValue={(option) => option?.id}
+                                classNamePrefix="select"
+                                placeholder="Select one or more"
+                                value={
+                                  field?.value === 0 || field?.value === 1
+                                    ? {
+                                        id: field?.value,
+                                        name: lowToHighData?.find(
+                                          (o) => o?.id === field?.value
+                                        )?.name
+                                      }
+                                    : null
+                                }
+                                onChange={(value) => {
+                                  field.onChange(value?.id);
+                                }}
+                              />
+                            )}
+                          />
                         </div>
                       </div>
                     </div>
                     {/* action button  */}
                     <div className="form-group mb-3 row gap-2">
-                      <div className="col-lg-12  d-flex justify-content-center align-items-center flex-wrap  gap-1 ">
+                      <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2 ">
                         <button
                           type="submit"
-                          className="btn btn-primary"
+                          name="view"
+                          className="btn btn-primary px-3"
                           disabled={allAirlinesReportsDataLoading}>
+                          <FaEye style={{ fontSize: '17px', marginTop: -3 }} />
                           {allAirlinesReportsDataLoading
-                            ? 'Searching...'
-                            : 'Search'}
+                            ? ' Viewing...'
+                            : ' View'}
+                        </button>
+                        <button
+                          type="submit"
+                          name="excel"
+                          className="btn btn-success px-3">
+                          <MdFileDownload
+                            style={{ fontSize: '18px', marginTop: -3 }}
+                          />{' '}
+                          Excel
+                        </button>
+                        <button
+                          type="submit"
+                          name="csv"
+                          className="btn btn-success px-3">
+                          <MdFileDownload
+                            style={{ fontSize: '18px', marginTop: -3 }}
+                          />
+                          CSV
                         </button>
                         <button
                           type="button"
-                          className="btn btn-danger"
+                          className="btn btn-danger px-3"
                           onClick={() => {
                             queryReset();
-                            reset();
+                            reset({ ...defaultValues });
                           }}>
                           Reset
                         </button>
@@ -397,7 +429,7 @@ const AirlineWiseSalesReport = () => {
                             <tr className="fw-bold">
                               <td>{data?.airlinesCode}</td>
                               <td></td>
-                              <td>{data?.salesAmount?.toFixed(2)}</td>
+                              <td>{formatNum(data?.salesAmount)}</td>
                               <td>{data?.salesContribution}%</td>
                               <td>{data?.numberOfTicket}</td>
                               <td>{data?.sumOfTicketCount}%</td>
@@ -407,11 +439,11 @@ const AirlineWiseSalesReport = () => {
                               <tr key={details.route}>
                                 <td></td>
                                 <td>{details.route}</td>
-                                <td>{details.salesAmount?.toFixed(2)}</td>
+                                <td>{formatNum(details.salesAmount)}</td>
                                 <td>{details.salesContribution}%</td>
-                                <td>{details.numberOfTicket}</td>
+                                <td>{formatNum(details.numberOfTicket)}</td>
                                 <td>{details.sumOfTicketCount}%</td>
-                                <td>{details.totalSegment}</td>
+                                <td>{formatNum(details.totalSegment)}</td>
                               </tr>
                             ))}
                           </>
@@ -422,11 +454,11 @@ const AirlineWiseSalesReport = () => {
                           <td colSpan={2} className="text-end">
                             Grand Total:
                           </td>
-                          <td>{totalSalesAmount?.toFixed(2)}</td>
+                          <td>{formatNum(totalSalesAmount)}</td>
                           <td>{Math.round(totalSalesContribution)}%</td>
-                          <td>{totalNumberOfTicket?.toFixed(2)}</td>
+                          <td>{formatNum(totalNumberOfTicket)}</td>
                           <td>{Math.round(totalSumOfTicketCount)}%</td>
-                          <td>{grandTotalSegment?.toFixed(2)}</td>
+                          <td>{formatNum(grandTotalSegment)}</td>
                         </tr>
                       )}
                     </tbody>
@@ -442,3 +474,4 @@ const AirlineWiseSalesReport = () => {
 };
 
 export default AirlineWiseSalesReport;
+

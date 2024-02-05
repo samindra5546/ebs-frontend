@@ -1,172 +1,204 @@
-import { useMutation } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
-import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
-import flightAPI from '../../../helpers/flightAPI';
-import Loader from '../../SharedLayouts/Loader';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
-import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
-import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
 
 const HeroBannerTable = ({
-  heroBannerData,
-  heroBannerDataLoading,
-  heroBannerUpdateHandler,
+  data,
+  dataLoading,
+  updateHandler,
   refetch,
   reset,
   size,
   page,
-  setHeroBannerId: setHeroBannerIdFromParent
+  id
 }) => {
   const [heroBannerId, setHeroBannerId] = useState('');
 
   // Delete mutation
-  const {
-    mutate: heroBannerDeleteMutation,
-    isLoading: heroBannerDeleteLoading
-  } = useMutation(
-    () => flightAPI.delete(`/api/HeroBanner/Delete/${heroBannerId}`),
-    {
-      onSuccess: (response) => {
-        Swal.fire('Deleted!', `${response.data.message}`, 'success');
-        refetch();
-        reset();
-        setHeroBannerIdFromParent('');
-      },
-      onError: handleOnErrorValidationMessage
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
+    endpoint: `/api/HeroBanner/Delete`,
+    onSuccess: (response) => {
+      Swal.fire('Deleted!', `${response.data.message}`, 'success');
+      refetch();
+      reset();
     }
-  );
+  });
 
-  const heroBannerDeleteHandler = (id) => {
+  // Status update mutation
+  const { mutate: statusUpdateMutation } = useFlightUpdate({
+    endpoint: `/api/HeroBanner/UpdateHeroBannerStatus/${heroBannerId}`,
+    onSuccess: (response) => {
+      Swal.fire('Updated!', `${response.data.message}`, 'success');
+      refetch();
+      reset();
+    }
+  });
+
+  //delete handler
+  const deleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
           setHeroBannerId(id);
-          heroBannerDeleteMutation();
+          deleteMutate(id);
         }
       });
     }
   };
 
+  const statusUpdateHandler = (id) => {
+    if (id) {
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'This banner will be active',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#9568FF',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes!'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          setHeroBannerId(id);
+          statusUpdateMutation(id);
+        }
+      });
+    }
+  };
+
+  const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'headerText',
+      headerName: 'Header Text'
+    },
+    {
+      field: 'subText',
+      headerName: 'Header Sub Text'
+    },
+    {
+      field: 'imageUrl',
+      headerName: 'Banner Image',
+      renderCell: ({ row }) => {
+        return row.imageUrl ? (
+          <>
+            <img
+              src={row.imageUrl ?? 'https://via.placeholder.com/1920x456'}
+              alt=""
+              className="rounded d-block table-image-view"
+              width={'100px'}
+              height={'40px'}
+            />
+          </>
+        ) : (
+          'N/A'
+        );
+      }
+    },
+    {
+      field: 'homeAdsUrl',
+      headerName: 'Home Ads Image',
+      renderCell: ({ row }) => {
+        return row?.homeAdsUrl ? (
+          <>
+            <img
+              src={row?.homeAdsUrl ?? 'https://via.placeholder.com/1920x456'}
+              alt=""
+              className="rounded d-block table-image-view"
+              width={'100px'}
+              height={'40px'}
+            />
+          </>
+        ) : (
+          'N/A'
+        );
+      }
+    },
+    {
+      field: 'platformName',
+      headerName: 'Platform Name'
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ row }) => {
+        return row?.isActive ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Active
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> Inactive
+          </div>
+        );
+      }
+    },
+
+    {
+      field: 'action',
+      headerClasses: 'w-10 text-center',
+      renderCell: ({ row }) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <button
+            onClick={() => updateHandler(row?.id)}
+            disabled={id === row?.id}
+            className="btn btn-primary shadow btn-xs sharp me-1">
+            <i className="fas fa-edit"></i>
+          </button>
+          <button
+            className={'btn btn-success shadow btn-xs sharp me-1'}
+            title="Make active"
+            disabled={row?.isActive}
+            onClick={() => statusUpdateHandler(row?.id)}>
+            <i
+              className={`${
+                row?.isActive
+                  ? 'fa-solid fa-toggle-on'
+                  : 'fa-solid fa-toggle-off'
+              }`}></i>
+          </button>
+          {deleteLoading && heroBannerId === row?.id ? (
+            <Loader />
+          ) : (
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              onClick={() => {
+                deleteHandler(row?.id);
+                setHeroBannerId(row?.id);
+              }}>
+              <i className="fa fa-trash"></i>
+            </button>
+          )}
+        </div>
+      )
+    }
+  ];
+
   return (
     <Fragment>
-      <Table responsive className="primary-table-bordered table-bordered">
-        <thead className="thead-primary">
-          <tr>
-            <th scope="col" className="text-center" style={{ width: '3%' }}>
-              SL
-            </th>
-            <th scope="col">Header Text</th>
-            <th scope="col">Header Sub Text</th>
-            <th scope="col">Banner Image</th>
-            <th scope="col">Home Ads Image</th>
-            <th scope="col">platform Name</th>
-            <th scope="col">Status</th>
-            <th scope="col" className="text-center" style={{ width: '5%' }}>
-              Action
-            </th>
-          </tr>
-        </thead>
-        {heroBannerDataLoading ? (
-          <TableLoaderSkeleton rowCount={size} />
-        ) : (
-          <tbody>
-            {!heroBannerData?.length ? (
-              <TableEmptyMessage />
-            ) : (
-              heroBannerData?.map((item, idx) => {
-                const {
-                  id = '',
-                  headerText = '',
-                  subText = '',
-                  platformName = '',
-                  imageUrl = '',
-                  homeAdsUrl = '',
-                  isActive = ''
-                } = item;
-                return (
-                  <tr key={idx}>
-                    <th className="text-center">
-                      {(page - 1) * size + (idx + 1)}
-                    </th>
-                    <td>{headerText}</td>
-                    <td>{subText}</td>
-                    <td>
-                      <div className="">
-                        <img
-                          src={
-                            imageUrl ?? 'https://via.placeholder.com/1920x456'
-                          }
-                          alt=""
-                          className="rounded d-block table-image-view"
-                          width={'100px'}
-                          height={'40px'}
-                        />
-                      </div>
-                    </td>
-                    <td>
-                      <div className="">
-                        <img
-                          src={
-                            homeAdsUrl ?? 'https://via.placeholder.com/1920x456'
-                          }
-                          alt=""
-                          className="rounded d-block table-image-view"
-                          width={'100px'}
-                          height={'40px'}
-                        />
-                      </div>
-                    </td>
-                    <td>{platformName}</td>
-                    <td>
-                      {isActive ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i>{' '}
-                          Active
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i>{' '}
-                          Inactive
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      <div className="d-flex gap-1 justify-content-center">
-                        <button
-                          onClick={() => heroBannerUpdateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
-                        </button>
-                        {heroBannerDeleteLoading && heroBannerId === id ? (
-                          <Loader deleteLoading />
-                        ) : (
-                          <button
-                            className="btn btn-danger shadow btn-xs sharp"
-                            onClick={() => {
-                              heroBannerDeleteHandler(id);
-                            }}>
-                            <i className="fa fa-trash"></i>
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        )}
-      </Table>
+      <CustomTable
+        columns={columns}
+        data={data?.data}
+        tableLoading={dataLoading}
+      />
 
       <TablePagination
-        totalPages={heroBannerData?.totalPages}
-        totalRecords={heroBannerData?.totalRecords}
+        totalPages={data?.totalPages}
+        totalRecords={data?.totalRecords}
       />
     </Fragment>
   );
 };
 
 export default HeroBannerTable;
+

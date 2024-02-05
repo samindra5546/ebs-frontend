@@ -1,19 +1,20 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
-import TextInputController from './TextInputController';
 import useUrlPagination from '../../hooks/useUrlPagination';
+import TextInputController from './TextInputController';
 
 const FilterFormBuilder = ({
   searchFields = [],
   show = false,
-  setQueryFilters = () => {}
+  setQueryFilters = () => {},
+  defaultValues = {}
 }) => {
   if (!searchFields?.length) {
     return;
   }
 
-  const { control, handleSubmit, reset } = useForm();
+  const { control, handleSubmit, reset, setValue } = useForm();
   const { setPage } = useUrlPagination();
 
   const onFormSubmit = (data) => {
@@ -22,16 +23,26 @@ const FilterFormBuilder = ({
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
 
-    if (searchQuery) {
-      setQueryFilters(searchQuery);
-      setPage(1);
-    }
+    setQueryFilters(searchQuery);
+    setPage(1);
   };
 
   const onFormReset = () => {
     reset();
     setQueryFilters('');
   };
+
+  useEffect(() => {
+    if (typeof defaultValues === 'object') {
+      Object.entries(defaultValues)?.map(([key, value]) => {
+        setValue(key, value);
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    !show && reset();
+  }, [show]);
 
   return (
     <div className={`collapsible ${show ? 'open' : ''}`}>
@@ -67,7 +78,7 @@ const FilterFormBuilder = ({
           <div className="form-group my-2">
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-primary px-3"
               //   disabled={isLoading}
             >
               Filter
@@ -75,7 +86,7 @@ const FilterFormBuilder = ({
             <button
               type="button"
               onClick={onFormReset}
-              className="btn btn-danger ms-2">
+              className="btn btn-danger ms-2 px-3">
               Reset
             </button>
           </div>
@@ -86,3 +97,4 @@ const FilterFormBuilder = ({
 };
 
 export default FilterFormBuilder;
+

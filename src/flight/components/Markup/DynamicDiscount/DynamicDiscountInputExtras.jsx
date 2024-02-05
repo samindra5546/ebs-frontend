@@ -1,41 +1,33 @@
-import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { Controller } from 'react-hook-form';
 
 const DynamicDiscountInputExtras = ({ control }) => {
-  const { data: { data: calculationTypeOptions = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForCalculationTypes'
-  ]);
   return (
     <div className="row">
       <div className="col-lg-6">
         {/* Discount type input */}
         <div className="form-group mb-3 row">
-          <label className="col-lg-4 col-form-label" htmlFor="val-discountType">
-            Discount Type
+          <label className="col-lg-4 col-form-label" htmlFor="val-discountRate">
+            Discount Rate (%)
             <span className="text-danger">&nbsp;*</span>
           </label>
           <div className="col-lg-6">
             <Controller
               control={control}
-              name="discountType"
+              name="discountRate"
               defaultValue={''}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>
-                    <select
-                      className="form-select"
-                      id="val-discountType"
-                      {...field}>
-                      <option value={''} hidden>
-                        Select one
-                      </option>
-                      {calculationTypeOptions?.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </select>
+                    <input
+                      type="number"
+                      step="any"
+                      className="form-control"
+                      id="val-discountRate"
+                      name="discountRate"
+                      placeholder="Enter discount rate"
+                      {...field}
+                    />
 
                     {error && (
                       <p className="text-danger m-0">{error?.message}</p>
@@ -53,23 +45,25 @@ const DynamicDiscountInputExtras = ({ control }) => {
         <div className="form-group mb-3 row">
           <label
             className="col-lg-4 col-form-label"
-            htmlFor="val-discountValue">
-            Discount Value
+            htmlFor="val-maximumDiscountAmount">
+            Max Discount Amount
             <span className="text-danger">&nbsp;*</span>
           </label>
           <div className="col-lg-6">
             <Controller
               control={control}
-              name="discountValue"
+              name="maximumDiscountAmount"
               defaultValue={''}
               render={({ field, fieldState: { error } }) => {
                 return (
                   <>
                     <input
                       type="number"
+                      step="any"
                       className="form-control"
-                      id="val-discountValue"
-                      placeholder="Enter Discount amount"
+                      id="val-maximumDiscountAmount"
+                      name="maximumDiscountAmount"
+                      placeholder="Enter maximum discount amount"
                       {...field}
                     />
                     {error && (

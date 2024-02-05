@@ -11,8 +11,8 @@ import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection
  * 
 **/
 
-const PROD_FLIGHT_BASE_URL = 'http://192.168.145.158:5101';
-const PROD_FLIGHT_ADMIN_BASE_URL = 'http://192.168.145.158:5001';
+const PROD_FLIGHT_BASE_URL = 'http://192.168.61.26:5101';
+const PROD_FLIGHT_ADMIN_BASE_URL = 'http://192.168.61.26:5001';
 
 export const FLIGHT_BASE_URL =
   import.meta.env.VITE_FLIGHT_BASE_URL ?? PROD_FLIGHT_BASE_URL;
@@ -23,8 +23,6 @@ export const FLIGHT_ADMIN_BASE_URL =
 const flightAPI = axios.create({ baseURL: FLIGHT_ADMIN_BASE_URL });
 
 // inject Token Interceptors
-setTimeout(() => {
-  tokenInterceptorInjection(flightAPI);
-}, 0);
+tokenInterceptorInjection(flightAPI);
 
 export default flightAPI;

@@ -325,7 +325,7 @@
 .react__pagination {
   .item {
     align-items: center;
-    color: #a57fff;
+    color: $accent;
     cursor: pointer;
     display: flex;
     justify-content: center;
@@ -336,8 +336,9 @@
       cursor: pointer;
       display: flex;
       justify-content: center;
+      align-items: center;
       height: 1.9rem;
-      width: 1.9rem;
+      min-width: 1.9rem;
     }
   }
 
@@ -346,9 +347,9 @@
   }
 
   .active-pagination {
-    border-radius: 40px;
+    border-radius: 0.75rem;
     color: #fff;
-    background-color: #a57fff;
+    background-color: $primary;
   }
 
   .next {
@@ -367,6 +368,7 @@
     list-style-type: none;
     position: relative;
     width: 100%;
+    margin-bottom: unset !important;
   }
 
   .pagination-page {
@@ -378,6 +380,7 @@
     height: 60px;
     left: 0;
   }
+
   .disabled-link {
     color: #808e9b;
     cursor: default;

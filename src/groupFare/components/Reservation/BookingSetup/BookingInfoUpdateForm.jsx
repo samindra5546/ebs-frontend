@@ -13,6 +13,8 @@ import BookingInfo from './Booking/BookingInfo';
 import PaymentDetails from './Booking/PaymentDetails';
 import TravellersInformation from './Booking/TravellersInformation';
 
+const BOOKING_CANCELED_STATUS = 3;
+
 const BookingInfoUpdateForm = ({
   bookingInfo = {},
   bookingInfoLoading = false,
@@ -37,10 +39,24 @@ const BookingInfoUpdateForm = ({
       }),
       originAirportCode: yup
         .string()
-        .required('The field cannot be left blank.'),
+        .required('The field cannot be left blank.')
+        .test(
+          'notSame',
+          'Origin and Destination can not be same',
+          (value, context) => {
+            return context?.parent?.destinationAirportCode !== value;
+          }
+        ),
       destinationAirportCode: yup
         .string()
-        .required('The field cannot be left blank.'),
+        .required('The field cannot be left blank.')
+        .test(
+          'notSame',
+          'Origin and Destination can not be same',
+          (value, context) => {
+            return context?.parent?.originAirportCode !== value;
+          }
+        ),
       supplierId: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
@@ -57,7 +73,7 @@ const BookingInfoUpdateForm = ({
       serviceDescription: yup
         .string()
         .max(2000, 'Service description cannot be more than 2000 characters')
-        .required('The field cannot be left blank.'),
+        .notRequired(),
       termsAndConditions: yup
         .string()
         .max(300, 'Terms and constions can not be more than 300 characters')
@@ -69,27 +85,47 @@ const BookingInfoUpdateForm = ({
       totalSupplierCost: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.')
+        .min(1, 'Cannot be less than or equal to 0')
         .max(
           9999999999999999n,
           'Total Supplier Cost can not more than 16 digit'
-        )
-        .required('The field cannot be left blank.'),
+        ),
       totalSellingPrice: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
+        .required('The field cannot be left blank.')
+        .min(
+          yup.ref('totalSupplierCost'),
+          'Cannot be less than total supplier cost'
+        )
         .max(
           9999999999999999n,
-          'Total Supplier Cost can not more than 16 digit'
-        )
-        .required('The field cannot be left blank.'),
+          'Total Selling Price can not more than 16 digit'
+        ),
       totalDiscount: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
-        .max(
-          9999999999999999n,
-          'Total Supplier Cost can not more than 16 digit'
-        )
-        .required('The field cannot be left blank.'),
+        .required('The field cannot be left blank.')
+        .min(0, 'Cannot be less than 0')
+        .test(
+          'is-profitable',
+          'Discount must be less than profit',
+          function (value, { parent }) {
+            const profit =
+              (parent?.totalSellingPrice || 0) -
+              (parent?.totalSupplierCost || 0);
+
+            if (value > profit) {
+              throw this.createError({
+                path: 'totalDiscount',
+                message: `Discount must be less than or equal ${profit}`
+              });
+            }
+
+            return true;
+          }
+        ),
       bookingPassengers: yup
         .array()
         .of(
@@ -120,6 +156,11 @@ const BookingInfoUpdateForm = ({
   }, [watch('tripType')]);
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
+    clearErrors();
+    window.scrollTo({
+      behavior: 'smooth',
+      top: 0
+    });
     const bookingPassengersData = !bookingPassengers?.length
       ? [{ id: 0 }]
       : bookingPassengers;
@@ -146,7 +187,6 @@ const BookingInfoUpdateForm = ({
     });
 
   const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
-    payload['numberOfTravelers'] = bookingPassengers?.length;
     payload['bookingPassengers'] = bookingPassengers.map((pax) => ({
       ...pax,
       bookingId: bookingInfo?.id
@@ -187,12 +227,18 @@ const BookingInfoUpdateForm = ({
                   <button
                     type="submit"
                     className="btn btn-primary"
-                    disabled={bookingInfoMutationLoading}>
+                    disabled={
+                      bookingInfoMutationLoading ||
+                      bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
+                    }>
                     {bookingInfoMutationLoading ? 'Saving...' : 'Save Changes'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setFormValues(bookingInfo)}
+                    disabled={
+                      bookingInfo?.bookingStatus === BOOKING_CANCELED_STATUS
+                    }
                     className="btn btn-danger ms-2">
                     Reset
                   </button>
@@ -207,4 +253,3 @@ const BookingInfoUpdateForm = ({
 };
 
 export default BookingInfoUpdateForm;
-

@@ -1,21 +1,33 @@
 import React from 'react';
 import { useWatch } from 'react-hook-form';
+import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
 import TextInputController from '../../../../../common/components/FormComponents/TextInputController';
 import { convertToTitleCase } from '../../../../../utilities/helperUtils';
-import FormInputLabel from '../../../../../common/components/FormComponents/FormInputLabel';
 
 const PaymentDetails = ({ control }) => {
   const bookingInfo = useWatch({ control });
 
   const formInputs = [
     {
-      name: 'totalSupplierCost'
+      name: 'totalSupplierCost',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
     },
     {
-      name: 'totalSellingPrice'
+      name: 'totalSellingPrice',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
     },
     {
-      name: 'totalDiscount'
+      name: 'totalDiscount',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
     }
   ];
 
@@ -90,7 +102,7 @@ const PaymentDetails = ({ control }) => {
                 <input
                   className="form-control"
                   id={`input-${name}`}
-                  value={value}
+                  value={value ?? ''}
                   onChange={() => {}}
                   readOnly
                 />

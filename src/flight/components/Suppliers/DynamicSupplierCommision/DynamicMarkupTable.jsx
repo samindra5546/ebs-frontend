@@ -10,7 +10,8 @@ const DynamicSupplierCommisionTable = ({
   dataLoading,
   page,
   size,
-  updateHandler
+  updateHandler,
+  supplierCommissionForUpdateId
 }) => {
   return (
     <Fragment>
@@ -69,8 +70,12 @@ const DynamicSupplierCommisionTable = ({
                     <div className="d-flex gap-1 justify-content-center">
                       <button
                         onClick={() => updateHandler(supplierCommission?.id)}
+                        disabled={
+                          supplierCommissionForUpdateId ===
+                          supplierCommission?.id
+                        }
                         className="btn btn-primary shadow btn-xs sharp me-1">
-                        <i className="fas fa-pencil-alt"></i>
+                        <i className="fas fa-edit"></i>
                       </button>
                     </div>
                   </td>
