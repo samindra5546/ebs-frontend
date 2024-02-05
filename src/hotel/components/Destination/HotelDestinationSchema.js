@@ -2,7 +2,7 @@ import * as yup from 'yup';
 
 export const HotelDestinationSchema = yup
   .object({
-    locationName: yup.string().trim().required('Destination name is required'),
+    name: yup.string().trim().required('Destination name is required'),
     description: yup
       .string()
       .trim()

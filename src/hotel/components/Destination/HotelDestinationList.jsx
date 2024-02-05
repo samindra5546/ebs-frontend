@@ -12,7 +12,7 @@ import useTableColumn from '../../../shared/hooks/useTableColumn';
 import { useGetQuery } from '../../../shared/api/Mutations';
 
 const HotelDestinationList = () => {
-  const hotelLocationtActionFn = ({ row }) => {
+  const hotelDestinationActionFn = ({ row }) => {
     const navigate = useNavigate();
 
     return (
@@ -25,8 +25,8 @@ const HotelDestinationList = () => {
           }}
         />
         <DeleteAction
-          apiEndpoint={`/location`}
-          title={'Hotel Location'}
+          apiEndpoint={`/Destination`}
+          title={'Hotel Destination'}
           id={row?.original.id}
           refetch={refetch}
         />
@@ -36,13 +36,17 @@ const HotelDestinationList = () => {
 
   const columnsData = [
     {
-      key: 'locationName',
-      header: () => <span>Location Name</span>
+      key: 'name',
+      header: () => <span>Destination Name</span>
     },
     { key: 'countryName', header: () => <span>Country</span> },
     {
       key: 'cityName',
       header: () => <span>City</span>
+    },
+    {
+      key: 'stateName',
+      header: () => <span>State/Province</span>
     },
     {
       key: 'description',
@@ -76,33 +80,33 @@ const HotelDestinationList = () => {
     {
       key: 'id',
       header: () => <span>Action</span>,
-      cell: hotelLocationtActionFn
+      cell: hotelDestinationActionFn
     }
   ];
   const { columnData } = useTableColumn({ columnsData });
 
   const {
-    data: hotelLocation,
-    isLoading: hotelLocationLoading,
+    data: hotelDestination,
+    isLoading: hotelDestinationLoading,
     refetch
-  } = useGetQuery(['hotel-location-list'], `/location`);
+  } = useGetQuery(['hotel-destination-list'], `/destination`);
 
   return (
     <Fragment>
       <PageTitle
-        activeMenu={'Hotel Location List'}
-        motherMenu="Hotel Location"
-        pageContent={'Hotel Location List : Hotel Location'}
+        activeMenu={'Hotel Destination List'}
+        motherMenu="Hotel Destination"
+        pageContent={'Hotel Destination List : Hotel Destination'}
         // isBack
       />
 
-      <CreateOrBackToList path={'/hotel-location'} type="create" />
+      <CreateOrBackToList path={'/hotel-destination'} type="create" />
 
       <CustomTable
-        isLoading={hotelLocationLoading}
+        isLoading={hotelDestinationLoading}
         columns={columnData}
-        data={hotelLocation}
-        title="Hotel Location List"
+        data={hotelDestination}
+        title="Hotel Destination List"
       />
     </Fragment>
   );
