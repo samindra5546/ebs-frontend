@@ -31,7 +31,15 @@ const CodAssignInquiry = () => {
   //#region Assign Inquiry to COD Forms
   const codAssignSchema = yup
     .object({
-      remarks: yup.string().notRequired()
+      assignedUserId: yup.string().required('Please enter assigned user'),
+      deliveryAddress: yup
+        .string()
+        .required('Please enter delivery address')
+        .max(500, 'Delivery address should less than 500 characters'),
+      remarks: yup
+        .string()
+        .max(500, 'Remarks should less than 500 characters')
+        .notRequired()
     })
     .required();
 
@@ -194,7 +202,7 @@ const CodAssignInquiry = () => {
     <div>
       <PageTitle
         activeMenu="Assign Inquiry to COD"
-        motherMenu="Configuration"
+        motherMenu="Cash on Delivery"
       />
 
       <div className="card">
@@ -222,6 +230,7 @@ const CodAssignInquiry = () => {
               onUpdateReset={() => setFormValues(codAssignForUpdate)}
               isUpdating={!!codAssignForUpdate?.assignedUserId}
               isLoading={codAssignUpdateLoading}
+              disableActions={!codAssignForUpdate?.id}
             />
           </form>
         </div>

@@ -24,10 +24,18 @@ const CodUsers = () => {
 
   //#region Cash on Delivery User Forms
   const codUserSchema = yup.object().shape({
-    userCode: yup.string().required('User code is required'),
-    userName: yup.string().required('User name is required'),
+    userCode: yup
+      .string()
+      .required('User code is required')
+      .max(20, 'User code should be less than 20 characters'),
+    userName: yup
+      .string()
+      .required('User name is required')
+      .max(200, 'User name should be less than 200 characters'),
     phone: yup.string().required('Phone number is required'),
-    email: validateEmail().required('Email is required'),
+    email: validateEmail()
+      .required('Email is required')
+      .max(200, 'Email should be less than 200 characters'),
     currentBalance: yup
       .number()
       .typeError('Current balance must be a number')
@@ -184,8 +192,10 @@ const CodUsers = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit" onClick={() => setCodUserIdForUpdate(row?.id)}>
+            <button
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="Edit"
+              onClick={() => setCodUserIdForUpdate(row?.id)}>
               <i className="fas fa-edit"></i>
             </button>
             <button
@@ -257,7 +267,7 @@ const CodUsers = () => {
     <div>
       <PageTitle
         activeMenu="Cash on Delivery User"
-        motherMenu="Configuration"
+        motherMenu="Cash on Delivery"
       />
 
       <div className="card">

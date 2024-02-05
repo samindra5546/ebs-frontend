@@ -1,13 +1,20 @@
 import React, { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
 import FormInputLabel from '../../../common/components/FormComponents/FormInputLabel';
 import TextInputController from '../../../common/components/FormComponents/TextInputController';
+import useValidatedForm from '../../../common/hooks/useValidatedForm';
 
 const InquirySearchForm = ({
   bookingCodeQuery = '',
   handleBookingCodeChange = () => {}
 }) => {
-  const { control, handleSubmit, setValue } = useForm();
+  const codSearchSchema = yup
+    .object({
+      requestCode: yup.string().required('Please enter request code')
+    })
+    .required();
+
+  const { control, handleSubmit, setValue } = useValidatedForm(codSearchSchema);
 
   useEffect(() => {
     if (bookingCodeQuery) {
@@ -41,3 +48,4 @@ const InquirySearchForm = ({
 };
 
 export default InquirySearchForm;
+

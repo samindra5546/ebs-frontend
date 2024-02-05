@@ -162,7 +162,7 @@ const CodPayment = () => {
 
   return (
     <div>
-      <PageTitle activeMenu="Payment Received" motherMenu="Configuration" />
+      <PageTitle activeMenu="Payment Received" motherMenu="Cash on Delivery" />
 
       <div className="card">
         <div className="card-header d-block">
@@ -197,3 +197,4 @@ const CodPayment = () => {
 };
 
 export default CodPayment;
+
