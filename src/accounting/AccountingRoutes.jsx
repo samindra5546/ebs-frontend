@@ -8,7 +8,6 @@ import {
   SUPPLIER_COA_MAP_PATH,
   VOUCHER_WISE_PARTICULAR_MAP_PATH
 } from '../accounting/utilities/pathName';
-import TransactionReports from './pages/reports/TransactionReport/TransactionReports';
 
 /**
 Always convert imports to lazy imports
@@ -78,8 +77,8 @@ const FinancialReport = lazy(() => import('./pages/reports/FinancialReport'));
 
 const CashFlowReport = lazy(() => import('./pages/reports/CashFlowReport'));
 
-const TransactionReport = lazy(
-  () => import('./pages/reports/TransactionReport')
+const TransactionReports = lazy(
+  () => import('./pages/reports/TransactionReport/TransactionReports')
 );
 const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 
