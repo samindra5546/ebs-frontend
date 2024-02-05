@@ -25,7 +25,7 @@ const HotelDestinationList = () => {
           }}
         />
         <DeleteAction
-          apiEndpoint={`/Destination`}
+          apiEndpoint={`/destination`}
           title={'Hotel Destination'}
           id={row?.original.id}
           refetch={refetch}
@@ -46,7 +46,7 @@ const HotelDestinationList = () => {
     },
     {
       key: 'stateName',
-      header: () => <span>State/Province</span>
+      header: () => <span>District/State/Province</span>
     },
     {
       key: 'description',
@@ -83,7 +83,7 @@ const HotelDestinationList = () => {
       cell: hotelDestinationActionFn
     }
   ];
-  const { columnData } = useTableColumn({ columnsData });
+  const { columnData : destinationColumn } = useTableColumn({ columnsData });
 
   const {
     data: hotelDestination,
@@ -104,7 +104,7 @@ const HotelDestinationList = () => {
 
       <CustomTable
         isLoading={hotelDestinationLoading}
-        columns={columnData}
+        columns={destinationColumn}
         data={hotelDestination}
         title="Hotel Destination List"
       />

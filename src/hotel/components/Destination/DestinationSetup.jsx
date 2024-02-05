@@ -196,7 +196,7 @@ const DestinationSetup = () => {
                   name="districtOrProvinceOrStateId"
                   options={stateProvinceData}
                   control={control}
-                  label="District/Province"
+                  label="District/Province/State"
                   placeholder="Select District/Province"
                 />
               </div>
