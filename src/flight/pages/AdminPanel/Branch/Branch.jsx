@@ -147,7 +147,10 @@ const Branch = () => {
         .string()
         .trim()
         .max(200, 'Youtube url can not be more than 200 characters')
-        .url('Enter currect url!')
+        .url('Enter currect url!'),
+      address: yup
+        .string()
+        .max(2000, 'Address can not be more than 2000 characters')
     })
     .required();
 

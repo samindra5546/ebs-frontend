@@ -22,10 +22,18 @@ const CodInquiryCreation = () => {
 
   const inquiryCreationSchema = yup
     .object({
-      customerName: yup.string().required('Customer name is required'),
+      customerName: yup
+        .string()
+        .required('Customer name is required')
+        .max(200, 'Customer name should be less than 200 characters'),
       phone: yup.string().required('Phone is required'),
-      email: validateEmail().required('Email is required'),
-      deliveryAddress: yup.string().required('Delivery address is required'),
+      email: validateEmail()
+        .required('Email is required')
+        .max(200, 'Email should be less than 200 characters'),
+      deliveryAddress: yup
+        .string()
+        .required('Delivery address is required')
+        .max(500, 'Delivery address should be less than 500 characters'),
       flightType: yup
         .number()
         .typeError('Flight type is required')
@@ -212,10 +220,7 @@ const CodInquiryCreation = () => {
 
   return (
     <div>
-      <PageTitle
-        activeMenu="Inquiry Creation"
-        motherMenu="Inquiry & Bookings"
-      />
+      <PageTitle activeMenu="Inquiry Creation" motherMenu="Cash on Delivery" />
       <div className="row">
         <div className="col-lg-12">
           <div className="card">

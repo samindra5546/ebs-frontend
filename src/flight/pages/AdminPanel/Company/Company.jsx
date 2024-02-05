@@ -83,17 +83,25 @@ const Company = () => {
         .trim()
         .required('Company name is required')
         .max(200, 'Company name should be less than 200 characters'),
-      email: validateEmail().required('Email is required'),
+      email: validateEmail()
+        .required('Email is required')
+        .max(100, 'Email should be less than 100 characters'),
       phone: yup
         .string()
         .required('Phone number can not be empty')
-        .matches(/^\d{11}$/, 'Phone number must be 11 digits'),
+        .max(20, 'Phone number should be less than 20 characters'),
       organizationId: yup
         .mixed()
         .oneOf(organizationData ?? [], 'Choose a organization')
         .required(),
-      addressFirstLine: yup.string().required('Address one is required'),
-      addressSecondLine: yup.string().required('Address two is required'),
+      addressFirstLine: yup
+        .string()
+        .required('Address one is required')
+        .max(200, 'Address one should be less than 200 characters'),
+      addressSecondLine: yup
+        .string()
+        .required('Address two is required')
+        .max(200, 'Address two should be less than 200 characters'),
       logo: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
