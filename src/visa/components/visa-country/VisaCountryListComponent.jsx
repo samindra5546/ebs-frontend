@@ -1,16 +1,17 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { createColumnHelper } from '@tanstack/react-table';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
-import { useVisaQuery } from '../../visa-api/visaQueryClient';
-import { DeleteAction, EditAction } from '../common/CustomVisaTableActions';
+import {
+  EditAction,
+  DeleteAction
+} from '../../../shared/components/table/CustomTableActions';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import PageTitle from '../../../shared/components/Pagetitle';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 export const VisaCountryListComponent = () => {
   const navigate = useNavigate();
-  const columnHelper = createColumnHelper();
-
-  const { data, isLoading, refetch } = useVisaQuery(
+  const { data, isLoading, refetch } = useGetQuery(
     ['visa_country_list'],
     `/visaCountries/list`
   );
@@ -40,12 +41,14 @@ export const VisaCountryListComponent = () => {
     );
   };
 
-  const visaCountryColumns = [
-    columnHelper.accessor('visaCountryName', {
-      header: () => <span>Country Name</span>
-    }),
-    columnHelper.accessor('visaCountryCode', {
-      header: () => <span>Country Code</span>,
+  const columnsData = [
+    {
+      key: 'visaCountryName',
+      header: () => <span>Visa Country Name</span>
+    },
+    {
+      key: 'visaCountryCode',
+      header: () => <span>Country</span>,
       cell: (p) => (
         <>
           <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
@@ -53,9 +56,10 @@ export const VisaCountryListComponent = () => {
           </div>
         </>
       )
-    }),
+    },
 
-    columnHelper.accessor('isActive', {
+    {
+      key: 'isActive',
       header: () => <span>Status</span>,
       cell: (props) => (
         <>
@@ -70,16 +74,20 @@ export const VisaCountryListComponent = () => {
           )}
         </>
       )
-    }),
-    columnHelper.accessor('id', {
-      header: () => <span>Actions</span>,
+    },
+    {
+      key: 'id',
+      header: () => <span>Action</span>,
       cell: visaTypeActionFn
-    })
+    }
   ];
+
+  const { columnData } = useTableColumn({ columnsData });
+
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Service Providing Country Setup  List'}
         motherMenu="Visa Service Configuration"
         pageContent={
@@ -95,8 +103,9 @@ export const VisaCountryListComponent = () => {
         </button>
       </div>
 
-      <CustomTourTableClient
-        columns={visaCountryColumns}
+      <CustomTable
+        isLoading={isLoading}
+        columns={columnData}
         data={data}
         title="Service Providing Country Setup List"
       />

@@ -1,10 +1,9 @@
 import { lazy } from '@loadable/component';
-import ChildPolicyList from './pages/ChildPolicyList';
-import LocationList from './pages/LocationList';
-import PackageCategoryList from './pages/PackageCategoryList';
-import PackageTagList from './pages/PackageTagList';
-import RefundPolicyList from './pages/RefundPolicyList';
-
+const ChildPolicyList = lazy(() => import('./pages/ChildPolicyList'));
+const LocationList = lazy(() => import('./pages/LocationList'));
+const PackageCategoryList = lazy(() => import('./pages/PackageCategoryList'));
+const PackageTagList = lazy(() => import('./pages/PackageTagList'));
+const RefundPolicyList = lazy(() => import('./pages/RefundPolicyList'));
 const TourReport = lazy(() => import('./pages/TourReport'));
 const PackageList = lazy(() => import('./pages/PackageList'));
 const BookedPackageListComponent = lazy(() =>
