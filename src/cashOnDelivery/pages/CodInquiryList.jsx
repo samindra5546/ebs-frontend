@@ -277,7 +277,7 @@ const CodInquiryList = () => {
 
   return (
     <div>
-      <PageTitle activeMenu="Inquiry List" motherMenu="Inquiry & Bookings" />
+      <PageTitle activeMenu="Inquiry List" motherMenu="Cash on Delivery" />
 
       <div className="card">
         <div className="card-header d-block">
