@@ -123,7 +123,6 @@ const CustomInputWithUnit = ({
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (contextMenuPosition) {
-        console.log('context menu close', contextMenuPosition);
         handleCloseContextMenu();
       }
     };
