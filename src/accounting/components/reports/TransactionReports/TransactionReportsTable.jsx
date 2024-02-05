@@ -6,6 +6,7 @@ import { dateFormatter } from '../../../../utilities/dateFormatter';
 
 const TransactionReportsTable = ({ data, dataLoading, page, size }) => {
   const [transactionId, setTransactionId] = useState('');
+  const [status, setStatus] = useState('');
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
@@ -43,27 +44,29 @@ const TransactionReportsTable = ({ data, dataLoading, page, size }) => {
     },
     {
       headerName: 'Debit Amount',
-      field: 'debitAmount',
+      field: 'total',
       renderCell: ({ row }) => {
-        return row?.debitAmount ?? 'N/A';
+        return row?.total ?? 'N/A';
       }
     },
     {
       headerName: 'Credit Amount',
-      field: 'creditAmount',
+      field: 'total',
       renderCell: ({ row }) => {
-        return row?.creditAmount ?? 'N/A';
+        return row?.total ?? 'N/A';
       }
     },
 
     {
       field: 'action',
-      headerClasses: 'w-10 text-center',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <button
             onClick={() => {
               setTransactionId(row?.id);
+              setStatus(row?.postingStatus ? 'pv' : 'uv');
               handleShow();
             }}
             className="btn btn-primary shadow btn-xs sharp me-1">
@@ -92,6 +95,7 @@ const TransactionReportsTable = ({ data, dataLoading, page, size }) => {
           show={show}
           handleClose={handleClose}
           id={transactionId}
+          status={status}
         />
       )}
     </>
