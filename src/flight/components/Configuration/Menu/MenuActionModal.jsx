@@ -281,6 +281,7 @@ const MenuActionModal = ({
       show={!!menuAction?.key}
       aria-labelledby="contained-modal-title-vcenter"
       centered
+      backdrop="static"
       onHide={handleClose}>
       <Modal.Header closeButton>
         <Modal.Title

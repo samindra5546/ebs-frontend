@@ -82,6 +82,7 @@ const SendPaymentClaimEmail = ({
     <Modal
       show={open}
       onHide={handleClose}
+      backdrop="static"
       aria-labelledby="download-eticker-preview-modal"
       centered
       size="xl">
@@ -120,3 +121,4 @@ const SendPaymentClaimEmail = ({
 };
 
 export default SendPaymentClaimEmail;
+
