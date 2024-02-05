@@ -1,8 +1,8 @@
 import React from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
-import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 
-const ReportTable = ({ data, reportValue = '1' }) => {
+const ReportTable = ({ data, reportValue = '1', isLoading }) => {
   const columnHelper = createColumnHelper();
 
   const detailReportListColumns = [
@@ -77,15 +77,15 @@ const ReportTable = ({ data, reportValue = '1' }) => {
     }),
     columnHelper.accessor('amount', {
       header: () => <span>Amount</span>
-    }),
-   
+    })
   ];
 
   return (
     <div>
       {reportValue == '1' ? (
         <>
-          <CustomVisaTableClient
+          <CustomTable
+            isLoading={isLoading}
             columns={detailReportListColumns}
             data={data?.detailsReport || []}
             title="Visa Package Details Report"
@@ -93,7 +93,8 @@ const ReportTable = ({ data, reportValue = '1' }) => {
         </>
       ) : (
         <>
-          <CustomVisaTableClient
+          <CustomTable
+            isLoading={isLoading}
             columns={summaryReportListColumns}
             data={data?.summaryReportList || []}
             title="Visa Package Summary Report"

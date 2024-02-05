@@ -22,8 +22,7 @@ const CustomSubmit = ({ loading, updateMood, onReset = () => {} }) => {
         style={{
           backgroundColor: '#FFFFFF',
           color: '#362465',
-          border: '1px solid #777777',
-          fontWeight: 'bold'
+          border: '1px solid #777777'
         }}
         variant="secondary"
         onClick={() => onReset()}
