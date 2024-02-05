@@ -14,26 +14,15 @@ export const RefundPolicySetup = () => {
   const {state} = useLocation();
   const inputFormRef = useRef(null);
 
-  const units = Object.freeze([
-    {
-      name: 'H - Hour',
-      value: 'H'
-    },
-    {
-      name: 'D - Days',
-      value: 'D'
-    }
-  ]);
+  const refundTypeIds = Object.freeze({
+    refundableId: 1,
+    nonRefundableId: 2
+  });
 
   const policyTypeIds = Object.freeze({
     fullRefundId: 1,
     partialRefundId: 2,
     noRefundId: 3
-  });
-
-  const refundTypeIds = Object.freeze({
-    refundableId: 1,
-    nonRefundableId: 2
   });
 
   const [formValues, setFormValues] = useState(state ? state : {
@@ -44,8 +33,8 @@ export const RefundPolicySetup = () => {
     rangeFrom: 0,
     rangeTo: 0,
     unit: null,
-    refundPercentage: 0,
-    penaltyPercentage: 100,
+    refundPercentage: null,
+    penaltyPercentage: null,
     isActive: true
   });
 
@@ -75,26 +64,69 @@ export const RefundPolicySetup = () => {
         .number()
         .min(0, "Cannot be less than 0")
         .required("Range From is required")
-        .typeError("Must be a number"),
+        .typeError("Must be a number")
+        .test(
+          "from-range-validation",
+          "Range From must be less than Range To",
+          function (rangeFrom, context) {
+            const rangeTo = context?.parent?.rangeTo;
+            return (rangeTo === -1 || (rangeFrom < rangeTo));
+          }
+        ),
       rangeTo: yup
         .number()
         .min(-1, "Cannot be less than -1")
         .required("Range To is required")
-        .typeError("Must be a number"),
-      unit: yup.string()
+        .typeError("Must be a number")
+        .test(
+          "from-range-validation",
+          "Range To must be greater than Range From",
+          function (rangeTo, context) {
+            const rangeFrom = context?.parent?.rangeFrom;
+            return (rangeTo === -1 || (rangeFrom < rangeTo));
+          }
+        ),
+      unit: yup
+        .string()
         .trim()
         .required("Unit is required")
         .typeError("Must be a valid Unit"),
       refundPercentage: yup
         .number()
-        .required("Refund Percentage is required")
-        .typeError("Must be a number")
-        .min(0)
-        .max(100),
-      penaltyPercentage: yup.number()
-        .typeError("Must be a number")
-        .min(0)
-        .max(100),
+        .nullable()
+        .min(0, "Cannot be negative")
+        .max(100, "Cannot be more then 100")
+        .when('refundTypeId', {
+          is: refundTypeIds.refundableId,
+          then: () =>
+            yup
+              .number()
+              .required("Refund Percentage is required")
+              .typeError("Must be a number")
+              .min(0, "Cannot be negative")
+              .max(100, "Cannot be more then 100")
+              .transform((value, originalValue) =>
+                parseFloat(parseFloat(originalValue).toFixed(2))
+              )
+        }),
+      penaltyPercentage: yup
+        .number()
+        .nullable()
+        .min(0, "Cannot be negative")
+        .max(100, "Cannot be more then 100")
+        .when('refundTypeId', {
+          is: refundTypeIds.refundableId,
+          then: () =>
+            yup
+              .number()
+              .required("Refund Percentage is required")
+              .typeError("Must be a number")
+              .min(0, "Cannot be negative")
+              .max(100, "Cannot be more then 100")
+              .transform((value, originalValue) =>
+                parseFloat(parseFloat(originalValue).toFixed(2))
+              )
+        }),
       isActive: yup.boolean(),
     })
     .required();
@@ -103,6 +135,7 @@ export const RefundPolicySetup = () => {
     handleSubmit,
     getValues,
     setValue,
+    trigger,
     watch,
     reset,
     control,
@@ -120,6 +153,11 @@ export const RefundPolicySetup = () => {
   const { data: refundTypeList } = useGetQuery(
     ['refund_type'],
     `/refundPolicies/refundTypes`
+  );
+
+  const { data: refundUnitList } = useGetQuery(
+    ['refund_type'],
+    `/refundPolicies/refundUnits`
   );
 
   const {
@@ -144,31 +182,50 @@ export const RefundPolicySetup = () => {
     if (!data.id) {
       rpCreateMutate(data);
     } else {
-      rpUpdateMutate(data, data.id);
+      const { refundTypeName, policyTypeName, ...updatedData } = data;
+      rpUpdateMutate(updatedData);
     }
   };
 
   const handleRefundTypeChange = (e, handler) => {
     handler(e);
-    if (parseInt(e.target.value) === refundTypeIds.nonRefundableId) {
+
+    if (+e.target.value === refundTypeIds.nonRefundableId) {
       setValue('policyTypeId', '');
+      setValue('refundPercentage', null);
+      setValue('penaltyPercentage', null);
     }
   }
 
   const handlePolicyTypeChange = (e, handler) => {
     handler(e);
+
+    if (+getValues('policyTypeId') === policyTypeIds.fullRefundId) {
+      setValue('refundPercentage', 100);
+      setValue('penaltyPercentage', 0);
+    }
+
+    if (+getValues('policyTypeId') === policyTypeIds.noRefundId) {
+      setValue('refundPercentage', 0);
+      setValue('penaltyPercentage', 100);
+    }
   }
 
-  const handleRefundPercentageChange = (e, handler) => {
+  const handlePercentageChange = (e, handler, isRefundPercentageField) => {
     handler(e);
-    setValue('penaltyPercentage', 100 - getValues('refundPercentage'));
+
+    if (isRefundPercentageField) {
+      setValue('penaltyPercentage', (100 - getValues('refundPercentage')).toFixed(2));
+    } else {
+      setValue('refundPercentage', (100 - getValues('refundPercentage')).toFixed(2));
+    }
   }
 
   useEffect(() => {
     if (state) {
       setFormValues(prevState => ({...prevState, ...state}));
     }
-  }, [state, policyTypeList, refundTypeList]);
+  }, [state, policyTypeList, refundTypeList, refundUnitList]);
 
   return (
     <>
@@ -246,7 +303,7 @@ export const RefundPolicySetup = () => {
                       options={policyTypeList}
                       handleChange={(e, handler) => handlePolicyTypeChange(e, handler)}
                       conditions={{
-                        disabled: parseInt(watch('refundTypeId')) === refundTypeIds.nonRefundableId
+                        disabled: +watch('refundTypeId') === refundTypeIds.nonRefundableId
                       }}
                     />
                   </div>
@@ -265,6 +322,10 @@ export const RefundPolicySetup = () => {
                       placeholder="Type Here..."
                       isNumberLeftAlign={true}
                       hideLabel={true}
+                      onChange={(e, handler) => {
+                        handler(e);
+                        trigger(['rangeFrom', 'rangeTo']);
+                      }}
                     />
                   </div>
                 </div>
@@ -282,6 +343,10 @@ export const RefundPolicySetup = () => {
                       placeholder="Type Here..."
                       isNumberLeftAlign={true}
                       hideLabel={true}
+                      onChange={(e, handler) => {
+                        handler(e);
+                        trigger(['rangeFrom', 'rangeTo']);
+                      }}
                     />
                   </div>
                 </div>
@@ -297,7 +362,7 @@ export const RefundPolicySetup = () => {
                       control={control}
                       placeholder="Select One..."
                       hideLabel={true}
-                      options={units}
+                      options={refundUnitList}
                     />
                   </div>
                 </div>
@@ -315,9 +380,12 @@ export const RefundPolicySetup = () => {
                       placeholder="Type Here..."
                       isNumberLeftAlign={true}
                       hideLabel={true}
-                      onChange={(e, handler) => handleRefundPercentageChange(e, handler)}
+                      onChange={(e, handler) => handlePercentageChange(e, handler, true)}
                       conditions={{
-                        step: '0.01'
+                        disabled: (+watch('refundTypeId') === refundTypeIds.nonRefundableId) ||
+                          (+watch('policyTypeId') === policyTypeIds.fullRefundId) ||
+                          (+watch('policyTypeId') === policyTypeIds.noRefundId),
+                        step: '.01'
                       }}
                     />
                   </div>
@@ -336,9 +404,14 @@ export const RefundPolicySetup = () => {
                       placeholder="Type Here..."
                       isNumberLeftAlign={true}
                       hideLabel={true}
+                      onChange={(e, handler) => handlePercentageChange(e, handler, false)}
                       conditions={{
-                        disabled: true,
-                        step: '0.01'
+                        disabled: (+watch('refundTypeId') === refundTypeIds.nonRefundableId) ||
+                          (+watch('policyTypeId') === policyTypeIds.fullRefundId) ||
+                          (+watch('policyTypeId') === policyTypeIds.noRefundId),
+                        min: 0,
+                        max: 100,
+                        step: '.01'
                       }}
                     />
                   </div>
@@ -371,8 +444,8 @@ export const RefundPolicySetup = () => {
 
         <div className="mt-2 mb-4">
           <CustomSubmit
-            loading={!formValues.id ? rpCreateLoading : rpUpdateLoading}
-            updateMood={!!formValues.id}
+            loading={!formValues?.id ? rpCreateLoading : rpUpdateLoading}
+            updateMood={!!formValues?.id}
             onReset={() => reset(formValues)}
           />
         </div>
