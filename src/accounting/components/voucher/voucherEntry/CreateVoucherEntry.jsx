@@ -20,6 +20,8 @@ import SearchModal from '../../common/SearchModal';
 import Swal from "sweetalert2";
 
 import styles from "./CreateVoucherEntry.module.css";
+import { useNavigate } from 'react-router-dom';
+import { voucher_list_route__path } from '../../../utilities/pathName';
 
 function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
   const [showModal, setShowModal] = useState(false);
@@ -34,6 +36,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
     API.GetSetupDateOfParentGL
   );
 
+  const navigate = useNavigate();
+
   const {
     handleSubmit,
     control,
@@ -46,7 +50,6 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
   } = useForm({
     resolver: yupResolver(VoucherEnterSchema),
     defaultValues: {
-      voucherType: "CR",
       transNo: null,
       clearingDate: null,
       transactionDetailsGlobals: [
@@ -95,14 +98,14 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
   const onSuccess = (message, data) => {
     // notifySuccess(message);
     Swal.fire({
-      title: `Transaction No: ${data?.refNo ?? "-0-"}`,
-      text: message,
+      title: message,
+      text: `Transaction No: ${data?.refNo ?? "-0-"}`,
       icon: 'success'
     });
 
     reset();
     closebtn();
-    refetch();
+    navigate(voucher_list_route__path);
   };
 
   const { mutate, isLoading } = usePost(API.AddTransaction, onSuccess);
@@ -391,6 +394,13 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
     isError: IsError
   } = useGET(API.FinancialDateTransection);
 
+  const { data: voucherTypeDropdown } = useGET(API.get_dropdown_for_voucher_category)
+
+  const voucherCategoryType = voucherTypeDropdown?.data?.map((voucherType) => ({
+      label: voucherType?.name,
+      value: voucherType?.id,
+    }))
+
   const sections = [
     {
       id: 1,
@@ -399,18 +409,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
       fields: [
         {
           label: 'Voucher Type',
-          name: 'voucherType',
+          name: 'voucherCategoryId',
           type: 'dropdown',
           placeholder: 'Select Voucher Type',
-          options: [
-            { label: 'Cash Receipt', value: 'CR' },
-            { label: 'Cash Payment', value: 'CP' },
-            { label: 'Cash Contra', value: 'CC' },
-            { label: 'Bank Contra', value: 'BC' },
-            { label: 'Bank Receipt', value: 'BR' },
-            { label: 'Bank Payment', value: 'BP' },
-            { label: 'Journal Entries', value: 'JV' },
-          ],
+          options: voucherCategoryType,
           dataLabel: 'label',
           dataValue: 'value',
           required: false,

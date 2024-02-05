@@ -1,12 +1,11 @@
 import { Fragment, useState } from 'react';
-import Tab from 'react-bootstrap/Tab';
-import Tabs from 'react-bootstrap/Tabs';
+import { Button, Form, Tabs, Tab } from 'react-bootstrap';
 import { MdModeEditOutline } from 'react-icons/md';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
-import { formatDatewithTime } from '../../../utilities/dateFormatter';
+import { formatDatewithMonth, formatDatewithTime } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
@@ -20,6 +19,8 @@ import { BsEye } from 'react-icons/bs';
 import CreateVoucherReviewPost from '../../components/voucher/voucherReview/CreateVoucherReviewPost';
 import { useNavigate } from 'react-router-dom';
 import { voucher_edit_route__path, voucher_entry_route__path, voucher_list_item_view_route__path, voucher_list_route__path } from '../../utilities/pathName';
+import { notifyError, notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 
 const searchFields = [
   {
@@ -48,46 +49,98 @@ const searchFields = [
   }
 ];
 
-const headings = [
-  { label: 'TXN No', className: 'w-25', key: 'transNo' },
-  {
-    label: 'TXN Date',
-    className: 'w-25',
-    key: 'transDate',
-    render: (value) => formatDatewithTime(value)
-  },
-  {
-    label: 'Clearing Date',
-    className: 'w-25',
-    key: 'clearingDate',
-    render: (value) => formatDatewithTime(value)
-  },
-  { label: 'General Particular', className: 'w-25', key: 'genParticular' }
-];
-
-const reviewHeadings = [
-  { label: 'TXN No', className: 'w-25', key: 'transNo' },
-  {
-    label: 'TXN Date',
-    className: 'w-25',
-    key: 'transDate',
-    render: (value) => formatDate(value)
-  },
-  {
-    label: 'Clearing Date',
-    className: 'w-25',
-    key: 'clearingDate',
-    render: (value) => formatDate(value)
-  },
-  { label: 'General Particular', className: 'w-25', key: 'genParticular' },
-  { label: 'Review Comment', className: 'w-25', key: 'reviewComment' }
-];
-
 const { VOUCHER_TITLE_TXT, VOUCHER_ENTRY_LIST_TXT } = BREADCRUMB_TEXT.voucher;
 
 export default function VoucherEntryList() {
-  const [key, setKey] = useState('unpostedTab');
+    //table heading 
+    const headings = [
+      { label: 'TXN No', className: 'w-25', key: 'transNo' },
+      {
+        label: 'TXN Date',
+        className: 'w-25',
+        key: 'transDate',
+        render: (value) => formatDatewithMonth(value)
+      },
+      {
+        label: 'Value Date',
+        className: 'w-25',
+        key: 'clearingDate',
+        render: (value) => formatDatewithMonth(value)
+      },
+      { label: 'General Particular', className: 'w-25', key: 'genParticular' },
+      {
+        label: (
+          <Form.Check
+            label={'All'}
+            onChange={(e) => {
+              if (e.target.checked) {
+                setPostDate(
+                  data?.data?.data?.map((item) => ({
+                    transNo: item?.transNo.trim()
+                  }))
+                );
+              } else {
+                setPostDate([]);
+              }
+            }}
+          />
+        ),
+        className: 'w-25',
+        key: 'id',
+        render: (value, item) => {
+          return (
+            <Form.Check
+              checked={postData.some(
+                (post) => post?.transNo === item?.transNo?.trim()
+              )}
+              onChange={(e) => {
+                if (e.target.checked) {
+                  // push new array
+                  if (
+                    !postData?.some((post) => post?.transNo === item?.transNo)
+                  ) {
+                    setPostDate((postData) => [
+                      ...postData,
+                      { transNo: item?.transNo?.trim() }
+                    ]);
+                  }
+                } else {
+                  // pop from new array
+                  setPostDate((postData) => {
+                    const newPostData = [...postData];
+                    return newPostData?.filter(
+                      (post) => post?.transNo !== item?.transNo?.trim()
+                    );
+                  });
+                }
+              }}
+            />
+          );
+        }
+      }
+    ];
+  
+    const reviewHeadings = [
+      { label: 'TXN No', className: 'w-25', key: 'transNo' },
+      {
+        label: 'TXN Date',
+        className: 'w-25',
+        key: 'transDate',
+        render: (value) => formatDatewithMonth(value)
+      },
+      {
+        label: 'Clearing Date',
+        className: 'w-25',
+        key: 'clearingDate',
+        render: (value) => formatDatewithMonth(value)
+      },
+      { label: 'General Particular', className: 'w-25', key: 'genParticular' },
+      { label: 'Review Comment', className: 'w-25', key: 'reviewComment' }
+    ];
 
+
+  const [key, setKey] = useState('unpostedTab');
+  const [isView, setIsView] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [searchlayout, setSearchLayout] = useState(false);
   const [postData, setPostDate] = useState([]);
@@ -104,7 +157,7 @@ export default function VoucherEntryList() {
       : key === 'postedTab'
         ? API.GetPostedList
         : API.GetAllReviewTransaction) +
-      `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=false&IsClosingYear=false`,
+      `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=true&IsClosingYear=false`,
     searchValues
   );
 
@@ -139,28 +192,90 @@ export default function VoucherEntryList() {
     navigate(voucher_entry_route__path)
   }
 
-  function editViewHandler(item) {
-    if (key === "postedTab") {
-      // refetch()
-    } else {
-      navigate(`${voucher_entry_route__path}/${item?.id}`,
-      {state:{id: item?.id ,name: key }})
+  // get and show view info
+  async function fetchShowInfo(apiEndpoint) {
+    try {
+      const response = await accountingAxiosInstance.get(apiEndpoint);
+
+      if (key === 'postedTab') {
+        setVoucherDetails(
+          response?.data?.data?.transactionDetails?.map((item) => ({
+            ...item,
+            drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
+            crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
+          }))
+        );
+      } else {
+        setVoucherDetails(
+          response?.data?.data?.transactionDetailsGlobals?.map((item) => ({
+            ...item,
+            drAmount: item?.drCrAmount > 0 ? item?.drCrAmount : 0,
+            crAmount: item?.drCrAmount < 0 ? Math.abs(item?.drCrAmount) : 0
+          }))
+        );
+      }
+
+      setVoucherInfo({
+        transNo: response?.data?.data?.transNo,
+        transDate: response?.data?.data?.transDate,
+        clearingDate: response?.data?.data?.clearingDate,
+        prePostingTransactionId: response?.data?.data?.id
+      });
+    } catch (error) {
+      axiosErrorHandler(error)
     }
   }
 
+  function editHandler(item) {
+    navigate(`${voucher_entry_route__path}/${item?.id}`,
+      { state: { id: item?.id, name: key } })
+  }
+
+  const handleView = (item) => {
+    setIsView(true);
+    if (key === 'postedTab') {
+      const path2 = `${API.GetPostedTransactionById}/${item?.id}`;
+      fetchShowInfo(path2);
+    } else {
+      const path = `${API.GetPrePostingTransactionById}/${item?.id}`;
+      fetchShowInfo(path);
+    }
+  };
+
   const actionIcons = [
     {
-      icon:
-        key === 'postedTab' ? (
-          <BsEye color="white" size={16} />
-        ) : (
-          <MdModeEditOutline color="white" size={16} />
-        ), // Edit icon
-      handler: (item) => editViewHandler(item),
+      icon: <BsEye color="white" size={16} />,
+      handler: (item) => handleView(item),
+      bgColor: 'btn-primary',
+      tooltip: 'View'
+    },
+    {
+      icon: key === 'postedTab' ? null : <MdModeEditOutline color="white" size={16} />,
+      handler: (item) => editHandler(item),
       bgColor: 'btn-primary',
       tooltip: 'View'
     }
   ];
+
+  
+  const _handlePostTransaction = async () => {
+    if (!postData?.length) {
+      notifyError('Must be select one transaction');
+      return;
+    }
+    try {
+      const response = await accountingAxiosInstance.post(
+        API.PostTransaction,
+        postData
+      );
+      notifySuccess(response?.data?.message);
+      setPostDate([]);
+      refetch();
+    } catch (error) {
+      console.error(error?.response?.data?.message);
+      notifyError(error?.response?.data?.message);
+    }
+  };
 
   return (
     <Fragment>
@@ -194,6 +309,18 @@ export default function VoucherEntryList() {
             {/* posted-unposted-review--list */}
             <div className="card-body">
               <div>
+              <div className="position-relative">
+                  {key === 'unpostedTab' && (
+                    <Button
+                      variant="success"
+                      className={'position-absolute'}
+                      style={{ right: 2, top: -3 }}
+                      onClick={_handlePostTransaction}>
+                      Post
+                    </Button>
+                  )}
+                </div>
+
                 <Tabs
                   defaultActiveKey="unpostedTab"
                   id="uncontrolled-tab-example"
@@ -201,8 +328,12 @@ export default function VoucherEntryList() {
                   style={{ fontWeight: 'bold', fontSize: '15px' }}
                   onSelect={(k) => {
                     setKey(k);
+                    setVoucherInfo({});
+                    setVoucherDetails([])
+                    setIsView(false);
                   }}>
-                  <Tab eventKey="unpostedTab" title="Unposted List">
+                  <Tab eventKey="unpostedTab" title="Unposted List"
+                   >
                     <CommonTable
                       headings={headings}
                       data={data?.data}
@@ -217,7 +348,7 @@ export default function VoucherEntryList() {
                   </Tab>
                   <Tab eventKey="postedTab" title="Posted List">
                     <CommonTable
-                      headings={headings}
+                      headings={reviewHeadings}
                       data={data?.data}
                       isLoading={isLoading}
                       actionIcons={actionIcons}
@@ -245,13 +376,13 @@ export default function VoucherEntryList() {
               </div>
             </div>
 
-            <CreateVoucherReviewPost
+            {isView && <CreateVoucherReviewPost
               voucherInfo={voucherInfo}
               voucherDetails={voucherDetails}
               postData={postData}
               refetch={refetch}
               tabKey={key}
-            />
+            /> }
           </div>
         </div>
       </div>
