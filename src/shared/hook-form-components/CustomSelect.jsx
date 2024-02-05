@@ -41,6 +41,7 @@ import FormLabel from '../components/FormLabel';
  * @param {import('react-hook-form').Control} props.control - React Hook Form control instance.
  * @param {string}   [props.placeholder=''] - The placeholder text for the select.
  * @param {boolean}  [props.hideLabel=false] - Whether to hide the label.
+ * @param {boolean}  [props.isLabelCenter=false] - Whether to center the label with input field.
  * @param {boolean}  [props.isRequired=false] - Whether the input is required.
  * @param {Object}   [props.conditions={}] - Additional conditions to be applied to the input field.
  * @param {boolean}  [props.isMultiSelect=false] - Whether the select allows multiple selections.
@@ -83,6 +84,7 @@ const CustomSelect = ({
   control,
   placeholder = '',
   hideLabel = false,
+  isLabelCenter = false,
   isRequired = false,
   conditions = {},
   isMultiSelect = false,
@@ -102,10 +104,17 @@ const CustomSelect = ({
   }, [position]);
 
   return (
-    <div className={`row justify-content-${separator}`}>
+    <div
+      className={`row justify-content-${separator} ${
+        isLabelCenter ? 'align-items-center' : ''
+      }`}>
       {!hideLabel && (
         <div
-          className={inlineLabel ? `col-lg-${positionValue[0]}` : `col-lg-12 ${!inlineLabel ? 'mb-2' : ''}`}>
+          className={
+            inlineLabel
+              ? `col-lg-${positionValue[0]}`
+              : `col-lg-12 ${!inlineLabel ? 'mb-2' : ''}`
+          }>
           <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
