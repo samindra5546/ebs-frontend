@@ -9,8 +9,9 @@ import AccReactSelectInputController from '../../common/FormController/AccReactS
 import AccDatePickerController from '../../common/FormController/AccDatePickerController';
 import AccSelectInputController from '../../common/FormController/AccSelectInputController';
 import { useEffect } from 'react';
+import { getCurrentDate } from '../../../../utilities/dateFormatter';
 
-const TransactionReportFilter = () => {
+const TransactionReportFilter = ({ setQuery }) => {
   const { dataFilter, postingStatus, postingTypes } = transactionFilterData;
 
   // state for getting transaction data
@@ -24,6 +25,11 @@ const TransactionReportFilter = () => {
   //.........getting users data.........//
   const { data: { data: usersData = [] } = {} } = useQuery([
     '/api/User/DropdownForUsers'
+  ]);
+
+  //.........getting users data.........//
+  const { data: { data: voucherTypesData = [] } = {} } = useQuery([
+    '/api/Transaction/DropdownForVoucherCategories'
   ]);
   //.........getting users data.........//
   const { data: { data: transactionsData = [] } = {} } = useQuery(
@@ -78,12 +84,25 @@ const TransactionReportFilter = () => {
   // submit form
   const { handleSubmit, setValue, reset, control, watch } = useForm({
     mode: 'all',
-    resolver: yupResolver(schema)
+    resolver: yupResolver(schema),
+    defaultValues: {
+      PostingType: 'both',
+      PostingStatus: 'both',
+      DateFilter: 'vd',
+      FromDate: getCurrentDate(),
+      ToDate: getCurrentDate()
+    }
   });
 
   //   onSubmit
   const onSubmit = (data) => {
     console.log(data);
+    const searchQuery = Object.entries(data)
+      .filter((query = []) => Boolean(query[1]))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    setQuery(searchQuery);
   };
 
   useEffect(() => {
@@ -163,7 +182,7 @@ const TransactionReportFilter = () => {
             <AccSelectInputController
               control={control}
               name="VoucherType"
-              options={dataFilter}
+              options={voucherTypesData}
             />
           </div>
         </div>
@@ -229,6 +248,8 @@ const TransactionReportFilter = () => {
                 control={control}
                 name={'FromDate'}
                 placeholder="Select from date"
+                dateOnly
+                max={getCurrentDate()}
               />
             </div>
           </div>
@@ -246,6 +267,9 @@ const TransactionReportFilter = () => {
                 control={control}
                 name={'ToDate'}
                 placeholder="Select to date"
+                dateOnly
+                max={getCurrentDate()}
+                min={watch('FromDate')}
               />
             </div>
           </div>
@@ -277,6 +301,7 @@ const TransactionReportFilter = () => {
               control={control}
               options={usersData}
               name="UserId"
+              isClearable
             />
           </div>
         </div>
@@ -294,6 +319,7 @@ const TransactionReportFilter = () => {
                 setTransactionId('');
                 setTransactionList([]);
                 setSubsidiaryGlCodeIdList([]);
+                setQuery('');
               }}>
               Reset
             </button>

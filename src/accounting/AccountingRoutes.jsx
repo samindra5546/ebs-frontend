@@ -202,12 +202,12 @@ const AccountingRoutes = [
     path: CASH_FLOW_REPORT_PATH, // cash-flow-report
     element: <CashFlowReport />
   },
+  // {
+  //   path: 'transaction-report',
+  //   element: <TransactionReport />
+  // },
   {
     path: 'transaction-report',
-    element: <TransactionReport />
-  },
-  {
-    path: 'transaction-reports',
     element: <TransactionReports />
   },
   {
