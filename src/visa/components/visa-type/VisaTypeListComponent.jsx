@@ -1,17 +1,20 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createColumnHelper } from '@tanstack/react-table';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import { CustomTourTableClient } from '../../../tour/components/common/CustomTourTableClient';
-import { useVisaQuery } from '../../visa-api/visaQueryClient';
-import { DeleteAction, EditAction } from '../common/CustomVisaTableActions';
-import TableCellLargeText from '../../../tour/components/common/TableCellLargeText';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import {
+  EditAction,
+  TableCellLargeText,
+  DeleteAction
+} from '../../../shared/components/table/CustomTableActions';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 export const VisaTypeListComponent = () => {
   const navigate = useNavigate();
   const columnHelper = createColumnHelper();
 
-  const { data, isLoading, refetch } = useVisaQuery(
+  const { data, isLoading, refetch } = useGetQuery(
     ['visa_type_list'],
     `/visaTypes`
   );
@@ -74,7 +77,7 @@ export const VisaTypeListComponent = () => {
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Visa Type List'}
         motherMenu="Visa Service Configuration"
         pageContent={'Visa Type List : Visa Service Configuration'}
@@ -88,7 +91,8 @@ export const VisaTypeListComponent = () => {
         </button>
       </div>
 
-      <CustomTourTableClient
+      <CustomTable
+        isLoading={isLoading}
         columns={visaTypeColumns}
         data={data}
         title="Visa Type List"
