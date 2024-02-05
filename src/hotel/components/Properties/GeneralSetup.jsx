@@ -1,37 +1,42 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useFieldArray, useWatch } from 'react-hook-form';
 
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import FormLabel from '../../../shared/components/FormLabel';
 import {
   CustomAdvanceSelect,
-  CustomCheck,
   CustomImageUpload,
   CustomInput,
+  CustomInputWithUnit,
   CustomSelect
 } from '../../../shared/hook-form-components';
+import useHookForm from '../../../shared/hooks/useHookForm';
 import { generalSetupDefault, generalSetupSchema } from './GeneralSetupOptions';
-import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
-import CustomTag from '../../../shared/components/tag/CustomTag';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import GeneralNearbyItem from './GeneralNearbyItem';
+import { DevTool } from '@hookform/devtools';
 
 const GeneralSetup = ({ property }) => {
   const [newLocation, setNewLocation] = useState(null);
 
-  const { handleSubmit, setValue, control, setError } = useForm({
-    mode: 'all',
-    resolver: yupResolver(generalSetupSchema),
+  const { handleSubmit, setValue, control, setError } = useHookForm({
+    schema: generalSetupSchema,
     defaultValues: generalSetupDefault
   });
 
-  const [countryId, cityId] = useWatch({
+  const [countryId, cityId, latitude, longitude] = useWatch({
     control,
-    name: ['countryId', 'cityId']
+    name: ['countryId', 'cityId', 'latitude', 'longitude']
   });
 
   // Queries
   const { data: propertyTypeData } = useGetQuery(
     ['property-type'],
     '/propertyTypes'
+  );
+  const { data: nearbyListData } = useGetQuery(
+    ['nearbyList'],
+    '/nearbyKeyAreas/dropdown'
   );
   const { data: countriesData } = useGetQuery(
     ['countries'],
@@ -77,19 +82,24 @@ const GeneralSetup = ({ property }) => {
   //     types?: MultipleFieldErrors;
   // }
 
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'nearby'
+  });
+
   //   actions
   const onSubmit = (data) => {
-    if (!data?.locationId?.id) {
-      setError(
-        'locationId',
-        { message: 'Destination is required, if new click "Add Destination"' },
-        { shouldFocus: true }
-      );
-      return;
-    }
+    // if (!data?.locationId?.id) {
+    //   setError(
+    //     'locationId',
+    //     { message: 'Destination is required, if new click "Add Destination"' },
+    //     { shouldFocus: true }
+    //   );
+    //   return;
+    // }
 
     const { logo, ...form } = data;
-    console.log({ logo });
+    console.log({ logo, form });
     const formData = new FormData();
     formData.append(
       'request',
@@ -109,94 +119,139 @@ const GeneralSetup = ({ property }) => {
     if (!property) return;
     setValue('name', property?.label);
   }, [property]);
+
   return (
     <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
-      <div className="row gy-5">
-        <div className="col-lg-6 d-flex flex-column gap-3">
-          <div>
-            <h4>Property Details</h4>
-            <hr />
-          </div>
-          <CustomInput
-            control={control}
-            name="name"
-            label="Property Name"
-            placeholder="Property name"
-            isRequired
-            conditions={{ disabled: true }}
-          />
-          <CustomInput
-            control={control}
-            name="owner"
-            label="Property Owner"
-            placeholder="Property owner"
-          />
-          <CustomSelect
-            control={control}
-            name="propertyTypeId"
-            label="Property Type"
-            placeholder="Select property type"
-            options={propertyTypeData}
-            isRequired
-          />
-          <CustomInput
-            control={control}
-            name="startRating"
-            label="Property Rating"
-            placeholder="Property rating"
-          />
-        </div>
-        <div className="col-lg-6 d-flex flex-column gap-3">
-          <div>
-            <h4>Property Specifications</h4>
-            <hr />
-          </div>
-          <CustomInput
-            control={control}
-            name="numberOfFloor"
-            label="Total Number of Floors"
-            placeholder="Total number of floors"
-            type="number"
-            isNumberLeftAlign
-          />
-          <CustomInput
-            control={control}
-            name="numberOfRoom"
-            label="Total Number of Rooms"
-            placeholder="Total number of rooms"
-            type="number"
-            isNumberLeftAlign
-          />
+      <section className="mb-5">
+        <h4>Property Details</h4>
+        <hr />
 
-          {/* <CustomFileUpload
-            control={control}
-            name="logo"
-            label="Hotel Logo"
-            btnText="Choose / Drop Logo"
-            height={80}
-          /> */}
-
-          <CustomImageUpload
-            control={control}
-            name="logo"
-            label="Property Logo"
-            btnText="Browse Logo"
-            isRequired
-            cardSize="100%/150px"
-            imageViewStyles={{ maxHeight: '350px', overflowY: 'scroll' }}
-            // isDisabled
-            // isLoading
-          />
+        <div className="row">
+          <div className="col-lg-6 d-flex flex-column gap-3">
+            <CustomInput
+              control={control}
+              name="name"
+              label="Property Name"
+              placeholder="Property name"
+              isRequired
+              isLabelCenter
+              conditions={{ disabled: true }}
+            />
+            <CustomSelect
+              control={control}
+              name="propertyTypeId"
+              label="Property Type"
+              placeholder="Select property type"
+              options={propertyTypeData}
+              isLabelCenter
+              isRequired
+            />
+            <CustomSelect
+              control={control}
+              name="startRating"
+              label="Property Rating"
+              placeholder="Property rating"
+              isLabelCenter
+              options={[
+                { label: 1, value: 1 },
+                { label: 2, value: 2 },
+                { label: 3, value: 3 },
+                { label: 4, value: 4 },
+                { label: 5, value: 5 }
+              ]}
+            />
+          </div>
+          <div className="col-lg-6 d-flex flex-column gap-3">
+            <CustomInput
+              control={control}
+              name="description"
+              label="Description"
+              placeholder="Enter a description..."
+              isMultiline
+              position="3"
+              isLabe
+              conditions={{ rows: 6 }}
+            />
+          </div>
         </div>
+      </section>
+
+      <section className="mb-5">
+        <h4>Property Specifications</h4>
+        <hr />
+        <div className="row gy-5">
+          <div className="col-lg-4 d-flex flex-column gap-3">
+            <CustomInput
+              control={control}
+              name="numberOfFloor"
+              label="Total Number of Floors"
+              placeholder="Total number of floors"
+              type="number"
+              isNumberLeftAlign
+              isLabelCenter
+              position="6"
+            />
+          </div>
+          <div className="col-lg-4 d-flex flex-column gap-3">
+            <CustomInput
+              control={control}
+              name="numberOfRoom"
+              label="Total Number of Rooms"
+              placeholder="Total number of rooms"
+              type="number"
+              position="6"
+              isNumberLeftAlign
+              isLabelCenter
+            />
+          </div>
+          <div className="col-lg-4 d-flex flex-column gap-3">
+            <CustomImageUpload
+              control={control}
+              name="logo"
+              label="Property Logo"
+              btnText="Browse Logo"
+              isRequired
+              isLabelCenter
+              cardSize="100%/150px"
+              imageViewStyles={{ maxHeight: '350px', overflowY: 'scroll' }}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="mb-5">
+        <h4>Nearby of Attractions/Checkpoints</h4>
+        <hr />
+        {fields.map((item, index) => (
+          <GeneralNearbyItem
+            key={item.id}
+            control={control}
+            index={index}
+            remove={remove}
+            nearbyListData={nearbyListData}
+          />
+        ))}
+        <div className="d-flex justify-content-end my-2">
+          <button className="btn btn-primary" type="button" onClick={append}>
+            Add New
+          </button>
+        </div>
+      </section>
+
+      <section className="mb-5">
+        <h4>Location Details</h4>
+        <hr />
+      </section>
+
+      <div className="row">
         <div className="col-lg-6 d-flex flex-column gap-3">
-          <h4>Location Details</h4>
-          <hr />
           <CustomSelect
             control={control}
             name="countryId"
             options={countriesData}
             label="Country"
             isRequired
+            isLabelCenter
           />
           <CustomSelect
             control={control}
@@ -204,6 +259,7 @@ const GeneralSetup = ({ property }) => {
             options={citiesData}
             label="District"
             isRequired
+            isLabelCenter
           />
           <CustomInput
             control={control}
@@ -211,12 +267,14 @@ const GeneralSetup = ({ property }) => {
             label="Area"
             placeholder="Area"
             isRequired
+            isLabelCenter
           />
           <CustomInput
             control={control}
             name="road"
             label="Road/Village/thana"
             placeholder="Road/Village/Thana"
+            isLabelCenter
           />
           <CustomInput
             control={control}
@@ -224,6 +282,7 @@ const GeneralSetup = ({ property }) => {
             label="Latitude"
             placeholder="Latitude"
             isRequired
+            isLabelCenter
           />
           <CustomInput
             control={control}
@@ -231,23 +290,10 @@ const GeneralSetup = ({ property }) => {
             label="Longitude"
             placeholder="Longitude"
             isRequired
+            isLabelCenter
           />
         </div>
         <div className="col-lg-6 d-flex flex-column gap-3">
-          <h4>Nearby of Attractions/Checkpoints</h4>
-          <hr />
-          <CustomInput
-            control={control}
-            name="nearbyAttractions"
-            label="Nearby of Attractions/Checkpoints"
-            placeholder="Nearby of Attractions/Checkpoints"
-          />
-          <CustomInput
-            control={control}
-            name="distanceProperty"
-            label="Distance from property"
-            placeholder="Distance from property"
-          />
           <div>
             <CustomAdvanceSelect
               control={control}
@@ -257,9 +303,15 @@ const GeneralSetup = ({ property }) => {
               onChange={handleLocationCreate}
               isRequired
               isCreatable
-              // getOptionLabel={(opt) => opt?.displayName}
-              // getOptionValue={(opt) => opt?.id}
+              isLabelCenter
             />
+            <div className="d-flex justify-content-between">
+              <div className="d-flex  align-items-center gap-2 text-muted">
+                <i className="material-icons d-block">info</i>
+                <p className="mb-0">Create a new destination if isn’t listed</p>
+              </div>
+              <button className="btn btn-primary my-2">Add</button>
+            </div>
             {newLocation && (
               <div className="d-flex justify-content-end mt-2">
                 <button className="btn btn-outline-primary" type="button">
@@ -268,58 +320,30 @@ const GeneralSetup = ({ property }) => {
               </div>
             )}
           </div>
-          <CustomInput
-            control={control}
-            name="description"
-            label="Description"
-            placeholder="Enter a description..."
-            isMultiline
-            conditions={{ rows: 3 }}
-          />
-          <div className="row">
+          <div className="row h-100">
             <div className="col-4">
               <FormLabel title="Map Location" />
             </div>
             <div className="col-8">
-              <div className="d-flex justify-content-center align-items-center py-5 border border-primary rounded">
-                Map Location
+              <div className="d-flex justify-content-center align-items-center border border-primary rounded h-100 overflow-hidden">
+                {!!latitude && !!longitude ? (
+                  <MapContainer
+                    center={[latitude, longitude]}
+                    zoom={13}
+                    scrollWheelZoom={true}
+                    style={{ minHeight: '100%', minWidth: '100%' }}>
+                    <TileLayer
+                      // attribution='&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors'
+                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    />
+                    <Marker position={[latitude, longitude]}>
+                      <Popup>{property?.label}</Popup>
+                    </Marker>
+                  </MapContainer>
+                ) : null}
               </div>
             </div>
           </div>
-        </div>
-      </div>
-      <div className="row">
-        <div className="col-6 row">
-          <div className="col-4">
-            <CustomTag
-              count={0}
-              isActive={false}
-              type="Test"
-              // label="Test Tag"
-            />
-          </div>
-          <div className="col-4">
-            <CustomTag
-              count={99}
-              isActive={true}
-              type="Test"
-              label="Test Tag"
-            />
-          </div>
-          <div className="col-4">
-            <CustomTag
-              count={20}
-              isActive={false}
-              type="Test"
-              label="Test Tag"
-            />
-          </div>
-          <CustomImageUpload
-            control={control}
-            name="testImagesUpload"
-            label="Upload Images"
-            nestedKey=""
-          />
         </div>
       </div>
       <div className="d-flex justify-content-end align-items-center mt-5">
@@ -327,6 +351,7 @@ const GeneralSetup = ({ property }) => {
           Submit
         </button>
       </div>
+      <DevTool control={control} placement="top-left" />
     </form>
   );
 };
