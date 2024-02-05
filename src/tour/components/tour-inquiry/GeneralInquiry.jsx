@@ -1,14 +1,14 @@
 import React, { Fragment, useState } from 'react';
-import TourPageTitle from '../common/TourPageTitle';
 import GeneralInquiryList from './GeneralInquiryList';
 import { Button } from 'react-bootstrap';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 export const GeneralInquiry = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu="General Inquiries"
         motherMenu="Tour Inquiry"
         pageContent="General Inquiries"

@@ -95,19 +95,19 @@ const HotelRoutes = [
     element: <TagListPage />
   },
   {
-    path: 'hotel-child-policy',
+    path: '/hotel-child-policy',
     element: <ChildPolicy />
   },
   {
-    path: 'hotel-child-policy-list',
+    path: '/hotel-child-policy-list',
     element: <ChildPolicyList />
   },
   {
-    path: 'hotel-refund-policy',
+    path: '/hotel-refund-policy',
     element: <RefundPolicy />
   },
   {
-    path: 'hotel-refund-policy-list',
+    path: '/hotel-refund-policy-list',
     element: <RefundPolicyList />
   },
   {

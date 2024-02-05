@@ -6,8 +6,7 @@ import {
   ActiveInactive,
   CreateOrBackToList,
   DeleteAction,
-  EditAction,
-  NestedCell
+  EditAction
 } from '../../../shared/components/table/CustomTableActions'
 import { CustomTable } from '../../../shared/components/table/CustomTable'
 import { useGetQuery } from '../../../shared/api/Mutations'
@@ -47,29 +46,32 @@ export const RefundPolicyListComponent = () => {
       header: () => <span>Policy Name</span>
     },
     {
-      key: 'policyDetails',
-      header: () => <span>Policy Type</span>,
-      cell: (props) => <NestedCell props={props} type="policyTypeName" />
+      key: 'refundTypeName',
+      header: () => <span>Refund Type</span>
     },
     {
-      key: 'policyDetails',
-      header: () => <span>Refund Percentage(%)</span>,
-      cell: (props) => <NestedCell props={props} type="refundPercentage" />
+      key: 'policyTypeName',
+      header: () => <span>Policy Type</span>
     },
     {
-      key: 'policyDetails',
-      header: () => <span>Prior Days From</span>,
-      cell: (props) => <NestedCell props={props} type="priorDaysFrom" />
+      key: 'rangeFrom',
+      header: () => <span>Range From</span>
     },
     {
-      key: 'policyDetails',
-      header: () => <span>Prior Days To</span>,
-      cell: (props) => <NestedCell props={props} type="priorDaysTo" />
+      key: 'rangeTo',
+      header: () => <span>Range To</span>
     },
     {
-      key: 'policyDetails',
-      header: () => <span>Max Adjustment Days</span>,
-      cell: (props) => <NestedCell props={props} type="maxAdjustmentDays" />
+      key: 'unit',
+      header: () => <span>Unit</span>
+    },
+    {
+      key: 'refundPercentage',
+      header: () => <span>Refund Percentage</span>
+    },
+    {
+      key: 'penaltyPercentage',
+      header: () => <span>Penalty Percentage</span>
     },
     {
       key: 'isActive',

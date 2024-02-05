@@ -1,11 +1,11 @@
 import React, { Fragment, useState } from 'react';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
 import VisaInquiryCreateMailModal from '../../../visa/components/visa-inquiry/VisaInquiryCreateMailModal';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import { MailAction, EditAction } from '../common/CustomTourTableActions';
 import { createColumnHelper } from '@tanstack/react-table';
-import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import TableCellLargeText from '../common/TableCellLargeText';
+import { TableCellLargeText } from '../../../shared/components/table/CustomTableActions';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 const InquiryHistoryListComponent = ({
   data,
@@ -32,7 +32,7 @@ const InquiryHistoryListComponent = ({
     isLoading: inquiryResponseEmailLoading,
     refetch: inquiryResponseEmailDataRefetch,
     data: inquiryResponseEmailData
-  } = useTourQuery(
+  } = useGetQuery(
     ['inquiryResponseById', emailbodycallingId],
     `/email/getEmailData?id=${emailbodycallingId}&area=TOUR_INQUIRY_RESPONSE`,
 
@@ -141,7 +141,7 @@ const InquiryHistoryListComponent = ({
     <>
       <Fragment>
         {!dataLoading && (
-          <CustomTourTableClient
+          <CustomTable
             columns={InquiryResponseListColumns}
             data={data}
             title="Inquiry History List"

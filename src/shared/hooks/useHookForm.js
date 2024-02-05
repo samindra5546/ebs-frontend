@@ -10,7 +10,10 @@ const useHookForm = ({ schema, defaultValues, ...rest }) => {
   });
 
   const customSetValue = (name, value, options) =>
-    methods.setValue(name, value, { shouldValidate: true, ...options });
+    methods.setValue(name, value, {
+      // shouldValidate: true,
+      ...options
+    });
 
   const onSubmitWrapper = (data, fn) => {
     // Customize the form data before passing it to the original onSubmit
