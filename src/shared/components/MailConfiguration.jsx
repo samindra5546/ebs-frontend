@@ -1,10 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller } from 'react-hook-form';
 import CreatableSelect from 'react-select/creatable';
 import * as yup from 'yup';
-import AppMarkDownEditor from '../../../flight/components/Common/FormComponents/AppMarkDownEditor';
+import useHookForm from '../hooks/useHookForm';
 import CustomModal from './CustomModal';
+import { RichEditor } from '../hook-form-components';
 
 const mailSchema = yup.object().shape({
   toMailAddress: yup
@@ -24,7 +25,7 @@ const MailConfiguration = ({
 }) => {
   // const handleClose = () => setShowModal(false);
 
-  const { control, handleSubmit, setValue } = useForm({
+  const { control, handleSubmit, setValue } = useHookForm({
     defaultValues: {
       toMailAddress: [],
       ccMail: [],
@@ -198,7 +199,7 @@ const MailConfiguration = ({
                         <span className="text-danger">&nbsp;*</span>
                       </label>
                       <div className="col-lg-8">
-                        <AppMarkDownEditor value={value} onChange={onChange} />
+                        <RichEditor value={value} onChange={onChange} />
                         {!!error && (
                           <p className="text-danger m-0">{error?.message}</p>
                         )}
