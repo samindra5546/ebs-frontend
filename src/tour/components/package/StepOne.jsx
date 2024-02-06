@@ -1,18 +1,17 @@
 import FormLabel from '../common/FormLabel';
-import { yupResolver } from '@hookform/resolvers/yup';
 import React from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller } from 'react-hook-form';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
 import { packageStepOneSchema } from './packageSchema';
-
 import {
   CustomInput,
   CustomSelect,
   CustomDatePicker
-} from '../../components/hook-form-components/index';
+} from '../../../shared/hook-form-components/index';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 const StepOne = ({
   nextStep,
@@ -36,9 +35,8 @@ const StepOne = ({
     reset,
     formState: { errors },
     trigger
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(packageStepOneSchema),
+  } = useHookForm({
+    schema: packageStepOneSchema,
     defaultValues: stepOneData
   });
 
@@ -643,4 +641,3 @@ const StepOne = ({
 };
 
 export default StepOne;
-

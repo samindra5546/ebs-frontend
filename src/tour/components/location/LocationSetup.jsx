@@ -3,13 +3,6 @@ import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CustomLoader from '../../../flight/components/SharedLayouts/Loader';
-// import {
-//   useTourPost,
-//   useTourPut,
-//   useTourQuery
-// } from '../../tour-api/tourQueryClient';
-// import { CreateOrBackToList } from '../common/CustomTourTableActions';
-// import TourPageTitle from '../common/TourPageTitle';
 import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
 import locationSetupScheme from './LocationSchema';
@@ -53,9 +46,9 @@ export const LocationSetup = () => {
 
   // location update mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
-    usePutFormData(`/locations/${locationSetupId}`, {
+    usePutFormData({apiEndPoint : `/locations/${locationSetupId}`, options:{
       onSuccess: (data) => {}
-    });
+    }});
 
   const { data: tagIdentifierResponse, refetch } = useGetQuery(
     ['tag_identifier'],
