@@ -1,15 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   CustomCheck,
   CustomInput,
   CustomSelect
 } from '../../../shared/hook-form-components';
-
-import { useForm, useWatch } from 'react-hook-form';
-import { HotelLocationSchema } from './HotelLocationSchema';
-import { yupResolver } from '@hookform/resolvers/yup';
+import { useWatch } from 'react-hook-form';
+import { HotelDestinationSchema } from './HotelDestinationSchema';
 import { useLocation } from 'react-router-dom';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import useHookForm from '../../../shared/hooks/useHookForm';
 import PageTitle from '../../../shared/components/Pagetitle';
 import {
   useGetQuery,
@@ -18,16 +17,17 @@ import {
 } from '../../../shared/api/Mutations';
 import CustomSubmit from '../../../shared/hook-form-components/CustomSubmitComponent';
 
-const LocationSetup = () => {
+const DestinationSetup = () => {
   const { state } = useLocation();
 
   const [locationId, setLocationId] = useState('');
+  const [countryId, setCountryId] = useState('');
   const [currentValue, setCurrentValue] = useState(
     state
       ? state
       : {
           id: '',
-          locationName: '',
+          name: '',
           description: '',
           locationMapLink: '',
           localLanguage: '',
@@ -36,13 +36,13 @@ const LocationSetup = () => {
           longitude: '',
           countryId: '',
           cityId: '',
+          districtOrProvinceOrStateId: '',
           isActive: true
         }
   );
-  const { handleSubmit, control, reset, setValue, getValues } = useForm({
-    mode: 'all',
+  const { handleSubmit, control, reset, setValue, getValues } = useHookForm({
     defaultValues: currentValue,
-    resolver: yupResolver(HotelLocationSchema)
+    schema: HotelDestinationSchema
   });
 
   const countryWatch = useWatch({
@@ -55,12 +55,12 @@ const LocationSetup = () => {
   //country api
   const { data: countryResponse } = useGetQuery(
     ['country'],
-    `/location/countryDropdown`
+    `/destination/countryDropdown`
   );
 
-  // location create mutation
-  const { mutate: locationCreateMutate, isLoading: locationSaveLoading } =
-    usePostMutation('/location', {
+  // destination create mutation
+  const { mutate: destinationCreateMutate, isLoading: destinationSaveLoading } =
+    usePostMutation('/destination', {
       onSuccess: (response) => {
         setLocationId(response?.data?.data);
         setValue('id', response?.data?.data);
@@ -68,20 +68,20 @@ const LocationSetup = () => {
       }
     });
 
-  // location upfate mutation
-  const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
-    usePutMutation(`/location`, {
+  // destination update mutation
+  const { mutate: destinationUpdateMutate, isLoading: locationUpdateLoading } =
+    usePutMutation(`/destination`, {
       onSuccess: () => {
         setCurrentValue(getValues());
       }
     });
 
   //city api
-  const { data: cityResponse, isLoading: cityIsLoading } = useGetQuery(
-    [`city `],
-    `/location/cityDropdown`,
+  const { data: cityResponse} = useGetQuery(
+    [`city + ${countryId}`],
+    `/destination/cityDropdown`,
     {
-      enabled: !!countryWatch,
+      enabled: !!countryId || !!state?.countryId,
       select: (data) =>
         data?.map((item) => ({
           label: item?.name,
@@ -92,40 +92,58 @@ const LocationSetup = () => {
       countryId: countryWatch
     }
   );
+  //state or province api
+  const { data: stateProvinceData } =
+    useGetQuery(
+      [`stateorProvince + ${countryId}`],
+      `/propertyState/dropdown`,
+      {
+        enabled: !!countryId || !!state?.countryId
+        // select: (data) =>
+        //   data?.map((item) => ({
+        //     label: item?.name,
+        //     value: item?.id
+        //   }))
+      },
+      {
+        countryId: countryWatch
+      }
+    );
 
   const handleCountryChange = (e, handler) => {
+    setCountryId(e.target.value);
     setValue('cityId', '');
     handler(e);
   };
 
   //onSubmit
   const onSubmit = (value) => {
-    value.id ? locationUpdateMutate(value) : locationCreateMutate(value);
+    value.id ? destinationUpdateMutate(value) : destinationCreateMutate(value);
   };
 
   return (
     <div>
       <PageTitle
-        activeMenu={'Hotel Location Setup'}
-        motherMenu="Hotel Location"
-        pageContent={'Hotel Location Setup : Hotel Location'}
+        activeMenu={'Hotel Destination Setup'}
+        motherMenu="Hotel Destination"
+        pageContent={'Hotel Destination Setup : Hotel destination'}
         // isBack
       />
-      <CreateOrBackToList path={'/hotel-location-List'} type="list" />
+      <CreateOrBackToList path={'/hotel-destination-list'} type="list" />
       <form id="hotelLocationForm" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
           <div className="card-header">
-            <h4 className="fw-bold">Hotel Location Setup</h4>
+            <h4 className="fw-bold">Hotel Destination Setup</h4>
           </div>
           <div className="card-body">
             <div className="row mb-3">
               <div className="col-xl-6 mb-sm-3">
                 <CustomInput
                   isRequired
-                  name="locationName"
+                  name="name"
                   control={control}
-                  label="Location Name"
-                  placeholder="Write Location Name"
+                  label="Destination Name"
+                  placeholder="Write destination Name"
                 />
               </div>
               <div className="col-xl-6 mb-sm-3">
@@ -133,7 +151,53 @@ const LocationSetup = () => {
                   name="description"
                   control={control}
                   label="Description"
-                  placeholder="Write Hotel Location Description"
+                  placeholder="Write Hotel destination Description"
+                />
+              </div>
+            </div>
+            <div className="row mb-3">
+              <div className="col-xl-6 mb-sm-3">
+                <CustomSelect
+                  isRequired
+                  name="countryId"
+                  control={control}
+                  label="Destination Country"
+                  placeholder="Select destination Country"
+                  options={countryResponse?.map((item) => ({
+                    label: item?.name,
+                    value: item?.id
+                  }))}
+                  handleChange={handleCountryChange}
+                />
+              </div>
+              <div className="col-xl-6 mb-sm-3">
+                <CustomSelect
+                  isRequired
+                  name="cityId"
+                  control={control}
+                  label="City"
+                  placeholder="Select destination City"
+                  options={cityResponse}
+                />
+              </div>
+            </div>
+            <div className="row mb-3">
+              <div className="col-xl-6 mb-sm-3">
+                <CustomInput
+                  isRequired
+                  name="locationMapLink"
+                  control={control}
+                  label="Destination Map Link"
+                  placeholder="Put destination Map Link Here"
+                />
+              </div>
+              <div className="col-xl-6 mb-sm-3">
+                <CustomSelect
+                  name="districtOrProvinceOrStateId"
+                  options={stateProvinceData}
+                  control={control}
+                  label="District/Province/State"
+                  placeholder="Select District/Province"
                 />
               </div>
             </div>
@@ -158,25 +222,6 @@ const LocationSetup = () => {
             <div className="row mb-3">
               <div className="col-xl-6 mb-sm-3">
                 <CustomInput
-                  isRequired
-                  name="locationMapLink"
-                  control={control}
-                  label="Location Map Link"
-                  placeholder="Put Location Map Link Here"
-                />
-              </div>
-              <div className="col-xl-6 mb-sm-3">
-                <CustomInput
-                  placeholder="Enter Local Currency"
-                  name="localCurrency"
-                  control={control}
-                  label="Local Currency"
-                />
-              </div>
-            </div>
-            <div className="row mb-3">
-              <div className="col-xl-6 mb-sm-3">
-                <CustomInput
                   placeholder="Enter Language"
                   name="localLanguage"
                   control={control}
@@ -194,31 +239,13 @@ const LocationSetup = () => {
             </div>
             <div className="row mb-3">
               <div className="col-xl-6 mb-sm-3">
-                <CustomSelect
-                  isRequired
-                  name="countryId"
+                <CustomInput
+                  placeholder="Enter Local Currency"
+                  name="localCurrency"
                   control={control}
-                  label="Location Country"
-                  placeholder="Select Location Country"
-                  options={countryResponse?.map((item) => ({
-                    label: item?.name,
-                    value: item?.id
-                  }))}
-                  handleChange={handleCountryChange}
+                  label="Local Currency"
                 />
               </div>
-              <div className="col-xl-6 mb-sm-3">
-                <CustomSelect
-                  isRequired
-                  name="cityId"
-                  control={control}
-                  label="City"
-                  placeholder="Select Location City"
-                  options={cityResponse}
-                />
-              </div>
-            </div>
-            <div className="row mb-3">
               <div className="col-xl-6">
                 <CustomCheck
                   defaultValue={true}
@@ -241,7 +268,7 @@ const LocationSetup = () => {
         <div className="">
           <CustomSubmit
             updateMood={!!state || !!locationId}
-            loading={locationUpdateLoading || locationSaveLoading}
+            loading={locationUpdateLoading || destinationSaveLoading}
             onReset={() => reset(currentValue)}
           />
         </div>
@@ -250,4 +277,4 @@ const LocationSetup = () => {
   );
 };
 
-export default LocationSetup;
+export default DestinationSetup;
