@@ -110,7 +110,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
               {transactionDetails?.length === 0 ? (
                 <AccTableEmptyMessage />
               ) : (
-                transactionDetails?.map((item = {}, index) => {
+                transactionDetails?.map((item = {}) => {
                   return (
                     <>
                       <tr key={item.serialNo}>
