@@ -1,6 +1,10 @@
 import * as yup from 'yup';
 
-export const generalSetupDefault = {};
+export const generalSetupDefault = {
+  latitude: 51.505,
+  longitude: -0.09,
+  nearby: [{}]
+};
 
 export const generalSetupSchema = yup.object().shape({
   name: yup.string().required('Property name is required'),
@@ -9,7 +13,8 @@ export const generalSetupSchema = yup.object().shape({
     .transform((val, orig) => (orig == '' ? 0 : val))
     .typeError('Property type is required')
     .required('Property type is required'),
-  locationId: yup.mixed().required('Location is required'),
+  // locationId: yup.mixed().required('Location is required'),
+  locationId: yup.mixed().optional(),
   countryId: yup
     .number()
     .transform((val, orig) => (orig == '' ? 0 : val))
