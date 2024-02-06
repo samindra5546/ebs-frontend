@@ -20,12 +20,12 @@ const MenuProvider = ({ children }) => {
   const [activeMenu, setActiveMenu] = useState();
   const [activeSubmenu, setActiveSubmenu] = useState('');
   const { pathname } = useLocation();
-  const { getRoleMenuByPath } = useUserContext();
+  const { getAuthorizedMenuByPath } = useUserContext();
 
-  const roleMenu = getRoleMenuByPath(pathname);
-  const roleMenuModuleId = `${roleMenu?.moduleId ?? ''}`;
-  const roleMenuSubmoduleId = `${roleMenu?.submoduleId ?? ''}`;
-  const roleMenuParentId = `${roleMenu?.parentId ?? ''}`;
+  const authorizedMenu = getAuthorizedMenuByPath(pathname);
+  const authorizedMenuModuleId = `${authorizedMenu?.moduleId ?? ''}`;
+  const authorizedMenuSubmoduleId = `${authorizedMenu?.submoduleId ?? ''}`;
+  const authorizedMenuParentId = `${authorizedMenu?.parentId ?? ''}`;
 
   const handleModuleIdChange = (id) => {
     setModuleId(id);
@@ -47,8 +47,8 @@ const MenuProvider = ({ children }) => {
     setLocalActiveSubMenu(status);
   };
 
-  if (roleMenuModuleId && roleMenuModuleId !== moduleId) {
-    handleModuleIdChange(roleMenuModuleId);
+  if (authorizedMenuModuleId && authorizedMenuModuleId !== moduleId) {
+    handleModuleIdChange(authorizedMenuModuleId);
   }
 
   // get module data by user
@@ -79,10 +79,10 @@ const MenuProvider = ({ children }) => {
         const localServiceId = getLocalServiceId();
         if (service?.data?.length) {
           const foundService = service.data.find(
-            ({ id = '' }) => `${id}` === roleMenuSubmoduleId
+            ({ id = '' }) => `${id}` === authorizedMenuSubmoduleId
           );
           foundService
-            ? handleServiceIdChange(roleMenuSubmoduleId)
+            ? handleServiceIdChange(authorizedMenuSubmoduleId)
             : !serviceId && localServiceId
               ? setServiceId(localServiceId)
               : handleServiceIdChange(service.data[0].id);
@@ -101,10 +101,10 @@ const MenuProvider = ({ children }) => {
         const localActiveMenu = getLocalActiveMenu();
         if (menuData?.data?.length) {
           const foundMenu = menuData.data.some(
-            ({ id = '' }) => `${id}` === roleMenuParentId
+            ({ id = '' }) => `${id}` === authorizedMenuParentId
           );
           foundMenu
-            ? handleActiveMenuChange(roleMenuParentId)
+            ? handleActiveMenuChange(authorizedMenuParentId)
             : !activeMenu && localActiveMenu
               ? setActiveMenu(localActiveMenu)
               : handleActiveMenuChange(menuData.data[0].id);

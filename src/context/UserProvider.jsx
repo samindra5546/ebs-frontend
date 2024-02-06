@@ -16,8 +16,8 @@ const UserProvider = ({ children }) => {
   });
 
   const {
-    data: { data: { data: roleWiseMenus = [] } = {} } = {},
-    isLoading: roleWiseMenuLoading
+    data: { data: { data: authorizedMenus = [] } = {} } = {},
+    isLoading: authorizedMenusLoading
   } = useQuery(
     ['userRole', userData?.roleId],
     () =>
@@ -30,24 +30,24 @@ const UserProvider = ({ children }) => {
   );
 
   const isActionValidForUser = (pathname) => {
-    if (!pathname || pathname === '/') {
+    if (!pathname || pathname === '/' || !authorizedMenus?.length) {
       return true;
     }
 
     const pathParts = pathname.split('/').filter(Boolean);
     if (pathParts.length > 0) {
       const actionPath = pathParts[0];
-      return roleWiseMenus.some((item) => item.action === actionPath);
+      return authorizedMenus.some((item) => item.action === actionPath);
     } else {
       return true;
     }
   };
 
-  const getRoleMenuByPath = (pathname) => {
+  const getAuthorizedMenuByPath = (pathname) => {
     const pathParts = pathname.split('/').filter(Boolean);
     if (pathParts[0]) {
       const actionPath = pathParts[0];
-      return roleWiseMenus.find((item) => item.action === actionPath);
+      return authorizedMenus.find((item) => item.action === actionPath);
     } else {
       return null;
     }
@@ -56,7 +56,7 @@ const UserProvider = ({ children }) => {
   const userContextValues = {
     // states
     userData,
-    userLoading: userLoading && roleWiseMenuLoading,
+    userLoading: userLoading && authorizedMenusLoading,
     userFound: Boolean(!userLoading && !!userData?.id),
     isPasswordUpdatedByUser: Boolean(
       !userLoading && !!userData?.isPasswordUpdatedByUser
@@ -65,7 +65,7 @@ const UserProvider = ({ children }) => {
     // methods
     userRefetch,
     isActionValidForUser,
-    getRoleMenuByPath
+    getAuthorizedMenuByPath
   };
 
   return (
