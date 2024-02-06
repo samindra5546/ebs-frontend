@@ -3,7 +3,6 @@ import React, { createContext, useContext, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   getLocalActiveMenu,
-  getLocalActiveSubMenu,
   getLocalModuleId,
   getLocalServiceId,
   setLocalActiveMenu,
@@ -18,8 +17,8 @@ const MenuContext = createContext();
 const MenuProvider = ({ children }) => {
   const [moduleId, setModuleId] = useState();
   const [serviceId, setServiceId] = useState();
-  const [activeMenu, setActiveMenu] = useState(getLocalActiveMenu());
-  const [activeSubmenu, setActiveSubmenu] = useState(getLocalActiveSubMenu());
+  const [activeMenu, setActiveMenu] = useState();
+  const [activeSubmenu, setActiveSubmenu] = useState('');
   const { pathname } = useLocation();
   const { getRoleMenuByPath } = useUserContext();
 
@@ -39,22 +38,14 @@ const MenuProvider = ({ children }) => {
   };
 
   const handleActiveMenuChange = (status) => {
-    let activeStatus = activeMenu === status ? '' : status;
-    setActiveMenu(activeStatus);
-    setLocalActiveMenu(activeStatus);
+    setActiveMenu((activeMenu) => (activeMenu === status ? '' : status));
+    setLocalActiveMenu(status);
   };
 
   const handleActiveSubmenuChange = (status) => {
-    let activeStatus = activeSubmenu === status ? '' : status;
-    setActiveSubmenu(activeStatus);
-    setLocalActiveSubMenu(activeStatus);
+    setActiveSubmenu((activeMenu) => (activeMenu === status ? '' : status));
+    setLocalActiveSubMenu(status);
   };
-
-  console.log({
-    roleMenuModuleId,
-    roleMenuSubmoduleId,
-    roleMenuParentId
-  });
 
   if (roleMenuModuleId && roleMenuModuleId !== moduleId) {
     handleModuleIdChange(roleMenuModuleId);
@@ -106,11 +97,16 @@ const MenuProvider = ({ children }) => {
       enabled: Boolean(serviceId),
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
-      onSuccess: (menu) => {
-        const exist = menu?.data?.find((item) => item?.id === activeMenu);
-        if (!exist) {
-          handleActiveMenuChange(menu?.data[0]?.id);
-          handleActiveSubmenuChange('');
+      onSuccess: (menuData) => {
+        if (
+          activeMenu !== roleMenuParentId &&
+          menuData?.data?.some(({ id = '' }) => `${id}` === roleMenuParentId)
+        ) {
+          handleActiveMenuChange(roleMenuParentId);
+        } else if (!activeMenu && !!getLocalActiveMenu()) {
+          setActiveMenu(getLocalActiveMenu());
+        } else if (menuData?.data?.length) {
+          handleActiveMenuChange(menuData?.data[0]?.id);
         }
       }
     }
