@@ -59,11 +59,10 @@ const MenuProvider = ({ children }) => {
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       onSuccess: (module) => {
-        if (!moduleId && !!getLocalModuleId()) {
-          setModuleId(getLocalModuleId());
-        } else if (module?.data?.length) {
-          handleModuleIdChange(module?.data[0]?.id);
-        }
+        const localModuleId = getLocalModuleId();
+        !moduleId && localModuleId
+          ? setModuleId(localModuleId)
+          : module?.data?.length && handleModuleIdChange(module.data[0].id);
       },
       refetchOnMount: true
     }
@@ -77,15 +76,16 @@ const MenuProvider = ({ children }) => {
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       onSuccess: (service) => {
-        if (
-          serviceId !== roleMenuSubmoduleId &&
-          service?.data?.some(({ id = '' }) => `${id}` === roleMenuSubmoduleId)
-        ) {
-          handleServiceIdChange(roleMenuSubmoduleId);
-        } else if (!serviceId && !!getLocalServiceId()) {
-          setServiceId(getLocalServiceId());
-        } else if (service?.data?.length) {
-          handleServiceIdChange(service?.data[0]?.id);
+        const localServiceId = getLocalServiceId();
+        if (service?.data?.length) {
+          const foundService = service.data.find(
+            ({ id = '' }) => `${id}` === roleMenuSubmoduleId
+          );
+          foundService
+            ? handleServiceIdChange(roleMenuSubmoduleId)
+            : !serviceId && localServiceId
+              ? setServiceId(localServiceId)
+              : handleServiceIdChange(service.data[0].id);
         }
       }
     }
@@ -98,15 +98,16 @@ const MenuProvider = ({ children }) => {
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       onSuccess: (menuData) => {
-        if (
-          activeMenu !== roleMenuParentId &&
-          menuData?.data?.some(({ id = '' }) => `${id}` === roleMenuParentId)
-        ) {
-          handleActiveMenuChange(roleMenuParentId);
-        } else if (!activeMenu && !!getLocalActiveMenu()) {
-          setActiveMenu(getLocalActiveMenu());
-        } else if (menuData?.data?.length) {
-          handleActiveMenuChange(menuData?.data[0]?.id);
+        const localActiveMenu = getLocalActiveMenu();
+        if (menuData?.data?.length) {
+          const foundMenu = menuData.data.some(
+            ({ id = '' }) => `${id}` === roleMenuParentId
+          );
+          foundMenu
+            ? handleActiveMenuChange(roleMenuParentId)
+            : !activeMenu && localActiveMenu
+              ? setActiveMenu(localActiveMenu)
+              : handleActiveMenuChange(menuData.data[0].id);
         }
       }
     }
