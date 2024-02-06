@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { createContext, useContext, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   getLocalActiveMenu,
   getLocalActiveSubMenu,
@@ -10,6 +11,7 @@ import {
   setLocalModuleId,
   setLocalServiceId
 } from '../utilities/localStorage';
+import { useUserContext } from './UserProvider';
 
 const MenuContext = createContext();
 
@@ -18,6 +20,13 @@ const MenuProvider = ({ children }) => {
   const [serviceId, setServiceId] = useState();
   const [activeMenu, setActiveMenu] = useState(getLocalActiveMenu());
   const [activeSubmenu, setActiveSubmenu] = useState(getLocalActiveSubMenu());
+  const { pathname } = useLocation();
+  const { getRoleMenuByPath } = useUserContext();
+
+  const roleMenu = getRoleMenuByPath(pathname);
+  const roleMenuModuleId = `${roleMenu?.moduleId ?? ''}`;
+  const roleMenuSubmoduleId = `${roleMenu?.submoduleId ?? ''}`;
+  const roleMenuParentId = `${roleMenu?.parentId ?? ''}`;
 
   const handleModuleIdChange = (id) => {
     setModuleId(id);
@@ -40,6 +49,16 @@ const MenuProvider = ({ children }) => {
     setActiveSubmenu(activeStatus);
     setLocalActiveSubMenu(activeStatus);
   };
+
+  console.log({
+    roleMenuModuleId,
+    roleMenuSubmoduleId,
+    roleMenuParentId
+  });
+
+  if (roleMenuModuleId && roleMenuModuleId !== moduleId) {
+    handleModuleIdChange(roleMenuModuleId);
+  }
 
   // get module data by user
   const { data: { data: moduleData = [] } = {} } = useQuery(
@@ -67,7 +86,12 @@ const MenuProvider = ({ children }) => {
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       onSuccess: (service) => {
-        if (!serviceId && !!getLocalServiceId()) {
+        if (
+          serviceId !== roleMenuSubmoduleId &&
+          service?.data?.some(({ id = '' }) => `${id}` === roleMenuSubmoduleId)
+        ) {
+          handleServiceIdChange(roleMenuSubmoduleId);
+        } else if (!serviceId && !!getLocalServiceId()) {
           setServiceId(getLocalServiceId());
         } else if (service?.data?.length) {
           handleServiceIdChange(service?.data[0]?.id);

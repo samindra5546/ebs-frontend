@@ -11,6 +11,7 @@ import SimpleFormBuilder from '../../../../common/components/FormComponents/Simp
 import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
 import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import { useUserContext } from '../../../../context/UserProvider';
 import { scrollToForm } from '../../../../utilities/helperUtils';
 import { validateEmail } from '../../../../utilities/validationUtils';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
@@ -25,7 +26,7 @@ import { notifyError } from '../../SharedLayouts/Toaster';
 
 const Users = () => {
   const [userId, setUserId] = useState('');
-
+  const { userData, userRefetch } = useUserContext();
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   //getting all users data
@@ -54,46 +55,29 @@ const Users = () => {
       }
     }
   );
-
-  //user create validation schema
-  let rolesData = roles?.map((item = {}) => `${item?.id}`);
-
-  const user_create_schema = yup
+  const userSchema = yup
     .object({
       userName: yup
         .string()
         .trim()
         .required('Name is required')
         .max(200, 'Name should be less than 200 characters'),
+      email: validateEmail()
+        .required('Email is required')
+        .max(200, 'Email should be less than 200 characters'),
       password: yup
         .string()
         .trim()
-        .required('Password is required')
-        .max(200, 'Password should be less than 200 characters'),
-      email: validateEmail()
-        .required('Email is required')
-        .max(200, 'Email should be less than 200 characters'),
+        .when('$checkIfUpdating', (_, schema) =>
+          !userId
+            ? schema
+                .required('Password is required')
+                .max(200, 'Password should be less than 200 characters')
+            : schema.notRequired()
+        ),
       roleId: yup
-        .mixed()
-        .oneOf(rolesData ?? [], 'Choose a Role')
-        .required()
-    })
-    .required();
-
-  //user update validation schema
-  const user_update_schema = yup
-    .object({
-      userName: yup
-        .string()
-        .trim()
-        .required('Name is required')
-        .max(200, 'Name should be less than 200 characters'),
-      email: validateEmail()
-        .required('Email is required')
-        .max(200, 'Email should be less than 200 characters'),
-      roleId: yup
-        .mixed()
-        .oneOf(rolesData ?? [], 'Choose a Role')
+        .number()
+        .transform((p, o) => (o === '' ? null : p))
         .required()
     })
     .required();
@@ -110,10 +94,14 @@ const Users = () => {
   const { mutate: userUpdateMutate, isLoading: userUpdateLoading } =
     useFlightUpdate({
       endpoint: '/api/User/Update',
-      onSuccess: () => {
+      onSuccess: ({ data }) => {
         setUserId('');
         refetch();
         reset();
+
+        if (data?.data && userData?.id === data?.data?.id) {
+          userRefetch();
+        }
       }
     });
 
@@ -130,7 +118,7 @@ const Users = () => {
   // user submit form
   const { handleSubmit, setFocus, setValue, reset, control } = useForm({
     mode: 'all',
-    resolver: yupResolver(userId ? user_update_schema : user_create_schema)
+    resolver: yupResolver(userSchema)
   });
 
   const onSubmit = (data) => {
