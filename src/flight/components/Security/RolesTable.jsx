@@ -17,6 +17,7 @@ const RolesTable = ({
   size,
   refetch,
   reset,
+  roleId: roleIdFromParent,
   setRoleId: setRoleIdFromParent
 }) => {
   const [roleId, setRoleId] = useState('');
@@ -84,8 +85,9 @@ const RolesTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         <button
                           onClick={() => updateHandler(item)}
-                          className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
+                          className="btn btn-primary shadow btn-xs sharp me-1"
+                          disabled={item?.id === roleIdFromParent}>
+                          <i className="fas fa-edit"></i>
                         </button>
                         {roleDeleteLoading && roleId === role_id ? (
                           <Loader roleDeleteLoading />

@@ -22,8 +22,8 @@ import TicketPNRSearchForm from './TicketPNRSearchForm';
 const TicketImportByPNR = () => {
   const [searchBody, setSearchBody] = useState({});
   const { pathname } = useLocation();
+  const { bookingId = '', parentMenu = '' } = useParams();
   const navigate = useNavigate();
-  const { bookingId = '' } = useParams();
 
   const pathSegments = pathname.split('/');
   const lastPath = pathSegments[pathSegments?.length - 1];
@@ -64,10 +64,27 @@ const TicketImportByPNR = () => {
   const ticketImportSchema = yup.object({
     bookingCode: yup.string().required('Booking Code is required'),
     ticketStatus: yup.string().required('Ticket Status is required'),
-    ticketIssueDate: validateDate().required('Ticket Issue Date is required'),
+    ticketIssueDate: validateDate()
+      .required('Ticket Issue Date is required')
+      .max(getCurrentDateTime(), 'Must be less than current date time'),
     supplierPNR: yup.string().required('Supplier PNR is required'),
     airlinePNR: yup.string().required('Airline PNR is required'),
     tripTypeId: yup.number().typeError('Trip Type is required'),
+    invoiceIds: yup
+      .array()
+      .when('$checkIfReissue', (_, schema) =>
+        isReissue && !ticketInfo?.isDraftData
+          ? schema.min(1, 'Invoice IDs are required')
+          : schema.notRequired()
+      )
+      .transform((p) => p?.map((item) => item?.id))
+      .test({
+        name: 'defaultInvoiceCannotCoExistWithOtherInvoices',
+        message: 'Default invoice cannot co-exist with other invoices',
+        test: (value) => {
+          return !(value?.includes(0) && value?.length > 1);
+        }
+      }),
     passengerDetails: yup
       .array()
       .of(
@@ -107,7 +124,14 @@ const TicketImportByPNR = () => {
           originAirportId: yup.number().typeError('Origin Airport is required'),
           destinationAirportId: yup
             .number()
-            .typeError('Destination Airport is required'),
+            .typeError('Destination Airport is required')
+            .test({
+              name: 'different-airport',
+              message: 'Must be different from Origin Airport',
+              test: (value, ctx) => {
+                return `${value}` !== `${ctx.parent.originAirportId}`;
+              }
+            }),
           depatureDate: validateDate()
             .required('Departure Date is required')
             .min(
@@ -185,6 +209,7 @@ const TicketImportByPNR = () => {
     setValue('tripTypeId', data?.tripTypeId);
     setValue('passengerDetails', data?.passengerDetails);
     setValue('flightDetails', data?.flightDetails);
+    setValue('invoiceIds', []);
   };
   //#endregion
 
@@ -196,16 +221,8 @@ const TicketImportByPNR = () => {
           ? 'TicketStatusUpdateForReIssue'
           : 'TicketStatusUpdateForIssue'
       }`,
-      onSuccess: ({ data }) => {
-        console.log(data?.data?.bookingId);
-        navigate(
-          `/${
-            isReissue ? 'reissued-tickets' : 'manually-issued-tickets'
-          }/invoice-registry/${data?.data?.bookingId}`,
-          {
-            replace: true
-          }
-        );
+      onSuccess: () => {
+        navigate(`/${parentMenu}`, { replace: true });
       }
     });
 

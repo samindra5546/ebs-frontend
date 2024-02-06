@@ -4,10 +4,9 @@ import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 
-import moment from 'moment';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
-import { validateDate } from '../../../../utilities/validationUtils';
+import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
@@ -104,10 +103,6 @@ const bookingRestrictionSchema = yup.object().shape({
         ? schema.min(1, 'Destination Countries are required')
         : schema.notRequired()
     ),
-  validFrom: validateDate().required('Valid From is required'),
-  validTo: validateDate()
-    .required('Valid To is required')
-    .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
   isActive: yup.boolean().required('isActive is required'),
   remarks: yup.string()
 });
@@ -133,11 +128,6 @@ const BookingRestrictions = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
-    mode: 'all',
-    resolver: yupResolver(bookingRestrictionSchema)
-  });
-
   const {
     refetch: refetchAllRestrictions,
     isLoading: isAllBookingRestrictionsLoading,
@@ -160,6 +150,17 @@ const BookingRestrictions = () => {
       cacheTime: 0
     }
   );
+
+  const bookingRestrictionSchemaWithDate =
+    validAndActivationValidationSchemaInject(
+      bookingRestrictionSchema,
+      bookingRestrictionForUpdate
+    );
+
+  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
+    mode: 'all',
+    resolver: yupResolver(bookingRestrictionSchemaWithDate)
+  });
 
   const setFormValues = () => {
     setActiveFields({
@@ -222,14 +223,9 @@ const BookingRestrictions = () => {
       }
     );
 
-  const handleFormSubmit = ({ validFrom, validTo, ...restData }) => {
-    const payload = {
-      ...restData,
-      validFrom: moment(validFrom).format('YYYY-MM-DDTHH:mm'),
-      validTo: moment(validTo).format('YYYY-MM-DDTHH:mm')
-    };
-
+  const handleFormSubmit = (payload) => {
     if (bookingRestrictionForUpdate?.id) {
+      payload['id'] = bookingRestrictionForUpdate?.id;
       restrictionUpdate(payload);
     } else {
       restrictionSubmission(payload);
@@ -357,6 +353,7 @@ const BookingRestrictions = () => {
               setSize={setSize}
               updateHandler={(id) => setBookingRestrictionUpdateId(id)}
               refetch={refetchAllRestrictions}
+              bookingRestrictionUpdateId={bookingRestrictionUpdateId}
             />
           </div>
         </div>

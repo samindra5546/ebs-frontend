@@ -145,14 +145,14 @@ const PaymentMethodCardInformationTable = ({
                         <button
                           disabled={Boolean(isDefault)}
                           onClick={() => defaultHandler(id)}
-                          className="btn btn-warning shadow btn-xs sharp me-1"
+                          className="btn btn-primary shadow btn-xs sharp me-1"
                           title="Set as Default">
                           <i className="fa-solid fa-gear"></i>
                         </button>
                         <button
                           onClick={() => setCardInfoIdFromParent(id)}
                           className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-pencil-alt"></i>
+                          <i className="fas fa-edit"></i>
                         </button>
                         {deleteLoading && paymentMethodCardInfoId === id ? (
                           <Loader deleteLoading />

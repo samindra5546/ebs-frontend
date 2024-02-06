@@ -10,7 +10,8 @@ const DynamicMarkupTable = ({
   dataLoading,
   page,
   size,
-  updateHandler
+  updateHandler,
+  markupForUpdateId
 }) => {
   return (
     <Fragment>
@@ -69,8 +70,9 @@ const DynamicMarkupTable = ({
                     <div className="d-flex gap-1 justify-content-center">
                       <button
                         onClick={() => updateHandler(markup?.id)}
-                        className="btn btn-primary shadow btn-xs sharp me-1">
-                        <i className="fas fa-pencil-alt"></i>
+                        className="btn btn-primary shadow btn-xs sharp me-1"
+                        disabled={markupForUpdateId === markup?.id}>
+                        <i className="fas fa-edit"></i>
                       </button>
                     </div>
                   </td>

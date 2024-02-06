@@ -1,12 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
-import { validateDate } from '../../../../utilities/validationUtils';
+import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
@@ -136,10 +135,6 @@ const dynamicMarkupSchema = yup.object().shape({
         return true;
       }
     ),
-  validFrom: validateDate().required('Valid From is required'),
-  validTo: validateDate()
-    .required('Valid To is required')
-    .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
   isActive: yup.boolean().required('isActive is required'),
   remarks: yup.string()
 });
@@ -164,11 +159,6 @@ const DynamicMarkup = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
-    mode: 'all',
-    resolver: yupResolver(dynamicMarkupSchema)
-  });
-
   const {
     refetch: refetchAllDynamicMarkups,
     isLoading: isAllDynamicMarkupsLoading,
@@ -190,6 +180,17 @@ const DynamicMarkup = () => {
       enabled: !!markupForUpdateId
     }
   );
+
+  const dynamicDiscountSchemaWithDates =
+    validAndActivationValidationSchemaInject(
+      dynamicMarkupSchema,
+      dynamicMarkupForUpdate
+    );
+
+  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
+    mode: 'all',
+    resolver: yupResolver(dynamicDiscountSchemaWithDates)
+  });
 
   const setFormValues = () => {
     setActiveFields({
@@ -247,14 +248,9 @@ const DynamicMarkup = () => {
     }
   );
 
-  const handleFormSubmit = ({ validFrom, validTo, ...restData }) => {
-    const payload = {
-      ...restData,
-      validFrom: moment(validFrom).format('YYYY-MM-DDTHH:mm'),
-      validTo: moment(validTo).format('YYYY-MM-DDTHH:mm')
-    };
-
-    if (markupForUpdateId) {
+  const handleFormSubmit = (payload) => {
+    if (dynamicMarkupForUpdate?.id) {
+      payload['id'] = dynamicMarkupForUpdate?.id;
       markupUpdate(payload);
     } else {
       markupSubmission(payload);
@@ -379,6 +375,7 @@ const DynamicMarkup = () => {
                 reset();
               }}
               refetch={refetchAllDynamicMarkups}
+              markupForUpdateId={markupForUpdateId}
             />
           </div>
         </div>

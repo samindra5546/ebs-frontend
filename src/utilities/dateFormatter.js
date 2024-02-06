@@ -1,14 +1,16 @@
 import moment from 'moment';
 
 export const dateFormatter = (date) => {
-  return date && moment(date).format('DD MMM, YYYY');
+  return !!date && moment(date).format('DD MMM, YYYY');
 };
 
 export const timeFormatter = (date) => {
-  return date && moment(date?.slice(0, 19)).format('HH:mm');
+  return !!date && moment(date?.slice(0, 19)).format('HH:mm');
 };
 
 export const prettyDateTime = (date, descriptive = false) => {
+  if (!date) return '';
+
   // expects incoming date in this format: 2023-08-31 15:30:00
   const momentDate = moment(date?.slice(0, 19));
 
@@ -41,9 +43,13 @@ export const toDateTime = moment().format('YYYY-MM-DDT23:59:59');
 
 export const formatDatewithMonth = (date) => {
   if (!date) return '';
-
+  
   // Use the desired format string to format the date
   return moment(date).format('DD MMM, YYYY');
+};
+
+export const reportDateFormatter = (date) => {
+  return !!date && moment(date).format('DD MMM YYYY');
 };
 
 export const formatDatewithTime = (date) => {

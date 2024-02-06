@@ -143,7 +143,8 @@ const CurrencyConversion = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {singleCurrencyCon?.id ? 'Update' : 'Add'} Currency Conversion
+                {singleCurrencyCon?.id ? 'Update' : 'Create'} Currency
+                Conversion
               </h4>
             </div>
             <div className="card-body">

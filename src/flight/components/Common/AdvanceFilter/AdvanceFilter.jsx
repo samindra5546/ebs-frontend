@@ -6,7 +6,11 @@ import { Controller, useForm } from 'react-hook-form';
 import { DatePicker } from 'rsuite';
 import * as yup from 'yup';
 
-const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
+const AdvanceFilter = ({
+  show,
+  setAdvanceSearchQuery,
+  isBookingStatus = false
+}) => {
   //.........getting Flight Type data.........//
   const { data: { data: flightTypesData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForFlightTypes'
@@ -20,6 +24,9 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
   const { data: { data: platFormTypesData = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForPlatformTypes'
   ]);
+  const { data: { data: bookingStatusData = [] } = {} } = useQuery([
+    '/api/CommonDropdown/GetDropdownForBookingStatus'
+  ]);
 
   const filter_schema = yup.object({
     SupplierId: yup.string().trim(),
@@ -30,7 +37,7 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
   });
 
   //  Hook form for  validation  and  form  handling //
-  const { register, handleSubmit, reset, control, watch, formState } = useForm({
+  const { register, handleSubmit, reset, control } = useForm({
     mode: 'all',
     resolver: yupResolver(filter_schema)
   });
@@ -41,9 +48,8 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
-    if (searchQuery) {
-      setAdvanceSearchQuery(searchQuery);
-    }
+
+    setAdvanceSearchQuery(searchQuery);
   };
 
   return (
@@ -64,11 +70,6 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                         Booking From Date
                       </label>
                       <div className="col-lg-12">
-                        {/* <DatePickerController
-                          control={control}
-                          id="BookingStartDate"
-                          name={"BookingStartDate"}
-                        /> */}
                         <Controller
                           name={'BookingStartDate'}
                           control={control}
@@ -86,7 +87,7 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                                   size="lg"
                                   editable={false}
                                   placeholder="DD MMM, YYYY - HH:MM"
-                                  classPrefix="date-picker"
+                                  classPrefix="custom-date-picker"
                                   format={'dd MMM, yyyy - HH:mm'}
                                   value={
                                     dateValue.isValid()
@@ -136,7 +137,7 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                                   size="lg"
                                   editable={false}
                                   placeholder="DD MMM, YYYY - HH:MM"
-                                  classPrefix="date-picker"
+                                  classPrefix="custom-date-picker"
                                   format={'dd MMM, yyyy - HH:mm'}
                                   value={
                                     dateValue.isValid()
@@ -160,7 +161,6 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                       </div>
                     </div>
                   </div>
-
                   {/* Supplies   */}
                   <div className="col-xl-3">
                     <div className="form-group mb-3 row">
@@ -273,18 +273,46 @@ const AdvanceFilter = ({ show, setAdvanceSearchQuery }) => {
                       </div>
                     </div>
                   </div>
+                  {/* Booking Status  */}
+                  {isBookingStatus && (
+                    <div className="col-xl-3">
+                      <div className="form-group mb-3 row">
+                        <label
+                          className="col-lg-12 col-form-label"
+                          htmlFor="bookingStatus">
+                          Booking Status
+                        </label>
+                        <div className="col-lg-12">
+                          <select
+                            className="form-select"
+                            id="bookingStatus"
+                            name="bookingStatus"
+                            {...register('bookingStatus')}>
+                            <option value={''}>All</option>
+                            {bookingStatusData?.map(
+                              ({ name = '', id = '' }) => (
+                                <option value={id} key={id}>
+                                  {name}
+                                </option>
+                              )
+                            )}
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                   {/* action button  */}
                   <div className="form-group mb-3 row gap-2">
-                    <div className="col-lg-12  d-flex justify-content-center align-items-center flex-wrap  gap-1 ">
-                      <button type="submit" className="btn btn-primary">
+                    <div className="col-lg-12  d-flex align-items-center flex-wrap gap-2">
+                      <button type="submit" className="btn btn-primary px-3">
                         Filter
                       </button>
                       <button
                         type="button"
-                        className="btn btn-danger"
+                        className="btn btn-danger px-3"
                         onClick={() => {
                           reset();
-                          setAdvanceSearchQuery({});
+                          setAdvanceSearchQuery('');
                         }}>
                         Reset
                       </button>

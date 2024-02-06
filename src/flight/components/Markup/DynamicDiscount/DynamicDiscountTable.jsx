@@ -1,16 +1,17 @@
 import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
+import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
-import { prettyDateTime } from '../../../../utilities/dateFormatter';
 
 const DynamicDiscountTable = ({
   data,
   dataLoading,
   page,
   size,
-  updateHandler
+  updateHandler,
+  discountForUpdateId
 }) => {
   return (
     <Fragment>
@@ -26,8 +27,11 @@ const DynamicDiscountTable = ({
             <th scope="col" className="w-25">
               Discount Code
             </th>
-            <th scope="col" className="w-25">
-              Type
+            <th scope="col" className="">
+              Discount Rate
+            </th>
+            <th scope="col" className="">
+              Maximum Discount
             </th>
             <th scope="col" className="w-25">
               Valid From
@@ -63,8 +67,9 @@ const DynamicDiscountTable = ({
                   </th>
                   <td>{markup?.name}</td>
                   <td>{markup?.discountCode}</td>
+                  <td>{markup?.discountRate}%</td>
                   <td>
-                    {markup?.discountType === 'P' ? 'Percentage' : 'Flat'}
+                    {markup?.maximumDiscountAmount?.toLocaleString('en-IN')}
                   </td>
                   <td>{prettyDateTime(markup?.validFrom)}</td>
                   <td>{prettyDateTime(markup?.validTo)}</td>
@@ -87,8 +92,9 @@ const DynamicDiscountTable = ({
                     <div className="d-flex gap-1 justify-content-center">
                       <button
                         onClick={() => updateHandler(markup?.id)}
-                        className="btn btn-primary shadow btn-xs sharp me-1">
-                        <i className="fas fa-pencil-alt"></i>
+                        className="btn btn-primary shadow btn-xs sharp me-1"
+                        disabled={discountForUpdateId === markup?.id}>
+                        <i className="fas fa-edit"></i>
                       </button>
                     </div>
                   </td>
@@ -108,3 +114,4 @@ const DynamicDiscountTable = ({
 };
 
 export default DynamicDiscountTable;
+
