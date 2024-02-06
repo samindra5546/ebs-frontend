@@ -15,16 +15,57 @@ const UserProvider = ({ children }) => {
     cacheTime: 0
   });
 
+  const {
+    data: { data: { data: roleWiseMenus = [] } = {} } = {},
+    isLoading: roleWiseMenuLoading
+  } = useQuery(
+    ['userRole', userData?.roleId],
+    () =>
+      flightAPI(
+        `/api/RoleWiseMenu/GetRoleWiseMenuPermission/${userData?.roleId}`
+      ),
+    {
+      enabled: !!userData?.roleId
+    }
+  );
+
+  const isActionValidForUser = (pathname) => {
+    if (!pathname || pathname === '/') {
+      return true;
+    }
+
+    const pathParts = pathname.split('/').filter(Boolean);
+    if (pathParts.length > 0) {
+      const actionPath = pathParts[0];
+      return roleWiseMenus.some((item) => item.action === actionPath);
+    } else {
+      return true;
+    }
+  };
+
+  const getRoleMenuByPath = (pathname) => {
+    const pathParts = pathname.split('/').filter(Boolean);
+    if (pathParts[0]) {
+      const actionPath = pathParts[0];
+      return roleWiseMenus.find((item) => item.action === actionPath);
+    } else {
+      return null;
+    }
+  };
+
   const userContextValues = {
     // states
     userData,
-    userLoading,
+    userLoading: userLoading && roleWiseMenuLoading,
     userFound: Boolean(!userLoading && !!userData?.id),
     isPasswordUpdatedByUser: Boolean(
       !userLoading && !!userData?.isPasswordUpdatedByUser
     ),
+
     // methods
-    userRefetch
+    userRefetch,
+    isActionValidForUser,
+    getRoleMenuByPath
   };
 
   return (
