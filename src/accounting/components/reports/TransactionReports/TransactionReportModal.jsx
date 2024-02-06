@@ -4,13 +4,19 @@ import { Modal, Table } from 'react-bootstrap';
 import { dateFormatter } from '../../../../utilities/dateFormatter';
 import AccTableEmptyMessage from '../../common/AccTableComponents/AccTableEmptyMessage';
 
-const TransactionReportModal = ({ show, handleClose, id }) => {
+const TransactionReportModal = ({ show, handleClose, id, status }) => {
   //.........getting Transaction report details data.........//
   const { data: { data: transactionReportDetailsData = [] } = {}, isLoading } =
-    useQuery([`/api/Report/Transaction?TransactionId=${id}`, id], {
-      cacheTime: 0,
-      enabled: !!id
-    });
+    useQuery(
+      [
+        `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`,
+        id
+      ],
+      {
+        cacheTime: 0,
+        enabled: !!id
+      }
+    );
 
   const {
     transactionNo,
@@ -25,7 +31,8 @@ const TransactionReportModal = ({ show, handleClose, id }) => {
     entryBy,
     postingBy,
     entryDate,
-    postedDate
+    postedDate,
+    total
   } = transactionReportDetailsData[0] ?? {};
 
   return (
@@ -106,7 +113,7 @@ const TransactionReportModal = ({ show, handleClose, id }) => {
                 transactionDetails?.map((item = {}, index) => {
                   return (
                     <>
-                      <tr key={index}>
+                      <tr key={item.serialNo}>
                         <td className="">{item?.accountNo ?? 'N/A'}</td>
                         <td className="">
                           {item?.chartofAccountAccName ?? 'N/A'}
@@ -123,6 +130,12 @@ const TransactionReportModal = ({ show, handleClose, id }) => {
                   );
                 })
               )}
+              <tr>
+                <td colSpan="1"></td>
+                <td className="text-end">Total Amount :</td>
+                <td className="text-end">{total ?? 'N/A'}</td>
+                <td className="text-end">{total ?? 'N/A'}</td>
+              </tr>
             </tbody>
           </Table>
           {/* Modal bottom */}

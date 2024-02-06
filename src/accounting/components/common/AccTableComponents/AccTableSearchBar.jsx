@@ -1,10 +1,10 @@
 import React, { useRef } from 'react';
 import { AiOutlineCloseCircle } from 'react-icons/ai';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
 
 const AccTableSearchBar = ({ placeholderText = 'Search' }) => {
   const searchRef = useRef(null);
-  const { searchParam, setSearch } = useUrlPagination();
+  const { searchParam, setSearch } = useAccUrlPagination();
 
   //search handler
   const searchHandler = () => {
