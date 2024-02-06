@@ -24,6 +24,7 @@ const TransactionReports = () => {
     ],
 
     {
+      cacheTime: 0,
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
       }
@@ -54,14 +55,22 @@ const TransactionReports = () => {
               <h4 className="card-title">Transaction List</h4>
             </div>
             <div className="card-body">
-              <TransactionReportsTable
-                data={transactionReportsData?.data}
-                dataLoading={transactionReportsLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-              />
+              {transactionReportsData?.data ? (
+                <TransactionReportsTable
+                  data={transactionReportsData?.data}
+                  dataLoading={transactionReportsLoading}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                />
+              ) : (
+                <div className="alert alert-info" role="alert">
+                  <p className="m-0 text-success text-center fs-5">
+                    Please filter to view <strong>transaction</strong> data
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>

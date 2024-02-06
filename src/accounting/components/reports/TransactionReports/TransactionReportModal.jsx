@@ -113,7 +113,7 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
                 transactionDetails?.map((item = {}, index) => {
                   return (
                     <>
-                      <tr key={index}>
+                      <tr key={item.serialNo}>
                         <td className="">{item?.accountNo ?? 'N/A'}</td>
                         <td className="">
                           {item?.chartofAccountAccName ?? 'N/A'}

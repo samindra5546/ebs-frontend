@@ -132,7 +132,11 @@ const AccDatePickerController = ({
               value={isValidDate ? dateValue.toDate() : null}
               onChange={(value) =>
                 fieldOnChange(
-                  value ? moment(value).format('YYYY-MM-DDTHH:mm:ss') : null
+                  value
+                    ? moment(value).format(
+                        dateOnly ? 'YYYY-MM-DD' : 'YYYY-MM-DDTHH:mm:ss'
+                      )
+                    : null
                 )
               }
             />
