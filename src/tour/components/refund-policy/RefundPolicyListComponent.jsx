@@ -12,7 +12,6 @@ import { CustomTable } from '../../../shared/components/table/CustomTable';
 import PageTitle from '../../../shared/components/Pagetitle';
 
 const RefundPolicyListComponent = () => {
-
   const refundPolicyActionFn = ({ row }) => {
     const navigate = useNavigate();
 
@@ -70,7 +69,7 @@ const RefundPolicyListComponent = () => {
     }
   ];
 
-  const { columnData } = useTableColumn({ columnsData });
+  const { columnData: refundPolicyColumn } = useTableColumn({ columnsData });
 
   const { data, isLoading, refetch } = useGetQuery(
     ['refund-policy-list'],
@@ -101,13 +100,13 @@ const RefundPolicyListComponent = () => {
       />
 
       <CreateOrBackToList path={'/refund-policy'} title={'Create'} />
-      {!isLoading && (
-        <CustomTable
-          columns={columnData}
-          data={data}
-          title="Refund Policy List"
-        />
-      )}
+
+      <CustomTable
+        isLoading={isLoading}
+        columns={refundPolicyColumn}
+        data={data}
+        title="Refund Policy List"
+      />
     </Fragment>
   );
 };

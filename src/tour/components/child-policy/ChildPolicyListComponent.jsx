@@ -1,4 +1,3 @@
-import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetQuery } from '../../../shared/api/Mutations';
@@ -14,7 +13,6 @@ import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const ChildPolicyListComponent = () => {
   const navigate = useNavigate();
-  const columnHelper = createColumnHelper();
 
   const { data, isLoading, refetch } = useGetQuery(
     ['child-policy-list'],
@@ -65,7 +63,7 @@ const ChildPolicyListComponent = () => {
     { key: 'id', header: () => <span>Actions</span>, cell: childPolicyActionFn }
   ];
 
-  const { columnData : childPolicyColumn } = useTableColumn({ columnsData });
+  const { columnData: childPolicyColumn } = useTableColumn({ columnsData });
 
   return (
     <Fragment>

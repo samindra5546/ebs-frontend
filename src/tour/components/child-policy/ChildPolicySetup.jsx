@@ -1,14 +1,15 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+// import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
+import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import * as yup from 'yup';
-import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import {
   useGetQuery,
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import useHookForm from '../../../shared/hooks/useHookForm';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import FormLabel from '../../../shared/components/FormLabel';
@@ -106,10 +107,9 @@ export const ChildPolicySetup = () => {
     control,
     watch,
     formState: { errors }
-  } = useForm({
-    defaultValues: state,
-    mode: 'all',
-    resolver: yupResolver(cpSchema)
+  } = useHookForm({
+    schema: cpSchema,
+    defaultValues: state
   });
 
   const onSubmit = (data) => {
