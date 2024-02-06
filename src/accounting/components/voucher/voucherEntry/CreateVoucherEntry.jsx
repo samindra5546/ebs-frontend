@@ -6,7 +6,6 @@ import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { toast } from 'react-toastify';
-import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
 import { API } from '../../../api/endpoints';
 import useGET from '../../../hooks/use-get.hook';
 import usePost from '../../../hooks/use-post.hook';
@@ -21,8 +20,10 @@ import SearchModal from '../../common/SearchModal';
 import Swal from "sweetalert2";
 
 import styles from "./CreateVoucherEntry.module.css";
+import { useNavigate } from 'react-router-dom';
+import { voucher_list_route__path } from '../../../utilities/pathName';
 
-function CreateVoucherEntry({ closebtn, editItem, refetch }) {
+function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
   const [tempId, setTempId] = useState();
@@ -34,6 +35,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   const { data: transDate, isLoading: isLoadingTransDate } = useGET(
     API.GetSetupDateOfParentGL
   );
+
+  const navigate = useNavigate();
 
   const {
     handleSubmit,
@@ -47,7 +50,6 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   } = useForm({
     resolver: yupResolver(VoucherEnterSchema),
     defaultValues: {
-      voucherType: "CR",
       transNo: null,
       clearingDate: null,
       transactionDetailsGlobals: [
@@ -96,14 +98,14 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   const onSuccess = (message, data) => {
     // notifySuccess(message);
     Swal.fire({
-      title: `Transaction No: ${data?.refNo ?? "-0-"}`,
-      text: message,
+      title: message,
+      text: `Transaction No: ${data?.refNo ?? "-0-"}`,
       icon: 'success'
     });
 
     reset();
     closebtn();
-    refetch();
+    navigate(voucher_list_route__path);
   };
 
   const { mutate, isLoading } = usePost(API.AddTransaction, onSuccess);
@@ -392,6 +394,13 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
     isError: IsError
   } = useGET(API.FinancialDateTransection);
 
+  const { data: voucherTypeDropdown } = useGET(API.get_dropdown_for_voucher_category)
+
+  const voucherCategoryType = voucherTypeDropdown?.data?.map((voucherType) => ({
+      label: voucherType?.name,
+      value: voucherType?.id,
+    }))
+
   const sections = [
     {
       id: 1,
@@ -400,18 +409,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
       fields: [
         {
           label: 'Voucher Type',
-          name: 'voucherType',
+          name: 'voucherCategoryId',
           type: 'dropdown',
           placeholder: 'Select Voucher Type',
-          options: [
-            { label: 'Cash Receipt', value: 'CR' },
-            { label: 'Cash Payment', value: 'CP' },
-            { label: 'Cash Contra', value: 'CC' },
-            { label: 'Bank Contra', value: 'BC' },
-            { label: 'Bank Receipt', value: 'BR' },
-            { label: 'Bank Payment', value: 'BP' },
-            { label: 'Journal Entries', value: 'JV' },
-          ],
+          options: voucherCategoryType,
           dataLabel: 'label',
           dataValue: 'value',
           required: false,
@@ -533,26 +534,6 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
               </legend>
               {item?.name === 'voucherDetails' && (
                 <>
-                  {/* <div className="d-flex justify-content-end me-4">
-                    <Button
-                      variant="success"
-                      style={{ width: "140px" }}
-                      type="button"
-                      onClick={() => {
-                        append({
-                          serialNo: fields?.length + 1,
-                          accountNo: "",
-                          accName: "",
-                          drAmount: "",
-                          crAmount: "",
-                          accountParticular: "",
-                          chartofAccountId: 0,
-                        });
-                      }}
-                    >
-                      Add More
-                    </Button>
-                  </div> */}
                   <div className="row">
                     <Table
                       responsive
@@ -921,15 +902,20 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
             </fieldset>
           ))}
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-            <Button type="submit" variant="primary" className="mt-2">
-              {editItem?.id ? UPDATE : SUBMIT}
-            </Button>
             <button
               type="button"
               className="btn btn-danger mt-2"
               onClick={fnClear}>
               {CLEAR}
             </button>
+
+            <button type="button" onClick={gotoVoucherList} className='btn btn-secondary mt-2'>
+              Back
+            </button>
+
+            <Button type="submit" variant="primary" className="mt-2">
+              {editItem?.id ? UPDATE : SUBMIT}
+            </Button>
           </div>
         </form>
         <SearchModal
