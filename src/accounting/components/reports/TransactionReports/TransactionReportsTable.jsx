@@ -129,16 +129,6 @@ const TransactionReportsTable = ({
           size={size}
           setSize={setSize}
         />
-        {/* <AccCustomTable
-          columns={columns}
-          data={data?.data}
-          tableLoading={dataLoading}
-        />
-
-        <AccTablePagination
-          totalPages={data?.totalPages}
-          totalRecords={data?.totalRecords}
-        /> */}
       </div>
       {!!transactionId && (
         <TransactionReportModal
