@@ -22,11 +22,18 @@ import Swal from "sweetalert2";
 import styles from "./CreateVoucherEntry.module.css";
 import { useNavigate } from 'react-router-dom';
 import { voucher_list_route__path } from '../../../utilities/pathName';
+import SearchableDropdown from '../../common/SearchableDropdown';
+import CustomAttachment from '../../../../requisition/components/custom/CustomAttachment';
+import useGETRe from './../../../../requisition/hooks/useGet';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
+import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
 
+// main component
 function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
   const [tempId, setTempId] = useState();
+  const [requisitionNo, setRequisitionNo] = useState('')
 
   const {
     data: { data: tempDropOptions } = {},
@@ -36,12 +43,19 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
     API.GetSetupDateOfParentGL
   );
 
+  const {
+    data: { data: requisitionList } = {},
+  } = useGETRe({apiEndpoint: API.get_requisition_dropdown__url})
+
+  const _requisitionList = requisitionList?.map((data) => ({name: data?.code, id: data?.id}))
+
   const navigate = useNavigate();
 
   const {
     handleSubmit,
     control,
     reset,
+    register,
     watch,
     setValue,
     getValues,
@@ -52,6 +66,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
     defaultValues: {
       transNo: null,
       clearingDate: null,
+      requisitionNo: '',
       transactionDetailsGlobals: [
         {
           serialNo: 1,
@@ -487,6 +502,19 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
           disabled: true
         },
         {
+          label: 'Requisition No ',
+          name: 'requisitionNo',
+          options: _requisitionList,
+          type: 'searchableDropdown',
+          placeholder: 'Select Requisition No',
+          disabled: false
+        },
+        {
+          label: 'Attachments:',
+          name: 'fiels',
+          type: 'attachments',
+        },
+        {
           label: 'General Particulars',
           name: 'genParticular',
           type: 'textarea',
@@ -815,23 +843,22 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
               ) : item?.name === 'generalInfo' ? (
                 <Row>
                   {item?.fields?.map((field) => (
-                    <Col xs={12} key={field?.name}>
+                    <Col xs={12} lg={field?.name === "amountInWords" ? 10 : field?.name === "requisitionNo" ? 2 : 12} key={field?.name}>
                       {field?.name === "amountInWords"
                         ?
-                        <div className='row mb-3'>
-                          <div className="col-xs-12 col-sm-4 col-md-3 col-lg-2">
-                            <Label
+                        <div className='mb-3'>
+                          <Label
                               label={field?.label}
                               required={field?.required}
-                              className={'w-auto'}
+                              className={'w-auto mb-3'}
                               style={{ transform: 'translateY(10px)' }}
                             />
-                          </div>
-
-                          <div className="col-xs-12 col-sm-8 col-md-9 col-lg-10">
+                          
+                          <div className="w-100">
                             <Controller
                               name={field?.name}
                               control={control}
+                              disabled={true}
                               render={({ field: rField }) => (
                                 <input
                                   type={field?.type}
@@ -849,6 +876,55 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
                             </p>
                           )}
                         </div>
+                        : 
+                        (field?.type === 'searchableDropdown')
+                          ?
+                          <div className='row mb-3'>
+                              <label
+                                className="col-form-label mt-0"
+                                htmlFor={field?.name}>
+                                {field?.label}
+                                <span className="text-danger">&nbsp;*</span>
+                              </label>
+
+                              {/* <SearchableDropdown
+                                register={register(field?.name)}
+                                control={control}
+                                error={errors?.requisitionNo}
+                                placeholder={"Select Requisition No"}
+                                options={field?.options}
+                              /> */}
+
+                            <AccReactSelectInputController
+                              control={control}
+                              options={_requisitionList}
+                              name="requisitionNo"
+                              onInputChange={setRequisitionNo}
+                            />
+                          </div>
+                        
+                        : field?.type === 'attachments'
+                            ? <div className="row mb-3 ">
+                              <div className="col-xs-12 col-sm-4 col-md-3 col-lg-2">
+                            <Label
+                              label={field?.label}
+                              required={field?.required}
+                                />
+                              </div>
+                              <div className="col-xs-12 col-sm-8 col-md-9 col-lg-10">
+                                <CustomAttachment
+                                  control={control}
+                                  multiple={true}
+                                  lenghtInfo={`(Width: 250px X Height: 250px)`}
+                                  aspectRatioInfo={'100/100'}
+                                  registerName={'files'}
+                                  registerpath={(v) =>
+                                    setValue(`files.path`, v?.path)
+                                  }
+                                // savedFiles={requisitionData?.requisitionAttachments}
+                                />
+                              </div>
+                            </div>
                         : <Fragment>
                           <Label label={field?.label} required={field?.required} />
                           <CommonInputFields
