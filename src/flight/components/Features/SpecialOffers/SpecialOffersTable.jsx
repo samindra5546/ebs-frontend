@@ -1,13 +1,13 @@
 import { useMutation } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import flightAPI from '../../../helpers/flightAPI';
-import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import Loader from '../../SharedLayouts/Loader';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
-import CustomTable from '../../Common/TableComponents/CustomTable';
 
 const SpecialOffersTable = ({
   data,
@@ -99,7 +99,7 @@ const SpecialOffersTable = ({
         )
     },
     {
-      headerName: 'Web URL',
+      headerName: 'Blog Resource Path',
       field: 'webUrl',
       renderCell: ({ value }) =>
         value ? (
@@ -192,3 +192,4 @@ const SpecialOffersTable = ({
 };
 
 export default SpecialOffersTable;
+

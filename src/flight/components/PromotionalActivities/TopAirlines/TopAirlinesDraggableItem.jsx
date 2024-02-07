@@ -8,7 +8,7 @@ const TopAirlinesDraggableItem = ({
   topAirline,
   topAirlineUpdateHandler,
   topAirlineDeleteHandler,
-  topAirlineUpdate
+  topAirlineId
 }) => {
   const {
     attributes,
@@ -70,8 +70,8 @@ const TopAirlinesDraggableItem = ({
       <td>
         <div className="d-flex gap-1 justify-content-center ">
           <button
-            onClick={() => topAirlineUpdateHandler(topAirline)}
-            disabled={topAirlineUpdate?.id === topAirline?.id}
+            onClick={() => topAirlineUpdateHandler(topAirline?.id)}
+            disabled={topAirlineId === topAirline?.id}
             className="btn btn-primary shadow btn-xs sharp me-1">
             <i className="fas fa-edit"></i>
           </button>

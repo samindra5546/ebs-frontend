@@ -281,8 +281,13 @@
       min-width: 70.9375rem !important;
     }
 
-    scrollbar-width: auto;
-    scrollbar-color: $primary #f5f5f5;
+    // For browsers that do not support ::-webkit-scrollbar
+    @supports not selector(::-webkit-scrollbar) {
+      * {
+        scrollbar-width: auto;
+        scrollbar-color: $primary #f5f5f5;
+      }
+    }
 
     &::-webkit-scrollbar {
       background-color: #f5f5f5;
