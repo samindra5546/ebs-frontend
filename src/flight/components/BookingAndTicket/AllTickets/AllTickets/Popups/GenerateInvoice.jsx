@@ -24,6 +24,7 @@ const GenerateInvoice = ({ modalShow, setModalShow, refetchAllInvoices }) => {
         reset();
       }}
       size="xl"
+      backdrop="static"
       aria-labelledby="contained-modal-title-vcenter"
       centered>
       <Modal.Header closeButton>

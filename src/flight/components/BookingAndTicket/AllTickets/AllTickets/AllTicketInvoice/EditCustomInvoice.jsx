@@ -86,6 +86,7 @@ const EditCustomInvoice = ({
           onHide={modalClose}
           aria-labelledby="invoice-edit"
           centered
+          backdrop="static"
           size="xl">
           <Modal.Header closeButton className="px-4">
             <Modal.Title className="fs-5" id="invoice-edit">
@@ -182,3 +183,4 @@ const EditCustomInvoice = ({
 };
 
 export default EditCustomInvoice;
+

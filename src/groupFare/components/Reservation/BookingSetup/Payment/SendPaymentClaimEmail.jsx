@@ -84,6 +84,7 @@ const SendPaymentClaimEmail = ({
       onHide={handleClose}
       aria-labelledby="download-eticker-preview-modal"
       centered
+      backdrop="static"
       size="xl">
       <Modal.Header closeButton>
         <h4 className="m-0 p-0">Payment claim email</h4>
@@ -143,3 +144,4 @@ const SendPaymentClaimEmail = ({
 };
 
 export default SendPaymentClaimEmail;
+

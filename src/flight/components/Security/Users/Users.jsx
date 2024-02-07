@@ -78,7 +78,7 @@ const Users = () => {
       roleId: yup
         .number()
         .transform((p, o) => (o === '' ? null : p))
-        .required()
+        .required('Role is required')
     })
     .required();
 

@@ -31,6 +31,7 @@ const DownloadInvoice = ({
       onHide={handleClose}
       aria-labelledby="download-invoice-preview-modal"
       centered
+      backdrop="static"
       size="xl">
       <Modal.Header closeButton>
         <Modal.Title
