@@ -3,11 +3,11 @@ import React, { useLayoutEffect, useReducer, useState } from 'react';
 import { Dropdown } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
 import { ERROR_NOTIFICATION_TYPES } from '../../../constants/notificationVariables';
+import { useSignalRConnection } from '../../../context/SignalRProvider';
 import {
   notifyError,
   notifySuccess
 } from '../../../flight/components/SharedLayouts/Toaster';
-import useSignalR from '../../../flight/hooks/useSignalR';
 import UnreadNotificationSidebar from './UnreadNotificationSidebar';
 
 // REDUCER LOGICS
@@ -43,7 +43,8 @@ const initialState = {
 
 const NotificationToggle = () => {
   const [showSidebar, setShowSidebar] = useState(false);
-  const notifyConn = useSignalR();
+  const notifyConn = useSignalRConnection();
+
   const [{ unreadNotifications, unreadCount }, dispatch] = useReducer(
     pushNotificationReducer,
     initialState
