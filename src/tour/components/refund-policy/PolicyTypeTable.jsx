@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { useFieldArray, useWatch } from 'react-hook-form';
 import { PolicyTypeTableRows } from './PolicyTypeTableRows';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 export const PolicyTypeTable = ({ control, errors, setValue, cleanErrors }) => {
   const { fields, append, remove } = useFieldArray({
@@ -44,7 +44,7 @@ export const PolicyTypeTable = ({ control, errors, setValue, cleanErrors }) => {
   }, [selectedPolicyMethods]);
 
   const [policyTypes, setPolicyTypes] = useState([]);
-  const { data } = useTourQuery(['policyTypes'], '/refundPolicies/policyTypes');
+  const { data } = useGetQuery(['policyTypes'], '/refundPolicies/policyTypes');
   useEffect(() => {
     if (Array.isArray(data)) {
       const dataWithDisableStatus = data.map((policyType) => ({

@@ -1,17 +1,8 @@
 import React, { Fragment, useEffect, useState } from 'react';
-
-import { yupResolver } from '@hookform/resolvers/yup';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Controller, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import Select from 'react-select';
 import { PACKAGE_BOOKING } from '../../constants/constants';
-import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import { dateFormatter } from '../../tour-utils/dateFormatter';
-import { numberFormat } from '../../tour-utils/numberFormat';
 import { AppInput } from '../common/AppInput';
 import { AppArrayInput } from '../common/app-array-input.component';
 import { AppSelectControlled } from '../common/app-select-controlled.component';
@@ -20,8 +11,6 @@ import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.componen
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
 import { reactSelectStyles } from '../common/searchable-select.component';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
-import CustomDatePicker from '../hook-form-components/CustomDatePicker';
-import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import {
   getChildAgesArray,
   getPackageBookingFormSchema,
@@ -35,6 +24,12 @@ import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { CustomDatePicker } from '../../../shared/hook-form-components';
+import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
+import { numberFormat } from '../../../shared/utils/numberFormat';
 
 export const BookingFormBody = ({
   inquiryId,
@@ -64,9 +59,8 @@ export const BookingFormBody = ({
     resetField,
     formState: { errors },
     trigger
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(getPackageBookingFormSchema()),
+  } = useHookForm({
+    resolver: getPackageBookingFormSchema(),
     defaultValues: packageBookingFormDefaultValues
   });
 
@@ -267,7 +261,7 @@ export const BookingFormBody = ({
 
   // this uses client-side react-select component search
   const [customLocation, setCustomLocation] = useState(null);
-  const { data: locations } = useTourQuery(
+  const { data: locations } = useGetQuery(
     ['locations'],
     `/locations/locationDropdown`,
     {
@@ -489,7 +483,7 @@ export const BookingFormBody = ({
   };
 
   // package booking post
-  const { mutate: tourPostMutate, isLoading: tourPostLoading } = useTourPost(
+  const { mutate: tourPostMutate, isLoading: tourPostLoading } = usePostMutation(
     `/tourBookings`,
     {
       onSuccess: () => {
@@ -499,7 +493,7 @@ export const BookingFormBody = ({
   );
 
   // package booking put
-  const { mutate: tourPutMutate, isLoading: tourPutLoading } = useTourPut(
+  const { mutate: tourPutMutate, isLoading: tourPutLoading } = usePutMutation(
     `/tourBookings`,
     {
       onSuccess: () => {
@@ -511,7 +505,7 @@ export const BookingFormBody = ({
   // Don't fetch package data initially, it already comes with booking or inquiry response
   // Or it will be blank for new form
   const [packageFetchId, setPackageFetchId] = useState(null);
-  useTourQuery(
+  useGetQuery(
     [`single-package-for-package-booking-form-${packageFetchId}`],
     `/tourPackages/package-code/${packageFetchId}`,
     {
@@ -540,7 +534,7 @@ export const BookingFormBody = ({
 
   // this uses client-side react-select component search
   const [customPackage, setCustomPackage] = useState(null);
-  const { data: packageDropdown } = useTourQuery(
+  const { data: packageDropdown } = useGetQuery(
     ['tour-packages'],
     '/tourPackages/package-code/active-all',
     {
@@ -570,7 +564,7 @@ export const BookingFormBody = ({
   );
 
   // data for tour directions
-  const { data: tourDirections } = useTourQuery(
+  const { data: tourDirections } = useGetQuery(
     ['tour-directions'],
     `/tourPackages/tourDirections`,
     {
@@ -583,7 +577,7 @@ export const BookingFormBody = ({
   );
 
   // data for travel modes
-  const { data: travelModes } = useTourQuery(
+  const { data: travelModes } = useGetQuery(
     ['travel-modes'],
     `/tourPackages/travelModes`,
     {
@@ -596,7 +590,7 @@ export const BookingFormBody = ({
   );
 
   // data for travel modes
-  const { data: packageModes } = useTourQuery(
+  const { data: packageModes } = useGetQuery(
     ['package-modes'],
     `/tourPackages/packageModes`,
     {
@@ -609,7 +603,7 @@ export const BookingFormBody = ({
   );
 
   // data for audiences / 'Package For'
-  const { data: audiences } = useTourQuery(
+  const { data: audiences } = useGetQuery(
     ['package-for-audiences'],
     `/tourPackages/audience/active-all`,
     {
@@ -621,7 +615,7 @@ export const BookingFormBody = ({
     }
   );
 
-  const { data: genders } = useTourQuery(
+  const { data: genders } = useGetQuery(
     ['tour-genders'],
     `/tourBookings/gender/list`,
     {
@@ -634,7 +628,7 @@ export const BookingFormBody = ({
   );
 
   // data for child policy dropdown
-  const { data: refundPolicyDropdown } = useTourQuery(
+  const { data: refundPolicyDropdown } = useGetQuery(
     ['refund-policy'],
     '/refundPolicies/active-all',
     {
@@ -647,7 +641,7 @@ export const BookingFormBody = ({
   );
 
   // data for child policy dropdown
-  const { data: childPolicyDropdown } = useTourQuery(
+  const { data: childPolicyDropdown } = useGetQuery(
     ['child-policies'],
     '/childPolicies/active-all',
     {
@@ -659,7 +653,7 @@ export const BookingFormBody = ({
     }
   );
 
-  const { data: dataGeneralPolicy } = useTourQuery(
+  const { data: dataGeneralPolicy } = useGetQuery(
     ['general_policy'],
     `/generalPolicies`
   );

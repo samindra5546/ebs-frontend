@@ -1,7 +1,6 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
@@ -12,6 +11,7 @@ import PageTitle from '../../../shared/components/Pagetitle';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import { CustomDatePicker } from '../../../shared/hook-form-components';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -87,9 +87,9 @@ const InquirySetup = () => {
     control,
     watch,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(inquiryResponseSchema)
+  } = useHookForm({
+ 
+    schema: inquiryResponseSchema,
     // defaultValues: initialFormData,
   });
 

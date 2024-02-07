@@ -1,4 +1,3 @@
-import { useTourPost } from '../../tour-api/tourQueryClient';
 import React, { useEffect } from 'react';
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
@@ -6,6 +5,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller } from 'react-hook-form';
 import CreatableSelect from 'react-select/creatable';
 import AppMarkDownEditor from '../../../flight/components/Common/FormComponents/AppMarkDownEditor';
+import { usePostMutation } from '../../../shared/api/Mutations';
 
 const schemaMail = yup.object().shape({
   toMailAddress: yup.array().min(1, 'Select at least one option'),
@@ -53,7 +53,7 @@ const MailConfiguration = ({ mailData, invoice }) => {
     formValueSet(mailData);
   }, [mailData]);
 
-  const { mutate: sendMailMutate, isLoading: sendMailLoading } = useTourPost(
+  const { mutate: sendMailMutate, isLoading: sendMailLoading } = usePostMutation(
     `/email/sendmail`,
     {
       onSuccess: (response) => {}

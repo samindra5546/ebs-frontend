@@ -1,6 +1,4 @@
 import React, { Fragment, useEffect, useState } from 'react';
-import { useVisaQuery, useVisaPost } from '../../visa-api/visaQueryClient';
-import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
 import { TableLoaderSkeleton } from '../../../tour/components/common/table';
 import { CiFilter } from 'react-icons/ci';
@@ -15,9 +13,10 @@ import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomSelect } from '../../../shared/hook-form-components';
 import FormLabel from '../../../shared/components/FormLabel';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const VisaServiceList = () => {
-  const columnHelper = createColumnHelper();
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const advanceSearchDefault = {
@@ -28,7 +27,7 @@ const VisaServiceList = () => {
     data: countryWiseVisaServiceList,
     isLoading: countryWiseVisaServiceListLoading,
     refetch: countryWiseVisaServiceListRefetch
-  } = useVisaQuery([`visa-service-list`], `countryWiseVisaService`, {
+  } = useGetQuery([`visa-service-list`], `countryWiseVisaService`, {
     onSuccess: (data) => {
       // rollbackPageByRecords(data?.content);
     }
@@ -43,7 +42,7 @@ const VisaServiceList = () => {
     mutate,
     data: searchData,
     isLoading: searchDataLoading
-  } = useVisaPost(`/countryWiseVisaService/search`, {
+  } = usePostMutation(`/countryWiseVisaService/search`, {
     isDisableToaster: true,
     onSuccess: (res) => {
       isModalOpen && setIsModalOpen(false);
@@ -53,7 +52,7 @@ const VisaServiceList = () => {
 
   //get country name list dropdown
   const { data: countryNameList, isLoading: isCountryNameLoading } =
-    useVisaQuery(
+    useGetQuery(
       ['country-list'],
       '/countryWiseVisaService/visaCountry/dropDown',
       {
@@ -62,7 +61,7 @@ const VisaServiceList = () => {
     );
 
   //get visa service name dropdown
-  const { data: services, isLoading: isServicesLoading } = useVisaQuery(
+  const { data: services, isLoading: isServicesLoading } = useGetQuery(
     ['services'],
     '/countryWiseVisaService/countryWiseVisaService/dropDown',
     {
@@ -71,7 +70,7 @@ const VisaServiceList = () => {
   );
 
   //get visa mode dropdown
-  const { data: modes, isLoading: isModesLoading } = useVisaQuery(
+  const { data: modes, isLoading: isModesLoading } = useGetQuery(
     ['modes'],
     '/countryWiseVisaService/visaMode/dropDown',
     {
@@ -80,7 +79,7 @@ const VisaServiceList = () => {
   );
 
   //get entry type dropdown
-  const { data: entryTypes, isLoading: isentryTypesLoading } = useVisaQuery(
+  const { data: entryTypes, isLoading: isentryTypesLoading } = useGetQuery(
     ['entryTypes'],
     '/countryWiseVisaService/entryType/dropDown',
     {
@@ -143,8 +142,9 @@ const VisaServiceList = () => {
     );
   };
 
-  const VisaServiceColumns = [
-    columnHelper.accessor('visaServiceName', {
+  const columnsData = [
+    {
+      key: 'visaServiceName',
       header: () => <span>Visa Service Name</span>,
       cell: (p) => (
         <>
@@ -153,8 +153,9 @@ const VisaServiceList = () => {
           </div>
         </>
       )
-    }),
-    columnHelper.accessor('visaCountry', {
+    },
+    {
+      key: 'visaCountry',
       header: () => <span>Country Name</span>,
       cell: (p) => (
         <>
@@ -163,27 +164,30 @@ const VisaServiceList = () => {
           </div>
         </>
       )
-    }),
-    columnHelper.accessor('visaMode', {
-      header: () => <span>Visa Mode</span>
-    }),
-    columnHelper.accessor('visaType', {
+    },
+    { key: 'visaMode', header: () => <span>Visa Mode</span> },
+    {
+      key: 'visaType',
       header: () => <span>Visa Type</span>,
       cell: (props) => <>{props.getValue()}</>
-    }),
-    columnHelper.accessor('visaEntryType', {
+    },
+    {
+      key: 'visaEntryType',
       header: () => <span>Entry Type</span>,
       cell: (props) => <>{props.getValue()}</>
-    }),
-    columnHelper.accessor('validity', {
+    },
+    {
+      key: 'validity',
       header: () => <span>Validity</span>,
       cell: (props) => <>{props.getValue()}</>
-    }),
-    columnHelper.accessor('maxStay', {
+    },
+    {
+      key: 'maxStay',
       header: () => <span>Maximum Stay</span>,
       cell: (props) => <>{props.getValue()}</>
-    }),
-    columnHelper.accessor('processingTime', {
+    },
+    {
+      key: 'processingTime',
       header: () => <span>Processing Time</span>,
       cell: (p) => (
         <>
@@ -192,16 +196,19 @@ const VisaServiceList = () => {
           </div>
         </>
       )
-    }),
-    columnHelper.accessor('visaFeePerPerson', {
+    },
+    {
+      key: 'visaFeePerPerson',
       header: () => <span>Visa Fee</span>,
       cell: (props) => <>{props.getValue()}</>
-    }),
-    columnHelper.accessor('serviceChargePerPerson', {
+    },
+    {
+      key: 'serviceChargePerPerson',
       header: () => <span>Service Charge</span>,
       cell: (props) => <>{props.getValue()}</>
-    }),
-    columnHelper.accessor('salesChannel', {
+    },
+    {
+      key: 'salesChannel',
       header: () => <span>Sales Channel</span>,
       cell: (p) => (
         <>
@@ -210,8 +217,9 @@ const VisaServiceList = () => {
           </div>
         </>
       )
-    }),
-    columnHelper.accessor('isActive', {
+    },
+    {
+      key: 'isActive',
       header: () => <span>Status</span>,
       cell: (props) => (
         <>
@@ -226,12 +234,15 @@ const VisaServiceList = () => {
           )}
         </>
       )
-    }),
-    columnHelper.accessor('id', {
+    },
+    {
+      key: 'id',
       header: () => <span>Action</span>,
       cell: ({ row }) => countryWiseVisaListAction(row)
-    })
+    }
   ];
+
+  const { columnData: visaServiceColumn } = useTableColumn({ columnsData });
 
   useEffect(() => {
     countryWiseVisaServiceListRefetch();
@@ -424,7 +435,7 @@ const VisaServiceList = () => {
 
       <CustomTable
         isLoading={searchDataLoading ?? countryWiseVisaServiceListLoading}
-        columns={VisaServiceColumns}
+        columns={visaServiceColumn}
         data={searchData?.data ? searchData?.data : countryWiseVisaServiceList}
         title="Country Wise Visa Service List"
       />
