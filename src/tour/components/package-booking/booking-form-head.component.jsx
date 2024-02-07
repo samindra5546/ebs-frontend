@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import { PACKAGE_BOOKING } from '../../constants/constants';
-import  useDebounce  from '../../../shared/hooks/useDebounce';
+import  {useDebounce}  from '../../../shared/hooks/useDebounce';
 import { SearchableSelect } from '../common/searchable-select.component';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import { useGetQuery } from '../../../shared/api/Mutations';
