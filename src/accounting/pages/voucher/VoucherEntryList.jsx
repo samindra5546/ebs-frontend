@@ -21,6 +21,7 @@ import { useNavigate } from 'react-router-dom';
 import { voucher_edit_route__path, voucher_entry_route__path, voucher_list_item_view_route__path, voucher_list_route__path } from '../../utilities/pathName';
 import { notifyError, notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
+import { useUserContext } from '../../../context/UserProvider';
 
 const searchFields = [
   {
@@ -138,7 +139,6 @@ export default function VoucherEntryList() {
       { label: 'Review Comment', className: 'w-25', key: 'reviewComment' }
     ];
 
-
   const [key, setKey] = useState('unpostedTab');
   const [isView, setIsView] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -150,6 +150,7 @@ export default function VoucherEntryList() {
   const [size, setSize] = useState(20);
 
   const navigate = useNavigate();
+  const { userData } = useUserContext();
 
   const { data, isLoading, isError, error, refetch } = useGET(
     (key === 'unpostedTab'
@@ -157,7 +158,7 @@ export default function VoucherEntryList() {
       : key === 'postedTab'
         ? API.GetPostedList
         : API.GetAllReviewTransaction) +
-      `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=true&IsClosingYear=false`,
+      `PageNumber=${page}&PageSize=${size}&IsBranchWise=true&IsUserWise=false&IsClosingYear=false`,
     searchValues
   );
 
@@ -253,7 +254,14 @@ export default function VoucherEntryList() {
       icon: key === 'postedTab' ? null : <MdModeEditOutline color="white" size={16} />,
       handler: (item) => editHandler(item),
       bgColor: 'btn-primary',
-      tooltip: 'View'
+      tooltip: 'View',
+      isShow: (item) => {
+        if (userData?.id === item?.createdBy) {
+          return {display: 'inline-block'}
+        }
+
+        return {display: 'none'};
+      },
     }
   ];
 

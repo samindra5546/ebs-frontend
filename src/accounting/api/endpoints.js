@@ -99,6 +99,7 @@ export const API = {
 
   // Transaction
   AddTransaction: `${ApiPrefix}/Transaction/Add`,
+  create_voucher_attachment__url: `${ApiPrefix}/Transaction/AddVoucherAttachments`,
   GetAllTransaction: `${ApiPrefix}/Transaction/GetAll?`,
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,

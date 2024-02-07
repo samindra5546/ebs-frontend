@@ -27,6 +27,7 @@ import CustomAttachment from '../../../../requisition/components/custom/CustomAt
 import useGETRe from './../../../../requisition/hooks/useGet';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
+import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler';
 
 // main component
 function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
@@ -47,7 +48,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
     data: { data: requisitionList } = {},
   } = useGETRe({apiEndpoint: API.get_requisition_dropdown__url})
 
-  const _requisitionList = requisitionList?.map((data) => ({name: data?.code, id: data?.id}))
+  const _requisitionList = requisitionList?.map((data) => ({name: data?.code, id: data?.code}))
 
   const navigate = useNavigate();
 
@@ -109,15 +110,32 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
       : null
   });
 
+
+
   // add transaction success function
-  const onSuccess = async (message, data) => {
-    const formData = new FormData();
-
-    // for (let i = 0; i < data.files?.length; i++) {
-    //   formData.append('files', data?.files?.[i]);
+  const onSuccess = (message, data) => {
+    console.log('ddata: ', data, ' message: ', message);
+    // const formData = new FormData();
+    // files
+    // for (let i = 0; i < payload?.files?.length; i++) {
+    //   formData.append('files', payload?.files?.[i]);
     // }
+    // deleted ids
+    // for (let i = 0; i < payload?.files?.length; i++) {
+    //   formData.append('deletedId', payload?.files?.[i]);
+    // }
+    // transaction no
+    // formData.append('transactionNo', String(data?.refNo))
 
-    // formData.append('transactionId', parseInt(data?.id))
+    // try {
+    //   await accountingAxiosInstance.post(API.create_voucher_attachment__url, formData, {
+    //     headers: {
+    //       'Content-Type': 'multipart/form-data',
+    //     }
+    //   })
+    // } catch (error) {
+    //   axiosErrorHandler(error)
+    // }
 
     // notifySuccess(message);
     Swal.fire({
@@ -131,7 +149,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
     navigate(voucher_list_route__path);
   };
 
+    
   const { mutate, isLoading } = usePost(API.AddTransaction, onSuccess);
+
+  function onSuccessFileMutation() {}
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -174,7 +195,6 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
       transactionDetailsGlobals: transformtransactionDetails
     };
     mutate(payload);
-    console.log('m fn:', mutate(payload));
   };
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
 
