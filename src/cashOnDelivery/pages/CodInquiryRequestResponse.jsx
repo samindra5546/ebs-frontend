@@ -438,7 +438,7 @@ const CodInquiryRequestResponse = () => {
         isBack
         subMenus={['Inquiry Request Response']}
         activeMenu="Inquiry List"
-        motherMenu="Inquiry & Bookings"
+        motherMenu="Cash on Delivery"
       />
 
       <InquiryRequestSearch
