@@ -29,10 +29,15 @@ $colors: (
     }
 
     .log-accordion-body {
-      ._GzYRV {
+      ._GzYRV,
+      .rxv-container {
         background-color: $gray-100;
         border-radius: 0.35rem;
         padding: 10px;
+      }
+
+      .rxv-container {
+        padding-left: 30px;
       }
 
       .log-copy-container {
