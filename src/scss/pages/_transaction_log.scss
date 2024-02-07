@@ -29,11 +29,30 @@ $colors: (
     }
 
     .log-accordion-body {
+      ._2bkNM,
+      ._1MGIk {
+        margin-bottom: 5px;
+      }
+
+      ._oLqym._f10Tu._1MFti._1LId0 {
+        display: inline-block;
+        margin-bottom: 5px;
+      }
+
       ._GzYRV,
       .rxv-container {
         background-color: $gray-100;
         border-radius: 0.35rem;
-        padding: 10px;
+        padding: 13px;
+
+        * {
+          font-size: 14px !important;
+        }
+        ._1LId0::after,
+        ._1UmXx::after {
+          font-size: 20px;
+          line-height: 0.5;
+        }
       }
 
       .rxv-container {
