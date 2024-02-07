@@ -110,7 +110,15 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
   });
 
   // add transaction success function
-  const onSuccess = (message, data) => {
+  const onSuccess = async (message, data) => {
+    const formData = new FormData();
+
+    // for (let i = 0; i < data.files?.length; i++) {
+    //   formData.append('files', data?.files?.[i]);
+    // }
+
+    // formData.append('transactionId', parseInt(data?.id))
+
     // notifySuccess(message);
     Swal.fire({
       title: message,
@@ -135,7 +143,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
     setShowModal(false);
   };
 
-  const _handleSubmit = (data) => {
+  const _handleSubmit = async (data) => {
     const total = totalDrCrAmount();
     if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
       toast.error('Error! Total amount must be more than zero.');
@@ -166,6 +174,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
       transactionDetailsGlobals: transformtransactionDetails
     };
     mutate(payload);
+    console.log('m fn:', mutate(payload));
   };
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
 
@@ -886,14 +895,6 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
                                 {field?.label}
                                 <span className="text-danger">&nbsp;*</span>
                               </label>
-
-                              {/* <SearchableDropdown
-                                register={register(field?.name)}
-                                control={control}
-                                error={errors?.requisitionNo}
-                                placeholder={"Select Requisition No"}
-                                options={field?.options}
-                              /> */}
 
                             <AccReactSelectInputController
                               control={control}
