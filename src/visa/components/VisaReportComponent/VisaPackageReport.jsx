@@ -1,6 +1,6 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+import  useHookForm  from '../../../shared/hooks/useHookForm';
 import React, { Fragment, useRef, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import {  useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import ReportTable from './ReportTable';
 import moment from 'moment';
@@ -40,10 +40,9 @@ const VisaPackageReport = () => {
   };
 
   const { control, handleSubmit, reset, setValue, register, getValues } =
-    useForm({
-      mode: 'all',
+    useHookForm({
       defaultValues: initialValues,
-      resolver: yupResolver(visaReportSchema)
+      schema: visaReportSchema
     });
 
   const [fromDate, toDate] = useWatch({

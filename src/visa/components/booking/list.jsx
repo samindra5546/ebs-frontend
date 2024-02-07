@@ -1,16 +1,10 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller } from 'react-hook-form';
 import { CiFilter } from 'react-icons/ci';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
-import {
-  CustomDatePicker,
-  CustomSearchable,
-  CustomSelect
-} from '../../../tour/components/hook-form-components';
 import { useDebounce } from '../../../shared/hooks/useDebounce';
 import { VisaBookingListColumns } from './list-table';
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
@@ -18,6 +12,12 @@ import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
 import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import {
+  CustomAdvanceSelect,
+  CustomDatePicker,
+  CustomSelect
+} from '../../../shared/hook-form-components/index';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 const VisaBookingList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -30,22 +30,13 @@ const VisaBookingList = () => {
   };
   const advanceSearchSchema = yup.object().shape({});
 
-  const {
-    handleSubmit,
-    control,
-    reset,
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(advanceSearchSchema),
+  const { handleSubmit, control, reset } = useHookForm({
+    schema: advanceSearchSchema,
     defaultValues: advanceSearchDefault
   });
 
   //pagination
-  const {
-    page,
-    size,
-    setPagination
-  } = useUrlPagination();
+  const { page, size, setPagination } = useUrlPagination();
 
   const [queries, setQueries] = useState({
     pageNumber: page,
@@ -280,7 +271,7 @@ const VisaBookingList = () => {
                   />
                 </div>
                 <div className="col-lg-6">
-                  <CustomSearchable
+                  <CustomAdvanceSelect
                     control={control}
                     name="customerName"
                     label="Booking Customer Name"

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { StepOne } from './StepOne';
 import StepTwo from './StepTwo';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
-import { useVisaQuery } from '../../visa-api/visaQueryClient';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+
 
 const COLOR_CODE = '#362465';
 const defaultValue = {
@@ -129,7 +130,7 @@ export const VisaCountrySetupComponent = () => {
     setVisaCountryId(data?.visaCountryId);
   };
 
-  const { data: visaCountryDetails = {}, refetch } = useVisaQuery(
+  const { data: visaCountryDetails = {}, refetch } = useGetQuery(
     ['visa_country_details', visaCountryId],
     `/visaCountries/${visaCountryId}`,
     {
@@ -191,7 +192,7 @@ export const VisaCountrySetupComponent = () => {
 
   return (
     <div>
-      <TourPageTitle
+      <PageTitle
         activeMenu={
           'Service Providing Country List / Service Providing Country Setup'
         }
@@ -203,7 +204,7 @@ export const VisaCountrySetupComponent = () => {
       <div>
         <CreateOrBackToList
           path={'/visa-country-list'}
-          title={'Back To List'}
+          type={'list'}
         />
       </div>
       <div className="d-flex justify-content-between mb-4">

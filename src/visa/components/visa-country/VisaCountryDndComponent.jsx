@@ -8,13 +8,13 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useNavigate } from 'react-router-dom';
-import { useVisaQuery } from '../../visa-api/visaQueryClient';
-import { DeleteAction, EditAction } from '../common/CustomVisaTableActions';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import { Table } from 'react-bootstrap';
 import { useEffect } from 'react';
 import { RxDragHandleHorizontal } from 'react-icons/rx';
 import axios from 'axios';
+import { DeleteAction, EditAction } from '../../../shared/components/table/CustomTableActions';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 const vvbu = import.meta.env.VITE_VISA_BASE_URL;
 
@@ -100,7 +100,7 @@ const SortableCountry = ({ country, refetch }) => {
 };
 
 export const VisaCountryDndComponent = () => {
-  const { data, isLoading, refetch } = useVisaQuery(
+  const { data, isLoading, refetch } = useGetQuery(
     ['visa_country_list'],
     `/visaCountries/list`
   );
@@ -163,7 +163,7 @@ export const VisaCountryDndComponent = () => {
   return (
     <>
       <Fragment>
-        <TourPageTitle
+        <PageTitle
           activeMenu={'Service Providing Country Setup  List'}
           motherMenu="Visa Service Configuration"
           pageContent={

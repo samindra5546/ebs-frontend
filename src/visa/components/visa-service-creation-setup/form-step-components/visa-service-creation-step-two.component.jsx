@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import MyJoditEditor from '../../../../tour/components/hook-form-components/MyJoditEditor';
-import FormLabel from '../../../../tour/components/common/FormLabel';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm } from 'react-hook-form';
 import { stepTwoSchema } from './step-two-form-options';
-import { useVisaPost, useVisaPut } from '../../../visa-api/visaQueryClient';
 import { Button } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
+import useHookForm from '../../../../shared/hooks/useHookForm';
+import { usePostMutation, usePutMutation } from '../../../../shared/api/Mutations';
+import FormLabel from '../../../../shared/components/FormLabel';
+import MyJoditEditor from '../../../../shared/hook-form-components/MyJoditEditor';
 
 export const VisaServiceCreationStepTwo = ({
   formData,
@@ -23,17 +22,16 @@ export const VisaServiceCreationStepTwo = ({
     control,
     watch,
     formState: { errors }
-  } = useForm({
+  } = useHookForm({
     defaultValues: formData,
-    mode: 'all',
-    resolver: yupResolver(stepTwoSchema)
+    schema: stepTwoSchema
   });
 
   //save visa service mutate
   const {
     mutate: coutryWiseVisaPostMutate,
     isLoading: countryWiseVisaPostLoading
-  } = useVisaPost(`/countryWiseVisaService`, {
+  } = usePostMutation(`/countryWiseVisaService`, {
     onSuccess: (response) => {
       navigate('/country-visa-service', {
         state: {
@@ -48,7 +46,7 @@ export const VisaServiceCreationStepTwo = ({
   const {
     mutate: coutryWiseVisaUpdateMutate,
     isLoading: countryWiseVisaUpdateLoading
-  } = useVisaPut(`/countryWiseVisaService/${updatedServiceId}`, {
+  } = usePutMutation(`/countryWiseVisaService/${updatedServiceId}`, {
     onSuccess: () => {
       prevStep();
     }
