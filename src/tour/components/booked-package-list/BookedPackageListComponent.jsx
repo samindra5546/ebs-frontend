@@ -7,8 +7,6 @@ import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContaine
 import { PACKAGE_BOOKING } from '../../constants/constants';
 import MailConfig from '../common/mail-config.component';
 import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
 import { actionableStatusMapping } from '../common/CommonTypes';
@@ -27,6 +25,7 @@ import {
 import { dateFormatter } from '../../../utilities/dateFormatter';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CustomTable } from '../../../shared/components/table/CustomTable';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -247,9 +246,8 @@ const BookedPackageListComponent = () => {
     control,
     reset,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(advanceSearchSchema),
+  } = useHookForm({
+    schema: advanceSearchSchema,
     defaultValues: advanceSearchDefault
   });
 

@@ -1,6 +1,4 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-// import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import * as yup from 'yup';

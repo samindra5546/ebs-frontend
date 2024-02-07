@@ -1,12 +1,11 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import { PACKAGE_BOOKING } from '../../constants/constants';
-import { useDebounce } from '../../hooks/useDebounce';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
+import  useDebounce  from '../../../shared/hooks/useDebounce';
 import { SearchableSelect } from '../common/searchable-select.component';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 export const BookingFormHead = ({
   bookingId,
@@ -19,14 +18,11 @@ export const BookingFormHead = ({
   setSelectedBooking = () => {}
 }) => {
   const navigate = useNavigate();
-  const { control, setValue } = useForm({
-    mode: 'all',
-    resolver: yupResolver(
-      yup.object().shape({
-        inquiryId: yup.number().notRequired(),
-        bookingId: yup.number().notRequired()
-      })
-    ),
+  const { control, setValue } = useHookForm({
+    schema: yup.object().shape({
+      inquiryId: yup.number().notRequired(),
+      bookingId: yup.number().notRequired()
+    }),
     defaultValues: {
       inquiryId: null,
       bookingId: null
@@ -54,7 +50,7 @@ export const BookingFormHead = ({
   // this is invoked by query parameter "inquiryId"
   // fetches booking data by inquiry id
   // this response data has to be the same format as fetched by bookingId
-  const { data: inquiryData } = useTourQuery(
+  const { data: inquiryData } = useGetQuery(
     ['booking-form-data', inquiryId],
     `/tourInquiries/${inquiryId}`,
     {
@@ -82,7 +78,7 @@ export const BookingFormHead = ({
   // this is invoked by query parameter "bookingId"
   // fetches booking data by booking id
   // this response data has to be the same format as fetched by inquiryId
-  const { data: bookingData } = useTourQuery(
+  const { data: bookingData } = useGetQuery(
     ['booking-form-data', bookingId],
     `/tourBookings/${bookingId}`,
     {
@@ -116,7 +112,7 @@ export const BookingFormHead = ({
   );
 
   // this uses debounced react-select server-side search
-  const { data: inquiryDropdown } = useTourQuery(
+  const { data: inquiryDropdown } = useGetQuery(
     ['tour-inquiries', debouncedTourInquirySearchTerm],
     `/tourInquiryResponses/inquiryNumber/list${
       debouncedTourInquirySearchTerm &&
@@ -176,7 +172,7 @@ export const BookingFormHead = ({
   );
 
   // this uses debounced react-select server-side search
-  const { data: bookingDropdown } = useTourQuery(
+  const { data: bookingDropdown } = useGetQuery(
     ['tour-bookings', debouncedTourBookingSearchTerm],
     `/tourBookings/bookingNumber/list${
       debouncedTourBookingSearchTerm &&
