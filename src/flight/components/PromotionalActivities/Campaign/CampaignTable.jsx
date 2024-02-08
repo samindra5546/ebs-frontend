@@ -10,46 +10,8 @@ const CampaignTable = ({
   setPage,
   size,
   setSize,
-  airlineUpdateHandler,
-  refetch
+  airlineUpdateHandler
 }) => {
-  //   const [airlineId, setAirlineId] = useState("");
-
-  // Delete mutation
-  //   const { mutate: airlineDeleteMutation, isLoading: airlineDeleteLoading } =
-  //     useMutation(
-  //       () =>
-  //         flightAPI.delete(
-  //           `/api/Campaign/Delete?AirlineId=${airlineId}`
-  //         ),
-  //       {
-  //         onSuccess: (response) => {
-  //           if (response.data.isSuccess) {
-  //             Swal.fire("Deleted!", "Your file has been deleted.", "success");
-  //             // notifySuccess(response.data.message);
-  //             refetch();
-  //           } else if (!response.data.isSuccess) {
-  //             notifyError(response.data.message);
-  //           }
-  //         },
-  //         onError: (errors) => {
-  //           notifyError(errors.message);
-  //         },
-  //       }
-  //     );
-
-  //   const airlineDeleteHandler = (id) => {
-  //     // setOpen(true);
-  //     if (id) {
-  //       deleteConfirmation().then((result) => {
-  //         if (result.isConfirmed) {
-  //           setAirlineId(id);
-  //           airlineDeleteMutation();
-  //         }
-  //       });
-  //     }
-  //   };
-
   return (
     <>
       <Table responsive className="primary-table-bordered table-bordered">
@@ -85,19 +47,9 @@ const CampaignTable = ({
                     <button
                       onClick={() => airlineUpdateHandler(campaign)}
                       className="btn btn-primary shadow btn-xs sharp me-1">
-                      <i className="fas fa-pencil-alt"></i>
+                      <i className="fas fa-edit"></i>
                     </button>
-                    {/* {Boolean(
-                      airlineDeleteLoading && airlineId === campaign?.id
-                    ) ? (
-                      <Loader />
-                    ) : ( */}
-                    <button
-                      className="btn btn-danger shadow btn-xs sharp"
-                      // onClick={() => {
-                      //   airlineDeleteHandler(campaign?.id);
-                      // }}
-                    >
+                    <button className="btn btn-danger shadow btn-xs sharp">
                       <i className="fa fa-trash"></i>
                     </button>
                     {/* )} */}

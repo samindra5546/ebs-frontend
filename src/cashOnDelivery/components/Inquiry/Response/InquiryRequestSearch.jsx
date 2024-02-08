@@ -73,4 +73,3 @@ const InquiryRequestSearch = ({
 };
 
 export default InquiryRequestSearch;
-

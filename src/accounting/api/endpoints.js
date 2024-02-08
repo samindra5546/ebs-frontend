@@ -99,12 +99,15 @@ export const API = {
 
   // Transaction
   AddTransaction: `${ApiPrefix}/Transaction/Add`,
+  create_voucher_attachment__url: `${ApiPrefix}/Transaction/AddVoucherAttachments`,
   GetAllTransaction: `${ApiPrefix}/Transaction/GetAll?`,
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
   FinancialDateTransection: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
   GetPostedList: `${ApiPrefix}/Transaction/GetAllPostedVoucher?`,
   GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
+  get_dropdown_for_voucher_category: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
+  get_requisition_dropdown__url: `${ApiPrefix}/Requisition/GetDropDownForRequisition`,
   // pre-posting
   GET_PREPOSTING_TRANSACTION_BY_ID_API: `${ApiPrefix}/PrePostingTransaction/Get/`,
 

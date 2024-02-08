@@ -2,25 +2,31 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import flightAPI from '../../helpers/flightAPI';
 import mutationToaster from '../../helpers/mutationToaster';
+import { deleteConfirmation } from '../../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
+import useFlightDelete from '../../hooks/useFlightDelete';
+import CustomTable from '../Common/TableComponents/CustomTable';
+import TablePagination from '../Common/TableComponents/TablePagination';
 import TableSearchBar from '../Common/TableComponents/TableSearchBar';
 import PageTitle from '../SharedLayouts/PageTitle';
-import ModuleTable from './ModuleTable';
+import Loader from '../SharedLayouts/Loader';
 
 const Modules = () => {
   const [moduleId, setModuleId] = useState('');
   const inputFormRef = useRef(null);
 
   //getting modules data
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
-  const [singleModule, setSingleModule] = useState('');
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   const {
-    data: allModules,
+    data: { data: allModules } = {},
     isLoading: allModulesLoading,
     refetch
   } = useQuery(
@@ -66,24 +72,16 @@ const Modules = () => {
           refetch();
           reset();
           setModuleId('');
-          setSingleModule(null);
         }
       }
     );
 
   // Module submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(module_schema)
-  });
+  const { control, handleSubmit, setValue, setFocus, reset, clearErrors } =
+    useForm({
+      mode: 'all',
+      resolver: yupResolver(module_schema)
+    });
 
   const onSubmit = (data) => {
     if (moduleId) {
@@ -95,24 +93,99 @@ const Modules = () => {
       moduleAddMutate(data);
     }
   };
-  // Module update handler
-  const moduleUpdateHandler = (data) => {
+  //get by id Data
+  const { data: { data: singleModule } = {} } = useQuery(
+    [`/api/Module/Get/${moduleId}`],
+
+    {
+      enabled: !!moduleId,
+      cacheTime: 0,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      }
+    }
+  );
+
+  const setFormValues = (data) => {
     clearErrors();
-    setSingleModule(data);
-    setModuleId(data?.id);
     setValue('name', data?.name);
     setFocus('name');
-    window.scrollTo({
-      behavior: 'smooth',
-      top: inputFormRef.current?.offsetTop
-    });
   };
 
-  const singleUpdate = (data) => {
-    clearErrors();
-    setValue('name', data?.name);
-    setFocus('name');
+  const { mutate: moduleDeleteMutate, isLoading: moduleDeleteLoading } =
+    useFlightDelete({
+      endpoint: '/api/Module/Delete',
+      onSuccess: (response) => {
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
+        refetch();
+        reset();
+      },
+      onError: handleOnErrorValidationMessage
+    });
+
+  const moduleDeleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          moduleDeleteMutate(id);
+        }
+      });
+    }
   };
+
+  const handleFormReset = () => {
+    reset();
+    setModuleId('');
+  };
+
+  const formInputs = [
+    {
+      name: 'name',
+      label: 'Module Name'
+    }
+  ];
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center sticky-col-left',
+      bodyClasses: 'text-center fw-bold sticky-col-left',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'name',
+      headerName: 'Module Name'
+    },
+    {
+      field: 'Action',
+      headerClasses: 'w-5 text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center h4">
+            <button
+              onClick={() => setModuleId(row?.id)}
+              disabled={row?.id === moduleId}
+              className="btn btn-primary shadow btn-xs sharp me-1">
+              <i className="fas fa-edit"></i>
+            </button>
+            {moduleDeleteLoading && moduleId === row?.id ? (
+              <Loader moduleDeleteLoading />
+            ) : (
+              <button
+                className="btn btn-danger shadow btn-xs sharp"
+                onClick={() => {
+                  moduleDeleteHandler(row?.id);
+                }}>
+                <i className="fa fa-trash"></i>
+              </button>
+            )}
+          </div>
+        );
+      }
+    }
+  ];
 
   return (
     <Fragment>
@@ -128,7 +201,7 @@ const Modules = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {moduleId ? 'Update' : 'Add'} Module
+                {moduleId ? 'Update' : 'Create'} Module
               </h4>
             </div>
             <div className="card-body">
@@ -138,72 +211,16 @@ const Modules = () => {
                   action="#"
                   method="post"
                   onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-modulename">
-                          Module Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-modulename"
-                            name="val-modulename"
-                            placeholder="Enter module name"
-                            {...register('name')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!moduleId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={moduleLoading}>
-                              {moduleLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={moduleUpdateLoading}>
-                              {moduleUpdateLoading ? 'Updating...' : 'Update'}
-                            </button>
-                          )}
-                          {moduleId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                singleUpdate(singleModule);
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setModuleId('');
-                              setSingleModule(null);
-                            }}
-                            className="btn btn-danger">
-                            {moduleId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+                  <SimpleFormActions
+                    onFormReset={handleFormReset}
+                    onUpdateReset={() => setFormValues(singleModule)}
+                    isUpdating={!!moduleId}
+                    isLoading={moduleLoading || moduleUpdateLoading}
+                  />
                 </form>
               </div>
             </div>
@@ -216,17 +233,15 @@ const Modules = () => {
               <TableSearchBar />
             </div>
             <div className="card-body">
-              <ModuleTable
-                allModules={allModules}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                moduleUpdateHandler={moduleUpdateHandler}
-                allModulesLoading={allModulesLoading}
-                refetch={refetch}
-                reset={reset}
-                setModuleId={setModuleId}
+              <CustomTable
+                columns={tableColumns}
+                data={allModules?.data}
+                tableLoading={allModulesLoading}
+              />
+
+              <TablePagination
+                totalPages={allModules?.totalPages}
+                totalRecords={allModules?.totalRecords}
               />
             </div>
           </div>

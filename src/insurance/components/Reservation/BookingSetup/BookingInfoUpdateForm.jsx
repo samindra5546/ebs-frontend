@@ -54,7 +54,14 @@ const BookingInfoUpdateForm = ({
       totalDiscount: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
-        .required('The field cannot be left blank.'),
+        .required('The field cannot be left blank.')
+        .test('isMax', 'Gross margin can not be neagtive', (value, context) => {
+          return (
+            context?.parent?.totalSellingPrice -
+              context?.parent?.totalSupplierCost >=
+            value
+          );
+        }),
       bookingPassengers: yup
         .array()
         .of(
@@ -68,12 +75,18 @@ const BookingInfoUpdateForm = ({
     })
     .required();
 
-  const { control, setValue, reset } = useForm({
+  const { control, setValue, reset, clearErrors } = useForm({
     mode: 'all',
     resolver: yupResolver(bookingInfoUpdateSchema)
   });
 
   const setFormValues = ({ bookingPassengers = [], ...data }) => {
+    clearErrors();
+    window.scrollTo({
+      behavior: 'smooth',
+      top: 0
+    });
+
     const bookingPassengersData = !bookingPassengers?.length
       ? [{ id: 0 }]
       : bookingPassengers;
@@ -100,7 +113,6 @@ const BookingInfoUpdateForm = ({
     });
 
   const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
-    payload['numberOfTravelers'] = bookingPassengers?.length;
     payload['bookingPassengers'] = bookingPassengers.map((pax) => ({
       ...pax,
       bookingId: bookingInfo?.id

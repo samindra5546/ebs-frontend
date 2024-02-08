@@ -17,7 +17,8 @@ import TextInputController from './TextInputController';
 const SimpleFormBuilder = ({
   control = {},
   formInputs = [],
-  isSingleColumn = false
+  isSingleColumn = false,
+  disableInputs = false
 }) => {
   return (
     <div className={`form-group row ${isSingleColumn ? 'col-xl-8' : ''}`}>
@@ -28,24 +29,34 @@ const SimpleFormBuilder = ({
           required = false,
           controller: InputController = TextInputController,
           inputProps = {}
-        }) => (
-          <div
-            className={`col-xl-${
-              isSingleColumn ? '12' : '6'
-            } form-group mb-3 row`}
-            key={name}>
-            <div className="col-lg-4">
-              <FormInputLabel
-                label={label || convertToTitleCase(name)}
-                inputName={name}
-                required={required}
-              />
+        }) => {
+          if (disableInputs) {
+            inputProps['readOnly'] = true;
+          }
+
+          return (
+            <div
+              className={`col-xl-${
+                isSingleColumn ? '12' : '6'
+              } form-group mb-3 row`}
+              key={name}>
+              <div className="col-lg-4">
+                <FormInputLabel
+                  label={label || convertToTitleCase(name)}
+                  inputName={name}
+                  required={required}
+                />
+              </div>
+              <div className="col-lg-6">
+                <InputController
+                  control={control}
+                  name={name}
+                  {...inputProps}
+                />
+              </div>
             </div>
-            <div className="col-lg-6">
-              <InputController control={control} name={name} {...inputProps} />
-            </div>
-          </div>
-        )
+          );
+        }
       )}
     </div>
   );

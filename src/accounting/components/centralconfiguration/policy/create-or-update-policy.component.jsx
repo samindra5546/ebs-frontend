@@ -151,7 +151,7 @@ export const CreateOrUpdatePolicy = ({
                         required: true
                       })}
                       style={{ lineHeight: '100%' }}
-                      className={'form-select  px-3 p-1'}
+                      className={'form-select px-3 p-1'}
                       name="policyRuleId"
                       onChange={(e) => {
                         const selectedName =

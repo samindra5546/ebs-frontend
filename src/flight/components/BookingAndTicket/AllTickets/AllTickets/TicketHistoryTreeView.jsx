@@ -2,12 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import Tree from 'rc-tree';
 import React, { useState } from 'react';
 import { Dropdown } from 'react-bootstrap';
-import TicketHistoryDetailsPopup from './Popups/TicketHistoryDetailsPopup';
 import CustomLoading from '../../../SharedLayouts/CustomLoading';
+import TicketHistoryDetailsPopup from './Popups/TicketHistoryDetailsPopup';
 
 // convert Data to tree node for rc tree
 const convertToTreeNode = (data = [], parentKey = 0) => {
-  return data?.map((item, idx) => {
+  return data?.map((item) => {
     const key = `${parentKey}-${item.parentId}-${item.bookingId}`;
     const node = {
       key,
@@ -30,8 +30,6 @@ const TicketHistoryTreeView = ({ bookingId }) => {
   const [pageY, setPageY] = useState(0);
   const [menuNode, setMenuNode] = useState({});
 
-  const [expandTree, setExpandTree] = useState(true);
-
   // ticket history details popup all state and handler
   const [ticketBookingId, setTicketBookingId] = useState('');
   const [show, setShow] = useState(false);
@@ -48,6 +46,7 @@ const TicketHistoryTreeView = ({ bookingId }) => {
       enabled: !!bookingId
     }
   );
+
   // tree data function invoke
   const treeDataNodes = convertToTreeNode(
     ticketHistoryData?.bookingHistoryChild
@@ -91,7 +90,7 @@ const TicketHistoryTreeView = ({ bookingId }) => {
             showLine={true}
             selectable={true}
             defaultExpandedKeys={[`0-${ticketHistoryData?.bookingId}`]}
-            defaultExpandAll={expandTree}
+            defaultExpandAll={true}
             expandAction="click"
             treeData={rootNode}
             onRightClick={handleContextMenu}

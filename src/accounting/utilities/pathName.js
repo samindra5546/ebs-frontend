@@ -1,3 +1,10 @@
+// voucher
+const voucher_route_path__prefix = '/voucher-entry'
+export const voucher_entry_route__path = voucher_route_path__prefix;
+export const voucher_edit_route__path = `${voucher_entry_route__path}/:id`;
+export const voucher_list_route__path = `${voucher_route_path__prefix}/list`;
+export const voucher_list_item_view_route__path = `${voucher_route_path__prefix}/list/:id`;
+
 // ota integration
 export const COMMON_COA_MAP_PATH = 'common-coa-map';
 export const SUPPLIER_COA_MAP_PATH = 'supplier-coa-map';

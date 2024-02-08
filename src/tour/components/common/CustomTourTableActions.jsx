@@ -15,7 +15,7 @@ export const EditAction = ({ onCLick }) => {
           </Tooltip>
         }>
         <button className="btn btn-primary shadow btn-xs sharp me-1">
-          <i className="fas fa-pencil-alt"></i>
+          <i className="fas fa-edit"></i>
         </button>
       </OverlayTrigger>
     </div>
@@ -191,3 +191,4 @@ export const CreateOrBackToList = ({ path, title, refetch }) => {
 const SimpleTableHeader = ({ title = 'Header' }) => {
   return <span> {title}</span>;
 };
+

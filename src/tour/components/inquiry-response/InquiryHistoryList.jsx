@@ -81,7 +81,7 @@ const InquiryHistoryList = ({
                       {/* <td>
 												<div className="d-flex gap-1 justify-content-center">
 													<button onClick={() => updateHandler(item)} className="btn btn-primary shadow btn-xs sharp me-1">
-														<i className="fas fa-pencil-alt"></i>
+														 <i className="fas fa-edit"></i>
 													</button>
 
 													<button
@@ -110,3 +110,4 @@ const InquiryHistoryList = ({
 };
 
 export default InquiryHistoryList;
+

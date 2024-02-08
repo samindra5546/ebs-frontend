@@ -3,11 +3,12 @@ import { notifyError } from '../../flight/components/SharedLayouts/Toaster';
 import accountingAxiosInstance from '../utils/accountingAxiosInstance';
 
 const usePost = (apiEndpoint, onSuccessCallback) => {
+
   const { mutate, isLoading } = useMutation(
     (payload) => accountingAxiosInstance.post(apiEndpoint, payload),
     {
       onSuccess: (response) => {
-        onSuccessCallback(response.data.message, response?.data?.data);
+        onSuccessCallback(response?.data?.message, response?.data?.data);
       },
       onError: (errors) => {
         notifyError(errors.response.data.message);

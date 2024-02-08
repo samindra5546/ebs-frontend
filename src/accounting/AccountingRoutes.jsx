@@ -6,7 +6,10 @@ import {
   COMMON_COA_MAP_PATH,
   SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_PATH,
   SUPPLIER_COA_MAP_PATH,
-  VOUCHER_WISE_PARTICULAR_MAP_PATH
+  VOUCHER_WISE_PARTICULAR_MAP_PATH,
+  voucher_edit_route__path,
+  voucher_entry_route__path,
+  voucher_list_route__path
 } from '../accounting/utilities/pathName';
 
 /**
@@ -15,6 +18,7 @@ Always convert imports to lazy imports
 //#region Components Lazy Imports
 // pages
 const VoucherEntry = lazy(() => import('./pages/voucher/VoucherEntry'));
+const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
 const VoucherReview = lazy(() => import('./pages/voucher/VoucherReview'));
 const FiscalYearSetup = lazy(
   () => import('./pages/centralconfiguration/FiscalYearSetup')
@@ -77,8 +81,8 @@ const FinancialReport = lazy(() => import('./pages/reports/FinancialReport'));
 
 const CashFlowReport = lazy(() => import('./pages/reports/CashFlowReport'));
 
-const TransactionReport = lazy(
-  () => import('./pages/reports/TransactionReport')
+const TransactionReports = lazy(
+  () => import('./pages/reports/TransactionReport/TransactionReports')
 );
 const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 
@@ -159,9 +163,17 @@ const AccountingRoutes = [
     path: 'fiscal-year-closing',
     element: <FiscalYearClosing />
   },
-  {
-    path: 'voucher-entry',
+  { // CREATE
+    path: voucher_entry_route__path,
     element: <VoucherEntry />
+  },
+  { // EDIT
+    path: voucher_edit_route__path,
+    element: <VoucherEntry />
+  },
+  { // LIST
+    path: voucher_list_route__path,
+    element: <VoucherEntryList />
   },
   {
     path: 'voucher-review-and-posting',
@@ -201,9 +213,13 @@ const AccountingRoutes = [
     path: CASH_FLOW_REPORT_PATH, // cash-flow-report
     element: <CashFlowReport />
   },
+  // {
+  //   path: 'transaction-report',
+  //   element: <TransactionReport />
+  // },
   {
     path: 'transaction-report',
-    element: <TransactionReport />
+    element: <TransactionReports />
   },
   {
     path: 'ledger-report',

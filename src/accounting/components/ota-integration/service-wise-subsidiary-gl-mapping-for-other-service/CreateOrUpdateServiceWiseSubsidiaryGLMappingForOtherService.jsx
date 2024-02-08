@@ -16,6 +16,7 @@ import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../../common/SearchModal';
 import { FORM_TEXTS } from './../../../utils/formText';
 import useGET from './../../../hooks/use-get.hook';
+import TableNoDataFound from '../../common/TableNoDataFound';
 
 function ServiceTable({
   serviceData,
@@ -28,11 +29,7 @@ function ServiceTable({
 }) {
   if (!serviceData && !serviceData?.length > 0)
     return (
-      <tr>
-        <td colSpan={3} className="text-danger">
-          Sorry No Service Data Found!
-        </td>
-      </tr>
+      <TableNoDataFound title='No data found with this service id'/>
     );
 
   const groupWiseServiceData = serviceData.reduce((result, currentItem) => {
@@ -162,7 +159,7 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
   const [showModal, setShowModal] = useState(false);
   const [curParentGLCodeName, setCurParentGLCodeName] = useState('');
   const [currentTab, setCurrentTab] = useState(COMMON_TABL_NAME);
-  const [currentServiceId, setCurrentServiceId] = useState(OTHER_SERVICE_ID);
+  const [currentServiceId, setCurrentServiceId] = useState(null);
 
   const  tabList = [
     {id: 3, code: COMMON_TABL_NAME, name: "Companies Common GL"},
@@ -197,9 +194,12 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
     if (tabId === FLIGHT_TAB_NAME) {
       setCurrentTab(tabId);
       setCurrentServiceId(FLIGHT_SERVICE_ID);
-    } else {
+    } else if (tabId === OTHER_TAB_NAME) {
       setCurrentTab(tabId);
       setCurrentServiceId(OTHER_SERVICE_ID);
+    } else {
+      setCurrentTab(tabId);
+      setCurrentServiceId(null);
     }
   }
 
@@ -312,7 +312,7 @@ const CreateOrUpdateServiceWiseSubsidiaryGLMappingForOtherService = ({
 
                 <tbody style={tBodyStyle} valign="middle">
                   <ServiceTable
-                    serviceData={serviceData?.data?.data ?? []}
+                    serviceData={serviceData?.data?.data}
                     register={register}
                     errors={errors}
                     control={control}
