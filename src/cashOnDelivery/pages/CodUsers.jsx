@@ -56,13 +56,16 @@ const CodUsers = () => {
 
   const formInputs = [
     {
-      name: 'userCode'
+      name: 'userCode',
+      required: true
     },
     {
-      name: 'userName'
+      name: 'userName',
+      required: true
     },
     {
       name: 'email',
+      required: true,
       inputProps: {
         type: 'email'
       }
@@ -71,28 +74,34 @@ const CodUsers = () => {
       name: 'password'
     },
     {
-      name: 'phone'
+      name: 'phone',
+      required: true
     },
     {
       name: 'currentBalance',
       inputProps: {
         type: 'number'
-      }
+      },
+      required: true
     },
     {
       name: 'maximumBalanceLimit',
+      required: true,
       inputProps: {
         type: 'number'
       }
     },
     {
-      name: 'macAddress'
+      name: 'macAddress',
+      required: true
     },
     {
-      name: 'deviceID'
+      name: 'deviceID',
+      required: true
     },
     {
-      name: 'imeiNumber'
+      name: 'imeiNumber',
+      required: true
     },
     {
       name: 'isActive',
@@ -144,7 +153,7 @@ const CodUsers = () => {
       headerName: 'SL',
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => index + 1
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
       field: 'userCode'

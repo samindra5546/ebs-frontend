@@ -284,13 +284,13 @@ const GroupFareInquiryRequestResponse = () => {
     }
   ];
 
-   const inquiryStatus = watch('inquiryResponseDto.inquiryStatus');
-   useEffect(() => {
-     if (inquiryStatus === `${INQUIRY_CLOSED_STATUS}`) {
-       setValue('inquiryResponseDto.nextReminderDate', null);
-       return;
-     }
-   }, [inquiryStatus]);
+  const inquiryStatus = watch('inquiryResponseDto.inquiryStatus');
+  useEffect(() => {
+    if (inquiryStatus === `${INQUIRY_CLOSED_STATUS}`) {
+      setValue('inquiryResponseDto.nextReminderDate', null);
+      return;
+    }
+  }, [inquiryStatus]);
 
   const setFormValues = (data) => {
     reset();
@@ -349,7 +349,7 @@ const GroupFareInquiryRequestResponse = () => {
       headerName: 'SL',
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => index + 1
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
       field: 'responseDate',
@@ -546,7 +546,4 @@ const GroupFareInquiryRequestResponse = () => {
 };
 
 export default GroupFareInquiryRequestResponse;
-
-
-
 
