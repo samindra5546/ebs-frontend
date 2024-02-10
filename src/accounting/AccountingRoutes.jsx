@@ -77,8 +77,8 @@ const FinancialReport = lazy(() => import('./pages/reports/FinancialReport'));
 
 const CashFlowReport = lazy(() => import('./pages/reports/CashFlowReport'));
 
-const TransactionReport = lazy(
-  () => import('./pages/reports/TransactionReport')
+const TransactionReports = lazy(
+  () => import('./pages/reports/TransactionReport/TransactionReports')
 );
 const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 
@@ -201,9 +201,13 @@ const AccountingRoutes = [
     path: CASH_FLOW_REPORT_PATH, // cash-flow-report
     element: <CashFlowReport />
   },
+  // {
+  //   path: 'transaction-report',
+  //   element: <TransactionReport />
+  // },
   {
     path: 'transaction-report',
-    element: <TransactionReport />
+    element: <TransactionReports />
   },
   {
     path: 'ledger-report',

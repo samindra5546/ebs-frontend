@@ -37,7 +37,7 @@ const InvoiceHeaderInfo = ({ invoiceData = {} }) => {
       </div>
       <div className="col-md-4 header-right-text">
         <p className="fw-bold margin-bottom">
-          <FaDiceD20 /> &nbsp;&nbsp;FirstTrip LTD - WC
+          <FaDiceD20 /> &nbsp;&nbsp;FirstTrip Ltd
         </p>
         <p className="fw-bold margin-bottom">
           <FaMapMarkerAlt />

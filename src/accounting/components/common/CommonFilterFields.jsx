@@ -34,7 +34,7 @@ const CommonFilterFields = ({
   });
 
   const _handleSubmit = (data) => {
-    setSearchPage(1);
+    setSearchPage && setSearchPage(1);
     getSearchFieldsValue(data);
   };
 

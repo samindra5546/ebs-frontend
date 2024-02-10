@@ -347,20 +347,3 @@
     margin-left: 0.9375rem;
   }
 }
-
-.dz-scroll {
-  overflow-y: scroll;
-}
-
-body > * {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(111, 133, 147, 0.1) #fff0;
-}
-::-webkit-scrollbar {
-  width: 5px;
-  opacity: 0;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(111, 133, 147, 0.1);
-}

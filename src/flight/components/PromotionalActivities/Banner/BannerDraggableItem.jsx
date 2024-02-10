@@ -10,7 +10,8 @@ const BannerDraggableItem = ({
   bannerId,
   bannerUpdateHandler,
   bannerDeleteHandler,
-  bannerDeleteLoading
+  bannerDeleteLoading,
+  bannerIdFromParent
 }) => {
   const {
     attributes,
@@ -84,9 +85,10 @@ const BannerDraggableItem = ({
       <td className="sticky-col-right">
         <div className="d-flex gap-1 justify-content-center ">
           <button
-            onClick={() => bannerUpdateHandler(bannerItem)}
-            className="btn btn-primary shadow btn-xs sharp me-1">
-            <i className="fas fa-pencil-alt"></i>
+            onClick={() => bannerUpdateHandler(bannerItem.id)}
+            className="btn btn-primary shadow btn-xs sharp me-1"
+            disabled={bannerIdFromParent === bannerItem?.id}>
+            <i className="fas fa-edit"></i>
           </button>
 
           {bannerDeleteLoading && bannerItem?.id === bannerId ? (

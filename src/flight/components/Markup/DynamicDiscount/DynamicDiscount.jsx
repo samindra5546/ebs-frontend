@@ -1,12 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { scrollToForm } from '../../../../utilities/helperUtils';
-import { validateDate } from '../../../../utilities/validationUtils';
+import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
@@ -26,12 +25,15 @@ const dynamicDiscountSchema = yup.object().shape({
     .max(200, 'Name can not be more than 200 characters'),
   discountCode: yup
     .string()
-    .required('Discount Code is required')
-    .max(50, 'Discount Code can not be more than 200 characters'),
+    .trim()
+    .required('Discount code is required')
+    .min(6, 'Discount code can not be less than 6 characters')
+    .max(200, 'Discount code can not be more than 200 characters')
+    .matches(/^[a-zA-Z0-9]*$/, 'Discount code must be alphanumeric'),
   description: yup
     .string()
     .required('Description is required')
-    .max(2000, 'Description can not be more than 200 characters'),
+    .max(500, 'Description can not be more than 500 characters'),
   suppliers: yup.array().min(1, 'Suppliers are required'),
   tripTypes: yup.array().min(1, 'Trip types are required'),
   cabinClasses: yup.array().min(1, 'Cabin classes are required'),
@@ -112,44 +114,30 @@ const dynamicDiscountSchema = yup.object().shape({
         ? schema.min(1, 'Destination Countries are required')
         : schema.notRequired()
     ),
-  discountType: yup.string().oneOf(['F', 'P'], 'Discount type is required'),
-  discountValue: yup
-    .string()
-    .test('isValue', 'Value type is not selected', (value, context) => {
-      return !!context.parent.discountValue;
-    })
-    .test(
-      'greaterThanZero',
-      'Min 1 digit, Max input value 99, after Decimal point 2 digits.',
-      (value, context) => {
-        // Check the condition based on type
-        if (context.parent.discountType === 'P') {
-          return (
-            parseInt(value) > 0 &&
-            parseInt(value) < 100 &&
-            value.match(/^\d+(?:\.\d{1,2})?$/)
-          );
-        }
-        return true;
-      }
-    )
-    .test(
-      '2DigitAndMax16Num',
-      'Min 1 digit, Max 16 digits, after Decimal point 2 digits.',
-      (value, context) => {
-        // Check the condition based on type
-        if (context.parent.discountType === 'F') {
-          return value.match(/^(?=.*\d)\d{1,16}(\.\d{1,2})?$/);
-        }
-        return true;
-      }
-    ),
-  validFrom: validateDate().required('Valid From is required'),
-  validTo: validateDate()
-    .required('Valid To is required')
-    .min(yup.ref('validFrom'), 'Must be greater than Valid from'),
+  discountRate: yup
+    .number()
+    .typeError('The field cannot be left blank.')
+    .required('The field cannot be left blank.')
+    .min(1, 'Must be greater than zero.')
+    .max(50, 'Must be lower than or equal 50 percent.')
+    .test({
+      name: 'is-decimal',
+      message: 'Should have at most two decimal places',
+      test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+    }),
+  maximumDiscountAmount: yup
+    .number()
+    .typeError('The field cannot be left blank.')
+    .required('The field cannot be left blank.')
+    .min(1, 'Must be greater than zero.')
+    .max(20000, 'Must be lower than or equal 20000')
+    .test({
+      name: 'is-decimal',
+      message: 'Should have at most two decimal places',
+      test: (val) => /^\d+(\.\d{1,2})?$/.test(val || '')
+    }),
   isActive: yup.boolean().required('isActive is required'),
-  remarks: yup.string()
+  remarks: yup.string().max(500, 'Remarks can not be more than 500 characters')
 });
 
 const DynamicDiscount = () => {
@@ -172,11 +160,6 @@ const DynamicDiscount = () => {
     }));
   };
 
-  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
-    mode: 'all',
-    resolver: yupResolver(dynamicDiscountSchema)
-  });
-
   const {
     refetch: refetchAllDynamicDiscounts,
     isLoading: isAllDynamicDiscountsLoading,
@@ -198,6 +181,17 @@ const DynamicDiscount = () => {
       enabled: !!discountForUpdateId
     }
   );
+
+  const dynamicDiscountSchemaWithDates =
+    validAndActivationValidationSchemaInject(
+      dynamicDiscountSchema,
+      dynamicDiscountForUpdate
+    );
+
+  const { control, handleSubmit, reset, setValue, setFocus, watch } = useForm({
+    mode: 'all',
+    resolver: yupResolver(dynamicDiscountSchemaWithDates)
+  });
 
   const setFormValues = () => {
     setActiveFields({
@@ -252,14 +246,9 @@ const DynamicDiscount = () => {
       }
     });
 
-  const handleFormSubmit = ({ validFrom, validTo, ...restData }) => {
-    const payload = {
-      ...restData,
-      validFrom: moment(validFrom).format('YYYY-MM-DDTHH:mm'),
-      validTo: moment(validTo).format('YYYY-MM-DDTHH:mm')
-    };
-
-    if (discountForUpdateId) {
+  const handleFormSubmit = (payload) => {
+    if (dynamicDiscountForUpdate?.id) {
+      payload['id'] = dynamicDiscountForUpdate?.id;
       discountUpdate(payload);
     } else {
       discountSubmission(payload);
@@ -446,6 +435,7 @@ const DynamicDiscount = () => {
                 reset();
               }}
               refetch={refetchAllDynamicDiscounts}
+              discountForUpdateId={discountForUpdateId}
             />
           </div>
         </div>
@@ -455,3 +445,4 @@ const DynamicDiscount = () => {
 };
 
 export default DynamicDiscount;
+

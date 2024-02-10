@@ -1,0 +1,53 @@
+.remove-item-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  height: 26px;
+  background-color: white;
+  border-radius: 100px;
+  transition: all .3s ease-in-out ;
+}
+
+.remove-item-btn:hover {
+  color: white;
+  background-color: red !important;
+}
+
+.material-icons--ad{
+  border-radius: 100px;
+  border: 1px solid rgba(255, 0, 0, 0.4);
+}
+
+.item-container {
+  min-width: max-content !important;
+}
+
+/* common image properties */
+.img-sizing {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+.clear-all-btn {
+  transform: translate(90px, -5px);
+}
+
+.add-more-btn{
+  transform: translate(100px, 35px);
+}
+
+.pdf-loading {
+  animation: loading 2s linear 1ms;
+}
+
+@keyframes loading {
+  from {
+    background-color: white;
+    opacity: 0.1;
+  }
+  to {
+    background-color: white;
+    opacity: 1;
+  } 
+}

@@ -1,0 +1,311 @@
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React, { useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import ImageDropzone from '../../../components/Common/ImageDropzone';
+import HeroBannerTable from '../../../components/Configuration/HeroBanner/HeroBannerTable';
+import CustomLoader from '../../../components/SharedLayouts/CustomLoader';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
+import { useConfigurationContext } from '../../../context/ConfigurationProvider';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
+
+const HeroBanner = () => {
+  const inputFormRef = useRef(null);
+  const [heroBannerId, setHeroBannerId] = useState('');
+  const { page, size } = useUrlPagination();
+  const { ImageConfiguration = {} } = useConfigurationContext();
+
+  const HeroBannerImageUrlWidthForWeb =
+    ImageConfiguration?.HeroBannerImageUrlWidthForWeb;
+  const HeroBannerImageUrlHeightForWeb =
+    ImageConfiguration?.HeroBannerImageUrlHeightForWeb;
+
+  // get all platform types
+  const { data: { data: platformTypes = [] } = {} } = useQuery([
+    'api/CommonDropdown/DropdownForPlatformTypes'
+  ]);
+
+  let platformTypesData = platformTypes?.map((item = {}) => `${item?.id}`);
+
+  //getting all data
+  const {
+    data: heroBannerData = {},
+    isLoading: heroBannerDataLoading,
+    refetch
+  } = useQuery(['/api/HeroBanner/GetAll']);
+
+  //getting single country data
+  const { refetch: singleRefetch } = useQuery(
+    [`/api/HeroBanner/Get/${heroBannerId}`],
+    {
+      enabled: !!heroBannerId,
+      onSuccess: ({ data = {} }) => {
+        setFormValues(data);
+      }
+    }
+  );
+
+  // POST Request
+  const { isLoading: addHeroBannerLoading, mutate: addHeroBannerMutate } =
+    useFlightCreate({
+      endpoint: '/api/HeroBanner/Add',
+      isMultiPart: true,
+      onSuccess: () => {
+        reset();
+        refetch();
+      }
+    });
+  // PUT Request
+  const { isLoading: heroBannerUpdateLoading, mutate: heroBannerUpdateMutate } =
+    useFlightUpdate({
+      endpoint: '/api/HeroBanner/Update',
+      isMultiPart: true,
+      onSuccess: () => {
+        setHeroBannerId('');
+        refetch();
+        reset();
+      }
+    });
+
+  //hero banner create schema
+  const heroBannerSchema = yup
+    .object({
+      headerText: yup
+        .string()
+        .trim()
+        .required('Header text is required')
+        .max(200, 'Header text should less than 200 characters'),
+      subText: yup
+        .string()
+        .trim()
+        .required('Header sub text is required')
+        .max(200, 'Header sub text should less than 200 characters'),
+      platformTypes: yup
+        .mixed()
+        .oneOf(platformTypesData ?? [], 'Choose a platform type')
+        .required(),
+      image: yup
+        .mixed()
+        .test('fileSize', 'Maximum file size 3MB', (value) => {
+          return value?.size <= 3000000;
+        })
+        .required('Image is required'),
+      homeAdsImage: yup
+        .mixed()
+        .test('fileSize', 'Maximum file size 3MB', (value) => {
+          return value?.size <= 3000000;
+        })
+        .required('Image is required')
+    })
+    .required();
+
+  //hero banner update schema
+  const heroBannerUpdateSchema = yup
+    .object({
+      headerText: yup.string().required('This field is required'),
+      subText: yup.string().trim().required('This field is required'),
+      image: yup.lazy((value) => {
+        if (typeof value === 'object') {
+          return yup
+            .mixed()
+            .test('fileSize', 'Maximum file size 3MB', (value) => {
+              return value?.size <= 3000000;
+            })
+            .required('Image is required');
+        } else {
+          return yup.string().notRequired();
+        }
+      }),
+      homeAdsImage: yup.lazy((value) => {
+        if (typeof value === 'object') {
+          return yup
+            .mixed()
+            .test('fileSize', 'Maximum file size 3MB', (value) => {
+              return value?.size <= 3000000;
+            })
+            .required('Image is required');
+        } else {
+          return yup.string().notRequired();
+        }
+      })
+    })
+    .required();
+
+  // hook form
+  const { handleSubmit, setValue, clearErrors, setFocus, control, reset } =
+    useForm({
+      mode: 'all',
+      resolver: yupResolver(
+        heroBannerId ? heroBannerUpdateSchema : heroBannerSchema
+      ),
+      defaultValues: {
+        imageUrl: undefined
+      }
+    });
+
+  const handleFormSubmit = (data) => {
+    if (typeof data.image === 'object') {
+      setValue('image', data.image);
+    } else {
+      setValue('image', null);
+    }
+    if (typeof data.homeAdsImage === 'object') {
+      setValue('homeAdsImage', data.homeAdsImage);
+    } else {
+      setValue('homeAdsImage', null);
+    }
+
+    if (!heroBannerId) {
+      // top banner add mutation
+      addHeroBannerMutate(data);
+    } else {
+      setValue('id', heroBannerId);
+      // top banner update mutation
+      heroBannerUpdateMutate(data);
+    }
+  };
+
+  const setFormValues = (data) => {
+    setValue('headerText', data?.headerText);
+    setValue('subText', data?.subText);
+    setValue('image', data?.imageUrl);
+    setValue('homeAdsImage', data?.homeAdsUrl);
+    setValue('platformTypes', data.platformTypes);
+
+    setFocus('headerText');
+  };
+
+  const heroBannerUpdateHandler = (id) => {
+    clearErrors();
+    setHeroBannerId(id);
+    setFocus('headerText');
+    window.scrollTo({
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
+    });
+  };
+
+  const formInputs = [
+    {
+      name: 'headerText',
+      label: 'Header Text',
+      required: true
+    },
+    {
+      name: 'subText',
+      label: 'Header Sub Text',
+      required: true
+    },
+
+    {
+      name: 'image',
+      label: 'Hero Banner Image',
+      required: true,
+      controller: ImageDropzone,
+      inputProps: {
+        lengthInfo: `(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`,
+        aspectRatioInfo: 6 / 2,
+        registerName: 'image'
+      }
+    },
+    {
+      name: 'platformTypes',
+      label: 'Platform Type',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: platformTypes
+      }
+    },
+    {
+      name: 'homeAdsImage',
+      label: 'Home Ads Image',
+      required: true,
+      controller: ImageDropzone,
+      inputProps: {
+        lengthInfo: `(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`,
+        aspectRatioInfo: 6 / 2,
+        registerName: 'homeAdsImage'
+      }
+    }
+  ];
+
+  return (
+    <div>
+      <div ref={inputFormRef} />
+      <PageTitle
+        activeMenu="Hero Banner"
+        motherMenu="Configuration"
+        pageContent="Hero Banner"
+      />
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header">
+              <h4 className="card-title">
+                {heroBannerId ? 'Update' : 'Create'} Hero Banner
+              </h4>
+            </div>
+            <div className="card-body">
+              <div className="form-validation">
+                <form
+                  className="form-valide"
+                  onSubmit={handleSubmit(handleFormSubmit)}>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                    // isSingleColumn
+                  />
+                  <SimpleFormActions
+                    onFormReset={() => {
+                      reset();
+                      setHeroBannerId('');
+                    }}
+                    onUpdateReset={() => singleRefetch()}
+                    isUpdating={heroBannerId}
+                    isLoading={addHeroBannerLoading || heroBannerUpdateLoading}
+                    // isSingleColumn
+                  />
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header d-flex justify-content-between gap-2">
+              <h4 className="card-title">Hero Banner List</h4>
+            </div>
+            <div className="card-body">
+              {heroBannerDataLoading ? (
+                <CustomLoader />
+              ) : (
+                <HeroBannerTable
+                  data={heroBannerData}
+                  updateHandler={heroBannerUpdateHandler}
+                  dataLoading={heroBannerDataLoading}
+                  refetch={refetch}
+                  clearErrors={clearErrors}
+                  reset={reset}
+                  size={size}
+                  id={heroBannerId}
+                  page={page}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default HeroBanner;
+
+

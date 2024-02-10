@@ -3,29 +3,27 @@ import {
   SortableContext,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
-import { useMutation } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
-import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 import PaymentMethodDraggableItem from './PaymentMethodDraggableItem';
-import useFlightDelete from '../../../hooks/useFlightDelete';
+import useFlightCreate from '../../../hooks/useFlightCreate';
 
 const PaymentMethodTable = ({
-  allPaymentMethods,
+  data,
   size,
-  paymentMethodUpdateHandler,
-  allPaymentMethodLoading,
+  dataLoading,
   refetch,
   reset,
-  setPaymentMethodId: setPaymentMethodIdfromParent
+  id,
+  setId
 }) => {
   const [paymentMethodId, setPaymentMethodId] = useState('');
 
-  // organization Delete mutation
+  // Delete mutation
   const { mutate: paymentMethodDeleteMutate } = useFlightDelete({
     endpoint: '/api/PaymentMethod/Delete',
     enabled: !!paymentMethodId,
@@ -34,7 +32,6 @@ const PaymentMethodTable = ({
       refetch();
       reset();
       setPaymentMethodId('');
-      setPaymentMethodIdfromParent('');
     }
   });
   const paymentMethodDeleteHandler = (id) => {
@@ -48,15 +45,14 @@ const PaymentMethodTable = ({
     }
   };
 
-  const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.post('/api/PaymentMethod/Reorder', payload)),
-    {
+  // POST Request
+  const { mutate: reorderMutation, isLoading: reorderLoading } =
+    useFlightCreate({
+      endpoint: '/api/PaymentMethod/Reorder',
       onSuccess: () => {
         refetch();
       }
-    }
-  );
+    });
 
   // on draggable handler
   const handleDragEnd = ({ active, over }) => {
@@ -64,15 +60,11 @@ const PaymentMethodTable = ({
       return;
     }
 
-    const targetIndex = allPaymentMethods?.data?.findIndex(
-      (e) => e.id === over?.id
-    );
-    const activeIndex = allPaymentMethods?.data?.findIndex(
-      (e) => e.id === active?.id
-    );
+    const targetIndex = data?.data?.findIndex((e) => e.id === over?.id);
+    const activeIndex = data?.data?.findIndex((e) => e.id === active?.id);
 
     const payload = {
-      reOrderList: allPaymentMethods?.data?.map((item, index) => {
+      reOrderList: data?.data?.map((item, index) => {
         let priority = index + 1;
 
         if (index === activeIndex) {
@@ -93,7 +85,9 @@ const PaymentMethodTable = ({
 
   return (
     <>
-      <Table responsive className="primary-table-bordered table-bordered">
+      <Table
+        responsive
+        className="primary-table-bordered table-bordered table-container">
         <thead className="thead-primary">
           <tr>
             <th scope="col" className="text-center" style={{ width: '3%' }}>
@@ -121,21 +115,27 @@ const PaymentMethodTable = ({
               Priority
             </th>
             <th scope="col" className="">
-              IsCash
+              Applicable For B2C
             </th>
             <th scope="col" className="">
-              IsBank
+              Is Cash
+            </th>
+            <th scope="col" className="">
+              Is Bank
             </th>
             <th scope="col" className="">
               Status
             </th>
-            <th scope="col" className="text-center" style={{ width: '5%' }}>
+            <th
+              scope="col"
+              className="text-center sticky-col-right"
+              style={{ width: '5%' }}>
               Action
             </th>
           </tr>
         </thead>
 
-        {allPaymentMethodLoading || reorderLoading ? (
+        {dataLoading || reorderLoading ? (
           <TableLoaderSkeleton rowCount={size} />
         ) : (
           <tbody>
@@ -143,15 +143,16 @@ const PaymentMethodTable = ({
               collisionDetection={closestCenter}
               onDragEnd={handleDragEnd}>
               <SortableContext
-                items={allPaymentMethods?.data ?? []}
+                items={data?.data ?? []}
                 strategy={verticalListSortingStrategy}>
-                {allPaymentMethods?.data?.map((paymentMethod = {}, i) => (
+                {data?.data?.map((paymentMethod = {}, i) => (
                   <PaymentMethodDraggableItem
                     i={i}
                     key={i}
                     paymentMethod={paymentMethod}
-                    paymentMethodUpdateHandler={paymentMethodUpdateHandler}
+                    paymentMethodUpdateHandler={setId}
                     paymentMethodDeleteHandler={paymentMethodDeleteHandler}
+                    paymentMethodIdFromParent={id}
                   />
                 ))}
               </SortableContext>

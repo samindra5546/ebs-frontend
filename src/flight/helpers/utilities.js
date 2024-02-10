@@ -1,4 +1,4 @@
-import { dateFormatter } from '../../utilities/dateFormatter';
+import { reportDateFormatter } from '../../utilities/dateFormatter';
 
 export const sizeOfFile = (bytes) => {
   if (typeof bytes !== 'number') {
@@ -30,7 +30,7 @@ export const getMenuActionPath = () => {
   return pathSegments[0] || '';
 };
 
-export const getPassengerType = (passengerType) => {
+export const getPassengerType = (passengerType, segregate = false) => {
   switch (passengerType?.toUpperCase()) {
     case 'ADT':
       return 'Adult';
@@ -39,9 +39,9 @@ export const getPassengerType = (passengerType) => {
     case 'INS':
       return 'Infant';
     case 'CNN':
-      return 'Child';
+      return `Child${segregate ? ' < 5' : ''}`;
     case 'CHD':
-      return 'Child';
+      return `Child${segregate ? ' ≥ 5' : ''}`;
 
     default:
       return passengerType?.toUpperCase();
@@ -49,20 +49,20 @@ export const getPassengerType = (passengerType) => {
 };
 
 export const commaText = (value) => {
-  return value?.split(',')?.join('\n');
+  return value?.split(',')?.join(', ');
 };
 
 export const commaDate = (value) => {
   return value
     ?.split(',')
     ?.map((d) => d.split(' ')[0])
-    ?.map((d) => dateFormatter(d))
-    ?.join('\n');
+    ?.map((d) => reportDateFormatter(d))
+    ?.join(', ');
 };
 
 export const commaTime = (value) => {
   return value
     ?.split(',')
     ?.map((d) => d.split(' ')[1]?.replace(':00', ''))
-    ?.join('\n');
+    ?.join(', ');
 };

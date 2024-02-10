@@ -14,7 +14,7 @@ const CRMAllInProgressRequests = () => {
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
-  const [advanceSearchQuery, setAdvanceSearchQuery] = useState({});
+  const [advanceSearchQuery, setAdvanceSearchQuery] = useState('');
 
   const {
     data: { data: allInProgressRequestData = {} } = {},
@@ -22,7 +22,7 @@ const CRMAllInProgressRequests = () => {
     refetch: refetchAllUnAssignedRequest
   } = useQuery(
     [
-      `/api/Support/GetInProgressRequest?CustomerId=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
+      `/api/Support/GetInProgressRequest?SupportCode=${searchParam}&PageNumber=${page}&PageSize=${size}&${advanceSearchQuery}`
     ],
     {
       onSuccess: ({ response = {} }) => {
@@ -41,7 +41,7 @@ const CRMAllInProgressRequests = () => {
         <div className="card-header d-flex justify-content-between gap-2">
           <h4 className="card-title">All in-Progress Requests List</h4>
           <div className="d-flex gap-2 align-items-center">
-            <TableSearchBar placeholderText={'Enter Customer Id'} />
+            <TableSearchBar placeholderText={'Enter Support Id'} />
             <CRMAdvanceFilterIcon
               show={show}
               handleShow={handleShow}

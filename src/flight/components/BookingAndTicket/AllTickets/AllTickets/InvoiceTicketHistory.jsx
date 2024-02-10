@@ -1,44 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
 import { Tab, Tabs } from 'react-bootstrap';
 import TicketDetails from './TicketDetails';
 import TicketHistoryTreeView from './TicketHistoryTreeView';
 
-const InvoiceTicketHistory = ({ bookingId = '' }) => {
-  // const [ticketBookingId, setTicketBookingId] = useState("");
-  // console.log(ticketBookingId);
-
-  const { data: { data: ticketHistory = [] } = {} } = useQuery([
-    `/api/AllTicket/GetETicketHistory/${bookingId}`
-  ]);
+const InvoiceTicketHistory = ({ bookingId = '', ticketHistory = [] }) => {
   const orderedTicketHistory = ticketHistory.sort(
     (a, b) => b.ticketSlNo - a.ticketSlNo
   );
-
-  // // getting Ticket histoy data
-  // const { data: { data: ticketHistoryData = [] } = {} } = useQuery(
-  //   [`/api/Booking/BookingTreeViewHistory/${30990}`],
-  //   {
-  //     enabled: !!bookingId,
-  //   },
-  // );
-  // // getting Ticket histoy details data
-  // const { data: { data: ticketHistoryDetailsData = [] } = {} } = useQuery(
-  //   [`/api/Booking/BookingTreeHistoryDetail/${ticketBookingId}`],
-  //   {
-  //     enabled: !!ticketBookingId,
-  //   },
-  // );
-
-  // const contextActions = [
-  //   {
-  //     title: "Details",
-  //     action: (node) => {
-  //       node["action"] = "details";
-  //       const splitTicketId = node.key.split("-");
-  //       setTicketBookingId(splitTicketId[splitTicketId.length - 1]);
-  //     },
-  //   },
-  // ];
 
   return (
     <Tabs

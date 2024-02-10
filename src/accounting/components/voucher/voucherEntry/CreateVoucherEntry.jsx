@@ -1,8 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { format } from 'date-fns';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Button, Col, Row, Table } from 'react-bootstrap';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { toast } from 'react-toastify';
@@ -47,6 +47,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
   } = useForm({
     resolver: yupResolver(VoucherEnterSchema),
     defaultValues: {
+      voucherType: "CR",
       transNo: null,
       clearingDate: null,
       transactionDetailsGlobals: [
@@ -68,25 +69,26 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
           accountParticular: '',
           chartofAccountId: 0
         }
-      ]
+      ],
+      amountInWords: ""
     },
     values: editItem
       ? {
-          ...editItem,
-          transactionDetailsGlobals: editItem?.transactionDetailsGlobals?.map(
-            (item) => ({
-              ...item,
-              drAmount:
-                parseFloat(item?.drCrAmount) > 0
-                  ? parseFloat(item?.drCrAmount)
-                  : 0,
-              crAmount:
-                parseFloat(item?.drCrAmount) < 0
-                  ? parseFloat(Math.abs(item?.drCrAmount))
-                  : 0
-            })
-          )
-        }
+        ...editItem,
+        transactionDetailsGlobals: editItem?.transactionDetailsGlobals?.map(
+          (item) => ({
+            ...item,
+            drAmount:
+              parseFloat(item?.drCrAmount) > 0
+                ? parseFloat(item?.drCrAmount)
+                : 0,
+            crAmount:
+              parseFloat(item?.drCrAmount) < 0
+                ? parseFloat(Math.abs(item?.drCrAmount))
+                : 0
+          })
+        )
+      }
       : null
   });
 
@@ -256,18 +258,18 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
     try {
       const res = tempId
         ? await accountingAxiosInstance.put(API.UpdateAccountingTemplate, {
-            id: tempId,
-            templateName,
-            genParticular,
-            additionalInfo,
-            accountingTemplateDetails: transformTransactionDetails
-          })
+          id: tempId,
+          templateName,
+          genParticular,
+          additionalInfo,
+          accountingTemplateDetails: transformTransactionDetails
+        })
         : await accountingAxiosInstance.post(API.AddAccountingTemplate, {
-            templateName,
-            genParticular,
-            additionalInfo,
-            accountingTemplateDetails: transformTransactionDetails
-          });
+          templateName,
+          genParticular,
+          additionalInfo,
+          accountingTemplateDetails: transformTransactionDetails
+        });
 
       res?.data && toast.success('Successfully save template.');
       //refetch updated list
@@ -397,6 +399,24 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
       title: 'Voucher',
       fields: [
         {
+          label: 'Voucher Type',
+          name: 'voucherType',
+          type: 'dropdown',
+          placeholder: 'Select Voucher Type',
+          options: [
+            { label: 'Cash Receipt', value: 'CR' },
+            { label: 'Cash Payment', value: 'CP' },
+            { label: 'Cash Contra', value: 'CC' },
+            { label: 'Bank Contra', value: 'BC' },
+            { label: 'Bank Receipt', value: 'BR' },
+            { label: 'Bank Payment', value: 'BP' },
+            { label: 'Journal Entries', value: 'JV' },
+          ],
+          dataLabel: 'label',
+          dataValue: 'value',
+          required: false,
+        },
+        {
           label: 'TXN No',
           name: 'transNo',
           type: 'text',
@@ -459,7 +479,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
       title: 'General Info',
       fields: [
         {
-          label: 'Amount In Words',
+          label: 'Amount In Words: ',
           name: 'amountInWords',
           type: 'labelText',
           placeholder: 'Total Amount In Words',
@@ -556,7 +576,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           </th>
                           <th
                             className="col-md-2 "
-                            // style={{ maxWidth: "200px" }}
+                          // style={{ maxWidth: "200px" }}
                           >
                             Particulars
                           </th>
@@ -632,7 +652,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                               <CommonInputFields
                                 errors={errors}
                                 type={'text'}
-                                style={{textAlign: 'right'}}
+                                style={{ textAlign: 'right' }}
                                 name={`transactionDetailsGlobals.${index}.drAmount`}
                                 disabled={watch(
                                   `transactionDetailsGlobals.${index}.crAmount`
@@ -659,7 +679,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                               <CommonInputFields
                                 errors={errors}
                                 type={'text'}
-                                style={{textAlign: 'right'}}
+                                style={{ textAlign: 'right' }}
                                 name={`transactionDetailsGlobals.${index}.crAmount`}
                                 disabled={watch(
                                   `transactionDetailsGlobals.${index}.drAmount`
@@ -688,11 +708,11 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                                 control={control}
                               />
                             </div>
-                            
+
                             <div className="position-relative">
                               <div
                                 className={`${styles.removeBtnPositionStyle} position-absolute`}
-                                >
+                              >
                                 <Button
                                   onClick={() => remove(index)}
                                   style={{
@@ -803,9 +823,9 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           {...field}
                           getSelectedValue={_handleChangeTemplate}
                           placeholder={fnSetTemplatePlaceholder(field)}
-                          // {...(field?.name === 'template' && {
-                          //   getSelectedValue: _handleChangeTemplate,
-                          // })}
+                        // {...(field?.name === 'template' && {
+                        //   getSelectedValue: _handleChangeTemplate,
+                        // })}
                         />
                       </Col>
                     ))}
@@ -815,18 +835,53 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                 <Row>
                   {item?.fields?.map((field) => (
                     <Col xs={12} key={field?.name}>
-                      <Label label={field?.label} required={field?.required} />
-                      <CommonInputFields
-                        // label={field?.label}
-                        errors={errors}
-                        type={field?.type}
-                        name={field?.name}
-                        control={control}
-                        {...(item?.name === 'generalInfo' && {
-                          ...field,
-                          label: ''
-                        })}
-                      />
+                      {field?.name === "amountInWords"
+                        ?
+                        <div className='row mb-3'>
+                          <div className="col-xs-12 col-sm-4 col-md-3 col-lg-2">
+                            <Label
+                              label={field?.label}
+                              required={field?.required}
+                              className={'w-auto'}
+                              style={{ transform: 'translateY(10px)' }}
+                            />
+                          </div>
+
+                          <div className="col-xs-12 col-sm-8 col-md-9 col-lg-10">
+                            <Controller
+                              name={field?.name}
+                              control={control}
+                              render={({ field: rField }) => (
+                                <input
+                                  type={field?.type}
+                                  className="form-control"
+                                  placeholder={field?.placeholder}
+                                  autoComplete='off'
+                                  {...rField}
+                                />
+                              )}
+                            />
+                          </div>
+                          {errors && (
+                            <p className="text-danger m-0">
+                              {errors.field?.name?.message}
+                            </p>
+                          )}
+                        </div>
+                        : <Fragment>
+                          <Label label={field?.label} required={field?.required} />
+                          <CommonInputFields
+                            // label={field?.label}
+                            errors={errors}
+                            type={field?.type}
+                            name={field?.name}
+                            control={control}
+                            {...(item?.name === 'generalInfo' && {
+                              ...field,
+                              label: ''
+                            })}
+                          />
+                        </Fragment>}
                     </Col>
                   ))}
                 </Row>
@@ -835,16 +890,16 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                   {item?.fields?.map((field) => (
                     <Col
                       xs={12}
-                      sm={item?.name === 'generalInfo' ? 12 : 4}
+                      sm={item?.name === 'generalInfo' ? 12 : 6}
                       key={field?.name}>
                       {field?.type === 'templateSaveButton' && (
                         <Button>{field?.label}</Button>
                       )}
                       <CommonInputFields
-                        label={field?.label}
-                        errors={errors}
                         type={field?.type}
                         name={field?.name}
+                        label={field?.label}
+                        errors={errors}
                         control={control}
                         {...field}
                         {...(field?.name === 'clearingDate' && {
@@ -853,9 +908,9 @@ function CreateVoucherEntry({ closebtn, editItem, refetch }) {
                           filterDate: (date) =>
                             !transectiondate?.data?.weekendTransAllowed
                               ? isWeekend(
-                                  date,
-                                  transectiondate?.data?.weekends.split(',')
-                                )
+                                date,
+                                transectiondate?.data?.weekends.split(',')
+                              )
                               : true
                         })}
                       />
