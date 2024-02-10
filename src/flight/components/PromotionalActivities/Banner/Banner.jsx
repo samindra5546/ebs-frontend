@@ -3,16 +3,16 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import ImageDropzone from '../../Common/ImageDropzone';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import BannersTable from './BannersTable';
-import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
-import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
-import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
-import useFlightCreate from '../../../hooks/useFlightCreate';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const Banner = () => {
   const { page, size, setPage, setSize } = useUrlPagination();
@@ -88,7 +88,8 @@ const Banner = () => {
       action: yup
         .string()
         .url('This is must be a valid url')
-        .required('This field is required'),
+        .required('Blog Resource Path is required')
+        .max(2000, 'Blog Resource Path should be less than 2000 characters'),
       image: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -156,7 +157,7 @@ const Banner = () => {
     },
     {
       name: 'action',
-      label: 'Action URL',
+      label: 'Blog Resource Path',
       type: 'url',
       required: true,
       inputProps: {

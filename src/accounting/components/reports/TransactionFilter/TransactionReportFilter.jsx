@@ -10,9 +10,11 @@ import AccDatePickerController from '../../common/FormController/AccDatePickerCo
 import AccSelectInputController from '../../common/FormController/AccSelectInputController';
 import { useEffect } from 'react';
 import { getCurrentDate } from '../../../../utilities/dateFormatter';
+import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
 
 const TransactionReportFilter = ({ setQuery }) => {
   const { dataFilter, postingStatus, postingTypes } = transactionFilterData;
+  const { setPage } = useAccUrlPagination();
 
   // state for getting transaction data
   const [transactionId, setTransactionId] = useState('');
@@ -96,13 +98,13 @@ const TransactionReportFilter = ({ setQuery }) => {
 
   //   onSubmit
   const onSubmit = (data) => {
-    console.log(data);
     const searchQuery = Object.entries(data)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
 
     setQuery(searchQuery);
+    setPage('1');
   };
 
   useEffect(() => {
@@ -139,7 +141,7 @@ const TransactionReportFilter = ({ setQuery }) => {
         <div className="col-xl-4 form-group mb-3 row">
           <div className="col-xl-5">
             <label className="col-form-label fs-5" htmlFor={`input-AccountId`}>
-              Subsidiary GL Code
+              Sub GL Code
             </label>
           </div>
           <div className="col-xl-7">
@@ -193,7 +195,7 @@ const TransactionReportFilter = ({ setQuery }) => {
             <label
               className="col-form-label fs-5"
               htmlFor={`input-SubsidiaryGLName`}>
-              Subsidiary GL Name
+              Sub GL Name
             </label>
           </div>
           <div className="col-xl-7">
@@ -307,7 +309,7 @@ const TransactionReportFilter = ({ setQuery }) => {
         </div>
         {/* action button  */}
         <div className="col-xl-12 form-group mb-3">
-          <div className="d-flex align-items-center flex-wrap gap-2 ">
+          <div className="d-flex align-items-center  flex-wrap gap-2 ">
             <button type="submit" className="btn btn-primary px-3">
               Filter
             </button>
@@ -320,6 +322,7 @@ const TransactionReportFilter = ({ setQuery }) => {
                 setTransactionList([]);
                 setSubsidiaryGlCodeIdList([]);
                 setQuery('');
+                setPage('1');
               }}>
               Reset
             </button>

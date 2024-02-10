@@ -3,17 +3,17 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import { useConfigurationContext } from '../../../context/ConfigurationProvider';
+import ImageDropzone from '../../../components/Common/ImageDropzone';
+import HeroBannerTable from '../../../components/Configuration/HeroBanner/HeroBannerTable';
 import CustomLoader from '../../../components/SharedLayouts/CustomLoader';
 import PageTitle from '../../../components/SharedLayouts/PageTitle';
-import HeroBannerTable from '../../../components/Configuration/HeroBanner/HeroBannerTable';
-import useFlightUpdate from '../../../hooks/useFlightUpdate';
+import { useConfigurationContext } from '../../../context/ConfigurationProvider';
 import useFlightCreate from '../../../hooks/useFlightCreate';
-import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
-import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
-import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
-import ImageDropzone from '../../../components/Common/ImageDropzone';
+import useFlightUpdate from '../../../hooks/useFlightUpdate';
 
 const HeroBanner = () => {
   const inputFormRef = useRef(null);
@@ -76,8 +76,16 @@ const HeroBanner = () => {
   //hero banner create schema
   const heroBannerSchema = yup
     .object({
-      headerText: yup.string().required('This field is required'),
-      subText: yup.string().trim().required('This field is required'),
+      headerText: yup
+        .string()
+        .trim()
+        .required('Header text is required')
+        .max(200, 'Header text should less than 200 characters'),
+      subText: yup
+        .string()
+        .trim()
+        .required('Header sub text is required')
+        .max(200, 'Header sub text should less than 200 characters'),
       platformTypes: yup
         .mixed()
         .oneOf(platformTypesData ?? [], 'Choose a platform type')
@@ -299,3 +307,5 @@ const HeroBanner = () => {
 };
 
 export default HeroBanner;
+
+

@@ -12,18 +12,6 @@ const Header = () => {
   const { pathname } = useLocation();
   const [headerFix, setHeaderFix] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setHeaderFix(window.scrollY > 50);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
-
   const {
     // states
     moduleId,
@@ -35,6 +23,18 @@ const Header = () => {
     handleModuleIdChange,
     handleServiceIdChange
   } = useMenuContext();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setHeaderFix(window.scrollY > 50);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   const handleModuleChange = (id) => {
     navigate('/');
