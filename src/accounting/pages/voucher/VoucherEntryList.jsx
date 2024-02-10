@@ -148,6 +148,7 @@ export default function VoucherEntryList() {
   const [voucherInfo, setVoucherInfo] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  const [createdById, setCreatedById] = useState('');
 
   const navigate = useNavigate();
   const { userData } = useUserContext();
@@ -222,6 +223,8 @@ export default function VoucherEntryList() {
         clearingDate: response?.data?.data?.clearingDate,
         prePostingTransactionId: response?.data?.data?.id
       });
+
+      setCreatedById(response?.data?.data?.createdBy)
     } catch (error) {
       axiosErrorHandler(error)
     }
@@ -390,6 +393,8 @@ export default function VoucherEntryList() {
               postData={postData}
               refetch={refetch}
               tabKey={key}
+              createById={createdById}
+              userData={userData}
             /> }
           </div>
         </div>

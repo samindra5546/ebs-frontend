@@ -17,7 +17,9 @@ function CreateVoucherReviewPost({
   refetch,
   tabKey,
   postData,
-  setPost
+  setPost,
+  createById,
+  userData
 }) {
   console.log('voucher info: ', voucherInfo);
   // add transaction success function
@@ -147,7 +149,7 @@ function CreateVoucherReviewPost({
               </CommonTable>
             </>
           </fieldset>
-          {tabKey === 'unpostedTab' && (
+          {tabKey === 'unpostedTab' && (createById !== userData?.id) && (
             <form onSubmit={handleSubmit(_handleSubmit)}>
               <fieldset
                 className="border rounded"

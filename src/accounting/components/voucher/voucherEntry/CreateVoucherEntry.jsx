@@ -28,6 +28,36 @@ import useGETRe from './../../../../requisition/hooks/useGet';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
 import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler';
+import { replace } from 'lodash';
+import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
+
+// current balance component
+function CurrentBalance({currentBalanceInfo, index, watch}) {
+  // const {index: itemIndex, accountType, currentBalance, drAmount, crAmount} = currentBalanceInfo ?? {};
+  // console.log('index: ', index, ' item index: ', itemIndex);
+  // currentBalanceInfo.filter((cbi) => {
+  //   if (cbi.index === index) {
+  //     return (`${index}<matched>${cbi.index}`)
+  //   }
+  // });
+
+  // transactionDetailsGlobals
+  // return (<div style={{
+  //   transform: 'translateY(-10px)',
+  // }}>
+  //   {((Object.keys(currentBalanceInfo ?? {})?.length > 0) && (index === itemIndex)) ? `current balance - ${currentBalance}` : `${index}<not matching>${itemIndex}`} 
+  // </div>)
+
+  // if (currentBalanceInfo?.some((cbi) => cbi.index === index)){
+  //   console.log('arr: ', currentBalanceInfo);
+  //   return (<div style={{
+  //       transform: 'translateY(-10px)',
+  //     }}>current balance - {currentBalanceInfo?.[index]?.currentBalance}</div>)
+  // }
+  
+  console.log(watch(`${index}.currentBalance`));
+  // return 'no'
+}
 
 // main component
 function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
@@ -35,6 +65,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
   const [modalName, setModalName] = useState('');
   const [tempId, setTempId] = useState();
   const [requisitionNo, setRequisitionNo] = useState('')
+  const [currentBalanceState, setCurrentBalanceState] = useState([])
 
   const {
     data: { data: tempDropOptions } = {},
@@ -111,31 +142,31 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
   });
 
 
-
   // add transaction success function
-  const onSuccess = (message, data) => {
-    console.log('ddata: ', data, ' message: ', message);
-    // const formData = new FormData();
+  const onSuccess = async (message, data, payload) => {
+    console.log(`message: ${message} data: ${data} payload: ${payload}`);
+    
+    const formData = new FormData();
     // files
-    // for (let i = 0; i < payload?.files?.length; i++) {
-    //   formData.append('files', payload?.files?.[i]);
-    // }
+    for (let i = 0; i < payload?.files?.length; i++) {
+      formData.append('files', payload?.files?.[i]);
+    }
     // deleted ids
-    // for (let i = 0; i < payload?.files?.length; i++) {
-    //   formData.append('deletedId', payload?.files?.[i]);
-    // }
+    for (let i = 0; i < payload?.files?.length; i++) {
+      formData.append('deletedId', payload?.files?.[i]);
+    }
     // transaction no
-    // formData.append('transactionNo', String(data?.refNo))
+    formData.append('transactionNo', String(data?.refNo))
 
-    // try {
-    //   await accountingAxiosInstance.post(API.create_voucher_attachment__url, formData, {
-    //     headers: {
-    //       'Content-Type': 'multipart/form-data',
-    //     }
-    //   })
-    // } catch (error) {
-    //   axiosErrorHandler(error)
-    // }
+    try {
+      await accountingAxiosInstance.post(API.create_voucher_attachment__url, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        }
+      })
+    } catch (error) {
+      axiosErrorHandler(error)
+    }
 
     // notifySuccess(message);
     Swal.fire({
@@ -194,8 +225,58 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
       clearingDate: formatDate(data?.clearingDate),
       transactionDetailsGlobals: transformtransactionDetails
     };
-    mutate(payload);
+
+    try {
+      const voucherEntryResponse = await accountingAxiosInstance.post(API.AddTransaction, payload);
+
+      // notifySuccess(message);
+      Swal.fire({
+        title: voucherEntryResponse?.data?.message,
+        text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? "-0-"}`,
+        icon: 'success'
+      });
+
+      if (payload?.files?.length > 0) {
+        const formData = new FormData();
+        // files
+        for (let i = 0; i < payload?.files?.length; i++) {
+          formData.append('files', payload?.files?.[i]);
+        }
+        // deleted ids
+        // for (let i = 0; i < payload?.files?.length; i++) {
+        //   formData.append('deletedId', payload?.files?.[i]);
+        // }
+
+        // transaction no
+        formData.append('transactionNo', String(voucherEntryResponse?.data?.data?.refNo))
+
+        try {
+          await accountingAxiosInstance.post(API.create_voucher_attachment__url, formData, {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+            }
+          })
+
+          reset();
+          closebtn();
+          navigate(voucher_list_route__path);
+        } catch (error) {
+          notifyError(error)
+          axiosErrorHandler(error)
+        }
+      } else {
+        reset();
+        closebtn();
+        navigate(voucher_list_route__path);
+      }
+
+    } catch (error) {
+      axiosErrorHandler(error)
+    }
+    // mutate(payload);
   };
+
+  // 
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
 
   const totalDrCrAmount = () => {
@@ -231,6 +312,23 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
     setValue(`${index}.accountNo`, obj?.accountNo);
     setValue(`${index}.accName`, obj?.accName);
     setValue(`${index}.chartofAccountId`, obj?.id);
+    setValue(`${index}.currentBalance`, obj?.currentBalance)
+
+    const balanceObj = {
+      index: parseInt(index?.replace("transactionDetailsGlobals.", "")),
+      accountType: obj?.accTypeId ?? "",
+      currentBalance: obj?.currentBalance ?? "",
+      drAmount: 0,
+      crAmount: 0,
+    }
+    
+    setCurrentBalanceState((prev) => {
+      const _prev = new Set(prev);
+      return [
+        ..._prev,
+        balanceObj,
+      ]
+    })
   };
 
   const _handleChangeTemplate = (tempInfo) => {
@@ -536,7 +634,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
           options: _requisitionList,
           type: 'searchableDropdown',
           placeholder: 'Select Requisition No',
-          disabled: false
+          disabled: false,
+
         },
         {
           label: 'Attachments:',
@@ -629,6 +728,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
                             <div className="" style={{ maxWidth: '3rem', transform: 'translateY(10px)', whiteSpace: 'nowrap' }}>
                               {index + 1}
                             </div>
+                            
                             <div className="col-md-2 col-xxxl- p-0 ms-1">
                               <div className="position-relative">
                                 <CommonInputFields
@@ -662,6 +762,13 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
                                   />
                                 </Button>
                               </div>
+
+                              {/* current balance information */}
+                              <CurrentBalance
+                                currentBalanceInfo={currentBalanceState}
+                                index={index}
+                                watch={watch}
+                              />
 
                               {errors?.transactionDetailsGlobals && (
                                 <div
@@ -913,7 +1020,6 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
                                 className="col-form-label mt-0"
                                 htmlFor={field?.name}>
                                 {field?.label}
-                                <span className="text-danger">&nbsp;*</span>
                               </label>
 
                             <AccReactSelectInputController
