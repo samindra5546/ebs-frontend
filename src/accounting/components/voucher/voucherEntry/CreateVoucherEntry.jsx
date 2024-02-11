@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { format } from 'date-fns';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button, Col, Row, Table } from 'react-bootstrap';
 import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
@@ -31,41 +31,14 @@ import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler
 import { replace } from 'lodash';
 import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 
-// current balance component
-function CurrentBalance({currentBalanceInfo, index, watch}) {
-  // const {index: itemIndex, accountType, currentBalance, drAmount, crAmount} = currentBalanceInfo ?? {};
-  // console.log('index: ', index, ' item index: ', itemIndex);
-  // currentBalanceInfo.filter((cbi) => {
-  //   if (cbi.index === index) {
-  //     return (`${index}<matched>${cbi.index}`)
-  //   }
-  // });
-
-  // transactionDetailsGlobals
-  // return (<div style={{
-  //   transform: 'translateY(-10px)',
-  // }}>
-  //   {((Object.keys(currentBalanceInfo ?? {})?.length > 0) && (index === itemIndex)) ? `current balance - ${currentBalance}` : `${index}<not matching>${itemIndex}`} 
-  // </div>)
-
-  // if (currentBalanceInfo?.some((cbi) => cbi.index === index)){
-  //   console.log('arr: ', currentBalanceInfo);
-  //   return (<div style={{
-  //       transform: 'translateY(-10px)',
-  //     }}>current balance - {currentBalanceInfo?.[index]?.currentBalance}</div>)
-  // }
-  
-  console.log(watch(`${index}.currentBalance`));
-  // return 'no'
-}
-
 // main component
 function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
   const [tempId, setTempId] = useState();
   const [requisitionNo, setRequisitionNo] = useState('')
-  const [currentBalanceState, setCurrentBalanceState] = useState([])
+  const [currentBalanceState, setCurrentBalanceState] = useState([]);
+  const [templateId, setTemplateId] = useState('');
 
   const {
     data: { data: tempDropOptions } = {},
@@ -88,6 +61,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
     control,
     reset,
     register,
+    trigger,
     watch,
     setValue,
     getValues,
@@ -107,7 +81,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
           drAmount: '',
           crAmount: '',
           accountParticular: '',
-          chartofAccountId: 0
+          chartofAccountId: 0,
+          currentBalance: '',
+          remainingCrAmount: 0,
+          remainingDrAmount: 0,
         },
         {
           serialNo: 2,
@@ -116,7 +93,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
           drAmount: '',
           crAmount: '',
           accountParticular: '',
-          chartofAccountId: 0
+          chartofAccountId: 0,
+          currentBalance: '',
+          remainingCrAmount: 0,
+          remainingDrAmount: 0,
         }
       ],
       amountInWords: ""
@@ -143,9 +123,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
 
 
   // add transaction success function
-  const onSuccess = async (message, data, payload) => {
-    console.log(`message: ${message} data: ${data} payload: ${payload}`);
-    
+  const onSuccess = async (message, data, payload) => {    
     const formData = new FormData();
     // files
     for (let i = 0; i < payload?.files?.length; i++) {
@@ -282,6 +260,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
   const totalDrCrAmount = () => {
     let totalDrAmount = 0;
     let totalCrAmount = 0;
+
     transactionDetailsGlobalsList?.map((item) => {
       if (!item?.drAmount && !item?.crAmount) {
         return;
@@ -289,18 +268,75 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
       totalDrAmount += parseFloat(item?.drAmount ? item?.drAmount : 0);
       totalCrAmount += parseFloat(item?.crAmount ? item?.crAmount : 0);
     });
-    if (totalDrAmount || totalCrAmount)
+
+    if (totalDrAmount || totalCrAmount) {
       setValue(
         'amountInWords',
         toWords.convert(
           totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
         )
       );
+
+      return {
+        totalDrAmount,
+        totalCrAmount
+      };
+    }
+
+    // setValue('amountInWords', toWords.convert(0))
     return {
-      totalDrAmount,
-      totalCrAmount
-    };
+      totalDrAmount: 0,
+      totalCrAmount: 0
+    }
   };
+
+  function remainingCrDrAmount() {
+    const remainingCrDrAmount = totalDrCrAmount()?.totalDrAmount - totalDrCrAmount()?.totalCrAmount;
+
+    // if (((totalDrCrAmount()?.totalDrAmount <= 0) || (totalDrCrAmount()?.totalCrAmount <= 0))) {
+    //   console.log('d1: ', totalDrCrAmount()?.totalDrAmount);
+    //   console.log('d2: ', totalDrCrAmount()?.totalCrAmount);
+    // }
+
+    if (remainingCrDrAmount === 0) {
+      return {
+        remainingCrAmount: 0,
+        remainingDrAmount: 0,
+      }
+    } else if (remainingCrDrAmount > 0) {
+      return {
+        remainingCrAmount: remainingCrDrAmount,
+        remainingDrAmount: 0,
+      }
+    } else {
+      return {
+        remainingCrAmount: 0,
+        remainingDrAmount: Math.abs(remainingCrDrAmount),
+      };
+    }
+  }
+
+  function getCurrentBalance(index) {
+    const currentDrAmount = transactionDetailsGlobalsList?.[index]?.drAmount ?? 0;
+    const currentCrAmount = transactionDetailsGlobalsList?.[index]?.crAmount ?? 0;
+    const currentBalance = transactionDetailsGlobalsList?.[index]?.currentBalance ?? 0;
+    const currAccTypeId = parseInt(transactionDetailsGlobalsList?.[index]?.currentAccTypeId); 
+
+    const _currentBalance = parseFloat(currentBalance || 0) + ((parseFloat(currentDrAmount || 0)) - (parseFloat(currentCrAmount || 0)));
+
+    if (currAccTypeId === 1 || currAccTypeId === 4) {
+      if(_currentBalance >= 0) {
+        return <span>c.b: {_currentBalance || 0}</span>
+      }
+      return <span className='text-danger'>c.b: ({Math.abs(_currentBalance)|| 0})</span>
+    } else {
+      if(_currentBalance >= 0) {
+        return <span className='text-danger'>c.b: {Math.abs(_currentBalance || 0)}</span>
+      }
+      return <span>c.b: ({Math.abs(_currentBalance || 0)})</span>
+    }
+  }
+
   const getItemFromParentGlTable = (item) => {
     setValue(`${modalName}.accountNo`, item?.accountNo);
     setValue(`${modalName}.accName`, item?.accName);
@@ -313,22 +349,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
     setValue(`${index}.accName`, obj?.accName);
     setValue(`${index}.chartofAccountId`, obj?.id);
     setValue(`${index}.currentBalance`, obj?.currentBalance)
-
-    const balanceObj = {
-      index: parseInt(index?.replace("transactionDetailsGlobals.", "")),
-      accountType: obj?.accTypeId ?? "",
-      currentBalance: obj?.currentBalance ?? "",
-      drAmount: 0,
-      crAmount: 0,
-    }
-    
-    setCurrentBalanceState((prev) => {
-      const _prev = new Set(prev);
-      return [
-        ..._prev,
-        balanceObj,
-      ]
-    })
+    setValue(`${index}.currentAccTypeId`, obj?.accTypeId)
   };
 
   const _handleChangeTemplate = (tempInfo) => {
@@ -365,7 +386,10 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
       }
     };
     setTempId(tempInfo?.id);
+    // console.log('tid: ', templateId);
+    // setTempId(templateId);
     tempInfo?.id ? fetchTempData(tempInfo?.id) : setValue('templateName', '');
+    // templateId ? fetchTempData(templateId) : setValue('templateName', '');
   };
 
   const _handleSaveTemplate = async () => {
@@ -676,6 +700,12 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
     }
   };
 
+  useEffect(() => {
+    if (watch('template')) {
+     setTemplateId(watch('template'))
+    }
+  }, [watch('template')]);
+
   return (
     <div className="card-body">
       <div className="form-validation">
@@ -764,11 +794,9 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
                               </div>
 
                               {/* current balance information */}
-                              <CurrentBalance
-                                currentBalanceInfo={currentBalanceState}
-                                index={index}
-                                watch={watch}
-                              />
+                              <div style={{ transform: 'translateY(-15px)' }}>
+                                {transactionDetailsGlobalsList?.[index]?.currentAccTypeId && getCurrentBalance(index)}
+                              </div>
 
                               {errors?.transactionDetailsGlobals && (
                                 <div
@@ -880,6 +908,7 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
                         );
                       })}
                     </div>
+                    {/* total amount */}
                     <div className="row">
                       <div
                         className="col-xl-6 text-xl-end fs-4 fw-bold p-1  "
@@ -907,6 +936,39 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
                           control={control}
                           disabled={true}
                           value={totalDrCrAmount()?.totalCrAmount?.toFixed(2)}
+                        />
+                      </div>
+                    </div>
+
+                    {/* remaining amount */}
+                    <div className="row">
+                      <div
+                        className="col-xl-6 text-xl-end fs-4 fw-bold p-1  "
+                        style={{ marginLeft: '2.55rem' }}>
+                        Remaining Amount:
+                      </div>
+
+                      <div className="col-1 p-0 " style={{ minWidth: '140px' }}>
+                        <CommonInputFields
+                          errors={errors}
+                          type={'number'}
+                          name={`remainingDrAmount`}
+                          control={control}
+                          disabled={true}
+                          value={remainingCrDrAmount()?.remainingDrAmount?.toFixed(2)}
+                        />
+                      </div>
+
+                      <div
+                        className="col-1 p-0 ms-2"
+                        style={{ minWidth: '140px' }}>
+                        <CommonInputFields
+                          errors={errors}
+                          type={'number'}
+                          name={`remainingCrAmount`}
+                          control={control}
+                          disabled={true}
+                          value={remainingCrDrAmount()?.remainingCrAmount?.toFixed(2)}
                         />
                       </div>
                       <div className="position-relative">
@@ -950,10 +1012,38 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
                 <form>
                   <Row key={item?.name}>
                     {item?.fields?.map((field) => (
-                      <Col
+                      <Fragment key={field?.name}>
+                        {field?.name === 'template' ? <Col
                         xs={12}
                         sm={field?.type === 'templateSaveButton' ? 2 : 5}
-                        key={field?.name}>
+                        >
+                        {field?.type === 'templateSaveButton' && (
+                          <Button onClick={_handleSaveTemplate}>
+                            {tempId ? 'Update Template' : field?.label}
+                          </Button>
+                        )}
+
+                          {/* <AccReactSelectInputController
+                            control={control}
+                            options={tempDropOptions}
+                            name={'template'}
+                            onInputChange={() => {setTemplateId(), _handleChangeTemplate()}}
+                          /> */}
+                          <CommonInputFields
+                          label={field?.label}
+                          errors={errors}
+                          type={field?.type}
+                          name={field?.name}
+                          control={control}
+                          {...field}
+                          getSelectedValue={_handleChangeTemplate}
+                          placeholder={fnSetTemplatePlaceholder(field)}
+                          />
+                      </Col> 
+                      : <Col
+                        xs={12}
+                        sm={field?.type === 'templateSaveButton' ? 2 : 5}
+                        >
                         {field?.type === 'templateSaveButton' && (
                           <Button onClick={_handleSaveTemplate}>
                             {tempId ? 'Update Template' : field?.label}
@@ -972,7 +1062,8 @@ function CreateVoucherEntry({ closebtn, editItem, refetch, gotoVoucherList }) {
                         //   getSelectedValue: _handleChangeTemplate,
                         // })}
                         />
-                      </Col>
+                      </Col>}
+                      </Fragment>
                     ))}
                   </Row>
                 </form>
