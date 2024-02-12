@@ -4,9 +4,7 @@ import accountingAxiosInstance from '../utils/accountingAxiosInstance';
 
 const usePost = (apiEndpoint, onSuccessCallback) => {
   const { mutate, isLoading } = useMutation(
-    (payload) => {
-      accountingAxiosInstance.post(apiEndpoint, payload)
-    },
+    (payload) => accountingAxiosInstance.post(apiEndpoint, payload),
     {
       onSuccess: (response) => {
         onSuccessCallback(response?.data?.message, response?.data?.data);
