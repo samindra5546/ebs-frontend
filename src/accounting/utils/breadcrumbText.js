@@ -9,39 +9,39 @@ export const BREADCRUMB_TEXT = {
     CASHFLOW_TXT: 'Cash Flow Statement',
     CASHFLOW_LIST_TXT: 'Cash Flow Statement List',
     CASHFLOW_CREATE_TXT: 'Cash Flow Statement / Create',
-    
+
     CHARTOA_TXT: 'Chart of Account',
-    
+
     CURRENCY_TXT: 'Currency',
     CURRENCY_LIST_TXT: 'Currency List',
     CURRENCY_CREATE_TXT: 'Currency / Create',
-    
+
     CURRENCY_RATE_TXT: 'Currency Rate',
     CURRENCY_RATE_LIST_TXT: 'Currency Rate List',
     CURRENCY_RATE_CREATE_TXT: 'Currency Rate / Create',
-    
+
     FISCAL_TXT: 'Fiscal Year',
     FISCAL_LIST_TXT: 'Fiscal Year List',
     FISCAL_CREATE_TXT: 'Fiscal Year / Create',
-    
+
     HOLIDAY_TXT: 'Holiday',
     HOLIDAY_LIST_TXT: 'Holiday List',
     HOLIDAY_CREATE_TXT: 'Holiday / Create',
-    
+
     MAPPING_TXT: 'Branch Wise GL Code Mapping',
-    
+
     PARENT_TXT: 'Parent GL',
     PARENT_LIST_TXT: 'Parent GL List',
     PARENT_CREATE_TXT: `Parent GL / Create`,
-    
+
     POLICY_TXT: 'Policy',
     POLICY_LIST_TXT: 'Policy List',
     POLICY_CREATE_TXT: 'Policy / Create',
-    
+
     SUBGL_TXT: 'Subsidiary GL',
     SUBGL_LIST_TXT: 'Subsidiary GL List',
     SUBGL_CREATE_TXT: 'Subsidiary GL / Create',
-    
+
     WEEKEND_TXT: 'Weekend',
     WEEKEND_LIST_TXT: 'Weekend List',
     WEEKEND_CREATE_TXT: 'Weekend / Create'
@@ -56,16 +56,18 @@ export const BREADCRUMB_TEXT = {
 
     CHART_OF_PARENT_ACCOUNT_MAP_TXT: 'Chart of Parent Account Map',
     CHART_OF_PARENT_ACCOUNT_MAP_LIST_TXT: 'Chart of Parent Account Map List',
-    CHART_OF_PARENT_ACCOUNT_MAP_CREATE_TXT: 'Chart of Parent Account Map / Create',
-    
+    CHART_OF_PARENT_ACCOUNT_MAP_CREATE_TXT:
+      'Chart of Parent Account Map / Create',
+
     SUPPLIER_COA_MAP_TXT: 'Supplier COA Map',
     SUPPLIER_COA_MAP_LIST_TXT: 'Supplier COA Map List',
     SUPPLIER_COA_MAP_CREATE_TXT: 'Supplier COA Map / Create',
-    
+
     VOUCHER_WISE_PARTICULAR_MAP_TXT: 'Voucher Wise Particular Map',
     VOUCHER_WISE_PARTICULAR_MAP_LIST_TXT: 'Voucher Wise Particular Map List',
-    VOUCHER_WISE_PARTICULAR_MAP_CREATE_TXT: 'Voucher Wise Particular Map / Create',
-    
+    VOUCHER_WISE_PARTICULAR_MAP_CREATE_TXT:
+      'Voucher Wise Particular Map / Create',
+
     SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_TXT:
       'Service Wise Subsidiary Gl Mapping For Other Service',
     SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_LIST_TXT:
@@ -105,6 +107,28 @@ export const BREADCRUMB_TEXT = {
     DAYOC_LIST_TXT: 'Day Open Close List',
     DAYOC_CREATE_TXT: 'Day Open Close / Create',
 
-    FISCAL_TXT: 'Fiscal Year Close',
+    FISCAL_TXT: 'Fiscal Year Close'
+  },
+
+  //cheque management
+  chequeManagement: {
+    MOTHER_MENU: 'Cheque Management',
+
+    BANK_INFO: 'Bank Info',
+    BANK_LIST: 'Bank List',
+
+    BANK_BRANCH: 'Bank Branch',
+    BANK_BRANCH_LIST: 'Branch List',
+    BANK_BRANCH_LIST_CREATE: 'Branch List / Create',
+    BANK_BRANCH_LIST_UPDATE: 'Branch List / Update',
+
+    BANK_ACC: 'Bank Account',
+    BANK_ACC_LIST: 'Bank Account List',
+    BANK_ACC_LIST_CREATE: 'Bank Account List / Create',
+    BANK_ACC_LIST_UPDATE: 'Bank Account List / Update',
+
+    CHEQUE: 'Cheque Queue',
+    CHEQUE_LIST: 'Cheque Queue List'
   }
 };
+
