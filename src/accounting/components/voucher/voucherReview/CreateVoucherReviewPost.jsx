@@ -21,7 +21,6 @@ function CreateVoucherReviewPost({
   createById,
   userData
 }) {
-  console.log('voucher info: ', voucherInfo);
   // add transaction success function
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -114,6 +113,9 @@ function CreateVoucherReviewPost({
                 </Badge>
                 <Badge bg="primary" className="mb-2">
                   Value Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
+                </Badge>
+                <Badge bg="secondary" className="mb-2">
+                  Voucher Type - {voucherInfo?.voucherType}
                 </Badge>
               </div>
             </fieldset>

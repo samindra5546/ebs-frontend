@@ -100,6 +100,7 @@ export const API = {
   // Transaction
   AddTransaction: `${ApiPrefix}/Transaction/Add`,
   create_voucher_attachment__url: `${ApiPrefix}/Transaction/AddVoucherAttachments`,
+  update_voucher_attachment__url: `${ApiPrefix}/Transaction/UpdateVoucherAttachments`,
   GetAllTransaction: `${ApiPrefix}/Transaction/GetAll?`,
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
@@ -109,12 +110,12 @@ export const API = {
   get_dropdown_for_voucher_category: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
   get_requisition_dropdown__url: `${ApiPrefix}/Requisition/GetDropDownForRequisition`,
   // pre-posting
-  GET_PREPOSTING_TRANSACTION_BY_ID_API: `${ApiPrefix}/PrePostingTransaction/Get/`,
+  GET_PREPOSTING_TRANSACTION_BY_ID_API: `${ApiPrefix}/Transaction/GetPrePostingTransaction/`,
 
   //template of transaction
   DropDownListAccountingTemplate: `${ApiPrefix}/AccountingTemplate/DropdownForAccTemplate`,
   GetAccountingTemplateById: `${ApiPrefix}/AccountingTemplate/GetByAccTemplateId?`,
-  GetPrePostingTransactionById: `${ApiPrefix}/PrePostingTransaction/Get`, //update
+  GetPrePostingTransactionById: `${ApiPrefix}/Transaction/GetPrePostingTransaction`, //update
   AddAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Add`,
   UpdateAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Update`,
   AddVoucherReview: `${ApiPrefix}/Transaction/ReviewVoucher`,
