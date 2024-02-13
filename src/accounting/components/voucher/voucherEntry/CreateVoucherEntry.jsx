@@ -304,25 +304,30 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
     });
 
     if (totalDrAmount || totalCrAmount) {
-      setValue(
-        'amountInWords',
-        toWords.convert(
-          totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
-        )
-      );
-
       return {
         totalDrAmount,
         totalCrAmount
       };
     }
 
-    // setValue('amountInWords', toWords.convert(0))
     return {
       totalDrAmount: 0,
       totalCrAmount: 0
     }
   };
+
+  function totalDrCrAmountInWords() {
+    const {totalDrAmount, totalCrAmount} = totalDrCrAmount();
+    
+    if (totalDrAmount || totalCrAmount) {
+      return toWords.convert(totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount);
+    }
+
+    return ""
+  }
+
+  
+  {console.log(totalDrCrAmountInWords())}
 
   function remainingCrDrAmount() {
     const remainingCrDrAmount = totalDrCrAmount()?.totalDrAmount - totalDrCrAmount()?.totalCrAmount;
@@ -386,44 +391,8 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
     setValue(`${index}.currentAccTypeId`, obj?.accTypeId)
   };
 
+  // template operation -- start *********
   const selectedTempId = watch('template');
-
-  const _handleChangeTemplate = (tempInfo) => {
-    const fetchTempData = async (id) => {
-      try {
-        const response = await accountingAxiosInstance.get(
-          API.GetAccountingTemplateById + `Id=${id}`
-        );
-        const temp = response?.data?.data;
-        setValue('templateName', temp?.templateName);
-        setValue('genParticular', temp?.genParticular);
-        setValue('additionalInfo', temp?.additionalInfo);
-        const transformAccountingTemplateDetails =
-          temp?.accountingTemplateDetails?.map((item) => ({
-            serialNo: item?.serialNo,
-            accountNo: item?.accountNo,
-            chartofAccountId: 0,
-            drAmount:
-              parseFloat(item?.drCrAmount) > 0
-                ? parseFloat(item?.drCrAmount)
-                : 0,
-            crAmount:
-              parseFloat(item?.drCrAmount) < 0
-                ? parseFloat(item?.drCrAmount)
-                : 0,
-            accountParticular: item?.accParticular
-          }));
-        setValue(
-          'transactionDetailsGlobals',
-          transformAccountingTemplateDetails
-        );
-      } catch (error) {
-        throw new Error('Error fetching data from API');
-      }
-    };
-    setTempId(tempInfo?.id);
-    tempInfo?.id ? fetchTempData(tempInfo?.id) : setValue('templateName', '');
-  };
   
   const fetchTempData = async (id) => {
     try {
@@ -456,6 +425,11 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
     } catch (error) {
       throw new Error('Error fetching data from API');
     }
+  };
+
+  const _handleChangeTemplate = (tempInfo) => {
+    setTempId(tempInfo?.id);
+    tempInfo?.id ? fetchTempData(tempInfo?.id) : setValue('templateName', '');
   };
 
   useEffect(() => {
@@ -517,6 +491,7 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
     }
   };
 
+  // template operation -- end *********
   // form text
   const { CLEAR, UPDATE, SUBMIT } = FORM_TEXTS;
 
@@ -1155,7 +1130,6 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
                             className={'w-auto mb-3'}
                             style={{ transform: 'translateY(10px)' }}
                           />
-
                           <div className="w-100">
                             <Controller
                               name={field?.name}
@@ -1168,6 +1142,7 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
                                   placeholder={field?.placeholder}
                                   autoComplete='off'
                                   {...rField}
+                                  value={totalDrCrAmountInWords()}
                                 />
                               )}
                             />
