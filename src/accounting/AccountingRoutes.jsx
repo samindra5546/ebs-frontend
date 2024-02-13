@@ -9,7 +9,13 @@ import {
   VOUCHER_WISE_PARTICULAR_MAP_PATH,
   voucher_edit_route__path,
   voucher_entry_route__path,
-  voucher_list_route__path
+  voucher_list_route__path,
+  CHEQUE_BANK_LIST,
+  CHEQUE_BANK_BRANCH,
+  CHEQUE_MODIFY_CREATE,
+  CHEQUE_MODIFY_UPDATE,
+  CHEQUE_BANK_ACCOUNT,
+  CHEQUE_QUEUE
 } from '../accounting/utilities/pathName';
 
 /**
@@ -115,6 +121,18 @@ const DayOpenClose = lazy(
   () => import('./pages/periodicalprocess/DayOpenClose')
 );
 
+//cheque management
+const BankList = lazy(() => import('./pages/chequeManagement/BankList'));
+const BankBranchList = lazy(
+  () => import('./pages/chequeManagement/BankBranchList')
+);
+const BankBranchModify = lazy(
+  () => import('./pages/chequeManagement/BankBranchModify')
+);
+const BankAccountList = lazy(
+  () => import('./pages/chequeManagement/BankAccountList')
+);
+
 //#endregion
 
 const AccountingRoutes = [
@@ -163,15 +181,18 @@ const AccountingRoutes = [
     path: 'fiscal-year-closing',
     element: <FiscalYearClosing />
   },
-  { // CREATE
+  {
+    // CREATE
     path: voucher_entry_route__path,
     element: <VoucherEntry />
   },
-  { // EDIT
+  {
+    // EDIT
     path: voucher_edit_route__path,
     element: <VoucherEntry />
   },
-  { // LIST
+  {
+    // LIST
     path: voucher_list_route__path,
     element: <VoucherEntryList />
   },
@@ -258,6 +279,34 @@ const AccountingRoutes = [
   {
     path: 'day-open-close',
     element: <DayOpenClose />
+  },
+
+  //cheque management
+  {
+    path: CHEQUE_BANK_LIST,
+    element: <BankList />
+  },
+  {
+    path: CHEQUE_BANK_BRANCH,
+    element: <BankBranchList />
+    // children: [
+    //   {
+    //     path: CHEQUE_MODIFY_CREATE,
+    //     element: <BankBranchModify />
+    //   }
+    // ]
+  },
+  {
+    path: CHEQUE_BANK_ACCOUNT,
+    element: <BankAccountList />
+  },
+  {
+    path: `${CHEQUE_BANK_BRANCH}/${CHEQUE_MODIFY_CREATE}`,
+    element: <BankBranchModify />
+  },
+  {
+    path: `${CHEQUE_BANK_BRANCH}/${CHEQUE_MODIFY_UPDATE}`,
+    element: <BankBranchModify />
   }
 ];
 
