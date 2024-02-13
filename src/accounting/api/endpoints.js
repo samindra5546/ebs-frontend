@@ -184,4 +184,11 @@ export const API = {
   BANK_LIST: `${ApiPrefix}/Bank/GetAll`,
   UPDATE_BANK: `${ApiPrefix}/Bank/Update`,
   DEL_BANK: `${ApiPrefix}/Bank/Delete`,
+  DROPDOWN_BANK: `${ApiPrefix}/Bank/DropdownForBank`,
+
+  //Bank Branch
+  ADD_BANK_BRANCH: `${ApiPrefix}/BankBranch/Add`,
+  BANK_BRANCH_LIST: `${ApiPrefix}/BankBranch/GetAll`,
+  UPDATE_BANK_BRANCH: `${ApiPrefix}/BankBranch/Update`,
+  DEL_BANK_BRANCH: `${ApiPrefix}/BankBranch/Delete`,
 };

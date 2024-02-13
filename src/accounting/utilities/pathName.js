@@ -19,6 +19,9 @@ export const CASH_FLOW_REPORT_PREVIEW_PATH = 'cash-flow-report-preview';
 
 
 //cheque management
+export const CHEQUE_MODIFY_CREATE = 'create';
+export const CHEQUE_MODIFY_UPDATE = 'update';
+
 export const CHEQUE_BANK_LIST = 'cheque-bank-info';
 export const CHEQUE_BANK_BRANCH = 'cheque-bank-branch';
 export const CHEQUE_BANK_ACCOUNT = 'cheque-bank-acc';

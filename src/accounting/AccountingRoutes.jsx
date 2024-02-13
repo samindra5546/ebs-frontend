@@ -12,6 +12,8 @@ import {
   voucher_list_route__path,
   CHEQUE_BANK_LIST,
   CHEQUE_BANK_BRANCH,
+  CHEQUE_MODIFY_CREATE,
+  CHEQUE_MODIFY_UPDATE,
   CHEQUE_BANK_ACCOUNT,
   CHEQUE_QUEUE
 } from '../accounting/utilities/pathName';
@@ -123,6 +125,12 @@ const DayOpenClose = lazy(
 const BankList = lazy(() => import('./pages/chequeManagement/BankList'));
 const BankBranchList = lazy(
   () => import('./pages/chequeManagement/BankBranchList')
+);
+const BankBranchModify = lazy(
+  () => import('./pages/chequeManagement/BankBranchModify')
+);
+const BankAccountList = lazy(
+  () => import('./pages/chequeManagement/BankAccountList')
 );
 
 //#endregion
@@ -272,6 +280,7 @@ const AccountingRoutes = [
     path: 'day-open-close',
     element: <DayOpenClose />
   },
+
   //cheque management
   {
     path: CHEQUE_BANK_LIST,
@@ -280,6 +289,24 @@ const AccountingRoutes = [
   {
     path: CHEQUE_BANK_BRANCH,
     element: <BankBranchList />
+    // children: [
+    //   {
+    //     path: CHEQUE_MODIFY_CREATE,
+    //     element: <BankBranchModify />
+    //   }
+    // ]
+  },
+  {
+    path: CHEQUE_BANK_ACCOUNT,
+    element: <BankAccountList />
+  },
+  {
+    path: `${CHEQUE_BANK_BRANCH}/${CHEQUE_MODIFY_CREATE}`,
+    element: <BankBranchModify />
+  },
+  {
+    path: `${CHEQUE_BANK_BRANCH}/${CHEQUE_MODIFY_UPDATE}`,
+    element: <BankBranchModify />
   }
 ];
 
