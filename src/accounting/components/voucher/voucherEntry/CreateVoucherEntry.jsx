@@ -40,6 +40,7 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
   const [requisitionNo, setRequisitionNo] = useState('')
   const [currentBalanceState, setCurrentBalanceState] = useState([]);
   const [templateId, setTemplateId] = useState('');
+  const [isMutationLoading, setIsMutationLoading] = useState(false);
 
   const { deletedIds } = useContext(DeleteIdContext);
   const _deletedIds = deletedIds?.filter((item) => item !== '');
@@ -162,7 +163,6 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
     navigate(voucher_list_route__path);
   };
 
-
   const { mutate, isLoading } = usePost(API.AddTransaction, onSuccess);
 
   function onSuccessFileMutation() { }
@@ -178,6 +178,8 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
   };
 
   const _handleSubmit = async (data) => {
+    setIsMutationLoading(true)
+
     const total = totalDrCrAmount();
     if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
       toast.error('Error! Total amount must be more than zero.');
@@ -212,78 +214,64 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
       try {
         const voucherEntryResponse = await accountingAxiosInstance.post(API.AddTransaction, payload);
 
-        // notifySuccess(message);
-        Swal.fire({
-          title: voucherEntryResponse?.data?.message,
-          text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? "-0-"}`,
-          icon: 'success'
-        });
+        if (!(_deletedIds?.length > 0) || !(payload?.files?.length > 0)) {
+          Swal.fire({
+            title: voucherEntryResponse?.data?.message,
+            text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? "-0-"}`,
+            icon: 'success'
+          });
 
-        if (editItem?.id) {
+          setIsMutationLoading(false);
+        }
+
+        if (voucherEntryResponse?.data?.data?.refNo) {
           // common form-data
           const formData = new FormData();
 
           //-- files
           for (let i = 0; i < payload?.files?.length; i++) {
-            formData.append('files', payload?.files?.[i]);
+            formData.append('Files', payload?.files?.[i]);
           }
           //-- deleted id's
           for (let i = 0; i < _deletedIds?.length; i++) {
-            formData.append('deletedId', String(_deletedIds[i]));
+            formData.append('DeletedId', String(_deletedIds[i]));
           }
 
           //-- transaction no
-          formData.append('transactionNo', String(voucherEntryResponse?.data?.data?.refNo))
+          formData.append('TransactionNo', String(voucherEntryResponse?.data?.data?.refNo))
 
           // deleted and new attachments
           if ((_deletedIds?.length > 0) || (payload?.files?.length > 0)) {
             try {
-              await accountingAxiosInstance.post(API.create_voucher_attachment__url, formData, {
-                headers: {
-                  'Content-Type': 'multipart/form-data',
-                }
-              })
+              await accountingAxiosInstance.post(
+                editItem?.voucherAttachments?.length > 0
+                  ? API.update_voucher_attachment__url
+                  : API.create_voucher_attachment__url,
+                formData,
+                {
+                  headers: {
+                    'Content-Type': 'multipart/form-data',
+                  }
+                })
+                
+              Swal.fire({
+                title: voucherEntryResponse?.data?.message,
+                text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? "-0-"}`,
+                icon: 'success'
+              });
   
               reset();
               closebtn();
+              setIsMutationLoading(false)
               navigate(voucher_list_route__path);
             } catch (error) {
-              notifyError(error)
+              setIsMutationLoading(false)
               axiosErrorHandler(error)
             }
           } 
-        } else {
-          if (payload?.files?.length > 0) {
-            const formData = new FormData();
-            // files
-            for (let i = 0; i < payload?.files?.length; i++) {
-              formData.append('files', payload?.files?.[i]);
-            }
-  
-            // transaction no
-            formData.append('transactionNo', String(voucherEntryResponse?.data?.data?.refNo))
-  
-            try {
-              await accountingAxiosInstance.post(API.create_voucher_attachment__url, formData, {
-                headers: {
-                  'Content-Type': 'multipart/form-data',
-                }
-              })
-  
-              reset();
-              closebtn();
-              navigate(voucher_list_route__path);
-            } catch (error) {
-              notifyError(error)
-              axiosErrorHandler(error)
-            }
-          } else {
-            reset();
-            closebtn();
-            navigate(voucher_list_route__path);
-          }
         }
       } catch (error) {
+        setIsMutationLoading(false)
         axiosErrorHandler(error)
       }
   };
@@ -1237,23 +1225,37 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
               )}
             </fieldset>
           ))}
+          
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <button
               type="button"
               className="btn btn-danger mt-2"
-              onClick={fnClear}>
+              onClick={fnClear}
+              disabled={isMutationLoading}
+            >
               {CLEAR}
             </button>
 
-            <button type="button" onClick={gotoVoucherList} className='btn btn-secondary mt-2'>
+            <button
+              type="button"
+              onClick={gotoVoucherList}
+              className='btn btn-secondary mt-2'
+              disabled={isMutationLoading}
+            >
               Back
             </button>
 
-            <Button type="submit" variant="primary" className="mt-2">
+            <Button
+              type="submit"
+              variant="primary"
+              className="mt-2"
+              disabled={isMutationLoading}
+            >
               {editItem?.id ? UPDATE : SUBMIT}
             </Button>
           </div>
         </form>
+
         <SearchModal
           show={showModal}
           onClose={handleCloseModal}
