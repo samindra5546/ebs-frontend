@@ -326,16 +326,8 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
     return ""
   }
 
-  
-  {console.log(totalDrCrAmountInWords())}
-
   function remainingCrDrAmount() {
     const remainingCrDrAmount = totalDrCrAmount()?.totalDrAmount - totalDrCrAmount()?.totalCrAmount;
-
-    // if (((totalDrCrAmount()?.totalDrAmount <= 0) || (totalDrCrAmount()?.totalCrAmount <= 0))) {
-    //   console.log('d1: ', totalDrCrAmount()?.totalDrAmount);
-    //   console.log('d2: ', totalDrCrAmount()?.totalCrAmount);
-    // }
 
     if (remainingCrDrAmount === 0) {
       return {
