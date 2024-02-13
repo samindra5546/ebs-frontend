@@ -119,16 +119,15 @@ export const BREADCRUMB_TEXT = {
 
     BANK_BRANCH: 'Bank Branch',
     BANK_BRANCH_LIST: 'Branch List',
-    BANK_BRANCH_LIST_CREATE: 'Branch List / Create',
-    BANK_BRANCH_LIST_UPDATE: 'Branch List / Update',
 
     BANK_ACC: 'Bank Account',
     BANK_ACC_LIST: 'Bank Account List',
-    BANK_ACC_LIST_CREATE: 'Bank Account List / Create',
-    BANK_ACC_LIST_UPDATE: 'Bank Account List / Update',
 
     CHEQUE: 'Cheque Queue',
-    CHEQUE_LIST: 'Cheque Queue List'
+    CHEQUE_LIST: 'Cheque Queue List',
+
+    BANK_MODIFY_CREATE: 'Create',
+    BANK_MODIFY_UPDATE: 'Update',
   }
 };
 
