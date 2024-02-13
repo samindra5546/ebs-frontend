@@ -32,7 +32,6 @@ import { replace } from 'lodash';
 import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 import { DeleteIdContext } from '../../../../requisition/context/DeleteIdContext';
 
-
 // main component
 function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVoucherList }) {
   const [showModal, setShowModal] = useState(false);
@@ -41,8 +40,6 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
   const [requisitionNo, setRequisitionNo] = useState('')
   const [currentBalanceState, setCurrentBalanceState] = useState([]);
   const [templateId, setTemplateId] = useState('');
-
-  console.log('edit data: ', editItem);
 
   const { deletedIds } = useContext(DeleteIdContext);
   const _deletedIds = deletedIds?.filter((item) => item !== '');
@@ -389,6 +386,8 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
     setValue(`${index}.currentAccTypeId`, obj?.accTypeId)
   };
 
+  const selectedTempId = watch('template');
+
   const _handleChangeTemplate = (tempInfo) => {
     const fetchTempData = async (id) => {
       try {
@@ -423,11 +422,45 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
       }
     };
     setTempId(tempInfo?.id);
-    // console.log('tid: ', templateId);
-    // setTempId(templateId);
     tempInfo?.id ? fetchTempData(tempInfo?.id) : setValue('templateName', '');
-    // templateId ? fetchTempData(templateId) : setValue('templateName', '');
   };
+  
+  const fetchTempData = async (id) => {
+    try {
+      const response = await accountingAxiosInstance.get(
+        API.GetAccountingTemplateById + `Id=${id}`
+      );
+      const temp = response?.data?.data;
+      setValue('templateName', temp?.templateName);
+      setValue('genParticular', temp?.genParticular);
+      setValue('additionalInfo', temp?.additionalInfo);
+      const transformAccountingTemplateDetails =
+        temp?.accountingTemplateDetails?.map((item) => ({
+          serialNo: item?.serialNo,
+          accountNo: item?.accountNo,
+          chartofAccountId: 0,
+          drAmount:
+            parseFloat(item?.drCrAmount) > 0
+              ? parseFloat(item?.drCrAmount)
+              : 0,
+          crAmount:
+            parseFloat(item?.drCrAmount) < 0
+              ? parseFloat(item?.drCrAmount)
+              : 0,
+          accountParticular: item?.accParticular
+        }));
+      setValue(
+        'transactionDetailsGlobals',
+        transformAccountingTemplateDetails
+      );
+    } catch (error) {
+      throw new Error('Error fetching data from API');
+    }
+  };
+
+  useEffect(() => {
+    fetchTempData(selectedTempId)
+  }, [selectedTempId])
 
   const _handleSaveTemplate = async () => {
     const templateName = watch('templateName');
@@ -1060,22 +1093,20 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
                             </Button>
                           )}
 
-                          {/* <AccReactSelectInputController
+                            <div className="row">
+                              <div className="col-12 col-lg-4 col-xl-4">
+                            <Label label={'Select Template: '} />
+                            </div>
+
+                            <div className="col-12 col-lg-8 col-xl-8">
+                          <AccReactSelectInputController
                             control={control}
                             options={tempDropOptions}
                             name={'template'}
-                            onInputChange={() => {setTemplateId(), _handleChangeTemplate()}}
-                          /> */}
-                          <CommonInputFields
-                            label={field?.label}
-                            errors={errors}
-                            type={field?.type}
-                            name={field?.name}
-                            control={control}
-                            {...field}
-                            getSelectedValue={_handleChangeTemplate}
-                            placeholder={fnSetTemplatePlaceholder(field)}
+                            onInputChange={setTemplateId}
                           />
+                          </div>
+                            </div>
                         </Col>
                           : <Col
                             xs={12}
@@ -1107,7 +1138,14 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
               ) : item?.name === 'generalInfo' ? (
                 <Row>
                   {item?.fields?.map((field) => (
-                    <Col xs={12} lg={field?.name === "amountInWords" ? 10 : field?.name === "requisitionNo" ? 2 : 12} key={field?.name}>
+                    <Col 
+                      xs={12}
+                      lg={
+                        field?.name === "amountInWords" ? 9 : field?.name === "requisitionNo" ? 3 : 12}
+                      xxl={
+                        field?.name === "amountInWords" ? 10 : field?.name === "requisitionNo" ? 2 : 12
+                      } 
+                    key={field?.name}>
                       {field?.name === "amountInWords"
                         ?
                         <div className='mb-3'>
