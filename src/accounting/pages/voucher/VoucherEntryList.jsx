@@ -149,6 +149,7 @@ export default function VoucherEntryList() {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [createdById, setCreatedById] = useState('');
+  const [attachmentFiles, setAttachmentFiles] = useState([]);
 
   const navigate = useNavigate();
   const { userData } = useUserContext();
@@ -198,6 +199,8 @@ export default function VoucherEntryList() {
   async function fetchShowInfo(apiEndpoint) {
     try {
       const response = await accountingAxiosInstance.get(apiEndpoint);
+
+      setAttachmentFiles(response?.data?.data?.voucherAttachments)
 
       if (key === 'postedTab') {
         setVoucherDetails(
@@ -395,6 +398,7 @@ export default function VoucherEntryList() {
               tabKey={key}
               createById={createdById}
               userData={userData}
+              attachmentFiles={attachmentFiles}
             /> }
           </div>
         </div>

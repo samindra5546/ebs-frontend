@@ -280,7 +280,7 @@ const CustomAttachment = ({
                     </div>
                   )
                 }
-
+ 
                 return (
                   <div
                     key={sFile?.id}
@@ -288,7 +288,6 @@ const CustomAttachment = ({
                     className='position-relative'
                   >
                     <img
-
                       className='img-fluid'
                       src={`${sFile?.baseUrl}/${sFile?.filePath}`}
                       alt={sFile?.createdDate}
