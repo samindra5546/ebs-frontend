@@ -135,6 +135,7 @@ const BankAccountList = lazy(
 const BankAccountModify = lazy(
   () => import('./pages/chequeManagement/BankAccountModify')
 );
+const ChequeQueue = lazy(() => import('./pages/chequeManagement/ChequeQueue'));
 
 //#endregion
 
@@ -313,6 +314,11 @@ const AccountingRoutes = [
     path: `${CHEQUE_BANK_ACCOUNT}/${CHEQUE_MODIFY_UPDATE}`,
     element: <BankAccountModify />
   },
+  {
+    path: CHEQUE_QUEUE,
+    element: <ChequeQueue />
+  }
 ];
 
 export default AccountingRoutes;
+

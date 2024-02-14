@@ -27,7 +27,7 @@ const BankAccountModify = () => {
   const MODE = location.state?.mode;
   const ACCOUNT_INFO = location.state?.data;
 
-  console.log(ACCOUNT_INFO)
+  // console.log(ACCOUNT_INFO);
 
   // Get all bank list
   const { data: BankDropDown } = useGET(API.DROPDOWN_BANK);
@@ -84,6 +84,7 @@ const BankAccountModify = () => {
       setValue('chartofAccountId', ACCOUNT_INFO?.chartofAccountId);
       setValue('bankAccountNo', ACCOUNT_INFO?.bankAccountNo);
       setValue('bankAccountName', ACCOUNT_INFO?.bankAccountName);
+      setValue('accountNo', ACCOUNT_INFO?.accountNo);
     } else {
       reset();
     }
@@ -250,31 +251,34 @@ const BankAccountModify = () => {
                             <CommonInputFields
                               errors={errors}
                               type={'autocomplete'}
-                              name={`chartofAccountId`}
+                              name={`accountNo`}
                               asyncOptionsUrl={
-                                API.DROPDOWN_BANK_BRANCH + '?glCode='
+                                API.DROPDOWN_SUB_GL_CODE + '?glCode='
                               }
-                              dataLabel="chartofAccountId"
-                              dataValue="chartofAccountId"
+                              dataLabel="accountNo"
+                              dataValue="accountNo"
                               control={control}
                               inputDisable={true}
-                              placeholder={'Enter Subsidiary Name'}
-                              getSelectedValue={(obj) => console.log(obj)}
+                              placeholder={'Enter Subsidiary GL'}
+                              getSelectedValue={(obj) =>
+                                setValue('chartofAccountId', obj?.id)
+                              }
+                              defaultValue={ACCOUNT_INFO?.accountNo}
                             />
-                            <Button
+                            {/* <Button
                               className="position-absolute top-0 p-2"
                               variant="outline-primary"
                               style={{ right: 0 }}>
                               <BiSearch
                                 size={25}
-                                // onClick={() => {
-                                //   setShowModal(true);
-                                //   setModalName(
-                                //     `transactionDetailsGlobals.${index}`
-                                //   );
-                                // }}
+                                onClick={() => {
+                                  setShowModal(true);
+                                  setModalName(
+                                    `transactionDetailsGlobals.${index}`
+                                  );
+                                }}
                               />
-                            </Button>
+                            </Button> */}
                           </div>
                         </div>
                       </div>

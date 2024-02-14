@@ -222,7 +222,6 @@ const BankList = () => {
                     </div>
                   </div>
 
-                  {/* <form> */}
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <>
                       <div className="form-group mb-3 row">

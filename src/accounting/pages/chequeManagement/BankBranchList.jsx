@@ -119,8 +119,12 @@ const BankBranchList = () => {
     {
       label: 'Bank Name',
       name: 'bankName',
-      type: 'text',
-      placeholder: 'Enter Bank Name'
+      placeholder: 'Choose a Bank',
+      dataLabel: 'name',
+      dataValue: 'id',
+      name: 'bankId',
+      type: 'dropdown',
+      asyncOptionsUrl: API.DROPDOWN_BANK
     },
     {
       label: 'Bank Branch Name',
