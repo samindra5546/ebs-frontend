@@ -22,14 +22,10 @@ import Swal from "sweetalert2";
 import styles from "./CreateVoucherEntry.module.css";
 import { useNavigate } from 'react-router-dom';
 import { voucher_list_route__path } from '../../../utilities/pathName';
-import SearchableDropdown from '../../common/SearchableDropdown';
 import CustomAttachment from '../../../../requisition/components/custom/CustomAttachment';
 import useGETRe from './../../../../requisition/hooks/useGet';
-import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
 import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler';
-import { replace } from 'lodash';
-import { notifyError } from '../../../../flight/components/SharedLayouts/Toaster';
 import { DeleteIdContext } from '../../../../requisition/context/DeleteIdContext';
 
 // main component
@@ -126,47 +122,6 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
       : null
   });
 
-
-  // add transaction success function
-  const onSuccess = async (message, data, payload) => {
-    const formData = new FormData();
-    // files
-    for (let i = 0; i < payload?.files?.length; i++) {
-      formData.append('files', payload?.files?.[i]);
-    }
-    // deleted ids
-    for (let i = 0; i < payload?.files?.length; i++) {
-      formData.append('deletedId', payload?.files?.[i]);
-    }
-    // transaction no
-    formData.append('transactionNo', String(data?.refNo))
-
-    try {
-      await accountingAxiosInstance.post(API.create_voucher_attachment__url, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        }
-      })
-    } catch (error) {
-      axiosErrorHandler(error)
-    }
-
-    // notifySuccess(message);
-    Swal.fire({
-      title: message,
-      text: `Transaction No: ${data?.refNo ?? "-0-"}`,
-      icon: 'success'
-    });
-
-    reset();
-    closebtn();
-    navigate(voucher_list_route__path);
-  };
-
-  const { mutate, isLoading } = usePost(API.AddTransaction, onSuccess);
-
-  function onSuccessFileMutation() { }
-
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'transactionDetailsGlobals'
@@ -185,10 +140,12 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
       toast.error('Error! Total amount must be more than zero.');
       return;
     }
+    
     if (total?.totalDrAmount !== total?.totalCrAmount) {
       toast.error('Error! Total amount must be same.');
       return;
     }
+
     const transformtransactionDetails = data?.transactionDetailsGlobals?.map(
       (item, index) => ({
         serialNo: index + 1,
@@ -214,7 +171,7 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
       try {
         const voucherEntryResponse = await accountingAxiosInstance.post(API.AddTransaction, payload);
 
-        if (!(_deletedIds?.length > 0) || !(payload?.files?.length > 0)) {
+        if (!(_deletedIds?.length > 0) && !(payload?.files?.length > 0)) {
           Swal.fire({
             title: voucherEntryResponse?.data?.message,
             text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? "-0-"}`,
@@ -222,6 +179,7 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
           });
 
           setIsMutationLoading(false);
+          return;
         }
 
         if (voucherEntryResponse?.data?.data?.refNo) {
