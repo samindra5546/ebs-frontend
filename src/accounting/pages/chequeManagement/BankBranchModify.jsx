@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { useForm } from 'react-hook-form';
-import chequeMgmtBankBranchAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankBranchAddSchema';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { useNavigate, useLocation } from 'react-router-dom';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
+import chequeMgmtBankBranchAddSchema from '../../components/centralconfiguration/validation/chequeMgmtBankBranchAddSchema';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
@@ -22,8 +23,6 @@ const BankBranchModify = () => {
 
   const MODE = location.state?.mode;
   const BRANCH_INFO = location.state?.data;
-
-  const [orgId, setOrgId] = useState('');
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -75,6 +74,7 @@ const BankBranchModify = () => {
     setFocus,
     reset,
     clearErrors,
+    control,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(chequeMgmtBankBranchAddSchema(BankDropDown)),
@@ -99,7 +99,10 @@ const BankBranchModify = () => {
 
   const onSubmit = (data) => {
     if (MODE === 'create') AddBranch(data);
-    else UpdateBranch(data);
+    else {
+      data.id = BRANCH_INFO?.id;
+      UpdateBranch(data);
+    }
   };
 
   return (
@@ -117,7 +120,10 @@ const BankBranchModify = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Create Branch</h4>
+              <h4 className="card-title">
+                {MODE === 'update' ? BANK_MODIFY_UPDATE : BANK_MODIFY_CREATE}{' '}
+                Bank Branch
+              </h4>
             </div>
 
             <div className="card-body">
@@ -255,7 +261,7 @@ const BankBranchModify = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
-                          <select
+                          {/* <select
                             className="form-select"
                             id="val-bankId"
                             name="val-bankId"
@@ -274,12 +280,23 @@ const BankBranchModify = () => {
                                 {name}
                               </option>
                             ))}
-                          </select>
-                          {errors && (
+                          </select> 
+                           {errors && (
                             <p className="text-danger m-0">
                               {errors.bankId?.message}
                             </p>
-                          )}
+                          )} */}
+
+                          <ReactSelectInputController
+                            control={control}
+                            name={'bankId'}
+                            options={
+                              BankDropDown?.data?.map((item) => ({
+                                id: item.id,
+                                name: item.name
+                              })) ?? []
+                            }
+                          />
                         </div>
                       </div>
 
@@ -288,6 +305,7 @@ const BankBranchModify = () => {
                           className="col-lg-4 col-form-label"
                           htmlFor="val-address">
                           Address
+                          <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-6">
                           <input

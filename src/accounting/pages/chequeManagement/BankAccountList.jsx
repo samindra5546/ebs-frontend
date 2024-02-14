@@ -1,9 +1,192 @@
-import React from 'react'
+import React, { useState } from 'react';
+import { MdModeEditOutline, MdDelete } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import CommonCardHeader from '../../components/common/CommonCardHeader';
+import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
+import CommonTable from '../../components/common/CommonTable';
+import {
+  CHEQUE_MODIFY_CREATE,
+  CHEQUE_MODIFY_UPDATE
+} from '../../utilities/pathName';
+
+//CRUD HOOKS
+import { API } from '../../api/endpoints';
+import useExcelDownload from '../../hooks/use-download-excel';
+import useGET from '../../hooks/use-get.hook';
+import useIsSearching from '../../hooks/useIsSearching';
+import useDelete from '../../hooks/use-delete';
 
 const BankAccountList = () => {
-  return (
-    <div>BankAccountList</div>
-  )
-}
+  const { BANK_ACC_LIST, MOTHER_MENU, BANK_ACC } =
+    BREADCRUMB_TEXT.chequeManagement;
 
-export default BankAccountList
+  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+
+  const navigate = useNavigate();
+
+  const [isAdd, setIsAdd] = useState(false);
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [searchValues, setSearchValues] = useState({});
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    refetch();
+  };
+
+  const handleAddBtn = () => {
+    setIsAdd(true);
+    navigate(`${CHEQUE_MODIFY_CREATE}`, {
+      state: { data: {}, mode: 'create' }
+    });
+  };
+
+  const handleCloseBtn = () => {
+    setIsAdd(false);
+  };
+
+  const handleEdit = (data) => {
+    navigate(`${CHEQUE_MODIFY_UPDATE}`, { state: { data, mode: 'update' } });
+  };
+
+  //Delete Account
+  const branchDeleteEndpoint = API.DEL_BANK_ACCOUNT;
+  const { mutate: DeleteAccount, isLoading: Loading } = useDelete(
+    branchDeleteEndpoint,
+    onSuccess
+  );
+
+  const handleDelete = (item) => {
+    let id = item?.id;
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          DeleteAccount(id);
+        }
+      });
+    }
+  };
+
+  const handleExport = () => {
+    const fileName = 'Bank Accounts';
+    downloadExcel(API.EXCEL_ACCOUNT, searchValues, fileName);
+  };
+
+  // check is in searching mode or not
+  const isSearching = useIsSearching(searchValues);
+
+  // Get all account list
+  const { data, isLoading, isError, error, refetch } = useGET(
+    API.BANK_ACCOUNT_LIST +
+      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    searchValues
+  );
+
+  const headings = [
+    { label: 'Account Name', className: '', key: 'bankAccountName' },
+    { label: 'Account Number', className: '', key: 'bankAccountNo' },
+    { label: 'Bank Name', className: '', key: 'bankName' },
+    { label: 'Branch Name', className: '', key: 'bankBranchName' },
+    { label: 'Account Type', className: '', key: 'bankAccountTypeName' },
+    { label: 'COA Account', className: '', key: 'chartofAccountName' },
+    { label: 'COA Acc No', className: '', key: 'accountNo' }
+  ];
+
+  const actionIcons = [
+    {
+      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      handler: handleEdit,
+      bgColor: 'btn-primary',
+      tooltip: 'Edit'
+    },
+    {
+      icon: <MdDelete color="white" size={16} />, // Delete icon
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete'
+    }
+  ];
+
+  const searchFields = [
+    {
+      label: 'Account Name',
+      name: 'bankAccountName',
+      type: 'text',
+      placeholder: 'Enter Account Name'
+    },
+    {
+      label: 'Account Number',
+      name: 'bankAccountNo',
+      type: 'text',
+      placeholder: 'Enter Account Number'
+    },
+    {
+      label: 'Bank Name',
+      name: 'bankName',
+      type: 'text',
+      placeholder: 'Enter Bank Name'
+    },
+    {
+      label: 'Branch Name',
+      name: 'branchName',
+      type: 'text',
+      placeholder: 'Enter Branch Name'
+    }
+  ];
+
+  return (
+    <>
+      <PageTitle motherMenu={MOTHER_MENU} activeMenu={BANK_ACC} />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <CommonCardHeader
+              title={BANK_ACC_LIST}
+              handleAdd={handleAddBtn}
+              handleClose={handleCloseBtn}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchLayout}
+              addbtn={isAdd}
+              handleExport={handleExport}
+              enableExport
+              excelIsLoading={excelLoading}
+            />
+
+            {/*...................... Filter Component  ......................*/}
+            {searchLayout && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={setSearchValues}
+                searchValues={searchValues}
+                refetch={refetch}
+              />
+            )}
+
+            <div className="card-body">
+              <CommonTable
+                headings={headings}
+                data={data?.data}
+                isLoading={isLoading}
+                actionIcons={actionIcons}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                refetch={refetch}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default BankAccountList;
+
