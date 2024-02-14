@@ -74,7 +74,7 @@ const BankBranchList = () => {
 
   const handleExport = () => {
     const fileName = 'Bank Branch';
-    downloadExcel('endpoint', searchValues, fileName);
+    downloadExcel(API.EXCEL_BRANCH, searchValues, fileName);
   };
 
   // check is in searching mode or not
@@ -144,54 +144,46 @@ const BankBranchList = () => {
 
   return (
     <>
-      {/* {!isAdd && ( */}
       <PageTitle motherMenu={MOTHER_MENU} activeMenu={BANK_BRANCH} />
-      {/* // )} */}
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            {/* {!isAdd && ( */}
-            <>
-              <CommonCardHeader
-                title={BANK_BRANCH_LIST}
-                handleAdd={handleAddBtn}
-                handleClose={handleCloseBtn}
-                setSearchLayout={setSearchLayout}
-                searchlayout={searchLayout}
-                addbtn={isAdd}
-                handleExport={handleExport}
-                enableExport
-                excelIsLoading={excelLoading}
+            <CommonCardHeader
+              title={BANK_BRANCH_LIST}
+              handleAdd={handleAddBtn}
+              handleClose={handleCloseBtn}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchLayout}
+              addbtn={isAdd}
+              handleExport={handleExport}
+              enableExport
+              excelIsLoading={excelLoading}
+            />
+
+            {/*...................... Filter Component  ......................*/}
+            {searchLayout && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={setSearchValues}
+                searchValues={searchValues}
+                refetch={refetch}
               />
+            )}
 
-              {/*...................... Filter Component  ......................*/}
-              {searchLayout && (
-                <CommonFilterFields
-                  fields={searchFields}
-                  getSearchFieldsValue={setSearchValues}
-                  searchValues={searchValues}
-                  refetch={refetch}
-                />
-              )}
-
-              <div className="card-body">
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
-                  isLoading={isLoading}
-                  actionIcons={actionIcons}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  refetch={refetch}
-                />
-              </div>
-            </>
-            {/* )} */}
-
-            {/* {isAdd && <Outlet />} */}
+            <div className="card-body">
+              <CommonTable
+                headings={headings}
+                data={data?.data}
+                isLoading={isLoading}
+                actionIcons={actionIcons}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                refetch={refetch}
+              />
+            </div>
           </div>
         </div>
       </div>

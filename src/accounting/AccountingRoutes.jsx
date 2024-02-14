@@ -132,6 +132,9 @@ const BankBranchModify = lazy(
 const BankAccountList = lazy(
   () => import('./pages/chequeManagement/BankAccountList')
 );
+const BankAccountModify = lazy(
+  () => import('./pages/chequeManagement/BankAccountModify')
+);
 
 //#endregion
 
@@ -289,16 +292,6 @@ const AccountingRoutes = [
   {
     path: CHEQUE_BANK_BRANCH,
     element: <BankBranchList />
-    // children: [
-    //   {
-    //     path: CHEQUE_MODIFY_CREATE,
-    //     element: <BankBranchModify />
-    //   }
-    // ]
-  },
-  {
-    path: CHEQUE_BANK_ACCOUNT,
-    element: <BankAccountList />
   },
   {
     path: `${CHEQUE_BANK_BRANCH}/${CHEQUE_MODIFY_CREATE}`,
@@ -307,7 +300,19 @@ const AccountingRoutes = [
   {
     path: `${CHEQUE_BANK_BRANCH}/${CHEQUE_MODIFY_UPDATE}`,
     element: <BankBranchModify />
-  }
+  },
+  {
+    path: CHEQUE_BANK_ACCOUNT,
+    element: <BankAccountList />
+  },
+  {
+    path: `${CHEQUE_BANK_ACCOUNT}/${CHEQUE_MODIFY_CREATE}`,
+    element: <BankAccountModify />
+  },
+  {
+    path: `${CHEQUE_BANK_ACCOUNT}/${CHEQUE_MODIFY_UPDATE}`,
+    element: <BankAccountModify />
+  },
 ];
 
 export default AccountingRoutes;
