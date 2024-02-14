@@ -10,6 +10,7 @@ import usePost from '../../../hooks/use-post.hook';
 import formatDate from '../../../utils/formatDate';
 import CommonInputFields from '../../common/CommonInputFields';
 import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
+import ViewAttachment from '../ViewAttachment';
 function CreateVoucherReviewPost({
   closebtn,
   voucherInfo,
@@ -19,7 +20,8 @@ function CreateVoucherReviewPost({
   postData,
   setPost,
   createById,
-  userData
+  userData,
+  attachmentFiles
 }) {
   // add transaction success function
   const onSuccess = (message) => {
@@ -151,6 +153,9 @@ function CreateVoucherReviewPost({
               </CommonTable>
             </>
           </fieldset>
+
+          <ViewAttachment files={attachmentFiles}/>
+
           {tabKey === 'unpostedTab' && (createById !== userData?.id) && (
             <form onSubmit={handleSubmit(_handleSubmit)}>
               <fieldset
