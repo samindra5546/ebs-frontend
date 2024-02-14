@@ -61,7 +61,7 @@ const BankList = () => {
 
   const handleExport = () => {
     const fileName = 'Bank';
-    downloadExcel('endpoint', searchValues, fileName);
+    downloadExcel(API.EXCEL_BANK, searchValues, fileName);
   };
 
   const searchFields = [

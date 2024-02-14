@@ -11,8 +11,10 @@ const chequeMgmtBankBranchAddSchema = (bankData) => {
         .required('Branch name is required')
         .max(200, 'Branch name can not be more than 200 characters'),
       bankId: yup
-        .mixed()
-        .oneOf(selections ?? [], 'Choose a Bank')
+        // .mixed()
+        // .oneOf(selections ?? [], 'Choose a Bank')
+        .string()
+        .min(1, 'Choose a Bank')
         .required(),
       email: yup
         .string()
@@ -48,6 +50,7 @@ const chequeMgmtBankBranchAddSchema = (bankData) => {
         .string()
         .trim()
         .max(200, 'Youtube url can not be more than 200 characters')
+        .required('Address can not be empty')
     })
     .required();
 };
