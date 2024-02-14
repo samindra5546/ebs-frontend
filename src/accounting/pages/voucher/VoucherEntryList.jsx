@@ -218,6 +218,7 @@ export default function VoucherEntryList() {
       }
 
       setVoucherInfo({
+        voucherType: response?.data?.data?.voucherCategory,
         transNo: response?.data?.data?.transNo,
         transDate: response?.data?.data?.transDate,
         clearingDate: response?.data?.data?.clearingDate,
@@ -283,8 +284,7 @@ export default function VoucherEntryList() {
       setPostDate([]);
       refetch();
     } catch (error) {
-      console.error(error?.response?.data?.message);
-      notifyError(error?.response?.data?.message);
+      axiosErrorHandler(error)
     }
   };
 
