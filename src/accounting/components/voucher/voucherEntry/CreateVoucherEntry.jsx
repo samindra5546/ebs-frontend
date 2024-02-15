@@ -102,7 +102,7 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
       ],
       amountInWords: ""
     },
-    values: editItem
+    values: Object.keys(editItem).length > 0
       ? {
         ...editItem,
         transactionDetailsGlobals: editItem?.transactionDetailsGlobals?.map(
