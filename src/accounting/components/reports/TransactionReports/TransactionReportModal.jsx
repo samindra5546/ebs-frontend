@@ -1,0 +1,181 @@
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { Modal, Table } from 'react-bootstrap';
+import { dateFormatter } from '../../../../utilities/dateFormatter';
+import AccTableEmptyMessage from '../../common/AccTableComponents/AccTableEmptyMessage';
+
+const TransactionReportModal = ({ show, handleClose, id, status }) => {
+  //.........getting Transaction report details data.........//
+  const { data: { data: transactionReportDetailsData = [] } = {}, isLoading } =
+    useQuery(
+      [
+        `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`,
+        id
+      ],
+      {
+        cacheTime: 0,
+        enabled: !!id
+      }
+    );
+
+  const {
+    transactionNo,
+    branchCode,
+    branchName,
+    transDate,
+    clearingDate,
+    transactionDetails,
+    genParticular,
+    genAdditionalInfo,
+    postingStatus,
+    entryBy,
+    postingBy,
+    entryDate,
+    postedDate,
+    total
+  } = transactionReportDetailsData[0] ?? {};
+
+  return (
+    <Modal
+      show={show}
+      onHide={handleClose}
+      size="xl"
+      backdrop="static"
+      keyboard={false}>
+      <Modal.Header closeButton>
+        <Modal.Title>Transaction Summary</Modal.Title>
+      </Modal.Header>
+      {isLoading ? (
+        <Modal.Body>
+          <div className="d-flex justify-content-center">
+            <div className="spinner-border text-primary" role="status">
+              <span className="visually-hidden">Loading...</span>
+            </div>
+          </div>
+        </Modal.Body>
+      ) : (
+        <Modal.Body>
+          {/* Modal Top  */}
+          <Table className={`table-responsive table-bordered`}>
+            <thead className="thead-white "></thead>
+            <thead>
+              <tr>
+                <td className="p-2">
+                  <span className="fw-bolder">Branch Code :</span> {branchCode}
+                </td>
+                <td className="p-2 text-end">
+                  <span className="fw-bolder">Branch Name :</span> {branchName}
+                </td>
+              </tr>
+              <tr>
+                <td className="p-2">
+                  <span className="fw-bolder">Transaction No.: </span>
+                  {transactionNo}
+                </td>
+                <td className="p-2  text-end">
+                  <span className="fw-bolder">TXN Date :</span>
+                  {' ' + dateFormatter(transDate)} &emsp;
+                  <span className="fw-bolder">Value Date :</span>
+                  {' ' + dateFormatter(clearingDate)}
+                </td>
+              </tr>
+            </thead>
+          </Table>
+          {/* Modal Middle  */}
+          <Table responsive className="table-bordered table-container">
+            <thead className="thead-primary">
+              <tr>
+                <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
+                  Account No
+                </th>
+                <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
+                  Account Name
+                </th>
+                <th
+                  scope="col"
+                  className="fs-6 fw-normal text-uppercase py-1 text-end">
+                  Dr. Amount
+                </th>
+                <th
+                  scope="col"
+                  className="fs-6 fw-normal text-uppercase py-1 text-end">
+                  Cr. Amount
+                </th>
+                <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
+                  Particulars
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {transactionDetails?.length === 0 ? (
+                <AccTableEmptyMessage />
+              ) : (
+                transactionDetails?.map((item = {}) => {
+                  return (
+                    <>
+                      <tr key={item.serialNo}>
+                        <td className="">{item?.accountNo ?? 'N/A'}</td>
+                        <td className="">
+                          {item?.chartofAccountAccName ?? 'N/A'}
+                        </td>
+                        <td className="text-end">
+                          {item?.drCrAmount > 0 ? item?.drCrAmount : 0}
+                        </td>
+                        <td className="text-end">
+                          {item?.drCrAmount < 0 ? -item?.drCrAmount : 0}
+                        </td>
+                        <td className="">{item?.accountParticular ?? 'N/A'}</td>
+                      </tr>
+                    </>
+                  );
+                })
+              )}
+              <tr>
+                <td colSpan="1"></td>
+                <td className="text-end">Total Amount :</td>
+                <td className="text-end">{total ?? 'N/A'}</td>
+                <td className="text-end">{total ?? 'N/A'}</td>
+              </tr>
+            </tbody>
+          </Table>
+          {/* Modal bottom */}
+          <Table className={`table-responsive table-bordered`}>
+            <thead className="thead-white "></thead>
+            <thead>
+              <tr>
+                <td className="p-2" colSpan={3}>
+                  General Particulars : {genParticular ?? 'N/A'}
+                </td>
+              </tr>
+              <tr>
+                <td className="p-2" colSpan={3}>
+                  Additional Advice : {genAdditionalInfo ?? 'N/A'}
+                </td>
+              </tr>
+              <tr>
+                <td className="p-2">
+                  Posting Status : {postingStatus ? 'Posted' : 'Unposted'}
+                </td>
+                <td className="p-2 text-center">Entry User: {entryBy}</td>
+                <td className="p-2 text-end">
+                  Posting User: {postingBy ?? 'N/A'}
+                </td>
+              </tr>
+              <tr>
+                <td className="p-2"></td>
+                <td className="p-2 text-center">
+                  Entry Date : {dateFormatter(entryDate)}
+                </td>
+                <td className="p-2 text-end">
+                  Posting Date : {dateFormatter(postedDate)}
+                </td>
+              </tr>
+            </thead>
+          </Table>
+        </Modal.Body>
+      )}
+    </Modal>
+  );
+};
+
+export default TransactionReportModal;

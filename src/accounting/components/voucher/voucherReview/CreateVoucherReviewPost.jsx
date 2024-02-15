@@ -10,6 +10,7 @@ import usePost from '../../../hooks/use-post.hook';
 import formatDate from '../../../utils/formatDate';
 import CommonInputFields from '../../common/CommonInputFields';
 import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
+import ViewAttachment from '../ViewAttachment';
 function CreateVoucherReviewPost({
   closebtn,
   voucherInfo,
@@ -17,9 +18,11 @@ function CreateVoucherReviewPost({
   refetch,
   tabKey,
   postData,
-  setPost
+  setPost,
+  createById,
+  userData,
+  attachmentFiles
 }) {
-  console.log('voucher info: ', voucherInfo);
   // add transaction success function
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -113,6 +116,9 @@ function CreateVoucherReviewPost({
                 <Badge bg="primary" className="mb-2">
                   Value Date - {formatDatewithMonth(voucherInfo?.clearingDate)}
                 </Badge>
+                <Badge bg="secondary" className="mb-2">
+                  Voucher Type - {voucherInfo?.voucherType}
+                </Badge>
               </div>
             </fieldset>
           )}
@@ -147,7 +153,10 @@ function CreateVoucherReviewPost({
               </CommonTable>
             </>
           </fieldset>
-          {tabKey === 'unpostedTab' && (
+
+          <ViewAttachment files={attachmentFiles}/>
+
+          {tabKey === 'unpostedTab' && (createById !== userData?.id) && (
             <form onSubmit={handleSubmit(_handleSubmit)}>
               <fieldset
                 className="border rounded"
