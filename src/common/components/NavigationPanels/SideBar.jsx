@@ -78,7 +78,7 @@ const SideBar = () => {
             } else {
               return (
                 <li
-                  className={` ${activeMenu === data?.id ? 'mm-active' : ''}`}
+                  className={` ${activeMenu?.toString() === data?.id?.toString() ? 'mm-active' : ''}`}
                   key={index}>
                   {data?.children && data?.children.length > 0 ? (
                     <Link
@@ -97,7 +97,12 @@ const SideBar = () => {
                     </NavLink>
                   )}
                   {data?.children && data?.children.length > 0 && (
-                    <Collapse in={activeMenu === data?.id ? true : false}>
+                    <Collapse
+                      in={
+                        activeMenu?.toString() === data?.id?.toString()
+                          ? true
+                          : false
+                      }>
                       <ul
                         className={`${
                           menuClass === 'mm-collapse' ? 'mm-show' : ''

@@ -47,7 +47,12 @@ const TicketActionModal = ({ actionType, handleClose, bookingId }) => {
   const ActionComponent = getModalActionComponent(actionType);
 
   return (
-    <Modal show={!!actionType} onHide={handleClose} centered size={modalSize}>
+    <Modal
+      show={!!actionType}
+      onHide={handleClose}
+      centered
+      backdrop="static"
+      size={modalSize}>
       <Modal.Header closeButton>
         <h4 className="m-0">MARK AS {actionType?.split('_')[0]}</h4>
       </Modal.Header>

@@ -1,9 +1,10 @@
 import { useMutation } from '@tanstack/react-query';
-import React from 'react';
+import React, { useState } from 'react';
 import { Dropdown } from 'react-bootstrap';
 import { FaEnvelopeOpenText } from 'react-icons/fa';
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import { Link, useNavigate } from 'react-router-dom';
+import { MoonLoader } from 'react-spinners';
 import {
   FAILED_AUTO_TICKET,
   GREETINGS_INQUIRY_REGISTRATION,
@@ -21,13 +22,18 @@ const UnreadNotificationSidebar = ({
   refetchNotification = () => {},
   handleSidebarClose = () => {}
 }) => {
+  const [selectedNotification, setSelectedNotification] = useState(null);
   const navigate = useNavigate();
 
-  const { mutateAsync: readNotificationMutation } = useMutation(
+  const {
+    mutate: readNotificationMutation,
+    isLoading: readNotificationMutationLoading
+  } = useMutation(
     (payload) => flightAPI.put('/api/PushNotification/Update', payload),
     {
       onSuccess: () => {
         refetchNotification();
+        setSelectedNotification(null);
       }
     }
   );
@@ -37,6 +43,13 @@ const UnreadNotificationSidebar = ({
 
     navigate(path);
     handleSidebarClose();
+  };
+
+  const handleNotificationRead = (id) => {
+    if (!id) return;
+
+    setSelectedNotification(id);
+    readNotificationMutation({ id });
   };
 
   const handleNotificationOnClick = (data) => {
@@ -72,7 +85,7 @@ const UnreadNotificationSidebar = ({
     }
 
     if (!data?.readBy && !data?.readTime) {
-      readNotificationMutation({ id: data?.id });
+      handleNotificationRead(data?.id);
     }
   };
 
@@ -90,11 +103,10 @@ const UnreadNotificationSidebar = ({
                   FaEnvelopeOpenText;
 
                 return (
-                  <li
-                    key={index}
-                    className="notification-item"
-                    onClick={() => handleNotificationOnClick(notification)}>
-                    <div className="timeline-panel">
+                  <li key={index} className="notification-item">
+                    <div
+                      className="timeline-panel"
+                      onClick={() => handleNotificationOnClick(notification)}>
                       <div
                         className={`media me-2 text-${notificationIconBgColor}`}>
                         {<NotificationIcon className="fs-2 text-accent" />}
@@ -111,6 +123,22 @@ const UnreadNotificationSidebar = ({
                         <small className="d-block">
                           {prettyDateTime(notification?.sendTime)}
                         </small>
+                      </div>
+                      <div className="media-action">
+                        {selectedNotification === notification?.id &&
+                        readNotificationMutationLoading ? (
+                          <MoonLoader className="action-loader" size={18} />
+                        ) : (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleNotificationRead(notification?.id);
+                            }}
+                            className="btn btn-primary shadow btn-xs sharp"
+                            title="Mark as Read">
+                            <i className="fas fa-envelope-open"></i>
+                          </button>
+                        )}
                       </div>
                     </div>
                   </li>

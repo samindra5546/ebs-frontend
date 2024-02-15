@@ -75,6 +75,7 @@ const SendETicketEmail = ({
       onHide={handleClose}
       aria-labelledby="download-eticker-preview-modal"
       centered
+      backdrop="static"
       size="xl">
       <Modal.Header closeButton></Modal.Header>
       <Modal.Body className="m-0 p-0 custom-tab-1 modal-ticket-container-body">

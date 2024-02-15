@@ -4,7 +4,7 @@ import { ENCRYPTION_SECRET_KEY } from '../constants/envVariables';
 const cryptoKey = CryptoJS.enc.Utf8.parse(ENCRYPTION_SECRET_KEY);
 
 export const encryptData = (requestObject) => {
-  if (!requestObject) return null;
+  if (!requestObject) return requestObject;
 
   const data = CryptoJS.enc.Utf8.parse(
     typeof requestObject === 'string'
@@ -22,7 +22,7 @@ export const encryptData = (requestObject) => {
 };
 
 export const decryptData = (cipherText) => {
-  if (!cipherText) return null;
+  if (!cipherText) return cipherText;
 
   const cipherBytes = CryptoJS.enc.Base64.parse(cipherText);
 

@@ -10,7 +10,7 @@ import { FLIGHT_ADMIN_BASE_URL } from '../../../flight/helpers/flightAPI';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
 import logo from '../../../images/logo/logo-full.svg';
 import {
-  removeTokens,
+  clearLocalStorage,
   setAccessToken,
   setRefreshToken
 } from '../../../utilities/localStorage';
@@ -62,7 +62,7 @@ const Login = () => {
         }
       },
       onError: () => {
-        removeTokens();
+        clearLocalStorage();
       }
     }
   );
