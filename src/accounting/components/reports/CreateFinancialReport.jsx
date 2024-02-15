@@ -49,7 +49,7 @@ const CreateFinancialReport = ({ fields }) => {
       toDate: dateFormatter(data?.toDate)
     });
     window.open(
-      `/financial-report-preview?${searchParams.toString()}`,
+      `/financial-report/preview?${searchParams.toString()}`,
       '_blank'
     );
   };
