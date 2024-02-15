@@ -259,23 +259,23 @@ const AccountingRoutes = [
   },
   // report preview
   {
-    path: 'trail-balance-report-preview',
+    path: 'trail-balance-report/preview',
     element: <TrailBalanceReportPreview />
   },
   {
-    path: 'financial-report-preview',
+    path: 'financial-report/preview',
     element: <FinancialReportPreview />
   },
   {
-    path: CASH_FLOW_REPORT_PREVIEW_PATH, // cash-flow-report-preview
+    path: CASH_FLOW_REPORT_PREVIEW_PATH, // cash-flow-report/preview
     element: <CashFlowReportPreview />
   },
   {
-    path: 'transaction-report-preview',
+    path: 'transaction-report/preview',
     element: <TransactionReportPreview />
   },
   {
-    path: 'ledger-report-preview',
+    path: 'ledger-report/preview',
     element: <LedgerReportPreview />
   },
   // periodical process
