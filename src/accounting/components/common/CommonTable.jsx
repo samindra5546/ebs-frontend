@@ -17,8 +17,15 @@ const CommonTable = ({
   page,
   setPage,
   disablePagination = false,
-  children
+  children,
+  isActionSticky = false
 }) => {
+  const stickyCSS = {
+    position: 'sticky',
+    right: '0',
+    zIndex: '1'
+  };
+
   return (
     <Fragment>
       <Table
@@ -40,7 +47,10 @@ const CommonTable = ({
               <th
                 scope="col"
                 className="text-center sticky-col-right"
-                style={{ width: '5%' }}>
+                style={{
+                  width: '5%',
+                  ...(isActionSticky ? { ...stickyCSS } : {})
+                }}>
                 Action
               </th>
             )}
@@ -65,7 +75,13 @@ const CommonTable = ({
                     </td>
                   ))}
                   {actionIcons && (
-                    <td className="sticky-col-right">
+                    <td
+                      className="sticky-col-right"
+                      style={{
+                        ...(isActionSticky
+                          ? { ...stickyCSS, backgroundColor: '#fff' }
+                          : {})
+                      }}>
                       <div className="d-flex gap-1 justify-content-center">
                         {actionIcons?.map((action, index) => (
                           <CommonTooltip key={index} text={action.tooltip}>
@@ -128,3 +144,4 @@ const CommonTable = ({
 };
 
 export default CommonTable;
+

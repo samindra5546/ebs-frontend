@@ -192,7 +192,8 @@ export const API = {
   BANK_ACCOUNT_LIST: `${ApiPrefix}/BankAccount/GetAll`,
   UPDATE_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Update`,
   DEL_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Delete`,
-  DROPDOWN_ACCOUNT: `${ApiPrefix}/BankAccount/DropdownForBankAccountTypes`,
+  DROPDOWN_ACCOUNT_TYPES: `${ApiPrefix}/BankAccount/DropdownForBankAccountTypes`,
+  DROPDOWN_ACCOUNT: `${ApiPrefix}/BankAccount/DropdownForBankAccount`,
   EXCEL_ACCOUNT: `${ApiPrefix}/BankAccount/ExportExcel`,
 
   //Bank Branch
@@ -204,6 +205,11 @@ export const API = {
   EXCEL_BRANCH: `${ApiPrefix}/BankBranch/ExportExcel`,
 
   //Subsidiary GL
-  DROPDOWN_SUB_GL_CODE: `${ApiPrefix}/ChartofAccount/GetByGLCode`
+  DROPDOWN_SUB_GL_CODE: `${ApiPrefix}/ChartofAccount/GetByGLCode`,
+
+  //Subsidiary GL
+  ADD_CHEQUE: `${ApiPrefix}/ChequeManagement/Add`,
+  UPDATE_CHEQUE: `${ApiPrefix}/ChequeManagement/Update`,
+  CHEQUE_LIST: `${ApiPrefix}/ChequeManagement/GetAll`
 };
 
