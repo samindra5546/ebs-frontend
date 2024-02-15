@@ -327,4 +327,3 @@ const CodUsers = () => {
 };
 
 export default CodUsers;
-

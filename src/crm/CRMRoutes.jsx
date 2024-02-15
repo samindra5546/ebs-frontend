@@ -21,7 +21,7 @@ const CRMMyOnHoldRequests = lazy(
     import('./pages/CRMActionCenter/CRMMyOnHoldRequests/CRMMyOnHoldRequests')
 );
 const CRMSupportType = lazy(
-  () => import('./pages/CRMActionCenter/CRMSupportType')
+  () => import('./pages/CRMActionCenter/CRMSupportType/CRMSupportType')
 );
 const CRMArchivedRequests = lazy(
   () => import('./pages/CRMAllSupport/CRMArchivedRequests/CRMArchivedRequests')
