@@ -80,6 +80,7 @@ const PaymentEmailModal = ({
       onHide={handleClose}
       aria-labelledby="download-eticker-preview-modal"
       centered
+      backdrop="static"
       size="xl">
       <Modal.Header closeButton>
         <h4 className="m-0 p-0">Compose Email</h4>
@@ -116,3 +117,4 @@ const PaymentEmailModal = ({
 };
 
 export default PaymentEmailModal;
+

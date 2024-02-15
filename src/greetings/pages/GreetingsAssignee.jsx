@@ -9,6 +9,8 @@ import SimpleFormBuilder from '../../common/components/FormComponents/SimpleForm
 import SwitchInputController from '../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../common/components/FormComponents/TextAreaInputController';
 import ActiveStatusTableCell from '../../common/components/TableComponents/ActiveStatusTableCell';
+import useUrlPagination from '../../common/hooks/useUrlPagination';
+import useValidatedForm from '../../common/hooks/useValidatedForm';
 import CustomTable from '../../flight/components/Common/TableComponents/CustomTable';
 import TablePagination from '../../flight/components/Common/TableComponents/TablePagination';
 import TableSearchBar from '../../flight/components/Common/TableComponents/TableSearchBar';
@@ -18,8 +20,6 @@ import { scrollToForm } from '../../utilities/helperUtils';
 import useGreetingsCreate from '../hooks/useGreetingsCreate';
 import useGreetingsDelete from '../hooks/useGreetingsDelete';
 import useGreetingsUpdate from '../hooks/useGreetingsUpdate';
-import useValidatedForm from '../../common/hooks/useValidatedForm';
-import useUrlPagination from '../../common/hooks/useUrlPagination';
 
 const GreetingsAssignee = () => {
   const [show, setShow] = useState(false);
@@ -179,7 +179,7 @@ const GreetingsAssignee = () => {
       headerName: 'SL',
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => index + 1
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
       field: 'assigneeCode'
