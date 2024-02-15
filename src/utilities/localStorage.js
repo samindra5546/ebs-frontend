@@ -1,116 +1,88 @@
 import { decryptData, encryptData } from './encryptionUtils';
 
-const TOKEN_STORAGE_KEY = '___TX21n';
-const MENU_STORAGE_KEY = '___MS98q';
+const ACCESS_TOKEN_STORAGE_KEY = '___TX21n__AT';
+const REFRESH_TOKEN_STORAGE_KEY = '___TX21n__RT';
+const MODULE_STORAGE_KEY = '___MS98q__Md';
+const SUBMODULE_STORAGE_KEY = '___MS98q__Smd';
+const ACTIVE_MENU_STORAGE_KEY = '___MS98q__Am';
+const ACTIVE_SUB_MENU_STORAGE_KEY = '___MS98q__Asb';
 
-// Get access token from localstorage
+//#region Access Token storage
 export const getAccessToken = () => {
-  const state = decryptData(localStorage.getItem(TOKEN_STORAGE_KEY)) || {};
-  return state['__a__t'];
+  return localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY) || '';
 };
 
-// Set access token to localstorage
 export const setAccessToken = (__a__t) => {
   if (__a__t) {
-    const state = decryptData(localStorage.getItem(TOKEN_STORAGE_KEY)) || {};
-    const newState = { ...state, __a__t };
-
-    // mutate local storage state
-    localStorage.setItem(TOKEN_STORAGE_KEY, encryptData(newState));
+    localStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, __a__t);
   }
 };
+//#endregion
 
-// Get refresh token from localstorage
+//#region Refresh Token crypto storage
 export const getRefreshToken = () => {
-  const state = decryptData(localStorage.getItem(TOKEN_STORAGE_KEY)) || {};
-  return state['__r__t'];
+  return (
+    decryptData(localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY) || '') || ''
+  );
 };
 
-// Set access token to localstorage
 export const setRefreshToken = (__r__t) => {
   if (__r__t) {
-    const state = decryptData(localStorage.getItem(TOKEN_STORAGE_KEY)) || {};
-    const newState = { ...state, __r__t };
-
-    // mutate local storage state
-    localStorage.setItem(TOKEN_STORAGE_KEY, encryptData(newState));
+    localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, encryptData(__r__t));
   }
 };
+//#endregion
 
-// Remove access token and refresh token from localstorage
-export const removeTokens = () => {
-  localStorage.setItem(TOKEN_STORAGE_KEY, '');
-};
-
-// Get module id to localstorage
+//#region Module ID storage
 export const getLocalModuleId = () => {
-  const state = decryptData(localStorage.getItem(MENU_STORAGE_KEY)) || {};
-  return state['__mod'];
+  return localStorage.getItem(MODULE_STORAGE_KEY) || '';
 };
 
-// Set module id to localstorage
 export const setLocalModuleId = (__mod) => {
   if (__mod) {
-    const state = decryptData(localStorage.getItem(MENU_STORAGE_KEY)) || {};
-    const newState = { ...state, __mod };
-
-    // mutate local storage state
-    localStorage.setItem(MENU_STORAGE_KEY, encryptData(newState));
+    localStorage.setItem(MODULE_STORAGE_KEY, __mod);
   }
 };
+//#endregion
 
-// Get service id to localstorage
+//#region Submodule ID storage
 export const getLocalServiceId = () => {
-  const state = decryptData(localStorage.getItem(MENU_STORAGE_KEY)) || {};
-  return state['__srvc'];
+  return localStorage.getItem(SUBMODULE_STORAGE_KEY) || '';
 };
 
-// Set service id to localstorage
 export const setLocalServiceId = (__srvc) => {
   if (__srvc) {
-    const state = decryptData(localStorage.getItem(MENU_STORAGE_KEY)) || {};
-    const newState = { ...state, __srvc };
-
-    // mutate local storage state
-    localStorage.setItem(MENU_STORAGE_KEY, encryptData(newState));
+    localStorage.setItem(SUBMODULE_STORAGE_KEY, __srvc);
   }
 };
+//#endregion
 
-// Get active menu to localstorage
+//#region Active menu storage
 export const getLocalActiveMenu = () => {
-  const state = decryptData(localStorage.getItem(MENU_STORAGE_KEY)) || {};
-  return state['__actv'];
+  return localStorage.getItem(ACTIVE_MENU_STORAGE_KEY) || '';
 };
 
-// Set active menu to localstorage
 export const setLocalActiveMenu = (__actv) => {
   if (__actv) {
-    const state = decryptData(localStorage.getItem(MENU_STORAGE_KEY)) || {};
-    const newState = { ...state, __actv };
-
-    // mutate local storage state
-    localStorage.setItem(MENU_STORAGE_KEY, encryptData(newState));
+    localStorage.setItem(ACTIVE_MENU_STORAGE_KEY, __actv);
   }
 };
+//#endregion
 
-// Get active menu to localstorage
+//#region Active submenu storage
 export const getLocalActiveSubMenu = () => {
-  const state = decryptData(localStorage.getItem(MENU_STORAGE_KEY)) || {};
-  return state['__actv_sub'];
+  return localStorage.getItem(ACTIVE_SUB_MENU_STORAGE_KEY) || '';
 };
 
-// Set active menu to localstorage
 export const setLocalActiveSubMenu = (__actv_sub) => {
   if (__actv_sub) {
-    const state = decryptData(localStorage.getItem(MENU_STORAGE_KEY)) || {};
-    const newState = { ...state, __actv_sub };
-
-    // mutate local storage state
-    localStorage.setItem(MENU_STORAGE_KEY, encryptData(newState));
+    localStorage.setItem(ACTIVE_SUB_MENU_STORAGE_KEY, __actv_sub);
   }
 };
+//#endregion
 
-// Remove module and service from localstorage
-export const removeModSrvcState = () => {
-  localStorage.setItem(MENU_STORAGE_KEY, '');
+//#region Storage clear
+export const clearLocalStorage = () => {
+  localStorage.clear();
 };
+//#endregion
