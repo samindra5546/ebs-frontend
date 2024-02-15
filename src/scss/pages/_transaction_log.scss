@@ -1,0 +1,53 @@
+$colors: (
+  b2c-background: #cbf2cb66,
+  admin-background: #efdec466,
+  supplier-background: #83dcf766,
+  other-background: #b0cfed66,
+  insert-background: #c4f0c466,
+  update-background: #d6e6f566,
+  delete-background: #f6c4c466
+);
+
+.transaction-log-container {
+  .log-accordion-container {
+    .log-accordion-item {
+      margin-bottom: 10px;
+
+      .accordion-button {
+        justify-content: space-between;
+        padding-right: 70px;
+        font-weight: 500;
+      }
+
+      @each $name, $color in $colors {
+        &.#{$name} {
+          .accordion-button {
+            background-color: $color;
+          }
+        }
+      }
+    }
+
+    .log-accordion-body {
+      ._GzYRV {
+        background-color: $gray-100;
+        border-radius: 0.35rem;
+        padding: 10px;
+      }
+
+      .log-copy-container {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 10px;
+
+        .btn {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          padding: 5px 10px;
+          height: unset !important;
+        }
+      }
+    }
+  }
+}

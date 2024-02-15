@@ -99,19 +99,23 @@ export const API = {
 
   // Transaction
   AddTransaction: `${ApiPrefix}/Transaction/Add`,
+  create_voucher_attachment__url: `${ApiPrefix}/Transaction/AddVoucherAttachments`,
+  update_voucher_attachment__url: `${ApiPrefix}/Transaction/UpdateVoucherAttachments`,
   GetAllTransaction: `${ApiPrefix}/Transaction/GetAll?`,
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
   FinancialDateTransection: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
   GetPostedList: `${ApiPrefix}/Transaction/GetAllPostedVoucher?`,
   GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
+  get_dropdown_for_voucher_category: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
+  get_requisition_dropdown__url: `${ApiPrefix}/Requisition/GetDropDownForRequisition`,
   // pre-posting
-  GET_PREPOSTING_TRANSACTION_BY_ID_API: `${ApiPrefix}/PrePostingTransaction/Get/`,
+  GET_PREPOSTING_TRANSACTION_BY_ID_API: `${ApiPrefix}/Transaction/GetPrePostingTransaction/`,
 
   //template of transaction
   DropDownListAccountingTemplate: `${ApiPrefix}/AccountingTemplate/DropdownForAccTemplate`,
   GetAccountingTemplateById: `${ApiPrefix}/AccountingTemplate/GetByAccTemplateId?`,
-  GetPrePostingTransactionById: `${ApiPrefix}/PrePostingTransaction/Get`, //update
+  GetPrePostingTransactionById: `${ApiPrefix}/Transaction/GetPrePostingTransaction`, //update
   AddAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Add`,
   UpdateAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Update`,
   AddVoucherReview: `${ApiPrefix}/Transaction/ReviewVoucher`,
@@ -171,5 +175,35 @@ export const API = {
   // map dropdowns
   DROPDOWN_FOR_OPERATIONS_MAP_API: `${ApiPrefix}/Mapping/DropdownForOperations`,
   DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API: `${ApiPrefix}/Mapping/DropdownForVoucherParticulars`,
-  DROPDOWN_FOR_VOUCHER_TYPES_MAP_API: `${ApiPrefix}/Mapping/DropdownForVoucherTypes`
+  DROPDOWN_FOR_VOUCHER_TYPES_MAP_API: `${ApiPrefix}/Mapping/DropdownForVoucherTypes`,
+
+  //-------------------------------- cheque management --------------------------------
+
+  //Bank Info
+  ADD_BANK: `${ApiPrefix}/Bank/Add`,
+  BANK_LIST: `${ApiPrefix}/Bank/GetAll`,
+  UPDATE_BANK: `${ApiPrefix}/Bank/Update`,
+  DEL_BANK: `${ApiPrefix}/Bank/Delete`,
+  DROPDOWN_BANK: `${ApiPrefix}/Bank/DropdownForBank`,
+  EXCEL_BANK: `${ApiPrefix}/Bank/ExportExcel`,
+
+  //Bank Account
+  ADD_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Add`,
+  BANK_ACCOUNT_LIST: `${ApiPrefix}/BankAccount/GetAll`,
+  UPDATE_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Update`,
+  DEL_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Delete`,
+  DROPDOWN_ACCOUNT: `${ApiPrefix}/BankAccount/DropdownForBankAccountTypes`,
+  EXCEL_ACCOUNT: `${ApiPrefix}/BankAccount/ExportExcel`,
+
+  //Bank Branch
+  ADD_BANK_BRANCH: `${ApiPrefix}/BankBranch/Add`,
+  BANK_BRANCH_LIST: `${ApiPrefix}/BankBranch/GetAll`,
+  UPDATE_BANK_BRANCH: `${ApiPrefix}/BankBranch/Update`,
+  DEL_BANK_BRANCH: `${ApiPrefix}/BankBranch/Delete`,
+  DROPDOWN_BANK_BRANCH: `${ApiPrefix}/BankBranch/DropdownForBankBranch`,
+  EXCEL_BRANCH: `${ApiPrefix}/BankBranch/ExportExcel`,
+
+  //Subsidiary GL
+  DROPDOWN_SUB_GL_CODE: `${ApiPrefix}/ChartofAccount/GetByGLCode`
 };
+

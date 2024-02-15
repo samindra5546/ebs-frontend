@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { convertHyphenatedToTitleCase } from '../../../../../utilities/helperUtils';
+import CustomLoading from '../../../SharedLayouts/CustomLoading';
 import PageTitle from '../../../SharedLayouts/PageTitle';
 import InvoiceRegistryActions from './InvoiceRegistryActions';
 import InvoiceRegistryGenerateAction from './InvoiceRegistryGenerateAction';
@@ -9,7 +10,6 @@ import InvoiceTicketHistory from './InvoiceTicketHistory';
 
 const InvoiceRegistry = () => {
   const { bookingId = '', parentMenu = '' } = useParams();
-
   const dynamicActiveMenu = convertHyphenatedToTitleCase(parentMenu);
 
   const {
@@ -17,6 +17,17 @@ const InvoiceRegistry = () => {
     refetch: refetchAllInvoices,
     isLoading: allInvoicesLoading
   } = useQuery([`/api/AllTicket/GetInvoiceRegistry/${bookingId}`]);
+
+  const {
+    data: { data: ticketData = {} } = {},
+    isLoading: ticketDataLoading,
+    refetch: refetchTicketReportInfo
+  } = useQuery([`/api/AllTicket/GetETicketReportInformation/${bookingId}`]);
+
+  const {
+    data: { data: ticketHistory = [] } = {},
+    isLoading: ticketHistoryLoading
+  } = useQuery([`/api/AllTicket/GetETicketHistory/${bookingId}`]);
 
   return (
     <>
@@ -27,12 +38,17 @@ const InvoiceRegistry = () => {
         isBack={true}
       />
       <div className="col-lg-12">
-        <InvoiceRegistryActions />
+        <InvoiceRegistryActions
+          ticketData={ticketData}
+          ticketDataLoading={ticketDataLoading}
+          refetchTicketReportInfo={refetchTicketReportInfo}
+        />
 
         <div className="card">
           <div className="card-header">
             <h4 className="card-title">Invoice Registry</h4>
             <InvoiceRegistryGenerateAction
+              ticketData={ticketData}
               refetchAllInvoices={refetchAllInvoices}
             />
           </div>
@@ -46,7 +62,15 @@ const InvoiceRegistry = () => {
               />
             </div>
 
-            <InvoiceTicketHistory bookingId={bookingId} />
+            {ticketHistoryLoading ? (
+              <CustomLoading fullscreen={false} />
+            ) : (
+              <InvoiceTicketHistory
+                bookingId={bookingId}
+                ticketHistory={ticketHistory}
+                ticketHistoryLoading={ticketHistoryLoading}
+              />
+            )}
           </div>
         </div>
       </div>

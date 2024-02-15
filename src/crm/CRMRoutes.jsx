@@ -4,6 +4,12 @@ import { lazy } from '@loadable/component';
 const CRMLeadsCreateForm = lazy(
   () => import('./components/CRMAllLeads/CRMLeadsCreateForm')
 );
+const CRMMyArchivedRequests = lazy(
+  () =>
+    import(
+      './pages/CRMActionCenter/CRMMyArchivedRequests/CRMMyArchivedRequests'
+    )
+);
 const CRMCreateSupportTicket = lazy(
   () =>
     import(
@@ -130,6 +136,10 @@ const CRMRoutes = [
   {
     path: 'crm-leads-upload',
     element: <CRMLeadsUpload />
+  },
+  {
+    path: 'my-archived-requests',
+    element: <CRMMyArchivedRequests />
   }
 ];
 

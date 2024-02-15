@@ -6,6 +6,7 @@ const SimpleFormActions = ({
   isUpdating = false,
   isLoading = false,
   isSingleColumn = false,
+  disableActions = false,
   saveText = 'Save'
 }) => {
   return (
@@ -15,7 +16,7 @@ const SimpleFormActions = ({
           <button
             type="submit"
             className="btn btn-primary"
-            disabled={isLoading}>
+            disabled={isLoading || disableActions}>
             {isLoading ? `Saving...` : saveText}
           </button>
         ) : (
@@ -26,6 +27,7 @@ const SimpleFormActions = ({
         {!!isUpdating && (
           <button
             type="button"
+            disabled={disableActions}
             onClick={onUpdateReset}
             className="btn btn-info ms-2">
             Reset

@@ -157,6 +157,14 @@ function RequisitionCreation() {
     },
   ];
 
+  const badge_status_code = {
+    1: 'Pending',
+    2: 'Approved',
+    3: 'Rejected',
+    4: 'Sent Back',
+    5: 'Send For Approval'
+  }
+
   return (
     <Fragment>
       <PageTitle
@@ -174,6 +182,8 @@ function RequisitionCreation() {
               handleAdd={() => navigate(REQUISITION_CREATION__ROUTE_PATH)}
               disabledAdd={requisitionId ? false : true}
               disabledFilter={true}
+              showCardBadge={requisitionId ? true : false}
+              badgeContent={badge_status_code[requisitionData?.data?.status] ?? ""}
             />
 
             <RequisitionCreateOrUpdate

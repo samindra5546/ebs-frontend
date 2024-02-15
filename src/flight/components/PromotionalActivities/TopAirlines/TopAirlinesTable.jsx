@@ -18,17 +18,22 @@ const TopAirlinesTable = ({
   topAirlinesData,
   topAirlinesLoading,
   topAirlineUpdateHandler,
-  refetch
+  refetch,
+  topAirlineId,
+  reset,
+  setTopAirlineId
 }) => {
-  const [topAirlineId, setTopAirlineId] = useState('');
+  const [airlineId, setAirlineId] = useState('');
 
   // Delete mutation
   const { mutate: airlineDeleteMutation } = useMutation(
-    () => flightAPI.delete(`/api/TopAirline/Delete/${topAirlineId}`),
+    () => flightAPI.delete(`/api/TopAirline/Delete/${airlineId}`),
     {
       onSuccess: (response) => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
+        reset();
+        setTopAirlineId(null);
       },
       onError: handleOnErrorValidationMessage
     }
@@ -38,7 +43,7 @@ const TopAirlinesTable = ({
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setTopAirlineId(id);
+          setAirlineId(id);
           airlineDeleteMutation();
         }
       });
@@ -123,6 +128,7 @@ const TopAirlinesTable = ({
                     topAirline={topAirline}
                     topAirlineUpdateHandler={topAirlineUpdateHandler}
                     topAirlineDeleteHandler={topAirlineDeleteHandler}
+                    topAirlineId={topAirlineId}
                   />
                 ))}
               </SortableContext>

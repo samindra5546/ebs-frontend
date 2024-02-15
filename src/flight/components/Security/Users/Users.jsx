@@ -1,26 +1,33 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { Fragment, useRef, useState } from 'react';
+import React, { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import PasswordInputController from '../../../../common/components/FormComponents/PasswordInputController';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
+import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import { useUserContext } from '../../../../context/UserProvider';
+import { scrollToForm } from '../../../../utilities/helperUtils';
 import { validateEmail } from '../../../../utilities/validationUtils';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import useFlightCreate from '../../../hooks/useFlightCreate';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import PasswordHideShow from '../../Common/PasswordHideShow';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import { notifyError } from '../../SharedLayouts/Toaster';
-import UserTable from './UserTable';
 
 const Users = () => {
   const [userId, setUserId] = useState('');
-  const [passwordView, setPasswordView] = useState(false);
-  const inputFormRef = useRef(null);
-
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
-  const [singleUser, setSingleUser] = useState({});
+  const { userData, userRefetch } = useUserContext();
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   //getting all users data
   const {
@@ -48,46 +55,29 @@ const Users = () => {
       }
     }
   );
-
-  //user create validation schema
-  let rolesData = roles?.map((item = {}) => `${item?.id}`);
-
-  const user_create_schema = yup
+  const userSchema = yup
     .object({
       userName: yup
         .string()
         .trim()
         .required('Name is required')
         .max(200, 'Name should be less than 200 characters'),
+      email: validateEmail()
+        .required('Email is required')
+        .max(200, 'Email should be less than 200 characters'),
       password: yup
         .string()
         .trim()
-        .required('Password is required')
-        .max(200, 'Password should be less than 200 characters'),
-      email: validateEmail()
-        .required('Email is required')
-        .max(200, 'Email should be less than 200 characters'),
+        .when('$checkIfUpdating', (_, schema) =>
+          !userId
+            ? schema
+                .required('Password is required')
+                .max(200, 'Password should be less than 200 characters')
+            : schema.notRequired()
+        ),
       roleId: yup
-        .mixed()
-        .oneOf(rolesData ?? [], 'Choose a Role')
-        .required()
-    })
-    .required();
-
-  //user update validation schema
-  const user_update_schema = yup
-    .object({
-      userName: yup
-        .string()
-        .trim()
-        .required('Name is required')
-        .max(200, 'Name should be less than 200 characters'),
-      email: validateEmail()
-        .required('Email is required')
-        .max(200, 'Email should be less than 200 characters'),
-      roleId: yup
-        .mixed()
-        .oneOf(rolesData ?? [], 'Choose a Role')
+        .number()
+        .transform((p, o) => (o === '' ? null : p))
         .required()
     })
     .required();
@@ -104,28 +94,33 @@ const Users = () => {
   const { mutate: userUpdateMutate, isLoading: userUpdateLoading } =
     useFlightUpdate({
       endpoint: '/api/User/Update',
-      onSuccess: () => {
+      onSuccess: ({ data }) => {
         setUserId('');
         refetch();
         reset();
+
+        if (data?.data && userData?.id === data?.data?.id) {
+          userRefetch();
+        }
       }
     });
 
+  const { data: { data: singleUsers = {} } = {} } = useQuery(
+    [`/api/User/Get/${userId}`],
+    {
+      enabled: !!userId,
+      onSuccess: ({ data }) => {
+        setFormValues(data);
+      }
+    }
+  );
+
   // user submit form
-  const {
-    register,
-    handleSubmit,
-    setFocus,
-    setValue,
-    clearErrors,
-    reset,
-    watch,
-    formState: { errors }
-  } = useForm({
+  const { handleSubmit, setFocus, setValue, reset, control } = useForm({
     mode: 'all',
-    resolver: yupResolver(userId ? user_update_schema : user_create_schema)
+    resolver: yupResolver(userSchema)
   });
-  const watchedValue = watch('password');
+
   const onSubmit = (data) => {
     if (userId) {
       userUpdateMutate({ ...data, id: userId });
@@ -134,227 +129,186 @@ const Users = () => {
     }
   };
 
-  // user update handler
-  const userUpdateHandler = (data) => {
-    setSingleUser(data);
-    clearErrors();
-    setUserId(data?.id);
-    setFormValues(data);
-    setFocus('userName');
-    window.scrollTo({
-      behavior: 'smooth',
-      top: inputFormRef.current?.offsetTop
-    });
-  };
+  const formInputs = [
+    {
+      name: 'email',
+      required: true,
+      inputProps: {
+        type: 'email'
+      }
+    },
+    {
+      name: 'password',
+      required: true,
+      hideField: !!userId,
+      controller: PasswordInputController
+    },
+    {
+      label: 'Name',
+      name: 'userName',
+      required: true
+    },
+    {
+      label: 'Role',
+      name: 'roleId',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: roles
+      }
+    },
+    {
+      label: 'Status',
+      name: 'isActive',
+      controller: SwitchInputController
+    }
+  ];
+
+  const filteredFormInputs = formInputs?.filter((item) => !item?.hideField);
 
   const setFormValues = (data) => {
-    setUserId(data?.id);
-    setValue('userName', data.userName);
-    setValue('email', data.email);
-    setValue('roleId', `${data.roleId}`);
-    setValue('isActive', data.isActive);
-    setFocus('userName');
+    reset();
+
+    filteredFormInputs.forEach((el) => {
+      setValue(el.name, data[el.name]);
+    });
+
+    setFocus(filteredFormInputs[0].name);
+    scrollToForm();
+  };
+
+  // user Delete mutation
+  const { mutate: userDeleteMutate } = useFlightDelete({
+    endpoint: '/api/User/Delete',
+    onSuccess: () => {
+      Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
+      refetch();
+      reset();
+    }
+  });
+
+  // password reset mutation
+  const { mutate: passwordResetMutate } = useFlightCreate({
+    endpoint: '/api/User/ResetUserPasswordByAdmin',
+    onSuccess: () => {
+      Swal.fire('Reset Password!', 'Password has been reset.', 'success');
+      refetch();
+    }
+  });
+
+  const userDeleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setUserId(id);
+          userDeleteMutate(id);
+        }
+      });
+    }
+  };
+
+  const passwordResetHandler = async (id, userName = '') => {
+    if (id) {
+      const { isConfirmed } = await Swal.fire({
+        title: `Reset Password ${!!userName && 'for ' + userName}?`,
+        text: "You won't be able to revert this!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#9568FF',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, reset it!'
+      });
+
+      if (isConfirmed) {
+        passwordResetMutate({ id });
+      }
+    }
+  };
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => index + 1
+    },
+    {
+      field: 'userName'
+    },
+    {
+      field: 'email'
+    },
+    {
+      field: 'roleName',
+      headerName: 'User Role'
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      renderCell: ({ value }) => <ActiveStatusTableCell isActive={value} />
+    },
+    {
+      field: 'action',
+      headerClasses: 'w-10 text-center',
+      renderCell: ({ row }) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <button
+            onClick={() => setUserId(row?.id)}
+            title="User Update"
+            className="btn btn-primary shadow btn-xs sharp me-1"
+            disabled={row?.id === userId}>
+            <i className="fas fa-edit"></i>
+          </button>
+          <button
+            onClick={() => passwordResetHandler(row?.id, row?.userName)}
+            className="btn btn-warning shadow btn-xs sharp me-1"
+            title="Password Reset">
+            <i className="fas fa-key"></i>
+          </button>
+          <button
+            className="btn btn-danger shadow btn-xs sharp"
+            title="User Delete"
+            onClick={() => {
+              userDeleteHandler(row?.id);
+            }}>
+            <i className="fa fa-trash"></i>
+          </button>
+        </div>
+      )
+    }
+  ];
+
+  const handleFormReset = () => {
+    reset();
+    setUserId(null);
   };
 
   return (
     <Fragment>
-      <div ref={inputFormRef} />
       <PageTitle activeMenu="User" motherMenu="User Management" />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">{userId ? 'Update' : 'Add'} User</h4>
+              <h4 className="card-title">
+                {userId ? 'Update' : 'Create'} User
+              </h4>
             </div>
             <div className="card-body">
               <div className="form-validation">
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-userName">
-                          Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            ref={inputFormRef}
-                            type="text"
-                            className="form-control"
-                            id="val-userName"
-                            name="val-userName"
-                            placeholder="Enter name"
-                            {...register('userName')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.userName?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      {!userId && (
-                        <div className="form-group mb-3 row">
-                          <label
-                            className="col-lg-4 col-form-label"
-                            htmlFor="val-password">
-                            Password
-                            <span className="text-danger">&nbsp;*</span>
-                          </label>
-                          <div className="col-lg-6">
-                            <div className="d-flex align-items-center gap-2 position-relative">
-                              <input
-                                id="val-password"
-                                type={!passwordView ? 'password' : 'text'}
-                                className="form-control"
-                                placeholder="Password"
-                                {...register('password')}
-                              />
-
-                              <PasswordHideShow
-                                value={watchedValue}
-                                state={passwordView}
-                                setState={setPasswordView}
-                              />
-                            </div>
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors.password?.message}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-email">
-                          Email
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="email"
-                            className="form-control"
-                            id="val-email"
-                            name="val-email"
-                            placeholder="Enter email"
-                            {...register('email')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.email?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-roleId">
-                          Role
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-roleId"
-                            name="val-roleId"
-                            {...register('roleId')}>
-                            <option value={''} hidden>
-                              Please Select Role
-                            </option>
-                            {roles?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.roleId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-isActive">
-                          Status
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              id="isActive"
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              {...register('isActive')}
-                            />
-                            <label
-                              htmlFor="isActive"
-                              className="form-check-label">
-                              Active
-                            </label>
-                          </div>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.isActive?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!userId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={userLoading}>
-                              {userLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={userUpdateLoading}>
-                              {userUpdateLoading ? 'Updating...' : 'Update'}
-                            </button>
-                          )}
-                          {userId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setFormValues(singleUser);
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setUserId('');
-                            }}
-                            className="btn btn-danger">
-                            {userId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={filteredFormInputs}
+                  />
+                  <SimpleFormActions
+                    onFormReset={handleFormReset}
+                    onUpdateReset={() => setFormValues(singleUsers)}
+                    isUpdating={!!userId}
+                    isLoading={userLoading || userUpdateLoading}
+                  />
                 </form>
               </div>
             </div>
@@ -367,17 +321,15 @@ const Users = () => {
               <TableSearchBar />
             </div>
             <div className="card-body">
-              <UserTable
-                allUsers={allUsers}
-                allUserLoading={allUserLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                userUpdateHandler={userUpdateHandler}
-                refetch={refetch}
-                reset={reset}
-                setUserId={setUserId}
+              <CustomTable
+                columns={tableColumns}
+                data={allUsers?.data}
+                tableLoading={allUserLoading}
+              />
+
+              <TablePagination
+                totalPages={allUsers?.totalPages}
+                totalRecords={allUsers?.totalRecords}
               />
             </div>
           </div>
