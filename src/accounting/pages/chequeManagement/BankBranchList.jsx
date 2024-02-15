@@ -186,6 +186,7 @@ const BankBranchList = () => {
                 size={size}
                 setSize={setSize}
                 refetch={refetch}
+                isActionSticky
               />
             </div>
           </div>
