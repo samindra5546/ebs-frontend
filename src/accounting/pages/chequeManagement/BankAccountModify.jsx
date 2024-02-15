@@ -33,7 +33,7 @@ const BankAccountModify = () => {
   const { data: BankDropDown } = useGET(API.DROPDOWN_BANK);
 
   // Get all account type list
-  const { data: AccountDropDown } = useGET(API.DROPDOWN_ACCOUNT);
+  const { data: AccountDropDown } = useGET(API.DROPDOWN_ACCOUNT_TYPES);
 
   const {
     register,
