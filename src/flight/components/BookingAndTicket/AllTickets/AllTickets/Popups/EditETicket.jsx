@@ -194,6 +194,7 @@ const EditETicket = ({
       onHide={handleClose}
       aria-labelledby="edit-eticker-preview-modal"
       centered
+      backdrop="static"
       size="xl">
       <Modal.Header closeButton>
         <Modal.Title id="edit-eticker-preview-modal" className="d-flex gap-3">

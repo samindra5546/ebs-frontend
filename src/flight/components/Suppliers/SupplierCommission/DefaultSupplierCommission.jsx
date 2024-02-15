@@ -147,11 +147,10 @@ const DefaultSupplierCommission = () => {
     );
 
   // supplier commission submit form
-  const { control, handleSubmit, setValue, setFocus, reset } =
-    useForm({
-      mode: 'all',
-      resolver: yupResolver(supplierSchema)
-    });
+  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
+    mode: 'all',
+    resolver: yupResolver(supplierSchema)
+  });
 
   const onSubmit = (data) => {
     if (supplierCommissionId) {
@@ -239,7 +238,7 @@ const DefaultSupplierCommission = () => {
       headerName: 'SL',
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => index + 1
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
       field: 'supplierName'

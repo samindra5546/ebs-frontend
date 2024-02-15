@@ -38,11 +38,10 @@ const SupplierTypes = () => {
   const [supplierTypeId, setSupplierTypeId] = useState('');
 
   // Module submit form
-  const { control, handleSubmit, setValue, setFocus, reset } =
-    useForm({
-      mode: 'all',
-      resolver: yupResolver(supplierTypeSchema)
-    });
+  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
+    mode: 'all',
+    resolver: yupResolver(supplierTypeSchema)
+  });
 
   //getting supplierType data
   const {
@@ -163,7 +162,7 @@ const SupplierTypes = () => {
       headerName: 'SL',
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => index + 1
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
       field: 'name'

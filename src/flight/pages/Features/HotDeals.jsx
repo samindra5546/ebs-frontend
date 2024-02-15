@@ -85,12 +85,8 @@ const HotDeals = () => {
         .required(),
       webUrl: yup
         .string()
-        .matches(
-          /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
-          'Enter correct url!'
-        )
-        .max(2000, 'Web url should be less than 2000 characters')
-        .required('Web url required'),
+        .required('Blog Resource Path is required')
+        .max(2000, 'Blog Resource Path should be less than 2000 characters'),
       image: yup
         .mixed()
         .test('fileSize', 'Maximum file size 3MB', (value) => {
@@ -262,7 +258,6 @@ const HotDeals = () => {
     {
       name: 'webUrl',
       label: 'Blog Resource Path',
-      type: 'url',
       required: true
     },
     {

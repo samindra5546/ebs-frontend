@@ -149,7 +149,7 @@ const InsuranceSupplier = () => {
       headerName: 'SL',
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => index + 1
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
       field: 'supplierCode'
@@ -333,3 +333,4 @@ const InsuranceSupplier = () => {
 };
 
 export default InsuranceSupplier;
+

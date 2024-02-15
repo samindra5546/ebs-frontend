@@ -12,6 +12,7 @@ import DatePickerController from '../../../common/components/FormComponents/Date
 import { getCurrentDateTime } from '../../../utilities/dateFormatter';
 import { formatNum } from '../../../utilities/helperUtils';
 import { validateDate } from '../../../utilities/validationUtils';
+import CustomLoading from '../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkeleton';
@@ -398,6 +399,7 @@ const AirlineWiseSalesReport = () => {
           </div>
         </div>
 
+        {allAirlinesReportsDataLoading && <CustomLoading fullscreen={false} />}
         {allAirlinesReportsData?.data?.data && (
           <div className="col-lg-12">
             <div className="card">
