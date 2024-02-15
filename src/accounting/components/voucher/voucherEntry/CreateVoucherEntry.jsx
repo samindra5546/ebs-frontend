@@ -119,7 +119,33 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
           })
         )
       }
-      : null
+      : {
+      transactionDetailsGlobals: [
+        {
+          serialNo: 1,
+          accountNo: '',
+          accName: '',
+          drAmount: '',
+          crAmount: '',
+          accountParticular: '',
+          chartofAccountId: 0,
+          currentBalance: '',
+          remainingCrAmount: 0,
+          remainingDrAmount: 0,
+        },
+        {
+          serialNo: 2,
+          accountNo: '',
+          accName: '',
+          drAmount: '',
+          crAmount: '',
+          accountParticular: '',
+          chartofAccountId: 0,
+          currentBalance: '',
+          remainingCrAmount: 0,
+          remainingDrAmount: 0,
+        }
+      ],}
   });
 
   const { fields, append, remove } = useFieldArray({
