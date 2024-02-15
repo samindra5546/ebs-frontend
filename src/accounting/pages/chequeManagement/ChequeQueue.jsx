@@ -10,12 +10,13 @@ import { Tabs, Tab } from 'react-bootstrap';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonTable from '../../components/common/CommonTable';
 import chequeMgmtChequeAddSchema from '../../components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useIsSearching from '../../hooks/useIsSearching';
-import usePost from '../../hooks/use-post.hook';
 import useGET from '../../hooks/use-get.hook';
 import usePut from '../../hooks/use-put.hook';
 
@@ -26,7 +27,7 @@ const ChequeQueue = () => {
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
-  const [isAdd, setIsAdd] = useState(false);
+  const [isAction, setIsAction] = useState(false);
   const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -36,17 +37,17 @@ const ChequeQueue = () => {
   const [key, setKey] = useState('receive');
 
   const handleEdit = (data) => {
-    setIsAdd(true);
+    setIsAction(true);
     setIsUpdating(true);
     setEditableItem(data);
   };
 
   const handleAddBtn = () => {
-    setIsAdd(true);
+    setIsAction(true);
   };
 
   const modalClose = () => {
-    setIsAdd(false);
+    setIsAction(false);
     setIsUpdating(false);
     setEditableItem({});
   };
@@ -84,12 +85,28 @@ const ChequeQueue = () => {
     }
   });
 
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    modalClose();
+    refetch();
+    fnClear();
+  };
+
+
+  //Update Cheque
+  const bankUpdateEndpoint = API.UPDATE_CHEQUE;
+  const { mutate: UpdateCheque, isLoading: updateChequeInProgress } = usePut(
+    bankUpdateEndpoint,
+    onSuccess
+  );
+
   const onSubmit = (data) => {
-    console.log(data);
-    // if (isUpdating) {
-    //   data.id = editableItem?.id;
-    //   UpdateBank(data);
-    // } else {
+    // console.log(data);
+    if (isUpdating) {
+      data.id = editableItem?.id;
+      UpdateCheque(data);
+    }
+    // else {
     //   AddBank(data);
     // }
   };
@@ -148,18 +165,46 @@ const ChequeQueue = () => {
   ];
 
   const headings = [
+    {
+      label: 'Action Date',
+      className: 'w-20',
+      key: 'actionDate',
+      render: (value) => {
+        if (value) {
+          return formatDatewithMonth(value);
+        }
+      }
+    },
     { label: 'Bank Name', className: '', key: 'bankName' },
-    { label: 'Branch Name', className: '', key: 'bankShortName' },
-    { label: 'Account Name', className: '', key: 'bankShortName' },
-    { label: 'Transaction Number', className: '', key: 'bankShortName' },
-    { label: 'Cheque Number', className: '', key: 'bankShortName' },
-    { label: 'Pass Date', className: '', key: 'bankShortName' },
-    { label: 'Expired Date', className: '', key: 'bankShortName' },
-    { label: 'Pass Date', className: '', key: 'bankShortName' },
-    { label: 'Action Date', className: '', key: 'bankShortName' },
-    { label: 'Party Date', className: '', key: 'bankShortName' },
-    { label: 'Cheque Type', className: '', key: 'bankShortName' },
-    { label: 'Status', className: '', key: 'bankShortName' }
+    { label: 'Branch Name', className: '', key: 'bankBranchName' },
+    { label: 'Account Number', className: '', key: 'bankAccountNo' },
+    { label: 'Transaction Number', className: '', key: 'transactionNo' },
+    { label: 'Cheque Number', className: '', key: 'chequeNo' },
+    { label: 'Cheque Type', className: '', key: 'chequeType' },
+    { label: 'Action', className: '', key: 'statusName' },
+    { label: 'Amount', className: '', key: 'chequeAmount' },
+    {
+      label: 'Pass Date',
+      className: '',
+      key: 'passDate',
+      render: (value) => {
+        if (value) {
+          return formatDatewithMonth(value);
+        }
+      }
+    },
+    {
+      label: 'Expired Date',
+      className: '',
+      key: 'expireDate',
+      render: (value) => {
+        if (value) {
+          return formatDatewithMonth(value);
+        }
+      }
+    },
+    { label: 'Party', className: '', key: 'party' },
+    { label: 'Remarks', className: '', key: 'remarks' }
   ];
 
   const searchFields = [
@@ -267,9 +312,10 @@ const ChequeQueue = () => {
               enableExport
               excelIsLoading={excelLoading}
               refetch={refetch}
+              disabledAdd
             />
             {/*...................... Modal Form ......................*/}
-            {isAdd && (
+            {isAction && (
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
@@ -348,16 +394,14 @@ const ChequeQueue = () => {
                           type="button"
                           className="btn btn-danger"
                           onClick={fnClear}
-                          // disabled={addBankInProgress || updateBankInProgress}
-                        >
+                          disabled={updateChequeInProgress}>
                           Reset
                         </button>
 
                         <button
                           type="submit"
                           className="btn btn-primary"
-                          // disabled={addBankInProgress || updateBankInProgress}
-                        >
+                          disabled={updateChequeInProgress}>
                           Save
                         </button>
                       </div>
