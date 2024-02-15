@@ -30,7 +30,12 @@ const UserProvider = ({ children }) => {
   );
 
   const isActionValidForUser = (pathname) => {
-    if (!pathname || pathname === '/' || !authorizedMenus?.length) {
+    if (
+      !pathname ||
+      pathname === '/' ||
+      pathname === '/change-password' ||
+      !authorizedMenus?.length
+    ) {
       return true;
     }
 
