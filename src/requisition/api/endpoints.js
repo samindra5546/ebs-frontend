@@ -35,7 +35,7 @@ export const API = {
   // create attachment
   CREATE_REQUISITION_ATTACHMENT__URL: `${REQUISITION__BASE_API_URL}/AddRequisitionAttachments`,
   // udpate attachment
-  UPDATE_REQUISITION_ATTACHEMENT__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionAttachments`,
+  UPDATE_REQUISITION_ATTACHMENT__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionAttachments`,
   // approve status for requisition
   APPROVE_STATUS_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionStatus`,
 }

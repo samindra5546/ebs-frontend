@@ -2,7 +2,7 @@ import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields, { Label } from '../../../accounting/components/common/CommonInputFields';
-import { Fragment, useContext, useEffect, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { API } from '../../api/endpoints';
@@ -14,10 +14,10 @@ import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster'
 import useGETAcc from './../../../accounting/hooks/use-get.hook';
 import requisitionAPI from '../../helpers/requisitionAPI';
 import axiosErrorHandler from '../../helpers/axiosErrorHandler';
-import { DeleteIdContext } from '../../context/DeleteIdContext';
 import { useNavigate } from 'react-router-dom';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from '../../utils/routePathName';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
+import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'createdDate', render: (value) => formatDatewithMonth(value) },
@@ -34,12 +34,25 @@ export default function RequisitionCreateOrUpdate({
   setRequisitionId
 }) {
   const [isEditing, setIsEditing] = useState(requisitionId ? true : false)
+  const [deletedIds, setDeletedIds] = useState(['']);
+
+  const storeDeletedIds = (newDeletId) => {
+    setDeletedIds((prevState) => {
+      if (prevState?.includes(newDeletId)) {
+        return [...prevState]
+      } else {
+        return [...prevState, newDeletId]
+      }
+    })
+  };
+
+  const _deletedIds = deletedIds?.filter((id) => id !== '');
 
   const createUpdateCardHeaderRef = useRef(null);
   const navigate = useNavigate();
 
-  const { deletedIds } = useContext(DeleteIdContext);
-  const _deletedIds = deletedIds?.filter((item) => item !== '');
+  // const { deletedIds } = useContext(DeleteIdContext);
+  // const deletedIds = deletedIds?.filter((item) => item !== '');
 
   const [isCreateLoading, setIsCreateLoading] = useState(false);
   const [isSendForApproval, setIsSendForApproval] = useState(false);
@@ -170,93 +183,40 @@ export default function RequisitionCreateOrUpdate({
 
         setIsCreateLoading(false)
 
-        if ((_deletedIds?.length > 0) && (data?.files?.length > 0)) {
+        if (data?.id) {
           // remove and create new attachment
           const formData = new FormData();
-          for (let i = 0; i < _deletedIds?.length; i++) {
-            formData.append('deletedId', String(_deletedIds[i]));
-          }
-          for (let i = 0; i < data.files?.length; i++) {
+
+          //-- files
+          for (let i = 0; i < data?.files?.length; i++) {
             formData.append('files', data?.files?.[i]);
           }
-          formData.append('requisitionId', parseInt(data?.id))
 
-          try {
-            await requisitionAPI.post(API.UPDATE_REQUISITION_ATTACHEMENT__URL, formData, {
-              headers: {
-                'Content-Type': 'multipart/form-data',
-              }
-            })
-  
-            notifySuccess("Requisition Attachment Updated Successfully")
-  
-            setIsCreateLoading(false)
-            handleReset();
-            gotoDashBoard();
-          } catch (error) {
-            axiosErrorHandler(error)
-          }
-        } else if (data?.files?.length > 0) {
-          // create new attachments
-          const formData = new FormData();
+          //-- deleted id's
           for (let i = 0; i < _deletedIds?.length; i++) {
             formData.append('deletedId', String(_deletedIds[i]));
           }
-          const deletedIds = JSON.stringify(_deletedIds);
-          formData.append('deletedId', deletedIds);
-          for (let i = 0; i < data?.files?.length; i++) {
-            formData.append('files', data?.files[i]);
-          }
+
           formData.append('requisitionId', parseInt(data?.id))
 
-          try {
-            await requisitionAPI.post(API.CREATE_REQUISITION_ATTACHMENT__URL, formData, {
-              headers: {
-                'Content-Type': 'multipart/form-data',
-              }
-            })
-  
-            notifySuccess("Requisition Attachment Updated Successfully")
-  
-            setIsCreateLoading(false)
-            handleReset();
-            gotoDashBoard();
-          } catch (error) {
-            axiosErrorHandler(error)
-          }
-        } else if (_deletedIds?.length > 0) {
-          // remove attachments
-          try {
-            const formData = new FormData();
-            for (let i = 0; i < _deletedIds?.length; i++) {
-              formData.append('DeletedId', String(_deletedIds[i]));
-            }
-            for (let i = 0; i < data?.files?.length; i++) {
-              formData.append('Files', data?.files?.[i]);
-            }
-
-            formData.append('RequisitionId', parseInt(data?.id))
-
+          if ((_deletedIds?.length > 0) || (data?.files?.length > 0)) {
             try {
-              await requisitionAPI.post(API.UPDATE_REQUISITION_ATTACHEMENT__URL, formData, {
+              await requisitionAPI.post(API.UPDATE_REQUISITION_ATTACHMENT__URL, formData, {
                 headers: {
                   'Content-Type': 'multipart/form-data',
                 }
               })
 
               notifySuccess("Requisition Attachment Updated Successfully")
-  
+
               setIsCreateLoading(false)
               handleReset();
               gotoDashBoard();
             } catch (error) {
               axiosErrorHandler(error)
             }
-          } catch (error) {
-            axiosErrorHandler(error)
           }
         }
-
         setIsCreateLoading(false)
         handleReset();
       } catch (error) {
@@ -319,7 +279,7 @@ export default function RequisitionCreateOrUpdate({
             axiosErrorHandler(error)
           }
         }
-        
+
         gotoDashBoard()
       } catch (error) {
         setIsCreateLoading(false)
@@ -467,7 +427,13 @@ export default function RequisitionCreateOrUpdate({
                               registerpath={(v) =>
                                 setValue(`files.path`, v?.path)
                               }
-                              savedFiles={requisitionData?.requisitionAttachments}
+                            />
+
+                            {/* previews_files */}
+                            <PreviewFiles
+                              deletedIds={deletedIds}
+                              setDeletedIds={storeDeletedIds}
+                              files={requisitionData?.requisitionAttachments}
                             />
                           </div>
                         </div>

@@ -26,7 +26,7 @@ import CustomAttachment from '../../../../requisition/components/custom/CustomAt
 import useGETRe from './../../../../requisition/hooks/useGet';
 import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
 import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler';
-import { DeleteIdContext } from '../../../../requisition/context/DeleteIdContext';
+import PreviewFiles from '../../ui/PreviewFiles';
 
 // main component
 function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVoucherList }) {
@@ -37,9 +37,19 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
   const [currentBalanceState, setCurrentBalanceState] = useState([]);
   const [templateId, setTemplateId] = useState('');
   const [isMutationLoading, setIsMutationLoading] = useState(false);
+  const [deletedIds, setDeletedIds] = useState(['']);
 
-  const { deletedIds } = useContext(DeleteIdContext);
-  const _deletedIds = deletedIds?.filter((item) => item !== '');
+  const storeDeletedIds = (newDeletId) => {
+    setDeletedIds((prevState) => {
+      if (prevState?.includes(newDeletId)) {
+        return [...prevState]
+      } else {
+        return [...prevState, newDeletId]
+      }
+    })
+  };
+
+  const _deletedIds = deletedIds?.filter((id) => id !== '');
 
   const {
     data: { data: tempDropOptions } = {},
@@ -1153,7 +1163,13 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
                                   registerpath={(v) =>
                                     setValue(`files.path`, v?.path)
                                   }
-                                  savedFiles={editItem?.voucherAttachments}
+                                />
+
+                                {/* previews_files */}
+                                <PreviewFiles
+                                  deletedIds={deletedIds}
+                                  setDeletedIds={storeDeletedIds}
+                                  files={editItem?.voucherAttachments}
                                 />
                               </div>
                             </div>

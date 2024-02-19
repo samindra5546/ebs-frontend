@@ -1,0 +1,15 @@
+.file-preview-style {
+  height: 150px;
+  width: 150px;
+  object-fit: contain;
+  border: 1px dashed gray;
+  border-radius: 7px
+}
+
+.delete-btn {
+  height: 25px;
+  width: 25px;
+  top: 0;
+  right: 0;
+  border-radius: 99px;
+}
