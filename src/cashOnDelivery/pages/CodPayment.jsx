@@ -197,4 +197,3 @@ const CodPayment = () => {
 };
 
 export default CodPayment;
-
