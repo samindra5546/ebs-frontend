@@ -19,6 +19,7 @@ import axiosErrorHandler from '../../helpers/axiosErrorHandler';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { useNavigate } from 'react-router-dom';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from './../../utils/routePathName';
+import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'createdDate', render: (value) => formatDatewithMonth(value) },
@@ -274,17 +275,11 @@ function RequisitionApprovalCreate({
                           </label>
 
                           <div className="col-lg-10 overflow-hidden">
-                            <CustomAttachment
-                              control={control}
-                              multiple={true}
-                              lenghtInfo={`(Width: 250px X Height: 250px)`}
-                              aspectRatioInfo={'100/100'}
-                              registerName={'files'}
-                              registerpath={(v) =>
-                                setValue(`files.path`, v?.path)
-                              }
-                              savedFiles={requisitionData?.requisitionAttachments}
-                              disableClearAddBtn={true}
+                            
+                            {/* previews_files */}
+                            <PreviewFiles
+                            hideDeleteBtn={true}
+                              files={requisitionData?.requisitionAttachments}
                             />
                           </div>
                         </div>

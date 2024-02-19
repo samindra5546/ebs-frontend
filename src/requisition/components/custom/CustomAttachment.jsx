@@ -1,9 +1,8 @@
-import React, { Fragment, useContext, useEffect, useState } from 'react';
+import React, { Fragment } from 'react';
 import Dropzone from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 
 import '../../styles/custom-attachment.css';
-import { DeleteIdContext } from '../../context/DeleteIdContext';
 
 const sizeOfFile = (bytes) => {
   if (typeof bytes !== 'number') {
@@ -51,11 +50,8 @@ const CustomAttachment = ({
   aspectRatioInfo,
   registerName,
   multiple,
-  savedFiles,
   disableClearAddBtn = false
 }) => {
-  // const [deletedIds, ] = useState([""]);
-  const { deletedIds, storeDeletedIds } = useContext(DeleteIdContext)
 
   let prevFiles;
 

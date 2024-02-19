@@ -2,7 +2,7 @@ import React from 'react'
 
 import styles from "./PreviewFiles.module.css";
 
-function PreviewFiles({ files, setDeletedIds, deletedIds }) {
+function PreviewFiles({ files, setDeletedIds, deletedIds, hideDeleteBtn = false }) {
 
   const _files = files?.filter((file) => {
     if ( deletedIds?.includes(file?.id)) {
@@ -39,7 +39,7 @@ function PreviewFiles({ files, setDeletedIds, deletedIds }) {
 
             <button
               type='button'
-              className={`${styles['delete-btn']} position-absolute bg-white`}
+              className={`${styles['delete-btn']} position-absolute bg-white ${hideDeleteBtn ? 'd-none' : ''}`}
               onClick={() => setDeletedIds(file?.id)}
               >
 

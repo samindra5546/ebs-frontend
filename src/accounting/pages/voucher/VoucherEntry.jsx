@@ -7,7 +7,6 @@ import CreateVoucherEntry from '../../components/voucher/voucherEntry/CreateVouc
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { voucher_list_route__path } from '../../utilities/pathName';
-import { DeleteIdProvider } from '../../../requisition/context/DeleteIdContext';
 
 const { VOUCHER_TITLE_TXT, VOUCHER_ENTRY_TXT } = BREADCRUMB_TEXT.voucher;
 
@@ -90,7 +89,6 @@ function VoucherEntry() {
               showListAction={showListActionHanlder}
             />
 
-            <DeleteIdProvider>
               <CreateVoucherEntry
                 voucherId={voucherId}
                 closebtn={handleCloseForm}
@@ -98,7 +96,6 @@ function VoucherEntry() {
                 gotoVoucherList={gotoVoucherList}
                 navigate={navigate}
               />
-            </DeleteIdProvider>
           </div>
         </div>
       </div>
