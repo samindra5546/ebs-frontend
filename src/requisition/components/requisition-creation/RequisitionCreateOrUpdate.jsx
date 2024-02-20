@@ -1,7 +1,7 @@
 import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
-import CommonInputFields, { Label } from '../../../accounting/components/common/CommonInputFields';
+import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
 import { Fragment, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from '../../utils/routePathName';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
+import formatDate from '../../../accounting/utils/formatDate';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'createdDate', render: (value) => formatDatewithMonth(value) },
@@ -31,9 +32,8 @@ export default function RequisitionCreateOrUpdate({
   requisitionData,
   requisitionDropdownList,
   usersList,
-  setRequisitionId
 }) {
-  const [isEditing, setIsEditing] = useState(requisitionId ? true : false)
+  const [isEditing] = useState(requisitionId ? true : false)
   const [deletedIds, setDeletedIds] = useState(['']);
 
   const storeDeletedIds = (newDeletId) => {
@@ -51,9 +51,6 @@ export default function RequisitionCreateOrUpdate({
   const createUpdateCardHeaderRef = useRef(null);
   const navigate = useNavigate();
 
-  // const { deletedIds } = useContext(DeleteIdContext);
-  // const deletedIds = deletedIds?.filter((item) => item !== '');
-
   const [isCreateLoading, setIsCreateLoading] = useState(false);
   const [isSendForApproval, setIsSendForApproval] = useState(false);
 
@@ -61,7 +58,6 @@ export default function RequisitionCreateOrUpdate({
   // data fetching
   const {
     data: currencyDropdownData,
-    isLoading: currencyDropdownLoading
   } = useGETAcc(API.GET_CURRENCY_INFORMATION_DROPDOWN__URL);
 
   const selectedRequisitionCode = requisitionDropdownList?.filter((item) => item?.value === requisitionData?.requisitionCode);
@@ -97,8 +93,6 @@ export default function RequisitionCreateOrUpdate({
     control,
     handleSubmit,
     setValue,
-    getValue,
-    setError,
     reset,
     watch,
     formState: { errors }
@@ -149,17 +143,19 @@ export default function RequisitionCreateOrUpdate({
 
     const totalAmount = getTotalAmount();
 
+    const successful_approval_msg = "Successfully send for Approval";
+
     if (isEditing) {
       // Updating
       try {
         const requisitionInputDataUpdate = {
           id: parseInt(data?.id),
           requisitionCode: data?.requisitionCode?.[0]?.value,
-          requisitionDate: data?.requisitionDate,
+          requisitionDate: formatDate(data?.requisitionDate),
           requisitionType: requisitionType,
           subject: data?.subject,
           priority: priority,
-          requiredDate: data?.requiredDate,
+          requiredDate: formatDate(data?.requiredDate),
           department: data?.department,
           remarks: data?.remarks,
           notifyTo: notifyTo,
@@ -167,19 +163,14 @@ export default function RequisitionCreateOrUpdate({
           totalAmount: totalAmount,
           requisitionDetails: data?.requisitionDetails,
         };
+        
+        await requisitionAPI.put(isSendForApproval
+          ? API.SEND_FOR_APPROVAL__URL
+          : API.UPDATE_REQUISITION__URL,
+          requisitionInputDataUpdate);
 
-        // send for approval --
-        if (isSendForApproval) {
-          const sendForApprovalResponse = await requisitionAPI.put(API.SEND_FOR_APPROVAL__URL, requisitionInputDataUpdate);
 
-          notifySuccess(sendForApprovalResponse)
-
-          gotoDashBoard()
-        }
-
-        const updateRequisitionResponse = await requisitionAPI.put(API.UPDATE_REQUISITION__URL, requisitionInputDataUpdate);
-
-        notifySuccess("Requisition Updated Successfully: ", updateRequisitionResponse?.data?.message)
+        notifySuccess(isSendForApproval ? successful_approval_msg : "Requisition Updated Successfully: ")
 
         setIsCreateLoading(false)
 
@@ -215,10 +206,14 @@ export default function RequisitionCreateOrUpdate({
             } catch (error) {
               axiosErrorHandler(error)
             }
+          } else {
+            handleReset();
+            gotoDashBoard();
           }
         }
         setIsCreateLoading(false)
         handleReset();
+        gotoDashBoard();
       } catch (error) {
         setIsCreateLoading(false)
         axiosErrorHandler(error)
@@ -230,7 +225,7 @@ export default function RequisitionCreateOrUpdate({
           requisitionType: requisitionType,
           subject: data?.subject,
           priority: priority,
-          requiredDate: data?.requiredDate,
+          requiredDate: formatDate(data?.requiredDate),
           department: data?.department,
           remarks: data?.remarks,
           notifyTo: notifyTo,
@@ -240,35 +235,34 @@ export default function RequisitionCreateOrUpdate({
         };
 
         // send for approval --
+        let createRequisitionResponse;
+
         if (isSendForApproval) {
-          const sendForApprovalResponse = await requisitionAPI.put(API.SEND_FOR_APPROVAL__URL, requisitionInputData);
-
-          notifySuccess(sendForApprovalResponse)
-          gotoDashBoard()
+          createRequisitionResponse = await requisitionAPI.put(API.SEND_FOR_APPROVAL__URL, requisitionInputData);
+        } else {
+          createRequisitionResponse = await requisitionAPI.post(API.CREATE_REQUISITION__URL, requisitionInputData)
         }
-
-        // creating --
-        const createRequisitionResponse = await requisitionAPI.post(API.CREATE_REQUISITION__URL, requisitionInputData)
-
+        
         const requisitionData = createRequisitionResponse?.data?.data ?? {};
-        notifySuccess("Requisition: ", createRequisitionResponse?.data?.message)
+        notifySuccess(isSendForApproval ? successful_approval_msg : "Requisition created successfully ")
 
         if (data?.files?.length === 0) {
           handleReset();
           setIsCreateLoading(false)
+          gotoDashBoard();
         }
 
         // attachment creations --
-        if ((requisitionData?.id) && (data?.files?.length > 0) && !isSendForApproval) {
+        if (requisitionData?.id && (data?.files?.length > 0)) {
           try {
             const formData = new FormData();
             for (let i = 0; i < data?.files?.length; i++) {
               formData.append('files', data?.files[i]);
             }
+
             formData.append('requisitionId', requisitionData?.id)
 
             const createAttachemntResponse = await requisitionAPI.post(API.CREATE_REQUISITION_ATTACHMENT__URL, formData)
-
 
             notifySuccess("Attachment: ", createAttachemntResponse?.data?.message)
             handleReset();
@@ -279,7 +273,6 @@ export default function RequisitionCreateOrUpdate({
             axiosErrorHandler(error)
           }
         }
-
         gotoDashBoard()
       } catch (error) {
         setIsCreateLoading(false)
@@ -291,6 +284,7 @@ export default function RequisitionCreateOrUpdate({
   // reset form
   function handleReset() {
     reset({
+      amount: 0,
       approvedBy: "",
       notifyTo: null,
       files: null,
@@ -545,17 +539,6 @@ export default function RequisitionCreateOrUpdate({
 
                       {/* currency */}
                       <td style={{ width: '200px' }}>
-                        {/* <CommonInputFields
-                          control={control}
-                          type={'dropdown'}
-                          name={`requisitionDetails.${index}.currencyInformationId`}
-                          placeholder={'Select Currency'}
-                          options={currencyDropdownData?.data}
-                          dataLabel='code'
-                          dataValue='code'
-                          disabled={false}
-                          errors={errors}
-                        /> */}
                         <input
                           className='form-control'
                           type="text"
@@ -641,16 +624,6 @@ export default function RequisitionCreateOrUpdate({
 
                   {/* total amount currency */}
                   <td>
-                    {/* <CommonInputFields
-                      control={control}
-                      type={'dropdown'}
-                      name={`totalAmountCurrency`}
-                      options={currencyDropdownData?.data}
-                      dataLabel='code'
-                      dataValue='code'
-                      disabled={true}
-                      errors={errors}
-                    /> */}
                     <input
                       className='form-control'
                       type="text"
