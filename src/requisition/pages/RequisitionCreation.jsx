@@ -110,6 +110,7 @@ function RequisitionCreation() {
       label: "Required Date",
       placeholder: "Required Date",
       required: true,
+      minDate: new Date()
     },
     // Department
     {
