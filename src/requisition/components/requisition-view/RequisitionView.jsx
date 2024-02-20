@@ -350,7 +350,7 @@ function RequisitionView({
                       name={`totalAmount`}
                       control={control}
                       disabled={true}
-                      value={getTotalAmount()}
+                      value={getTotalAmount()?.toFixed(2)}
                     />
                   </td>
 

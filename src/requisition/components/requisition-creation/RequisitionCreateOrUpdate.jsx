@@ -9,7 +9,7 @@ import { API } from '../../api/endpoints';
 import Select from 'react-select';
 import CustomAttachment from '../custom/CustomAttachment';
 import CommonTable from '../../../accounting/components/common/CommonTable';
-import { allowOnlyIntegerNumber } from './../../../accounting/utils/commonFunc';
+import { allowOnlyIntegerNumber, allowOnlyNumber } from './../../../accounting/utils/commonFunc';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import useGETAcc from './../../../accounting/hooks/use-get.hook';
 import requisitionAPI from '../../helpers/requisitionAPI';
@@ -19,6 +19,7 @@ import { REQUISITION_DASHBOARD__ROUTE_PATH } from '../../utils/routePathName';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 import formatDate from '../../../accounting/utils/formatDate';
+import { fnBlockInvalidChar, fnFixTwoDecimal } from '../../../accounting/utils/inputNumberValidator';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'createdDate', render: (value) => formatDatewithMonth(value) },
@@ -105,7 +106,7 @@ export default function RequisitionCreateOrUpdate({
       department: '',
       requisitionDetails: [{
         itemDescription: '',
-        amount: 0,
+        amount: '',
         currencyInformationId: currencyDropdownData?.data?.[0]?.id,
       }],
       totalAmountCurrency: currencyDropdownData?.data?.[0]?.code,
@@ -114,7 +115,7 @@ export default function RequisitionCreateOrUpdate({
       status: 1,
       requisitionDetails: [{
         itemDescription: '',
-        amount: 0,
+        amount: '',
         currencyInformationId: 1,
       }],
       totalAmountCurrency: currencyDropdownData?.data?.[0]?.code,
@@ -523,7 +524,8 @@ export default function RequisitionCreateOrUpdate({
                           type={'number'}
                           name={`requisitionDetails.${index}.amount`}
                           errors={errors}
-                          onKeyPress={allowOnlyIntegerNumber}
+                          onKeyPress={allowOnlyNumber}
+                          onChangeCustom={fnFixTwoDecimal}
                         />
 
                         {errors?.requisitionDetails && (
@@ -584,7 +586,7 @@ export default function RequisitionCreateOrUpdate({
                             onClick={() => {
                               append({
                                 itemDescription: "",
-                                amount: 0,
+                                amount: '',
                                 currencyInformationId: currencyDropdownData?.data?.[0]?.id
                               });
                             }}
@@ -618,7 +620,7 @@ export default function RequisitionCreateOrUpdate({
                       name={`totalAmount`}
                       control={control}
                       disabled={true}
-                      value={getTotalAmount()}
+                      value={getTotalAmount()?.toFixed(2)}
                     />
                   </td>
 
