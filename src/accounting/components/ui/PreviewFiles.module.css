@@ -3,7 +3,8 @@
   width: 150px;
   object-fit: contain;
   border: 1px dashed gray;
-  border-radius: 7px
+  border-radius: 7px;
+  cursor: pointer;
 }
 
 .delete-btn {
@@ -12,4 +13,30 @@
   top: 0;
   right: 0;
   border-radius: 99px;
+}
+
+.modal-view {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.modal-img {
+  object-fit: contain;
+  height: 100%;
+  width: 100%;
+}
+
+.close-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+  height: 40px;
+  width: 40px;
+  border-radius: 50px;
+  font-size: 24px;
+  border: 1px solid tomato;
+  background-color: white;
+  color: tomato;
 }

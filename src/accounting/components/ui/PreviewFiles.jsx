@@ -1,8 +1,20 @@
-import React from 'react'
+import React, { useState } from 'react'
 
 import styles from "./PreviewFiles.module.css";
+import CommonModal from '../common/CommonModal';
 
 function PreviewFiles({ files, setDeletedIds, deletedIds, hideDeleteBtn = false }) {
+  const [openModal, setOpenModal] = useState(false);
+  const [modalFileSrc, setModalFileSrc] = useState('')
+
+  const openModalHandler = (fileUrl) => {
+    setOpenModal(true);
+    setModalFileSrc(fileUrl);
+  };
+  const closeModalHandler = () => {
+    setOpenModal(false);
+    setModalFileSrc('');
+  };
 
   const _files = files?.filter((file) => {
     if ( deletedIds?.includes(file?.id)) {
@@ -28,12 +40,14 @@ function PreviewFiles({ files, setDeletedIds, deletedIds, hideDeleteBtn = false 
                 src={`${file?.baseUrl}/${file?.filePath}`}
                 alt={file?.createdDate}
                 type="application/pdf"
+                onClick={() => openModalHandler(`${file?.baseUrl}/${file?.filePath}`)}
               >
               </embed>
               : <img
                 className={`${styles['file-preview-style']} img-fluid`}
                 src={`${file?.baseUrl}/${file?.filePath}`}
                 alt={file?.createdDate}
+                onClick={() => openModalHandler(`${file?.baseUrl}/${file?.filePath}`)}
               >
               </img>}
 
@@ -51,6 +65,24 @@ function PreviewFiles({ files, setDeletedIds, deletedIds, hideDeleteBtn = false 
           </div>
         ))
         : null}
+
+      {openModal && <CommonModal onClose={closeModalHandler}
+        show={openModal} size={'xl'}>
+        <div className={styles['modal-view']}>
+          <button
+            className={styles['close-btn']}
+            onClick={closeModalHandler}>
+            X
+          </button>
+
+          {/* image */}
+          <img
+            className={styles[`modal-img`]}
+            src={modalFileSrc}
+            alt={'img'}
+          />
+        </div>
+      </CommonModal>}
     </div>
   )
 }
