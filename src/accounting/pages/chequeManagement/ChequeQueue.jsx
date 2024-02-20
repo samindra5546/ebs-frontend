@@ -2,14 +2,16 @@ import React, { useState } from 'react';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { MdModeEditOutline, MdClose, MdDelete } from 'react-icons/md';
+import { MdModeEditOutline, MdClose, MdBackHand } from 'react-icons/md';
 import CommonModal from '../../components/common/CommonModal';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 import { Tabs, Tab } from 'react-bootstrap';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonTable from '../../components/common/CommonTable';
-import chequeMgmtChequeAddSchema from '../../components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
+import chequeMgmtChequeAddSchema, {
+  chequeUpdateSchema
+} from '../../components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
@@ -28,27 +30,28 @@ const ChequeQueue = () => {
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
   const [isAction, setIsAction] = useState(false);
+  const [isUpdate, setIsUpdate] = useState(false);
+
   const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [key, setKey] = useState('receive');
 
-  const handleEdit = (data) => {
+  const handleAction = (data) => {
     setIsAction(true);
-    setIsUpdating(true);
     setEditableItem(data);
   };
 
-  const handleAddBtn = () => {
-    setIsAction(true);
+  const handleUpdate = (data) => {
+    setIsUpdate(true);
+    console.log(data);
   };
 
   const modalClose = () => {
     setIsAction(false);
-    setIsUpdating(false);
+    setIsUpdate(false);
     setEditableItem({});
   };
 
@@ -85,6 +88,31 @@ const ChequeQueue = () => {
     }
   });
 
+  const {
+    register: regForUpdate,
+    handleSubmit: handleForUpdate,
+    reset: resetUpdateForm,
+    control,
+    setValue: setUpdateForm,
+    // clearErrors,
+    formState: { errors: UpdateFormError }
+  } = useForm({
+    resolver: yupResolver(chequeUpdateSchema),
+    // defaultValues: {
+    //   isActive: true
+    // },
+    values: {
+      bankId: editableItem?.bankId,
+      chequeType: editableItem?.chequeType,
+      bankBranchId: editableItem?.bankBranchId,
+      banKAccountId: editableItem?.banKAccountId,
+      chequeNo: editableItem?.chequeNo,
+      passDate: editableItem?.passDate,
+      expireDate: editableItem?.expireDate,
+      party: editableItem?.party
+    }
+  });
+
   const onSuccess = (message) => {
     notifySuccess(message);
     modalClose();
@@ -92,19 +120,16 @@ const ChequeQueue = () => {
     fnClear();
   };
 
-
   //Update Cheque
-  const bankUpdateEndpoint = API.UPDATE_CHEQUE;
-  const { mutate: UpdateCheque, isLoading: updateChequeInProgress } = usePut(
-    bankUpdateEndpoint,
-    onSuccess
-  );
+  const bankUpdateEndpoint = API.UPDATE_CHEQUE_STATUS;
+  const { mutate: UpdateChequeStatus, isLoading: updateChequeInProgress } =
+    usePut(bankUpdateEndpoint, onSuccess);
 
   const onSubmit = (data) => {
     // console.log(data);
-    if (isUpdating) {
+    if (isAction) {
       data.id = editableItem?.id;
-      UpdateCheque(data);
+      UpdateChequeStatus(data);
     }
     // else {
     //   AddBank(data);
@@ -113,56 +138,13 @@ const ChequeQueue = () => {
 
   // clear form data
   const fnClear = () => {
-    if (isUpdating) {
+    if (isAction) {
       setValue('status', editableItem?.status);
       setValue('remarks', editableItem?.remarks);
     } else {
       reset();
     }
   };
-
-  const chequeStatus = [
-    {
-      name: 'Make Deposit',
-      id: 1
-    },
-    {
-      name: 'Received',
-      id: 2
-    },
-    {
-      name: 'Deposited',
-      id: 3
-    },
-    {
-      name: 'Clear',
-      id: 4
-    },
-    {
-      name: 'Dishonored',
-      id: 5
-    },
-    {
-      name: 'Deposited',
-      id: 6
-    },
-    {
-      name: 'Hold',
-      id: 7
-    },
-    {
-      name: 'Cancel',
-      id: 8
-    },
-    {
-      name: 'Bounce',
-      id: 9
-    },
-    {
-      name: 'Pending',
-      id: 10
-    }
-  ];
 
   const headings = [
     {
@@ -180,8 +162,8 @@ const ChequeQueue = () => {
     { label: 'Account Number', className: '', key: 'bankAccountNo' },
     { label: 'Transaction Number', className: '', key: 'transactionNo' },
     { label: 'Cheque Number', className: '', key: 'chequeNo' },
-    { label: 'Cheque Type', className: '', key: 'chequeType' },
-    { label: 'Action', className: '', key: 'statusName' },
+    // { label: 'Cheque Type', className: '', key: 'chequeType' },
+    { label: 'Status', className: '', key: 'statusName' },
     { label: 'Amount', className: '', key: 'chequeAmount' },
     {
       label: 'Pass Date',
@@ -236,7 +218,7 @@ const ChequeQueue = () => {
       asyncOptionsUrl: API.DROPDOWN_ACCOUNT
     },
     {
-      label: 'Transaction Number',
+      label: 'Transaction No.',
       name: 'TransactionNo',
       type: 'text',
       placeholder: 'Enter Transaction Number '
@@ -248,13 +230,13 @@ const ChequeQueue = () => {
       placeholder: 'Enter Cheque Number '
     },
     {
-      label: 'Cheque Pass Date',
+      label: 'Pass Date',
       name: 'PassDate',
       type: 'date',
       placeholder: 'Enter Transaction Date'
     },
     {
-      label: 'Cheque Expiry Date',
+      label: 'Expiry Date',
       name: 'ExpireDate',
       type: 'date',
       placeholder: 'Enter Transaction Date'
@@ -279,20 +261,23 @@ const ChequeQueue = () => {
     }
   ];
 
+  // Get all cheque statuses
+  const { data: chequeStatus } = useGET(API.DROPDOWN_CHEQUE_STATUS);
+
   //actions
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
-      handler: handleEdit,
+      handler: handleUpdate,
       bgColor: 'btn-primary',
       tooltip: 'Edit'
+    },
+    {
+      icon: <MdBackHand color="white" size={16} />, // Action icon
+      handler: handleAction,
+      bgColor: 'btn-danger',
+      tooltip: 'Action'
     }
-    // {
-    //   icon: <MdDelete color="white" size={16} />, // Delete icon
-    //   handler: handleDelete,
-    //   bgColor: 'btn-danger',
-    //   tooltip: 'Delete'
-    // }
   ];
 
   return (
@@ -304,7 +289,6 @@ const ChequeQueue = () => {
           <div className="card">
             <CommonCardHeader
               title={CHEQUE_LIST}
-              handleAdd={handleAddBtn}
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
@@ -314,102 +298,157 @@ const ChequeQueue = () => {
               refetch={refetch}
               disabledAdd
             />
-            {/*...................... Modal Form ......................*/}
-            {isAction && (
-              <CommonModal show={true}>
-                <div>
-                  <div className="d-flex justify-content-between">
-                    <h3>Action</h3>
-                    <div
-                      onClick={modalClose}
-                      className={styles.hoverEffectPointer}>
-                      <MdClose size={16} />
-                    </div>
+            {/*...................... Modal Form For Action ......................*/}
+            {/* {isAction && ( */}
+            <CommonModal show={isAction}>
+              <div>
+                <div className="d-flex justify-content-between">
+                  <h3>Action</h3>
+                  <div
+                    onClick={modalClose}
+                    className={styles.hoverEffectPointer}>
+                    <MdClose size={16} />
                   </div>
-
-                  <form onSubmit={handleSubmit(onSubmit)}>
-                    <>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-status">
-                          Action Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <select
-                            className="form-select"
-                            id="val-status"
-                            name="val-status"
-                            {...register('status')}
-                            // onChange={(e) => {
-                            //   setOrgId(e.target.value);
-                            //   if (e?.target?.value) {
-                            //     clearErrors('status');
-                            //   }
-                            // }}
-                          >
-                            <option value={''} hidden>
-                              Please Select Account Type
-                            </option>
-                            {chequeStatus.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.status?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group row">
-                        <label
-                          className="col-lg-12 col-form-label"
-                          htmlFor="val-remarks">
-                          Remarks
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-12">
-                          <textarea
-                            type="text"
-                            className="form-control"
-                            id="val-remarks"
-                            name="val-remarks"
-                            placeholder="Enter Bank Short Name"
-                            {...register('remarks')}
-                            // onChange={handleKeyPress}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.remarks?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="d-flex justify-content-end gap-3 mt-4">
-                        <button
-                          type="button"
-                          className="btn btn-danger"
-                          onClick={fnClear}
-                          disabled={updateChequeInProgress}>
-                          Reset
-                        </button>
-
-                        <button
-                          type="submit"
-                          className="btn btn-primary"
-                          disabled={updateChequeInProgress}>
-                          Save
-                        </button>
-                      </div>
-                    </>{' '}
-                  </form>
                 </div>
-              </CommonModal>
-            )}
+
+                <form onSubmit={handleSubmit(onSubmit)}>
+                  <>
+                    <div className="form-group mb-3 row">
+                      <label
+                        className="col-lg-12 col-form-label"
+                        htmlFor="val-status">
+                        Action Name
+                        <span className="text-danger">&nbsp;*</span>
+                      </label>
+                      <div className="col-lg-12">
+                        <select
+                          className="form-select"
+                          id="val-status"
+                          name="val-status"
+                          {...register('status')}
+                          // onChange={(e) => {
+                          //   setOrgId(e.target.value);
+                          //   if (e?.target?.value) {
+                          //     clearErrors('status');
+                          //   }
+                          // }}
+                        >
+                          <option value={''} hidden>
+                            Please Select Account Type
+                          </option>
+                          {chequeStatus?.data?.map(({ name, id }) => (
+                            <option value={id} key={id}>
+                              {name}
+                            </option>
+                          ))}
+                        </select>
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {errors.status?.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="form-group row">
+                      <label
+                        className="col-lg-12 col-form-label"
+                        htmlFor="val-remarks">
+                        Remarks
+                        <span className="text-danger">&nbsp;*</span>
+                      </label>
+                      <div className="col-lg-12">
+                        <textarea
+                          type="text"
+                          className="form-control"
+                          id="val-remarks"
+                          name="val-remarks"
+                          placeholder="Enter Bank Short Name"
+                          {...register('remarks')}
+                          // onChange={handleKeyPress}
+                        />
+                        {errors && (
+                          <p className="text-danger m-0">
+                            {errors.remarks?.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="d-flex justify-content-end gap-3 mt-4">
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        onClick={fnClear}
+                        disabled={updateChequeInProgress}>
+                        Reset
+                      </button>
+
+                      <button
+                        type="submit"
+                        className="btn btn-primary"
+                        disabled={updateChequeInProgress}>
+                        Save
+                      </button>
+                    </div>
+                  </>{' '}
+                </form>
+              </div>
+            </CommonModal>
+
+            <CommonModal show={isUpdate}>
+              <div>
+                <div className="d-flex justify-content-between">
+                  <h3>Action</h3>
+                  <div
+                    onClick={modalClose}
+                    className={styles.hoverEffectPointer}>
+                    <MdClose size={16} />
+                  </div>
+                </div>
+
+                <form
+                  onSubmit={(ev) => {
+                    ev.preventDefault();
+                    console.log(ev);
+                  }}>
+                  <>
+                    <div className="form-group row">
+                      <label
+                        className="col-lg-12 col-form-label"
+                        htmlFor="val-party">
+                        Party Name
+                        <span className="text-danger">&nbsp;*</span>
+                      </label>
+                      <div className="col-lg-12">
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="val-party"
+                          name="val-party"
+                          placeholder="Enter Party Name"
+                          {...register('party')}
+                          // onChange={handleKeyPress}
+                        />
+                        {UpdateFormError && (
+                          <p className="text-danger m-0">
+                            {UpdateFormError.party?.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="d-flex justify-content-end gap-3 mt-4">
+                      <button type="button" className="btn btn-danger">
+                        Reset
+                      </button>
+
+                      <button type="submit" className="btn btn-primary">
+                        Save
+                      </button>
+                    </div>
+                  </>{' '}
+                </form>
+              </div>
+            </CommonModal>
+            {/*  )} */}
 
             {/*...................... Filter Component  ......................*/}
             {searchLayout && (
@@ -436,7 +475,13 @@ const ChequeQueue = () => {
                 <Tab eventKey="receive" title="Receive Queue">
                   <CommonTable
                     headings={headings}
-                    data={data?.data}
+                    data={
+                      data?.data?.data?.length > 0
+                        ? data?.data?.data?.filter(
+                            (item) => item.chequeType === 1
+                          )
+                        : []
+                    }
                     isLoading={isLoading}
                     actionIcons={actionIcons}
                     page={page}
@@ -450,7 +495,13 @@ const ChequeQueue = () => {
                 <Tab eventKey="payment" title="Payment Queue">
                   <CommonTable
                     headings={headings}
-                    data={data?.data}
+                    data={
+                      data?.data?.data?.length > 0
+                        ? data?.data?.data?.filter(
+                            (item) => item.chequeType === 2
+                          )
+                        : []
+                    }
                     isLoading={isLoading}
                     actionIcons={actionIcons}
                     page={page}
