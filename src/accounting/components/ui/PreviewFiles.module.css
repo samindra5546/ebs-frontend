@@ -5,14 +5,26 @@
   border: 1px dashed gray;
   border-radius: 7px;
   cursor: pointer;
+  transition: all .3s ease-in-out;
+  margin-bottom: 15px;
+}
+
+.file-preview-style:hover {
+  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
 }
 
 .delete-btn {
   height: 25px;
   width: 25px;
-  top: 0;
-  right: 0;
+  top: 2px;
+  right: 3px;
   border-radius: 99px;
+  cursor: auto;
+  transition: all .3s ease-in-out;
+}
+
+.delete-btn:hover {
+  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
 }
 
 .modal-view {
