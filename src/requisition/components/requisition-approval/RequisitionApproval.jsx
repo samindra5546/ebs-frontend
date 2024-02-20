@@ -3,22 +3,19 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields, { Label } from '../../../accounting/components/common/CommonInputFields';
 import { Fragment, useRef, useState } from 'react';
-import { Table, Button } from 'react-bootstrap';
-import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
-import useGET from '../../hooks/useGet';
+import { Table } from 'react-bootstrap';
 import { API } from '../../api/endpoints';
 import Select from 'react-select';
-import CustomAttachment from '../custom/CustomAttachment';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import { allowOnlyIntegerNumber } from '../../../accounting/utils/commonFunc';
-import { BiSearch } from 'react-icons/bi';
 import useGETAcc from './../../../accounting/hooks/use-get.hook';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import { notifyError, notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import requisitionAPI from '../../helpers/requisitionAPI';
 import axiosErrorHandler from '../../helpers/axiosErrorHandler';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { useNavigate } from 'react-router-dom';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from './../../utils/routePathName';
+import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'createdDate', render: (value) => formatDatewithMonth(value) },
@@ -33,11 +30,9 @@ function RequisitionApprovalCreate({
   requisitionDropdownList,
   usersList
 }) {
-  const [showModal, setShowModal] = useState(false);
-
   const createUpdateCardHeaderRef = useRef(null);
 
-  const [isEditing, setIsEditing] = useState(requisitionId ? true : false)
+  const [isEditing] = useState(requisitionId ? true : false)
   const [isCreateLoading, setIsCreateLoading] = useState(false);
   const [approvalStatus, setApprovalStatus] = useState('');
 
@@ -55,7 +50,6 @@ function RequisitionApprovalCreate({
   // data fetching
   const {
     data: currencyDropdownData,
-    isLoading: currencyDropdownLoading
   } = useGETAcc(API.GET_CURRENCY_INFORMATION_DROPDOWN__URL);
 
   const selectedRequisitionCode = requisitionDropdownList?.filter((item) => item?.value === requisitionData?.requisitionCode);
@@ -90,9 +84,6 @@ function RequisitionApprovalCreate({
     register,
     control,
     handleSubmit,
-    setValue,
-    getValue,
-    setError,
     reset,
     watch,
     formState: { errors }
@@ -123,7 +114,17 @@ function RequisitionApprovalCreate({
 
   // submit form
   async function onSubmit(data) {
-    setIsCreateLoading(true)
+    
+    if ((approvalStatus === 3) && (data?.approverRemarks?.length === 0)) {
+      notifyError("Please write some remarks for Rejection")
+      return;
+    }
+    
+    if ((approvalStatus === 4) && (data?.approverRemarks?.length === 0)) {
+      notifyError("Please write some remarks for Send-Back")
+      return;
+    }
+      setIsCreateLoading(true)
     
     try {
       const userInputData = {
@@ -134,7 +135,14 @@ function RequisitionApprovalCreate({
 
       await requisitionAPI.put(API.APPROVE_STATUS_REQUISITION__URL, userInputData)
 
-      notifySuccess("Successfully Update")
+      if (approvalStatus === 3) {
+        notifySuccess( "Requisition is Rejected")
+      } else if (approvalStatus === 4) {
+        notifySuccess("Requisition is SendBacked")
+      } else {
+        notifySuccess("Requisition is Successfully Approved")
+      }
+
       handleReset();
       setIsCreateLoading(false);
       navigate(REQUISITION_DASHBOARD__ROUTE_PATH);
@@ -154,7 +162,7 @@ function RequisitionApprovalCreate({
     });
   }
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields } = useFieldArray({
     control,
     name: 'requisitionDetails'
   });
@@ -274,17 +282,11 @@ function RequisitionApprovalCreate({
                           </label>
 
                           <div className="col-lg-10 overflow-hidden">
-                            <CustomAttachment
-                              control={control}
-                              multiple={true}
-                              lenghtInfo={`(Width: 250px X Height: 250px)`}
-                              aspectRatioInfo={'100/100'}
-                              registerName={'files'}
-                              registerpath={(v) =>
-                                setValue(`files.path`, v?.path)
-                              }
-                              savedFiles={requisitionData?.requisitionAttachments}
-                              disableClearAddBtn={true}
+                            
+                            {/* previews_files */}
+                            <PreviewFiles
+                            hideDeleteBtn={true}
+                              files={requisitionData?.requisitionAttachments}
                             />
                           </div>
                         </div>
@@ -415,7 +417,7 @@ function RequisitionApprovalCreate({
                       name={`totalAmount`}
                       control={control}
                       disabled={true}
-                      value={getTotalAmount()}
+                      value={getTotalAmount()?.toFixed(2)}
                     />
                   </td>
 

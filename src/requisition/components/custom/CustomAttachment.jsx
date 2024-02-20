@@ -1,9 +1,8 @@
-import React, { Fragment, useContext, useEffect, useState } from 'react';
+import React, { Fragment } from 'react';
 import Dropzone from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 
 import '../../styles/custom-attachment.css';
-import { DeleteIdContext } from '../../context/DeleteIdContext';
 
 const sizeOfFile = (bytes) => {
   if (typeof bytes !== 'number') {
@@ -19,7 +18,7 @@ const sizeOfFile = (bytes) => {
   );
 };
 
-function ItemContainer({ children, onDrop, onChange, value, item  }) {
+function ItemContainer({ children, onDrop, onChange, value, item }) {
   return (
     <div
       className='position-relative w-100 h-100 overflow-auto item-container'
@@ -31,12 +30,12 @@ function ItemContainer({ children, onDrop, onChange, value, item  }) {
         className={`bg-white remove-item-btn`}
         onClick={() => {
           const _files = value?.filter((file) => file?.path !== item?.path);
-          
+
 
           onDrop(_files, onChange)
         }}>
 
-        <i 
+        <i
           type={'button'}
           className="material-icons material-icons--ad">close</i>
       </button>
@@ -51,11 +50,8 @@ const CustomAttachment = ({
   aspectRatioInfo,
   registerName,
   multiple,
-  savedFiles,
   disableClearAddBtn = false
 }) => {
-  // const [deletedIds, ] = useState([""]);
-  const {deletedIds, storeDeletedIds} = useContext(DeleteIdContext)
 
   let prevFiles;
 
@@ -70,11 +66,11 @@ const CustomAttachment = ({
 
       const _finalFiles = Array?.from(newFiles.reduce((uniqueSet, currentObject) => {
         const key = currentObject.path;
-    
+
         if (!uniqueSet.has(key)) {
           uniqueSet.add(key);
         }
-    
+
         return uniqueSet;
       }, new Set())).map(key => newFiles.find(obj => obj.path === key));
 
@@ -82,26 +78,8 @@ const CustomAttachment = ({
       prevFiles = [];
       return;
     }
-   
+
     onChange(files);
-  }
-
-  const _savedFiles = savedFiles?.filter((sFile) => {
-    if (deletedIds?.includes(sFile?.id)) {
-      return null;
-    } else {
-      return sFile
-    }
-  });
-
-  // styles
-  const previewImageStyle = {
-    aspectRatio: aspectRatioInfo,
-    height: 150,
-    width: 150,
-    objectFit: 'contain',
-    border: '1px dashed gray',
-    borderRadius: '7px'
   }
 
   return (
@@ -150,7 +128,7 @@ const CustomAttachment = ({
                     </p>
 
                     <button
-                    disabled={disableClearAddBtn}
+                      disabled={disableClearAddBtn}
                       type="button"
                       onClick={open}
                       className="btn btn-primary mt-2 choose-image-dzone-btn">
@@ -163,7 +141,7 @@ const CustomAttachment = ({
                       <Fragment key={index}>
                         {item?.type === 'application/pdf'
                           ? <ItemContainer
-                          onDrop={onDrop}
+                            onDrop={onDrop}
                             onChange={onChange}
                             value={value}
                             item={item}
@@ -176,7 +154,7 @@ const CustomAttachment = ({
                                     type: 'application/pdf'
                                   })
                                 )}
-                              style={{aspectRatio: aspectRatioInfo}}
+                              style={{ aspectRatio: aspectRatioInfo }}
                               type="application/pdf"
                             />
                           </ItemContainer>
@@ -195,7 +173,7 @@ const CustomAttachment = ({
                                   : URL.createObjectURL(item)
                               }
                               alt={item?.name ?? ""}
-                              style={{aspectRatio: aspectRatioInfo}}
+                              style={{ aspectRatio: aspectRatioInfo }}
                             />
                           </ItemContainer>
                         }
@@ -206,116 +184,42 @@ const CustomAttachment = ({
 
                 {/* clear all  */}
                 {
-                  !disableClearAddBtn ? 
-                  (value) && (
-                    <button
-                      type='button'
-                      className="dropzone__preview__remove border border-danger px-2 py-1 clear-all-btn"
-                      onClick={() => {
-                        prevFiles =  null;
-                        onChange(null)}
-                      }
-                    >
-                      Clear All
-                      {/* <i className="material-icons">close</i> */}
-                    </button>
-                  ) : null
+                  !disableClearAddBtn ?
+                    (value) && (
+                      <button
+                        type='button'
+                        className="dropzone__preview__remove border border-danger px-2 py-1 clear-all-btn"
+                        onClick={() => {
+                          prevFiles = null;
+                          onChange(null)
+                        }
+                        }
+                      >
+                        Clear All
+                        {/* <i className="material-icons">close</i> */}
+                      </button>
+                    ) : null
                 }
                 {/* add more */}
                 {
                   !disableClearAddBtn ?
-                  (value) && (
-                    <button
-                      type='button'
-                      className="dropzone__preview__remove px-2 py-1 border border-primary add-more-btn"
-                      onClick={() => {
-                        prevFiles = value ;
-                        open()
-                      }}
-                    >
-                      Add More
-                    </button>
-                  ) : null
+                    (value) && (
+                      <button
+                        type='button'
+                        className="dropzone__preview__remove px-2 py-1 border border-primary add-more-btn"
+                        onClick={() => {
+                          prevFiles = value;
+                          open()
+                        }}
+                      >
+                        Add More
+                      </button>
+                    ) : null
                 }
               </div>
             )}
 
           </Dropzone>
-
-          {/* previews_files */}
-          {savedFiles && <div className="d-flex mt-3 gap-3 overflow-auto" style={{flexWrap: 'wrap'}}>
-            {_savedFiles?.length > 0
-              ? _savedFiles?.map((sFile) => {
-                if (sFile?.filePath?.endsWith('.pdf')) {
-                  return (
-                    <div
-                      key={sFile?.id}
-                      id="preview-img-container"
-                      className='pdf-loading position-relative'
-                    >
-                      <embed
-                        className='img-fluid'
-                        src={`${sFile?.baseUrl}/${sFile?.filePath}`}
-                        alt={sFile?.createdDate}
-                        style={{ ...previewImageStyle }}
-                        type="application/pdf"
-                      >
-                      </embed>
-  
-                      <button
-                      disabled={disableClearAddBtn}
-                        type='button'
-                        className={`position-absolute bg-white`}
-                        style={{zIndex: 4, borderRadius: '100%', right: -4,display: disableClearAddBtn ? 'none' : 'inline-block'}}
-                        onClick={() => storeDeletedIds(sFile?.id)}>
-  
-                        <i
-                          type={'button'}
-                          className="material-icons material-icons--ad"
-                          style={{
-                            display: disableClearAddBtn ? 'none' : 'inline-block'
-                          }}
-                          >close</i>
-                      </button>
-                    </div>
-                  )
-                }
- 
-                return (
-                  <div
-                    key={sFile?.id}
-                    id="preview-img-container"
-                    className='position-relative'
-                  >
-                    <img
-                      className='img-fluid'
-                      src={`${sFile?.baseUrl}/${sFile?.filePath}`}
-                      alt={sFile?.createdDate}
-                      style={{ ...previewImageStyle }}
-                    >
-                    </img>
-
-                    <button
-                    disabled={disableClearAddBtn}
-                      type='button'
-                      className={`position-absolute bg-white`}
-                      style={{zIndex: 4, borderRadius: '100%', right: -4,display: disableClearAddBtn ? 'none' : 'inline-block'}}
-                      onClick={() => storeDeletedIds(sFile?.id)}>
-
-                      <i
-                        type={'button'}
-                        className="material-icons material-icons--ad"
-                        style={{
-                          display: disableClearAddBtn ? 'none' : 'inline-block'
-                        }}
-                        >close</i>
-                    </button>
-                  </div>
-                )
-              })
-              : null}
-          </div>}
-            
 
           {!!value && (typeof value !== 'string') &&
             (value?.map((val, index) => (
