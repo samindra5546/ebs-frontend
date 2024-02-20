@@ -29,7 +29,7 @@ import axiosErrorHandler from '../../../../requisition/helpers/axiosErrorHandler
 import PreviewFiles from '../../ui/PreviewFiles';
 
 // main component
-function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVoucherList }) {
+function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
   const [tempId, setTempId] = useState();
@@ -130,32 +130,33 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
         )
       }
       : {
-      transactionDetailsGlobals: [
-        {
-          serialNo: 1,
-          accountNo: '',
-          accName: '',
-          drAmount: '',
-          crAmount: '',
-          accountParticular: '',
-          chartofAccountId: 0,
-          currentBalance: '',
-          remainingCrAmount: 0,
-          remainingDrAmount: 0,
-        },
-        {
-          serialNo: 2,
-          accountNo: '',
-          accName: '',
-          drAmount: '',
-          crAmount: '',
-          accountParticular: '',
-          chartofAccountId: 0,
-          currentBalance: '',
-          remainingCrAmount: 0,
-          remainingDrAmount: 0,
-        }
-      ],}
+        transactionDetailsGlobals: [
+          {
+            serialNo: 1,
+            accountNo: '',
+            accName: '',
+            drAmount: '',
+            crAmount: '',
+            accountParticular: '',
+            chartofAccountId: 0,
+            currentBalance: '',
+            remainingCrAmount: 0,
+            remainingDrAmount: 0,
+          },
+          {
+            serialNo: 2,
+            accountNo: '',
+            accName: '',
+            drAmount: '',
+            crAmount: '',
+            accountParticular: '',
+            chartofAccountId: 0,
+            currentBalance: '',
+            remainingCrAmount: 0,
+            remainingDrAmount: 0,
+          }
+        ],
+      }
   });
 
   const { fields, append, remove } = useFieldArray({
@@ -176,7 +177,7 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
       toast.error('Error! Total amount must be more than zero.');
       return;
     }
-    
+
     if (total?.totalDrAmount !== total?.totalCrAmount) {
       toast.error('Error! Total amount must be same.');
       return;
@@ -203,71 +204,71 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
       transactionDetailsGlobals: transformtransactionDetails
     };
 
-      // creating
-      try {
-        const voucherEntryResponse = await accountingAxiosInstance.post(API.AddTransaction, payload);
+    // creating
+    try {
+      const voucherEntryResponse = await accountingAxiosInstance.post(API.AddTransaction, payload);
 
-        if (!(_deletedIds?.length > 0) && !(payload?.files?.length > 0)) {
-          Swal.fire({
-            title: voucherEntryResponse?.data?.message,
-            text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? "-0-"}`,
-            icon: 'success'
-          });
+      if (!(_deletedIds?.length > 0) && !(payload?.files?.length > 0)) {
+        Swal.fire({
+          title: voucherEntryResponse?.data?.message,
+          text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? "-0-"}`,
+          icon: 'success'
+        });
 
-          setIsMutationLoading(false);
-          return;
-        }
-
-        if (voucherEntryResponse?.data?.data?.refNo) {
-          // common form-data
-          const formData = new FormData();
-
-          //-- files
-          for (let i = 0; i < payload?.files?.length; i++) {
-            formData.append('Files', payload?.files?.[i]);
-          }
-          //-- deleted id's
-          for (let i = 0; i < _deletedIds?.length; i++) {
-            formData.append('DeletedId', String(_deletedIds[i]));
-          }
-
-          //-- transaction no
-          formData.append('TransactionNo', String(voucherEntryResponse?.data?.data?.refNo))
-
-          // deleted and new attachments
-          if ((_deletedIds?.length > 0) || (payload?.files?.length > 0)) {
-            try {
-              await accountingAxiosInstance.post(
-                editItem?.voucherAttachments?.length > 0
-                  ? API.update_voucher_attachment__url
-                  : API.create_voucher_attachment__url,
-                formData,
-                {
-                  headers: {
-                    'Content-Type': 'multipart/form-data',
-                  }
-                })
-                
-              Swal.fire({
-                title: voucherEntryResponse?.data?.message,
-                text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? "-0-"}`,
-                icon: 'success'
-              });
-  
-              reset();
-              closebtn();
-              setIsMutationLoading(false)
-              navigate(voucher_list_route__path);
-            } catch (error) {
-              setIsMutationLoading(false)
-              axiosErrorHandler(error)
-            }
-          } 
-        }
-      } catch (error) {
-        setIsMutationLoading(false)
-        axiosErrorHandler(error)
+        setIsMutationLoading(false);
+        return;
       }
+
+      if (voucherEntryResponse?.data?.data?.refNo) {
+        // common form-data
+        const formData = new FormData();
+
+        //-- files
+        for (let i = 0; i < payload?.files?.length; i++) {
+          formData.append('Files', payload?.files?.[i]);
+        }
+        //-- deleted id's
+        for (let i = 0; i < _deletedIds?.length; i++) {
+          formData.append('DeletedId', String(_deletedIds[i]));
+        }
+
+        //-- transaction no
+        formData.append('TransactionNo', String(voucherEntryResponse?.data?.data?.refNo))
+
+        // deleted and new attachments
+        if ((_deletedIds?.length > 0) || (payload?.files?.length > 0)) {
+          try {
+            await accountingAxiosInstance.post(
+              editItem?.voucherAttachments?.length > 0
+                ? API.update_voucher_attachment__url
+                : API.create_voucher_attachment__url,
+              formData,
+              {
+                headers: {
+                  'Content-Type': 'multipart/form-data',
+                }
+              })
+
+            Swal.fire({
+              title: voucherEntryResponse?.data?.message,
+              text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? "-0-"}`,
+              icon: 'success'
+            });
+
+            reset();
+            closebtn();
+            setIsMutationLoading(false)
+            navigate(voucher_list_route__path);
+          } catch (error) {
+            setIsMutationLoading(false)
+            axiosErrorHandler(error)
+          }
+        }
+      }
+    } catch (error) {
+      setIsMutationLoading(false)
+      axiosErrorHandler(error)
+    }
   };
 
   // 
@@ -299,8 +300,8 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
   };
 
   function totalDrCrAmountInWords() {
-    const {totalDrAmount, totalCrAmount} = totalDrCrAmount();
-    
+    const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
+
     if (totalDrAmount || totalCrAmount) {
       return toWords.convert(totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount);
     }
@@ -367,7 +368,7 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
 
   // template operation -- start *********
   const selectedTempId = watch('template');
-  
+
   const fetchTempData = async (id) => {
     try {
       const response = await accountingAxiosInstance.get(
@@ -1042,20 +1043,20 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
                             </Button>
                           )}
 
-                            <div className="row">
-                              <div className="col-12 col-lg-4 col-xl-4">
-                            <Label label={'Select Template: '} />
+                          <div className="row">
+                            <div className="col-12 col-lg-4 col-xl-4">
+                              <Label label={'Select Template: '} />
                             </div>
 
                             <div className="col-12 col-lg-8 col-xl-8">
-                          <AccReactSelectInputController
-                            control={control}
-                            options={tempDropOptions}
-                            name={'template'}
-                            onInputChange={setTemplateId}
-                          />
-                          </div>
+                              <AccReactSelectInputController
+                                control={control}
+                                options={tempDropOptions}
+                                name={'template'}
+                                onInputChange={setTemplateId}
+                              />
                             </div>
+                          </div>
                         </Col>
                           : <Col
                             xs={12}
@@ -1087,14 +1088,14 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
               ) : item?.name === 'generalInfo' ? (
                 <Row>
                   {item?.fields?.map((field) => (
-                    <Col 
+                    <Col
                       xs={12}
                       lg={
                         field?.name === "amountInWords" ? 9 : field?.name === "requisitionNo" ? 3 : 12}
                       xxl={
                         field?.name === "amountInWords" ? 10 : field?.name === "requisitionNo" ? 2 : 12
-                      } 
-                    key={field?.name}>
+                      }
+                      key={field?.name}>
                       {field?.name === "amountInWords"
                         ?
                         <div className='mb-3'>
@@ -1225,7 +1226,7 @@ function CreateVoucherEntry({ closebtn, voucherId, editItem, refetch, gotoVouche
               )}
             </fieldset>
           ))}
-          
+
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
             <button
               type="button"

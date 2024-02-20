@@ -210,6 +210,8 @@ export const API = {
   //Subsidiary GL
   ADD_CHEQUE: `${ApiPrefix}/ChequeManagement/Add`,
   UPDATE_CHEQUE: `${ApiPrefix}/ChequeManagement/Update`,
-  CHEQUE_LIST: `${ApiPrefix}/ChequeManagement/GetAll`
+  UPDATE_CHEQUE_STATUS: `${ApiPrefix}/ChequeManagement/StatusUpdate`,
+  CHEQUE_LIST: `${ApiPrefix}/ChequeManagement/GetAll`,
+  DROPDOWN_CHEQUE_STATUS: `${ApiPrefix}/ChequeManagement/DropdownForChequeStatus`,
 };
 
