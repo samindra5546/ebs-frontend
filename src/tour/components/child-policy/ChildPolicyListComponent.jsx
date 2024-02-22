@@ -25,7 +25,7 @@ const ChildPolicyListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/child-policy', {
+              navigate('/child-policy-list/create', {
                 state: tableInstance?.row?.original
               });
             }}
@@ -74,7 +74,10 @@ const ChildPolicyListComponent = () => {
       />
 
       <div className="mb-4">
-        <CreateOrBackToList path={'/child-policy'} type={'create'} />
+        <CreateOrBackToList
+          path={'/child-policy-list/create'}
+          type={'create'}
+        />
       </div>
 
       <CustomTable

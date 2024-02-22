@@ -19,7 +19,7 @@ const RefundPolicyListComponent = () => {
       <div className="d-flex gap-1 justify-content-center">
         <EditAction
           onCLick={() => {
-            navigate('/refund-policy', {
+            navigate('/refund-policy-list/create', {
               state: row?.original
             });
           }}
@@ -99,7 +99,10 @@ const RefundPolicyListComponent = () => {
         pageContent={'Refund Policy List : Refund Policy'}
       />
 
-      <CreateOrBackToList path={'/refund-policy'} title={'Create'} />
+      <CreateOrBackToList
+        path={'/refund-policy-list/create'}
+        title={'Create'}
+      />
 
       <CustomTable
         isLoading={isLoading}

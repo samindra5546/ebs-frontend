@@ -75,7 +75,7 @@ const SortableCountry = ({ country, refetch }) => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/visa-country-setup', {
+              navigate('/visa-country-list/create', {
                 state: {
                   countryOrder: country?.countryOrder,
                   isActive: country?.isActive,
@@ -174,7 +174,7 @@ export const VisaCountryDndComponent = () => {
         <div className="d-flex justify-content-end mb-4">
           <button
             className="btn btn-secondary"
-            onClick={() => navigate('/visa-country-setup')}>
+            onClick={() => navigate('/visa-country-list/create')}>
             {'Create'}
           </button>
         </div>

@@ -30,7 +30,7 @@ const packageActionColumn = (props) => {
   return (
     <EditAction
       onCLick={() => {
-        navigate('/package', {
+        navigate('/package-list/create', {
           state: {
             packageId: props.getValue()
           }

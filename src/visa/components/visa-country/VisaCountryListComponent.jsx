@@ -24,7 +24,7 @@ export const VisaCountryListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/visa-country-setup', {
+              navigate('/visa-country-list/create', {
                 state: tableInstance?.row?.original
               });
             }}
@@ -98,7 +98,7 @@ export const VisaCountryListComponent = () => {
       <div className="d-flex justify-content-end mb-4">
         <button
           className="btn btn-secondary"
-          onClick={() => navigate('/visa-country-setup')}>
+          onClick={() => navigate('/visa-country-list/create')}>
           {'Create'}
         </button>
       </div>

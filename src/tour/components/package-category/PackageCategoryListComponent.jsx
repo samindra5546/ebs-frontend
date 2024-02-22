@@ -52,7 +52,7 @@ const PackageCategoryListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/package-category', {
+              navigate('/package-category-list/create', {
                 state: tableInstance?.row?.original
               });
             }}
@@ -141,7 +141,7 @@ const PackageCategoryListComponent = () => {
       <div className="d-flex justify-content-end mb-4">
         <button
           className="btn btn-secondary"
-          onClick={() => navigate('/package-category')}>
+          onClick={() => navigate('/package-category-list/create')}>
           {'Create'}
         </button>
       </div>
