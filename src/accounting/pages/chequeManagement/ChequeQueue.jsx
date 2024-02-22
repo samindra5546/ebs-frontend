@@ -14,6 +14,7 @@ import chequeMgmtChequeAddSchema, {
 } from '../../components/centralconfiguration/validation/chequeMgmtChequeAddSchema';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import styles from './common.module.css';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
@@ -22,7 +23,7 @@ import useIsSearching from '../../hooks/useIsSearching';
 import useGET from '../../hooks/use-get.hook';
 import usePut from '../../hooks/use-put.hook';
 
-import styles from './common.module.css';
+import ChequeQueueUpdate from './ChequeQueueUpdate';
 
 const ChequeQueue = () => {
   const { CHEQUE_LIST, MOTHER_MENU, CHEQUE } = BREADCRUMB_TEXT.chequeManagement;
@@ -70,13 +71,13 @@ const ChequeQueue = () => {
   );
 
   const {
-    register,
-    handleSubmit,
-    reset,
+    register: regForAction,
+    handleSubmit: submitForAction,
+    reset: resetForAction,
     // control,
-    setValue,
+    setValue: setValueForAction,
     // clearErrors,
-    formState: { errors }
+    formState: { errors: regErrors }
   } = useForm({
     resolver: yupResolver(chequeMgmtChequeAddSchema),
     // defaultValues: {
@@ -85,31 +86,6 @@ const ChequeQueue = () => {
     values: {
       status: editableItem?.status,
       remarks: editableItem?.remarks
-    }
-  });
-
-  const {
-    register: regForUpdate,
-    handleSubmit: handleForUpdate,
-    reset: resetUpdateForm,
-    control,
-    setValue: setUpdateForm,
-    // clearErrors,
-    formState: { errors: UpdateFormError }
-  } = useForm({
-    resolver: yupResolver(chequeUpdateSchema),
-    // defaultValues: {
-    //   isActive: true
-    // },
-    values: {
-      bankId: editableItem?.bankId,
-      chequeType: editableItem?.chequeType,
-      bankBranchId: editableItem?.bankBranchId,
-      banKAccountId: editableItem?.banKAccountId,
-      chequeNo: editableItem?.chequeNo,
-      passDate: editableItem?.passDate,
-      expireDate: editableItem?.expireDate,
-      party: editableItem?.party
     }
   });
 
@@ -125,7 +101,7 @@ const ChequeQueue = () => {
   const { mutate: UpdateChequeStatus, isLoading: updateChequeInProgress } =
     usePut(bankUpdateEndpoint, onSuccess);
 
-  const onSubmit = (data) => {
+  const handleUpdateStatus = (data) => {
     // console.log(data);
     if (isAction) {
       data.id = editableItem?.id;
@@ -139,10 +115,10 @@ const ChequeQueue = () => {
   // clear form data
   const fnClear = () => {
     if (isAction) {
-      setValue('status', editableItem?.status);
-      setValue('remarks', editableItem?.remarks);
+      setValueForAction('status', editableItem?.status);
+      setValueForAction('remarks', editableItem?.remarks);
     } else {
-      reset();
+      resetForAction();
     }
   };
 
@@ -311,7 +287,7 @@ const ChequeQueue = () => {
                   </div>
                 </div>
 
-                <form onSubmit={handleSubmit(onSubmit)}>
+                <form onSubmit={submitForAction(handleUpdateStatus)}>
                   <>
                     <div className="form-group mb-3 row">
                       <label
@@ -325,14 +301,7 @@ const ChequeQueue = () => {
                           className="form-select"
                           id="val-status"
                           name="val-status"
-                          {...register('status')}
-                          // onChange={(e) => {
-                          //   setOrgId(e.target.value);
-                          //   if (e?.target?.value) {
-                          //     clearErrors('status');
-                          //   }
-                          // }}
-                        >
+                          {...regForAction('status')}>
                           <option value={''} hidden>
                             Please Select Account Type
                           </option>
@@ -342,9 +311,9 @@ const ChequeQueue = () => {
                             </option>
                           ))}
                         </select>
-                        {errors && (
+                        {regErrors && (
                           <p className="text-danger m-0">
-                            {errors.status?.message}
+                            {regErrors.status?.message}
                           </p>
                         )}
                       </div>
@@ -363,12 +332,12 @@ const ChequeQueue = () => {
                           id="val-remarks"
                           name="val-remarks"
                           placeholder="Enter Bank Short Name"
-                          {...register('remarks')}
+                          {...regForAction('remarks')}
                           // onChange={handleKeyPress}
                         />
-                        {errors && (
+                        {regErrors && (
                           <p className="text-danger m-0">
-                            {errors.remarks?.message}
+                            {regErrors.remarks?.message}
                           </p>
                         )}
                       </div>
@@ -394,7 +363,7 @@ const ChequeQueue = () => {
               </div>
             </CommonModal>
 
-            <CommonModal show={isUpdate}>
+            <CommonModal show={isUpdate} size={'lg'}>
               <div>
                 <div className="d-flex justify-content-between">
                   <h3>Action</h3>
@@ -405,50 +374,9 @@ const ChequeQueue = () => {
                   </div>
                 </div>
 
-                <form
-                  onSubmit={(ev) => {
-                    ev.preventDefault();
-                    console.log(ev);
-                  }}>
-                  <>
-                    <div className="form-group row">
-                      <label
-                        className="col-lg-12 col-form-label"
-                        htmlFor="val-party">
-                        Party Name
-                        <span className="text-danger">&nbsp;*</span>
-                      </label>
-                      <div className="col-lg-12">
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="val-party"
-                          name="val-party"
-                          placeholder="Enter Party Name"
-                          {...register('party')}
-                          // onChange={handleKeyPress}
-                        />
-                        {UpdateFormError && (
-                          <p className="text-danger m-0">
-                            {UpdateFormError.party?.message}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="d-flex justify-content-end gap-3 mt-4">
-                      <button type="button" className="btn btn-danger">
-                        Reset
-                      </button>
-
-                      <button type="submit" className="btn btn-primary">
-                        Save
-                      </button>
-                    </div>
-                  </>{' '}
-                </form>
+                <ChequeQueueUpdate />
               </div>
             </CommonModal>
-            {/*  )} */}
 
             {/*...................... Filter Component  ......................*/}
             {searchLayout && (
