@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import * as yup from 'yup';
@@ -195,6 +195,14 @@ const GreetingsInquiryRequestResponse = () => {
     }
   ];
 
+  const inquiryStatus = watch('inquiryResponse.inquiryStatus');
+  useEffect(() => {
+    if (inquiryStatus === `${INQUIRY_CLOSED_STATUS}`) {
+      setValue('inquiryResponse.nextReminderDate', null);
+      return;
+    }
+  }, [inquiryStatus]);
+
   const setFormValues = (data = {}) => {
     reset();
     [
@@ -260,7 +268,7 @@ const GreetingsInquiryRequestResponse = () => {
       headerName: 'SL',
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => index + 1
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
       field: 'responseDate',

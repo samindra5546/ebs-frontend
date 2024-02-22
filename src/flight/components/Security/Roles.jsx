@@ -2,22 +2,27 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import { deleteConfirmation } from '../../helpers/swalConfirmations';
+import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 import useFlightCreate from '../../hooks/useFlightCreate';
+import useFlightDelete from '../../hooks/useFlightDelete';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
+import CustomTable from '../Common/TableComponents/CustomTable';
+import TablePagination from '../Common/TableComponents/TablePagination';
 import TableSearchBar from '../Common/TableComponents/TableSearchBar';
 import PageTitle from '../SharedLayouts/PageTitle';
-import RolesTable from './RolesTable';
 
 const Roles = () => {
   const [roleId, setRoleId] = useState('');
   const inputFormRef = useRef(null);
 
   //getting roles data
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
-  const [singleRole, setSingleRole] = useState({});
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   const {
     isLoading: allRolesLoading,
@@ -34,6 +39,53 @@ const Roles = () => {
       }
     }
   );
+
+  const formInputs = [
+    {
+      name: 'name',
+      label: 'Role Name',
+      required: true
+    }
+  ];
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headeName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'name',
+      headerName: 'Role Name'
+    },
+    {
+      field: 'actions',
+      headerClasses: 'text-center sticky-col-right w-5',
+      bodyClasses: 'text-center sticky-col-right',
+      renderCell: ({ row }) => {
+        return (
+          <div className="d-flex gap-1 justify-content-center">
+            <button
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="Edit"
+              onClick={() => setRoleId(row?.id)}
+              disabled={roleId === row?.id}>
+              <i className="fas fa-edit"></i>
+            </button>
+            <button
+              onClick={() => deleteHandler(row?.id)}
+              className="btn btn-danger shadow btn-xs sharp"
+              title="Delete"
+              disabled={roleDeleteLoading}>
+              <i className="fas fa-trash"></i>
+            </button>
+          </div>
+        );
+      }
+    }
+  ];
 
   //role create schema
   const role_schema = yup
@@ -55,25 +107,29 @@ const Roles = () => {
     }
   });
   // role update mutation
-  const { mutate: roleUpdateMutate } = useFlightUpdate({
-    endpoint: '/api/Role/Update',
-    onSuccess: () => {
-      refetch();
-      reset();
-      setRoleId('');
+  const { mutate: roleUpdateMutate, isLoading: roleUpdateLoading } =
+    useFlightUpdate({
+      endpoint: '/api/Role/Update',
+      onSuccess: () => {
+        refetch();
+        reset();
+        setRoleId('');
+      }
+    });
+
+  const { data: { data: singleRoleData } = {} } = useQuery(
+    [`/api/Role/Get/${roleId}`],
+    {
+      enabled: !!roleId,
+      cacheTime: 0,
+      onSuccess: ({ data: response }) => {
+        roleUpdateHandler(response);
+      }
     }
-  });
+  );
 
   // role submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    clearErrors,
-    reset,
-    formState: { errors }
-  } = useForm({
+  const { handleSubmit, setValue, setFocus, control, reset } = useForm({
     mode: 'all',
     resolver: yupResolver(role_schema)
   });
@@ -88,11 +144,34 @@ const Roles = () => {
       roleAddMutate(data);
     }
   };
+
+  const { mutate: roleDeleteMutate, isLoading: roleDeleteLoading } =
+    useFlightDelete({
+      endpoint: '/api/Role/Delete',
+      enabled: !!roleId,
+      onSuccess: () => {
+        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
+        refetch();
+        reset();
+        setRoleId('');
+      },
+      onError: handleOnErrorValidationMessage
+    });
+
+  const deleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setRoleId(id);
+          roleDeleteMutate(id);
+        }
+      });
+    }
+  };
+
   // role update handler
   const roleUpdateHandler = (data) => {
-    setRoleId(data?.id);
-    setSingleRole(data);
-    clearErrors();
+    reset();
     setValue('name', data.name);
     setFocus('name');
     window.scrollTo({
@@ -101,10 +180,9 @@ const Roles = () => {
     });
   };
 
-  const singleUpdate = (data) => {
-    clearErrors();
-    setValue('name', data.name);
-    setFocus('name');
+  const handleFormReset = () => {
+    setRoleId(null);
+    reset();
   };
 
   return (
@@ -121,68 +199,16 @@ const Roles = () => {
             <div className="card-body">
               <div className="form-validation">
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-rolename">
-                          Role Name
-                          <span className="text-danger ps-1">*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="val-rolename"
-                            name="val-rolename"
-                            placeholder="Enter role name"
-                            {...register('name')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.name?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-8 ms-auto d-flex gap-1">
-                          {!roleId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={roleLoading}>
-                              {roleLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button type="submit" className="btn btn-primary">
-                              Update
-                            </button>
-                          )}
-                          {roleId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                singleUpdate(singleRole);
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setRoleId('');
-                            }}
-                            className="btn btn-danger">
-                            {roleId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+                  <SimpleFormActions
+                    onFormReset={handleFormReset}
+                    onUpdateReset={() => roleUpdateHandler(singleRoleData)}
+                    isUpdating={!!roleId}
+                    isLoading={roleLoading || roleUpdateLoading}
+                  />
                 </form>
               </div>
             </div>
@@ -195,18 +221,15 @@ const Roles = () => {
               <TableSearchBar />
             </div>
             <div className="card-body">
-              <RolesTable
-                data={allRoles}
-                dataLoading={allRolesLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                updateHandler={roleUpdateHandler}
-                refetch={refetch}
-                reset={reset}
-                roleId={roleId}
-                setRoleId={setRoleId}
+              <CustomTable
+                columns={tableColumns}
+                data={allRoles?.data}
+                tableLoading={allRolesLoading}
+              />
+
+              <TablePagination
+                totalPages={allRoles?.totalPages}
+                totalRecords={allRoles?.totalRecords}
               />
             </div>
           </div>

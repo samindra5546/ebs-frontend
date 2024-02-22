@@ -1,12 +1,11 @@
 import { useMutation } from '@tanstack/react-query';
 import React, { useState } from 'react';
-import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import flightAPI from '../../../helpers/flightAPI';
-import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
-import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import Loader from '../../SharedLayouts/Loader';
 
@@ -16,8 +15,8 @@ const SpecialOffersTable = ({
   page,
   size,
   refetch,
-  specialOffersId: specialOffersIdFromParent,
-  setSpecialOffersId: setSpecialOffersIdFromParent
+  id,
+  setId
 }) => {
   const [SpecialOfferId, setSpecialOfferId] = useState('');
 
@@ -44,155 +43,153 @@ const SpecialOffersTable = ({
     }
   };
 
-  return (
-    <>
-      <Table responsive className="primary-table-bordered table-bordered table-container">
-        <thead className="thead-primary">
-          <tr>
-            <th scope="col" className="text-center" style={{ width: '5%' }}>
-              SL
-            </th>
-            <th scope="col" className="">
-              Name
-            </th>
-            <th scope="col" className="">
-              Description
-            </th>
-            <th scope="col" className="">
-              Code
-            </th>
-            <th scope="col" className="">
-              Platform Type
-            </th>
-            <th scope="col" className="">
-              Web URL
-            </th>
-            <th scope="col" className="">
-              Image
-            </th>
-            <th scope="col" className="">
-              Is Trending
-            </th>
-            <th scope="col" className="">
-              Status
-            </th>
-            <th scope="col" className="text-center sticky-col-right" style={{ width: '7%' }}>
-              Action
-            </th>
-          </tr>
-        </thead>
-        {dataLoading ? (
-          <TableLoaderSkeleton rowCount={size} />
-        ) : (
-          <tbody>
-            {!data?.data?.length ? (
-              <TableEmptyMessage />
-            ) : (
-              data?.data?.map((item, idx) => {
-                const {
-                  id,
-                  name,
-                  description,
-                  serviceCodeName,
-                  platformTypeName,
-                  webUrl,
-                  imageUrl,
-                  isTrending,
-                  isActive
-                } = item;
+  const columns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center sticky-col-left',
+      bodyClasses: 'text-center fw-bold sticky-col-left',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'name',
+      headerName: 'Name',
+      headerClasses: ' sticky-col-left',
+      bodyClasses: ' sticky-col-left'
+    },
+    {
+      field: 'serviceCodeName',
+      headerName: 'Service Name',
+      renderCell: ({ value }) => {
+        return convertToTitleCase(value);
+      }
+    },
 
-                return (
-                  <tr key={idx}>
-                    <th className="text-center">
-                      {(page - 1) * size + (idx + 1)}
-                    </th>
-                    <td>{name}</td>
-                    <td>{description}</td>
-                    <td>{serviceCodeName}</td>
-                    <td>{platformTypeName}</td>
-                    <td>
-                      {webUrl ? (
-                        <a
-                          href={webUrl}
-                          target="_blank"
-                          className="d-flex gap-2 align-items-center"
-                          rel="noreferrer">
-                          Click to View
-                          <i className="fa-solid fa-arrow-up-right-from-square"></i>
-                        </a>
-                      ) : (
-                        'N/A'
-                      )}
-                    </td>
-                    <td>
-                      <img
-                        src={imageUrl}
-                        alt=""
-                        height={40}
-                        className="table-image-view"
-                      />
-                    </td>
-                    <td>
-                      {isTrending ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i> Yes
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i> No
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      {isActive ? (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-success me-1"></i>{' '}
-                          Active
-                        </div>
-                      ) : (
-                        <div className="d-flex align-items-center">
-                          <i className="fa fa-circle text-danger me-1"></i>{' '}
-                          Inactive
-                        </div>
-                      )}
-                    </td>
-                    <td className="sticky-col-right">
-                      <div className="d-flex gap-1 justify-content-center">
-                        <button
-                          onClick={() => setSpecialOffersIdFromParent(id)}
-                          disabled={id === specialOffersIdFromParent}
-                          className="btn btn-primary shadow btn-xs sharp me-1">
-                          <i className="fas fa-edit"></i>
-                        </button>
-                        {deleteLoading && SpecialOfferId === id ? (
-                          <Loader deleteLoading />
-                        ) : (
-                          <button
-                            className="btn btn-danger shadow btn-xs sharp"
-                            onClick={() => {
-                              deleteHandler(id);
-                            }}>
-                            <i className="fa fa-trash"></i>
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        )}
-      </Table>
+    {
+      field: 'platformTypeName',
+      headerName: 'Platform Type'
+    },
+    {
+      field: 'description',
+      headerName: 'Description',
+      renderCell: ({ value }) => {
+        return value
+          ? value?.replace(/<[^>]*>|&[A-Za-z0-9#]+;/gi, ' ').slice(0, 15) +
+              '...'
+          : 'N/A';
+      }
+    },
+
+    {
+      headerName: 'Image',
+      field: 'imageUrl',
+      renderCell: ({ value }) =>
+        value ? (
+          <div className="">
+            <img
+              src={value ?? 'https://via.placeholder.com/150x40'}
+              alt=""
+              className="rounded d-block table-image-view"
+              width={'100px'}
+              height={'40px'}
+            />
+          </div>
+        ) : (
+          <span>Not Available</span>
+        )
+    },
+    {
+      headerName: 'Blog Resource Path',
+      field: 'webUrl',
+      renderCell: ({ value }) =>
+        value ? (
+          <a
+            href={value}
+            target="_blank"
+            className="d-flex gap-2 align-items-center"
+            rel="noreferrer">
+            Go to link
+            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+        ) : (
+          <span>Not Available</span>
+        )
+    },
+
+    {
+      field: 'isTrending',
+      headerName: 'Is Trending',
+      bodyClasses: 'text-center ',
+      renderCell: ({ value }) =>
+        value ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> YES
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> NO
+          </div>
+        )
+    },
+    {
+      field: 'isActive',
+      headerName: 'Status',
+      bodyClasses: 'text-center ',
+      renderCell: ({ value }) =>
+        value ? (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-success me-1"></i> Active
+          </div>
+        ) : (
+          <div className="d-flex align-items-center">
+            <i className="fa fa-circle text-danger me-1"></i> Inactive
+          </div>
+        )
+    },
+    {
+      field: 'action',
+      headerClasses: 'w-10 text-center',
+      renderCell: ({ row }) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <button
+            onClick={() => setId(row?.id)}
+            className="btn btn-primary shadow btn-xs sharp me-1"
+            disabled={row?.id === id}>
+            <i className="fas fa-edit"></i>
+          </button>
+
+          {deleteLoading && SpecialOfferId === row?.id ? (
+            <Loader />
+          ) : (
+            <button
+              className="btn btn-danger shadow btn-xs sharp"
+              onClick={() => {
+                setSpecialOfferId(row?.id);
+                deleteHandler(row?.id);
+              }}>
+              <i className="fa fa-trash"></i>
+            </button>
+          )}
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="table-container">
+      <CustomTable
+        columns={columns}
+        data={data?.data}
+        tableLoading={dataLoading}
+      />
 
       <TablePagination
         totalPages={data?.totalPages}
         totalRecords={data?.totalRecords}
       />
-    </>
+    </div>
   );
 };
 
 export default SpecialOffersTable;
-
 

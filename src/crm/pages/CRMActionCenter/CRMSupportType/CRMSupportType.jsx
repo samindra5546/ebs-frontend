@@ -79,7 +79,7 @@ const CRMSupportType = () => {
       headerName: 'SL',
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => index + 1
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
       field: 'name',
@@ -92,8 +92,10 @@ const CRMSupportType = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit" disabled={supportTypeIdForUpdate === row?.id}
+            <button
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="Edit"
+              disabled={supportTypeIdForUpdate === row?.id}
               onClick={() => setSupportTypeIdForUpdate(row?.id)}>
               <i className="fas fa-edit"></i>
             </button>
@@ -222,4 +224,3 @@ const CRMSupportType = () => {
 };
 
 export default CRMSupportType;
-

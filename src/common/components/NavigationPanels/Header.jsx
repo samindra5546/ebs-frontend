@@ -12,6 +12,18 @@ const Header = () => {
   const { pathname } = useLocation();
   const [headerFix, setHeaderFix] = useState(false);
 
+  const {
+    // states
+    moduleId,
+    serviceId,
+    moduleData,
+    servicesData,
+
+    // methods
+    handleModuleIdChange,
+    handleServiceIdChange
+  } = useMenuContext();
+
   useEffect(() => {
     const handleScroll = () => {
       setHeaderFix(window.scrollY > 50);
@@ -23,18 +35,6 @@ const Header = () => {
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);
-
-  const {
-    // states
-    moduleId,
-    serviceId,
-    moduleData,
-    servicesData,
-
-    // methods
-    handleModuleIdChange,
-    handleServiceIdChange,
-  } = useMenuContext();
 
   const handleModuleChange = (id) => {
     navigate('/');
@@ -60,7 +60,7 @@ const Header = () => {
                 {/* module selector */}
                 <div
                   className="form-group col-md-3 p-0 d-none d-md-block"
-                  style={{ width: '150px' }}>
+                  style={{ width: '200px' }}>
                   <select
                     className="form-select"
                     id="val-modules"
@@ -84,7 +84,7 @@ const Header = () => {
                 {/* service selector */}
                 <div
                   className="form-group col-md-3 p-0 d-none d-md-block"
-                  style={{ width: '150px' }}>
+                  style={{ width: '200px' }}>
                   <select
                     className="form-select"
                     id="val-services"

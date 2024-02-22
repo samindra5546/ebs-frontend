@@ -127,3 +127,4 @@ const SendCancelBookingEmail = ({
 
 export default SendCancelBookingEmail;
 
+

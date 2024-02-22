@@ -83,6 +83,7 @@ const SendInquiryResponseEmail = ({
       show={open}
       onHide={handleClose}
       aria-labelledby="download-eticker-preview-modal"
+      backdrop="static"
       centered
       size="xl">
       <Modal.Header closeButton>
@@ -120,3 +121,4 @@ const SendInquiryResponseEmail = ({
 };
 
 export default SendInquiryResponseEmail;
+

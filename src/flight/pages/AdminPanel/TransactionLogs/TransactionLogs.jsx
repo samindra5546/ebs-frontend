@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
 import React, { useState } from 'react';
 import CustomLoading from '../../../components/SharedLayouts/CustomLoading';
 import TransactionLogSearchForm from '../../../components/TransactionLog/TransactionLogSearchForm';
 import TransactionLogViewer from '../../../components/TransactionLog/TransactionLogViewer';
+import logServerAPI from '../../../helpers/logServerAPI';
 
 const TransactionLogs = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -12,13 +12,14 @@ const TransactionLogs = () => {
   const { data = [], isLoading } = useQuery(
     ['transactionLogs', searchQuery],
     async () => {
-      const { data = [] } = await axios(
-        `http://18.138.20.165:6900/api/log?${searchQuery}`
-      );
+      const { data = [] } = await logServerAPI(`/api/log?${searchQuery}`);
       return data;
     },
     {
-      enabled: Boolean(searchQuery)
+      enabled: Boolean(searchQuery),
+      onSuccess: () => {
+        setActiveAccordionTabs([]);
+      }
     }
   );
 

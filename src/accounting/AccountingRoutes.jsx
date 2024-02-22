@@ -6,7 +6,16 @@ import {
   COMMON_COA_MAP_PATH,
   SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_PATH,
   SUPPLIER_COA_MAP_PATH,
-  VOUCHER_WISE_PARTICULAR_MAP_PATH
+  VOUCHER_WISE_PARTICULAR_MAP_PATH,
+  voucher_edit_route__path,
+  voucher_entry_route__path,
+  voucher_list_route__path,
+  CHEQUE_BANK_LIST,
+  CHEQUE_BANK_BRANCH,
+  CHEQUE_MODIFY_CREATE,
+  CHEQUE_MODIFY_UPDATE,
+  CHEQUE_BANK_ACCOUNT,
+  CHEQUE_QUEUE
 } from '../accounting/utilities/pathName';
 
 /**
@@ -15,6 +24,7 @@ Always convert imports to lazy imports
 //#region Components Lazy Imports
 // pages
 const VoucherEntry = lazy(() => import('./pages/voucher/VoucherEntry'));
+const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
 const VoucherReview = lazy(() => import('./pages/voucher/VoucherReview'));
 const FiscalYearSetup = lazy(
   () => import('./pages/centralconfiguration/FiscalYearSetup')
@@ -77,8 +87,8 @@ const FinancialReport = lazy(() => import('./pages/reports/FinancialReport'));
 
 const CashFlowReport = lazy(() => import('./pages/reports/CashFlowReport'));
 
-const TransactionReport = lazy(
-  () => import('./pages/reports/TransactionReport')
+const TransactionReports = lazy(
+  () => import('./pages/reports/TransactionReport/TransactionReports')
 );
 const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 
@@ -110,6 +120,22 @@ const LedgerReportPreview = lazy(
 const DayOpenClose = lazy(
   () => import('./pages/periodicalprocess/DayOpenClose')
 );
+
+//cheque management
+const BankList = lazy(() => import('./pages/chequeManagement/BankList'));
+const BankBranchList = lazy(
+  () => import('./pages/chequeManagement/BankBranchList')
+);
+const BankBranchModify = lazy(
+  () => import('./pages/chequeManagement/BankBranchModify')
+);
+const BankAccountList = lazy(
+  () => import('./pages/chequeManagement/BankAccountList')
+);
+const BankAccountModify = lazy(
+  () => import('./pages/chequeManagement/BankAccountModify')
+);
+const ChequeQueue = lazy(() => import('./pages/chequeManagement/ChequeQueue'));
 
 //#endregion
 
@@ -160,8 +186,19 @@ const AccountingRoutes = [
     element: <FiscalYearClosing />
   },
   {
-    path: 'voucher-entry',
+    // CREATE
+    path: voucher_entry_route__path,
     element: <VoucherEntry />
+  },
+  {
+    // EDIT
+    path: voucher_edit_route__path,
+    element: <VoucherEntry />
+  },
+  {
+    // LIST
+    path: voucher_list_route__path,
+    element: <VoucherEntryList />
   },
   {
     path: 'voucher-review-and-posting',
@@ -201,9 +238,13 @@ const AccountingRoutes = [
     path: CASH_FLOW_REPORT_PATH, // cash-flow-report
     element: <CashFlowReport />
   },
+  // {
+  //   path: 'transaction-report',
+  //   element: <TransactionReport />
+  // },
   {
     path: 'transaction-report',
-    element: <TransactionReport />
+    element: <TransactionReports />
   },
   {
     path: 'ledger-report',
@@ -219,30 +260,65 @@ const AccountingRoutes = [
   },
   // report preview
   {
-    path: 'trail-balance-report-preview',
+    path: 'trail-balance-report/preview',
     element: <TrailBalanceReportPreview />
   },
   {
-    path: 'financial-report-preview',
+    path: 'financial-report/preview',
     element: <FinancialReportPreview />
   },
   {
-    path: CASH_FLOW_REPORT_PREVIEW_PATH, // cash-flow-report-preview
+    path: CASH_FLOW_REPORT_PREVIEW_PATH, // cash-flow-report/preview
     element: <CashFlowReportPreview />
   },
   {
-    path: 'transaction-report-preview',
+    path: 'transaction-report/preview',
     element: <TransactionReportPreview />
   },
   {
-    path: 'ledger-report-preview',
+    path: 'ledger-report/preview',
     element: <LedgerReportPreview />
   },
   // periodical process
   {
     path: 'day-open-close',
     element: <DayOpenClose />
+  },
+
+  //cheque management
+  {
+    path: CHEQUE_BANK_LIST,
+    element: <BankList />
+  },
+  {
+    path: CHEQUE_BANK_BRANCH,
+    element: <BankBranchList />
+  },
+  {
+    path: `${CHEQUE_BANK_BRANCH}/${CHEQUE_MODIFY_CREATE}`,
+    element: <BankBranchModify />
+  },
+  {
+    path: `${CHEQUE_BANK_BRANCH}/${CHEQUE_MODIFY_UPDATE}`,
+    element: <BankBranchModify />
+  },
+  {
+    path: CHEQUE_BANK_ACCOUNT,
+    element: <BankAccountList />
+  },
+  {
+    path: `${CHEQUE_BANK_ACCOUNT}/${CHEQUE_MODIFY_CREATE}`,
+    element: <BankAccountModify />
+  },
+  {
+    path: `${CHEQUE_BANK_ACCOUNT}/${CHEQUE_MODIFY_UPDATE}`,
+    element: <BankAccountModify />
+  },
+  {
+    path: CHEQUE_QUEUE,
+    element: <ChequeQueue />
   }
 ];
 
 export default AccountingRoutes;
+

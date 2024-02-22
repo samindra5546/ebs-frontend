@@ -8,7 +8,7 @@ import logo from '../../../images/logo/logo-full.svg';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
 import flightAPI from '../../../flight/helpers/flightAPI';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
-import { removeTokens } from '../../../utilities/localStorage';
+import { clearLocalStorage } from '../../../utilities/localStorage';
 
 // change password form schema
 const defaultPasswordChangeSchema = yup
@@ -64,7 +64,7 @@ const ChangeDefaultPassword = () => {
         queryClient.resetQueries();
       },
       onError: () => {
-        removeTokens();
+        clearLocalStorage();
       }
     }
   );
@@ -176,7 +176,7 @@ const ChangeDefaultPassword = () => {
                         className="btn btn-primary dz-xs-flex m-r5"
                         onClick={() => {
                           queryClient.resetQueries();
-                          removeTokens();
+                          clearLocalStorage();
                           window.location.href = '/login';
                         }}>
                         Login with Another Account

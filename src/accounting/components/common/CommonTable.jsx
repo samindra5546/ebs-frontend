@@ -17,8 +17,15 @@ const CommonTable = ({
   page,
   setPage,
   disablePagination = false,
-  children
+  children,
+  isActionSticky = false
 }) => {
+  const stickyCSS = {
+    position: 'sticky',
+    right: '0',
+    zIndex: '1'
+  };
+
   return (
     <Fragment>
       <Table
@@ -37,7 +44,13 @@ const CommonTable = ({
               </th>
             ))}
             {actionIcons && (
-              <th scope="col" className="text-center" style={{ width: '5%' }}>
+              <th
+                scope="col"
+                className="text-center sticky-col-right"
+                style={{
+                  width: '5%',
+                  ...(isActionSticky ? { ...stickyCSS } : {})
+                }}>
                 Action
               </th>
             )}
@@ -49,7 +62,7 @@ const CommonTable = ({
         ) : (
           <tbody>
             {data?.data?.length === 0 || data?.length === 0 ? (
-              <TableNoDataFound colSpan={headings?.length + 2}/>
+              <TableNoDataFound colSpan={headings?.length + 2} />
             ) : (
               (data?.data || data)?.map((item, index) => (
                 <tr key={index}>
@@ -62,7 +75,13 @@ const CommonTable = ({
                     </td>
                   ))}
                   {actionIcons && (
-                    <td>
+                    <td
+                      className="sticky-col-right"
+                      style={{
+                        ...(isActionSticky
+                          ? { ...stickyCSS, backgroundColor: '#fff' }
+                          : {})
+                      }}>
                       <div className="d-flex gap-1 justify-content-center">
                         {actionIcons?.map((action, index) => (
                           <CommonTooltip key={index} text={action.tooltip}>
@@ -73,8 +92,14 @@ const CommonTable = ({
                                 scrollToTopOnAction();
                               }}
                               className={` btn  shadow btn-xs sharp me-1 ${action.bgColor}`}
-                              style={{ backgroundColor: action.bgColor }} // Set the background color
-                            >
+                              style={{
+                                backgroundColor: action.bgColor,
+                                ...(action?.isShow && action?.isShow(item))
+                              }} // Set the background color
+                              disabled={
+                                action?.disableHandler &&
+                                action?.disableHandler(item)
+                              }>
                               {action?.icon}
                             </button>
                           </CommonTooltip>
@@ -119,3 +144,4 @@ const CommonTable = ({
 };
 
 export default CommonTable;
+

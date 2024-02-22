@@ -36,7 +36,7 @@ const CodPayment = () => {
       field: 'id',
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => index + 1
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
       field: 'bookingCode'
@@ -162,7 +162,7 @@ const CodPayment = () => {
 
   return (
     <div>
-      <PageTitle activeMenu="Payment Received" motherMenu="Configuration" />
+      <PageTitle activeMenu="Payment Received" motherMenu="Cash on Delivery" />
 
       <div className="card">
         <div className="card-header d-block">

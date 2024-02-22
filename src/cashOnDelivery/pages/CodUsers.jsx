@@ -24,10 +24,18 @@ const CodUsers = () => {
 
   //#region Cash on Delivery User Forms
   const codUserSchema = yup.object().shape({
-    userCode: yup.string().required('User code is required'),
-    userName: yup.string().required('User name is required'),
+    userCode: yup
+      .string()
+      .required('User code is required')
+      .max(20, 'User code should be less than 20 characters'),
+    userName: yup
+      .string()
+      .required('User name is required')
+      .max(200, 'User name should be less than 200 characters'),
     phone: yup.string().required('Phone number is required'),
-    email: validateEmail().required('Email is required'),
+    email: validateEmail()
+      .required('Email is required')
+      .max(200, 'Email should be less than 200 characters'),
     currentBalance: yup
       .number()
       .typeError('Current balance must be a number')
@@ -48,13 +56,16 @@ const CodUsers = () => {
 
   const formInputs = [
     {
-      name: 'userCode'
+      name: 'userCode',
+      required: true
     },
     {
-      name: 'userName'
+      name: 'userName',
+      required: true
     },
     {
       name: 'email',
+      required: true,
       inputProps: {
         type: 'email'
       }
@@ -63,28 +74,34 @@ const CodUsers = () => {
       name: 'password'
     },
     {
-      name: 'phone'
+      name: 'phone',
+      required: true
     },
     {
       name: 'currentBalance',
       inputProps: {
         type: 'number'
-      }
+      },
+      required: true
     },
     {
       name: 'maximumBalanceLimit',
+      required: true,
       inputProps: {
         type: 'number'
       }
     },
     {
-      name: 'macAddress'
+      name: 'macAddress',
+      required: true
     },
     {
-      name: 'deviceID'
+      name: 'deviceID',
+      required: true
     },
     {
-      name: 'imeiNumber'
+      name: 'imeiNumber',
+      required: true
     },
     {
       name: 'isActive',
@@ -136,7 +153,7 @@ const CodUsers = () => {
       headerName: 'SL',
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => index + 1
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
       field: 'userCode'
@@ -184,8 +201,10 @@ const CodUsers = () => {
       renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
-            <button className="btn btn-primary shadow btn-xs sharp me-1"
-              title="Edit" onClick={() => setCodUserIdForUpdate(row?.id)}>
+            <button
+              className="btn btn-primary shadow btn-xs sharp me-1"
+              title="Edit"
+              onClick={() => setCodUserIdForUpdate(row?.id)}>
               <i className="fas fa-edit"></i>
             </button>
             <button
@@ -257,7 +276,7 @@ const CodUsers = () => {
     <div>
       <PageTitle
         activeMenu="Cash on Delivery User"
-        motherMenu="Configuration"
+        motherMenu="Cash on Delivery"
       />
 
       <div className="card">
@@ -308,4 +327,3 @@ const CodUsers = () => {
 };
 
 export default CodUsers;
-

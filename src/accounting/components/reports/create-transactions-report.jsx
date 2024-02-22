@@ -45,7 +45,7 @@ const CreateTransactionReport = ({ fields }) => {
       toDate: dateFormatter(data?.toDate)
     });
     window.open(
-      `/transaction-report-preview?${searchParams.toString()}`,
+      `/transaction-report/preview?${searchParams.toString()}`,
       '_blank'
     );
   };

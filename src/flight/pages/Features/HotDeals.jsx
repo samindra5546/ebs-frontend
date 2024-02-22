@@ -1,8 +1,13 @@
-import React, { Fragment, useRef, useState } from 'react';
-import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
+import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import ImageDropzone from '../../components/Common/ImageDropzone';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
@@ -12,11 +17,6 @@ import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
-import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
-import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
-import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
-import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
-import TextAreaInputController from '../../../common/components/FormComponents/TextAreaInputController';
 
 const HotDeals = () => {
   const [hotDealsId, setHotDealsId] = useState(null);
@@ -85,11 +85,8 @@ const HotDeals = () => {
         .required(),
       webUrl: yup
         .string()
-        .matches(
-          /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
-          'Enter correct url!'
-        )
-        .required('Web url required'),
+        .required('Blog Resource Path is required')
+        .max(2000, 'Blog Resource Path should be less than 2000 characters'),
       image: yup
         .mixed()
         .test('fileSize', 'Maximum file size 3MB', (value) => {
@@ -116,8 +113,12 @@ const HotDeals = () => {
         .required(),
       webUrl: yup
         .string()
-        .url('Enter a valid web url')
-        .required('Web url required'),
+        .matches(
+          /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
+          'Enter correct Blog resource Path!'
+        )
+        .max(2000, 'Blog resource Path should be less than 2000 characters')
+        .required('Blog resource Path required'),
       image: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -256,8 +257,7 @@ const HotDeals = () => {
     },
     {
       name: 'webUrl',
-      label: 'Web URL',
-      type: 'url',
+      label: 'Blog Resource Path',
       required: true
     },
     {
@@ -335,7 +335,8 @@ const HotDeals = () => {
                 size={size}
                 setSize={setSize}
                 refetch={refetch}
-                setHotDealsId={setHotDealsId}
+                setId={setHotDealsId}
+                id={hotDealsId}
               />
             </div>
           </div>
