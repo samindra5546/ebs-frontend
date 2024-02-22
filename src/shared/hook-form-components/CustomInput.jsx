@@ -44,6 +44,7 @@ import { numberFormat } from '../utils/numberFormat';
  * @param {Object}   [props.conditions={}] - Additional conditions to be applied to the input field.
  * @param {Function} [props.onChange] - Callback function triggered on input change.
  * @param {boolean}  [props.hideLabel=false] - Whether to hide the label.
+ * @param {boolean}  [props.isLabelCenter=false] - Whether to center the label with input field.
  * @param {boolean}  [props.isMultiline=false] - Whether the input is a multiline textarea.
  * @param {boolean}  [props.isFormattedValue=false] - Whether the input value is formatted (e.g., number formatting).
  * @param {boolean}  [props.inlineLabel=true] - Whether the label should be displayed inline.
@@ -86,6 +87,7 @@ const CustomInput = ({
   conditions = {},
   onChange,
   hideLabel = false,
+  isLabelCenter = false,
   isMultiline = false,
   isFormattedValue = false,
   inlineLabel = true,
@@ -101,10 +103,17 @@ const CustomInput = ({
     return arr;
   }, [position]);
   return (
-    <div className={`row justify-content-${separator}`}>
+    <div
+      className={`row justify-content-${separator} ${
+        isLabelCenter ? 'align-items-center' : ''
+      }`}>
       {!hideLabel && (
         <div
-          className={inlineLabel ? `col-lg-${positionValue[0]}` : 'col-lg-12'}>
+          className={
+            inlineLabel
+              ? `col-lg-${positionValue[0]}`
+              : `col-lg-12 ${!inlineLabel ? 'mb-2' : ''}`
+          }>
           <FormLabel title={label} id={name} required={isRequired} />
         </div>
       )}
@@ -130,7 +139,7 @@ const CustomInput = ({
                   value={
                     isFormattedValue
                       ? numberFormat(field.value)
-                      : field.value || ''
+                      : field.value ?? ''
                   }
                   type={type}
                   placeholder={placeholder}
@@ -152,7 +161,7 @@ const CustomInput = ({
                       ? (e) => onChange(e, field.onChange)
                       : field.onChange
                   }
-                  value={field?.value || ''}
+                  value={field?.value ?? ''}
                   rows={5}
                   type="text"
                   className="form-txtarea form-control"

@@ -31,9 +31,11 @@ import FormLabel from '../components/FormLabel';
  * @param {string}   [props.imageStyle] - Style for the uploaded image.
  * @param {Object}   [props.imageViewStyles] - Additional styles for the image view.
  * @param {boolean}  [props.inlineLabel=true] - Whether the label should be displayed inline.
+ * @param {boolean}  [props.isLabelCenter=false] - Whether to center the label with input field.
  * @param {boolean}  [props.isDisabled=false] - Whether the input is disabled.
  * @param {boolean}  [props.isLoading=false] - Whether the component is in a loading state.
  * @param {boolean}  [props.isMultiUpload=false] - Whether multiple files can be uploaded.
+ * @param {boolean}  [props.isFullWidthViewArea=false] - Whether image view section full width or not.
  * @param {string}   [props.btnText='Browse'] - The text for the upload button.
  * @param {boolean}  [props.isRequired=false] - Whether the input is required.
  * @param {boolean}  [props.isDisableIndex=false] - Whether to disable the index.
@@ -77,18 +79,22 @@ const CustomImageUpload = ({
   imageStyle,
   imageViewStyles = {},
   inlineLabel = true,
+  isLabelCenter = false,
   isDisabled = false,
   isLoading = false,
   isMultiUpload = false,
   btnText = 'Browse',
   isRequired = false,
   isDisableIndex = false,
+  isFullWidthViewArea = false,
   onAfterImageChange,
   onImageChange,
   onDelete,
   separator = 'between',
   position = '4/8' // 4 columns for label & 8 columns for field
 }) => {
+  const acceptedFileTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+
   const selectorConditions = {};
   if (isDisableIndex) {
     selectorConditions.style = { zIndex: 0 };
@@ -117,115 +123,126 @@ const CustomImageUpload = ({
   };
 
   return (
-    <div className={`row justify-content-${separator}`}>
-      {!hideLabel && (
-        <div
-          className={
-            inlineLabel ? `col-lg-${positionValue[0]} pt-1` : 'col-lg-12'
-          }>
-          <FormLabel title={label} id={name} required={isRequired} />
-        </div>
-      )}
-      <div
-        className={
-          inlineLabel && !hideLabel ? `col-lg-${positionValue[1]}` : 'col-lg-12'
-        }>
-        <Controller
-          control={control}
-          name={name}
-          render={({ field: { onChange, value }, fieldState: { error } }) => {
-            const onDrop = useCallback(
-              (acceptedFiles) => {
-                if (onImageChange) {
-                  onImageChange(
-                    isMultiUpload ? acceptedFiles : acceptedFiles[0]
-                  );
-                  return;
-                }
+    <Controller
+      control={control}
+      name={name}
+      render={({ field: { onChange, value }, fieldState: { error } }) => {
+        const onDrop = useCallback(
+          (acceptedFiles) => {
+            if (onImageChange) {
+              onImageChange(isMultiUpload ? acceptedFiles : acceptedFiles[0]);
+              return;
+            }
 
-                if (isMultiUpload) {
-                  const current = nestedKey ? value?.[nestedKey] : value;
-                  if (Array.isArray(current)) {
-                    const filteredFiles = acceptedFiles.filter(
-                      (file) =>
-                        current.findIndex(
-                          (storedFile) => storedFile.path === file.path
-                        ) === -1
-                    );
-                    onChange(
-                      nestedKey
-                        ? {
-                            ...value,
-                            [nestedKey]: [...value[nestedKey], ...filteredFiles]
-                          }
-                        : [...value, ...filteredFiles]
-                    );
-                  } else {
-                    onChange(
-                      nestedKey
-                        ? { ...value, [nestedKey]: acceptedFiles }
-                        : acceptedFiles
-                    );
-                  }
-                } else {
-                  onChange(
-                    nestedKey
-                      ? { ...value, [nestedKey]: acceptedFiles[0] }
-                      : acceptedFiles[0]
-                  );
-                }
+            if (isMultiUpload) {
+              const current = nestedKey ? value?.[nestedKey] : value;
+              if (Array.isArray(current)) {
+                const filteredFiles = acceptedFiles.filter(
+                  (file) =>
+                    current.findIndex(
+                      (storedFile) => storedFile.path === file.path
+                    ) === -1
+                );
+                onChange(
+                  nestedKey
+                    ? {
+                        ...value,
+                        [nestedKey]: [...value[nestedKey], ...filteredFiles]
+                      }
+                    : [...value, ...filteredFiles]
+                );
+              } else {
+                onChange(
+                  nestedKey
+                    ? { ...value, [nestedKey]: acceptedFiles }
+                    : acceptedFiles
+                );
+              }
+            } else {
+              onChange(
+                nestedKey
+                  ? { ...value, [nestedKey]: acceptedFiles[0] }
+                  : acceptedFiles[0]
+              );
+            }
 
-                onAfterImageChange &&
-                  onAfterImageChange(acceptedFiles, value, onChange);
-              },
-              [nestedKey, onImageChange, onAfterImageChange, onChange, value]
-            );
-            const { getRootProps, getInputProps } = useDropzone({
-              noDrag: true,
-              multiple: isMultiUpload,
-              disabled: isLoading || isDisabled,
-              noClick: isLoading || isDisabled,
-              onDrop
-            });
-            return (
-              <Fragment>
-                <div className="form-group mb-3 row">
-                  <div className="col-12">
-                    <div
-                      className="form-control fs-6 d-flex align-items-center text-truncate text-muted position-relative user-select-none"
-                      style={{
-                        backgroundColor: '#e9ecef',
-                        border: '1px solid #9568ff'
-                      }}>
-                      <span className="user-select-none">
-                        {isMultiUpload ? 'Chose the files' : 'Choose a File'}
-                      </span>
-                      <div
-                        {...(!isDisabled || !isLoading ? getRootProps() : {})}
-                        {...(!isDisabled || !isLoading
-                          ? { role: 'button' }
-                          : {})}
-                        className={`position-absolute px-3 ${
-                          !isDisabled && !isLoading
-                            ? 'bg-primary text-white'
-                            : 'bg-light text-muted'
-                        }`}
-                        style={{ top: 0, right: 0, bottom: 0 }}>
-                        {(!isDisabled || !isLoading) && (
-                          <input {...getInputProps()} />
-                        )}
-                        {btnText}
-                      </div>
-                    </div>
+            onAfterImageChange &&
+              onAfterImageChange(acceptedFiles, value, onChange);
+          },
+          [nestedKey, onImageChange, onAfterImageChange, onChange, value]
+        );
+        const { getRootProps, getInputProps } = useDropzone({
+          noDrag: true,
+          multiple: isMultiUpload,
+          disabled: isLoading || isDisabled,
+          noClick: isLoading || isDisabled,
+          accept: {
+            'image/jpeg': [],
+            'image/png': [],
+            'image/webp': [],
+            'image/svg': ['.svg']
+          },
+          onDrop
+        });
+        return (
+          <Fragment>
+            <div
+              className={`row justify-content-${separator} ${
+                isLabelCenter ? 'align-items-center' : ''
+              }`}>
+              {!hideLabel && (
+                <div
+                  className={
+                    inlineLabel
+                      ? `col-lg-${positionValue[0]} pt-1`
+                      : 'col-lg-12'
+                  }>
+                  <FormLabel title={label} id={name} required={isRequired} />
+                </div>
+              )}
+              <div
+                className={
+                  inlineLabel && !hideLabel
+                    ? `col-lg-${positionValue[1]}`
+                    : 'col-lg-12'
+                }>
+                <div
+                  className="form-control fs-6 d-flex align-items-center text-truncate text-muted position-relative user-select-none"
+                  style={{
+                    backgroundColor: '#e9ecef',
+                    border: '1px solid #9568ff'
+                  }}>
+                  <span className="user-select-none">
+                    {value && !isMultiUpload
+                      ? value?.path
+                      : isMultiUpload
+                      ? 'Chose the files'
+                      : 'Choose a File'}
+                  </span>
+                  <div
+                    {...(!isDisabled || !isLoading ? getRootProps() : {})}
+                    {...(!isDisabled || !isLoading ? { role: 'button' } : {})}
+                    className={`position-absolute px-3 ${
+                      !isDisabled && !isLoading
+                        ? 'bg-primary text-white'
+                        : 'bg-light text-muted'
+                    }`}
+                    style={{ top: 0, right: 0, bottom: 0 }}>
+                    {(!isDisabled || !isLoading) && (
+                      <input {...getInputProps()} />
+                    )}
+                    {btnText}
                   </div>
                 </div>
-
-                {(isMultiUpload &&
-                  !!nestedKey &&
-                  Array.isArray(value?.[nestedKey])) ||
-                (isMultiUpload &&
-                  !nestedKey &&
-                  Array.isArray(nestedKey ? value?.[nestedKey] : value)) ? (
+              </div>
+            </div>
+            <div className="row justify-content-end">
+              <div
+                className={`col-lg-${
+                  isFullWidthViewArea ? 12 : positionValue[1]
+                }`}>
+                {isMultiUpload &&
+                Array.isArray(nestedKey ? value?.[nestedKey] : value) ? (
                   <div
                     className="row rt-scrollbar"
                     style={{ ...imageViewStyles }}>
@@ -250,10 +267,9 @@ const CustomImageUpload = ({
                     )}
                   </div>
                 ) : !isMultiUpload &&
-                  !!nestedKey &&
-                  !Array.isArray(value?.[nestedKey]) ? (
+                  !!(nestedKey ? value?.[nestedKey] : value) ? (
                   <ImageItem
-                    file={value[nestedKey]}
+                    file={nestedKey ? value[nestedKey] : value}
                     handleDelete={handleDelete}
                     onChange={onChange}
                     onDelete={onDelete}
@@ -262,14 +278,13 @@ const CustomImageUpload = ({
                     isMultiUpload={isMultiUpload}
                   />
                 ) : null}
-
                 {!!error && <p className="text-danger m-0">{error?.message}</p>}
-              </Fragment>
-            );
-          }}
-        />
-      </div>
-    </div>
+              </div>
+            </div>
+          </Fragment>
+        );
+      }}
+    />
   );
 };
 

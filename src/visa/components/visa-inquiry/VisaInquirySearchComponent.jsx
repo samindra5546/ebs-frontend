@@ -7,7 +7,7 @@ import {
   InquiryStatuses,
   VisaInquiryStatuses
 } from '../../../tour/components/tour-inquiry/InquiryStatuses';
-import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
+import { CustomDatePicker } from '../../../shared/hook-form-components';
 
 export const VisaInquirySearchComponent = ({
   isModalOpen = false,

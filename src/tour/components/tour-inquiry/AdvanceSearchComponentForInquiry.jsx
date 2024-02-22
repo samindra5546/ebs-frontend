@@ -1,10 +1,9 @@
+import React from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
-import { CustomSelect } from '../hook-form-components';
-import FormLabel from '../common/FormLabel';
-import React from 'react';
-import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 import { InquiryStatuses } from './InquiryStatuses';
+import { CustomDatePicker, CustomSelect } from '../../../shared/hook-form-components/index';
+import FormLabel from '../../../shared/components/FormLabel';
 
 export const AdvanceSearchComponentForInquiry = ({
   isModalOpen = false,

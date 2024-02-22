@@ -1,10 +1,9 @@
 import { lazy } from '@loadable/component';
-import ChildPolicyList from './pages/ChildPolicyList';
-import LocationList from './pages/LocationList';
-import PackageCategoryList from './pages/PackageCategoryList';
-import PackageTagList from './pages/PackageTagList';
-import RefundPolicyList from './pages/RefundPolicyList';
-
+const ChildPolicyList = lazy(() => import('./pages/ChildPolicyList'));
+const LocationList = lazy(() => import('./pages/LocationList'));
+const PackageCategoryList = lazy(() => import('./pages/PackageCategoryList'));
+const PackageTagList = lazy(() => import('./pages/PackageTagList'));
+const RefundPolicyList = lazy(() => import('./pages/RefundPolicyList'));
 const TourReport = lazy(() => import('./pages/TourReport'));
 const PackageList = lazy(() => import('./pages/PackageList'));
 const BookedPackageListComponent = lazy(() =>
@@ -40,7 +39,7 @@ const TagIdentifier = lazy(() => import('./pages/TagIdentifier'));
 
 const TourRoutes = [
   {
-    path: 'package',
+    path: 'package-list/create',
     element: <Package />
   },
   {
@@ -48,7 +47,7 @@ const TourRoutes = [
     element: <PackageList />
   },
   {
-    path: 'child-policy',
+    path: 'child-policy-list/create',
     element: <ChildPolicy />
   },
   {
@@ -73,7 +72,7 @@ const TourRoutes = [
   },
 
   {
-    path: 'location',
+    path: 'location-list/create',
     element: <Location />
   },
   {
@@ -81,7 +80,7 @@ const TourRoutes = [
     element: <LocationList />
   },
   {
-    path: 'package-tag',
+    path: 'package-tag-list/create',
     element: <PackageTagSetup />
   },
   {
@@ -89,7 +88,7 @@ const TourRoutes = [
     element: <PackageTagList />
   },
   {
-    path: 'package-category',
+    path: 'package-category-list/create',
     element: <PackageCategory />
   },
   {
@@ -113,7 +112,7 @@ const TourRoutes = [
     element: <PackageBooking />
   },
   {
-    path: 'refund-policy',
+    path: 'refund-policy-list/create',
     element: <RefundPolicySetup />
   },
   {

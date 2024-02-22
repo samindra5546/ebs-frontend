@@ -1,6 +1,6 @@
 import React from 'react';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { CardComponent } from './CardComponent';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 export const DashboardTour = () => {
   const {
@@ -9,7 +9,7 @@ export const DashboardTour = () => {
     isError: isErrorDashboard,
     error: errorDashboard,
     data: dataDashboard
-  } = useTourQuery('dashboard', `/dashboards`);
+  } = useGetQuery('dashboard', `/dashboards`);
 
   // console.log('dataDashboard', dataDashboard)
 

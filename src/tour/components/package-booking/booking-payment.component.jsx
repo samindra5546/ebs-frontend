@@ -3,8 +3,8 @@ import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.componen
 // import { BookingPaymentInvoiceContainer } from './booking-payment-invoice-container.component';
 import { ClaimTable } from './claim-table.component';
 import { PaymentHistoryTable } from './payment-history-table.component';
-import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
 import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 
 export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
   const [rowId, setRowID] = useState(false);
@@ -18,13 +18,13 @@ export const BookingPayment = ({ bookingInfo, selectedPackage }) => {
     data: fetchedData,
     isLoading: clientPaymentFetchLoading,
     refetch
-  } = useTourQuery(
+  } = useGetQuery(
     ['package-booking-payment', bookingInfo?.businessId],
     `/claimGeneration?bookingNumber=${bookingInfo?.businessId}`
   );
 
   const { mutate: claimPaymentPostMutate, isLoading: claimPaymentPostLoading } =
-    useTourPost(`/claimGeneration`, {
+    usePostMutation(`/claimGeneration`, {
       onSuccess: () => {
         refetch();
         setClaimAmount('');

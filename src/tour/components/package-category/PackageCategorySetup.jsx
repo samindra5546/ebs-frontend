@@ -1,17 +1,16 @@
 import React, { Fragment, useEffect, useRef, useState } from 'react';
 import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import TourPageTitle from '../common/TourPageTitle';
-import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import { PackageImageDropZone } from './PackageImageDropZone';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CreateOrBackToList } from '../common/CustomTourTableActions';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutFormData,
+} from '../../../shared/api/Mutations';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { PackageImageDropZone } from './PackageImageDropZone';
 
 export const PackageCategorySetup = () => {
   const { state } = useLocation();
@@ -22,14 +21,14 @@ export const PackageCategorySetup = () => {
   const [imagePath, setImagePath] = useState('');
   const [singlePackageCategory, setSinglePackageCategory] = useState({});
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useTourUrlPagination();
+    useUrlPagination();
 
   //getting all package categories
   const {
     data: allPackageCategory = {},
     isLoading: packageCategoryLoading,
     refetch
-  } = useTourQuery(
+  } = useGetQuery(
     ['package_category_list', searchParam, page, size],
     `/packageCategories`,
     {
@@ -43,7 +42,7 @@ export const PackageCategorySetup = () => {
   const {
     mutate: addPackageCategoryMutate,
     isLoading: addPackageCategoryLoading
-  } = useTourPost(`/packageCategories`, {
+  } = usePostMutation(`/packageCategories`, {
     onSuccess: (response) => {
       refetch();
       setPackageCategoryId(response?.data?.id);
@@ -56,15 +55,18 @@ export const PackageCategorySetup = () => {
   const {
     isLoading: packageCategoryUpdateLoading,
     mutate: packageCategoryUpdateMutate
-  } = useTourPut(`/packageCategories/${packageCategoryId}`, {
-    onSuccess: (response) => {
-      refetch();
-      setPackageCategoryId(response?.data?.id);
-      setSinglePackageCategory(response?.data);
-      setFormValues(response?.data);
-    },
-    onError: () => {
-      setValue('image', imagePath);
+  } = usePutFormData({
+    apiEndPoint: `/packageCategories/${packageCategoryId}`,
+    options: {
+      onSuccess: (response) => {
+        refetch();
+        setPackageCategoryId(response?.data?.id);
+        setSinglePackageCategory(response?.data);
+        setFormValues(response?.data);
+      },
+      onError: () => {
+        setValue('image', imagePath);
+      }
     }
   });
 
@@ -142,11 +144,10 @@ export const PackageCategorySetup = () => {
     reset,
     watch,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(
-      packageCategoryId ? packageCategoryUpdateSchema : PackageCategorySchema
-    ),
+  } = useHookForm({
+    schema: packageCategoryId
+      ? packageCategoryUpdateSchema
+      : PackageCategorySchema,
     defaultValues: {
       image: undefined,
       isActive: true,
@@ -223,7 +224,7 @@ export const PackageCategorySetup = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <TourPageTitle
+      <PageTitle
         activeMenu={
           showCategoryList
             ? `Category List`
@@ -242,7 +243,7 @@ export const PackageCategorySetup = () => {
 
         <CreateOrBackToList
           path={'/package-category-list'}
-          title={'Back To List'}
+          type={'list'}
           refetch={refetch}
         />
       </div>
