@@ -4,15 +4,16 @@ import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
 import DashboardQuickInfo from '../components/requisition-dashboard/DashboardQuickInfo';
 import CommonTable from '../../accounting/components/common/CommonTable';
-import { MdApproval, MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdApproval, MdModeEditOutline } from 'react-icons/md';
 import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
 import useGET from '../hooks/useGet';
 import { API } from '../api/endpoints';
 import { formatDatewithMonth } from '../../utilities/dateFormatter';
 import { useNavigate } from 'react-router-dom';
-import { REQUISITION_APPROVAL__ROUTE_PATH, REQUISITION_CREATION__ROUTE_PATH, REQUISITION_UPDATE__ROUTE_PATH } from '../utils/routePathName';
+import { REQUISITION_APPROVAL__ROUTE_PATH, REQUISITION_CREATION__ROUTE_PATH, REQUISITION_VIEW__ROUTE_PATH } from '../utils/routePathName';
 import { useUserContext } from '../../context/UserProvider';
 import useIsSearching from '../../accounting/hooks/useIsSearching';
+import { BsEyeFill } from 'react-icons/bs';
 
 const headings = [
   { label: 'Requisition Date', className: "", key: 'requisitionDate', render: (value) => formatDatewithMonth(value) },
@@ -240,7 +241,13 @@ function RequisitionDashboard() {
 
         return {display: 'none'};
       }
-    } 
+    },
+    {
+      icon: <BsEyeFill  size={16}  />,
+      handler: (item) => navigate(`${REQUISITION_VIEW__ROUTE_PATH}/${item.id}`),
+      bgColor: 'btn-info',
+      tooltip: 'View',
+    }
   ];
   // end filtering & table-action
 
