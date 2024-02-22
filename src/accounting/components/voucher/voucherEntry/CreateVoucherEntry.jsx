@@ -805,80 +805,80 @@ function CreateVoucherEntry({
         // }
       ]
     },
-    {
-      id: 5,
-      name: 'chequeInfo',
-      title: 'Cheque Info',
-      fields: [
-        {
-          label: 'Select Bank',
-          name: 'bankId',
-          type: 'dropdown',
-          placeholder: 'Choose a Bank',
-          options: bankDropOptions,
-          dataLabel: 'name',
-          dataValue: 'id'
-        },
-        {
-          label: 'Select Branch',
-          name: 'bankBranchId',
-          type: 'dropdown',
-          placeholder: 'Choose a Branch',
-          options: branchDropOptions,
-          dataLabel: 'name',
-          dataValue: 'id'
-        },
-        {
-          label: 'Select Account',
-          name: 'banKAccountId',
-          type: 'dropdown',
-          placeholder: 'Choose a Bank',
-          options: accountDropOptions,
-          dataLabel: 'name',
-          dataValue: 'id'
-        },
-        {
-          label: 'Party',
-          name: 'party',
-          type: 'text',
-          placeholder: 'Enter Party Name',
-          required: true
-        },
-        {
-          label: 'Cheque Number',
-          name: 'chequeNo',
-          type: 'text',
-          placeholder: 'Enter Cheque Number',
-          required: true
-        },
-        {
-          label: 'Cheque Type',
-          name: 'chequeType',
-          type: 'dropdown',
-          placeholder: 'Select Cheque Type',
-          options: [
-            { label: 'Receive', value: 1 },
-            { label: 'Payment', value: 2 }
-          ],
-          dataLabel: 'label',
-          dataValue: 'value'
-        },
-        {
-          label: 'Cheque Pass Date',
-          name: 'passDate',
-          type: 'date',
-          placeholder: 'Enter Pass Date',
-          required: true
-        },
-        {
-          label: 'Cheque Expired Date',
-          name: 'expireDate',
-          type: 'date',
-          placeholder: 'Enter Expired Date',
-          required: true
-        }
-      ]
-    }
+    // {
+    //   id: 5,
+    //   name: 'chequeInfo',
+    //   title: 'Cheque Info',
+    //   fields: [
+    //     {
+    //       label: 'Select Bank',
+    //       name: 'bankId',
+    //       type: 'dropdown',
+    //       placeholder: 'Choose a Bank',
+    //       options: bankDropOptions,
+    //       dataLabel: 'name',
+    //       dataValue: 'id'
+    //     },
+    //     {
+    //       label: 'Select Branch',
+    //       name: 'bankBranchId',
+    //       type: 'dropdown',
+    //       placeholder: 'Choose a Branch',
+    //       options: branchDropOptions,
+    //       dataLabel: 'name',
+    //       dataValue: 'id'
+    //     },
+    //     {
+    //       label: 'Select Account',
+    //       name: 'banKAccountId',
+    //       type: 'dropdown',
+    //       placeholder: 'Choose a Bank',
+    //       options: accountDropOptions,
+    //       dataLabel: 'name',
+    //       dataValue: 'id'
+    //     },
+    //     {
+    //       label: 'Party',
+    //       name: 'party',
+    //       type: 'text',
+    //       placeholder: 'Enter Party Name',
+    //       required: true
+    //     },
+    //     {
+    //       label: 'Cheque Number',
+    //       name: 'chequeNo',
+    //       type: 'text',
+    //       placeholder: 'Enter Cheque Number',
+    //       required: true
+    //     },
+    //     {
+    //       label: 'Cheque Type',
+    //       name: 'chequeType',
+    //       type: 'dropdown',
+    //       placeholder: 'Select Cheque Type',
+    //       options: [
+    //         { label: 'Receive', value: 1 },
+    //         { label: 'Payment', value: 2 }
+    //       ],
+    //       dataLabel: 'label',
+    //       dataValue: 'value'
+    //     },
+    //     {
+    //       label: 'Cheque Pass Date',
+    //       name: 'passDate',
+    //       type: 'date',
+    //       placeholder: 'Enter Pass Date',
+    //       required: true
+    //     },
+    //     {
+    //       label: 'Cheque Expired Date',
+    //       name: 'expireDate',
+    //       type: 'date',
+    //       placeholder: 'Enter Expired Date',
+    //       required: true
+    //     }
+    //   ]
+    // }
     // Add more field objects for other types (daterange, select, radio, checkbox) here
   ];
 
@@ -1293,45 +1293,46 @@ function CreateVoucherEntry({
                   </Row>
                 </form>
               ) : item?.name === 'chequeInfo' ? (
-                <form>
-                  <Row key={item?.name}>
-                    {item?.fields?.map((field) => (
-                      <Fragment key={field?.name}>
-                        {field?.name === 'bankId' ||
-                        field?.name === 'bankBranchId' ||
-                        field?.name === 'banKAccountId' ? (
-                          <Col lg={6} md={12} xs={12} className="mb-3">
-                            <div className="row">
-                              <div className="col-12 col-lg-4 col-xl-4">
-                                <Label label={field?.label} required />
-                              </div>
+                // <form>
+                //   <Row key={item?.name}>
+                //     {item?.fields?.map((field) => (
+                //       <Fragment key={field?.name}>
+                //         {field?.name === 'bankId' ||
+                //         field?.name === 'bankBranchId' ||
+                //         field?.name === 'banKAccountId' ? (
+                //           <Col lg={6} md={12} xs={12} className="mb-3">
+                //             <div className="row">
+                //               <div className="col-12 col-lg-4 col-xl-4">
+                //                 <Label label={field?.label} required />
+                //               </div>
 
-                              <div className="col-12 col-lg-8 col-xl-8">
-                                <AccReactSelectInputController
-                                  control={control}
-                                  options={field?.options}
-                                  name={field?.name}
-                                  // onInputChange={setTemplateId}
-                                />
-                              </div>
-                            </div>
-                          </Col>
-                        ) : (
-                          <Col lg={6} md={12} xs={12}>
-                            <CommonInputFields
-                              type={field?.type}
-                              name={field?.name}
-                              label={field?.label}
-                              errors={errors}
-                              control={control}
-                              {...field}
-                            />
-                          </Col>
-                        )}
-                      </Fragment>
-                    ))}
-                  </Row>
-                </form>
+                //               <div className="col-12 col-lg-8 col-xl-8">
+                //                 <AccReactSelectInputController
+                //                   control={control}
+                //                   options={field?.options}
+                //                   name={field?.name}
+                //                   // onInputChange={setTemplateId}
+                //                 />
+                //               </div>
+                //             </div>
+                //           </Col>
+                //         ) : (
+                //           <Col lg={6} md={12} xs={12}>
+                //             <CommonInputFields
+                //               type={field?.type}
+                //               name={field?.name}
+                //               label={field?.label}
+                //               errors={errors}
+                //               control={control}
+                //               {...field}
+                //             />
+                //           </Col>
+                //         )}
+                //       </Fragment>
+                //     ))}
+                //   </Row>
+                // </form>
+                <></>
               ) : item?.name === 'generalInfo' ? (
                 <Row>
                   {item?.fields?.map((field) => (
