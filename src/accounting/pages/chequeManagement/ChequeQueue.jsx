@@ -47,7 +47,8 @@ const ChequeQueue = () => {
 
   const handleUpdate = (data) => {
     setIsUpdate(true);
-    console.log(data);
+    setEditableItem(data);
+    // console.log(data);
   };
 
   const modalClose = () => {
@@ -96,7 +97,7 @@ const ChequeQueue = () => {
     fnClear();
   };
 
-  //Update Cheque
+  //Update Cheque status
   const bankUpdateEndpoint = API.UPDATE_CHEQUE_STATUS;
   const { mutate: UpdateChequeStatus, isLoading: updateChequeInProgress } =
     usePut(bankUpdateEndpoint, onSuccess);
@@ -279,7 +280,16 @@ const ChequeQueue = () => {
             <CommonModal show={isAction}>
               <div>
                 <div className="d-flex justify-content-between">
-                  <h3>Action</h3>
+                  <div>
+                    <h3>Action</h3>
+                    <p className="fs-4">
+                      (
+                      {editableItem?.transactionNo
+                        ? `Transaction: ${editableItem.transactionNo}`
+                        : ''}
+                      )
+                    </p>
+                  </div>
                   <div
                     onClick={modalClose}
                     className={styles.hoverEffectPointer}>
@@ -366,7 +376,16 @@ const ChequeQueue = () => {
             <CommonModal show={isUpdate} size={'lg'}>
               <div>
                 <div className="d-flex justify-content-between">
-                  <h3>Action</h3>
+                  <div>
+                    <h3>Update </h3>
+                    <p className="fs-4">
+                      (
+                      {editableItem?.transactionNo
+                        ? `Transaction: ${editableItem.transactionNo}`
+                        : ''}
+                      )
+                    </p>
+                  </div>
                   <div
                     onClick={modalClose}
                     className={styles.hoverEffectPointer}>
@@ -374,7 +393,11 @@ const ChequeQueue = () => {
                   </div>
                 </div>
 
-                <ChequeQueueUpdate />
+                <ChequeQueueUpdate
+                  data={editableItem}
+                  modalClose={modalClose}
+                  refresh={refetch}
+                />
               </div>
             </CommonModal>
 

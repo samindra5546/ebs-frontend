@@ -17,9 +17,9 @@ import toWords from '../../../utils/numberToWordsBD';
 import VoucherEnterSchema from '../../centralconfiguration/validation/VocherEnterSchema';
 import CommonInputFields, { Label } from '../../common/CommonInputFields';
 import SearchModal from '../../common/SearchModal';
-import Swal from "sweetalert2";
+import Swal from 'sweetalert2';
 
-import styles from "./CreateVoucherEntry.module.css";
+import styles from './CreateVoucherEntry.module.css';
 import { useNavigate } from 'react-router-dom';
 import { voucher_list_route__path } from '../../../utilities/pathName';
 import CustomAttachment from '../../../../requisition/components/custom/CustomAttachment';
@@ -33,7 +33,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
   const [tempId, setTempId] = useState();
-  const [requisitionNo, setRequisitionNo] = useState('')
+  const [requisitionNo, setRequisitionNo] = useState('');
   const [currentBalanceState, setCurrentBalanceState] = useState([]);
   const [templateId, setTemplateId] = useState('');
   const [isMutationLoading, setIsMutationLoading] = useState(false);
@@ -42,11 +42,11 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const storeDeletedIds = (newDeletId) => {
     setDeletedIds((prevState) => {
       if (prevState?.includes(newDeletId)) {
-        return [...prevState]
+        return [...prevState];
       } else {
-        return [...prevState, newDeletId]
+        return [...prevState, newDeletId];
       }
-    })
+    });
   };
 
   const _deletedIds = deletedIds?.filter((id) => id !== '');
@@ -59,11 +59,42 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     API.GetSetupDateOfParentGL
   );
 
-  const {
-    data: { data: requisitionList } = {},
-  } = useGETRe({ apiEndpoint: API.get_requisition_dropdown__url })
+  const reqForAddCheque = async (data, trNo) => {
+    const payload = {
+      bankId: data?.bankId,
+      bankBranchId: data?.bankBranchId,
+      banKAccountId: data?.banKAccountId,
+      party: data?.party,
+      chequeNo: data?.chequeNo,
+      chequeType: data?.chequeType,
+      passDate: data?.passDate,
+      expireDate: data?.expireDate,
+      transactionNo: trNo,
+      chequeAmount: data?.totalAmount?.totalCrAmount
+    };
 
-  const _requisitionList = requisitionList?.map((data) => ({ name: data?.code, id: data?.code }))
+    // console.log(payload);
+
+    try {
+      const chequeAddResp = await accountingAxiosInstance.post(
+        API.ADD_CHEQUE,
+        payload
+      );
+
+      // console.log(chequeAddResp);
+    } catch (error) {
+      axiosErrorHandler(error);
+    }
+  };
+
+  const { data: { data: requisitionList } = {} } = useGETRe({
+    apiEndpoint: API.get_requisition_dropdown__url
+  });
+
+  const _requisitionList = requisitionList?.map((data) => ({
+    name: data?.code,
+    id: data?.code
+  }));
 
   const navigate = useNavigate();
 
@@ -95,7 +126,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           chartofAccountId: 0,
           currentBalance: '',
           remainingCrAmount: 0,
-          remainingDrAmount: 0,
+          remainingDrAmount: 0
         },
         {
           serialNo: 2,
@@ -107,57 +138,81 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           chartofAccountId: 0,
           currentBalance: '',
           remainingCrAmount: 0,
-          remainingDrAmount: 0,
+          remainingDrAmount: 0
         }
       ],
-      amountInWords: ""
+      amountInWords: ''
     },
-    values: Object.keys(editItem).length > 0
-      ? {
-        ...editItem,
-        transactionDetailsGlobals: editItem?.transactionDetailsGlobals?.map(
-          (item) => ({
-            ...item,
-            drAmount:
-              parseFloat(item?.drCrAmount) > 0
-                ? parseFloat(item?.drCrAmount)
-                : 0,
-            crAmount:
-              parseFloat(item?.drCrAmount) < 0
-                ? parseFloat(Math.abs(item?.drCrAmount))
-                : 0
-          })
-        )
-      }
-      : {
-        transactionDetailsGlobals: [
-          {
-            serialNo: 1,
-            accountNo: '',
-            accName: '',
-            drAmount: '',
-            crAmount: '',
-            accountParticular: '',
-            chartofAccountId: 0,
-            currentBalance: '',
-            remainingCrAmount: 0,
-            remainingDrAmount: 0,
-          },
-          {
-            serialNo: 2,
-            accountNo: '',
-            accName: '',
-            drAmount: '',
-            crAmount: '',
-            accountParticular: '',
-            chartofAccountId: 0,
-            currentBalance: '',
-            remainingCrAmount: 0,
-            remainingDrAmount: 0,
+    values:
+      Object.keys(editItem).length > 0
+        ? {
+            ...editItem,
+            transactionDetailsGlobals: editItem?.transactionDetailsGlobals?.map(
+              (item) => ({
+                ...item,
+                drAmount:
+                  parseFloat(item?.drCrAmount) > 0
+                    ? parseFloat(item?.drCrAmount)
+                    : 0,
+                crAmount:
+                  parseFloat(item?.drCrAmount) < 0
+                    ? parseFloat(Math.abs(item?.drCrAmount))
+                    : 0
+              })
+            )
           }
-        ],
-      }
+        : {
+            transactionDetailsGlobals: [
+              {
+                serialNo: 1,
+                accountNo: '',
+                accName: '',
+                drAmount: '',
+                crAmount: '',
+                accountParticular: '',
+                chartofAccountId: 0,
+                currentBalance: '',
+                remainingCrAmount: 0,
+                remainingDrAmount: 0
+              },
+              {
+                serialNo: 2,
+                accountNo: '',
+                accName: '',
+                drAmount: '',
+                crAmount: '',
+                accountParticular: '',
+                chartofAccountId: 0,
+                currentBalance: '',
+                remainingCrAmount: 0,
+                remainingDrAmount: 0
+              }
+            ]
+          }
   });
+
+  //bank dropdown
+  const {
+    data: { data: bankDropOptions } = {},
+    refetch: bankDropOptionsRefetch
+  } = useGET(API.DROPDOWN_BANK) ?? {};
+
+  //branch dropdown
+  const {
+    data: { data: branchDropOptions } = {},
+    refetch: branchDropOptionsRefetch
+  } = useGET(
+    `${API.DROPDOWN_BANK_BRANCH}/?bankId=${watch('bankId') ?? ''}` ?? {}
+  );
+
+  //account dropdown
+  const {
+    data: { data: accountDropOptions } = {},
+    refetch: accountDropOptionsRefetch
+  } =
+    useGET(
+      `${API.DROPDOWN_ACCOUNT}/?branchId=${watch('bankBranchId') ?? ''}`
+    ) ?? {};
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -170,7 +225,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   };
 
   const _handleSubmit = async (data) => {
-    setIsMutationLoading(true)
+    setIsMutationLoading(true);
 
     const total = totalDrCrAmount();
     if (total?.totalDrAmount <= 0 || total?.totalCrAmount <= 0) {
@@ -181,6 +236,29 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     if (total?.totalDrAmount !== total?.totalCrAmount) {
       toast.error('Error! Total amount must be same.');
       return;
+    }
+
+    //adding validation check for cheque
+    if (
+      data.voucherCategoryId === '7' ||
+      data.voucherCategoryId === '8' ||
+      data.voucherCategoryId === '9'
+    ) {
+      console.log(data)
+      if (
+        !data.bankId ||
+        !data.bankBranchId ||
+        !data.banKAccountId ||
+        !data.party ||
+        !data.chequeNo ||
+        !data.chequeType ||
+        !data.passDate ||
+        !data.expireDate
+      ) {
+        toast.error('Error! Provide all the required data in cheque info');
+        setIsMutationLoading(false);
+        return;
+      }
     }
 
     const transformtransactionDetails = data?.transactionDetailsGlobals?.map(
@@ -199,6 +277,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     );
     const payload = {
       ...data,
+      totalAmount: total,
       transDate: formatDate(data?.transDate),
       clearingDate: formatDate(data?.clearingDate),
       transactionDetailsGlobals: transformtransactionDetails
@@ -206,12 +285,17 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
     // creating
     try {
-      const voucherEntryResponse = await accountingAxiosInstance.post(API.AddTransaction, payload);
+      const voucherEntryResponse = await accountingAxiosInstance.post(
+        API.AddTransaction,
+        payload
+      );
+
+      await reqForAddCheque(payload, voucherEntryResponse?.data?.data?.refNo);
 
       if (!(_deletedIds?.length > 0) && !(payload?.files?.length > 0)) {
         Swal.fire({
           title: voucherEntryResponse?.data?.message,
-          text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? "-0-"}`,
+          text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
           icon: 'success'
         });
 
@@ -233,10 +317,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
         }
 
         //-- transaction no
-        formData.append('TransactionNo', String(voucherEntryResponse?.data?.data?.refNo))
+        formData.append(
+          'TransactionNo',
+          String(voucherEntryResponse?.data?.data?.refNo)
+        );
 
         // deleted and new attachments
-        if ((_deletedIds?.length > 0) || (payload?.files?.length > 0)) {
+        if (_deletedIds?.length > 0 || payload?.files?.length > 0) {
           try {
             await accountingAxiosInstance.post(
               editItem?.voucherAttachments?.length > 0
@@ -245,33 +332,34 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               formData,
               {
                 headers: {
-                  'Content-Type': 'multipart/form-data',
+                  'Content-Type': 'multipart/form-data'
                 }
-              })
+              }
+            );
 
             Swal.fire({
               title: voucherEntryResponse?.data?.message,
-              text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? "-0-"}`,
+              text: `Transaction No: ${voucherEntryResponse?.data?.data?.refNo ?? '-0-'}`,
               icon: 'success'
             });
 
             reset();
             closebtn();
-            setIsMutationLoading(false)
+            setIsMutationLoading(false);
             navigate(voucher_list_route__path);
           } catch (error) {
-            setIsMutationLoading(false)
-            axiosErrorHandler(error)
+            setIsMutationLoading(false);
+            axiosErrorHandler(error);
           }
         }
       }
     } catch (error) {
-      setIsMutationLoading(false)
-      axiosErrorHandler(error)
+      setIsMutationLoading(false);
+      axiosErrorHandler(error);
     }
   };
 
-  // 
+  //
   const transactionDetailsGlobalsList = watch('transactionDetailsGlobals');
 
   const totalDrCrAmount = () => {
@@ -296,58 +384,76 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     return {
       totalDrAmount: 0,
       totalCrAmount: 0
-    }
+    };
   };
 
   function totalDrCrAmountInWords() {
     const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
 
     if (totalDrAmount || totalCrAmount) {
-      return toWords.convert(totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount);
+      return toWords.convert(
+        totalDrAmount > totalCrAmount ? totalDrAmount : totalCrAmount
+      );
     }
 
-    return ""
+    return '';
   }
 
   function remainingCrDrAmount() {
-    const remainingCrDrAmount = totalDrCrAmount()?.totalDrAmount - totalDrCrAmount()?.totalCrAmount;
+    const remainingCrDrAmount =
+      totalDrCrAmount()?.totalDrAmount - totalDrCrAmount()?.totalCrAmount;
 
     if (remainingCrDrAmount === 0) {
       return {
         remainingCrAmount: 0,
-        remainingDrAmount: 0,
-      }
+        remainingDrAmount: 0
+      };
     } else if (remainingCrDrAmount > 0) {
       return {
         remainingCrAmount: remainingCrDrAmount,
-        remainingDrAmount: 0,
-      }
+        remainingDrAmount: 0
+      };
     } else {
       return {
         remainingCrAmount: 0,
-        remainingDrAmount: Math.abs(remainingCrDrAmount),
+        remainingDrAmount: Math.abs(remainingCrDrAmount)
       };
     }
   }
 
   function getCurrentBalance(index) {
-    const currentDrAmount = transactionDetailsGlobalsList?.[index]?.drAmount ?? 0;
-    const currentCrAmount = transactionDetailsGlobalsList?.[index]?.crAmount ?? 0;
-    const currentBalance = transactionDetailsGlobalsList?.[index]?.currentBalance ?? 0;
-    const currAccTypeId = parseInt(transactionDetailsGlobalsList?.[index]?.currentAccTypeId);
+    const currentDrAmount =
+      transactionDetailsGlobalsList?.[index]?.drAmount ?? 0;
+    const currentCrAmount =
+      transactionDetailsGlobalsList?.[index]?.crAmount ?? 0;
+    const currentBalance =
+      transactionDetailsGlobalsList?.[index]?.currentBalance ?? 0;
+    const currAccTypeId = parseInt(
+      transactionDetailsGlobalsList?.[index]?.currentAccTypeId
+    );
 
-    const _currentBalance = parseFloat(currentBalance || 0) + ((parseFloat(currentDrAmount || 0)) - (parseFloat(currentCrAmount || 0)));
+    const _currentBalance =
+      parseFloat(currentBalance || 0) +
+      (parseFloat(currentDrAmount || 0) - parseFloat(currentCrAmount || 0));
 
     if (currAccTypeId === 1 || currAccTypeId === 4) {
       if (_currentBalance >= 0) {
-        return <span>c.b: {_currentBalance || 0}</span>
+        return <span>c.b: {_currentBalance || 0}</span>;
       }
-      return <span className='text-danger'>c.b: ({Math.abs(_currentBalance) || 0})</span>
+      return (
+        <span className="text-danger">
+          c.b: ({Math.abs(_currentBalance) || 0})
+        </span>
+      );
     } else {
       if (_currentBalance >= 0) {
-        return <span className='text-danger'>c.b: {Math.abs(_currentBalance || 0)}</span>
+        return (
+          <span className="text-danger">
+            c.b: {Math.abs(_currentBalance || 0)}
+          </span>
+        );
       }
-      return <span>c.b: ({Math.abs(_currentBalance || 0)})</span>
+      return <span>c.b: ({Math.abs(_currentBalance || 0)})</span>;
     }
   }
 
@@ -362,8 +468,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     setValue(`${index}.accountNo`, obj?.accountNo);
     setValue(`${index}.accName`, obj?.accName);
     setValue(`${index}.chartofAccountId`, obj?.id);
-    setValue(`${index}.currentBalance`, obj?.currentBalance)
-    setValue(`${index}.currentAccTypeId`, obj?.accTypeId)
+    setValue(`${index}.currentBalance`, obj?.currentBalance);
+    setValue(`${index}.currentAccTypeId`, obj?.accTypeId);
   };
 
   // template operation -- start *********
@@ -384,19 +490,12 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           accountNo: item?.accountNo,
           chartofAccountId: 0,
           drAmount:
-            parseFloat(item?.drCrAmount) > 0
-              ? parseFloat(item?.drCrAmount)
-              : 0,
+            parseFloat(item?.drCrAmount) > 0 ? parseFloat(item?.drCrAmount) : 0,
           crAmount:
-            parseFloat(item?.drCrAmount) < 0
-              ? parseFloat(item?.drCrAmount)
-              : 0,
+            parseFloat(item?.drCrAmount) < 0 ? parseFloat(item?.drCrAmount) : 0,
           accountParticular: item?.accParticular
         }));
-      setValue(
-        'transactionDetailsGlobals',
-        transformAccountingTemplateDetails
-      );
+      setValue('transactionDetailsGlobals', transformAccountingTemplateDetails);
     } catch (error) {
       throw new Error('Error fetching data from API');
     }
@@ -408,8 +507,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   };
 
   useEffect(() => {
-    fetchTempData(selectedTempId)
-  }, [selectedTempId])
+    fetchTempData(selectedTempId);
+  }, [selectedTempId]);
 
   const _handleSaveTemplate = async () => {
     const templateName = watch('templateName');
@@ -445,18 +544,18 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     try {
       const res = tempId
         ? await accountingAxiosInstance.put(API.UpdateAccountingTemplate, {
-          id: tempId,
-          templateName,
-          genParticular,
-          additionalInfo,
-          accountingTemplateDetails: transformTransactionDetails
-        })
+            id: tempId,
+            templateName,
+            genParticular,
+            additionalInfo,
+            accountingTemplateDetails: transformTransactionDetails
+          })
         : await accountingAxiosInstance.post(API.AddAccountingTemplate, {
-          templateName,
-          genParticular,
-          additionalInfo,
-          accountingTemplateDetails: transformTransactionDetails
-        });
+            templateName,
+            genParticular,
+            additionalInfo,
+            accountingTemplateDetails: transformTransactionDetails
+          });
 
       res?.data && toast.success('Successfully save template.');
       //refetch updated list
@@ -580,12 +679,14 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     isError: IsError
   } = useGET(API.FinancialDateTransection);
 
-  const { data: voucherTypeDropdown } = useGET(API.get_dropdown_for_voucher_category)
+  const { data: voucherTypeDropdown } = useGET(
+    API.get_dropdown_for_voucher_category
+  );
 
   const voucherCategoryType = voucherTypeDropdown?.data?.map((voucherType) => ({
     label: voucherType?.name,
-    value: voucherType?.id,
-  }))
+    value: voucherType?.id
+  }));
 
   const sections = [
     {
@@ -601,7 +702,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           options: voucherCategoryType,
           dataLabel: 'label',
           dataValue: 'value',
-          required: false,
+          required: false
         },
         {
           label: 'TXN No',
@@ -678,13 +779,12 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           options: _requisitionList,
           type: 'searchableDropdown',
           placeholder: 'Select Requisition No',
-          disabled: false,
-
+          disabled: false
         },
         {
           label: 'Attachments:',
           name: 'fiels',
-          type: 'attachments',
+          type: 'attachments'
         },
         {
           label: 'General Particulars',
@@ -702,6 +802,80 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           cols: 4,
           style: { minHeight: '200px' },
           placeholder: 'Enter Additional Info'
+        }
+      ]
+    },
+    {
+      id: 5,
+      name: 'chequeInfo',
+      title: 'Cheque Info',
+      fields: [
+        {
+          label: 'Select Bank',
+          name: 'bankId',
+          type: 'dropdown',
+          placeholder: 'Choose a Bank',
+          options: bankDropOptions,
+          dataLabel: 'name',
+          dataValue: 'id'
+        },
+        {
+          label: 'Select Branch',
+          name: 'bankBranchId',
+          type: 'dropdown',
+          placeholder: 'Choose a Branch',
+          options: branchDropOptions,
+          dataLabel: 'name',
+          dataValue: 'id'
+        },
+        {
+          label: 'Select Account',
+          name: 'banKAccountId',
+          type: 'dropdown',
+          placeholder: 'Choose a Bank',
+          options: accountDropOptions,
+          dataLabel: 'name',
+          dataValue: 'id'
+        },
+        {
+          label: 'Party',
+          name: 'party',
+          type: 'text',
+          placeholder: 'Enter Party Name',
+          required: true
+        },
+        {
+          label: 'Cheque Number',
+          name: 'chequeNo',
+          type: 'text',
+          placeholder: 'Enter Cheque Number',
+          required: true
+        },
+        {
+          label: 'Cheque Type',
+          name: 'chequeType',
+          type: 'dropdown',
+          placeholder: 'Select Cheque Type',
+          options: [
+            { label: 'Receive', value: 1 },
+            { label: 'Payment', value: 2 }
+          ],
+          dataLabel: 'label',
+          dataValue: 'value'
+        },
+        {
+          label: 'Cheque Pass Date',
+          name: 'passDate',
+          type: 'date',
+          placeholder: 'Enter Pass Date',
+          required: true
+        },
+        {
+          label: 'Cheque Expired Date',
+          name: 'expireDate',
+          type: 'date',
+          placeholder: 'Enter Expired Date',
+          required: true
         }
       ]
     }
@@ -722,15 +896,34 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
   useEffect(() => {
     if (watch('template')) {
-      setTemplateId(watch('template'))
+      setTemplateId(watch('template'));
     }
   }, [watch('template')]);
+
+  const clearChequeRelatedFields = () => {
+    setValue('bankId', '');
+    setValue('bankBranchId', '');
+    setValue('banKAccountId', '');
+    setValue('chequeNo', '');
+    setValue('passDate', '');
+    setValue('expireDate', '');
+    setValue('party', '');
+    setValue('chequeType', '');
+  };
+
+  const sectionsToShow = sections.filter((section) => {
+    if (section.id === 5) {
+      // Show section with id 5 only if voucherCategoryId is 7, 8, or 9
+      return [7, 8, 9].includes(parseInt(watch('voucherCategoryId')));
+    }
+    return true;
+  });
 
   return (
     <div className="card-body">
       <div className="form-validation">
         <form onSubmit={handleSubmit(_handleSubmit)}>
-          {sections?.map((item, index) => (
+          {sectionsToShow?.map((item, index) => (
             <fieldset
               key={index}
               className="border rounded"
@@ -763,7 +956,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           </th>
                           <th
                             className="col-md-2 "
-                          // style={{ maxWidth: "200px" }}
+                            // style={{ maxWidth: "200px" }}
                           >
                             Particulars
                           </th>
@@ -775,7 +968,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                       {fields.map((item, index) => {
                         return (
                           <div key={item.id} className="row mt-2">
-                            <div className="" style={{ maxWidth: '3rem', transform: 'translateY(10px)', whiteSpace: 'nowrap' }}>
+                            <div
+                              className=""
+                              style={{
+                                maxWidth: '3rem',
+                                transform: 'translateY(10px)',
+                                whiteSpace: 'nowrap'
+                              }}>
                               {index + 1}
                             </div>
 
@@ -815,7 +1014,9 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
                               {/* current balance information */}
                               <div style={{ transform: 'translateY(-15px)' }}>
-                                {transactionDetailsGlobalsList?.[index]?.currentAccTypeId && getCurrentBalance(index)}
+                                {transactionDetailsGlobalsList?.[index]
+                                  ?.currentAccTypeId &&
+                                  getCurrentBalance(index)}
                               </div>
 
                               {errors?.transactionDetailsGlobals && (
@@ -904,8 +1105,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
                             <div className="position-relative">
                               <div
-                                className={`${styles.removeBtnPositionStyle} position-absolute`}
-                              >
+                                className={`${styles.removeBtnPositionStyle} position-absolute`}>
                                 <Button
                                   onClick={() => remove(index)}
                                   style={{
@@ -975,7 +1175,9 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           name={`remainingDrAmount`}
                           control={control}
                           disabled={true}
-                          value={remainingCrDrAmount()?.remainingDrAmount?.toFixed(2)}
+                          value={remainingCrDrAmount()?.remainingDrAmount?.toFixed(
+                            2
+                          )}
                         />
                       </div>
 
@@ -988,7 +1190,9 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           name={`remainingCrAmount`}
                           control={control}
                           disabled={true}
-                          value={remainingCrDrAmount()?.remainingCrAmount?.toFixed(2)}
+                          value={remainingCrDrAmount()?.remainingCrAmount?.toFixed(
+                            2
+                          )}
                         />
                       </div>
                       <div className="position-relative">
@@ -1033,35 +1237,35 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                   <Row key={item?.name}>
                     {item?.fields?.map((field) => (
                       <Fragment key={field?.name}>
-                        {field?.name === 'template' ? <Col
-                          xs={12}
-                          sm={field?.type === 'templateSaveButton' ? 2 : 5}
-                        >
-                          {field?.type === 'templateSaveButton' && (
-                            <Button onClick={_handleSaveTemplate}>
-                              {tempId ? 'Update Template' : field?.label}
-                            </Button>
-                          )}
-
-                          <div className="row">
-                            <div className="col-12 col-lg-4 col-xl-4">
-                              <Label label={'Select Template: '} />
-                            </div>
-
-                            <div className="col-12 col-lg-8 col-xl-8">
-                              <AccReactSelectInputController
-                                control={control}
-                                options={tempDropOptions}
-                                name={'template'}
-                                onInputChange={setTemplateId}
-                              />
-                            </div>
-                          </div>
-                        </Col>
-                          : <Col
+                        {field?.name === 'template' ? (
+                          <Col
                             xs={12}
-                            sm={field?.type === 'templateSaveButton' ? 2 : 5}
-                          >
+                            sm={field?.type === 'templateSaveButton' ? 2 : 5}>
+                            {field?.type === 'templateSaveButton' && (
+                              <Button onClick={_handleSaveTemplate}>
+                                {tempId ? 'Update Template' : field?.label}
+                              </Button>
+                            )}
+
+                            <div className="row">
+                              <div className="col-12 col-lg-4 col-xl-4">
+                                <Label label={'Select Template: '} />
+                              </div>
+
+                              <div className="col-12 col-lg-8 col-xl-8">
+                                <AccReactSelectInputController
+                                  control={control}
+                                  options={tempDropOptions}
+                                  name={'template'}
+                                  onInputChange={setTemplateId}
+                                />
+                              </div>
+                            </div>
+                          </Col>
+                        ) : (
+                          <Col
+                            xs={12}
+                            sm={field?.type === 'templateSaveButton' ? 2 : 5}>
                             {field?.type === 'templateSaveButton' && (
                               <Button onClick={_handleSaveTemplate}>
                                 {tempId ? 'Update Template' : field?.label}
@@ -1076,11 +1280,12 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                               {...field}
                               getSelectedValue={_handleChangeTemplate}
                               placeholder={fnSetTemplatePlaceholder(field)}
-                            // {...(field?.name === 'template' && {
-                            //   getSelectedValue: _handleChangeTemplate,
-                            // })}
+                              // {...(field?.name === 'template' && {
+                              //   getSelectedValue: _handleChangeTemplate,
+                              // })}
                             />
-                          </Col>}
+                          </Col>
+                        )}
                       </Fragment>
                     ))}
                   </Row>
@@ -1091,14 +1296,22 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                     <Col
                       xs={12}
                       lg={
-                        field?.name === "amountInWords" ? 9 : field?.name === "requisitionNo" ? 3 : 12}
+                        field?.name === 'amountInWords'
+                          ? 9
+                          : field?.name === 'requisitionNo'
+                            ? 3
+                            : 12
+                      }
                       xxl={
-                        field?.name === "amountInWords" ? 10 : field?.name === "requisitionNo" ? 2 : 12
+                        field?.name === 'amountInWords'
+                          ? 10
+                          : field?.name === 'requisitionNo'
+                            ? 2
+                            : 12
                       }
                       key={field?.name}>
-                      {field?.name === "amountInWords"
-                        ?
-                        <div className='mb-3'>
+                      {field?.name === 'amountInWords' ? (
+                        <div className="mb-3">
                           <Label
                             label={field?.label}
                             required={field?.required}
@@ -1115,7 +1328,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                                   type={field?.type}
                                   className="form-control"
                                   placeholder={field?.placeholder}
-                                  autoComplete='off'
+                                  autoComplete="off"
                                   {...rField}
                                   value={totalDrCrAmountInWords()}
                                 />
@@ -1128,69 +1341,111 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                             </p>
                           )}
                         </div>
-                        :
-                        (field?.type === 'searchableDropdown')
-                          ?
-                          <div className='row mb-3'>
-                            <label
-                              className="col-form-label mt-0"
-                              htmlFor={field?.name}>
-                              {field?.label}
-                            </label>
+                      ) : field?.type === 'searchableDropdown' ? (
+                        <div className="row mb-3">
+                          <label
+                            className="col-form-label mt-0"
+                            htmlFor={field?.name}>
+                            {field?.label}
+                          </label>
 
-                            <AccReactSelectInputController
-                              control={control}
-                              options={_requisitionList}
-                              name="requisitionNo"
-                              onInputChange={setRequisitionNo}
+                          <AccReactSelectInputController
+                            control={control}
+                            options={_requisitionList}
+                            name="requisitionNo"
+                            onInputChange={setRequisitionNo}
+                          />
+                        </div>
+                      ) : field?.type === 'attachments' ? (
+                        <div className="row mb-3 ">
+                          <div className="col-xs-12 col-sm-4 col-md-3 col-lg-2">
+                            <Label
+                              label={field?.label}
+                              required={field?.required}
                             />
                           </div>
+                          <div className="col-xs-12 col-sm-8 col-md-9 col-lg-10">
+                            <CustomAttachment
+                              control={control}
+                              multiple={true}
+                              lenghtInfo={`(Width: 250px X Height: 250px)`}
+                              aspectRatioInfo={'100/100'}
+                              registerName={'files'}
+                              registerpath={(v) =>
+                                setValue(`files.path`, v?.path)
+                              }
+                            />
 
-                          : field?.type === 'attachments'
-                            ? <div className="row mb-3 ">
-                              <div className="col-xs-12 col-sm-4 col-md-3 col-lg-2">
-                                <Label
-                                  label={field?.label}
-                                  required={field?.required}
-                                />
-                              </div>
-                              <div className="col-xs-12 col-sm-8 col-md-9 col-lg-10">
-                                <CustomAttachment
-                                  control={control}
-                                  multiple={true}
-                                  lenghtInfo={`(Width: 250px X Height: 250px)`}
-                                  aspectRatioInfo={'100/100'}
-                                  registerName={'files'}
-                                  registerpath={(v) =>
-                                    setValue(`files.path`, v?.path)
-                                  }
-                                />
-
-                                {/* previews_files */}
-                                <PreviewFiles
-                                  deletedIds={deletedIds}
-                                  setDeletedIds={storeDeletedIds}
-                                  files={editItem?.voucherAttachments}
-                                />
-                              </div>
-                            </div>
-                            : <Fragment>
-                              <Label label={field?.label} required={field?.required} />
-                              <CommonInputFields
-                                // label={field?.label}
-                                errors={errors}
-                                type={field?.type}
-                                name={field?.name}
-                                control={control}
-                                {...(item?.name === 'generalInfo' && {
-                                  ...field,
-                                  label: ''
-                                })}
-                              />
-                            </Fragment>}
+                            {/* previews_files */}
+                            <PreviewFiles
+                              deletedIds={deletedIds}
+                              setDeletedIds={storeDeletedIds}
+                              files={editItem?.voucherAttachments}
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <Fragment>
+                          <Label
+                            label={field?.label}
+                            required={field?.required}
+                          />
+                          <CommonInputFields
+                            // label={field?.label}
+                            errors={errors}
+                            type={field?.type}
+                            name={field?.name}
+                            control={control}
+                            {...(item?.name === 'generalInfo' && {
+                              ...field,
+                              label: ''
+                            })}
+                          />
+                        </Fragment>
+                      )}
                     </Col>
                   ))}
                 </Row>
+              ) : item?.name === 'chequeInfo' ? (
+                <form>
+                  <Row key={item?.name}>
+                    {item?.fields?.map((field) => (
+                      <Fragment key={field?.name}>
+                        {field?.name === 'bankId' ||
+                        field?.name === 'bankBranchId' ||
+                        field?.name === 'banKAccountId' ? (
+                          <Col lg={6} md={12} xs={12} className="mb-3">
+                            <div className="row">
+                              <div className="col-12 col-lg-4 col-xl-4">
+                                <Label label={field?.label} required />
+                              </div>
+
+                              <div className="col-12 col-lg-8 col-xl-8">
+                                <AccReactSelectInputController
+                                  control={control}
+                                  options={field?.options}
+                                  name={field?.name}
+                                  // onInputChange={setTemplateId}
+                                />
+                              </div>
+                            </div>
+                          </Col>
+                        ) : (
+                          <Col lg={6} md={12} xs={12}>
+                            <CommonInputFields
+                              type={field?.type}
+                              name={field?.name}
+                              label={field?.label}
+                              errors={errors}
+                              control={control}
+                              {...field}
+                            />
+                          </Col>
+                        )}
+                      </Fragment>
+                    ))}
+                  </Row>
+                </form>
               ) : (
                 <Row>
                   {item?.fields?.map((field) => (
@@ -1214,9 +1469,9 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
                           filterDate: (date) =>
                             !transectiondate?.data?.weekendTransAllowed
                               ? isWeekend(
-                                date,
-                                transectiondate?.data?.weekends.split(',')
-                              )
+                                  date,
+                                  transectiondate?.data?.weekends.split(',')
+                                )
                               : true
                         })}
                       />
@@ -1232,17 +1487,15 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               type="button"
               className="btn btn-danger mt-2"
               onClick={fnClear}
-              disabled={isMutationLoading}
-            >
+              disabled={isMutationLoading}>
               {CLEAR}
             </button>
 
             <button
               type="button"
               onClick={gotoVoucherList}
-              className='btn btn-secondary mt-2'
-              disabled={isMutationLoading}
-            >
+              className="btn btn-secondary mt-2"
+              disabled={isMutationLoading}>
               Back
             </button>
 
@@ -1250,8 +1503,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
               type="submit"
               variant="primary"
               className="mt-2"
-              disabled={isMutationLoading}
-            >
+              disabled={isMutationLoading}>
               {editItem?.id ? UPDATE : SUBMIT}
             </Button>
           </div>
@@ -1271,3 +1523,4 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 }
 
 export default CreateVoucherEntry;
+

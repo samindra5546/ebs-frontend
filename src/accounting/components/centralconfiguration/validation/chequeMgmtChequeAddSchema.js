@@ -8,10 +8,10 @@ const chequeMgmtChequeAddSchema = yup
 
 export const chequeUpdateSchema = yup
   .object({
-    bankId: yup.string().min(1, 'Select Bank Status').required(),
-    chequeType: yup.string().min(1, 'Select Cheque Type').required(),
-    bankBranchId: yup.string().min(1, 'Select A Branch').required(),
-    banKAccountId: yup.string().min(1, 'Select An Account').required(),
+    bankId: yup.string().required('Please Select A Bank'),
+    chequeType: yup.string().required('Please Select Cheque Type'),
+    bankBranchId: yup.string().required('Please Select A Branch'),
+    banKAccountId: yup.string().required('Please Select An Account'),
     chequeNo: yup.string().trim().required('Cheque number is required'),
     passDate: yup.string().trim().required('Cheque pass date is required'),
     expireDate: yup.string().trim().required('Cheque expiry date is required'),
