@@ -280,7 +280,16 @@ const ChequeQueue = () => {
             <CommonModal show={isAction}>
               <div>
                 <div className="d-flex justify-content-between">
-                  <h3>Action</h3>
+                  <div>
+                    <h3>Action</h3>
+                    <p className="fs-4">
+                      (
+                      {editableItem?.transactionNo
+                        ? `Transaction: ${editableItem.transactionNo}`
+                        : ''}
+                      )
+                    </p>
+                  </div>
                   <div
                     onClick={modalClose}
                     className={styles.hoverEffectPointer}>
@@ -367,12 +376,16 @@ const ChequeQueue = () => {
             <CommonModal show={isUpdate} size={'lg'}>
               <div>
                 <div className="d-flex justify-content-between">
-                  <h3>
-                    Update{' '}
-                    {editableItem?.transactionNo
-                      ? `Transaction: ${editableItem.transactionNo}`
-                      : ''}
-                  </h3>
+                  <div>
+                    <h3>Update </h3>
+                    <p className="fs-4">
+                      (
+                      {editableItem?.transactionNo
+                        ? `Transaction: ${editableItem.transactionNo}`
+                        : ''}
+                      )
+                    </p>
+                  </div>
                   <div
                     onClick={modalClose}
                     className={styles.hoverEffectPointer}>
