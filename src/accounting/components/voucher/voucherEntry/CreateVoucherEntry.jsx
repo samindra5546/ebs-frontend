@@ -858,7 +858,7 @@ function CreateVoucherEntry({
           placeholder: 'Select Cheque Type',
           options: [
             { label: 'Receive', value: 1 },
-            { label: 'Pending', value: 2 }
+            { label: 'Payment', value: 2 }
           ],
           dataLabel: 'label',
           dataValue: 'value'
