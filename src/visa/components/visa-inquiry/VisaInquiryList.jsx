@@ -1,37 +1,35 @@
-import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { declineConfirmation } from '../../../tour/tour-utils/swal';
+import { declineConfirmation } from '../../../shared/utils/swal';
 import {
   BookingAction,
   DeclineAction,
   ResponseAction
-} from '../common/CustomVisaTableActions';
-import {
-  useVisaPatch,
-  useVisaPost,
-  useVisaQuery
-} from '../../visa-api/visaQueryClient';
+} from '../../../shared/components/table/CustomTableActions';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import useVisaUrlPagination from '../../hooks/useVisaUrlPagination';
-import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
 import {
   actionableStatusMapping,
   customerTypeMapping,
   statusMapping
 } from '../../../tour/components/common/CommonTypes';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePatchMutation
+} from '../../../shared/api/Mutations';
+import { CustomTable } from './../../../shared/components/table/CustomTable';
+import useUrlPagination from './../../../shared/hooks/useUrlPagination';
+import PageTitle from './../../../shared/components/Pagetitle';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
-  const { page, size, setPage, setSize, setPagination } =
-    useVisaUrlPagination();
-  const columnHelper = createColumnHelper();
+  const { page, size, setPage, setSize, setPagination } = useUrlPagination();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [visaInquiryId, setVisaInquiryId] = useState(null);
   const [isSearchOn, setIsSearchOn] = useState(false);
@@ -50,27 +48,36 @@ const VisaInquiryList = () => {
     mutate,
     data: allVisaInquiries,
     isLoading: visaInquiriesLoading
-  } = useVisaPost(`/visaInquiries/search?page=${page}&size=${size}`, {
-    isDisableToaster: true,
-    onSuccess: (data) => {
-      if (data?.data) {
-        const { content, ...rest } = data.data;
-        setPagination(rest);
-        if (isSearchOn) {
-          setIsModalOpen(false);
+  } = usePostMutation(
+    `/visaInquiries/search`,
+    {
+      isDisableToaster: true,
+      onSuccess: (data) => {
+        if (data?.data) {
+          const { content, ...rest } = data.data;
+          setPagination(rest);
+          if (isSearchOn) {
+            setIsModalOpen(false);
+          }
         }
       }
+    },
+    {
+      params: {
+        page,
+        size
+      }
     }
-  });
+  );
 
-  const { data: inquiryNumbers } = useVisaQuery(
+  const { data: inquiryNumbers } = useGetQuery(
     [searchState?.inquiryId],
     '/visaInquiries/inquiryNumbers/DropDown',
     { enabled: isModalOpen },
     { inquiryNumber: searchState.inquiryId }
   );
 
-  const { data: contactNames } = useVisaQuery(
+  const { data: contactNames } = useGetQuery(
     [searchState?.name],
     '/visaInquiries/contactNames/DropDown',
     {
@@ -80,12 +87,12 @@ const VisaInquiryList = () => {
     { contactName: searchState.name }
   );
 
-  const { data: modes } = useVisaQuery(
+  const { data: modes } = useGetQuery(
     ['modes'],
     '/countryWiseVisaService/visaMode/dropDown',
     { enabled: isModalOpen }
   );
-  const { data: countries } = useVisaQuery(
+  const { data: countries } = useGetQuery(
     [searchState?.country],
     '/visaInquiries/countryNames/DropDown',
     { enabled: isModalOpen },
@@ -222,8 +229,8 @@ const VisaInquiryList = () => {
   };
 
   //decline mutate
-  const { mutate: visaInquiryDeclineMutate } = useVisaPatch(
-    `visaInquiries/${visaInquiryId}/decline`,
+  const { mutate: visaInquiryDeclineMutate } = usePatchMutation(
+    `visaInquiries/decline/${visaInquiryId}`,
     {
       onSuccess: () => {
         Swal.fire('Declined!', `Visa Inquiry has been declined.`, 'success');
@@ -237,7 +244,7 @@ const VisaInquiryList = () => {
       declineConfirmation().then((result) => {
         if (result.isConfirmed) {
           setVisaInquiryId(visaInquiryId);
-          visaInquiryDeclineMutate();
+          visaInquiryDeclineMutate(visaInquiryId);
         }
       });
     }
@@ -252,7 +259,7 @@ const VisaInquiryList = () => {
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
             onCLick={() =>
-              navigate('/visa-booking', {
+              navigate('/visa-booking-list/create', {
                 state: {
                   inquiryId: row?.original?.id,
                   inquiryNumber: row?.original?.inquiryNumber
@@ -280,8 +287,9 @@ const VisaInquiryList = () => {
       </>
     ) : null;
   };
-  const VisaInquiryColumns = [
-    columnHelper.accessor('tagIdentifier', {
+  const columnsData = [
+    {
+      key: 'tagIdentifier',
       header: () => <span>Personal Info</span>,
       accessorFn: (row) => `${row?.name} ${row?.email}`,
 
@@ -297,8 +305,9 @@ const VisaInquiryList = () => {
           </div>
         );
       }
-    }),
-    columnHelper.accessor('dateOfInquiry', {
+    },
+    {
+      key: 'dateOfInquiry',
       header: () => <span>Date of Inquiry</span>,
       cell: (p) => (
         <div
@@ -307,25 +316,21 @@ const VisaInquiryList = () => {
           {p.getValue()}
         </div>
       )
-    }),
-    columnHelper.accessor('inquiryNumber', {
-      header: () => <span>Request ID</span>
-    }),
-    columnHelper.accessor('mobileNumber', {
-      header: () => <span>Mobile</span>
-    }),
-    columnHelper.accessor('country', {
-      header: () => <span>Country</span>
-    }),
-    columnHelper.accessor('departureDate', {
+    },
+    { key: 'inquiryNumber', header: () => <span>Request ID</span> },
+    { key: 'mobileNumber', header: () => <span>Mobile</span> },
+    { key: 'country', header: () => <span>Country</span> },
+    {
+      key: 'departureDate',
       header: () => <span>Preferred Journey Date</span>,
       cell: (p) => (
         <div className="text-break d-flex gap-1 justify-content-center">
           {p.getValue()}
         </div>
       )
-    }),
-    columnHelper.accessor('noOfTravellers', {
+    },
+    {
+      key: 'noOfTravellers',
       header: () => <span>Number of Travelers</span>,
       cell: ({ row }) => {
         return (
@@ -334,11 +339,10 @@ const VisaInquiryList = () => {
           </div>
         );
       }
-    }),
-    columnHelper.accessor('remarks', {
-      header: () => <span>Remarks</span>
-    }),
-    columnHelper.accessor('visaType', {
+    },
+    { key: 'remarks', header: () => <span>Remarks</span> },
+    {
+      key: 'visaType',
       header: () => <span>Service Type</span>,
       cell: ({ row }) => {
         return (
@@ -347,11 +351,10 @@ const VisaInquiryList = () => {
           </div>
         );
       }
-    }),
-    columnHelper.accessor('visaModeName', {
-      header: () => <span>Visa Mode</span>
-    }),
-    columnHelper.accessor('nextReminderDate', {
+    },
+    { key: 'visaModeName', header: () => <span>Visa Mode</span> },
+    {
+      key: 'nextReminderDate',
       header: () => <span>Next Reminder Date</span>,
       cell: (p) => (
         <div
@@ -360,8 +363,9 @@ const VisaInquiryList = () => {
           {p.getValue()}
         </div>
       )
-    }),
-    columnHelper.accessor('customerTypes', {
+    },
+    {
+      key: 'customerTypes',
       header: () => <span>Customer Type</span>,
       cell: ({ row }) => {
         return (
@@ -370,8 +374,10 @@ const VisaInquiryList = () => {
           </div>
         );
       }
-    }),
-    columnHelper.accessor('inquiryStatus', {
+    },
+
+    {
+      key: 'inquiryStatus',
       header: () => <span>Status</span>,
       cell: ({ row }) => {
         return (
@@ -380,13 +386,16 @@ const VisaInquiryList = () => {
           </div>
         );
       }
-    }),
+    },
 
-    columnHelper.accessor('id', {
+    {
+      key: 'id',
       header: () => <span>Action</span>,
       cell: ({ row }) => visaInquiryActionFn(row)
-    })
+    }
   ];
+
+  const { columnData  : visaInquiryColumn} = useTableColumn({ columnsData });
 
   return (
     <Fragment>
@@ -405,7 +414,7 @@ const VisaInquiryList = () => {
         errors={errors}
       />
 
-      <TourPageTitle
+      <PageTitle
         activeMenu="Visa Inquiry List"
         motherMenu="Visa Service"
         pageContent="Visa Inquiry List"
@@ -420,9 +429,10 @@ const VisaInquiryList = () => {
         </Button>
       </div>
       {!visaInquiriesLoading && (
-        <CustomVisaTableClient
-          columns={VisaInquiryColumns}
-          data={allVisaInquiries?.data?.content || []}
+        <CustomTable
+          isLoading={visaInquiriesLoading}
+          columns={visaInquiryColumn}
+          data={allVisaInquiries?.data?.content}
           title="Visa Inquiry List"
           serverPagination
         />

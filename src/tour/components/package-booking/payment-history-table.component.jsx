@@ -1,7 +1,7 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import React from 'react';
-import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import { dateFormatter } from '../../tour-utils/dateFormatter';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 
 export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
   const columnHelper = createColumnHelper();
@@ -51,7 +51,7 @@ export const PaymentHistoryTable = ({ tableData, setRowID = () => {} }) => {
   ];
 
   return (
-    <CustomTourTableClient
+    <CustomTable
       columns={PaymentHistoryColumns}
       data={tableData}
       title="Payment History List"

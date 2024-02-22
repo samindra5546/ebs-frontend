@@ -1,14 +1,13 @@
 import React, { Fragment, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
 import RichTextEditor from '../../../flight/components/Common/RichTextEditor';
 import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
 import EmailTemplateTable from '../../../flight/components/Configuration/EmailTemplate/EmailTemplateTable';
-import TourPageTitle from '../common/TourPageTitle';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 import flightAPI from '../../../flight/helpers/flightAPI';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import PageTitle from '../../../shared/components/Pagetitle';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 
 const MailSetup = () => {
   const searchRef = useRef(null);
@@ -17,7 +16,7 @@ const MailSetup = () => {
   const [editorData, setEditorData] = useState('');
   const [mailFormatVal, setMailFormatVal] = useState('');
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useTourUrlPagination();
+    useUrlPagination();
   const [emailTemplateUpdate, setEmailTemplateUpdate] = useState('');
   const [isFormVisible, setShowForm] = useState(true);
 
@@ -76,9 +75,8 @@ const MailSetup = () => {
     reset,
     clearErrors,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(validationSchema)
+  } = useHookForm({
+    schema: validationSchema
   });
 
   // Add Mutation
@@ -176,7 +174,7 @@ const MailSetup = () => {
 
   return (
     <Fragment>
-      <TourPageTitle activeMenu="Mail Setup" motherMenu="Policy" />
+      <PageTitle activeMenu="Mail Setup" motherMenu="Policy" />
       <p className="h3 mb-3">Mail Setup</p>
       <div className="row">
         {isFormVisible ? (

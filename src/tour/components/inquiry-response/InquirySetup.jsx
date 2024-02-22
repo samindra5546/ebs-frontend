@@ -1,21 +1,17 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import TourPageTitle from '../common/TourPageTitle';
-import formatDate from '../common/dateFormatter';
-import CustomDatePicker from '../hook-form-components/CustomDatePicker';
 import InquiryHistoryListComponent from './InquiryHistoryListComponent';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { CustomDatePicker } from '../../../shared/hook-form-components';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
@@ -58,7 +54,7 @@ const InquirySetup = () => {
 
   //pagination
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useTourUrlPagination();
+    useUrlPagination();
 
   //location create schema
   const inquiryResponseSchema = yup
@@ -91,9 +87,9 @@ const InquirySetup = () => {
     control,
     watch,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(inquiryResponseSchema)
+  } = useHookForm({
+ 
+    schema: inquiryResponseSchema,
     // defaultValues: initialFormData,
   });
 
@@ -102,7 +98,7 @@ const InquirySetup = () => {
     isLoading: allLocationLoading,
     refetch: inquiryRefetch,
     data: allInquiryIdList
-  } = useTourQuery(
+  } = useGetQuery(
     [`inquiry_list + ${inquiryNumber}`],
     `/tourInquiryResponses/inquiryNumber/list?inquiryNumber=${inquiryNumber}`
   );
@@ -123,7 +119,7 @@ const InquirySetup = () => {
     isLoading: inquiryResponseLoading,
     refetch: inquiryResponseRefetch,
     data: inquiryResponseByIdData
-  } = useTourQuery(
+  } = useGetQuery(
     ['inquiryResponseById', selectedInquiryId],
     `/tourInquiryResponses/tourInquiry?id=${selectedInquiryId}`,
 
@@ -143,7 +139,7 @@ const InquirySetup = () => {
     isLoading: inquiryHistoryListLoading,
     refetch: responseHistoryRefetch,
     data: inquiryHistoryListById
-  } = useTourQuery(
+  } = useGetQuery(
     ['inquiryHistoryListById', selectedInquiryId, page, size],
     `/tourInquiryResponses/inquiryId?inquiryId=${selectedInquiryId}`,
     {
@@ -153,7 +149,7 @@ const InquirySetup = () => {
 
   //submit response
   const { mutate: inquiryResponseAdd, isLoading: inquiryResponseAddLoading } =
-    useTourPost('/tourInquiryResponses', {
+    usePostMutation('/tourInquiryResponses', {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');
@@ -169,7 +165,7 @@ const InquirySetup = () => {
 
   // updtae 1sr row history data
   const { mutate: responseUpdate, isLoading: responseUpdateLoading } =
-    useTourPut(`/tourInquiryResponses/inquiryResponse/${latestResponseRow}`, {
+    usePutMutation(`/tourInquiryResponses/inquiryResponse/${latestResponseRow}`, {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');
@@ -213,7 +209,7 @@ const InquirySetup = () => {
 
   return (
     <>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Package Inquiry Response'}
         motherMenu="Package"
         pageContent="Inquiry Setup"
@@ -238,8 +234,8 @@ const InquirySetup = () => {
                         urlPath === 'generalInquiry'
                           ? '/general-inquiry'
                           : urlPath === 'tourPackageInquiry'
-                          ? '/tour-package-inquiry'
-                          : '/inquiry-response'
+                            ? '/tour-package-inquiry'
+                            : '/inquiry-response'
                       }
                       type="list"
                     />
@@ -379,7 +375,7 @@ const InquirySetup = () => {
                                       type="text"
                                       placeholder="Enter description"
                                       {...register('dateOfInquiry')}>
-                                      {formatDate(
+                                      {dateFormatter(
                                         inquiryResponseByIdData?.dateOfInquiry
                                       )}
                                     </p>
@@ -401,7 +397,7 @@ const InquirySetup = () => {
                                     <p
                                       type="text"
                                       placeholder="Enter description">
-                                      {formatDate(
+                                      {dateFormatter(
                                         inquiryResponseByIdData?.responseDate
                                       )}
                                     </p>

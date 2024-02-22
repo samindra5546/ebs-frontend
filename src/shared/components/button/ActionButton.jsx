@@ -7,6 +7,16 @@ const ACTION_BTN_INIT_DATA = {
     iconClass: 'fas fa-pencil-alt',
     btnClass: 'btn-primary'
   },
+  cancel: {
+    label: 'Cancel',
+    iconClass: 'fas fa-ban',
+    btnClass: 'btn-danger'
+  },
+  update: {
+    label: 'Status Update',
+    iconClass: 'fas fa-sliders',
+    btnClass: 'btn-info'
+  },
   response: {
     label: 'Response',
     iconClass: 'fa-solid fa-reply',
@@ -75,4 +85,3 @@ const ActionButton = ({
 };
 
 export default ActionButton;
-

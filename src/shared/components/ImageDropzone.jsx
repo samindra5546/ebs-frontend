@@ -3,7 +3,7 @@ import Dropzone from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 import { sizeOfFile } from '../utils/helperUtils';
 
-export const ImageDropzone = ({
+const ImageDropzone = ({
   control,
   lenghtInfo,
   widthInfo,
@@ -97,3 +97,5 @@ export const ImageDropzone = ({
     />
   );
 };
+
+export default ImageDropzone
