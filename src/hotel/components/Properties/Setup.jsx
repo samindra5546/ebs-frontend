@@ -8,20 +8,22 @@ import { DashboardComp, FacilitiesSetupComp } from '.';
 import { CustomAdvanceSelect } from '../../../shared/hook-form-components';
 import { useForm } from 'react-hook-form';
 import { PolicySetup } from './PolicySetup';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 const Setup = () => {
   const [activeTab, setActiveTab] = useState('general');
   const [isEditMode, setIsEditMode] = useState(false);
-  const [properties, setProperties] = useState([
-    {
-      label: 'Inter Continental Dhaka',
-      value: 'interContinentalDhaka'
-    }
-  ]);
+  const [properties, setProperties] = useState([]);
 
   const defaultValues = {
     hotelName: properties[0]
   };
+
+  const { data } = useGetQuery(['propertiesData'], '/property/dropdown', {
+    onSuccess: (res) => {
+      setProperties(res);
+    }
+  });
 
   const {
     handleSubmit,

@@ -3,16 +3,14 @@ import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
-import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import CustomDatePicker from '../../../tour/components/hook-form-components/CustomDatePicker';
-import CustomSearchable from '../../../tour/components/hook-form-components/CustomSearchable';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
 import {
   CustomAmountInput,
   CustomInput,
   CustomSelect
-} from '../../../tour/components/hook-form-components/index';
-import { useDebounce } from '../../../tour/hooks/useDebounce';
+} from '../../../shared/hook-form-components';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
 import VisaBookingPaymentTabBody from './payment-tab-body';
 import { visaBookingSchema } from './schema';
 import TravelerInformation from './traveler-information';
@@ -22,6 +20,7 @@ import {
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 const VisaBookingSetup = () => {
   const { state } = useLocation();
@@ -472,13 +471,10 @@ const VisaBookingSetup = () => {
 
   return (
     <Fragment>
-      <TourPageTitle
-        activeMenu="Visa Service Booking"
-        motherMenu="Visa Service"
-      />
+      <PageTitle activeMenu="Visa Service Booking" motherMenu="Visa Service" />
       <div className="d-flex justify-content-between align-items-center">
         <h2>Visa Service Booking</h2>
-        <CreateOrBackToList path="/visa-booking-list" title="Back to List" />
+        <CreateOrBackToList path="/visa-booking-list" type={'list'} />
       </div>
 
       <form className="form-validate" onSubmit={handleSubmit(onSubmit)}>
@@ -491,7 +487,7 @@ const VisaBookingSetup = () => {
               <div className="card-body">
                 <div className="row justify-content-lg-between">
                   <div className="col-lg-6">
-                    <CustomSearchable
+                    <CustomSelect
                       control={control}
                       name="inquiryNumber"
                       label="Request ID"
@@ -937,4 +933,3 @@ const VisaBookingSetup = () => {
 };
 
 export default VisaBookingSetup;
-

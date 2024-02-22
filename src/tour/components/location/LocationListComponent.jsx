@@ -1,21 +1,19 @@
-import React, { Fragment, useEffect } from 'react';
-import { createColumnHelper } from '@tanstack/react-table';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
+import React, { Fragment } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useGetQuery } from '../../../shared/api/Mutations';
 import {
   ActiveInactive,
   CreateOrBackToList,
   DeleteAction,
-  EditAction
-} from '../common/CustomTourTableActions';
-import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import TourPageTitle from '../common/TourPageTitle';
-import { useNavigate } from 'react-router-dom';
-import TableCellLargeText from '../common/TableCellLargeText';
+  EditAction,
+  TableCellLargeText
+} from '../../../shared/components/table/CustomTableActions';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const LocationListComponent = () => {
-  const columnHelper = createColumnHelper();
-
-  const { data, isLoading, refetch } = useTourQuery(
+  const { data, isLoading, refetch } = useGetQuery(
     ['location-list'],
     `/locations`
   );
@@ -28,7 +26,7 @@ const LocationListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/location', {
+              navigate('/location-list/create', {
                 state: row?.original
               });
             }}
@@ -45,66 +43,50 @@ const LocationListComponent = () => {
     );
   };
 
-  const LocationColumns = [
-    columnHelper.accessor('locationName', {
-      header: () => <span>Location Name</span>
-    }),
-    columnHelper.accessor('country.name', {
-      header: () => <span>Country</span>
-    }),
-    columnHelper.accessor('city.cityName', {
-      header: () => <span>City</span>
-    }),
-    columnHelper.accessor('description', {
+  const columnsData = [
+    { key: 'locationName', header: () => <span>Location Name</span> },
+    { key: 'country.name', header: () => <span>Country</span> },
+    { key: 'city.cityName', header: () => <span>City</span> },
+    {
+      key: 'description',
       header: () => <span>Description</span>,
       cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
-    }),
-    columnHelper.accessor('latitude', {
-      header: () => <span>Latitude</span>
-    }),
-    columnHelper.accessor('longitude', {
-      header: () => <span>Longitude</span>
-    }),
-    columnHelper.accessor('weather', {
+    },
+    { key: 'latitude', header: () => <span>Latitude</span> },
+    { key: 'longitude', header: () => <span>Longitude</span> },
+    {
+      key: 'weather',
       header: () => <span>Weather Information</span>,
       cell: (props) => <TableCellLargeText cellValue={props.getValue()} />
-    }),
-    columnHelper.accessor('localCurrency', {
-      header: () => <span>Local Currency</span>
-    }),
-    columnHelper.accessor('localLanguage', {
-      header: () => <span>Local Language</span>
-    }),
-    columnHelper.accessor('isActive', {
+    },
+    { key: 'localCurrency', header: () => <span>Local Currency</span> },
+    { key: 'localLanguage', header: () => <span>Local Language</span> },
+    {
+      key: 'isActive',
       header: () => <span>Status</span>,
       cell: (props) => <ActiveInactive props={props} />
-    }),
-    columnHelper.accessor('id', {
-      header: () => <span>Action</span>,
-      cell: locationActionFn
-    })
+    },
+    { key: 'id', header: () => <span>Action</span>, cell: locationActionFn }
   ];
 
-  useEffect(() => {
-    refetch();
-  }, []);
+  const { columnData: tourLocationColumn } = useTableColumn({ columnsData });
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Location List'}
         motherMenu="Location"
         pageContent={'Location List : Location'}
       />
-      <CreateOrBackToList path="/location" title="Create" refetch={refetch} />
-      {!isLoading && (
-        <CustomTourTableClient
-          columns={LocationColumns}
-          data={data}
-          title="Location List"
-          refetch={refetch}
-        />
-      )}
+
+      <CreateOrBackToList path="/location-list/create" type={'create'} refetch={refetch} />
+
+      <CustomTable
+        isLoading={isLoading}
+        columns={tourLocationColumn}
+        data={data}
+        title="Location List"
+      />
     </Fragment>
   );
 };

@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import Dropzone from 'react-dropzone';
 import { Controller } from 'react-hook-form';
-import { sizeOfFile } from '../../tour-utils/helperUtils';
+import { sizeOfFile } from '../../../shared/utils/helperUtils';
 
 const LocationImageDropzone = ({
   control,

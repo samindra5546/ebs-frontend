@@ -10,6 +10,11 @@ import { Fragment, useState } from 'react';
 import Swal from 'sweetalert2';
 import MailConfig from '../../../tour/components/common/mail-config.component';
 import { cancelConfirmation } from '../../../tour/tour-utils/swal';
+import {
+  CancelAction,
+  EditAction,
+  UpdateAction
+} from '../../../shared/components/table/CustomTableActions';
 
 const columnHelper = createColumnHelper();
 
@@ -59,31 +64,25 @@ const VisaBookingActionColumn = (props) => {
   return (
     <Fragment>
       <div className="d-flex gap-2">
-        <span
-          style={{ cursor: 'pointer' }}
-          onClick={() => {
-            navigate('/visa-booking', {
+        <EditAction
+          onCLick={() => {
+            navigate('/visa-booking-list/create', {
               state: {
                 bookingId: props.getValue()
               }
             });
-          }}>
-          <u>Edit</u>
-        </span>
-        <span style={{ cursor: 'pointer' }} onClick={() => handleCancel({})}>
-          <u>Cancel</u>
-        </span>
-        <span
-          style={{ cursor: 'pointer' }}
-          onClick={() =>
+          }}
+        />
+        <CancelAction onCLick={() => handleCancel({})} />
+        <UpdateAction
+          onCLick={() => {
             navigate('/traveller-status', {
               state: {
                 inquiryNumber: props?.row?.getValue('inquiryNumber')
               }
-            })
-          }>
-          <u>Status Update</u>
-        </span>
+            });
+          }}
+        />
       </div>
       {showCancellationMailModal && (
         <MailConfig

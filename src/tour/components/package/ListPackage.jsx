@@ -60,7 +60,7 @@ const ListPackage = () => {
         </div>
       </div>
 
-      <CreateOrBackToList path="/package" title="Create" />
+      <CreateOrBackToList path="/package-list/create" title="Create" />
 
       {!isLoading && (
         <CustomTourTableClient

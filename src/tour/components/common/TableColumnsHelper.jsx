@@ -52,7 +52,7 @@ const actionCell = (props) => {
     <div
       className="d-flex gap-1 justify-content-center "
       onClick={() => {
-        navigate('/package', {
+        navigate('/package-list/create', {
           state: {
             packageId: props.getValue()
           }

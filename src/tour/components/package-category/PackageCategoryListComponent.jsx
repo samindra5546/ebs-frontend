@@ -1,28 +1,29 @@
-import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { useTourDelete, useTourQuery } from '../../tour-api/tourQueryClient';
-import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import TourPageTitle from '../common/TourPageTitle';
-import { DeleteAction, EditAction } from '../common/CustomTourTableActions';
-import { deleteConfirmation } from '../../tour-utils/swal';
-import TableCellLargeText from '../common/TableCellLargeText';
+import { useDeleteMutation, useGetQuery } from '../../../shared/api/Mutations';
+import { deleteConfirmation } from '../../../shared/utils/swal';
+import {
+  DeleteAction,
+  EditAction,
+  TableCellLargeText
+} from '../../../shared/components/table/CustomTableActions';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const PackageCategoryListComponent = () => {
   const navigate = useNavigate();
-  const columnHelper = createColumnHelper();
 
-  const { data, refetch } = useTourQuery(
+  const { data, isLoading, refetch } = useGetQuery(
     ['package_category_list'],
     `/packageCategories`
   );
 
   const packageCategoryActionFn = (tableInstance) => {
     const navigate = useNavigate();
-    const { mutate: deleteMutate, isLoading: deleteLoading } = useTourDelete(
-      `/packageCategories`,
-      {
+    const { mutate: deleteMutate, isLoading: deleteLoading } =
+      useDeleteMutation(`/packageCategories`, {
         onSuccess: () => {
           Swal.fire(
             'Deleted!',
@@ -34,8 +35,7 @@ const PackageCategoryListComponent = () => {
         onError: (response) => {
           Swal.fire('Error', response.response.data.message, 'error');
         }
-      }
-    );
+      });
 
     const deleteHandler = (id) => {
       if (id) {
@@ -52,7 +52,7 @@ const PackageCategoryListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/package-category', {
+              navigate('/package-category-list/create', {
                 state: tableInstance?.row?.original
               });
             }}
@@ -69,23 +69,24 @@ const PackageCategoryListComponent = () => {
     );
   };
 
-  const PackageCategoryColumns = [
-    columnHelper.accessor('categoryName', {
-      header: () => <span>Category Name</span>
-    }),
-    columnHelper.accessor('description', {
+  const columnsData = [
+    { key: 'categoryName', header: () => <span>Category Name</span> },
+    {
+      key: 'description',
       header: () => <span>Category Description</span>,
       cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
-    }),
-    columnHelper.accessor('iconPath', {
+    },
+    {
+      key: 'iconPath',
       header: () => <span>Icon</span>,
       cell: (props) => (
         <>
           <img src={props.getValue()} alt="image" width={25} height={25} />
         </>
       )
-    }),
-    columnHelper.accessor('isApplicableForHajjUmrah', {
+    },
+    {
+      key: 'isApplicableForHajjUmrah',
       header: () => <span>Is Hajj/Umrah</span>,
       cell: (props) => (
         <>
@@ -100,8 +101,9 @@ const PackageCategoryListComponent = () => {
           )}
         </>
       )
-    }),
-    columnHelper.accessor('isActive', {
+    },
+    {
+      key: 'isActive',
       header: () => <span>Status</span>,
       cell: (props) => (
         <>
@@ -116,16 +118,21 @@ const PackageCategoryListComponent = () => {
           )}
         </>
       )
-    }),
-    columnHelper.accessor('id', {
+    },
+    {
+      key: 'id',
       header: () => <span>Actions</span>,
       cell: packageCategoryActionFn
-    })
+    }
   ];
+
+  const { columnData: packageCategoryColumn } = useTableColumn({
+    columnsData
+  });
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Package Category List'}
         motherMenu="Package Category"
         pageContent={'Package Category List : Package Category'}
@@ -134,13 +141,14 @@ const PackageCategoryListComponent = () => {
       <div className="d-flex justify-content-end mb-4">
         <button
           className="btn btn-secondary"
-          onClick={() => navigate('/package-category')}>
+          onClick={() => navigate('/package-category-list/create')}>
           {'Create'}
         </button>
       </div>
 
-      <CustomTourTableClient
-        columns={PackageCategoryColumns}
+      <CustomTable
+        isLoading={isLoading}
+        columns={packageCategoryColumn}
         data={data}
         title="Package Category List"
       />

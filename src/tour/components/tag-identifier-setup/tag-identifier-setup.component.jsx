@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { useTourPost, useTourQuery } from '../../tour-api/tourQueryClient';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 import { TransferTable } from '../common/transfer-table/transfer-table.component';
 
 export const TagIdentifierSetup = () => {
   const [tagIdentifiers, setTagIdentifiers] = useState([]);
   const [selectedTagIdentifierId, setSelectedTagIdentifierId] = useState(null);
 
-  const { data: dataLocations, isLoading: isFirstTableLoading } = useTourQuery(
+  const { data: dataLocations, isLoading: isFirstTableLoading } = useGetQuery(
     ['location-dropdown-data'],
     `/locations/locationDropdown`
   );
@@ -15,7 +15,7 @@ export const TagIdentifierSetup = () => {
     data: dataTagSortedLocations,
     isSuccess: isTagSortedLocationsFetchSuccess,
     isLoading: isTagSortedLocationsLoading
-  } = useTourQuery(
+  } = useGetQuery(
     ['location-tag-sort-data'],
     `/tagIdentifiers/locationTagSorts`,
     {
@@ -39,7 +39,9 @@ export const TagIdentifierSetup = () => {
     }
   );
 
-  const { mutate, isLoading } = useTourPost(`/tagIdentifiers/locationTagSorts`);
+  const { mutate, isLoading } = usePostMutation(
+    `/tagIdentifiers/locationTagSorts`
+  );
 
   const handleSubmit = (resultList = []) => {
     const payload = {

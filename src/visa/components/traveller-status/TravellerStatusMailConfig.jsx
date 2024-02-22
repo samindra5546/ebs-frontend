@@ -1,11 +1,10 @@
 import React, { useEffect } from 'react';
 import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller } from 'react-hook-form';
 import CreatableSelect from 'react-select/creatable';
 import AppMarkDownEditor from '../../../flight/components/Common/FormComponents/AppMarkDownEditor';
-import {useVisaPost} from "../../visa-api/visaQueryClient";
+import useHookForm from '../../../shared/hooks/useHookForm';
+import { usePostMutation } from '../../../shared/api/Mutations';
 
 const schemaMail = yup.object().shape({
 	toMailAddress: yup.array().min(1, 'At least one receiver email address is required'),
@@ -19,14 +18,14 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 		control,
 		handleSubmit,
 		setValue
-	} = useForm({
+	} = useHookForm({
 		defaultValues: {
 			toMailAddress: [],
 			ccMail: [],
 			subject: '',
 			mailBody: ''
 		},
-		resolver: yupResolver(schemaMail)
+		schema: schemaMail
 	});
 
 	const setFormValues = (data) => {
@@ -53,7 +52,7 @@ const TravellerStatusMailConfig = ({ mailData }) => {
 		setFormValues(mailData);
 	}, [mailData]);
 
-	const { mutate: tsSendMailMutate, isLoading: sendMailLoading } = useVisaPost(`/email/sendmail`);
+	const { mutate: tsSendMailMutate, isLoading: sendMailLoading } = usePostMutation(`/email/sendmail`);
 
 	const handleEmailSend = (data) => {
 		const formData = new FormData();

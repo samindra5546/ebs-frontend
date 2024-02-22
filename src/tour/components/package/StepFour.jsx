@@ -1,23 +1,22 @@
-import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import FormLabel from '../common/FormLabel';
-import {
-  CustomEditor,
-  CustomInput,
-  CustomSelect
-} from '../hook-form-components/index';
-import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller } from 'react-hook-form';
 import * as yup from 'yup';
 import { configs } from '../../tour-configs/config';
-import CustomAmountInput from '../hook-form-components/CustomAmountInput';
-import { numberFormat } from '../../tour-utils/numberFormat';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutFormData
+} from '../../../shared/api/Mutations';
+import FormLabel from '../../../shared/components/FormLabel';
+import {
+  CustomAmountInput,
+  CustomEditor,
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components/index';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 const dateFormat = 'YYYY-MM-DD';
 
@@ -31,24 +30,27 @@ const StepFour = ({
   setRuntimeBackup,
   childPolicyData
 }) => {
-  const { mutate: submitForm, isLoading } = useTourPost('/tourPackages', {
+  const { mutate: submitForm, isLoading } = usePostMutation('/tourPackages', {
     onSuccess: (data) => {
       handleFormSubmission(data);
     }
   });
 
-  const { data: dataRefundPolicyList } = useTourQuery(
+  const { data: dataRefundPolicyList } = useGetQuery(
     ['refund_policies'],
     `/refundPolicies/dropdown`
   );
 
-  const { data: dataGeneralPolicy } = useTourQuery(
+  const { data: dataGeneralPolicy } = useGetQuery(
     ['general_policy'],
     `/generalPolicies`
   );
 
-  const { mutate: updateForm } = useTourPut(`/tourPackages/${packageId}`, {
-    onSuccess: (data) => handleFormSubmission(data)
+  const { mutate: updateForm } = usePutFormData({
+    apiEndPoint: `/tourPackages/${packageId}`,
+    options: {
+      onSuccess: (data) => handleFormSubmission(data)
+    }
   });
 
   const { stepFour: stepFourDefaultData } = formData;
@@ -144,9 +146,8 @@ const StepFour = ({
     trigger,
     watch,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(stepFourSchema),
+  } = useHookForm({
+    schema: stepFourSchema,
     defaultValues: runtimeBackup.stepFour
       ? runtimeBackup.stepFour
       : stepFourDefaultData
@@ -686,8 +687,8 @@ const StepFour = ({
                   discount
                     ? calcValue.discountPrice.toFixed(2)
                     : currentMarkUp
-                    ? calcValue?.salePrice.toFixed(2)
-                    : calcValue.netPrice.toFixed(2)
+                      ? calcValue?.salePrice.toFixed(2)
+                      : calcValue.netPrice.toFixed(2)
                 }
                 label="Discounted Package Sales Price (Per Person in Web) :"
                 name="salePrice"
@@ -726,4 +727,3 @@ const StepFour = ({
 };
 
 export default StepFour;
-

@@ -1,12 +1,5 @@
-import React, { Fragment } from 'react';
 import RefundPolicyListComponent from '../components/refund-policy/RefundPolicyListComponent';
 
-const RefundPolicyList = () => {
-  return (
-    <Fragment>
-      <RefundPolicyListComponent />
-    </Fragment>
-  );
-};
+const RefundPolicyList = () => <RefundPolicyListComponent />;
 
 export default RefundPolicyList;

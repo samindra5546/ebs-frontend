@@ -1,19 +1,15 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
 import DatePicker from 'react-datepicker';
-import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import { Controller, useFieldArray } from 'react-hook-form';
 import Select from 'react-select';
 import * as yup from 'yup';
-import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import TourPageTitle from '../common/TourPageTitle';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
 import { childAgesList } from '../package-booking/staticData/staticData';
 import { TourSmallCounter } from '../package-booking/tour-small-counter.component';
+import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 export const PackageInquirySetup = () => {
   const inputFormRef = useRef(null);
@@ -145,9 +141,8 @@ export const PackageInquirySetup = () => {
     control,
     watch,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(piSchema),
+  } = useHookForm({
+    schema: piSchema,
     defaultValues: initialFormValues
   });
 
@@ -160,7 +155,7 @@ export const PackageInquirySetup = () => {
     control: control
   });
 
-  const { mutate: piCreateMutation } = useTourPost(`/packageInquiries`, {
+  const { mutate: piCreateMutation } = usePostMutation(`/packageInquiries`, {
     onSuccess: (response) => {
       setNonInputVariables(nonInputVariablesInitial);
       setShowZeroTravelerError(false);
@@ -171,7 +166,7 @@ export const PackageInquirySetup = () => {
     }
   });
 
-  const { mutate: piUpdateMutate } = useTourPut(
+  const { mutate: piUpdateMutate } = usePutMutation(
     `/packageInquiries/${savedInquiryId}`,
     {
       onSuccess: (response) => {
@@ -207,7 +202,7 @@ export const PackageInquirySetup = () => {
     }
   };
 
-  const { data: packageList } = useTourQuery(
+  const { data: packageList } = useGetQuery(
     ['package_search_list'],
     `/tourPackages/packagesForInquiry`
   );
@@ -265,7 +260,7 @@ export const PackageInquirySetup = () => {
     <Fragment>
       <div ref={inputFormRef} />
 
-      <TourPageTitle
+      <PageTitle
         activeMenu="Package Inquiry"
         motherMenu="Package"
         pageContent="Package Inquiry"

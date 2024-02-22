@@ -1,7 +1,7 @@
 import React from 'react';
 import { useFieldArray } from 'react-hook-form';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
 import LocationImageTableRows from './LocationImageTableRows';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 const LocationImageTable = ({
   control,
@@ -23,7 +23,7 @@ const LocationImageTable = ({
     isLoading: allImagePositionsLoading,
     data: allImagePosition = [],
     refetch
-  } = useTourQuery(
+  } = useGetQuery(
     [`/locations/position/dropDown`],
     `/locations/position/dropDown`
   );
