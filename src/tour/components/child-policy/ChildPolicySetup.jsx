@@ -1,19 +1,20 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
+import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import * as yup from 'yup';
 import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import { CreateOrBackToList } from '../common/CustomTourTableActions';
-import FormLabel from '../common/FormLabel';
-import TourPageTitle from '../common/TourPageTitle';
-import CustomInput from '../hook-form-components/CustomInput';
-import CustomSelect from '../hook-form-components/CustomSelect';
-import MyJoditEditor from '../hook-form-components/MyJoditEditor';
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import FormLabel from '../../../shared/components/FormLabel';
+import {
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components';
 
 export const ChildPolicySetup = () => {
   const { state } = useLocation();
@@ -25,7 +26,7 @@ export const ChildPolicySetup = () => {
   const [cpEditorData, setCpEditorData] = useState('');
   const [isFeeApplicable, setIsFeeApplicable] = useState(true);
 
-  const { data: policyTypes } = useTourQuery(
+  const { data: policyTypes } = useGetQuery(
     'policyTypes',
     `/childPolicies/policyTypes`,
     {
@@ -69,7 +70,7 @@ export const ChildPolicySetup = () => {
     })
     .required();
 
-  const { mutate: cpAddMutate, isLoading: cpLoading } = useTourPost(
+  const { mutate: cpAddMutate, isLoading: cpLoading } = usePostMutation(
     '/childPolicies/create',
     {
       onSuccess: (response) => {
@@ -80,14 +81,17 @@ export const ChildPolicySetup = () => {
     }
   );
 
-  const { mutate: cpUpdateMutate, isLoading: cpUpdateLoading } = useTourPut(
-    `childPolicies/update/${childPolicyId}`,
+  const { mutate: cpUpdateMutate, isLoading: cpUpdateLoading } = usePutMutation(
+    `childPolicies/update`,
     {
       onSuccess: (response) => {
         setFormValues(response?.data);
         setChildPolicyId(response?.data?.id);
         setSingleChildPolicy(response?.data);
       }
+    },
+    {
+      id: childPolicyId
     }
   );
 
@@ -101,10 +105,9 @@ export const ChildPolicySetup = () => {
     control,
     watch,
     formState: { errors }
-  } = useForm({
-    defaultValues: state,
-    mode: 'all',
-    resolver: yupResolver(cpSchema)
+  } = useHookForm({
+    schema: cpSchema,
+    defaultValues: state
   });
 
   const onSubmit = (data) => {
@@ -168,7 +171,7 @@ export const ChildPolicySetup = () => {
     <>
       <div ref={inputFormRef} />
 
-      <TourPageTitle
+      <PageTitle
         activeMenu="Child Policy Setup"
         motherMenu="Child Policy / Child Policy List"
         pageContent="Child Policy"
@@ -176,10 +179,7 @@ export const ChildPolicySetup = () => {
 
       <div className="d-flex justify-content-between align-items-center p-1 mb-2">
         <h2>Child Policy Setup</h2>
-        <CreateOrBackToList
-          path={'/child-policy-list'}
-          title={'Back To List'}
-        />{' '}
+        <CreateOrBackToList path={'/child-policy-list'} type={'list'} />{' '}
       </div>
 
       <div className="row">
@@ -315,22 +315,22 @@ export const ChildPolicySetup = () => {
               <div className="col-lg-12 text-end">
                 {!childPolicyId ? (
                   <button
-                    type='submit'
-                    className='btn btn-secondary me-3'
+                    type="submit"
+                    className="btn btn-secondary me-3"
                     disabled={cpLoading}>
                     {cpLoading ? `Saving...` : 'Save Policy'}
                   </button>
                 ) : (
                   <button
-                    type='submit'
-                    className='btn btn-secondary me-3'
+                    type="submit"
+                    className="btn btn-secondary me-3"
                     disabled={cpUpdateLoading}>
                     {cpUpdateLoading ? 'Updating...' : 'Update Policy'}
                   </button>
                 )}
                 <button
-                  type='button'
-                  className='btn btn-outline-secondary'
+                  type="button"
+                  className="btn btn-outline-secondary"
                   onClick={() => {
                     if (childPolicyId) {
                       setFormValues(singleChildPolicy);
@@ -346,7 +346,7 @@ export const ChildPolicySetup = () => {
                 </button>
                 {childPolicyId && (
                   <button
-                    type='button'
+                    type="button"
                     onClick={() => navigate('/child-policy-list')}
                     className="btn ms-3  btn-danger">
                     Cancel

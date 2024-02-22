@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useReactToPrint } from 'react-to-print';
-import MailConfiguration from '../../../tour/components/BookingDetails/MailConfiguration';
+import MailConfiguration from '../../../shared/components/MailConfiguration';
 import {
   exportPdfAndSaveAsync,
   exportPdfFile
 } from '../../../utilities/exportPdfUtils';
-import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import VisaBookingDetailsInvoice from '../booking/invoice/VisaBookingDetailsInvoice';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 const VisaBookingInvoiceModal = ({
   rowId = null,
@@ -18,12 +18,12 @@ const VisaBookingInvoiceModal = ({
 }) => {
   const invoiceRef = useRef();
 
-  const { data: bookingData } = useVisaQuery(
+  const { data: bookingData } = useGetQuery(
     ['bookingData', bookingPackageID],
     `/visaBooking/bookingInvoice/${bookingPackageID}`
   );
 
-  const { data: mailData, refetch } = useVisaQuery(
+  const { data: mailData, refetch } = useGetQuery(
     ['mailData', bookingPackageID, rowId],
     `/email/getEmailData?id=${bookingPackageID}&area=${notificationArea}`,
     {},

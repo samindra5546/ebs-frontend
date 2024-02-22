@@ -1,14 +1,13 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
-import { useTourPost, useTourPut } from '../../tour-api/tourQueryClient';
-import { CreateOrBackToList } from '../common/CustomTourTableActions';
-import TourPageTitle from '../common/TourPageTitle';
-import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import { PolicyTypeTable } from './PolicyTypeTable';
+import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 export const RefundPolicy = () => {
   const { state } = useLocation();
@@ -159,21 +158,19 @@ export const RefundPolicy = () => {
     setValue('policyMethods', data?.policyMethods);
   };
   // refund policy create mutation
-  const { mutate: refundPolicyCreate, isLoading: createLoading } = useTourPost(
-    '/refundPolicies',
-    {
+  const { mutate: refundPolicyCreate, isLoading: createLoading } =
+    usePostMutation('/refundPolicies', {
       onSuccess: ({ data }) => {
         clearErrors();
         setFormValues(data?.data);
         setRefundPolicy(data?.data);
         setRefundPolicyId(data?.data?.id);
       }
-    }
-  );
+    });
 
   // refund policy update mutation
   const { mutate: refundPolicyUpdateMutate, isLoading: updateLoading } =
-    useTourPut('/refundPolicies', {
+    usePutMutation('/refundPolicies', {
       onSuccess: ({ data }) => {
         clearErrors();
         setFormValues(data?.data);
@@ -192,9 +189,8 @@ export const RefundPolicy = () => {
     clearErrors,
     control,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(refundPolicy_schema),
+  } = useHookForm({
+    schema: refundPolicy_schema,
     defaultValues: initialFormData
   });
 
@@ -243,7 +239,7 @@ export const RefundPolicy = () => {
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <TourPageTitle
+      <PageTitle
         activeMenu="Refund Policy"
         motherMenu="Tour Configuration"
         pageContent="Refund Policy"
@@ -252,10 +248,7 @@ export const RefundPolicy = () => {
       <div className="d-flex justify-content-between align-items-center p-1">
         <h2>Refund Policy Setup</h2>
 
-        <CreateOrBackToList
-          path={'/refund-policy-list'}
-          title={'Back To List'}
-        />
+        <CreateOrBackToList path={'/refund-policy-list'} type={'list'} />
       </div>
 
       <div className="row">

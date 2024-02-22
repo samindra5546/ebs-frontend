@@ -1,23 +1,23 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller } from 'react-hook-form';
 import { CiFilter } from 'react-icons/ci';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
-import FormLabel from '../../../tour/components/common/FormLabel';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import {
-  CustomDatePicker,
-  CustomSearchable,
-  CustomSelect
-} from '../../../tour/components/hook-form-components';
-import { useDebounce } from '../../hooks/useDebounce';
-import useVisaUrlPagination from '../../hooks/useVisaUrlPagination';
-import { useVisaPost, useVisaQuery } from '../../visa-api/visaQueryClient';
-import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
+import { useDebounce } from '../../../shared/hooks/useDebounce';
 import { VisaBookingListColumns } from './list-table';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import FormLabel from '../../../shared/components/FormLabel';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import {
+  CustomAdvanceSelect,
+  CustomDatePicker,
+  CustomSelect
+} from '../../../shared/hook-form-components/index';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 const VisaBookingList = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -30,29 +30,13 @@ const VisaBookingList = () => {
   };
   const advanceSearchSchema = yup.object().shape({});
 
-  const {
-    handleSubmit,
-    setValue,
-    control,
-    getValues,
-    reset,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(advanceSearchSchema),
+  const { handleSubmit, control, reset } = useHookForm({
+    schema: advanceSearchSchema,
     defaultValues: advanceSearchDefault
   });
 
   //pagination
-  const {
-    page,
-    size,
-    searchParam,
-    setPage,
-    setSize,
-    rollbackPageByRecords,
-    setPagination
-  } = useVisaUrlPagination();
+  const { page, size, setPagination } = useUrlPagination();
 
   const [queries, setQueries] = useState({
     pageNumber: page,
@@ -60,7 +44,7 @@ const VisaBookingList = () => {
   });
 
   const navigate = useNavigate();
-  const { mutate, data, isLoading } = useVisaPost(`/visaBooking/getAll`, {
+  const { mutate, data, isLoading } = usePostMutation(`/visaBooking/getAll`, {
     isDisableToaster: true,
     onSuccess: (res) => {
       isModalOpen && setIsModalOpen(false);
@@ -73,7 +57,7 @@ const VisaBookingList = () => {
   const debouncedInquirySearchTerm = useDebounce(inquirySearch, 500);
   const debouncedCustomerNameSearchTerm = useDebounce(customerNameSearch, 500);
 
-  const { data: inquiryData, isLoading: isInquiryDataLoading } = useVisaQuery(
+  const { data: inquiryData, isLoading: isInquiryDataLoading } = useGetQuery(
     ['inquiry-number', debouncedInquirySearchTerm],
     '/visaBooking/visaBookingInquiryNumber',
     {
@@ -83,21 +67,21 @@ const VisaBookingList = () => {
       searchText: debouncedInquirySearchTerm
     }
   );
-  const { data: services, isLoading: isServicesLoading } = useVisaQuery(
+  const { data: services, isLoading: isServicesLoading } = useGetQuery(
     ['services'],
     '/countryWiseVisaService/countryWiseVisaService/dropDown',
     {
       enabled: isModalOpen
     }
   );
-  const { data: modes, isLoading: isModesLoading } = useVisaQuery(
+  const { data: modes, isLoading: isModesLoading } = useGetQuery(
     ['modes'],
     '/countryWiseVisaService/visaMode/dropDown',
     {
       enabled: isModalOpen
     }
   );
-  const { data: countries, isLoading: isCountriesLoading } = useVisaQuery(
+  const { data: countries, isLoading: isCountriesLoading } = useGetQuery(
     ['countries'],
     '/countryWiseVisaService/visaCountry/dropDown',
     {
@@ -105,7 +89,7 @@ const VisaBookingList = () => {
     }
   );
   const { data: customerNames, isLoading: isCustomerNamesLoading } =
-    useVisaQuery(
+    useGetQuery(
       ['customer-names', debouncedCustomerNameSearchTerm],
       '/visaBooking/customerName/dropDown',
       {
@@ -182,7 +166,7 @@ const VisaBookingList = () => {
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Visa Service Booking List'}
         motherMenu="Visa Service"
         pageContent={'Visa Booking List : Visa Booking'}
@@ -194,7 +178,7 @@ const VisaBookingList = () => {
           className="btn btn-secondary"
           style={{ backgroundColor: '#362465', color: 'white' }}
           onClick={() => {
-            navigate('/visa-booking');
+            navigate('/visa-booking-list/create');
           }}>
           Create
         </button>
@@ -287,7 +271,7 @@ const VisaBookingList = () => {
                   />
                 </div>
                 <div className="col-lg-6">
-                  <CustomSearchable
+                  <CustomAdvanceSelect
                     control={control}
                     name="customerName"
                     label="Booking Customer Name"
@@ -459,9 +443,10 @@ const VisaBookingList = () => {
         </form>
       </Modal>
 
-      <CustomVisaTableClient
+      <CustomTable
+        isLoading={isLoading}
         columns={VisaBookingListColumns}
-        data={data?.data?.content ?? []}
+        data={data?.data?.content}
         title="Visa Service Booking List"
         serverPagination
       />

@@ -8,6 +8,12 @@ import ActionButton from '../button/ActionButton';
 export const EditAction = ({ onCLick }) => {
   return <ActionButton type="edit" onCLick={onCLick} />;
 };
+export const CancelAction = ({ onCLick }) => {
+  return <ActionButton type="cancel" onCLick={onCLick} />;
+};
+export const UpdateAction = ({ onCLick }) => {
+  return <ActionButton type="update" onCLick={onCLick} />;
+};
 export const ResponseAction = ({ onCLick }) => {
   return <ActionButton type="response" onCLick={onCLick} />;
 };
@@ -18,7 +24,7 @@ export const BookingAction = ({ onCLick }) => {
   return <ActionButton type="booking" onCLick={onCLick} />;
 };
 export const DeclineAction = ({ onCLick }) => {
-  return <ActionButton type="decline" onCLick={onCLick} />;
+  return <ActionButton type="decline" label='Decline' onCLick={onCLick} />;
 };
 
 export const DeleteAction = ({ apiEndpoint, refetch, title, id }) => {

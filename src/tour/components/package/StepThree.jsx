@@ -1,12 +1,12 @@
-import { useTourQuery } from '../../tour-api/tourQueryClient';
-import { MAX_IMAGE_SIZE, isValidFileType } from '../../tour-utils/validation';
-import { yupResolver } from '@hookform/resolvers/yup';
+import { MAX_IMAGE_SIZE, isValidFileType } from '../../../shared/utils/validation';
 import React, { Fragment, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 import ItineraryItem from './ItineraryItem';
 import { configs } from '../../tour-configs/config';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import useHookForm from "../../../shared/hooks/useHookForm"
 
 const StepThree = ({
   nextStep,
@@ -22,7 +22,7 @@ const StepThree = ({
     formData?.isItineraryShown || !!runtimeBackup.stepThree
   );
 
-  const { data: itineraryElements } = useTourQuery(
+  const { data: itineraryElements } = useGetQuery(
     ['itineraryElement'],
     '/tourPackages/itineraryElement'
   );
@@ -129,9 +129,9 @@ const StepThree = ({
     control,
     reset,
     getValues
-  } = useForm({
-    mode: 'all',
-    resolver: isItineraryShown ? yupResolver(itinerarySchema) : undefined,
+  } = useHookForm({
+  
+    schema: isItineraryShown ? itinerarySchema : undefined,
     defaultValues: runtimeBackup.stepThree ? runtimeBackup.stepThree : formData
   });
 

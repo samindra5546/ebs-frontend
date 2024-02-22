@@ -1,7 +1,7 @@
 import React, { Fragment, useRef, useState } from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import  PageTitle  from '../../../shared/components/Pagetitle';
 import { VisaServiceCreationStepOne } from './form-step-components/visa-service-creation-step-one.component';
 import { VisaServiceCreationStepTwo } from './form-step-components/visa-service-creation-step-two.component';
 import { useLocation } from 'react-router-dom';
@@ -68,7 +68,7 @@ export const VisaServiceCreationSetup = () => {
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={
           !visaService?.id
             ? 'Visa Service List / Country Wise Visa Service Creation'
@@ -77,7 +77,7 @@ export const VisaServiceCreationSetup = () => {
         motherMenu="Visa Service"
       />
       <div className="mb-4">
-        <CreateOrBackToList path="/visa-service-list" title="Back to List" />
+        <CreateOrBackToList path="/visa-service-list" type={'list'} />
       </div>
 
       <div className="d-flex justify-content-between mb-3 gap-3">

@@ -1,32 +1,31 @@
-import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import { dateFormatter } from '../../../utilities/dateFormatter';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import {
-  DeclineAction,
-  EditAction,
-  MailAction
-} from '../common/CustomTourTableActions';
-import TourPageTitle from '../common/TourPageTitle';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
-import cancelConfirmation from '../../tour-utils/swal/cancel-confirmation';
 import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
 import { PACKAGE_BOOKING } from '../../constants/constants';
 import MailConfig from '../common/mail-config.component';
 import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { actionableStatusMapping } from '../common/CommonTypes';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { cancelConfirmation } from '../../../shared/utils/swal';
+import {
+  DeclineAction,
+  EditAction,
+  MailAction
+} from '../../../shared/components/table/CustomTableActions';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -50,7 +49,7 @@ const BookedPackageListComponent = () => {
     setPage,
     setSize,
     setPagination
-  } = useTourUrlPagination();
+  } = useUrlPagination();
 
   const [searchState, setSearchState] = useState({
     inquiryId: '',
@@ -63,7 +62,7 @@ const BookedPackageListComponent = () => {
     paymentStatus: ''
   });
 
-  const { data: inquiryNumbers } = useTourQuery(
+  const { data: inquiryNumbers } = useGetQuery(
     [searchState?.inquiryId, hajjUmrahPackage],
     `tourInquiries/inquiryNumbers/dropDown`,
     { enabled: isSearchModalOpen },
@@ -104,14 +103,14 @@ const BookedPackageListComponent = () => {
     }
   ];
 
-  const { data: bookingNumbers } = useTourQuery(
+  const { data: bookingNumbers } = useGetQuery(
     [searchState?.bookingNumber, hajjUmrahPackage],
     `tourBookings/bookingNumber/dropDown`,
     { enabled: isSearchModalOpen },
     { bookingNumber: searchState?.bookingNumber, isHajjUmrah: hajjUmrahPackage }
   );
 
-  const { data: locations } = useTourQuery(
+  const { data: locations } = useGetQuery(
     [searchState?.location, hajjUmrahPackage],
     `tourBookings/location/dropDown`,
     {
@@ -121,7 +120,7 @@ const BookedPackageListComponent = () => {
     { inquiryLocation: searchState?.location, isHajjUmrah: hajjUmrahPackage }
   );
 
-  const { data: names } = useTourQuery(
+  const { data: names } = useGetQuery(
     [searchState?.name, hajjUmrahPackage],
     `tourBookings/customerName/dropDown`,
     {
@@ -131,7 +130,7 @@ const BookedPackageListComponent = () => {
     { customerName: searchState?.name, isHajjUmrah: hajjUmrahPackage }
   );
 
-  const { data: mobileNumbers } = useTourQuery(
+  const { data: mobileNumbers } = useGetQuery(
     [searchState?.mobile, hajjUmrahPackage],
     `tourBookings/mobile/dropDown`,
     {
@@ -144,7 +143,7 @@ const BookedPackageListComponent = () => {
     }
   );
 
-  const { data: packageNames } = useTourQuery(
+  const { data: packageNames } = useGetQuery(
     [searchState?.package, hajjUmrahPackage],
     `tourPackages/packageNames/DropDown`,
     { enabled: isSearchModalOpen },
@@ -247,9 +246,8 @@ const BookedPackageListComponent = () => {
     control,
     reset,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(advanceSearchSchema),
+  } = useHookForm({
+    schema: advanceSearchSchema,
     defaultValues: advanceSearchDefault
   });
 
@@ -267,8 +265,8 @@ const BookedPackageListComponent = () => {
     mutate,
     data: bookedPackages,
     isLoading: bookedPackagesLoading
-  } = useTourPost(
-    `/tourBookings/search?isHajjUmrah=${hajjUmrahPackage}&page=${page}&size=${size}`,
+  } = usePostMutation(
+    `/tourBookings/search`,
     {
       isDisableToaster: true,
       onSuccess: (data) => {
@@ -280,6 +278,13 @@ const BookedPackageListComponent = () => {
             setIsSearchModalOpen(false);
           }
         }
+      }
+    },
+    {
+      params: {
+        isHajjUmrah: hajjUmrahPackage,
+        page,
+        size
       }
     }
   );
@@ -350,14 +355,14 @@ const BookedPackageListComponent = () => {
   const [shouldGetCancellationEmail, setShouldGetCancellationEmail] =
     useState(false);
 
-  const { data: mailData } = useTourQuery(
+  const { data: mailData } = useGetQuery(
     ['tour-booking-cancellation-mail-data', bookingId],
     `/email/getEmailData?id=${bookingId}&area=BOOKING_CANCELLED`,
     {
       enabled: shouldGetCancellationEmail
     }
   );
-  const { mutate: sendMailMutate } = useTourPost(`/email/sendmail`, {
+  const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
     onSuccess: () => {
       setShouldGetCancellationEmail(false);
     }
@@ -372,7 +377,7 @@ const BookedPackageListComponent = () => {
   const {
     mutate: bookingPackageCancelMutate,
     isLoading: bookedPackageDeclineLoading
-  } = useTourPut(`tourBookings/cancel`, {
+  } = usePutMutation(`tourBookings/cancel`, {
     onSuccess: () => {
       setShouldGetCancellationEmail(true);
       Swal.fire(
@@ -550,7 +555,7 @@ const BookedPackageListComponent = () => {
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={`Booked Package Inquiry`}
         motherMenu="Dashboard"
         pageContent={`Booked Package Inquiry`}
@@ -618,14 +623,14 @@ const BookedPackageListComponent = () => {
         </Button>
       </div>
       <div>
-        {!bookedPackagesLoading && (
-          <CustomTourTableClient
-            columns={BookedPackageColumns}
-            data={bookedPackages?.data?.content || []}
-            title="Booked Package List"
-            serverPagination
-          />
-        )}
+        <CustomTable
+          isLoading={bookedPackagesLoading}
+          columns={BookedPackageColumns}
+          data={bookedPackages?.data?.content}
+          title="Booked Package List"
+          serverPagination
+        />
+
         <AdvanceSearchBookingComponent
           isModalOpen={isSearchModalOpen}
           setIsModalOpen={setIsSearchModalOpen}

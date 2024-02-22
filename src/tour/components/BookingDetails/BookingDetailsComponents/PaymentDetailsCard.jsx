@@ -1,5 +1,5 @@
 import React from 'react';
-import { numberFormat } from '../../../tour-utils/numberFormat';
+import { numberFormat } from '../../../../shared/utils/numberFormat';
 
 const PaymentDetailsCard = ({ props = {} }) => {
   return (

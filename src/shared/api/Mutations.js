@@ -79,10 +79,9 @@ export const useGetQuery = (
   );
 };
 
-export const usePostMutation = (apiEndPoint, options = {}, ...config) => {
+export const usePostMutation = (apiEndPoint, options = {}, config) => {
   const ctx = useContext(ModuleContext);
   if (!ctx.baseURL || !ctx.server) return mutationDefault;
-
   return useMutation(
     (payload) =>
       options?.isDisableToaster
@@ -94,19 +93,28 @@ export const usePostMutation = (apiEndPoint, options = {}, ...config) => {
   );
 };
 
-export const usePutMutation = (apiEndPoint, options, ...config) => {
+export const usePutMutation = (apiEndPoint, options, config) => {
   const ctx = useContext(ModuleContext);
   if (!ctx.baseURL || !ctx.server) return mutationDefault;
 
   return useMutation(
-    (payload, id) =>
-      MutationToaster(
-        ctx.server.put(
-          id ? `${apiEndPoint}/${id}` : apiEndPoint,
-          payload,
-          config
-        )
-      ),
+    ({ id, ...rest }) => {
+      return MutationToaster(
+        ctx.server.put(id ? `${apiEndPoint}/${id}` : apiEndPoint, rest, config)
+      );
+    },
+    { ...options }
+  );
+};
+
+export const usePutFormData = ({apiEndPoint, options, config}) => {
+  const ctx = useContext(ModuleContext);
+  if (!ctx.baseURL || !ctx.server) return mutationDefault;
+
+  return useMutation(
+    (payload) => {
+      return MutationToaster(ctx.server.put(apiEndPoint, payload, config));
+    },
     { ...options }
   );
 };
@@ -116,8 +124,14 @@ export const usePatchMutation = (apiEndPoint, options, ...config) => {
   if (!ctx.baseURL || !ctx.server) return mutationDefault;
 
   return useMutation(
-    (payload) =>
-      MutationToaster(ctx.server.patch(apiEndPoint, payload, config)),
+    ({ id, ...payload }) =>
+      MutationToaster(
+        ctx.server.patch(
+          id ? `${apiEndPoint}/${id}` : apiEndPoint,
+          payload,
+          config
+        )
+      ),
     { ...options }
   );
 };

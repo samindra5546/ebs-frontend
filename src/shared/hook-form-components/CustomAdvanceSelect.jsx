@@ -58,6 +58,7 @@ import PropTypes from 'prop-types';
  * @param {boolean}  [props.isCreatable=false] - Whether new options can be created.
  * @param {boolean}  [props.inlineLabel=true] - Whether the label should be displayed inline.
  * @param {boolean}  [props.isLabelCenter=true] - Whether the label should be displayed in center position.
+ * @param {boolean}  [props.isLabelCenter=false] - Whether to center the label with input field.
  * @param {Object}   [props.customStyles={}] - Additional custom styles for the component.
  * @param {Function} [props.getOptionLabel] - Function to extract the label from an option.
  * @param {Function} [props.getOptionValue] - Function to extract the value from an option.
@@ -88,7 +89,7 @@ import PropTypes from 'prop-types';
  * position="3/9"
  * // This means 3 columns for the label and 9 columns for the input field.
  * ```
- * @param {...any}   [props.otherProps] - Any other additional props supported by the Select component.
+ * @param {object}   [props.otherProps] - Any other additional props supported by the Select component.
  * @returns {JSX.Element} - React component representing the CustomAdvanceSelect.
  */
 

@@ -1,10 +1,9 @@
+import React from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
 import { Controller } from 'react-hook-form';
-import React from 'react';
-import { CustomSelect } from '../hook-form-components';
-import FormLabel from '../common/FormLabel';
-import CustomDatePicker from '../hook-form-components/CustomDatePicker';
+import { CustomDatePicker, CustomSelect } from '../../../shared/hook-form-components/index';
+import FormLabel from '../../../shared/components/FormLabel';
 
 export const AdvanceSearchBookingComponent = ({
   isModalOpen = false,

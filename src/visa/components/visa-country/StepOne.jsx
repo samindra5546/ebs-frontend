@@ -4,8 +4,8 @@ import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import Select from 'react-select';
 import PackageTourImageDropzone from '../../../tour/components/package/PackageTourImageDropzone';
-import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import CountryTagSorts from './CountryTagSorts';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
   const [specialOffers, setSpecialOffers] = useState('');
@@ -139,7 +139,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
 
   const activeStatus = watch('isActive');
 
-  const { data: dataCountryList, refetch: refetchCountry } = useVisaQuery(
+  const { data: dataCountryList, refetch: refetchCountry } = useGetQuery(
     ['country_list'],
     `/visaCountries/countryInfo`,
     {
@@ -152,7 +152,7 @@ export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
   );
 
   const { data: identifiersAndSortOrder, refetch: refetchUsedSortOrders } =
-    useVisaQuery(
+    useGetQuery(
       ['country_used_sort_orders'],
       `/visaCountries/identifiersAndSortOrder`
     );

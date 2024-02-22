@@ -1,10 +1,10 @@
 import moment from 'moment';
 import React, {Fragment, useEffect, useRef, useState} from 'react';
-import TourPageTitle from "../../../tour/components/common/TourPageTitle";
-import {useVisaPut, useVisaQuery} from "../../visa-api/visaQueryClient";
 import {TravellerStatusTable} from "./TravellerStatusTable";
 import {useLocation} from "react-router-dom";
 import CreatableSelect from 'react-select/creatable'
+import { useGetQuery, usePutMutation } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 export const TravellerStatusSetup = () => {
 	const { state } = useLocation();
@@ -82,17 +82,19 @@ export const TravellerStatusSetup = () => {
 		requestDateRef.current.value = formatDateForDisplay(data.requestDate);
 	}
 
-	const { data: inquiryNumbers = [], refetch: refetchInquiryNumbers } = useVisaQuery(
-		['inquiry_number_search'],
-		`/visaBooking/travellerStatusInquiries`,
-		{
-			select: (value) => value?.map(item => ({
-					label: item.inquiryNumber,
-					value: item
-			})),
-			refetchOnMount: true
-		}
-	);
+	const { data: inquiryNumbers = [], refetch: refetchInquiryNumbers } =
+    useGetQuery(
+      ['inquiry_number_search'],
+      `/visaBooking/travellerStatusInquiries`,
+      {
+        select: (value) =>
+          value?.map((item) => ({
+            label: item.inquiryNumber,
+            value: item
+          })),
+        refetchOnMount: true
+      }
+    );
 
 	useEffect(() => {
 		let found = false;
@@ -112,58 +114,73 @@ export const TravellerStatusSetup = () => {
 		}
 	}, [stateBookingInquiryNumber]);
 
-	const { data: requestIdInquirySearchResult = [], refetch: requestIdInquirySearchRefetch } = useVisaQuery(
-		['request_id_inquiry_number_search', inquiryNumberForSearch, stateBookingInquiryNumber],
-		`/visaBooking/searchTravellerStatusInquiries/${inquiryNumberForSearch}`, {
-			enabled: !!inquiryNumberForSearch,
-			select : (value) => value?.map(item => ({
-				label: item.inquiryNumber,
-				value: item
-			})),
-			onSuccess: response => {
-				if (response) {
-					if (isManualSearch) {
-						setMenuIsOpen(true);
-					} else {
-						if (response[0]?.value?.bookingId) {
-							setBookingId(parseInt(response[0]?.value?.bookingId));
-						}
-						setSelectedInquiryNumber(response[0]);
-					}
-					if (stateBookingInquiryNumber) {
-						setStateBookingInquiryNumber(null);
-					}
-				}
-			}
-		}
-	);
+	const {
+    data: requestIdInquirySearchResult = [],
+    refetch: requestIdInquirySearchRefetch
+  } = useGetQuery(
+    [
+      'request_id_inquiry_number_search',
+      inquiryNumberForSearch,
+      stateBookingInquiryNumber
+    ],
+    `/visaBooking/searchTravellerStatusInquiries/${inquiryNumberForSearch}`,
+    {
+      enabled: !!inquiryNumberForSearch,
+      select: (value) =>
+        value?.map((item) => ({
+          label: item.inquiryNumber,
+          value: item
+        })),
+      onSuccess: (response) => {
+        if (response) {
+          if (isManualSearch) {
+            setMenuIsOpen(true);
+          } else {
+            if (response[0]?.value?.bookingId) {
+              setBookingId(parseInt(response[0]?.value?.bookingId));
+            }
+            setSelectedInquiryNumber(response[0]);
+          }
+          if (stateBookingInquiryNumber) {
+            setStateBookingInquiryNumber(null);
+          }
+        }
+      }
+    }
+  );
 
-	const { data: bookingIdInquirySearchResult, refetch: bookingIdInquirySearchRefetch, isLoading: travellerListLoading } = useVisaQuery(
-		['booking_id_inquiry_number_search', bookingId],
-		`/visaBooking/searchInquiryByBookingId/${bookingId}`, {
-			enabled: !!bookingId,
-			onSuccess: (response) => {
-				populateBookingData(response?.bookingData);
-				setInitialBookingStatus(response?.bookingData?.bookingStatus);
-				setSelectedBookingStatus(response?.bookingData?.bookingStatus);
-				refetchMailData();
-			}
-		}
-	);
+	const {
+    data: bookingIdInquirySearchResult,
+    refetch: bookingIdInquirySearchRefetch,
+    isLoading: travellerListLoading
+  } = useGetQuery(
+    ['booking_id_inquiry_number_search', bookingId],
+    `/visaBooking/searchInquiryByBookingId/${bookingId}`,
+    {
+      enabled: !!bookingId,
+      onSuccess: (response) => {
+        populateBookingData(response?.bookingData);
+        setInitialBookingStatus(response?.bookingData?.bookingStatus);
+        setSelectedBookingStatus(response?.bookingData?.bookingStatus);
+        refetchMailData();
+      }
+    }
+  );
 
-	const { data: bookingStatusList } = useVisaQuery(
-		['booking_status'],
-		`/visaBooking/bookingStatusDropdown`
-	);
+	const { data: bookingStatusList } = useGetQuery(
+    ['booking_status'],
+    `/visaBooking/bookingStatusDropdown`
+  );
 
-	const { data: fetchedMailData = [], refetch: refetchMailData } = useVisaQuery(
-		['mail_data', bookingId],
-		`/email/getEmailData?id=${bookingId}&area=VISA_BOOKING_STATUS_UPDATE`, {
-			enabled: false
-		}
-	);
+	const { data: fetchedMailData = [], refetch: refetchMailData } = useGetQuery(
+    ['mail_data', bookingId],
+    `/email/getEmailData?id=${bookingId}&area=VISA_BOOKING_STATUS_UPDATE`,
+    {
+      enabled: false
+    }
+  );
 
-	const { mutate: tsUpdateMutate } = useVisaPut(`/visaBooking/bookingTravellerStatus`, {
+	const { mutate: tsUpdateMutate } = usePutMutation(`/visaBooking/bookingTravellerStatus`, {
 		onSuccess: (response) => {
 			setInitialBookingStatus(parseInt(selectedBookingStatus));
 			setInitialTravellerStatus(new Map(currentTravellerStatus));
@@ -253,7 +270,7 @@ export const TravellerStatusSetup = () => {
 		<Fragment>
 			<div ref={inputFormRef} />
 
-			<TourPageTitle
+			<PageTitle
 				activeMenu="Traveler Wise Status Update"
 				motherMenu="Visa Service"
 				pageContent="Traveler Wise Status Update"
