@@ -26,7 +26,7 @@ const LocationListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/location', {
+              navigate('/location-list/create', {
                 state: row?.original
               });
             }}
@@ -79,7 +79,7 @@ const LocationListComponent = () => {
         pageContent={'Location List : Location'}
       />
 
-      <CreateOrBackToList path="/location" type={'create'} refetch={refetch} />
+      <CreateOrBackToList path="/location-list/create" type={'create'} refetch={refetch} />
 
       <CustomTable
         isLoading={isLoading}

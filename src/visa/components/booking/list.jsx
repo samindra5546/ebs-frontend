@@ -178,7 +178,7 @@ const VisaBookingList = () => {
           className="btn btn-secondary"
           style={{ backgroundColor: '#362465', color: 'white' }}
           onClick={() => {
-            navigate('/visa-booking');
+            navigate('/visa-booking-list/create');
           }}>
           Create
         </button>

@@ -6,7 +6,8 @@ import { CustomTable } from '../../../shared/components/table/CustomTable';
 import {
   EditAction,
   TableCellLargeText,
-  DeleteAction
+  DeleteAction,
+  CreateOrBackToList
 } from '../../../shared/components/table/CustomTableActions';
 import PageTitle from '../../../shared/components/Pagetitle';
 
@@ -27,7 +28,7 @@ export const VisaTypeListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/visa-type-setup', {
+              navigate('/visa-type-list/create', {
                 state: tableInstance?.row?.original
               });
             }}
@@ -83,13 +84,15 @@ export const VisaTypeListComponent = () => {
         pageContent={'Visa Type List : Visa Service Configuration'}
       />
 
+      <CreateOrBackToList path={'/visa-type-list/create'} type={"create"} />
+{/* 
       <div className="d-flex justify-content-end mb-4">
         <button
           className="btn btn-secondary"
-          onClick={() => navigate('/visa-type-setup')}>
+          onClick={() => navigate('/visa-type-list/setup')}>
           {'Create'}
         </button>
-      </div>
+      </div> */}
 
       <CustomTable
         isLoading={isLoading}

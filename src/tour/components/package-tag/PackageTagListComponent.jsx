@@ -26,7 +26,7 @@ const PackageTagListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/package-tag', {
+              navigate('/package-tag-list/create', {
                 state: tableInstance?.row?.original
               });
             }}
@@ -117,7 +117,7 @@ const PackageTagListComponent = () => {
       <div className="d-flex justify-content-end mb-4">
         <button
           className="btn btn-secondary"
-          onClick={() => navigate('/package-tag')}>
+          onClick={() => navigate('/package-tag-list/create')}>
           {'Create'}
         </button>
       </div>

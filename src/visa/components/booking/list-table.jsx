@@ -66,7 +66,7 @@ const VisaBookingActionColumn = (props) => {
       <div className="d-flex gap-2">
         <EditAction
           onCLick={() => {
-            navigate('/visa-booking', {
+            navigate('/visa-booking-list/create', {
               state: {
                 bookingId: props.getValue()
               }

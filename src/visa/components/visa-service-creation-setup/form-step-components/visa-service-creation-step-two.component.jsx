@@ -33,7 +33,7 @@ export const VisaServiceCreationStepTwo = ({
     isLoading: countryWiseVisaPostLoading
   } = usePostMutation(`/countryWiseVisaService`, {
     onSuccess: (response) => {
-      navigate('/country-visa-service', {
+      navigate('/visa-service-list/create', {
         state: {
           inheritFromId: response?.data?.data
         }

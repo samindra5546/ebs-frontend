@@ -259,7 +259,7 @@ const VisaInquiryList = () => {
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
             onCLick={() =>
-              navigate('/visa-booking', {
+              navigate('/visa-booking-list/create', {
                 state: {
                   inquiryId: row?.original?.id,
                   inquiryNumber: row?.original?.inquiryNumber
