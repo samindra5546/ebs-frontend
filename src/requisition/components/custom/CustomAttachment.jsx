@@ -30,8 +30,6 @@ function ItemContainer({ children, onDrop, onChange, value, item }) {
         className={`bg-white remove-item-btn`}
         onClick={() => {
           const _files = value?.filter((file) => file?.path !== item?.path);
-
-
           onDrop(_files, onChange)
         }}>
 
@@ -94,6 +92,9 @@ const CustomAttachment = ({
             noClick
             accept={{
               "image/*": [".png", ".gif", ".jpeg", ".jpg", '.svg', ".pdf"],
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+              'application/vnd.ms-excel': ['.xls', '.xlt', '.xlm', '.xla', '.xlc', '.xlw'],
+              'text/csv': ['.csv', '.tsv']
             }}
             multiple={multiple ?? false}
           >
@@ -114,7 +115,7 @@ const CustomAttachment = ({
                     opacity: disableClearAddBtn ? 0.6 : 1
                   }}>
                     <p className="text-primary ">
-                      Drag and drop your image/pdf here...
+                      Drag and drop your image/pdf/excel here...
                     </p>
                     <p
                       className="text-primary "
@@ -124,7 +125,7 @@ const CustomAttachment = ({
                       }}>
                       {lenghtInfo}
                       <br />
-                      <span className="px-4">Use Only Image or PDF</span>
+                      <span className="px-4">Use Only Image or PDF or Excel</span>
                     </p>
 
                     <button
@@ -132,49 +133,39 @@ const CustomAttachment = ({
                       type="button"
                       onClick={open}
                       className="btn btn-primary mt-2 choose-image-dzone-btn">
-                      Choose Image / PDF
+                      Choose [ Image/PDF/Excel ]
                     </button>
                   </div>
                 ) : (
                   <div className="dropzone__preview overflow-auto w-100 align-items-start">
                     {value?.map((item, index) => (
                       <Fragment key={index}>
-                        {item?.type === 'application/pdf'
+                        {item?.type === 'image/png'
                           ? <ItemContainer
-                            onDrop={onDrop}
-                            onChange={onChange}
-                            value={value}
-                            item={item}
-                          >
-                            <embed
-                              className='pdf-loading position-relative img-sizing'
-                              src={
-                                URL?.createObjectURL(
-                                  new Blob([item], {
-                                    type: 'application/pdf'
-                                  })
-                                )}
-                              style={{ aspectRatio: aspectRatioInfo }}
-                              type="application/pdf"
-                            />
-                          </ItemContainer>
+                          onDrop={onDrop}
+                          onChange={onChange}
+                          value={value}
+                          item={item}
+                        >
+                          <img
+                            key={index}
+                            className='position-relative img-sizing'
+                            src={
+                              typeof item === 'string'
+                                ? item
+                                : URL.createObjectURL(item)
+                            }
+                            alt={item?.name ?? ""}
+                            style={{ aspectRatio: aspectRatioInfo }}
+                          />
+                        </ItemContainer>
                           : <ItemContainer
                             onDrop={onDrop}
                             onChange={onChange}
                             value={value}
                             item={item}
                           >
-                            <img
-                              key={index}
-                              className='position-relative img-sizing'
-                              src={
-                                typeof item === 'string'
-                                  ? item
-                                  : URL.createObjectURL(item)
-                              }
-                              alt={item?.name ?? ""}
-                              style={{ aspectRatio: aspectRatioInfo }}
-                            />
+                            <h5 className='d-flex'>File: {item?.name}</h5>
                           </ItemContainer>
                         }
                       </Fragment>
