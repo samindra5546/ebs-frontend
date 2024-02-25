@@ -19,7 +19,7 @@ import { REQUISITION_DASHBOARD__ROUTE_PATH } from '../../utils/routePathName';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 import formatDate from '../../../accounting/utils/formatDate';
-import { fnBlockInvalidChar, fnFixTwoDecimal } from '../../../accounting/utils/inputNumberValidator';
+import { fnFixTwoDecimal } from '../../../accounting/utils/inputNumberValidator';
 
 const headings = [
   { label: "Review Date", className: "w-33", key: 'createdDate', render: (value) => formatDatewithMonth(value) },
@@ -61,8 +61,6 @@ export default function RequisitionCreateOrUpdate({
     data: currencyDropdownData,
   } = useGETAcc(API.GET_CURRENCY_INFORMATION_DROPDOWN__URL);
 
-  const selectedRequisitionCode = requisitionDropdownList?.filter((item) => item?.value === requisitionData?.requisitionCode);
-
   const selectedNotifyList = requisitionData?.notifyTo?.split(',')
   const _selectedNotifyList = usersList?.filter((user) => {
     if (selectedNotifyList?.includes(user?.email)) {
@@ -70,10 +68,11 @@ export default function RequisitionCreateOrUpdate({
     }
   })
 
-  const selectedApprovedByList = usersList?.filter((item) => {
-    return item?.id === requisitionData?.approvedBy
+  const selectedApprovedByList = usersList?.filter((user) => {
+    if (requisitionData?.requisitionApprovers?.includes(user?.email)) {
+      return user;
+    }
   });
-  const _selectedApprovedBy = selectedApprovedByList?.[0]
 
   const selectedRequisitionDetails = requisitionData?.requisitionDetails.map((item) => {
     return item
@@ -82,9 +81,8 @@ export default function RequisitionCreateOrUpdate({
   const _requisitionData = {
     ...requisitionData,
     id: requisitionId,
-    requisitionCode: selectedRequisitionCode,
     notifyTo: _selectedNotifyList,
-    approvedBy: _selectedApprovedBy,
+    approvedBy: selectedApprovedByList,
     requisitionDetails: selectedRequisitionDetails,
   };
 
@@ -124,19 +122,16 @@ export default function RequisitionCreateOrUpdate({
 
   // submit form
   async function onSubmit(data) {
-    setIsCreateLoading(true)
-    // notifyto => email string
     const notifyTo = data?.notifyTo?.map((user) => {
       return `${user?.email}`;
     })?.join();
 
     // approved by => single integer value
-    const _approvedBy = Object.entries(data?.approvedBy)?.map(([key, value]) => {
-      if (key === 'value') {
-        return value;
-      }
-    })?.join("");
-    const approvedBy = parseInt(_approvedBy);
+    const _approvedBy = data?.approvedBy?.map((a) => ({
+      approverId: a.id,
+      approverMail: a.email,
+      approverStatus: 1
+    }));
 
     const requisitionType = parseInt(data?.requisitionType)
 
@@ -160,7 +155,7 @@ export default function RequisitionCreateOrUpdate({
           department: data?.department,
           remarks: data?.remarks,
           notifyTo: notifyTo,
-          approvedBy: approvedBy,
+          approvedBy: _approvedBy,
           totalAmount: totalAmount,
           requisitionDetails: data?.requisitionDetails,
         };
@@ -230,7 +225,7 @@ export default function RequisitionCreateOrUpdate({
           department: data?.department,
           remarks: data?.remarks,
           notifyTo: notifyTo,
-          approvedBy: approvedBy,
+          approvedBy: _approvedBy,
           totalAmount: totalAmount,
           requisitionDetails: data?.requisitionDetails,
         };
@@ -317,7 +312,7 @@ export default function RequisitionCreateOrUpdate({
         <form onSubmit={handleSubmit(onSubmit)} encType={"multipart/form-data"}>
           <div className="row p-0 m-0">
             {/* requisition code field */}
-            <div className="col-xs-12 col-lg-6">
+            {/* <div className="col-xs-12 col-lg-6">
               <div className="form-group mb-3 row mb-3">
                 <label
                   className="col-lg-4 col-form-label mt-0"
@@ -352,7 +347,7 @@ export default function RequisitionCreateOrUpdate({
                   )}
                 </div>
               </div>
-            </div>
+            </div> */}
             {
               formFields?.map((formField) => (
                 <div
@@ -386,7 +381,7 @@ export default function RequisitionCreateOrUpdate({
                                 className='fs-5'
                                 placeholder={`Select ${formField?.label}`}
                                 closeMenuOnSelect={false}
-                                isMulti={formField?.name === 'approvedBy' ? false : true}
+                                isMulti={true}
                                 options={formField?.options}
                                 {...field}
                               />

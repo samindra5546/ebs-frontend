@@ -53,12 +53,21 @@ function RequisitionApproval() {
   
     const users = userDropdownData?.data?.map((user) => ({
       ...user,
-      label: user?.name,
+      label: `${user?.name} - ${user?.email}`,
       value: user?.id,
       
   }))
 
-  const FORM_FIELDS = [
+  const FORM_FIELDS = [ 
+    // Requisition Code
+    {
+      type: 'text',
+      name: "requisitionCode",
+      label: "Requisition Code",
+      placeholder: 'System Generated Code',
+      required: false,
+      disabled: true
+    },
     // RequisitionDate
     {
       type: 'date',

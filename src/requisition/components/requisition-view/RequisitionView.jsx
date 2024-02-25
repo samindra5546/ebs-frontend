@@ -56,7 +56,6 @@ function RequisitionView({
   const _requisitionData = {
     ...requisitionData,
     id: requisitionId,
-    requisitionCode: selectedRequisitionCode,
     notifyTo: _selectedNotifyList,
     approvedBy: _selectedApprovedBy,
     requisitionDetails: selectedRequisitionDetails,
@@ -117,7 +116,7 @@ function RequisitionView({
         <form>
           <div className="row p-0 m-0">
             {/* requisition code field */}
-            <div className="col-xs-12 col-lg-6">
+            {/* <div className="col-xs-12 col-lg-6">
               <div className="form-group mb-3 row mb-3">
                 <label
                   className="col-lg-4 col-form-label mt-0"
@@ -152,7 +151,7 @@ function RequisitionView({
                   )}
                 </div>
               </div>
-            </div>
+            </div> */}
             {
               formFields?.map((formField) => (
                 <div
