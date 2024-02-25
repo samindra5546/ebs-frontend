@@ -73,7 +73,6 @@ function RequisitionApprovalCreate({
   const _requisitionData = {
     ...requisitionData,
     id: requisitionId,
-    requisitionCode: selectedRequisitionCode,
     notifyTo: _selectedNotifyList,
     approvedBy: _selectedApprovedBy,
     requisitionDetails: selectedRequisitionDetails,
@@ -185,7 +184,7 @@ function RequisitionApprovalCreate({
         <form onSubmit={handleSubmit(onSubmit)} encType={"multipart/form-data"}>
           <div className="row p-0 m-0">
             {/* requisition code field */}
-            <div className="col-xs-12 col-lg-6">
+            {/* <div className="col-xs-12 col-lg-6">
               <div className="form-group mb-3 row mb-3">
                 <label
                   className="col-lg-4 col-form-label mt-0"
@@ -220,7 +219,7 @@ function RequisitionApprovalCreate({
                   )}
                 </div>
               </div>
-            </div>
+            </div> */}
             {
               formFields?.map((formField) => (
                 <div
