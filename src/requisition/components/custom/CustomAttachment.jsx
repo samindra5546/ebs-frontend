@@ -155,7 +155,7 @@ const CustomAttachment = ({
                                   alt={item?.name ?? ""}
                                   style={{ aspectRatio: aspectRatioInfo }}
                                 />
-                                : <h5 className='d-flex px-2 w-100 h-100 text-center align-items-center bg-white border rounded rounded-5 shadow'>{item?.name}</h5>}
+                                : <h5 className='d-flex px-2 w-100 h-100 text-center align-items-center bg-white border rounded rounded-5 shadow justify-content-center'>{item?.name}</h5>}
                             </ItemContainer>
                           </Fragment>
                         ))}
