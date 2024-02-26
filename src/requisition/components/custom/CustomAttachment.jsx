@@ -2,7 +2,7 @@ import React, { Fragment } from 'react';
 import Dropzone from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 
-import '../../styles/custom-attachment.css';
+import './custom-attachment.css';
 
 const sizeOfFile = (bytes) => {
   if (typeof bytes !== 'number') {
@@ -21,7 +21,7 @@ const sizeOfFile = (bytes) => {
 function ItemContainer({ children, onDrop, onChange, value, item }) {
   return (
     <div
-      className='position-relative w-100 h-100 overflow-auto item-container'
+      className='position-relative h-100 item-container'
     >
       {children}
 
@@ -137,40 +137,30 @@ const CustomAttachment = ({
                     </button>
                   </div>
                 ) : (
-                  <div className="dropzone__preview overflow-auto w-100 align-items-start">
-                    {value?.map((item, index) => (
-                      <Fragment key={index}>
-                        {item?.type === 'image/png'
-                          ? <ItemContainer
-                          onDrop={onDrop}
-                          onChange={onChange}
-                          value={value}
-                          item={item}
-                        >
-                          <img
-                            key={index}
-                            className='position-relative img-sizing'
-                            src={
-                              typeof item === 'string'
-                                ? item
-                                : URL.createObjectURL(item)
-                            }
-                            alt={item?.name ?? ""}
-                            style={{ aspectRatio: aspectRatioInfo }}
-                          />
-                        </ItemContainer>
-                          : <ItemContainer
-                            onDrop={onDrop}
-                            onChange={onChange}
-                            value={value}
-                            item={item}
-                          >
-                            <h5 className='d-flex'>File: {item?.name}</h5>
-                          </ItemContainer>
-                        }
-                      </Fragment>
-                    ))}
-                  </div>
+                    <div className="dropzone__preview ">
+                      <div className="d-flex p-2 w-100 h-100 overflow-auto align-items-start gap-2">
+                        {value?.map((item, index) => (
+                          <Fragment key={index}>
+                            <ItemContainer
+                              onDrop={onDrop}
+                              onChange={onChange}
+                              value={value}
+                              item={item}
+                            >
+                              {item?.type?.startsWith('image/')
+                                ? <img
+                                  key={index}
+                                  className='position-relative img-sizing bg-white border shadow'
+                                  src={URL.createObjectURL(item)}
+                                  alt={item?.name ?? ""}
+                                  style={{ aspectRatio: aspectRatioInfo }}
+                                />
+                                : <h5 className='d-flex px-2 w-100 h-100 text-center align-items-center bg-white border rounded rounded-5 shadow'>{item?.name}</h5>}
+                            </ItemContainer>
+                          </Fragment>
+                        ))}
+                      </div>
+                    </div>
                 )}
 
                 {/* clear all  */}
@@ -215,7 +205,7 @@ const CustomAttachment = ({
           {!!value && (typeof value !== 'string') &&
             (value?.map((val, index) => (
               <p key={index} className="m-0 fs-12">
-                {index + 1}. {val?.name} ({sizeOfFile(val?.size)}) {val?.type === 'application/pdf' ? "📄" : "🖼️"}
+                {index + 1}. {val?.name} ({sizeOfFile(val?.size)}) {val?.type.startsWith('image/') ? "🖼️" : "📄"}
               </p>)
             ))
           }
