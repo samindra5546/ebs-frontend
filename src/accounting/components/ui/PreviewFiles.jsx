@@ -33,7 +33,6 @@ function PreviewFiles({ files, setDeletedIds, deletedIds, hideDeleteBtn = false 
             id="preview-img-container"
             className='pdf-loading position-relative'
           >
-
             {file?.filePath?.endsWith('.pdf')
               ? <embed
                 className={`${styles['file-preview-style']} img-fluid`}
@@ -43,13 +42,18 @@ function PreviewFiles({ files, setDeletedIds, deletedIds, hideDeleteBtn = false 
                 onClick={() => openModalHandler(`${file?.baseUrl}/${file?.filePath}`)}
               >
               </embed>
-              : <img
+              : file?.filePath?.endsWith(".png" || ".gif" || ".jpeg" || ".jpg" || '.svg')
+              ? <img
                 className={`${styles['file-preview-style']} img-fluid`}
                 src={`${file?.baseUrl}/${file?.filePath}`}
                 alt={file?.createdDate}
                 onClick={() => openModalHandler(`${file?.baseUrl}/${file?.filePath}`)}
               >
-              </img>}
+              </img>
+              : <a className={`${styles['file-preview-style']} img-fluid d-flex justify-content-center align-items-center text-center`} href={`${file?.baseUrl}/${file?.filePath}`}>
+                There is no preview available. <br />
+                Click To Download.
+                </a>}
 
             <button
               type='button'
