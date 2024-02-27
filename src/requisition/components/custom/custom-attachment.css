@@ -19,7 +19,9 @@
 }
 
 .item-container {
-  min-width: max-content !important;
+  min-width: 200px !important;;
+  flex-basis: 200px;
+  flex-grow: 1;
 }
 
 /* common image properties */
