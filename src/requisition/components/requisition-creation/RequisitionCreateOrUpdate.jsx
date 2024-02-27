@@ -10,7 +10,6 @@ import Select from 'react-select';
 import CustomAttachment from '../custom/CustomAttachment';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import {
-  allowOnlyIntegerNumber,
   allowOnlyNumber
 } from './../../../accounting/utils/commonFunc';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
@@ -40,7 +39,6 @@ export default function RequisitionCreateOrUpdate({
   formFields,
   requisitionId,
   requisitionData,
-  requisitionDropdownList,
   usersList
 }) {
   const [isEditing] = useState(requisitionId ? true : false);
@@ -124,7 +122,7 @@ export default function RequisitionCreateOrUpdate({
           ],
           totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
         },
-    values: isEditing
+    values: Object.keys(isEditing)?.length > 0
       ? _requisitionData
       : {
           status: 1,

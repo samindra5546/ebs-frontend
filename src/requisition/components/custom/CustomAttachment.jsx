@@ -2,7 +2,7 @@ import React, { Fragment } from 'react';
 import Dropzone from 'react-dropzone';
 import { Controller } from 'react-hook-form';
 
-import './custom-attachment.css';
+import styles from './customAttachment.module.css';
 
 const sizeOfFile = (bytes) => {
   if (typeof bytes !== 'number') {
@@ -21,13 +21,13 @@ const sizeOfFile = (bytes) => {
 function ItemContainer({ children, onDrop, onChange, value, item }) {
   return (
     <div
-      className='position-relative h-100 item-container'
+      className={`position-relative h-100 ${styles['item-container']}`}
     >
       {children}
 
       <button
         type='button'
-        className={`bg-white remove-item-btn`}
+        className={`bg-white ${styles['remove-item-btn']}`}
         onClick={() => {
           const _files = value?.filter((file) => file?.path !== item?.path);
           onDrop(_files, onChange)
@@ -35,7 +35,7 @@ function ItemContainer({ children, onDrop, onChange, value, item }) {
 
         <i
           type={'button'}
-          className="material-icons material-icons--ad">close</i>
+          className={`material-icons ${styles['material-icons--ad']}`}>close</i>
       </button>
     </div>
   )
@@ -150,12 +150,12 @@ const CustomAttachment = ({
                               {item?.type?.startsWith('image/')
                                 ? <img
                                   key={index}
-                                  className='position-relative img-sizing bg-white border shadow'
+                                  className={`${styles['img-sizing']} position-relative bg-white border shadow`}
                                   src={URL.createObjectURL(item)}
                                   alt={item?.name ?? ""}
                                   style={{ aspectRatio: aspectRatioInfo }}
                                 />
-                                : <h5 className='d-flex px-2 w-100 h-100 text-center align-items-center bg-white border rounded rounded-5 shadow justify-content-center'>{item?.name}</h5>}
+                                : <h5 className={`d-flex px-2 w-100 h-100 text-center align-items-center bg-white border rounded rounded-5 shadow justify-content-center ${styles['word-break']} ${item?.type?.startsWith('application/pdf') ? styles['pdf-bg'] : styles['xlc-bg']}`}>{ item?.name}</h5>}
                             </ItemContainer>
                           </Fragment>
                         ))}
@@ -169,7 +169,7 @@ const CustomAttachment = ({
                     (value) && (
                       <button
                         type='button'
-                        className="dropzone__preview__remove border border-danger px-2 py-1 clear-all-btn"
+                        className={`${styles['clear-all-btn']} dropzone__preview__remove border border-danger px-2 py-1`}
                         onClick={() => {
                           prevFiles = null;
                           onChange(null)
@@ -187,7 +187,7 @@ const CustomAttachment = ({
                     (value) && (
                       <button
                         type='button'
-                        className="dropzone__preview__remove px-2 py-1 border border-primary add-more-btn"
+                        className={`${styles['add-more-btn']} dropzone__preview__remove px-2 py-1 border border-primary`}
                         onClick={() => {
                           prevFiles = value;
                           open()
