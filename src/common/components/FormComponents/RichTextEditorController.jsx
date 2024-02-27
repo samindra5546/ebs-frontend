@@ -9,7 +9,8 @@ const RichTextEditorController = ({
   defaultValue = '',
   placeholder = null,
   hideErrorMessage = false,
-  minHeight = ''
+  minHeight = '',
+  isReadOnly = false
 }) => {
   const editor = useRef(null);
   const getPlaceholderTextFromName = (name) => {
@@ -30,7 +31,8 @@ const RichTextEditorController = ({
               minHeight: minHeight ? minHeight : 350,
               uploader: {
                 insertImageAsBase64URI: true
-              }
+              },
+              readonly: isReadOnly
             }}
             value={value}
             onBlur={(newContent) => onChange(newContent)}
@@ -48,3 +50,4 @@ const RichTextEditorController = ({
 };
 
 export default RichTextEditorController;
+
