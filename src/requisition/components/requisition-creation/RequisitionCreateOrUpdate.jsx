@@ -176,7 +176,7 @@ export default function RequisitionCreateOrUpdate({
           department: data?.department,
           remarks: data?.remarks,
           notifyTo: notifyTo,
-          approvedBy: _approvedBy,
+          requisitionApprovers: _approvedBy,
           totalAmount: totalAmount,
           requisitionDetails: data?.requisitionDetails
         };
@@ -255,7 +255,7 @@ export default function RequisitionCreateOrUpdate({
           department: data?.department,
           remarks: data?.remarks,
           notifyTo: notifyTo,
-          approvedBy: _approvedBy,
+          requisitionApprovers: _approvedBy,
           totalAmount: totalAmount,
           requisitionDetails: data?.requisitionDetails
         };
