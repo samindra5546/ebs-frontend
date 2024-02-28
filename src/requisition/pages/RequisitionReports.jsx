@@ -1,7 +1,7 @@
 import React from 'react';
 import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
 import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
-import RequisitionFilter from '../../accounting/components/reports/RequisitionFilter/RequisitionFilter';
+import RequisitionFilter from '../RequisitionFilter/RequisitionFilter';
 
 const RequisitionReports = () => {
 
