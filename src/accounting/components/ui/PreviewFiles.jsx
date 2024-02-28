@@ -50,7 +50,7 @@ function PreviewFiles({ files, setDeletedIds, deletedIds, hideDeleteBtn = false 
                 onClick={() => openModalHandler(`${file?.baseUrl}/${file?.filePath}`)}
               >
               </img>
-              : <a className={`${styles['file-preview-style']} img-fluid d-flex justify-content-center align-items-center text-center`} href={`${file?.baseUrl}/${file?.filePath}`}>
+              : <a className={`${styles['file-preview-style']} ${styles['xlc-bg']} img-fluid d-flex justify-content-center align-items-center text-center`} href={`${file?.baseUrl}/${file?.filePath}`}>
                 There is no preview available. <br />
                 Click To Download.
                 </a>}
