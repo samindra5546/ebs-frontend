@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import TableSearchBar from '../../../../flight/components/Common/TableComponents/TableSearchBar';
 import PageTitle from '../../../../flight/components/SharedLayouts/PageTitle';
 import CRMAllLeadsTable from '../../../components/CRMAllLeads/CRMAllLeadsTable';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const CRMAllLeads = () => {
   // URL Pagination data
@@ -39,12 +39,12 @@ const CRMAllLeads = () => {
             <TableSearchBar placeholderText={'Enter Email'} />
             <button
               className="btn btn-info"
-              onClick={() => navigate('/crm-create-lead')}>
+              onClick={() => navigate('/crm-all-leads/create')}>
               +Create
             </button>
             <button
               className="btn btn-warning"
-              onClick={() => navigate('/crm-leads-upload')}>
+              onClick={() => navigate('/crm-all-leads/upload')}>
               Upload
             </button>
           </div>
