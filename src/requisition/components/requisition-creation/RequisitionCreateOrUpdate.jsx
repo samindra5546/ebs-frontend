@@ -76,10 +76,10 @@ export default function RequisitionCreateOrUpdate({
   });
 
   const selectedApprovedByList = usersList?.filter((user) => {
-    if (requisitionData?.requisitionApprovers?.includes(user?.email)) {
+    if (requisitionData?.requisitionApprovers?.some((ap) => ap?.approverId === user?.id)) {
       return user;
     }
-  });
+  })
 
   const selectedRequisitionDetails = requisitionData?.requisitionDetails.map(
     (item) => {
@@ -109,7 +109,7 @@ export default function RequisitionCreateOrUpdate({
     defaultValues: isEditing
       ? _requisitionData
       : {
-        requisitionDate: new Date(),
+        requisitionDate: formatDate(new Date()),
         remarks: '',
         subject: '',
         department: '',
@@ -125,7 +125,7 @@ export default function RequisitionCreateOrUpdate({
     values: isEditing
       ? _requisitionData
       : {
-        requisitionDate: new Date(),
+        requisitionDate: formatDate(new Date()),
         status: 1,
         requisitionDetails: [
           {

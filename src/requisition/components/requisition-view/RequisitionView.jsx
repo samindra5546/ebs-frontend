@@ -10,9 +10,9 @@ import CommonTable from '../../../accounting/components/common/CommonTable';
 import { allowOnlyIntegerNumber } from '../../../accounting/utils/commonFunc';
 import useGETAcc from './../../../accounting/hooks/use-get.hook';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
-import { useNavigate } from 'react-router-dom';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
+import formatDate from '../../../accounting/utils/formatDate';
 
 const headings = [
   {
@@ -26,12 +26,6 @@ const headings = [
 ];
 
 const approversHeadings = [
-  // {
-  //   label: 'Review Date',
-  //   className: 'w-33',
-  //   key: 'createdDate',
-  //   render: (value) => formatDatewithMonth(value)
-  // },
   { label: 'Approver Name', className: 'w-33', key: 'approverName' },
   { label: 'Approver Name', className: 'w-33', key: 'approverMail' },
   { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
@@ -41,7 +35,6 @@ function RequisitionView({
   formFields,
   requisitionId,
   requisitionData,
-  requisitionDropdownList,
   usersList
 }) {
   const createUpdateCardHeaderRef = useRef(null);
@@ -53,10 +46,6 @@ function RequisitionView({
     API.GET_CURRENCY_INFORMATION_DROPDOWN__URL
   );
 
-  const selectedRequisitionCode = requisitionDropdownList?.filter(
-    (item) => item?.value === requisitionData?.requisitionCode
-  );
-
   const selectedNotifyList = requisitionData?.notifyTo?.split(',');
   const _selectedNotifyList = usersList?.filter((user) => {
     if (selectedNotifyList?.includes(user?.email)) {
@@ -64,10 +53,11 @@ function RequisitionView({
     }
   });
 
-  const selectedApprovedByList = usersList?.filter((item) => {
-    return item.id === requisitionData?.approvedBy;
-  });
-  const _selectedApprovedBy = selectedApprovedByList?.[0];
+  const selectedApprovedByList = usersList?.filter((user) => {
+    if (requisitionData?.requisitionApprovers?.some((ap) => ap?.approverId === user?.id)) {
+      return user;
+    }
+  })
 
   const selectedRequisitionDetails = requisitionData?.requisitionDetails.map(
     (item) => {
@@ -79,7 +69,7 @@ function RequisitionView({
     ...requisitionData,
     id: requisitionId,
     notifyTo: _selectedNotifyList,
-    approvedBy: _selectedApprovedBy,
+    approvedBy: selectedApprovedByList,
     requisitionDetails: selectedRequisitionDetails
   };
 
@@ -87,7 +77,6 @@ function RequisitionView({
   const {
     register,
     control,
-    reset,
     watch,
     formState: { errors }
   } = useForm({
@@ -95,7 +84,7 @@ function RequisitionView({
     defaultValues: isEditing
       ? _requisitionData
       : {
-        requisitionDate: new Date(),
+        requisitionDate: formatDate(new Date()),
         approverRemarks: '',
         remarks: '',
         subject: '',
