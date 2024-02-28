@@ -92,7 +92,7 @@ function RequisitionView({
     formState: { errors }
   } = useForm({
     resolver: yupResolver(RequisitionSchema),
-    defaultValues: isEditing
+    defaultValues: Object.keys(isEditing)?.length > 0
       ? _requisitionData
       : {
           requisitionDate: new Date(),
@@ -109,7 +109,7 @@ function RequisitionView({
           ],
           totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
         },
-    values: isEditing
+    values: Object.keys(isEditing)?.length > 0
       ? _requisitionData
       : {
           requisitionDetails: [
@@ -151,43 +151,6 @@ function RequisitionView({
       <div className="form-validation">
         <form>
           <div className="row p-0 m-0">
-            {/* requisition code field */}
-            {/* <div className="col-xs-12 col-lg-6">
-              <div className="form-group mb-3 row mb-3">
-                <label
-                  className="col-lg-4 col-form-label mt-0"
-                  htmlFor={'requsitionCode'}>
-                  {"Requisition Code"}
-                </label>
-                <div className="col-lg-8">
-                  <Controller
-                    className="form-control"
-                    style={{
-                      border: '1px solid #FFFFFF'
-                    }}
-                    name={'requisitionCode'}
-                    {...register('requisitionCode', {
-                      required: true
-                    })}
-                    disabled={true}
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        className='fs-5'
-                        placeholder={isEditing ? `Select Requisition Code` : "System Generated Code"}
-                        closeMenuOnSelect={false}
-                        options={requisitionDropdownList}
-                        isDisabled={true}
-                        {...field}
-                      />
-                    )}
-                  />
-                  {errors?.requisitionCode && (
-                    <p className="text-danger m-0">Please Select User</p>
-                  )}
-                </div>
-              </div>
-            </div> */}
             {formFields?.map((formField) => (
               <div
                 key={formField?.name}
