@@ -35,6 +35,12 @@ const headings = [
   { label: 'Review Given By', className: 'w-33', key: 'createdUser' }
 ];
 
+const approversHeadings = [
+  { label: 'Approver Name', className: 'w-33', key: 'approverName' },
+  { label: 'Approver Name', className: 'w-33', key: 'approverMail' },
+  { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
+];
+
 function RequisitionApprovalCreate({
   formFields,
   requisitionId,
@@ -356,7 +362,7 @@ function RequisitionApprovalCreate({
 
           <div className="row mx-0 ">
             {/* ----- start requisition details table ----- */}
-            <h5 className="mt-2"># Requistion Details</h5>
+            <h5 className="mt-2"># Requisition Details</h5>
             <Table
               responsive
               className="table m-0 p-0 table-borderless table-responsive overflow-auto responsive mb-5">
@@ -477,6 +483,19 @@ function RequisitionApprovalCreate({
             </Table>
             {/* ----- end requisition details table ----- */}
 
+            {/* ----------------- approval list table -----------------*/}
+            {requisitionData?.requisitionApprovers?.length > 0 ? (
+              <Fragment>
+                <h5 className="mt-5"># Requisition Approvers Details</h5>
+                <CommonTable
+                  headings={approversHeadings}
+                  data={requisitionData?.requisitionApprovers}
+                  page={0}
+                  size={0}
+                />
+              </Fragment>
+            ) : null}
+
             {/* ----- start approver remarks ----- */}
             {/* approval list table */}
             {isEditing &&
@@ -492,7 +511,7 @@ function RequisitionApprovalCreate({
               </Fragment>
             ) : null}
 
-            <div className="col-12 mb-5">
+            <div className="col-12 my-5">
               <Label label={'📄 Approver Remarks'} />
               <textarea
                 className="form-control"
