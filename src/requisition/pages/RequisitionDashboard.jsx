@@ -61,9 +61,8 @@ function RequisitionDashboard() {
     isLoading: loadingRequisionData,
     refetch
   } = useGET({
-    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${
-      isSearching ? searchPage : pageNo
-    }&PageSize=${pageSize}`,
+    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${isSearching ? searchPage : pageNo
+      }&PageSize=${pageSize}`,
     queryParams: searchValues
   });
 
@@ -454,4 +453,3 @@ function RequisitionDashboard() {
 }
 
 export default RequisitionDashboard;
-

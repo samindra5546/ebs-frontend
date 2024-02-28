@@ -106,35 +106,36 @@ export default function RequisitionCreateOrUpdate({
     formState: { errors }
   } = useForm({
     resolver: yupResolver(RequisitionSchema),
-    defaultValues: Object.keys(isEditing)?.length > 0
+    defaultValues: isEditing
       ? _requisitionData
       : {
-          requisitionDate: new Date(),
-          remarks: '',
-          subject: '',
-          department: '',
-          requisitionDetails: [
-            {
-              itemDescription: '',
-              amount: '',
-              currencyInformationId: currencyDropdownData?.data?.[0]?.id
-            }
-          ],
-          totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
-        },
-    values: Object.keys(isEditing)?.length > 0
+        requisitionDate: new Date(),
+        remarks: '',
+        subject: '',
+        department: '',
+        requisitionDetails: [
+          {
+            itemDescription: '',
+            amount: '',
+            currencyInformationId: currencyDropdownData?.data?.[0]?.id
+          }
+        ],
+        totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
+      },
+    values: isEditing
       ? _requisitionData
       : {
-          status: 1,
-          requisitionDetails: [
-            {
-              itemDescription: '',
-              amount: '',
-              currencyInformationId: 1
-            }
-          ],
-          totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
-        }
+        requisitionDate: new Date(),
+        status: 1,
+        requisitionDetails: [
+          {
+            itemDescription: '',
+            amount: '',
+            currencyInformationId: 1
+          }
+        ],
+        totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
+      }
   });
 
   // submit form
@@ -367,14 +368,14 @@ export default function RequisitionCreateOrUpdate({
                 key={formField?.name}
                 className={
                   formField?.name === 'attachment' ||
-                  formField?.name === 'subject' ||
-                  formField?.name === 'remarks'
+                    formField?.name === 'subject' ||
+                    formField?.name === 'remarks'
                     ? 'col-xs-12'
                     : 'col-xs-12 col-lg-6'
                 }>
                 <div className="">
                   {formField?.name === 'approvedBy' ||
-                  formField?.name === 'notifyTo' ? (
+                    formField?.name === 'notifyTo' ? (
                     <div className="form-group mb-3 row mb-3">
                       <label
                         className="col-lg-4 col-form-label mt-0"
@@ -518,7 +519,7 @@ export default function RequisitionCreateOrUpdate({
             {/* ----- start approver remarks ----- */}
             {/* approval list table */}
             {isEditing &&
-            requisitionData?.requisitionApproverRemarks?.length > 0 ? (
+              requisitionData?.requisitionApproverRemarks?.length > 0 ? (
               <Fragment>
                 <h5 className="mt-5"># Remarks List</h5>
                 <CommonTable
