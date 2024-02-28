@@ -10,11 +10,11 @@ const approvedBySchema = yup.object().shape({
 
 
 const requisitionDetailsSchema = yup.object().shape({
-  itemDescription: yup.string().required("Item Description is required"),
+  itemDescription: yup.string().notRequired(),
   amount: yup.number()
     .min(1, "Amount must be greater than 0")
     .transform((value) => (isNaN(value) ? undefined : value))
-    .required("Amount is required")
+    .notRequired()
 })
 
 const RequisitionSchema = yup.object({
