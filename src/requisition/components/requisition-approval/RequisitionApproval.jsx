@@ -248,9 +248,7 @@ function RequisitionApprovalCreate({
                               className="fs-5"
                               placeholder={`Select ${formField?.label}`}
                               closeMenuOnSelect={false}
-                              isMulti={
-                                formField?.name === 'approvedBy' ? false : true
-                              }
+                              isMulti={true}
                               options={formField?.options}
                               isDisabled={true}
                               {...field}

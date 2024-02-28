@@ -70,7 +70,7 @@ export default function RequisitionCreateOrUpdate({
 
   const selectedNotifyList = requisitionData?.notifyTo?.split(',');
   const _selectedNotifyList = usersList?.filter((user) => {
-    if (selectedNotifyList?.includes(user?.email)) {
+    if (selectedNotifyList?.includes(user?.email)) { 
       return user;
     }
   });
@@ -162,12 +162,13 @@ export default function RequisitionCreateOrUpdate({
     const successful_approval_msg = 'Successfully send for Approval';
 
     if (isEditing) {
+      setIsCreateLoading(true);
       // Updating
       try {
         const requisitionInputDataUpdate = {
           id: parseInt(data?.id),
-          requisitionCode: data?.requisitionCode?.[0]?.value,
-          requisitionDate: formatDate(data?.requisitionDate),
+          requisitionCode: data?.requisitionCode,
+          requisitionDate: formatDate(data?.requisitionDate) || null,
           requisitionType: requisitionType,
           subject: data?.subject,
           priority: priority,
@@ -246,7 +247,7 @@ export default function RequisitionCreateOrUpdate({
     } else {
       try {
         const requisitionInputData = {
-          requisitionDate: data?.requisitionDate,
+          requisitionDate: data?.requisitionDate ?? formatDate(new Date()),
           requisitionType: requisitionType,
           subject: data?.subject,
           priority: priority,
@@ -320,8 +321,6 @@ export default function RequisitionCreateOrUpdate({
         axiosErrorHandler(error);
       }
     }
-
-    // console.log(data);
   }
 
   // reset form

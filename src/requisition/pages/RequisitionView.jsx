@@ -53,7 +53,7 @@ function RequisitionView() {
 
   const users = userDropdownData?.data?.map((user) => ({
     ...user,
-    label: `${user?.name} - ${user?.email}`,
+    label: `${user?.name} <${user?.email}>`,
     value: user?.id
   }));
 
@@ -167,14 +167,6 @@ function RequisitionView() {
     }
   ];
 
-  const badge_status_code = {
-    1: 'Pending',
-    2: 'Approved',
-    3: 'Rejected',
-    4: 'Sent Back',
-    5: 'Send For Approval'
-  };
-
   return (
     <Fragment>
       <PageTitle
@@ -191,7 +183,7 @@ function RequisitionView() {
               disabledFilter={true}
               showCardBadge={requisitionId ? true : false}
               badgeContent={
-                badge_status_code[requisitionData?.data?.status] ?? ''
+                requisitionData?.data?.statusName ?? 'N/A'
               }
             />
 
