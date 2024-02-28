@@ -53,9 +53,8 @@ function RequisitionDashboard() {
     isLoading: loadingRequisionData,
     refetch
   } = useGET({
-    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${
-      isSearching ? searchPage : pageNo
-    }&PageSize=${pageSize}`,
+    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${isSearching ? searchPage : pageNo
+      }&PageSize=${pageSize}`,
     queryParams: searchValues
   });
 
@@ -294,8 +293,8 @@ function RequisitionDashboard() {
       key: 'status',
       render: (value) => {
         return (
-          <div className="px-2" style={{ backgroundColor: '#9568ff', color: '#fff', borderRadius: '5px', cursor: 'pointer' }} 
-          onClick={()=> console.log(allRequisitionData?.data?.data)}>
+          <div className="px-2" style={{ backgroundColor: '#9568ff', color: '#fff', borderRadius: '5px', cursor: 'pointer' }}
+            onClick={() => console.log(allRequisitionData?.data?.data)}>
             {value}
           </div>
         );
