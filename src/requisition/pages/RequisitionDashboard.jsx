@@ -18,6 +18,9 @@ import {
 import { useUserContext } from '../../context/UserProvider';
 import useIsSearching from '../../accounting/hooks/useIsSearching';
 import { BsEyeFill } from 'react-icons/bs';
+import { MdClose } from 'react-icons/md';
+import CommonModal from '../../accounting/components/common/CommonModal';
+import styles from '../../accounting/pages/chequeManagement/common.module.css';
 
 const { REQUISITION_TITLE__TXT, REQUISITION_DASHBOARD__TXT } = BREADCRUMB_TEXT;
 
@@ -32,6 +35,7 @@ function RequisitionDashboard() {
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [searchPage, setSearchPage] = useState(1);
+  const [approvers, setApprovers] = useState([]);
 
   const navigate = useNavigate();
 
@@ -43,6 +47,10 @@ function RequisitionDashboard() {
     setSearchLayout(false);
     refetch();
   }
+
+  const modalClose = () => {
+    setApproversListModal(false);
+  };
 
   // data fetching
   // -- requisition data --
@@ -291,10 +299,18 @@ function RequisitionDashboard() {
       label: 'Status',
       className: '',
       key: 'status',
-      render: (value) => {
+      render: (value, item) => {
         return (
-          <div className="px-2" style={{ backgroundColor: '#9568ff', color: '#fff', borderRadius: '5px', cursor: 'pointer' }}
-            onClick={() => console.log(allRequisitionData?.data?.data)}>
+          <div
+            className="px-2 py-1 d-flex justify-content-center bg-primary text-white rounded-1"
+            style={{
+              cursor: 'pointer'
+            }}
+            onClick={() => {
+              // console.log(item);
+              setApproversListModal(true);
+              setApprovers(item?.requisitionApprovers);
+            }}>
             {value}
           </div>
         );
@@ -353,6 +369,12 @@ function RequisitionDashboard() {
     }
   ];
 
+  const approversHeadings = [
+    { label: 'Approver Name', className: 'w-33', key: 'approverName' },
+    { label: 'Approver Name', className: 'w-33', key: 'approverMail' },
+    { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
+  ];
+
   return (
     <Fragment>
       <PageTitle
@@ -401,6 +423,28 @@ function RequisitionDashboard() {
                 setSize={setPageSize}
               />
             </div>
+
+            <CommonModal show={approversListModal} size={'lg'}>
+              <div>
+                <div className="d-flex justify-content-between">
+                  <div>
+                    <h3># Requisition Approvers Details</h3>
+                  </div>
+                  <div
+                    onClick={modalClose}
+                    className={styles.hoverEffectPointer}>
+                    <MdClose size={18} />
+                  </div>
+                </div>
+
+                <CommonTable
+                  headings={approversHeadings}
+                  data={approvers}
+                  page={0}
+                  size={0}
+                />
+              </div>
+            </CommonModal>
           </div>
         </div>
       </div>
