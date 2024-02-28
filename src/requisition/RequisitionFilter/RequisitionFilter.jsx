@@ -34,7 +34,8 @@ const RequisitionFilter = () => {
 
   // Requisition Report
   const { data: getRequisitionReport, isLoading } = useGET({
-    apiEndpoint: `${API.GET_REQUISITION_REPORT}?${query}`
+    apiEndpoint: `${API.GET_REQUISITION_REPORT}?${query}`,
+    isEnable: showModal
   });
 
   //   onSubmit
