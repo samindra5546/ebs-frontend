@@ -35,6 +35,12 @@ const headings = [
   { label: 'Review Given By', className: 'w-33', key: 'createdUser' }
 ];
 
+const approversHeadings = [
+  { label: 'Approver Name', className: 'w-33', key: 'approverName' },
+  { label: 'Approver Name', className: 'w-33', key: 'approverMail' },
+  { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
+];
+
 export default function RequisitionCreateOrUpdate({
   formFields,
   requisitionId,
@@ -697,6 +703,18 @@ export default function RequisitionCreateOrUpdate({
               </tbody>
             </Table>
             {/* ----- end requisition details table ----- */}
+
+            {requisitionData?.requisitionApprovers?.length > 0 ? (
+              <Fragment>
+                <h5 className="mt-5"># Requisition Approvers Details</h5>
+                <CommonTable
+                  headings={approversHeadings}
+                  data={requisitionData?.requisitionApprovers}
+                  page={0}
+                  size={0}
+                />
+              </Fragment>
+            ) : null}
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
               <button

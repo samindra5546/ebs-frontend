@@ -512,7 +512,7 @@ function RequisitionApprovalCreate({
               </Fragment>
             ) : null}
 
-            <div className="col-12 mb-5">
+            <div className="col-12 my-5">
               <Label label={'📄 Approver Remarks'} />
               <textarea
                 className="form-control"
