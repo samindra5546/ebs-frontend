@@ -20,7 +20,7 @@ function RequisitionCreation() {
   const { id: rId } = useParams();
 
   const [requisitionId, setRequisitionId] = useState(rId);
-  const [editReqId, setEditReqId] = useState(requisitionId);
+  const [setEditReqId] = useState(requisitionId);
 
   const navigate = useNavigate();
 

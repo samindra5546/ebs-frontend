@@ -30,7 +30,7 @@ function RequisitionDashboard() {
   // states
   const [searchLayout, setSearchLayout] = useState(false);
   const [approversListModal, setApproversListModal] = useState(false);
-  const [addBtn, setAddBtn] = useState(false);
+  const [addBtn] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -318,57 +318,6 @@ function RequisitionDashboard() {
     }
   ];
 
-  const testDt = [
-    {
-      id: 83,
-      requisitionCode: null,
-      requisitionDate: '2024-02-27T11:12:25.467',
-      requisitionType: 'Purchase',
-      subject: 'sss',
-      priority: 'High',
-      requiredDate: '2024-02-27T00:00:00',
-      department: 'ddd',
-      remarks: null,
-      notifyTo: 'raihanul.islam@technonext.com',
-      approvedDate: '0001-01-01T00:00:00',
-      status: 'SendForApproval',
-      totalAmount: 777.0,
-      requestedUser: 'Nabil',
-      requestedBy: 20070,
-      isButtonShown: true,
-      requisitionDetails: [
-        {
-          id: 285,
-          itemDescription: 'iii',
-          amount: 777.0,
-          currencyInformationId: 1
-        }
-      ],
-      requisitionAttachments: [],
-      requisitionApproverRemarks: [],
-      requisitionApprovers: [
-        {
-          id: 16,
-          requisitionId: 83,
-          approverId: 20065,
-          approverName: 'Raihan',
-          approverMail: 'raihanul.islam@technonext.com',
-          approverStatus: 1,
-          approverStatusName: 'Pending'
-        },
-        {
-          id: 17,
-          requisitionId: 83,
-          approverId: 20069,
-          approverName: 'Arosh',
-          approverMail: 'arosh.prodhen@technonext.com',
-          approverStatus: 1,
-          approverStatusName: 'Pending'
-        }
-      ]
-    }
-  ];
-
   const approversHeadings = [
     { label: 'Approver Name', className: 'w-33', key: 'approverName' },
     { label: 'Approver Name', className: 'w-33', key: 'approverMail' },
@@ -413,7 +362,6 @@ function RequisitionDashboard() {
             <div className="card-body">
               <CommonTable
                 headings={headings}
-                // data={testDt}
                 data={allRequisitionData?.data}
                 isLoading={loadingRequisionData}
                 actionIcons={actionIcons}
