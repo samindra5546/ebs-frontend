@@ -10,7 +10,6 @@ import Select from 'react-select';
 import CustomAttachment from '../custom/CustomAttachment';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import {
-  allowOnlyIntegerNumber,
   allowOnlyNumber
 } from './../../../accounting/utils/commonFunc';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
@@ -40,7 +39,6 @@ export default function RequisitionCreateOrUpdate({
   formFields,
   requisitionId,
   requisitionData,
-  requisitionDropdownList,
   usersList
 }) {
   const [isEditing] = useState(requisitionId ? true : false);
@@ -108,7 +106,7 @@ export default function RequisitionCreateOrUpdate({
     formState: { errors }
   } = useForm({
     resolver: yupResolver(RequisitionSchema),
-    defaultValues: isEditing
+    defaultValues: Object.keys(isEditing)?.length > 0
       ? _requisitionData
       : {
           requisitionDate: new Date(),
@@ -124,7 +122,7 @@ export default function RequisitionCreateOrUpdate({
           ],
           totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
         },
-    values: isEditing
+    values: Object.keys(isEditing)?.length > 0
       ? _requisitionData
       : {
           status: 1,
@@ -364,43 +362,6 @@ export default function RequisitionCreateOrUpdate({
       <div className="form-validation">
         <form onSubmit={handleSubmit(onSubmit)} encType={'multipart/form-data'}>
           <div className="row p-0 m-0">
-            {/* requisition code field */}
-            {/* <div className="col-xs-12 col-lg-6">
-              <div className="form-group mb-3 row mb-3">
-                <label
-                  className="col-lg-4 col-form-label mt-0"
-                  htmlFor={'requsitionCode'}>
-                  {"Requisition Code"}
-                </label>
-                <div className="col-lg-8">
-                  <Controller
-                    className="form-control"
-                    style={{
-                      border: '1px solid #FFFFFF'
-                    }}
-                    name={'requisitionCode'}
-                    {...register('requisitionCode', {
-                      required: true
-                    })}
-                    disabled={true}
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        className='fs-5'
-                        placeholder={isEditing ? `Select Requisition Code` : "System Generated Code"}
-                        closeMenuOnSelect={false}
-                        options={requisitionDropdownList}
-                        isDisabled={true}
-                        {...field}
-                      />
-                    )}
-                  />
-                  {errors?.requisitionCode && (
-                    <p className="text-danger m-0">Please Select User</p>
-                  )}
-                </div>
-              </div>
-            </div> */}
             {formFields?.map((formField) => (
               <div
                 key={formField?.name}
