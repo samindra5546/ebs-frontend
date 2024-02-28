@@ -167,7 +167,8 @@ function RequisitionCreation() {
       type: 'text',
       name: 'attachment',
       label: 'Attachment',
-      placeholder: 'Attachment'
+      placeholder: 'Attachment',
+      required: false
     }
   ];
 

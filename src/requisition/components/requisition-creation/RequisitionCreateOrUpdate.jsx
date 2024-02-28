@@ -428,7 +428,7 @@ export default function RequisitionCreateOrUpdate({
                           <label
                             className="col-lg-2 col-form-label"
                             htmlFor={formField?.name}>
-                            Subject
+                            Subject <span className="text-danger">&nbsp;*</span>
                           </label>
                           <div className="col-lg-10">
                             <input
@@ -481,7 +481,6 @@ export default function RequisitionCreateOrUpdate({
                         className="col-lg-2 col-form-label mt-0"
                         htmlFor={formField?.name}>
                         {formField?.label}
-                        <span className="text-danger">&nbsp;*</span>
                       </label>
 
                       <div className="col-lg-10 overflow-hidden">
