@@ -326,7 +326,6 @@ function RequisitionApprovalCreate({
                         className="col-lg-2 col-form-label mt-0"
                         htmlFor={formField?.name}>
                         {formField?.label}
-                        <span className="text-danger">&nbsp;*</span>
                       </label>
 
                       <div className="col-lg-10 overflow-hidden">
