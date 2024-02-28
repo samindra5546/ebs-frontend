@@ -24,6 +24,16 @@ import styles from '../../accounting/pages/chequeManagement/common.module.css';
 
 const { REQUISITION_TITLE__TXT, REQUISITION_DASHBOARD__TXT } = BREADCRUMB_TEXT;
 
+const STATUS_CODE = {
+  'Pending': 1,
+  'Approved': 2,
+  'Rejected': 3,
+  'SentBack': 4,
+  'SendForApproval': 5,
+  'PartiallyApproved': 6,
+  'PartiallyRjected': 7
+}
+
 function RequisitionDashboard() {
   const { userData } = useUserContext();
 
@@ -215,8 +225,8 @@ function RequisitionDashboard() {
       disableHandler: (item) => {
         if (
           item?.requestedBy === userData?.id &&
-          (item?.status?.toString() === 'Pending' ||
-            item?.status?.toString() === 'sendBack')
+          (item?.status === STATUS_CODE['Pending'] ||
+            item?.status === STATUS_CODE['SentBack'])
         ) {
           return false;
         }
@@ -226,8 +236,8 @@ function RequisitionDashboard() {
       isShow: (item) => {
         if (
           item?.requestedBy === userData?.id &&
-          (item?.status?.toString() === 'Pending' ||
-            item?.status?.toString() === 'sendBack')
+          (item?.status === STATUS_CODE['Pending'] ||
+            item?.status === STATUS_CODE['SentBack'])
         ) {
           return { display: 'inline-block' };
         }
@@ -244,7 +254,7 @@ function RequisitionDashboard() {
       disableHandler: (item) => {
         if (
           item?.isButtonShown &&
-          item?.status?.toString() === 'SendForApproval'
+          item?.status === STATUS_CODE['SendForApproval']
         ) {
           return false;
         }
@@ -254,7 +264,7 @@ function RequisitionDashboard() {
       isShow: (item) => {
         if (
           item?.isButtonShown &&
-          item?.status?.toString() === 'SendForApproval'
+          item?.status === STATUS_CODE['SendForApproval']
         ) {
           return { display: 'inline-block' };
         }
@@ -294,12 +304,12 @@ function RequisitionDashboard() {
       render: (value) => value?.map((val) => val?.approverMail)?.join(', ')
     },
     { label: 'In Amount', className: 'text-end', key: 'totalAmount' },
-    { label: 'Priority', className: '', key: 'priority' },
+    { label: 'Priority', className: '', key: 'priorityName' },
     {
       label: 'Status',
       className: '',
       key: 'status',
-      render: (value, item) => {
+      render: (_, item) => {
         return (
           <div
             className="px-2 py-1 d-flex justify-content-center bg-primary text-white rounded-1"
@@ -307,11 +317,10 @@ function RequisitionDashboard() {
               cursor: 'pointer'
             }}
             onClick={() => {
-              // console.log(item);
               setApproversListModal(true);
               setApprovers(item?.requisitionApprovers);
             }}>
-            {value}
+              {item?.statusName ?? "N/A"}
           </div>
         );
       }
