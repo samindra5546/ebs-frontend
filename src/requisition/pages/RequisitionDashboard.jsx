@@ -25,14 +25,14 @@ import styles from '../../accounting/pages/chequeManagement/common.module.css';
 const { REQUISITION_TITLE__TXT, REQUISITION_DASHBOARD__TXT } = BREADCRUMB_TEXT;
 
 const STATUS_CODE = {
-  'Pending': 1,
-  'Approved': 2,
-  'Rejected': 3,
-  'SentBack': 4,
-  'SendForApproval': 5,
-  'PartiallyApproved': 6,
-  'PartiallyRjected': 7
-}
+  Pending: 1,
+  Approved: 2,
+  Rejected: 3,
+  SentBack: 4,
+  SendForApproval: 5,
+  PartiallyApproved: 6,
+  PartiallyRjected: 7
+};
 
 function RequisitionDashboard() {
   const { userData } = useUserContext();
@@ -94,11 +94,13 @@ function RequisitionDashboard() {
     (requisition) => {
       return {
         id: requisition?.id,
-        label: requisition?.code,
-        value: requisition?.id
+        name: requisition?.code
+        // value: requisition?.code
       };
     }
   );
+
+  // console.log(requisitionDropdownList)
 
   // -- status dropdown
   const { data: requisitionStatusDropdownData } = useGET({
@@ -131,9 +133,10 @@ function RequisitionDashboard() {
       label: 'Requisition Code',
       name: 'requisitionCode',
       type: 'dropdown',
-      options: requisitionDropdownList,
-      dataLabel: 'label',
-      dataValue: 'label',
+      options: requisitionDropdownData?.data,
+      // isSearchable: true,
+      dataLabel: 'code',
+      dataValue: 'id',
       placeholder: 'Enter Requisition Code'
     },
     // department name
@@ -159,6 +162,7 @@ function RequisitionDashboard() {
       name: 'CreatedBy',
       type: 'dropdown',
       options: userDropdownData?.data,
+      isSearchable: true,
       dataLabel: 'name',
       dataValue: 'id',
       placeholder: 'All'
@@ -169,6 +173,7 @@ function RequisitionDashboard() {
       name: 'approvedBy',
       type: 'dropdown',
       options: userDropdownData?.data,
+      isSearchable: true,
       dataLabel: 'name',
       dataValue: 'id',
       placeholder: 'All'
@@ -180,6 +185,7 @@ function RequisitionDashboard() {
       type: 'dropdown',
       placeholder: 'All',
       options: requisitionPriorityDropdownData?.data,
+      isSearchable: true,
       dataLabel: 'name',
       dataValue: 'id'
     },
@@ -321,7 +327,7 @@ function RequisitionDashboard() {
               setApproversListModal(true);
               setApprovers(item?.requisitionApprovers);
             }}>
-              {item?.statusName ?? "N/A"}
+            {item?.statusName ?? 'N/A'}
           </div>
         );
       }
@@ -335,7 +341,7 @@ function RequisitionDashboard() {
   ];
 
   function handleDashboardItemClick(status) {
-    setSearchStatus(status)
+    setSearchStatus(status);
   }
 
   return (
@@ -360,7 +366,10 @@ function RequisitionDashboard() {
 
             {/* dashboard quick info */}
             {!searchLayout && (
-              <DashboardQuickInfo statusData={dashboardStatusCount?.data} onClick={handleDashboardItemClick} />
+              <DashboardQuickInfo
+                statusData={dashboardStatusCount?.data}
+                onClick={handleDashboardItemClick}
+              />
             )}
 
             {searchLayout && (
@@ -415,3 +424,4 @@ function RequisitionDashboard() {
 }
 
 export default RequisitionDashboard;
+

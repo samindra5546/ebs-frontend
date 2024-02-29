@@ -1,49 +1,23 @@
 import React, { useState } from 'react';
-// import * as yup from 'yup';
 import { Controller, useForm } from 'react-hook-form';
-// import { yupResolver } from '@hookform/resolvers/yup';
-// import { getCurrentDate } from '../../utilities/dateFormatter';
 import AccReactSelectInputController from '../../accounting/components/common/FormController/AccReactSelectInputController';
 import AccDatePickerController from '../../accounting/components/common/FormController/AccDatePickerController';
 import AccSelectInputController from '../../accounting/components/common/FormController/AccSelectInputController';
-// import { MdClose } from 'react-icons/md';
-// import CommonModal from '../../accounting/components/common/CommonModal';
-import { notifyInfo } from '../../flight/components/SharedLayouts/Toaster';
+import {
+  notifyInfo,
+  notifyWarning
+} from '../../flight/components/SharedLayouts/Toaster';
 
-// import { dateFormatter } from '../../utilities/dateFormatter';
-
+// API Imports
 import { API } from '../api/endpoints';
 import useGET from '../hooks/useGet';
 import requisitionAPI from '../helpers/requisitionAPI';
 
-// import styles from './common.module.css';
-
 const RequisitionFilter = () => {
-  // const [query, setQuery] = useState('');
-  // const [showModal, setShowModal] = useState(false);
-  // const [doRequest, setDoRequest] = useState(false);
-
   const [isLoading, setIsLoading] = useState(false);
 
   // submit form
-  const { handleSubmit, setValue, reset, control, watch } = useForm({
-    // mode: 'all'
-    //   resolver: yupResolver(schema),
-    //   defaultValues: {
-    //     FromDate: getCurrentDate(),
-    //     ToDate: getCurrentDate()
-    //   }
-  });
-
-  // const modalClose = () => {
-  //   setShowModal(false);
-  // };
-
-  // GET Requisition Report
-  // const { data: getRequisitionReport } = useGET({
-  //   apiEndpoint: `${API.GET_REQUISITION_REPORT}?${query}`,
-  //   isEnable: doRequest
-  // });
+  const { handleSubmit, setValue, reset, control, watch } = useForm();
 
   // GET Requisition Report
   const fetchApiData = async (query) => {
@@ -59,16 +33,29 @@ const RequisitionFilter = () => {
     }
   };
 
+  // const _handleView = (data) => {
+  //   const searchParams = new URLSearchParams({
+  //     ...data
+  //   });
+
+  //   // console.log(`/trail-balance-report/preview?${searchParams.toString()}`);
+  //   window.open(
+  //     `/requisition-reports/preview?${searchParams.toString()}`,
+  //     '_blank'
+  //   );
+  // };
+
   const _handleView = (data) => {
     const searchParams = new URLSearchParams({
       ...data
     });
 
-    // console.log(`/trail-balance-report/preview?${searchParams.toString()}`);
-    window.open(
-      `/requisition-reports/preview?${searchParams.toString()}`,
-      '_blank'
-    );
+    const previewUrl = `/requisition-reports/preview?${searchParams.toString()}`;
+
+    // Try to open the window with a specific name
+    const existingWindow = window.open(previewUrl, 'previewWindow');
+
+    if (existingWindow) existingWindow.focus();
   };
 
   // onSubmit
@@ -82,12 +69,9 @@ const RequisitionFilter = () => {
 
     if (!searchQuery) {
       setIsLoading(false);
+      notifyWarning('Filter criteria is empty!');
       return;
     }
-
-    // console.log(searchQuery);
-    // setQuery(searchQuery);
-    // setDoRequest(true);
 
     const searchResult = await fetchApiData(searchQuery);
     // console.log(searchResult);
@@ -381,7 +365,6 @@ const RequisitionFilter = () => {
                   placeholder="Select to date"
                   dateOnly
                   // max={getCurrentDate()}
-                  // min={watch('FromDate')}
                 />
               </div>
             </div>
