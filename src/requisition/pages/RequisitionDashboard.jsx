@@ -46,6 +46,7 @@ function RequisitionDashboard() {
   const [pageSize, setPageSize] = useState(10);
   const [searchPage, setSearchPage] = useState(1);
   const [approvers, setApprovers] = useState([]);
+  const [searchStatus, setSearchStatus] = useState('');
 
   const navigate = useNavigate();
 
@@ -72,9 +73,11 @@ function RequisitionDashboard() {
     refetch
   } = useGET({
     apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${isSearching ? searchPage : pageNo
-      }&PageSize=${pageSize}`,
+      }&PageSize=${pageSize}${searchStatus && Object.keys(searchValues)?.length === 0 ? `&status=${searchStatus}`: ''}`,
     queryParams: searchValues
   });
+
+  console.log('searchValues', searchValues);
 
   // -- status count
   const { data: dashboardStatusCount } = useGET({
@@ -333,6 +336,10 @@ function RequisitionDashboard() {
     { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
   ];
 
+  function handleDashboardItemClick(status) {
+    setSearchStatus(status)
+  }
+
   return (
     <Fragment>
       <PageTitle
@@ -355,7 +362,7 @@ function RequisitionDashboard() {
 
             {/* dashboard quick info */}
             {!searchLayout && (
-              <DashboardQuickInfo statusData={dashboardStatusCount?.data} />
+              <DashboardQuickInfo statusData={dashboardStatusCount?.data} onClick={handleDashboardItemClick} />
             )}
 
             {searchLayout && (

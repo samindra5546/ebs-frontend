@@ -167,6 +167,9 @@ export default function RequisitionCreateOrUpdate({
 
     const successful_approval_msg = 'Successfully send for Approval';
 
+    const requisitionDetails = data?.requisitionDetails?.filter((item) => ((item?.itemDescription?.length !== 0) && (item?.amount !== 0)));
+    const _requisitionDetails = requisitionDetails?.length > 0 ? requisitionDetails : null;
+
     if (isEditing) {
       setIsCreateLoading(true);
       // Updating
@@ -184,7 +187,7 @@ export default function RequisitionCreateOrUpdate({
           notifyTo: notifyTo,
           requisitionApprovers: _approvedBy,
           totalAmount: totalAmount,
-          requisitionDetails: data?.requisitionDetails
+          ...(_requisitionDetails ? {requisitionDetails: _requisitionDetails} : {})
         };
 
         await requisitionAPI.put(
@@ -263,7 +266,7 @@ export default function RequisitionCreateOrUpdate({
           notifyTo: notifyTo,
           requisitionApprovers: _approvedBy,
           totalAmount: totalAmount,
-          requisitionDetails: data?.requisitionDetails
+          ...(_requisitionDetails ? {requisitionDetails: _requisitionDetails} : {})
         };
 
         // send for approval --
