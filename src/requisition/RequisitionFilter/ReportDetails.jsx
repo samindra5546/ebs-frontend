@@ -1,115 +1,144 @@
-import { useQuery } from '@tanstack/react-query';
 import React from 'react';
-import { Modal, Table } from 'react-bootstrap';
-import { dateFormatter } from '../../../../utilities/dateFormatter';
-import AccTableEmptyMessage from '../../common/AccTableComponents/AccTableEmptyMessage';
+import { useLocation } from 'react-router-dom';
+import { API } from '../api/endpoints';
+import useGET from '../hooks/useGet';
+import { dateFormatter } from '../../utilities/dateFormatter';
+import { Table } from 'react-bootstrap';
 
-const ReportDetails = ({ show, handleClose, id, status }) => {
-  //.........getting Transaction report details data.........//
-  const { data: { data: transactionReportDetailsData = [] } = {}, isLoading } =
-    useQuery(
-      [
-        `/api/Report/Transaction?TransactionId=${id}&PostingStatus=${status}`,
-        id
-      ],
-      {
-        cacheTime: 0,
-        enabled: !!id
-      }
-    );
+const ReportDetails = () => {
+  const location = useLocation();
+  // Access search parameters from the location object
+  const searchParams = new URLSearchParams(location.search);
+  const queryParams = {};
+  for (const [key, value] of searchParams.entries()) {
+    queryParams[key] = value;
+  }
+  const searchQuery = Object.entries(queryParams)
+    .filter((query = []) => Boolean(query[1]))
+    .map(([key, value]) => `${key}=${value}`)
+    .join('&');
 
-  const {
-    transactionNo,
-    branchCode,
-    branchName,
-    transDate,
-    clearingDate,
-    transactionDetails,
-    genParticular,
-    genAdditionalInfo,
-    postingStatus,
-    entryBy,
-    postingBy,
-    entryDate,
-    postedDate,
-    total
-  } = transactionReportDetailsData[0] ?? {};
+  // GET Requisition Report
+  const { data, isLoading } = useGET({
+    apiEndpoint: `${API.GET_REQUISITION_REPORT}?${searchQuery}`
+  });
+
+  // console.log(`${API.GET_REQUISITION_REPORT}?${searchQuery}`);
+  // console.log(data?.data);
 
   return (
-    <Modal
-      show={show}
-      onHide={handleClose}
-      size="xl"
-      backdrop="static"
-      keyboard={false}>
-      <Modal.Header closeButton>
-        <Modal.Title>Transaction Summary</Modal.Title>
-      </Modal.Header>
+    // <Modal
+    //   show={show}
+    //   onHide={handleClose}
+    //   size="xl"
+    //   backdrop="static"
+    //   keyboard={false}>
+    //   <Modal.Header closeButton>
+    //     <Modal.Title>Transaction Summary</Modal.Title>
+    //   </Modal.Header>
+
+    // </Modal>
+
+    // <div className="d-flex gap-2">
+    <div className="d-flex gap-3 flex-column">
       {isLoading ? (
-        <Modal.Body>
-          <div className="d-flex justify-content-center">
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Loading...</span>
-            </div>
+        // <Modal.Body>
+        <div className="d-flex justify-content-center">
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Loading...</span>
           </div>
-        </Modal.Body>
+        </div>
       ) : (
-        <Modal.Body>
-          {/* Modal Top  */}
-          <Table className={`table-responsive table-bordered`}>
-            <thead className="thead-white "></thead>
-            <thead>
-              <tr>
-                <td className="p-2">
-                  <span className="fw-bolder">Branch Code :</span> {branchCode}
-                </td>
-                <td className="p-2 text-end">
-                  <span className="fw-bolder">Branch Name :</span> {branchName}
-                </td>
-              </tr>
-              <tr>
+        // </Modal.Body>
+        // <Modal.Body>
+
+        // </Modal.Body>
+        <>
+          {data?.data?.length > 0 &&
+            data?.data?.map((item) => (
+              <div className="card-body bg-white rounded">
+                {/* Modal Top  */}
+                <Table className={`table-responsive table-bordered`}>
+                  <thead className="thead-white "></thead>
+                  <thead>
+                    <tr>
+                      <td className="p-2">
+                        <span className="fw-bolder">Subject :</span>{' '}
+                        {item.subject ?? ''}
+                      </td>
+                      {/* <td className="p-2 text-end">
+                  <span className="fw-bolder">Branch Name :</span> 6516161
+                </td> */}
+                    </tr>
+                    <tr>
+                      <td className="p-2">
+                        <span className="fw-bolder">Raised By :</span>{' '}
+                        {item.requestedUser ?? ''}
+                      </td>
+                      <td className="p-2 text-end">
+                        <span className="fw-bolder">Requisition Date :</span>{' '}
+                        {'' + dateFormatter(item.requisitionDate)}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="p-2">
+                        <span className="fw-bolder">Approved By :</span>{' '}
+                        {item.approvedBy ?? ''}
+                      </td>
+                      <td className="p-2 text-end">
+                        <span className="fw-bolder">Approval Date :</span>{' '}
+                        {'' + dateFormatter(item.approvedDate)}
+                      </td>
+                    </tr>
+                    {/* <tr>
                 <td className="p-2">
                   <span className="fw-bolder">Transaction No.: </span>
-                  {transactionNo}
+                  654651161
                 </td>
                 <td className="p-2  text-end">
                   <span className="fw-bolder">TXN Date :</span>
-                  {' ' + dateFormatter(transDate)} &emsp;
+                  {' ' + dateFormatter('2012-05-05')} &emsp;
                   <span className="fw-bolder">Value Date :</span>
-                  {' ' + dateFormatter(clearingDate)}
+                  {' ' + dateFormatter('2012-05-05')}
                 </td>
-              </tr>
-            </thead>
-          </Table>
-          {/* Modal Middle  */}
-          <Table responsive className="table-bordered table-container">
-            <thead className="thead-primary">
-              <tr>
-                <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
-                  Account No
-                </th>
-                <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
-                  Account Name
-                </th>
-                <th
-                  scope="col"
-                  className="fs-6 fw-normal text-uppercase py-1 text-end">
-                  Dr. Amount
-                </th>
-                <th
-                  scope="col"
-                  className="fs-6 fw-normal text-uppercase py-1 text-end">
-                  Cr. Amount
-                </th>
-                <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
+              </tr> */}
+                  </thead>
+                </Table>
+                {/* Modal Middle  */}
+                <Table responsive className="table-bordered table-container">
+                  <thead className="thead-primary">
+                    <tr>
+                      <th
+                        scope="col"
+                        className="fs-6 fw-normal text-uppercase py-1">
+                        Requisition Type
+                      </th>
+                      <th
+                        scope="col"
+                        className="fs-6 fw-normal text-uppercase py-1">
+                        Department
+                      </th>
+                      <th
+                        scope="col"
+                        className="fs-6 fw-normal text-uppercase py-1 text-end">
+                        Priority
+                      </th>
+                      <th
+                        scope="col"
+                        className="fs-6 fw-normal text-uppercase py-1 text-end">
+                        Total Amount
+                      </th>
+                      {/* <th scope="col" className="fs-6 fw-normal text-uppercase py-1">
                   Particulars
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {transactionDetails?.length === 0 ? (
+                </th> */}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {/* {
+              transactionDetails?.length === 0 ? (
                 <AccTableEmptyMessage />
-              ) : (
+              ) : 
+              (
                 transactionDetails?.map((item = {}) => {
                   return (
                     <>
@@ -129,52 +158,60 @@ const ReportDetails = ({ show, handleClose, id, status }) => {
                     </>
                   );
                 })
-              )}
-              <tr>
+              )} */}
+                    <>
+                      <tr>
+                        <td className="">{item.requisitionTypeName ?? ''}</td>
+                        <td className="">{item.department ?? ''}</td>
+                        <td className="text-end">{item.priorityName ?? ''}</td>
+                        <td className="text-end">{item.totalAmount ?? ''}</td>
+                        {/* <td className="">{'N/A'}</td> */}
+                      </tr>
+                    </>
+                    {/* <tr>
                 <td colSpan="1"></td>
                 <td className="text-end">Total Amount :</td>
-                <td className="text-end">{total ?? 'N/A'}</td>
-                <td className="text-end">{total ?? 'N/A'}</td>
-              </tr>
-            </tbody>
-          </Table>
-          {/* Modal bottom */}
-          <Table className={`table-responsive table-bordered`}>
-            <thead className="thead-white "></thead>
-            <thead>
-              <tr>
+                <td className="text-end">'N/A'</td>
+                <td className="text-end"> 'N/A'</td>
+              </tr> */}
+                  </tbody>
+                </Table>
+                {/* Modal bottom */}
+                <Table className={`table-responsive table-bordered`}>
+                  <thead className="thead-white "></thead>
+                  <thead>
+                    <tr>
+                      <td className="p-2" colSpan={3}>
+                        Details : {item.remarks ?? ''}
+                      </td>
+                    </tr>
+                    {/* <tr>
                 <td className="p-2" colSpan={3}>
-                  General Particulars : {genParticular ?? 'N/A'}
+                  Additional Advice : 'N/A'
                 </td>
-              </tr>
-              <tr>
-                <td className="p-2" colSpan={3}>
-                  Additional Advice : {genAdditionalInfo ?? 'N/A'}
-                </td>
-              </tr>
-              <tr>
-                <td className="p-2">
-                  Posting Status : {postingStatus ? 'Posted' : 'Unposted'}
-                </td>
-                <td className="p-2 text-center">Entry User: {entryBy}</td>
-                <td className="p-2 text-end">
-                  Posting User: {postingBy ?? 'N/A'}
-                </td>
-              </tr>
-              <tr>
-                <td className="p-2"></td>
-                <td className="p-2 text-center">
-                  Entry Date : {dateFormatter(entryDate)}
-                </td>
-                <td className="p-2 text-end">
-                  Posting Date : {dateFormatter(postedDate)}
-                </td>
-              </tr>
-            </thead>
-          </Table>
-        </Modal.Body>
+              </tr> */}
+                    {/* <tr>
+                <td className="p-2">Posting Status : 'Posted'</td>
+                <td className="p-2 text-center">Entry User: Samindra</td>
+                <td className="p-2 text-end">Posting User: Samindra</td>
+              </tr> */}
+                    <tr>
+                      {/* <td className="p-2"></td> */}
+                      <td className="p-2 text-center">
+                        Requisition Code : {item.requisitionCode ?? ''}
+                      </td>
+                      <td className="p-2 text-end">
+                        Status : {item.statusName ?? ''}
+                      </td>
+                    </tr>
+                  </thead>
+                </Table>
+              </div>
+            ))}
+        </>
       )}
-    </Modal>
+    </div>
+    // </div>
   );
 };
 
