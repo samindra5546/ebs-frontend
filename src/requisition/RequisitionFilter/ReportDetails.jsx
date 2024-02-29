@@ -71,7 +71,7 @@ const ReportDetails = () => {
                         <span className="fw-bolder">Priority :</span>{' '}
                         {item.priorityName ?? ''}
                       </td>
-                      <td className="p-2 text-end">
+                      <td className="p-2">
                         <span className="fw-bolder">Status :</span>{' '}
                         {item.statusName ?? ''}
                       </td>
@@ -90,7 +90,7 @@ const ReportDetails = () => {
                         <span className="fw-bolder">Raised By :</span>{' '}
                         {item.requestedUser ?? ''}
                       </td>
-                      <td className="p-2 text-end">
+                      <td className="p-2">
                         <span className="fw-bolder">Requisition Date :</span>{' '}
                         {'' + dateFormatter(item.requisitionDate)}
                       </td>
@@ -98,9 +98,16 @@ const ReportDetails = () => {
                     <tr>
                       <td className="p-2" colSpan={2}>
                         <span className="fw-bolder">Approved By :</span>{' '}
-                        {item.approvedBy ?? ''}
+                        {item.requisitionApprovers?.length > 0
+                          ? item.requisitionApprovers
+                              .map(
+                                (approver) =>
+                                  `${approver.approverName} <${approver.approverMail}>`
+                              )
+                              .join(', ')
+                          : ''}
                       </td>
-                      <td className="p-2 text-end">
+                      <td className="p-2">
                         <span className="fw-bolder">Approval Date :</span>{' '}
                         {'' + dateFormatter(item.approvedDate)}
                       </td>
