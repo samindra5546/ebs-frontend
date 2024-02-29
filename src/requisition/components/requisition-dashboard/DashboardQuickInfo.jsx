@@ -9,6 +9,8 @@ function DashboardQuickInfo({ statusData, onClick }) {
     'approved': "Approved",
     'rejected': "Rejected",
     'sentBack': "Sent Back",
+    'sendForApproval': "Send For Approval",
+    'all': "All",
   }
 
   const status_code = {
@@ -19,11 +21,7 @@ function DashboardQuickInfo({ statusData, onClick }) {
     sendForApproval: 5
   };
   
-  const statusDataList =  Object.keys(statusData ?? {}) ?? [];
-
-  console.log('statusData: ', statusData);
-  console.log('statusDataList: ', statusDataList);
-  
+  const statusDataList =  Object.keys(statusData ?? {}) ?? [];  
 
   return (
     <div
@@ -32,9 +30,12 @@ function DashboardQuickInfo({ statusData, onClick }) {
         <Card.Body>
           <div className="d-flex flex-wrap gap-3">
             {statusDataList?.map((item, i) => (
-              <div key={i} className={`${styles.pointer} ${styles[item]} d-flex flex-column flex-grow-1 p-3 text-center`} onClick={() => onClick(status_code[item])}>
+              <div
+                key={i}
+                className={`${styles.pointer} ${styles[item]} d-flex flex-column flex-grow-1 flex-1 p-3 text-center`}
+                onClick={() => onClick(status_code[item])}>
                 <span className='fs-4'>{statusData[item]}</span>
-                <strong>{statusNames[item]}</strong>
+                <span className='fs-5'>{statusNames[item]}</span>
               </div>))}
           </div>
         </Card.Body>

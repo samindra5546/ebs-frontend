@@ -6,7 +6,7 @@
   padding: 1rem !important;
 }
 
-.pending, .approved, .rejected, .sentBack {
+.pending, .approved, .rejected, .sentBack, .sendForApproval, .all {
   border-radius: 12px !important;
 }
 
@@ -16,16 +16,27 @@
 }
 
 .approved {
-  border: rgba(0, 255, 0, 0.1);
-  background-color: rgba(0, 255, 0, 0.09);
+  border: 1px solid rgba(0, 255, 0, 0.1);
+  background-color: rgba(0, 255, 10, 0.11);
+}
+
+.sendForApproval {
+  border: 1px solid rgba(0, 255, 0, 0.1);
+  background-color: rgba(0, 255, 0, 0.08);
 }
 
 .rejected {
-  border: rgba(255, 0, 0, 0.1);
-  background-color: rgba(255, 0, 0, 0.05);
+  border: 1px solid rgba(255, 0, 0, 0.1);
+  background-color: rgba(255, 0, 0, 0.1);
 }
 
 .sentBack {
-  border: rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   background-color: rgba(0, 0, 0, 0.05);
+}
+
+.all {
+  background-color: #8BC6EC;
+  background-image: linear-gradient(135deg, #8BC6EC 0%, #9599E2 100%);
+
 }

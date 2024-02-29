@@ -72,12 +72,10 @@ function RequisitionDashboard() {
     isLoading: loadingRequisionData,
     refetch
   } = useGET({
-    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${isSearching ? searchPage : pageNo
+    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${(isSearching || searchStatus) ? searchPage : pageNo
       }&PageSize=${pageSize}${searchStatus && Object.keys(searchValues)?.length === 0 ? `&status=${searchStatus}`: ''}`,
     queryParams: searchValues
   });
-
-  console.log('searchValues', searchValues);
 
   // -- status count
   const { data: dashboardStatusCount } = useGET({
