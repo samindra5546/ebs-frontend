@@ -38,16 +38,13 @@ const CommonCardHeader = ({
         </h4>
       </div>
 
-      <div className='col-lg-8 justify-content-end d-flex align-items-center'>
-        {showCardBadge && <div className='badge bg-info h-100'>
-          {badgeContent
-            && <span className='text-white text-end fs-5'>{badgeContent}</span>}
-        </div>}
-      </div>
-
       <div className="col-lg-8 d-flex gap-4 justify-content-end">
         <div className="d-inline-flex  text-center gap-2">
-        
+          {showCardBadge && <div className='badge bg-info h-100'>
+            {badgeContent
+              && <span className='text-white text-end fs-5'>{badgeContent}</span>}
+          </div>}
+
           {enableExport && (
             <LoadingButton
               text="Download"
