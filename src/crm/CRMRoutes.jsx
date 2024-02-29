@@ -130,6 +130,10 @@ const CRMRoutes = [
     element: <CRMLeadsCreateForm />
   },
   {
+    path: 'crm-all-leads/update',
+    element: <CRMLeadsCreateForm />
+  },
+  {
     path: 'crm-support-type',
     element: <CRMSupportType />
   },
