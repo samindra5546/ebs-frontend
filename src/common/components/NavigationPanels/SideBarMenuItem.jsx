@@ -15,7 +15,7 @@ const SideBarMenuItem = ({
 
   const isRootMenu = level === ROOT_MENU_LEVEL;
   const isExpanded = expandedMenuId?.toString() === menu?.id?.toString();
-  const isPathMatched = pathname === `/${menu?.action}`;
+  const isPathMatched = pathname === `/${menu?.action || ''}`;
   const hasChildMenus = Boolean(menu?.children?.length);
 
   const handleMenuExapsion = () => {

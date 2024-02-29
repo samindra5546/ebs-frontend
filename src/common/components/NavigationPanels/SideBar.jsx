@@ -14,6 +14,7 @@ const SideBar = () => {
           {/* Static Homepage menu */}
           <SideBarMenuItem
             menu={{
+              id: 0,
               name: 'Homepage'
             }}
           />
