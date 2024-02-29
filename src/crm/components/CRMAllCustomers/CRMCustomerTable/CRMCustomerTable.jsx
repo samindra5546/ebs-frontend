@@ -73,7 +73,9 @@ const CRMCustomerTable = ({ data, dataLoading }) => {
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <button
-            onClick={() => navigate(`/crm-customer-profile/${row.id}`)}
+            onClick={() =>
+              navigate(`/crm-all-customers/crm-customer-profile/${row.id}`)
+            }
             className="btn btn-primary shadow btn-xs sharp me-1"
             title="View Profile">
             <i className="fas fa-eye"></i>
