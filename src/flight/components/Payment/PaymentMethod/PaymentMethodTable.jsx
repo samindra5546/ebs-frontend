@@ -32,6 +32,7 @@ const PaymentMethodTable = ({
       refetch();
       reset();
       setPaymentMethodId('');
+      setId('');
     }
   });
   const paymentMethodDeleteHandler = (id) => {
