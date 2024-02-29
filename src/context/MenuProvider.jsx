@@ -4,7 +4,10 @@ import { useLocation } from 'react-router-dom';
 import {
   getLocalActiveMenu,
   getLocalModuleId,
-  getLocalServiceId
+  getLocalSubmoduleId,
+  setLocalActiveMenu,
+  setLocalModuleId,
+  setLocalSubmoduleId
 } from '../utilities/localStorage';
 import { useUserContext } from './UserProvider';
 
@@ -24,6 +27,27 @@ const MenuProvider = ({ children }) => {
   const authorizedMenuParentId = `${authorizedMenu?.parentId ?? ''}`;
 
   useEffect(() => {
+    const localModuleId = getLocalModuleId();
+    if (localModuleId?.toString() !== selectedModuleId?.toString()) {
+      setLocalModuleId(selectedModuleId);
+    }
+  }, [selectedModuleId]);
+
+  useEffect(() => {
+    const localSubmoduleId = getLocalSubmoduleId();
+    if (localSubmoduleId?.toString() !== selectedSubmoduleId?.toString()) {
+      setLocalSubmoduleId(selectedSubmoduleId);
+    }
+  }, [selectedSubmoduleId]);
+
+  useEffect(() => {
+    const localActiveMenu = getLocalActiveMenu();
+    if (localActiveMenu?.toString() !== expandedRootMenuId?.toString()) {
+      setLocalActiveMenu(expandedRootMenuId);
+    }
+  }, [expandedRootMenuId]);
+
+  useEffect(() => {
     if (authorizedMenuModuleId && authorizedMenuModuleId !== selectedModuleId) {
       setSelectedModuleId(authorizedMenuModuleId);
     }
@@ -38,7 +62,9 @@ const MenuProvider = ({ children }) => {
       refetchOnReconnect: false,
       onSuccess: (module) => {
         const localModuleId = getLocalModuleId();
-        setSelectedModuleId(localModuleId ? localModuleId : module.data[0].id);
+        setSelectedModuleId(
+          !selectedModuleId && localModuleId ? localModuleId : module.data[0].id
+        );
       },
       refetchOnMount: true
     }
@@ -55,15 +81,15 @@ const MenuProvider = ({ children }) => {
       refetchOnReconnect: false,
       onSuccess: (service) => {
         if (service?.data?.length) {
-          const localServiceId = getLocalServiceId();
+          const localSubmoduleId = getLocalSubmoduleId();
           const foundService = service.data.find(
             ({ id = '' }) => `${id}` === authorizedMenuSubmoduleId
           );
           setSelectedSubmoduleId(
             foundService
               ? authorizedMenuSubmoduleId
-              : localServiceId
-                ? localServiceId
+              : !selectedSubmoduleId && localSubmoduleId
+                ? localSubmoduleId
                 : service.data[0].id
           );
         }
@@ -72,21 +98,24 @@ const MenuProvider = ({ children }) => {
   );
 
   const { data: { data: menuData = [] } = {} } = useQuery(
-    [`/api/Menu/GetUserWiseMenu?SubmoduleId=${selectedSubmoduleId}`],
+    [
+      `/api/Menu/GetUserWiseMenu?SubmoduleId=${selectedSubmoduleId}`,
+      selectedSubmoduleId
+    ],
     {
       enabled: Boolean(selectedSubmoduleId),
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       onSuccess: (menuData) => {
-        const localActiveMenu = getLocalActiveMenu();
         if (menuData?.data?.length) {
+          const localActiveMenu = getLocalActiveMenu();
           const foundMenu = menuData.data.some(
             ({ id = '' }) => `${id}` === authorizedMenuParentId
           );
           setExpandedRootMenuId(
             foundMenu
               ? authorizedMenuParentId
-              : localActiveMenu
+              : !expandedRootMenuId && localActiveMenu
                 ? localActiveMenu
                 : menuData.data[0].id
           );

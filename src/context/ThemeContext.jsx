@@ -39,7 +39,6 @@ const initialState = {
 };
 
 const ThemeContextProvider = (props) => {
-  console.log('RERENDER CHECK');
   const [state, dispatch] = useReducer(reducer, initialState);
   const {
     sideBarStyle,

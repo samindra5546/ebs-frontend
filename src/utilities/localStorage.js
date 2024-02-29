@@ -43,11 +43,11 @@ export const setLocalModuleId = (__mod) => {
 //#endregion
 
 //#region Submodule ID storage
-export const getLocalServiceId = () => {
+export const getLocalSubmoduleId = () => {
   return decryptData(localStorage.getItem(SUBMODULE_STORAGE_KEY)) || '';
 };
 
-export const setLocalServiceId = (__srvc) => {
+export const setLocalSubmoduleId = (__srvc) => {
   if (__srvc) {
     localStorage.setItem(SUBMODULE_STORAGE_KEY, encryptData(__srvc));
   }
