@@ -13,6 +13,7 @@ const RequisitionCreation = lazy(() => import('./pages/RequisitionCreation'));
 const RequisitionApproval = lazy(() => import('./pages/RequisitionApproval'));
 const RequisitionView = lazy(() => import('./pages/RequisitionView'));
 const RequisitionReports = lazy(() => import('./pages/RequisitionReports'));
+const ReportDetails = lazy(() => import('./RequisitionFilter/ReportDetails'));
 
 const RequisitionRoutes = [
   {
@@ -42,6 +43,10 @@ const RequisitionRoutes = [
   {
     path: REQUISITION_REPORTS,
     element: <RequisitionReports />
+  },
+  {
+    path: `${REQUISITION_REPORTS}/preview`,
+    element: <ReportDetails />
   }
 ];
 
