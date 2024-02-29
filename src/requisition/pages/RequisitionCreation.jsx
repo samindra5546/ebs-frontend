@@ -85,6 +85,14 @@ function RequisitionCreation() {
       disabled: true,
       required: true
     },
+    // Subject
+    {
+      type: 'text',
+      name: 'subject',
+      label: 'Subject',
+      placeholder: 'Subject',
+      required: true
+    },
     // RequisitionType
     {
       name: 'requisitionType',
@@ -145,14 +153,6 @@ function RequisitionCreation() {
       dataLabel: 'name',
       dataValue: 'id',
       placeholder: 'Enter Email',
-      required: true
-    },
-    // Subject
-    {
-      type: 'text',
-      name: 'subject',
-      label: 'Subject',
-      placeholder: 'Subject',
       required: true
     },
     // Remarks

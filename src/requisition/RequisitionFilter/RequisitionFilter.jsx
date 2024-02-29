@@ -93,7 +93,7 @@ const RequisitionFilter = () => {
     // console.log(searchResult);
 
     if (searchResult?.data?.length > 0) _handleView(data);
-    else notifyInfo('No data found')
+    else notifyInfo('No data found');
   };
 
   // User list
@@ -164,13 +164,13 @@ const RequisitionFilter = () => {
           </div>
 
           {/* Subject Name */}
-          <div className="col-xl-4 form-group mb-3 row">
-            <div className="col-xl-5">
+          <div className="col-xl-6 form-group mb-3 row">
+            <div className="col-xl-4">
               <label className="col-form-label fs-5" htmlFor={`input-Subject`}>
                 Subject
               </label>
             </div>
-            <div className="col-xl-7">
+            <div className="col-xl-8">
               <Controller
                 control={control}
                 name={'Subject'}
@@ -193,15 +193,15 @@ const RequisitionFilter = () => {
           </div>
 
           {/* Department Name */}
-          <div className="col-xl-4 form-group mb-3 row">
-            <div className="col-xl-5">
+          <div className="col-xl-6 form-group mb-3 row">
+            <div className="col-xl-4">
               <label
                 className="col-form-label fs-5"
                 htmlFor={`input-Department`}>
                 Department
               </label>
             </div>
-            <div className="col-xl-7">
+            <div className="col-xl-8">
               <Controller
                 control={control}
                 name={'Department'}
@@ -223,15 +223,15 @@ const RequisitionFilter = () => {
           </div>
 
           {/* Request ID */}
-          <div className="col-xl-4 form-group mb-3 row">
-            <div className="col-xl-5">
+          <div className="col-xl-6 form-group mb-3 row">
+            <div className="col-xl-4">
               <label
                 className="col-form-label fs-5"
                 htmlFor={`input-RequisitionCode`}>
                 Request ID
               </label>
             </div>
-            <div className="col-xl-7">
+            <div className="col-xl-8">
               <Controller
                 control={control}
                 name={'RequisitionCode'}
@@ -253,13 +253,13 @@ const RequisitionFilter = () => {
           </div>
 
           {/* Status */}
-          <div className="col-xl-4 form-group mb-3 row">
-            <div className="col-xl-5">
+          <div className="col-xl-6 form-group mb-3 row">
+            <div className="col-xl-4">
               <label className="col-form-label fs-5" htmlFor={`input-Status`}>
                 Status
               </label>
             </div>
-            <div className="col-xl-7">
+            <div className="col-xl-8">
               <AccSelectInputController
                 control={control}
                 name="Status"
@@ -274,15 +274,15 @@ const RequisitionFilter = () => {
           </div>
 
           {/* Required Date From*/}
-          <div className="col-xl-4 form-group mb-3 row">
-            <div className="col-xl-5">
+          <div className="col-xl-6 form-group mb-3 row">
+            <div className="col-xl-4">
               <label
                 className="col-form-label fs-5"
                 htmlFor={`input-RequiredDateFrom`}>
                 Required From Date
               </label>
             </div>
-            <div className="col-xl-7">
+            <div className="col-xl-8">
               <div>
                 <AccDatePickerController
                   control={control}
@@ -296,15 +296,15 @@ const RequisitionFilter = () => {
           </div>
 
           {/* Required Date To*/}
-          <div className="col-xl-4 form-group mb-3 row">
-            <div className="col-xl-5">
+          <div className="col-xl-6 form-group mb-3 row">
+            <div className="col-xl-4">
               <label
                 className="col-form-label fs-5"
                 htmlFor={`input-RequiredDateTo`}>
                 Required To Date
               </label>
             </div>
-            <div className="col-xl-7">
+            <div className="col-xl-8">
               <div>
                 <AccDatePickerController
                   control={control}
@@ -318,15 +318,15 @@ const RequisitionFilter = () => {
           </div>
 
           {/* Requisition Type */}
-          <div className="col-xl-4 form-group mb-3 row">
-            <div className="col-xl-5">
+          <div className="col-xl-6 form-group mb-3 row">
+            <div className="col-xl-4">
               <label
                 className="col-form-label fs-5"
                 htmlFor={`input-RequisitionType`}>
                 Requisition Type
               </label>
             </div>
-            <div className="col-xl-7">
+            <div className="col-xl-8">
               <AccReactSelectInputController
                 control={control}
                 //   options={transactionList}requisitionTypeDropdownData
@@ -343,15 +343,15 @@ const RequisitionFilter = () => {
           </div>
 
           {/* From Date*/}
-          <div className="col-xl-4 form-group mb-3 row">
-            <div className="col-xl-5">
+          <div className="col-xl-6 form-group mb-3 row">
+            <div className="col-xl-4">
               <label
                 className="col-form-label fs-5"
                 htmlFor={`input-CreatedDateFrom`}>
                 Created From Date
               </label>
             </div>
-            <div className="col-xl-7">
+            <div className="col-xl-8">
               <div>
                 <AccDatePickerController
                   control={control}
@@ -365,15 +365,15 @@ const RequisitionFilter = () => {
           </div>
 
           {/* To Date*/}
-          <div className="col-xl-4 form-group mb-3 row">
-            <div className="col-xl-5">
+          <div className="col-xl-6 form-group mb-3 row">
+            <div className="col-xl-4">
               <label
                 className="col-form-label fs-5"
                 htmlFor={`input-CreatedDateTo`}>
                 Created To Date
               </label>
             </div>
-            <div className="col-xl-7">
+            <div className="col-xl-8">
               <div>
                 <AccDatePickerController
                   control={control}
