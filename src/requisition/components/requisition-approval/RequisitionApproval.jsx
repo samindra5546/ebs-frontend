@@ -310,7 +310,7 @@ function RequisitionApprovalCreate({
                           <label
                             className="col-lg-2 col-form-label"
                             htmlFor={formField?.name}>
-                            Remarks
+                            Details
                           </label>
                           <div className="col-xl-10">
                             <RichTextEditorController
