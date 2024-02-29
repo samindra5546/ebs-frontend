@@ -1,0 +1,31 @@
+.pointer {
+  cursor: pointer;
+}
+
+.card-body {
+  padding: 1rem !important;
+}
+
+.pending, .approved, .rejected, .sentBack {
+  border-radius: 12px !important;
+}
+
+.pending {
+  border: 1px solid rgba(255, 255, 0, 0.2);
+  background-color: rgba(255, 255, 0, 0.1);
+}
+
+.approved {
+  border: rgba(0, 255, 0, 0.1);
+  background-color: rgba(0, 255, 0, 0.09);
+}
+
+.rejected {
+  border: rgba(255, 0, 0, 0.1);
+  background-color: rgba(255, 0, 0, 0.05);
+}
+
+.sentBack {
+  border: rgba(0, 0, 0, 0.1);
+  background-color: rgba(0, 0, 0, 0.05);
+}
