@@ -12,8 +12,13 @@ const PackageTourImageDropzone = ({
   imageWidth,
   imageHeight,
   maxSize,
-  setValue
+  setValue,
+  isDisableIndex = false
 }) => {
+  const selectorConditions = {};
+  if (isDisableIndex) {
+    selectorConditions.style = { zIndex: 0 };
+  }
   return (
     <Controller
       control={control}
@@ -45,7 +50,9 @@ const PackageTourImageDropzone = ({
                   })}>
                   <input {...getInputProps()} />
                   {!value ? (
-                    <div className="dropzone__selector px-5 text-center">
+                    <div
+                      className="dropzone__selector px-5 text-center"
+                      {...selectorConditions}>
                       <p className="text-primary ">
                         Drag and drop your image here...
                       </p>

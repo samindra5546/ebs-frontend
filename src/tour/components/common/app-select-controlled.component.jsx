@@ -8,41 +8,43 @@ export const AppSelectControlled = ({
   items,
   placeholder,
   isRequired,
-  onChange
+  onChange = () => {}
 }) => {
   return (
     <Controller
       control={control}
       name={name}
-      render={({ field, fieldState: { error } }) => (
-        <div className="form-group mb-3 row">
-          <label className="col-lg-4 col-form-label" htmlFor={name}>
-            {label}
-            {isRequired && <span className="text-danger">&nbsp;*</span>}
-          </label>
-          <div className="col-lg-6">
-            <select
-              className="form-select"
-              id={name}
-              {...field}
-              onChange={(e) => {
-                onChange && onChange(e);
-                field.onChange(e);
-              }}>
-              <option value={0} hidden>
-                {placeholder || 'Select one'}
-              </option>
-
-              {items?.map(({ name, id }) => (
-                <option value={id} key={id}>
-                  {name}
+      render={({ field, fieldState: { error } }) => {
+        return (
+          <div className="form-group mb-3 row">
+            <label className="col-lg-4 col-form-label" htmlFor={name}>
+              {label}
+              {isRequired && <span className="text-danger">&nbsp;*</span>}
+            </label>
+            <div className="col-lg-6">
+              <select
+                className="form-select"
+                id={name}
+                {...field}
+                onChange={(e) => {
+                  field.onChange(e);
+                  onChange(e);
+                }}>
+                <option value={0} hidden>
+                  {placeholder || 'Select one'}
                 </option>
-              ))}
-            </select>
-            {error && <p className="text-danger m-0">{error.message}</p>}
+
+                {items?.map(({ name, id }) => (
+                  <option value={id} key={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              {error && <p className="text-danger m-0">{error.message}</p>}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      }}
     />
   );
 };
