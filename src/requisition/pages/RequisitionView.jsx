@@ -76,6 +76,15 @@ function RequisitionView() {
       disabled: true,
       required: true
     },
+    // Subject
+    {
+      type: 'text',
+      name: 'subject',
+      label: 'Subject',
+      placeholder: 'Subject',
+      required: true,
+      disabled: true
+    },
     // RequisitionType
     {
       name: 'requisitionType',
@@ -142,15 +151,6 @@ function RequisitionView() {
       required: true,
       disabled: true
     },
-    // Subject
-    {
-      type: 'text',
-      name: 'subject',
-      label: 'Subject',
-      placeholder: 'Subject',
-      required: true,
-      disabled: true
-    },
     // Remarks
     {
       type: 'text',
@@ -182,9 +182,7 @@ function RequisitionView() {
               disabledAdd={true}
               disabledFilter={true}
               showCardBadge={requisitionId ? true : false}
-              badgeContent={
-                requisitionData?.data?.statusName ?? 'N/A'
-              }
+              badgeContent={requisitionData?.data?.statusName ?? 'N/A'}
             />
 
             <RequisitionViewComponent
@@ -203,3 +201,4 @@ function RequisitionView() {
 }
 
 export default RequisitionView;
+

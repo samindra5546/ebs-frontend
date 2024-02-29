@@ -17,6 +17,12 @@ const RichTextEditorController = ({
     const lastName = (name || '').trim().split('.').pop().trim();
     return lastName ? `Enter ${convertToTitleCase(lastName)}` : '';
   };
+
+  const editorButtons =
+    'bold,underline,strikethrough,italic,eraser,ul,ol,font,fontsize,paragraph,lineHeight,superscript,subscript,classSpan,spellcheck,cut,copy,paste,selectall,copyformat,hr,table,link,symbols,indent,outdent,left,brush,undo,redo,find,source,fullsize,preview,print';
+
+  // 'bold,underline,strikethrough,italic,eraser,ul,ol,font,fontsize,paragraph,lineHeight,superscript,subscript,classSpan,file,image,video,speechRecognize,spellcheck,cut,copy,paste,selectall,copyformat,hr,table,link,symbols,indent,outdent,left,brush,undo,redo,find,source,fullsize,preview,print';
+
   return (
     <Controller
       name={name}
@@ -32,7 +38,8 @@ const RichTextEditorController = ({
               uploader: {
                 insertImageAsBase64URI: true
               },
-              readonly: isReadOnly
+              readonly: isReadOnly,
+              buttons: editorButtons
             }}
             value={value}
             onBlur={(newContent) => onChange(newContent)}

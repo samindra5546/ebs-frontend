@@ -76,6 +76,15 @@ function RequisitionApproval() {
       disabled: true,
       required: true
     },
+    // Subject
+    {
+      type: 'text',
+      name: 'subject',
+      label: 'Subject',
+      placeholder: 'Subject',
+      required: true,
+      disabled: true
+    },
     // RequisitionType
     {
       name: 'requisitionType',
@@ -139,15 +148,6 @@ function RequisitionApproval() {
       dataLabel: 'name',
       dataValue: 'id',
       placeholder: 'Enter Email',
-      required: true,
-      disabled: true
-    },
-    // Subject
-    {
-      type: 'text',
-      name: 'subject',
-      label: 'Subject',
-      placeholder: 'Subject',
       required: true,
       disabled: true
     },

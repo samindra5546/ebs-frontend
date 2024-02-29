@@ -197,7 +197,7 @@ function RequisitionView({
                         isolation: 'isolate'
                       }}>
                       <div className="col-xl-12">
-                        <div className="form-group mb-3 row">
+                        <div className="form-group row">
                           <label
                             className="col-lg-2 col-form-label"
                             htmlFor={formField?.name}>
@@ -234,7 +234,7 @@ function RequisitionView({
                           <label
                             className="col-lg-2 col-form-label"
                             htmlFor={formField?.name}>
-                            Remarks
+                            Details
                           </label>
                           <div className="col-xl-10">
                             <RichTextEditorController
