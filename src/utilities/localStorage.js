@@ -5,7 +5,6 @@ const REFRESH_TOKEN_STORAGE_KEY = '___TX21nrt__re43wqhbt';
 const MODULE_STORAGE_KEY = '___MS98qmd__dsrhg3q44h';
 const SUBMODULE_STORAGE_KEY = '___MS98qsmd__dsfb5w4g5';
 const ACTIVE_MENU_STORAGE_KEY = '___MS98qam__dtr3qgq43';
-const ACTIVE_SUB_MENU_STORAGE_KEY = '___MS98qasm__arewg341';
 
 //#region Access Token storage
 export const getAccessToken = () => {
@@ -63,18 +62,6 @@ export const getLocalActiveMenu = () => {
 export const setLocalActiveMenu = (__actv) => {
   if (__actv) {
     localStorage.setItem(ACTIVE_MENU_STORAGE_KEY, encryptData(__actv));
-  }
-};
-//#endregion
-
-//#region Active submenu storage
-export const getLocalActiveSubMenu = () => {
-  return decryptData(localStorage.getItem(ACTIVE_SUB_MENU_STORAGE_KEY)) || '';
-};
-
-export const setLocalActiveSubMenu = (__actv_sub) => {
-  if (__actv_sub) {
-    localStorage.setItem(ACTIVE_SUB_MENU_STORAGE_KEY, encryptData(__actv_sub));
   }
 };
 //#endregion
