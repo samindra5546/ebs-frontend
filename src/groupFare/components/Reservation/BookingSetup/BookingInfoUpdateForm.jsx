@@ -136,7 +136,9 @@ const BookingInfoUpdateForm = ({
             nationalityId: yup
               .string()
               .transform((p, o) => (o === '' ? null : p))
-              .notRequired()
+              .notRequired(),
+            dateOfBirth: validateDate(),
+            passportExpireDate: validateDate()
           })
         )
         .min(1, 'Atleast one traveller information is required')
