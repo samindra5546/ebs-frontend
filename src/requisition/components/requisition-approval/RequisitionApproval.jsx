@@ -23,6 +23,7 @@ import { REQUISITION_DASHBOARD__ROUTE_PATH } from './../../utils/routePathName';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import formatDate from '../../../accounting/utils/formatDate';
+import { useUserContext } from '../../../context/UserProvider';
 
 const headings = [
   {
@@ -41,13 +42,15 @@ const approversHeadings = [
   { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
 ];
 
-function RequisitionApprovalCreate({
+// main component
+export default function RequisitionApprovalCreate({
   formFields,
   requisitionId,
   requisitionData,
   usersList
 }) {
   const createUpdateCardHeaderRef = useRef(null);
+  const { userData } = useUserContext()
 
   const [isEditing] = useState(requisitionId ? true : false);
   const [isCreateLoading, setIsCreateLoading] = useState(false);
@@ -149,12 +152,12 @@ function RequisitionApprovalCreate({
       return;
     }
     setIsCreateLoading(true);
-
+    
     try {
       const userInputData = {
         requisitionId: parseInt(data?.id),
         status: approvalStatus,
-        remarks: data?.approverRemarks
+        remarks: data?.approverRemarks || null
       };
 
       await requisitionAPI.put(
@@ -211,6 +214,20 @@ function RequisitionApprovalCreate({
 
     return totalAmount ?? 0;
   }
+
+  function isAccessableForStatus() {
+    const { requisitionApprovers } = requisitionData ?? {};
+    const {id: userId} = userData ?? ""; 
+
+    const currrentApprover = requisitionApprovers?.find((item) => item?.approverId === userId)
+
+    if (currrentApprover?.approverStatus === 1) {
+      return false;
+    }
+
+    return true;
+  }
+
   return (
     <div ref={createUpdateCardHeaderRef} className="card-body">
       <div className="form-validation">
@@ -531,7 +548,7 @@ function RequisitionApprovalCreate({
               <button
                 type="submit"
                 className="btn btn-danger mt-2"
-                disabled={isCreateLoading}
+                disabled={isCreateLoading || isAccessableForStatus()}
                 onClick={() => setApprovalStatus(status_code?.rejected)}>
                 {'Reject'}
               </button>
@@ -539,7 +556,7 @@ function RequisitionApprovalCreate({
               <button
                 type="submit"
                 className="btn btn-secondary mt-2"
-                disabled={isCreateLoading}
+                disabled={isCreateLoading || isAccessableForStatus()}
                 onClick={() => setApprovalStatus(status_code?.sendBack)}>
                 {'Send Back'}
               </button>
@@ -547,7 +564,7 @@ function RequisitionApprovalCreate({
               <button
                 type="submit"
                 className="btn btn-primary mt-2"
-                disabled={isCreateLoading}
+                disabled={isCreateLoading || isAccessableForStatus()}
                 onClick={() => setApprovalStatus(status_code?.approved)}>
                 {'Approve'}
               </button>
@@ -558,5 +575,3 @@ function RequisitionApprovalCreate({
     </div>
   );
 }
-
-export default RequisitionApprovalCreate;
