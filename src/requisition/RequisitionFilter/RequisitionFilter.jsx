@@ -1,22 +1,29 @@
 import React, { useState } from 'react';
-import * as yup from 'yup';
+// import * as yup from 'yup';
 import { Controller, useForm } from 'react-hook-form';
 // import { yupResolver } from '@hookform/resolvers/yup';
 // import { getCurrentDate } from '../../utilities/dateFormatter';
 import AccReactSelectInputController from '../../accounting/components/common/FormController/AccReactSelectInputController';
 import AccDatePickerController from '../../accounting/components/common/FormController/AccDatePickerController';
 import AccSelectInputController from '../../accounting/components/common/FormController/AccSelectInputController';
-import { MdClose } from 'react-icons/md';
+// import { MdClose } from 'react-icons/md';
+// import CommonModal from '../../accounting/components/common/CommonModal';
+import { notifyInfo } from '../../flight/components/SharedLayouts/Toaster';
+
+// import { dateFormatter } from '../../utilities/dateFormatter';
 
 import { API } from '../api/endpoints';
 import useGET from '../hooks/useGet';
-import CommonModal from '../../accounting/components/common/CommonModal';
+import requisitionAPI from '../helpers/requisitionAPI';
 
-import styles from './common.module.css';
+// import styles from './common.module.css';
 
 const RequisitionFilter = () => {
-  const [query, setQuery] = useState('');
-  const [showModal, setShowModal] = useState(false);
+  // const [query, setQuery] = useState('');
+  // const [showModal, setShowModal] = useState(false);
+  // const [doRequest, setDoRequest] = useState(false);
+
+  const [isLoading, setIsLoading] = useState(false);
 
   // submit form
   const { handleSubmit, setValue, reset, control, watch } = useForm({
@@ -28,40 +35,65 @@ const RequisitionFilter = () => {
     //   }
   });
 
-  const modalClose = () => {
-    setShowModal(false);
+  // const modalClose = () => {
+  //   setShowModal(false);
+  // };
+
+  // GET Requisition Report
+  // const { data: getRequisitionReport } = useGET({
+  //   apiEndpoint: `${API.GET_REQUISITION_REPORT}?${query}`,
+  //   isEnable: doRequest
+  // });
+
+  // GET Requisition Report
+  const fetchApiData = async (query) => {
+    try {
+      const response = await requisitionAPI.get(
+        `${API.GET_REQUISITION_REPORT}?${query}`
+      );
+      setIsLoading(false);
+      return response.data;
+    } catch (error) {
+      setIsLoading(false);
+      throw new Error('Error fetching data from API');
+    }
   };
 
-  // Requisition Report
-  const { data: getRequisitionReport, isLoading } = useGET({
-    apiEndpoint: `${API.GET_REQUISITION_REPORT}?${query}`,
-    isEnable: showModal
-  });
+  const _handleView = (data) => {
+    const searchParams = new URLSearchParams({
+      ...data
+    });
 
-  //   onSubmit
-  const onSubmit = (data) => {
+    // console.log(`/trail-balance-report/preview?${searchParams.toString()}`);
+    window.open(
+      `/requisition-reports/preview?${searchParams.toString()}`,
+      '_blank'
+    );
+  };
+
+  // onSubmit
+  const onSubmit = async (data) => {
+    setIsLoading(true);
+
     const searchQuery = Object.entries(data)
       .filter((query = []) => Boolean(query[1]))
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
 
-    if (!searchQuery) return;
-    setQuery(searchQuery);
+    if (!searchQuery) {
+      setIsLoading(false);
+      return;
+    }
 
-    // const searchParams = new URLSearchParams({
-    //   ...data,
-    //   fromDate: dateFormatter(data?.fromDate),
-    //   toDate: dateFormatter(data?.toDate)
-    // });
-    // window.open(
-    //   `/requisition-report/preview?${searchParams.toString()}`,
-    //   '_blank'
-    // );
+    // console.log(searchQuery);
+    // setQuery(searchQuery);
+    // setDoRequest(true);
 
-    const searchResult = getRequisitionReport?.data;
+    const searchResult = await fetchApiData(searchQuery);
+    // console.log(searchResult);
 
-    if (searchResult.length > 0) setShowModal(true);
-    console.log(getRequisitionReport);
+    if (searchResult?.data?.length > 0) _handleView(data);
+    else notifyInfo('No data found')
   };
 
   // User list
@@ -370,11 +402,6 @@ const RequisitionFilter = () => {
                 className="btn btn-danger px-3"
                 onClick={() => {
                   reset();
-                  //   setTransactionId('');
-                  //   setTransactionList([]);
-                  //   setSubsidiaryGlCodeIdList([]);
-                  //   setQuery('');
-                  //   setPage('1');
                 }}>
                 Clear
               </button>
@@ -382,26 +409,6 @@ const RequisitionFilter = () => {
           </div>
         </form>
       </div>
-
-      <CommonModal show={showModal} size={'lg'}>
-        <div>
-          <div className="d-flex justify-content-between">
-            <div>
-              <h3>Requisition Report</h3>
-            </div>
-            <div onClick={modalClose} className={styles.hoverEffectPointer}>
-              <MdClose size={18} />
-            </div>
-          </div>
-
-          {/* <CommonTable
-            headings={approversHeadings}
-            data={approvers}
-            page={0}
-            size={0}
-          /> */}
-        </div>
-      </CommonModal>
     </>
   );
 };
