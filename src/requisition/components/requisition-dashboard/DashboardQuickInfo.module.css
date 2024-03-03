@@ -8,6 +8,8 @@
 
 .pending, .approved, .rejected, .sentBack, .sendForApproval, .all {
   border-radius: 12px !important;
+  flex: 1;
+  flex-basis: 150px;
 }
 
 .pending {
