@@ -71,7 +71,10 @@ export const BREADCRUMB_TEXT = {
     SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_TXT:
       'Service Wise Subsidiary Gl Mapping For Other Service',
     SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_LIST_TXT:
-      'Service Wise Subsidiary Gl Mapping For Other Service List'
+      'Service Wise Subsidiary Gl Mapping For Other Service List',
+
+    OPERATION: 'Operation',
+    OPERATION_LIST: 'Operation List',
   },
 
   // voucher
@@ -127,7 +130,7 @@ export const BREADCRUMB_TEXT = {
     CHEQUE_LIST: 'Cheque Queue List',
 
     BANK_MODIFY_CREATE: 'Create',
-    BANK_MODIFY_UPDATE: 'Update',
+    BANK_MODIFY_UPDATE: 'Update'
   }
 };
 

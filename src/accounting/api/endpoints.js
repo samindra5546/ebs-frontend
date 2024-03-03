@@ -213,5 +213,14 @@ export const API = {
   UPDATE_CHEQUE_STATUS: `${ApiPrefix}/ChequeManagement/StatusUpdate`,
   CHEQUE_LIST: `${ApiPrefix}/ChequeManagement/GetAll`,
   DROPDOWN_CHEQUE_STATUS: `${ApiPrefix}/ChequeManagement/DropdownForChequeStatus`,
+
+  //-------------------------------- OTA integration --------------------------------
+
+  //operation
+  ADD_OPERATION: `${ApiPrefix}/Operation/Add`,
+  OPERATION_LIST: `${ApiPrefix}/Operation/GetAll`,
+  UPDATE_OPERATION: `${ApiPrefix}/Operation/Update`,
+  DEL_OPERATION: `${ApiPrefix}/Operation/Delete`,
+  DROPDOWN_OPERATION: `${ApiPrefix}/Operation/DropdownForOperations`
 };
 

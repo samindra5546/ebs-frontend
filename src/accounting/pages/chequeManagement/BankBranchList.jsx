@@ -86,6 +86,9 @@ const BankBranchList = () => {
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     searchValues
   );
+  
+  // Get all bank dropdown list
+  const { data: bankDropdown } = useGET(API.DROPDOWN_BANK);
 
   const headings = [
     { label: 'Bank Name', className: '', key: 'bankName' },
@@ -124,7 +127,9 @@ const BankBranchList = () => {
       dataValue: 'id',
       name: 'bankId',
       type: 'dropdown',
-      asyncOptionsUrl: API.DROPDOWN_BANK
+      // asyncOptionsUrl: API.DROPDOWN_BANK, //userDropdownData?.data
+      options: bankDropdown?.data,
+      isSearchable: true
     },
     {
       label: 'Bank Branch Name',
