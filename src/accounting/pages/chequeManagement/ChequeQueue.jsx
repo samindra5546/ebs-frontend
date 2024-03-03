@@ -71,6 +71,13 @@ const ChequeQueue = () => {
     searchValues
   );
 
+  // Get all bank dropdown list
+  const { data: bankDropdown } = useGET(API.DROPDOWN_BANK);
+  // Get all bank branch dropdown list
+  const { data: bankBranchDropdown } = useGET(API.DROPDOWN_BANK_BRANCH);
+  // Get all bank account dropdown list
+  const { data: bankAccDropdown } = useGET(API.DROPDOWN_ACCOUNT);
+
   const {
     register: regForAction,
     handleSubmit: submitForAction,
@@ -174,7 +181,9 @@ const ChequeQueue = () => {
       dataValue: 'id',
       name: 'BankId',
       type: 'dropdown',
-      asyncOptionsUrl: API.DROPDOWN_BANK
+      // asyncOptionsUrl: API.DROPDOWN_BANK,
+      options: bankDropdown?.data,
+      isSearchable: true
     },
     {
       label: 'Branch Name',
@@ -183,7 +192,9 @@ const ChequeQueue = () => {
       dataValue: 'id',
       name: 'BankBranchId',
       type: 'dropdown',
-      asyncOptionsUrl: API.DROPDOWN_BANK_BRANCH
+      // asyncOptionsUrl: API.DROPDOWN_BANK_BRANCH,
+      options: bankBranchDropdown?.data,
+      isSearchable: true
     },
     {
       label: 'Account Name',
@@ -192,7 +203,9 @@ const ChequeQueue = () => {
       dataValue: 'id',
       name: 'BanKAccountId',
       type: 'dropdown',
-      asyncOptionsUrl: API.DROPDOWN_ACCOUNT
+      // asyncOptionsUrl: API.DROPDOWN_ACCOUNT,
+      options: bankAccDropdown?.data,
+      isSearchable: true
     },
     {
       label: 'Transaction No.',

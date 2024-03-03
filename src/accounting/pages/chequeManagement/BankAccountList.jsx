@@ -87,6 +87,11 @@ const BankAccountList = () => {
     searchValues
   );
 
+  // Get all bank dropdown list
+  const { data: bankDropdown } = useGET(API.DROPDOWN_BANK);
+  // Get all bank branch dropdown list
+  const { data: bankBranchDropdown } = useGET(API.DROPDOWN_BANK_BRANCH);
+
   const headings = [
     { label: 'Account Name', className: '', key: 'bankAccountName' },
     { label: 'Account Number', className: '', key: 'bankAccountNo' },
@@ -132,7 +137,9 @@ const BankAccountList = () => {
       dataValue: 'id',
       name: 'bankId',
       type: 'dropdown',
-      asyncOptionsUrl: API.DROPDOWN_BANK
+      // asyncOptionsUrl: API.DROPDOWN_BANK,
+      options: bankDropdown?.data,
+      isSearchable: true
     },
     {
       label: 'Branch Name',
@@ -141,7 +148,9 @@ const BankAccountList = () => {
       dataValue: 'id',
       name: 'bankBranchId',
       type: 'dropdown',
-      asyncOptionsUrl: API.DROPDOWN_BANK_BRANCH
+      // asyncOptionsUrl: API.DROPDOWN_BANK_BRANCH,
+      options: bankBranchDropdown?.data,
+      isSearchable: true
     }
   ];
 
