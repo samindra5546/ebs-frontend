@@ -13,6 +13,7 @@ import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import CommonInputFields from '../../components/common/CommonInputFields';
+import CommonTooltip from '../../components/common/CommonTooltip';
 
 //CRUD HOOKS
 import { API } from '../../api/endpoints';
@@ -51,7 +52,31 @@ const VoucherParticulars = () => {
   const headings = [
     { label: 'Name', className: '', key: 'name' },
     { label: 'Code', className: '', key: 'code' },
-    { label: 'Particular Name', className: '', key: 'particularName' }
+    { label: 'Particular Name', className: '', key: 'particularName' },
+    {
+      label: 'Supplier Wise',
+      className: '',
+      key: 'isSupplierWise',
+      render: (value) => {
+        if (value === false) {
+          return (
+            <div className="text-center">
+              <CommonTooltip text="No" placement="top">
+                ❌
+              </CommonTooltip>
+            </div>
+          );
+        } else {
+          return (
+            <div className="text-center">
+              <CommonTooltip text="Yes" placement="top">
+                ✔️
+              </CommonTooltip>{' '}
+            </div>
+          );
+        }
+      }
+    }
   ];
 
   const handleEdit = (data) => {
@@ -127,7 +152,7 @@ const VoucherParticulars = () => {
     data.isSupplierWise === 'true'
       ? (data.isSupplierWise = true)
       : (data.isSupplierWise = false);
-      
+
     if (isUpdating) {
       data.id = editableItem?.id;
       UpdateVoucherType(data);
