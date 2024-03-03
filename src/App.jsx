@@ -2,13 +2,23 @@ import { lazy } from '@loadable/component';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import './scss/main.scss';
 
+// Error component
+import ErrorComponent from './common/pages/Error/ErrorComponent';
+
 //outlets
+import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
 import AppOutlet from './outlets/AppOutlet';
 import AuthorizedOutlet from './outlets/AuthorizedOutlet';
+import CodAdminOutlet from './outlets/CodAdminOutlet';
 import CRMOutlet from './outlets/CRMOutlet';
 import FlightAdminOutlet from './outlets/FlightAdminOutlet';
+import GreetingsAdminOutlet from './outlets/GreetingsAdminOutlet';
+import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
+import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
 import RequiredPassOutlet from './outlets/RequiredPassOutlet';
+import TourAdminOutlet from './outlets/TourAdminOutlet';
 import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
+import VisaAdminOutlet from './outlets/VisaAdminOutlet';
 
 // project routes
 import AccountingRoutes from './accounting/AccountingRoutes';
@@ -18,31 +28,17 @@ import FlightRoutes from './flight/FlightRoutes';
 import GreetingsRoutes from './greetings/GreetingsRoutes';
 import GroupFareRoutes from './groupFare/GroupFareRoutes';
 import InsuranceRoutes from './insurance/InsuranceRoutes';
-import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
-import CodAdminOutlet from './outlets/CodAdminOutlet';
-import GreetingsAdminOutlet from './outlets/GreetingsAdminOutlet';
-import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
-import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
-import TourAdminOutlet from './outlets/TourAdminOutlet';
 import TourRoutes from './tour/Routes';
+import VisaRoutes from './visa/VisaRoutes';
 
 //#region Lazy imports
+const HomePage = lazy(() => import('./common/pages/Home/HomePage'));
+const Login = lazy(() => import('./common/pages/Auth/Login'));
+const ChangePassword = lazy(() => import('./common/pages/Auth/ChangePassword'));
+const Error404 = lazy(() => import('./common/pages/Error/Error404'));
 const ChangeDefaultPassword = lazy(
   () => import('./common/pages/Auth/ChangeDefaultPassword')
 );
-
-// auth
-const Login = lazy(() => import('./common/pages/Auth/Login'));
-const ChangePassword = lazy(() => import('./common/pages/Auth/ChangePassword'));
-
-//not found page
-const Error404 = lazy(() => import('./common/pages/Error/Error404'));
-const ErrorComponent = lazy(
-  () => import('./common/pages/Error/ErrorComponent')
-);
-
-// dashboard
-const HomePage = lazy(() => import('./common/pages/Home/HomePage'));
 //#endregion
 
 const MainApp = () => {
@@ -116,6 +112,10 @@ const MainApp = () => {
             },
             {
               path: '',
+              element: <VisaAdminOutlet />,
+              children: VisaRoutes
+            },
+            {
               element: <CRMOutlet />,
               children: CRMRoutes
             },

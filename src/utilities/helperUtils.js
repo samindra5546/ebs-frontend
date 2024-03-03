@@ -16,6 +16,17 @@ export const convertHyphenatedToTitleCase = (inputString = '') => {
     });
 };
 
+// Debounce function
+export const debounce = (func, delay = 500) => {
+  let inDebounce;
+  return function () {
+    const context = this;
+    const args = arguments;
+    clearTimeout(inDebounce);
+    inDebounce = setTimeout(() => func.apply(context, args), delay);
+  };
+};
+
 export const scrollToTopOnAction = () => {
   window.scrollTo({
     top: 0,

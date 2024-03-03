@@ -100,7 +100,8 @@ const BookingInfoUpdateForm = ({
           yup.object({
             passengerName: yup
               .string()
-              .required('The field cannot be left blank.')
+              .required('The field cannot be left blank.'),
+            dateOfBirth: validateDate()
           })
         )
         .min(1, 'Atleast one traveller information is required')

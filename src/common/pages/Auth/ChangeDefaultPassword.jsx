@@ -64,7 +64,7 @@ const ChangeDefaultPassword = () => {
         queryClient.resetQueries();
       },
       onError: () => {
-        clearLocalStorage();
+        // clearLocalStorage();
       }
     }
   );

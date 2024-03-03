@@ -1,0 +1,87 @@
+import { QueryClient, useMutation, useQuery } from '@tanstack/react-query';
+import FileSaver from 'file-saver';
+import visaMutationToaster from './visaMutationToaster';
+import visaBackEnd from './visaAxiosInstance';
+
+export const visaQueryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+      queryFn: visaBackEnd
+    }
+  }
+});
+
+export const useVisaQuery = (
+  queryKey,
+  apiEndPoint,
+  options = {},
+  queryParam = {}
+) => {
+  return useQuery(
+    [queryKey],
+    async () => {
+      const { data } = await visaBackEnd.get(apiEndPoint, {
+        params: queryParam
+      });
+      return data;
+    },
+
+    {
+      ...options
+    }
+  );
+};
+
+
+export const useVisaPost = (apiEndPoint, options = {}, config) =>
+  useMutation(
+    (payload) =>
+    visaMutationToaster(visaBackEnd.post(apiEndPoint, payload, config)),
+    { ...options }
+  );
+
+export const useVisaPut = (apiEndPoint, options, config = {}) =>
+  useMutation(
+    (payload) => visaMutationToaster(visaBackEnd.put(apiEndPoint, payload, config)),
+    { ...options }
+  );
+
+export const useVisaPatch = (apiEndPoint, options, config = {}) =>
+  useMutation(
+    (payload) =>
+    visaMutationToaster(visaBackEnd.patch(apiEndPoint, payload, config)),
+    { ...options }
+  );
+
+export const useVisaDelete = (apiEndPoint, options, config = {}) =>
+  useMutation(
+    (id) => visaMutationToaster(visaBackEnd.delete(`${apiEndPoint}/${id}`, config)),
+    {
+      ...options
+    }
+  );
+
+export const useVisaPostFile = (apiEndPoint, options = {}, config) =>
+  useMutation(
+    (payload) =>
+      visaBackEnd.post(apiEndPoint, payload, {
+        ...config,
+        responseType: 'blob'
+      }),
+    {
+      ...options,
+      onSuccess: async (res) => {
+        const { data, headers } = res;
+        try {
+          FileSaver.saveAs(data);
+        } catch (error) {
+          console.error('Error saving file:', error);
+        }
+      }
+    }
+  );
+
