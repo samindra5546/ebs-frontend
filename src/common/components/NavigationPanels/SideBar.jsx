@@ -15,7 +15,8 @@ const SideBar = () => {
           <SideBarMenuItem
             menu={{
               id: 0,
-              name: 'Homepage'
+              name: 'Homepage',
+              icon: 'home'
             }}
           />
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Collapse } from 'react-bootstrap';
-import { Link, useLocation } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 
 const ROOT_MENU_LEVEL = 0;
 
@@ -18,7 +18,7 @@ const SideBarMenuItem = ({
   const isPathMatched = pathname === `/${menu?.action || ''}`;
   const hasChildMenus = Boolean(menu?.children?.length);
 
-  const handleMenuExapsion = () => {
+  const handleMenuExpansion = () => {
     if (hasChildMenus) {
       setExpandedMenuId((prevMenuId) =>
         prevMenuId === menu?.id ? '' : menu?.id
@@ -28,26 +28,15 @@ const SideBarMenuItem = ({
 
   return (
     <li className={`${isExpanded ? 'mm-active' : ''}`}>
-      {hasChildMenus ? (
-        <Link
-          to="#"
-          className={`has-arrow ${isRootMenu ? 'root-menu' : ''}`}
-          onClick={handleMenuExapsion}>
-          {isRootMenu && (
-            <i className="material-icons">{menu?.icon || 'token '}</i>
-          )}
-          <span className={isRootMenu ? 'nav-text' : ''}>{menu?.name}</span>
-        </Link>
-      ) : (
-        <Link
-          to={menu?.action || ''}
-          className={`${isPathMatched ? 'active-link' : ''}`}>
-          {isRootMenu && (
-            <i className="material-icons">{menu?.icon || 'token '}</i>
-          )}
-          <span className={isRootMenu ? 'nav-text' : ''}>{menu?.name}</span>
-        </Link>
-      )}
+      <NavLink
+        to={hasChildMenus ? '#' : menu?.action || ''}
+        className={`${hasChildMenus ? 'has-arrow' : ''} ${isRootMenu ? 'root-menu' : ''} ${!hasChildMenus && isPathMatched ? 'active-link' : ''}`}
+        onClick={hasChildMenus ? handleMenuExpansion : undefined}>
+        {isRootMenu && (
+          <i className="material-icons">{menu?.icon || 'token'}</i>
+        )}
+        <span className={isRootMenu ? 'nav-text' : ''}>{menu?.name}</span>
+      </NavLink>
 
       {hasChildMenus && (
         <Collapse className="p-0" in={isExpanded} mountOnEnter unmountOnExit>
