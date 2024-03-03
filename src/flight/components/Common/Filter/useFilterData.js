@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 // import useUrlPagination from "../../../hooks/useUrlPagination";
 import axios from 'axios';
 import FileSaver from 'file-saver';
+import { FLIGHT_ADMIN_BASE_URL } from '../../../../constants/ServerEndpoints';
 import { getAccessToken } from '../../../../utilities/localStorage';
-import { FLIGHT_ADMIN_BASE_URL } from '../../../helpers/flightAPI';
 import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 
 const urlConstructor = (

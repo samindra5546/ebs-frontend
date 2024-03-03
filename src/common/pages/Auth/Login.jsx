@@ -5,8 +5,8 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
+import { FLIGHT_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
-import { FLIGHT_ADMIN_BASE_URL } from '../../../flight/helpers/flightAPI';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
 import logo from '../../../images/logo/logo-full.svg';
 import {

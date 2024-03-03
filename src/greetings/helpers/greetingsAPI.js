@@ -1,11 +1,6 @@
 import axios from 'axios';
+import { GREETINGS_ADMIN_BASE_URL } from '../../constants/ServerEndpoints';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
-
-const PROD_GREETINGS_ADMIN_BASE_URL = 'http://192.168.61.26:5004';
-
-export const GREETINGS_ADMIN_BASE_URL =
-  import.meta.env.VITE_GREETINGS_ADMIN_BASE_URL ??
-  PROD_GREETINGS_ADMIN_BASE_URL;
 
 const greetingsAPI = axios.create({ baseURL: GREETINGS_ADMIN_BASE_URL });
 
