@@ -228,6 +228,13 @@ export const API = {
   VOUCHER_TYPE_LIST: `${ApiPrefix}/VoucherType/GetAll`,
   UPDATE_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/Update`,
   DEL_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/Delete`,
-  DROPDOWN_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/DropdownForVoucherTypes`
+  DROPDOWN_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/DropdownForVoucherTypes`,
+
+  //Voucher Particular
+  ADD_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/Add`,
+  VOUCHER_PARTICULAR_LIST: `${ApiPrefix}/VoucherParticular/GetAll`,
+  UPDATE_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/Update`,
+  DEL_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/Delete`,
+  DROPDOWN_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/DropdownForVoucherParticular`
 };
 

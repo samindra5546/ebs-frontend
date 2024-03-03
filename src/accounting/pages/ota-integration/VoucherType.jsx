@@ -89,19 +89,19 @@ const VoucherType = () => {
     fnClear();
   };
 
-  //Create Operation
-  const addOpsEndPint = API.ADD_VOUCHER_TYPE;
-  const { mutate: AddOperation, isLoading: addOperationInProgress } = usePost(
-    addOpsEndPint,
+  //Create Voucher Type
+  const addVoucherEndPint = API.ADD_VOUCHER_TYPE;
+  const { mutate: AddVoucher, isLoading: addVoucherInProgress } = usePost(
+    addVoucherEndPint,
     onSuccess
   );
 
-  //Update Operation
-  const opsUpdateEndpoint = API.UPDATE_VOUCHER_TYPE;
-  const { mutate: UpdateOperation, isLoading: updateOperationInProgress } =
-    usePut(opsUpdateEndpoint, onSuccess);
+  //Update Voucher Type
+  const voucherUpdateEndpoint = API.UPDATE_VOUCHER_TYPE;
+  const { mutate: UpdateVoucher, isLoading: updateVoucherInProgress } =
+    usePut(voucherUpdateEndpoint, onSuccess);
 
-  //Delete Operation
+  //Delete Voucher Type
   const opsDeleteEndpoint = API.DEL_VOUCHER_TYPE;
   const { mutate, isLoading: Loading } = useDelete(
     opsDeleteEndpoint,
@@ -122,9 +122,9 @@ const VoucherType = () => {
   const onSubmit = (data) => {
     if (isUpdating) {
       data.id = editableItem?.id;
-      UpdateOperation(data);
+      UpdateVoucher(data);
     } else {
-      AddOperation(data);
+      AddVoucher(data);
     }
   };
 
@@ -357,7 +357,7 @@ const VoucherType = () => {
                           className="btn btn-danger"
                           onClick={fnClear}
                           disabled={
-                            addOperationInProgress || updateOperationInProgress
+                            addVoucherInProgress || updateVoucherInProgress
                           }>
                           Reset
                         </button>
@@ -366,7 +366,7 @@ const VoucherType = () => {
                           type="submit"
                           className="btn btn-primary"
                           disabled={
-                            addOperationInProgress || updateOperationInProgress
+                            addVoucherInProgress || updateVoucherInProgress
                           }>
                           Save
                         </button>

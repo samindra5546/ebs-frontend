@@ -78,6 +78,9 @@ export const BREADCRUMB_TEXT = {
 
     VOUCHER_TYPE: 'Voucher Type',
     VOUCHER_TYPE_LIST: 'Voucher Type List',
+
+    VOUCHER_PARTICULAR: 'Voucher Particular',
+    VOUCHER_PARTICULAR_LIST: 'Voucher Particular List'
   },
 
   // voucher
