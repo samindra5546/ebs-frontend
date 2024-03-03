@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Collapse } from 'react-bootstrap';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 const ROOT_MENU_LEVEL = 0;
 
@@ -33,16 +33,20 @@ const SideBarMenuItem = ({
           to="#"
           className={`has-arrow ${isRootMenu ? 'root-menu' : ''}`}
           onClick={handleMenuExapsion}>
-          {/* <i className="material-icons">{menu?.icon}</i> */}
-          <span className="nav-text">{menu?.name}</span>
+          {isRootMenu && (
+            <i className="material-icons">{menu?.icon || 'token '}</i>
+          )}
+          <span className={isRootMenu ? 'nav-text' : ''}>{menu?.name}</span>
         </Link>
       ) : (
-        <NavLink
+        <Link
           to={menu?.action || ''}
           className={`${isPathMatched ? 'active-link' : ''}`}>
-          {/* <i className="material-icons">{menu?.icon}</i> */}
-          <span className="nav-text">{menu?.name}</span>
-        </NavLink>
+          {isRootMenu && (
+            <i className="material-icons">{menu?.icon || 'token '}</i>
+          )}
+          <span className={isRootMenu ? 'nav-text' : ''}>{menu?.name}</span>
+        </Link>
       )}
 
       {hasChildMenus && (
