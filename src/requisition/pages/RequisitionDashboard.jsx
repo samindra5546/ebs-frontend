@@ -78,7 +78,7 @@ function RequisitionDashboard() {
     queryParams: searchValues
   });
 
-  console.log('searchValues', searchValues);
+  // console.log('searchValues', searchValues);
 
   // -- status count
   const { data: dashboardStatusCount } = useGET({
@@ -93,17 +93,15 @@ function RequisitionDashboard() {
     }
   });
 
-  const requisitionDropdownList = requisitionDropdownData?.data?.map(
-    (requisition) => {
+  const requisitionDropdownList = requisitionDropdownData?.data
+    ?.map((requisition) => {
       return {
-        id: requisition?.id,
+        id: requisition?.code,
         name: requisition?.code
         // value: requisition?.code
       };
-    }
-  );
-
-  // console.log(requisitionDropdownList)
+    })
+    .filter((item) => item.id !== null && item.name !== null);
 
   // -- status dropdown
   const { data: requisitionStatusDropdownData } = useGET({
@@ -136,9 +134,9 @@ function RequisitionDashboard() {
       label: 'Requisition Code',
       name: 'requisitionCode',
       type: 'dropdown',
-      options: requisitionDropdownData?.data,
-      // isSearchable: true,
-      dataLabel: 'code',
+      options: requisitionDropdownList,
+      isSearchable: true,
+      dataLabel: 'name',
       dataValue: 'id',
       placeholder: 'Enter Requisition Code'
     },

@@ -21,8 +21,8 @@ function DashboardQuickInfo({ statusData, onClick }) {
   
   const statusDataList =  Object.keys(statusData ?? {}) ?? [];
 
-  console.log('statusData: ', statusData);
-  console.log('statusDataList: ', statusDataList);
+  // console.log('statusData: ', statusData);
+  // console.log('statusDataList: ', statusDataList);
   
 
   return (
