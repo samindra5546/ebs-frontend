@@ -239,9 +239,6 @@ const Operation = () => {
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              // handleExport={handleExport}
-              // enableExport
-              // excelIsLoading={excelLoading}
               refetch={refetch}
             />
             {/*...................... Modal Form ......................*/}
@@ -295,14 +292,7 @@ const Operation = () => {
                             className="form-select"
                             id="val-serviceId"
                             name="val-serviceId"
-                            {...register('serviceId')}
-                            // onChange={(e) => {
-                            //   setOrgId(e.target.value);
-                            //   if (e?.target?.value) {
-                            //     clearErrors('serviceId');
-                            //   }
-                            // }}
-                          >
+                            {...register('serviceId')}>
                             <option value={''} hidden>
                               Please Select A Service
                             </option>
@@ -320,42 +310,6 @@ const Operation = () => {
                         </div>
                       </div>
 
-                      {/* <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-bankAccountTypeId">
-                          Account Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-bankAccountTypeId"
-                            name="val-bankAccountTypeId"
-                            {...register('bankAccountTypeId')}
-                            // onChange={(e) => {
-                            //   setOrgId(e.target.value);
-                            //   if (e?.target?.value) {
-                            //     clearErrors('bankAccountTypeId');
-                            //   }
-                            // }}
-                          >
-                            <option value={''} hidden>
-                              Please Select Account Type
-                            </option>
-                            {AccountDropDown?.data?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.bankAccountTypeId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div> */}
                       <div className="d-flex justify-content-end gap-3 mt-4">
                         <button
                           type="button"

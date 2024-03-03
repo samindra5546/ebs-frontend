@@ -221,6 +221,13 @@ export const API = {
   OPERATION_LIST: `${ApiPrefix}/Operation/GetAll`,
   UPDATE_OPERATION: `${ApiPrefix}/Operation/Update`,
   DEL_OPERATION: `${ApiPrefix}/Operation/Delete`,
-  DROPDOWN_OPERATION: `${ApiPrefix}/Operation/DropdownForOperations`
+  DROPDOWN_OPERATION: `${ApiPrefix}/Operation/DropdownForOperations`,
+
+  //Voucher Type
+  ADD_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/Add`,
+  VOUCHER_TYPE_LIST: `${ApiPrefix}/VoucherType/GetAll`,
+  UPDATE_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/Update`,
+  DEL_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/Delete`,
+  DROPDOWN_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/DropdownForVoucherTypes`
 };
 
