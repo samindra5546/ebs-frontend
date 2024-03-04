@@ -1,7 +1,8 @@
 import axios from 'axios';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
 
-const REQUISITION_URL__FALLBACK = 'http://192.168.61.26:5301';
+const REQUISITION_URL__FALLBACK = 'http://172.31.192.60:8000';
+
 
 export const REQUISITION_BASE_URL =
   import.meta.env.VITE_REQUISITION_BASE_URL ??
