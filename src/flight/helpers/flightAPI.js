@@ -11,7 +11,7 @@ import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection
  * 
 **/
 
-const PROD_FLIGHT_BASE_URL = 'http://192.168.61.26:5101';
+const PROD_FLIGHT_BASE_URL = 'http://172.31.192.60:8001';
 const PROD_FLIGHT_ADMIN_BASE_URL = 'http://172.31.192.60:8001';
 
 export const FLIGHT_BASE_URL =
