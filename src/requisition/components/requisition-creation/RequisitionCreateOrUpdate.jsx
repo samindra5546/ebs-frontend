@@ -13,7 +13,6 @@ import {
   allowOnlyNumber
 } from './../../../accounting/utils/commonFunc';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
-import useGETAcc from './../../../accounting/hooks/use-get.hook';
 import requisitionAPI from '../../helpers/requisitionAPI';
 import axiosErrorHandler from '../../helpers/axiosErrorHandler';
 import { useNavigate } from 'react-router-dom';
@@ -69,10 +68,6 @@ export default function RequisitionCreateOrUpdate({
   const [isSendForApproval, setIsSendForApproval] = useState(false);
 
   const gotoDashBoard = () => navigate(REQUISITION_DASHBOARD__ROUTE_PATH);
-  // data fetching
-  const { data: currencyDropdownData } = useGETAcc(
-    API.GET_CURRENCY_INFORMATION_DROPDOWN__URL
-  );
 
   const selectedNotifyList = requisitionData?.notifyTo?.split(',');
   const _selectedNotifyList = usersList?.filter((user) => {
@@ -123,10 +118,10 @@ export default function RequisitionCreateOrUpdate({
           {
             itemDescription: '',
             amount: '',
-            currencyInformationId: currencyDropdownData?.data?.[0]?.id
+            currencyInformationId: 1
           }
         ],
-        totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
+        totalAmountCurrency: "BDT"
       },
     values: isEditing
       ? _requisitionData
@@ -140,7 +135,7 @@ export default function RequisitionCreateOrUpdate({
             currencyInformationId: 1
           }
         ],
-        totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
+        totalAmountCurrency: "BDT"
       }
   });
 
@@ -339,7 +334,7 @@ export default function RequisitionCreateOrUpdate({
       approvedBy: '',
       notifyTo: null,
       files: null,
-      totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
+      totalAmountCurrency: "BDT"
     });
   }
 
@@ -613,14 +608,14 @@ export default function RequisitionCreateOrUpdate({
                           className="form-control"
                           type="text"
                           disabled
-                          value={currencyDropdownData?.data?.[0]?.code}
+                          value={"BDT"}
                           style={{
                             transform: 'translateY(-8px)'
                           }}
                         />
                         <input
                           name={`requisitionDetails.${index}.currencyInformationId`}
-                          value={currencyDropdownData?.data?.[0]?.id}
+                          value={1}
                           type="hidden"
                         />
                       </td>
@@ -653,8 +648,7 @@ export default function RequisitionCreateOrUpdate({
                               append({
                                 itemDescription: '',
                                 amount: '',
-                                currencyInformationId:
-                                  currencyDropdownData?.data?.[0]?.id
+                                currencyInformationId: 1
                               });
                             }}>
                             <MdAddCircle
@@ -695,7 +689,7 @@ export default function RequisitionCreateOrUpdate({
                       className="form-control"
                       type="text"
                       disabled
-                      value={currencyDropdownData?.data?.[0]?.code}
+                      value={"BDT"}
                       style={{
                         transform: 'translateY(-8px)'
                       }}

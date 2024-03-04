@@ -10,7 +10,6 @@ import { API } from '../../api/endpoints';
 import Select from 'react-select';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import { allowOnlyIntegerNumber } from '../../../accounting/utils/commonFunc';
-import useGETAcc from './../../../accounting/hooks/use-get.hook';
 import {
   notifyError,
   notifySuccess
@@ -67,11 +66,6 @@ export default function RequisitionApprovalCreate({
 
   const navigate = useNavigate();
 
-  // data fetching
-  const { data: currencyDropdownData } = useGETAcc(
-    API.GET_CURRENCY_INFORMATION_DROPDOWN__URL
-  );
-
   const selectedNotifyList = requisitionData?.notifyTo?.split(',');
   const _selectedNotifyList = usersList?.filter((user) => {
     if (selectedNotifyList?.includes(user?.email)) {
@@ -121,10 +115,10 @@ export default function RequisitionApprovalCreate({
           {
             itemDescription: '',
             amount: 0,
-            currencyInformationId: currencyDropdownData?.data?.[0]?.id
+            currencyInformationId: 1
           }
         ],
-        totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
+        totalAmountCurrency: "BDT"
       },
     values: isEditing
       ? _requisitionData
@@ -136,7 +130,7 @@ export default function RequisitionApprovalCreate({
             currencyInformationId: 1
           }
         ],
-        totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
+        totalAmountCurrency: "BDT"
       }
   });
 
@@ -188,7 +182,7 @@ export default function RequisitionApprovalCreate({
       approvedBy: '',
       notifyTo: null,
       files: null,
-      totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
+      totalAmountCurrency: "BDT"
     });
   }
 
@@ -450,14 +444,14 @@ export default function RequisitionApprovalCreate({
                           className="form-control"
                           type="text"
                           disabled
-                          value={currencyDropdownData?.data?.[0]?.code}
+                          value={"BDT"}
                           style={{
                             transform: 'translateY(-8px)'
                           }}
                         />
                         <input
                           name={`requisitionDetails.${index}.currencyInformationId`}
-                          value={currencyDropdownData?.data?.[0]?.id}
+                          value={1}
                           type="hidden"
                         />
                       </td>
@@ -489,7 +483,7 @@ export default function RequisitionApprovalCreate({
                       className="form-control"
                       type="text"
                       disabled
-                      value={currencyDropdownData?.data?.[0]?.code}
+                      value={"BDT"}
                       style={{
                         transform: 'translateY(-8px)'
                       }}

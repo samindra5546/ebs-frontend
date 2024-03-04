@@ -4,11 +4,9 @@ import RequisitionSchema from '../../validation/requisition-schema';
 import CommonInputFields from '../../../accounting/components/common/CommonInputFields';
 import { Fragment, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import { API } from '../../api/endpoints';
 import Select from 'react-select';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import { allowOnlyIntegerNumber } from '../../../accounting/utils/commonFunc';
-import useGETAcc from './../../../accounting/hooks/use-get.hook';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
 import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
@@ -40,11 +38,6 @@ function RequisitionView({
   const createUpdateCardHeaderRef = useRef(null);
 
   const [isEditing] = useState(requisitionId ? true : false);
-
-  // data fetching
-  const { data: currencyDropdownData } = useGETAcc(
-    API.GET_CURRENCY_INFORMATION_DROPDOWN__URL
-  );
 
   const selectedNotifyList = requisitionData?.notifyTo?.split(',');
   const _selectedNotifyList = usersList?.filter((user) => {
@@ -93,10 +86,10 @@ function RequisitionView({
           {
             itemDescription: '',
             amount: 0,
-            currencyInformationId: currencyDropdownData?.data?.[0]?.id
+            currencyInformationId: 1
           }
         ],
-        totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
+        totalAmountCurrency: "BDT"
       },
     values: isEditing
       ? _requisitionData
@@ -108,7 +101,7 @@ function RequisitionView({
             currencyInformationId: 1
           }
         ],
-        totalAmountCurrency: currencyDropdownData?.data?.[0]?.code
+        totalAmountCurrency: "BDT"
       }
   });
 
@@ -357,14 +350,14 @@ function RequisitionView({
                           className="form-control"
                           type="text"
                           disabled
-                          value={currencyDropdownData?.data?.[0]?.code}
+                          value={"BDT"}
                           style={{
                             transform: 'translateY(-8px)'
                           }}
                         />
                         <input
                           name={`requisitionDetails.${index}.currencyInformationId`}
-                          value={currencyDropdownData?.data?.[0]?.id}
+                          value={1}
                           type="hidden"
                         />
                       </td>
@@ -396,7 +389,7 @@ function RequisitionView({
                       className="form-control"
                       type="text"
                       disabled
-                      value={currencyDropdownData?.data?.[0]?.code}
+                      value={"BDT"}
                       style={{
                         transform: 'translateY(-8px)'
                       }}
