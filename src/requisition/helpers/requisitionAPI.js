@@ -1,7 +1,7 @@
 import axios from 'axios';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
 
-export const REQUISITION_BASE_URL = 'http://acctapproval.triplover.com:8000';
+export const REQUISITION_BASE_URL = 'http://acctapproval.triplover.com';
 
 const requisitionAPI = axios.create({ baseURL: REQUISITION_BASE_URL });
 
