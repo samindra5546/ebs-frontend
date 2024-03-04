@@ -12,13 +12,14 @@ import { API } from '../../api/endpoints';
 //notification toast
 import { BiSearch } from 'react-icons/bi';
 import SearchModal from '../common/SearchModal';
+import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 
 const CommonFilterFields = ({
   fields,
   getSearchFieldsValue,
   refetch,
   searchValues,
-  setSearchPage,
+  setSearchPage
 }) => {
   const [showModal, setShowModal] = useState(false);
 
@@ -47,44 +48,72 @@ const CommonFilterFields = ({
     obj?.accountNo && setValue('accParent', obj?.accountNo);
   };
 
+  // console.log(fields)
   return (
     <div className="card-body">
       <div className="form-validation">
         <form onSubmit={handleSubmit(_handleSubmit)}>
           <Row>
             {fields?.length > 0 &&
-              fields?.map((field) => (
-                <Col xs={12} sm={6} key={field?.name}>
-                  <div className="position-relative">
-                    <CommonInputFields
-                      label={field?.label}
-                      errors={errors}
-                      type={field?.type}
-                      name={field?.name}
-                      control={control}
-                      {...field}
-                      {...(field?.name === 'accParent' && {
-                        asyncOptionsUrl:
-                          API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                          `?isActive=true&glCode=`
-                      })}
-                    />
-                    {field?.name === 'accParent' && (
-                      <Button
-                        className="position-absolute top-0 "
-                        variant="outline-primary"
-                        style={{ padding: 6, left: '77%' }}>
-                        <BiSearch
-                          size={25}
-                          onClick={() => {
-                            setShowModal(true);
-                          }}
-                        />
-                      </Button>
-                    )}
-                  </div>
-                </Col>
-              ))}
+              fields?.map((field) =>
+                field.isSearchable ? (
+                  <Col xs={12} sm={6} key={field?.name}>
+                    <div className="position-relative">
+                      <div className="mb-3 form-group row">
+                        <label
+                          className="col-lg-4 col-form-label"
+                          htmlFor={`val-${field?.name}`}>
+                          {field?.label}
+                          {/* <span className="text-danger">&nbsp;*</span> */}
+                        </label>
+                        <div className="col-lg-8">
+                          <ReactSelectInputController
+                            control={control}
+                            name={field?.name}
+                            options={
+                              field?.options?.map((item) => ({
+                                id: item[field.dataValue],
+                                name: item[field.dataLabel]
+                              })) ?? []
+                            }
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </Col>
+                ) : (
+                  <Col xs={12} sm={6} key={field?.name}>
+                    <div className="position-relative">
+                      <CommonInputFields
+                        label={field?.label}
+                        errors={errors}
+                        type={field?.type}
+                        name={field?.name}
+                        control={control}
+                        {...field}
+                        {...(field?.name === 'accParent' && {
+                          asyncOptionsUrl:
+                            API.ChartOfParentAccountGetByGLCodeAndTypeId +
+                            `?isActive=true&glCode=`
+                        })}
+                      />
+                      {field?.name === 'accParent' && (
+                        <Button
+                          className="position-absolute top-0 "
+                          variant="outline-primary"
+                          style={{ padding: 6, left: '77%' }}>
+                          <BiSearch
+                            size={25}
+                            onClick={() => {
+                              setShowModal(true);
+                            }}
+                          />
+                        </Button>
+                      )}
+                    </div>
+                  </Col>
+                )
+              )}
           </Row>
 
           <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
@@ -123,3 +152,4 @@ const CommonFilterFields = ({
 };
 
 export default CommonFilterFields;
+

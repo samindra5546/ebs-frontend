@@ -1,5 +1,5 @@
 // voucher
-const voucher_route_path__prefix = '/voucher-entry'
+const voucher_route_path__prefix = '/voucher-entry';
 export const voucher_entry_route__path = voucher_route_path__prefix;
 export const voucher_edit_route__path = `${voucher_entry_route__path}/:id`;
 export const voucher_list_route__path = `${voucher_route_path__prefix}/list`;
@@ -12,11 +12,13 @@ export const VOUCHER_WISE_PARTICULAR_MAP_PATH = 'voucher-wise-particular-map';
 export const CHART_OF_PARENT_ACCOUNT_MAP_PATH = 'chart-of-parent-account-map';
 export const SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_PATH =
   'service-wise-subsidiary-gl-mapping-for-other-service';
+export const OPERATION = 'operation';
+export const VOUCHER_TYPE = 'voucher-type';
+export const VOUCHER_PARTICULAR = 'voucher-particular';
 
 // reports
 export const CASH_FLOW_REPORT_PATH = 'cash-flow-report';
 export const CASH_FLOW_REPORT_PREVIEW_PATH = 'cash-flow-report/preview';
-
 
 //cheque management
 export const CHEQUE_MODIFY_CREATE = 'create';
