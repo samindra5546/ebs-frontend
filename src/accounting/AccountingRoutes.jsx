@@ -15,13 +15,18 @@ import {
   CHEQUE_MODIFY_CREATE,
   CHEQUE_MODIFY_UPDATE,
   CHEQUE_BANK_ACCOUNT,
-  CHEQUE_QUEUE
+  CHEQUE_QUEUE,
+  OPERATION,
+  VOUCHER_TYPE,
+  VOUCHER_PARTICULAR
 } from '../accounting/utilities/pathName';
 
 /**
 Always convert imports to lazy imports
 **/
+
 //#region Components Lazy Imports
+
 // pages
 const VoucherEntry = lazy(() => import('./pages/voucher/VoucherEntry'));
 const VoucherEntryList = lazy(() => import('./pages/voucher/VoucherEntryList'));
@@ -80,6 +85,11 @@ const ServiceWiseSubsidiaryGLMappnigForOtherService = lazy(
     import(
       './pages/ota-integration/ServiceWiseSubsidiaryGLMappnigForOtherService'
     )
+);
+const Operation = lazy(() => import('./pages/ota-integration/Operation'));
+const VoucherType = lazy(() => import('./pages/ota-integration/VoucherType'));
+const VoucherParticulars = lazy(
+  () => import('./pages/ota-integration/VoucherParticulars')
 );
 
 // reports
@@ -233,6 +243,19 @@ const AccountingRoutes = [
     path: SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_PATH,
     element: <ServiceWiseSubsidiaryGLMappnigForOtherService />
   },
+  {
+    path: OPERATION,
+    element: <Operation />
+  },
+  {
+    path: VOUCHER_TYPE,
+    element: <VoucherType />
+  },
+  {
+    path: VOUCHER_PARTICULAR,
+    element: <VoucherParticulars />
+  },
+
   // reports
   {
     path: CASH_FLOW_REPORT_PATH, // cash-flow-report

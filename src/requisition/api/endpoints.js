@@ -15,6 +15,7 @@ export const API = {
   // -- requisition --
   GET_REQUISITION_TYPE_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForRequisitionTypes`,
   GET_REQUISITION_PRIORITY_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForPriority`,
+  GET_REQUISITION_REPORT: `${REQUISITION__BASE_API_URL}/RequisitionReport`,
 
   // CRUD
   // -- create
@@ -35,7 +36,7 @@ export const API = {
   // create attachment
   CREATE_REQUISITION_ATTACHMENT__URL: `${REQUISITION__BASE_API_URL}/AddRequisitionAttachments`,
   // udpate attachment
-  UPDATE_REQUISITION_ATTACHEMENT__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionAttachments`,
+  UPDATE_REQUISITION_ATTACHMENT__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionAttachments`,
   // approve status for requisition
   APPROVE_STATUS_REQUISITION__URL: `${REQUISITION__BASE_API_URL}/UpdateRequisitionStatus`,
 }

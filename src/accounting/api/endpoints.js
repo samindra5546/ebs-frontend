@@ -210,6 +210,31 @@ export const API = {
   //Subsidiary GL
   ADD_CHEQUE: `${ApiPrefix}/ChequeManagement/Add`,
   UPDATE_CHEQUE: `${ApiPrefix}/ChequeManagement/Update`,
-  CHEQUE_LIST: `${ApiPrefix}/ChequeManagement/GetAll`
+  UPDATE_CHEQUE_STATUS: `${ApiPrefix}/ChequeManagement/StatusUpdate`,
+  CHEQUE_LIST: `${ApiPrefix}/ChequeManagement/GetAll`,
+  DROPDOWN_CHEQUE_STATUS: `${ApiPrefix}/ChequeManagement/DropdownForChequeStatus`,
+
+  //-------------------------------- OTA integration --------------------------------
+
+  //operation
+  ADD_OPERATION: `${ApiPrefix}/Operation/Add`,
+  OPERATION_LIST: `${ApiPrefix}/Operation/GetAll`,
+  UPDATE_OPERATION: `${ApiPrefix}/Operation/Update`,
+  DEL_OPERATION: `${ApiPrefix}/Operation/Delete`,
+  DROPDOWN_OPERATION: `${ApiPrefix}/Operation/DropdownForOperations`,
+
+  //Voucher Type
+  ADD_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/Add`,
+  VOUCHER_TYPE_LIST: `${ApiPrefix}/VoucherType/GetAll`,
+  UPDATE_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/Update`,
+  DEL_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/Delete`,
+  DROPDOWN_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/DropdownForVoucherTypes`,
+
+  //Voucher Particular
+  ADD_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/Add`,
+  VOUCHER_PARTICULAR_LIST: `${ApiPrefix}/VoucherParticular/GetAll`,
+  UPDATE_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/Update`,
+  DEL_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/Delete`,
+  DROPDOWN_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/DropdownForVoucherParticular`
 };
 

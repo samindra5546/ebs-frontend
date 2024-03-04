@@ -8,6 +8,25 @@ const transactionSchema = yup.object().shape({
   // accountParticular: yup.string(),
 });
 
+// const chequeAddSchema = yup.object({
+//   bankId: yup.string().required('Bank information is required'),
+//   bankBranchId: yup.string().required('Branch information is required'),
+//   banKAccountId: yup.string().required('Account information is required'),
+//   chequeNo: yup.string().required('Cheque number is required'),
+//   passDate: yup
+//     .date()
+//     .nullable()
+//     .transform((value) => (isNaN(value) ? undefined : value))
+//     .required('Cheque pass date is required'),
+//   expireDate: yup
+//     .date()
+//     .nullable()
+//     .transform((value) => (isNaN(value) ? undefined : value))
+//     .required('Cheque expire date is required'),
+//   party: yup.string().required('Party name is required'),
+//   chequeType: yup.string().required('Cheque type is required')
+// });
+
 const VoucherEnterSchema = yup
   .object({
     // transNo: yup.string().required('This field is required'),
@@ -16,14 +35,33 @@ const VoucherEnterSchema = yup
       .nullable()
       .transform((value) => (isNaN(value) ? undefined : value))
       .required('Transaction Date is required'),
+    voucherCategoryId: yup.string().required('Voucher type is required'),
     clearingDate: yup
       .date()
       .nullable()
       .transform((value) => (isNaN(value) ? undefined : value))
       .required('Value Date is required'),
     transactionDetailsGlobals: yup.array().of(transactionSchema),
-    genParticular: yup.string().required('General Particulars is required')
+    genParticular: yup.string().required('General Particulars is required'),
+
+    // bankId: yup.string().required('Bank information is required'),
+    // bankBranchId: yup.string().required('Branch information is required'),
+    // banKAccountId: yup.string().required('Account information is required'),
+    // chequeNo: yup.string().required('Cheque number is required'),
+    // passDate: yup
+    //   .date()
+    //   .nullable()
+    //   .transform((value) => (isNaN(value) ? undefined : value))
+    //   .required('Cheque pass date is required'),
+    // expireDate: yup
+    //   .date()
+    //   .nullable()
+    //   .transform((value) => (isNaN(value) ? undefined : value))
+    //   .required('Cheque expire date is required'),
+    // party: yup.string().required('Party name is required'),
+    // chequeType: yup.string().required('Cheque type is required')
   })
   .required();
 
 export default VoucherEnterSchema;
+
