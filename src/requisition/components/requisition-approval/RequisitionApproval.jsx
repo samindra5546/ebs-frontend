@@ -151,7 +151,7 @@ export default function RequisitionApprovalCreate({
       const userInputData = {
         requisitionId: parseInt(data?.id),
         status: approvalStatus,
-        remarks: data?.approverRemarks || null
+        remarks: data?.approverRemarks || 'Approved'
       };
 
       await requisitionAPI.put(
