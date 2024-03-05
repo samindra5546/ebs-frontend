@@ -121,13 +121,13 @@ const BankBranchList = () => {
   const searchFields = [
     {
       label: 'Bank Name',
-      name: 'bankName',
+      // name: 'bankName',
       placeholder: 'Choose a Bank',
       dataLabel: 'name',
       dataValue: 'id',
       name: 'bankId',
       type: 'dropdown',
-      // asyncOptionsUrl: API.DROPDOWN_BANK, //userDropdownData?.data
+      // asyncOptionsUrl: API.DROPDOWN_BANK,
       options: bankDropdown?.data,
       isSearchable: true
     },
