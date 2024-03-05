@@ -15,9 +15,9 @@ const PROD_FLIGHT_BASE_URL = 'https://acctbackend.triplover.com';
 const PROD_FLIGHT_ADMIN_BASE_URL = 'https://acctbackend.triplover.com';
 
 export const FLIGHT_BASE_URL =
-  import.meta.env.VITE_FLIGHT_BASE_URL ?? PROD_FLIGHT_BASE_URL;
+  import.meta.env.VITE_FLIGHT_ADMIN_BASE_URL ?? PROD_FLIGHT_BASE_URL;
 
-export const FLIGHT_ADMIN_BASE_URL = PROD_FLIGHT_ADMIN_BASE_URL;
+export const FLIGHT_ADMIN_BASE_URL = import.meta.env.VITE_FLIGHT_ADMIN_BASE_URL ?? PROD_FLIGHT_ADMIN_BASE_URL;
 
 const flightAPI = axios.create({ baseURL: FLIGHT_ADMIN_BASE_URL });
 

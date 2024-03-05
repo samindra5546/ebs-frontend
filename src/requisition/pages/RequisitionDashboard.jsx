@@ -334,7 +334,7 @@ function RequisitionDashboard() {
 
   const approversHeadings = [
     { label: 'Approver Name', className: 'w-33', key: 'approverName' },
-    { label: 'Approver Name', className: 'w-33', key: 'approverMail' },
+    { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
     { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
   ];
 
