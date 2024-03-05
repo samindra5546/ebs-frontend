@@ -80,7 +80,10 @@ export const BREADCRUMB_TEXT = {
     VOUCHER_TYPE_LIST: 'Voucher Type List',
 
     VOUCHER_PARTICULAR: 'Voucher Particular',
-    VOUCHER_PARTICULAR_LIST: 'Voucher Particular List'
+    VOUCHER_PARTICULAR_LIST: 'Voucher Particular List',
+
+    VOUCHER_TYPE_PARTICULAR: 'Voucher Type Particular Map',
+    VOUCHER_TYPE_PARTICULAR_LIST: 'Voucher Type Particular Map List',
   },
 
   // voucher

@@ -535,7 +535,7 @@ export default function RequisitionCreateOrUpdate({
             {/* ----- end approver remarks ----- */}
 
             {/* ----- start requisition details table ----- */}
-            <h5 className="mt-2"># Requistion Details</h5>
+            <h5 className="mt-2"># Requisition Details</h5>
             <Table
               responsive
               className="table m-0 p-0 table-borderless table-responsive overflow-auto responsive">
