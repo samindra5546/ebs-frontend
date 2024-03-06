@@ -1,11 +1,6 @@
 import axios from 'axios';
+import { CRM_ADMIN_BASE_URL } from '../../constants/ServerEndpoints';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
-
-const PROD_CRM_ADMIN_BASE_URL = 'http://192.168.61.26:5005';
-const DEV_CRM_ADMIN_BASE_URL = import.meta.env.VITE_CRM_ADMIN_BASE_URL;
-
-export const CRM_ADMIN_BASE_URL =
-  DEV_CRM_ADMIN_BASE_URL ?? PROD_CRM_ADMIN_BASE_URL;
 
 const crmAPI = axios.create({ baseURL: CRM_ADMIN_BASE_URL });
 

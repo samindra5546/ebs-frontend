@@ -1,10 +1,9 @@
 import axios from 'axios';
-import { FLIGHT_ADMIN_BASE_URL } from '../flight/helpers/flightAPI';
-import flightQueryClient from '../flight/helpers/flightQueryClient';
+import { FLIGHT_ADMIN_BASE_URL } from '../constants/ServerEndpoints';
 import {
+  clearLocalStorage,
   getAccessToken,
   getRefreshToken,
-  removeTokens,
   setAccessToken
 } from './localStorage';
 
@@ -27,7 +26,11 @@ const processRequestQueue = (accessToken) => {
 
 const tokenInterceptorInjection = (axiosInstance) => {
   axiosInstance.interceptors.request.use((config) => {
-    config.headers.Authorization = 'Bearer ' + getAccessToken();
+    const accessToken = getAccessToken();
+    if (!config.headers.Authorization && accessToken) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
+    }
+
     return config;
   });
 
@@ -54,9 +57,9 @@ const tokenInterceptorInjection = (axiosInstance) => {
             processRequestQueue(data?.data?.jwtToken);
           })
           .catch(() => {
-            removeTokens();
+            clearLocalStorage();
             processRequestQueue(false);
-            flightQueryClient.resetQueries();
+            window.location.reload();
           })
           .finally(() => {
             isRefreshingToken = false;
@@ -67,7 +70,7 @@ const tokenInterceptorInjection = (axiosInstance) => {
       return new Promise((resolve, reject) => {
         addRequestToQueue((accessToken) => {
           if (accessToken) {
-            originalRequest.headers['Authorization'] = 'Bearer ' + accessToken;
+            originalRequest.headers['Authorization'] = `Bearer ${accessToken}`;
             resolve(axios(originalRequest));
           }
           reject(originalRequest);

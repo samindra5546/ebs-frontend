@@ -5,9 +5,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useUserContext } from '../../../context/UserProvider';
 import flightAPI from '../../../flight/helpers/flightAPI';
 import {
-  getRefreshToken,
-  removeModSrvcState,
-  removeTokens
+  clearLocalStorage,
+  getAccessToken,
+  getRefreshToken
 } from '../../../utilities/localStorage';
 
 const ProfileMenu = () => {
@@ -16,22 +16,28 @@ const ProfileMenu = () => {
 
   const { userData } = useUserContext();
 
-  const { mutateAsync: logoutMutation } = useMutation(
-    (payload) => flightAPI.post('/api/Login/user-logout', payload),
-    {
-      onSuccess: () => {
-        removeTokens();
-        queryClient.resetQueries();
-        navigate('/login', { state: null });
-        removeModSrvcState();
-      }
-    }
+  const { mutate: logoutMutation } = useMutation(
+    ({ refreshToken, accessToken }) =>
+      flightAPI.post(
+        '/api/Login/user-logout',
+        { refreshToken },
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`
+          }
+        }
+      )
   );
 
-  const logoutHandler = async () => {
-    await logoutMutation({
-      refreshToken: getRefreshToken()
+  const logoutHandler = () => {
+    logoutMutation({
+      refreshToken: getRefreshToken(),
+      accessToken: getAccessToken()
     });
+
+    clearLocalStorage();
+    queryClient.resetQueries();
+    navigate('/login', { state: null });
   };
 
   return (

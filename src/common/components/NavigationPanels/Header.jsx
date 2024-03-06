@@ -14,14 +14,14 @@ const Header = () => {
 
   const {
     // states
-    moduleId,
-    serviceId,
     moduleData,
-    servicesData,
+    submoduleData,
+    selectedModuleId,
+    selectedSubmoduleId,
 
     // methods
-    handleModuleIdChange,
-    handleServiceIdChange
+    setSelectedModuleId,
+    setSelectedSubmoduleId
   } = useMenuContext();
 
   useEffect(() => {
@@ -38,12 +38,12 @@ const Header = () => {
 
   const handleModuleChange = (id) => {
     navigate('/');
-    handleModuleIdChange(id);
+    setSelectedModuleId(id);
   };
 
   const handleServiceChange = (id) => {
     navigate('/');
-    handleServiceIdChange(id);
+    setSelectedSubmoduleId(id);
   };
 
   return (
@@ -65,7 +65,7 @@ const Header = () => {
                     className="form-select"
                     id="val-modules"
                     name="val-modules"
-                    value={moduleId}
+                    value={selectedModuleId}
                     onChange={(e) => {
                       handleModuleChange(e.target.value);
                     }}>
@@ -89,14 +89,14 @@ const Header = () => {
                     className="form-select"
                     id="val-services"
                     name="val-services"
-                    value={serviceId}
+                    value={selectedSubmoduleId}
                     onChange={(e) => handleServiceChange(e.target.value)}
                     // style={{ height: "2rem", lineHeight: "1rem" }}
                   >
-                    {!servicesData?.length ? (
+                    {!submoduleData?.length ? (
                       <option value="">No Services</option>
                     ) : (
-                      servicesData?.map(({ id, name }) => (
+                      submoduleData?.map(({ id, name }) => (
                         <option key={id} value={id}>
                           {name}
                         </option>

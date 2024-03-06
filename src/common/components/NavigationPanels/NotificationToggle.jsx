@@ -1,16 +1,21 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import React, { useLayoutEffect, useReducer, useState } from 'react';
-import { Dropdown } from 'react-bootstrap';
+import { Dropdown, ListGroup, ListGroupItem } from 'react-bootstrap';
 import { FaBell } from 'react-icons/fa';
-import { ERROR_NOTIFICATION_TYPES } from '../../../constants/notificationVariables';
+import { useNavigate } from 'react-router-dom';
+import {
+  ERROR_NOTIFICATION_TYPES,
+  getNotificationActionPath
+} from '../../../constants/notificationVariables';
+import { useSignalRConnection } from '../../../context/SignalRProvider';
 import {
   notifyError,
   notifySuccess
 } from '../../../flight/components/SharedLayouts/Toaster';
-import useSignalR from '../../../flight/hooks/useSignalR';
-import UnreadNotificationSidebar from './UnreadNotificationSidebar';
+import flightAPI from '../../../flight/helpers/flightAPI';
+import NotificationItem from './NotificationItem';
 
-// REDUCER LOGICS
+//#region Push Notification Reducer Logic
 const SET_INITIAL_NOTIFICATIONS = 'SET_INITIAL_NOTIFICATIONS';
 const ADD_NEW_NOTIFICATION = 'ADD_NEW_NOTIFICATION';
 
@@ -40,10 +45,13 @@ const initialState = {
   unreadNotifications: [],
   unreadCount: 0
 };
+//#endregion
 
 const NotificationToggle = () => {
   const [showSidebar, setShowSidebar] = useState(false);
-  const notifyConn = useSignalR();
+  const notifyConn = useSignalRConnection();
+  const navigate = useNavigate();
+
   const [{ unreadNotifications, unreadCount }, dispatch] = useReducer(
     pushNotificationReducer,
     initialState
@@ -78,11 +86,54 @@ const NotificationToggle = () => {
     notifyConn?.on('PushNotification', handlePushNotification);
   }, [notifyConn]);
 
+  const { mutateAsync: readNotificationMutationAsync } = useMutation(
+    (payload) => flightAPI.put('/api/PushNotification/Update', payload),
+    {
+      onSuccess: () => {
+        refetchUnreadNotifications();
+      }
+    }
+  );
+
+  const handleViewAllNavigation = () => {
+    handleSidebarClose();
+    navigate('/push-notification');
+  };
+
+  const handleNavigation = (path) => {
+    if (!path) return;
+
+    navigate(path);
+    handleSidebarClose();
+  };
+
+  const handleNotificationRead = async (id) => {
+    if (!id) return;
+
+    await readNotificationMutationAsync({ id });
+  };
+
+  const handleNotificationOnClick = async (data) => {
+    if (!data) return;
+
+    const actionPath = getNotificationActionPath(
+      data?.pushNotificationType,
+      data?.bookingId
+    );
+
+    if (actionPath) handleNavigation(actionPath);
+
+    if (!data?.readBy && !data?.readTime) {
+      await handleNotificationRead(data?.id);
+    }
+  };
+
   return (
     <Dropdown
+      id="notification_dropdown"
+      align="end"
       show={showSidebar}
-      onToggle={() => setShowSidebar((prev) => !prev)}
-      className="nav-item dropdown notification_dropdown">
+      onToggle={() => setShowSidebar((prev) => !prev)}>
       <Dropdown.Toggle
         className="nav-link i-false c-pointer header-nav-toggle notification_toggle"
         variant="">
@@ -93,11 +144,35 @@ const NotificationToggle = () => {
           </span>
         )}
       </Dropdown.Toggle>
-      <UnreadNotificationSidebar
-        notifications={unreadNotifications}
-        refetchNotification={refetchUnreadNotifications}
-        handleSidebarClose={handleSidebarClose}
-      />
+
+      <Dropdown.Menu className="p-0 notification_dropdown_popup">
+        <ListGroup className="notification_container">
+          <ListGroupItem className="notification_header">
+            <h6>Notifications</h6>
+            <p>
+              You have <strong>{unreadCount}</strong> unread messages
+            </p>
+          </ListGroupItem>
+
+          <div className="notification_container_list">
+            {unreadNotifications.map((notification) => (
+              <NotificationItem
+                key={notification?.id}
+                notification={notification}
+                handleNotificationOnClick={handleNotificationOnClick}
+                handleNotificationRead={handleNotificationRead}
+              />
+            ))}
+          </div>
+
+          <ListGroupItem
+            action
+            onClick={handleViewAllNavigation}
+            className="notification_all_view">
+            <p>View all notifications</p>
+          </ListGroupItem>
+        </ListGroup>
+      </Dropdown.Menu>
     </Dropdown>
   );
 };

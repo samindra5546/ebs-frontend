@@ -17,6 +17,7 @@ import TableLoaderSkeleton from '../../components/SharedLayouts/TableLoaderSkele
 import { downloadExcelCsvFileGet } from '../../helpers/downloadExelCsvFile';
 import { commaDate, commaText, commaTime } from '../../helpers/utilities';
 import ReportFilter from './ReportFilter';
+import CustomLoading from '../../components/SharedLayouts/CustomLoading';
 
 const AirTicketingReport = () => {
   const { page, size, rollbackPageByRecords } = useUrlPagination();
@@ -99,125 +100,123 @@ const AirTicketingReport = () => {
               />
             </div>
             {/* new filter end  */}
-
-            <div className="card-body">
-              {allData?.data?.data && apiUrl && (
-                <Fragment>
-                  <Table
-                    responsive
-                    className="primary-table-bordered table-bordered">
-                    <thead className="thead-primary text-center">
-                      <tr
-                        className="text-white"
-                        style={{
-                          whiteSpace: 'nowrap',
-                          fontWeight: 'bold',
-                          backgroundColor: '#824dff'
-                        }}>
-                        <td colSpan={2}></td>
-                        <td></td>
-                        <td colSpan={2}></td>
-                        <td colSpan={2}>Booking Date &amp; Time</td>
-                        <td colSpan={2}>Issue Date &amp; Time</td>
-                        <td colSpan={2}>Cancel Date &amp; Time</td>
-                        <td colSpan={2}>Reissue Date &amp; Time</td>
-                        <td colSpan={2}>Refund Date &amp; Time</td>
-                        <td colSpan={2}>All Departures</td>
-                        <td colSpan={2}>All Arrivals</td>
-                        <td colSpan={9}></td>
-                      </tr>
-                      <tr>
-                        <th>SL</th>
-                        <th>User ID</th>
-                        <th>Pax Name</th>
-                        <th>Booking ID</th>
-                        <th>Ticket Number</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Date</th>
-                        <th>Time</th>
-                        <th>Route</th>
-                        <th>Category</th>
-                        <th>Supplier PNR</th>
-                        <th>Airline PNR</th>
-                        <th>Carrier</th>
-                        <th>Public Base Fare</th>
-                        <th>Tax</th>
-                        <th>Public Gross Fare</th>
-                        <th>Ticket Status</th>
-                      </tr>
-                    </thead>
-                    {allDataLoading ? (
-                      <TableLoaderSkeleton />
-                    ) : (
-                      <tbody>
-                        {allData?.data?.data.length === 0 && (
-                          <TableEmptyMessage />
-                        )}
-                        {allData?.data?.data.map((data, i) => (
-                          <Fragment key={i}>
-                            <tr>
-                              <td>{(page - 1) * size + (i + 1)}</td>
-                              <td>{data?.userCode}</td>
-                              <td>{data?.paxName}</td>
-                              <td>{data?.bookingId}</td>
-                              <td>{data?.ticketNumber}</td>
-                              <td>{dateFormatter(data?.bookingDate)}</td>
-                              <td>{timeFormatter(data?.bookingDate)}</td>
-                              <td>{dateFormatter(data?.issueDate)}</td>
-                              <td>{timeFormatter(data?.issueDate)}</td>
-                              <td>{dateFormatter(data?.cancelationDate)}</td>
-                              <td>{timeFormatter(data?.cancelationDate)}</td>
-                              <td>{dateFormatter(data?.reissueDate)}</td>
-                              <td>{timeFormatter(data?.reissueDate)}</td>
-                              <td>{dateFormatter(data?.refundDate)}</td>
-                              <td>{timeFormatter(data?.refundDate)}</td>
-                              <td className="text-pre">
-                                {commaDate(data?.departureDate)}
-                              </td>
-                              <td className="text-pre">
-                                {commaTime(data?.departureDate)}
-                              </td>
-                              <td className="text-pre">
-                                {commaDate(data?.arrivalDate)}
-                              </td>
-                              <td className="text-pre">
-                                {commaTime(data?.arrivalDate)}
-                              </td>
-                              <td className="text-pre">
-                                {commaText(data?.route)}
-                              </td>
-                              <td>{data?.category}</td>
-                              <td>{data?.supplierPNR}</td>
-                              <td>{data?.airLinePNR}</td>
-                              <td>{data?.carrier}</td>
-                              <td>{formatNum(data?.baseFare)}</td>
-                              <td>{formatNum(data?.tax)}</td>
-                              <td>{formatNum(data?.grossFare)}</td>
-                              <td>{data?.ticketStatus}</td>
-                            </tr>
-                          </Fragment>
-                        ))}
-                      </tbody>
-                    )}
-                  </Table>
-                  <TablePagination
-                    totalPages={allData?.data?.totalPages}
-                    totalRecords={allData?.data?.totalRecords}
-                  />
-                </Fragment>
-              )}
-            </div>
+            {allDataLoading && apiUrl && <CustomLoading fullscreen={false} />}
+            {allData?.data?.data && apiUrl && (
+              <div className="card-body">
+                <Table
+                  responsive
+                  className="primary-table-bordered table-bordered">
+                  <thead className="thead-primary text-center">
+                    <tr
+                      className="text-white"
+                      style={{
+                        whiteSpace: 'nowrap',
+                        fontWeight: 'bold',
+                        backgroundColor: '#824dff'
+                      }}>
+                      <td colSpan={2}></td>
+                      <td></td>
+                      <td colSpan={2}></td>
+                      <td colSpan={2}>Booking Date &amp; Time</td>
+                      <td colSpan={2}>Issue Date &amp; Time</td>
+                      <td colSpan={2}>Cancel Date &amp; Time</td>
+                      <td colSpan={2}>Reissue Date &amp; Time</td>
+                      <td colSpan={2}>Refund Date &amp; Time</td>
+                      <td colSpan={2}>All Departures</td>
+                      <td colSpan={2}>All Arrivals</td>
+                      <td colSpan={9}></td>
+                    </tr>
+                    <tr>
+                      <th>SL</th>
+                      <th>User ID</th>
+                      <th>Pax Name</th>
+                      <th>Booking ID</th>
+                      <th>Ticket Number</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Date</th>
+                      <th>Time</th>
+                      <th>Route</th>
+                      <th>Category</th>
+                      <th>Supplier PNR</th>
+                      <th>Airline PNR</th>
+                      <th>Carrier</th>
+                      <th>Public Base Fare</th>
+                      <th>Tax</th>
+                      <th>Public Gross Fare</th>
+                      <th>Ticket Status</th>
+                    </tr>
+                  </thead>
+                  {allDataLoading ? (
+                    <TableLoaderSkeleton />
+                  ) : (
+                    <tbody>
+                      {allData?.data?.data.length === 0 && (
+                        <TableEmptyMessage />
+                      )}
+                      {allData?.data?.data.map((data, i) => (
+                        <Fragment key={i}>
+                          <tr>
+                            <td>{(page - 1) * size + (i + 1)}</td>
+                            <td>{data?.userCode}</td>
+                            <td>{data?.paxName}</td>
+                            <td>{data?.bookingId}</td>
+                            <td>{data?.ticketNumber}</td>
+                            <td>{dateFormatter(data?.bookingDate)}</td>
+                            <td>{timeFormatter(data?.bookingDate)}</td>
+                            <td>{dateFormatter(data?.issueDate)}</td>
+                            <td>{timeFormatter(data?.issueDate)}</td>
+                            <td>{dateFormatter(data?.cancelationDate)}</td>
+                            <td>{timeFormatter(data?.cancelationDate)}</td>
+                            <td>{dateFormatter(data?.reissueDate)}</td>
+                            <td>{timeFormatter(data?.reissueDate)}</td>
+                            <td>{dateFormatter(data?.refundDate)}</td>
+                            <td>{timeFormatter(data?.refundDate)}</td>
+                            <td className="text-pre">
+                              {commaDate(data?.departureDate)}
+                            </td>
+                            <td className="text-pre">
+                              {commaTime(data?.departureDate)}
+                            </td>
+                            <td className="text-pre">
+                              {commaDate(data?.arrivalDate)}
+                            </td>
+                            <td className="text-pre">
+                              {commaTime(data?.arrivalDate)}
+                            </td>
+                            <td className="text-pre">
+                              {commaText(data?.route)}
+                            </td>
+                            <td>{data?.category}</td>
+                            <td>{data?.supplierPNR}</td>
+                            <td>{data?.airLinePNR}</td>
+                            <td>{data?.carrier}</td>
+                            <td>{formatNum(data?.baseFare)}</td>
+                            <td>{formatNum(data?.tax)}</td>
+                            <td>{formatNum(data?.grossFare)}</td>
+                            <td>{data?.ticketStatus}</td>
+                          </tr>
+                        </Fragment>
+                      ))}
+                    </tbody>
+                  )}
+                </Table>
+                <TablePagination
+                  totalPages={allData?.data?.totalPages}
+                  totalRecords={allData?.data?.totalRecords}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>

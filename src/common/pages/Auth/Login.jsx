@@ -1,16 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import axios from 'axios';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
+import { FLIGHT_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
-import { FLIGHT_ADMIN_BASE_URL } from '../../../flight/helpers/flightAPI';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
 import logo from '../../../images/logo/logo-full.svg';
 import {
-  removeTokens,
+  clearLocalStorage,
   setAccessToken,
   setRefreshToken
 } from '../../../utilities/localStorage';
@@ -26,9 +26,7 @@ const login_schema = yup
 
 const Login = () => {
   const [passwordView, setPasswordView] = useState(false);
-  const queryClient = useQueryClient();
   const { state } = useLocation();
-  const navigate = useNavigate();
 
   const {
     register,
@@ -39,12 +37,9 @@ const Login = () => {
     mode: 'all',
     resolver: yupResolver(login_schema)
   });
-  const onSubmit = (data) => {
-    mutate(data);
-  };
 
   const watchedValue = watch('password');
-  const { mutate, isLoading: loginLoading } = useMutation(
+  const { mutate: loginMutation, isLoading: loginLoading } = useMutation(
     (payload) =>
       mutationToaster(
         axios.post(`${FLIGHT_ADMIN_BASE_URL}/api/Login/user-login`, payload)
@@ -54,15 +49,15 @@ const Login = () => {
         setAccessToken(response?.data?.data?.jwtToken);
         setRefreshToken(response?.data?.data?.refreshToken);
         localStorage.removeItem('tableData');
-        queryClient.resetQueries();
+
         if (state?.authSuccessRedirect) {
-          navigate(state?.authSuccessRedirect, {
-            replace: true
-          });
+          window.location.assign(state?.authSuccessRedirect);
+        } else {
+          window.location.reload();
         }
       },
       onError: () => {
-        removeTokens();
+        clearLocalStorage();
       }
     }
   );
@@ -87,7 +82,7 @@ const Login = () => {
                   </div>
                   <form
                     className=" dz-form pb-3"
-                    onSubmit={handleSubmit(onSubmit)}>
+                    onSubmit={handleSubmit(loginMutation)}>
                     <h3 className="form-title m-t0">Login Information</h3>
                     <p>Enter your e-mail address and password.</p>
                     <div className="form-group mb-3">

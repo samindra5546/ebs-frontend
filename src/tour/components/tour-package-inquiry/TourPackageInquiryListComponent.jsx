@@ -14,6 +14,7 @@ import {
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import TourPageTitle from '../common/TourPageTitle';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { PACKAGE_BOOKING } from '../../constants/constants';
 
 const TourPackageInquiryListComponent = () => {
   const navigate = useNavigate();
@@ -89,7 +90,7 @@ const TourPackageInquiryListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <BookingAction
             onCLick={() =>
-              navigate('/package-booking-inquiry-create', {
+              navigate(PACKAGE_BOOKING, {
                 state: {
                   inquiryId: row?.original.tourInquiryId,
                   selectedinquiryNumber: row?.original.inquiryNumber,
