@@ -41,7 +41,6 @@ const VoucherTypeParticularMapCreate = () => {
 
   // form hook
   const {
-    // register,
     control,
     handleSubmit,
     // setValue,

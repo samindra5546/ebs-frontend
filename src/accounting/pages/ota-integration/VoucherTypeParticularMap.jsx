@@ -96,7 +96,6 @@ const VoucherTypeParticularMap = () => {
     control,
     setValue,
     watch,
-    // clearErrors,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(voucherTypeParticularUpdateSchema),

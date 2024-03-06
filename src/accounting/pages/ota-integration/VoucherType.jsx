@@ -98,8 +98,10 @@ const VoucherType = () => {
 
   //Update Voucher Type
   const voucherUpdateEndpoint = API.UPDATE_VOUCHER_TYPE;
-  const { mutate: UpdateVoucher, isLoading: updateVoucherInProgress } =
-    usePut(voucherUpdateEndpoint, onSuccess);
+  const { mutate: UpdateVoucher, isLoading: updateVoucherInProgress } = usePut(
+    voucherUpdateEndpoint,
+    onSuccess
+  );
 
   //Delete Voucher Type
   const opsDeleteEndpoint = API.DEL_VOUCHER_TYPE;
@@ -247,23 +249,6 @@ const VoucherType = () => {
                           <span className="text-danger">&nbsp;*</span>
                         </label>
                         <div className="col-lg-12">
-                          {/* <select
-                            className="form-select"
-                            id="val-operationId"
-                            name="val-operationId"
-                            {...register('operationId')}>
-                            <option value={''} hidden>
-                              Please Select An Operation
-                            </option>
-                            {operationDropdownList?.data?.map(
-                              ({ name, id }) => (
-                                <option value={id} key={id}>
-                                  {name}
-                                </option>
-                              )
-                            )}
-                          </select> */}
-
                           <Controller
                             control={control}
                             name="operationId"
