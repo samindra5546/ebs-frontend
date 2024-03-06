@@ -25,7 +25,7 @@ const headings = [
 
 const approversHeadings = [
   { label: 'Approver Name', className: 'w-33', key: 'approverName' },
-  { label: 'Approver Name', className: 'w-33', key: 'approverMail' },
+  { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
   { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
 ];
 
@@ -241,9 +241,9 @@ function RequisitionView({
                     </div>
                   ) : formField?.name === 'attachment' ? (
                     <div
-                      className="form-group mb-3 row mb-3"
+                      className={`form-group mb-3 row mb-3 ${requisitionData?.requisitionAttachments?.length > 0 ? 'd-block' : 'd-none'}`}
                       style={{
-                        isolation: 'isolate'
+                        isolation: 'isolate',
                       }}>
                       <label
                         className="col-lg-2 col-form-label mt-0"
@@ -277,127 +277,129 @@ function RequisitionView({
             ))}
           </div>
 
-          <div className="row mx-0 ">
+          <div className={"row mx-0"}>
             {/* ----- start requisition details table ----- */}
-            <h5 className="mt-2"># Requisition Details</h5>
-            <Table
-              responsive
-              className="table m-0 p-0 table-borderless table-responsive overflow-auto responsive mb-5">
-              <thead className="thead-primary">
-                <tr className="bg-primary">
-                  <th>SL</th>
-                  <th>Item Description</th>
-                  <th>Amount</th>
-                  <th style={{ width: '200px' }}>Currency</th>
-                </tr>
-              </thead>
+            <div className={`${requisitionData?.requisitionDetails?.length > 0 ? 'd-block' : 'd-none'}`}>
+              <h5 className="mt-2"># Requisition Details</h5>
+              <Table
+                responsive
+                className={`table m-0 p-0 table-borderless table-responsive overflow-auto responsive mb-5`}>
+                <thead className="thead-primary">
+                  <tr className="bg-primary">
+                    <th>SL</th>
+                    <th>Item Description</th>
+                    <th>Amount</th>
+                    <th style={{ width: '200px' }}>Currency</th>
+                  </tr>
+                </thead>
 
-              <tbody>
-                {fields.map((item, index) => {
-                  return (
-                    <tr key={item.id}>
-                      <td
-                        style={{
-                          maxWidth: '3rem',
-                          whiteSpace: 'nowrap',
-                          marginTop: '-20px',
-                          transform: 'translateY(-8px)'
-                        }}>
-                        {index + 1}
-                      </td>
-
-                      {/* item description */}
-                      <td>
-                        <CommonInputFields
-                          disabled={true}
-                          control={control}
-                          type={'text'}
-                          name={`requisitionDetails.${index}.itemDescription`}
-                          errors={errors}
-                        />
-
-                        {errors?.requisitionDetails && (
-                          <div className="text-danger">
-                            {
-                              errors?.requisitionDetails[index]?.itemDescription
-                                ?.message
-                            }
-                          </div>
-                        )}
-                      </td>
-
-                      {/* amount */}
-                      <td className="">
-                        <CommonInputFields
-                          control={control}
-                          type={'number'}
-                          name={`requisitionDetails.${index}.amount`}
-                          errors={errors}
-                          onKeyPress={allowOnlyIntegerNumber}
-                          disabled={true}
-                        />
-
-                        {errors?.requisitionDetails && (
-                          <div className="text-danger">
-                            {errors?.requisitionDetails[index]?.amount?.message}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* currency */}
-                      <td style={{ width: '200px' }}>
-                        <input
-                          className="form-control"
-                          type="text"
-                          disabled
-                          value={"BDT"}
+                <tbody>
+                  {fields.map((item, index) => {
+                    return (
+                      <tr key={item.id}>
+                        <td
                           style={{
+                            maxWidth: '3rem',
+                            whiteSpace: 'nowrap',
+                            marginTop: '-20px',
                             transform: 'translateY(-8px)'
-                          }}
-                        />
-                        <input
-                          name={`requisitionDetails.${index}.currencyInformationId`}
-                          value={1}
-                          type="hidden"
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
-                {/* total amount row */}
-                <tr className="item-center">
-                  {/* total amount title */}
-                  <td colSpan={2} className="text-end">
-                    <p className="fs-4 fw-medium p-1">Total Amount:</p>
-                  </td>
+                          }}>
+                          {index + 1}
+                        </td>
 
-                  {/* total amount */}
-                  <td>
-                    <CommonInputFields
-                      errors={errors}
-                      type={'number'}
-                      name={`totalAmount`}
-                      control={control}
-                      disabled={true}
-                      value={getTotalAmount()?.toFixed(2)}
-                    />
-                  </td>
+                        {/* item description */}
+                        <td>
+                          <CommonInputFields
+                            disabled={true}
+                            control={control}
+                            type={'text'}
+                            name={`requisitionDetails.${index}.itemDescription`}
+                            errors={errors}
+                          />
 
-                  {/* total amount currency */}
-                  <td>
-                    <input
-                      className="form-control"
-                      type="text"
-                      disabled
-                      value={"BDT"}
-                      style={{
-                        transform: 'translateY(-8px)'
-                      }}
-                    />
-                  </td>
-                </tr>
-              </tbody>
-            </Table>
+                          {errors?.requisitionDetails && (
+                            <div className="text-danger">
+                              {
+                                errors?.requisitionDetails[index]?.itemDescription
+                                  ?.message
+                              }
+                            </div>
+                          )}
+                        </td>
+
+                        {/* amount */}
+                        <td className="">
+                          <CommonInputFields
+                            control={control}
+                            type={'number'}
+                            name={`requisitionDetails.${index}.amount`}
+                            errors={errors}
+                            onKeyPress={allowOnlyIntegerNumber}
+                            disabled={true}
+                          />
+
+                          {errors?.requisitionDetails && (
+                            <div className="text-danger">
+                              {errors?.requisitionDetails[index]?.amount?.message}
+                            </div>
+                          )}
+                        </td>
+
+                        {/* currency */}
+                        <td style={{ width: '200px' }}>
+                          <input
+                            className="form-control"
+                            type="text"
+                            disabled
+                            value={"BDT"}
+                            style={{
+                              transform: 'translateY(-8px)'
+                            }}
+                          />
+                          <input
+                            name={`requisitionDetails.${index}.currencyInformationId`}
+                            value={1}
+                            type="hidden"
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {/* total amount row */}
+                  <tr className="item-center">
+                    {/* total amount title */}
+                    <td colSpan={2} className="text-end">
+                      <p className="fs-4 fw-medium p-1">Total Amount:</p>
+                    </td>
+
+                    {/* total amount */}
+                    <td>
+                      <CommonInputFields
+                        errors={errors}
+                        type={'number'}
+                        name={`totalAmount`}
+                        control={control}
+                        disabled={true}
+                        value={getTotalAmount()?.toFixed(2)}
+                      />
+                    </td>
+
+                    {/* total amount currency */}
+                    <td>
+                      <input
+                        className="form-control"
+                        type="text"
+                        disabled
+                        value={"BDT"}
+                        style={{
+                          transform: 'translateY(-8px)'
+                        }}
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </Table>
+            </div>
             {/* ----- end requisition details table ----- */}
 
             {/* ----------------- approval list table -----------------*/}
