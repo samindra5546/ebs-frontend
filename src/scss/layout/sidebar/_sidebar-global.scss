@@ -382,7 +382,7 @@
   // }
   .deznav-scroll {
     position: relative;
-    height: 100%;
+    height: 100dvh;
     overflow-y: scroll;
 
     // overflow: visible!important;
@@ -658,17 +658,22 @@
 
     .has-arrow {
       &:after {
-        /* width:  .5rem;
-                height: .5rem;
-                border-color: inherit; */
-        border-top: 0.3125rem solid #c8c8c8;
-        border-left: 0.3125rem solid #c8c8c8;
-        border-bottom: 0.3125rem solid transparent;
-        border-right: 0.3125rem solid transparent;
+        border-color: inherit;
+        border-top: 0.15rem solid #c8c8c8;
+        border-left: 0.15rem solid #c8c8c8;
+        border-bottom: 0.15rem solid transparent;
+        border-right: 0.15rem solid transparent;
         right: 15px;
         top: 44%;
         -webkit-transform: rotate(-225deg) translateY(-50%);
         transform: rotate(-225deg) translateY(-50%);
+      }
+
+      &.root-menu::after {
+        border-top: 0.3125rem solid #c8c8c8;
+        border-left: 0.3125rem solid #c8c8c8;
+        border-bottom: 0.3125rem solid transparent;
+        border-right: 0.3125rem solid transparent;
       }
     }
 

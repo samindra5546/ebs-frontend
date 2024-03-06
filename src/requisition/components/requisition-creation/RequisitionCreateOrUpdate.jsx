@@ -36,7 +36,7 @@ const headings = [
 
 const approversHeadings = [
   { label: 'Approver Name', className: 'w-33', key: 'approverName' },
-  { label: 'Approver Name', className: 'w-33', key: 'approverMail' },
+  { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
   { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
 ];
 
@@ -71,7 +71,7 @@ export default function RequisitionCreateOrUpdate({
 
   const selectedNotifyList = requisitionData?.notifyTo?.split(',');
   const _selectedNotifyList = usersList?.filter((user) => {
-    if (selectedNotifyList?.includes(user?.email)) { 
+    if (selectedNotifyList?.includes(user?.email)) {
       return user;
     }
   });
@@ -108,7 +108,15 @@ export default function RequisitionCreateOrUpdate({
   } = useForm({
     resolver: yupResolver(RequisitionSchema),
     defaultValues: isEditing
-      ? _requisitionData
+      ? _requisitionData?.requisitionDetails?.length > 0 ? _requisitionData : {
+        ..._requisitionData, requisitionDetails: [
+          {
+            itemDescription: '',
+            amount: '',
+            currencyInformationId: 1
+          }
+        ],
+      }
       : {
         requisitionDate: formatDate(new Date()),
         remarks: '',
@@ -124,7 +132,15 @@ export default function RequisitionCreateOrUpdate({
         totalAmountCurrency: "BDT"
       },
     values: isEditing
-      ? _requisitionData
+      ? _requisitionData?.requisitionDetails?.length > 0 ? _requisitionData : {
+        ..._requisitionData, requisitionDetails: [
+          {
+            itemDescription: '',
+            amount: '',
+            currencyInformationId: 1
+          }
+        ],
+      }
       : {
         requisitionDate: formatDate(new Date()),
         status: 1,
@@ -182,7 +198,7 @@ export default function RequisitionCreateOrUpdate({
           notifyTo: notifyTo,
           requisitionApprovers: _approvedBy,
           totalAmount: totalAmount,
-          ...(_requisitionDetails ? {requisitionDetails: _requisitionDetails} : {})
+          ...(_requisitionDetails ? { requisitionDetails: _requisitionDetails } : {})
         };
 
         await requisitionAPI.put(
@@ -261,7 +277,7 @@ export default function RequisitionCreateOrUpdate({
           notifyTo: notifyTo,
           requisitionApprovers: _approvedBy,
           totalAmount: totalAmount,
-          ...(_requisitionDetails ? {requisitionDetails: _requisitionDetails} : {})
+          ...(_requisitionDetails ? { requisitionDetails: _requisitionDetails } : {})
         };
 
         // send for approval --

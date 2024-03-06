@@ -1,16 +1,9 @@
 import moment from 'moment';
 import React from 'react';
-import { Accordion } from 'react-bootstrap';
+import { Accordion, Alert } from 'react-bootstrap';
 import { JsonView } from 'react-json-view-lite';
+import XMLViewer from 'react-xml-viewer';
 import copyToClipboard from '../../helpers/copyToClipboard';
-
-const getParsedData = (jsonData) => {
-  try {
-    return JSON.parse(decodeURI(jsonData));
-  } catch (_) {
-    return {};
-  }
-};
 
 const getBgColorClass = (logName) => {
   const logNameLower = logName?.toLowerCase();
@@ -22,6 +15,31 @@ const getBgColorClass = (logName) => {
     return 'supplier-background';
   } else {
     return 'other-background';
+  }
+};
+
+const renderLogView = ({ data = '', logType = '' }) => {
+  switch (logType) {
+    case '.json':
+      try {
+        return <JsonView data={JSON.parse(decodeURI(data))} />;
+      } catch (_) {
+        return (
+          <Alert variant="warning" key={data}>
+            Invalid JSON data
+          </Alert>
+        );
+      }
+
+    case '.xml':
+      return <XMLViewer xml={data} collapsible />;
+
+    default:
+      return (
+        <Alert variant="warning" key={data}>
+          Unsupported log type
+        </Alert>
+      );
   }
 };
 
@@ -67,7 +85,7 @@ const TransactionLogViewer = ({
                         <i className="fa-solid fa-copy me-2"></i> Copy Log
                       </button>
                     </div>
-                    <JsonView data={getParsedData(log?.data)} />
+                    {renderLogView(log)}
                   </div>
                 </Accordion.Body>
               </Accordion.Item>

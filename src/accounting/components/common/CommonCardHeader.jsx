@@ -40,9 +40,9 @@ const CommonCardHeader = ({
 
       <div className="col-lg-8 d-flex gap-4 justify-content-end">
         <div className="d-inline-flex  text-center gap-2">
-          {showCardBadge && <div className='badge bg-info h-100'>
+          {showCardBadge && <div className='badge border border-2 h-100'>
             {badgeContent
-              && <span className='text-white text-end fs-5'>{badgeContent}</span>}
+              && <span className='text-secondary text-end fs-5'>{badgeContent}</span>}
           </div>}
 
           {enableExport && (

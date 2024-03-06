@@ -1,10 +1,6 @@
 import axios from 'axios';
+import { COD_ADMIN_BASE_URL } from '../../constants/ServerEndpoints';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
-
-const PROD_COD_ADMIN_BASE_URL = 'http://192.168.61.26:5001';
-
-export const COD_ADMIN_BASE_URL =
-  import.meta.env.VITE_FLIGHT_ADMIN_BASE_URL ?? PROD_COD_ADMIN_BASE_URL;
 
 const codAPI = axios.create({ baseURL: COD_ADMIN_BASE_URL });
 

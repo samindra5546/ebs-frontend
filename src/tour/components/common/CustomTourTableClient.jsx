@@ -8,9 +8,17 @@ import {
 import React from 'react';
 import { Table } from 'react-bootstrap';
 import TourTablePaginationClient from '../common/TourTablePaginationClient';
+import useTourUrlPagination from '../../hooks/useTourUrlPagination';
 
-export const CustomTourTableClient = ({ columns, title, data }) => {
+export const CustomTourTableClient = ({
+  columns,
+  title,
+  data,
+  serverPagination = false
+}) => {
   const [filtering, setFiltering] = React.useState('');
+
+  const { page: serverPage, size: serverSize } = useTourUrlPagination();
 
   const tableInstance = useReactTable({
     data: data || [],
@@ -23,8 +31,12 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
     },
     onGlobalFilterChanged: setFiltering
   });
-  const size = tableInstance?.options.state.pagination.pageSize;
-  const page = tableInstance?.options.state.pagination.pageIndex + 1;
+  const size = serverPagination
+    ? serverSize
+    : tableInstance?.options.state.pagination.pageSize;
+  const page = serverPagination
+    ? serverPage
+    : tableInstance?.options.state.pagination.pageIndex + 1;
 
   return (
     <div>
@@ -93,6 +105,7 @@ export const CustomTourTableClient = ({ columns, title, data }) => {
               </div>
 
               <TourTablePaginationClient
+                serverPagination={serverPagination}
                 tableInstance={tableInstance}
                 dataLength={data?.length ?? 0}
               />
