@@ -250,24 +250,25 @@ export default function VoucherEntryList() {
 
   const actionIcons = [
     {
-      icon: <BsEye color="white" size={16} />,
-      handler: (item) => handleView(item),
-      bgColor: 'btn-primary',
-      tooltip: 'View'
-    },
-    {
       icon: key === 'postedTab' ? null : <MdModeEditOutline color="white" size={16} />,
       handler: (item) => editHandler(item),
       bgColor: 'btn-primary',
       tooltip: 'View',
       isShow: (item) => {
         if (userData?.id === item?.createdBy) {
-          return {display: 'inline-block'}
+          return true
         }
 
-        return {display: 'none'};
+        return false;
       },
-    }
+    },
+    {
+      icon: <BsEye color="white" size={16} />,
+      handler: (item) => handleView(item),
+      bgColor: 'btn-primary',
+      tooltip: 'View',
+      isShow: () => true,
+    },
   ];
 
   
