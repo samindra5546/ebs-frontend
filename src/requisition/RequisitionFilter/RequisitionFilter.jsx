@@ -111,6 +111,7 @@ const RequisitionFilter = () => {
             </div>
             <div className="col-xl-8">
               <AccReactSelectInputController
+                isClearable={true}
                 control={control}
                 options={
                   userDropdownData?.data?.map((item) => ({
@@ -135,6 +136,7 @@ const RequisitionFilter = () => {
             </div>
             <div className="col-xl-8">
               <AccReactSelectInputController
+                isClearable={true}
                 control={control}
                 options={
                   userDropdownData?.data?.map((item) => ({
@@ -218,6 +220,7 @@ const RequisitionFilter = () => {
             </div>
             <div className="col-xl-8">
               <AccReactSelectInputController
+                isClearable={true}
                 control={control}
                 //   options={transactionList}requisitionTypeDropdownData
                 options={
@@ -240,15 +243,16 @@ const RequisitionFilter = () => {
               </label>
             </div>
             <div className="col-xl-8">
-              <AccSelectInputController
+              <AccReactSelectInputController
+                isClearable={true}
                 control={control}
-                name="Status"
                 options={
                   statusDropdownData?.data?.map((item) => ({
                     id: item.id,
                     name: `${item.name}`
                   })) ?? []
                 }
+                name="Status"
               />
             </div>
           </div>
