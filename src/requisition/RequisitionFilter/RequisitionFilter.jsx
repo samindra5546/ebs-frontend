@@ -12,6 +12,7 @@ import {
 import { API } from '../api/endpoints';
 import useGET from '../hooks/useGet';
 import requisitionAPI from '../helpers/requisitionAPI';
+import CommonInputFields from '../../accounting/components/common/CommonInputFields';
 
 const RequisitionFilter = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -206,6 +207,164 @@ const RequisitionFilter = () => {
             </div>
           </div>
 
+          {/* Requisition Type */}
+          <div className="col-xl-6 form-group mb-3 row">
+            <div className="col-xl-4">
+              <label
+                className="col-form-label fs-5"
+                htmlFor={`input-RequisitionType`}>
+                Requisition Type
+              </label>
+            </div>
+            <div className="col-xl-8">
+              <AccReactSelectInputController
+                control={control}
+                //   options={transactionList}requisitionTypeDropdownData
+                options={
+                  requisitionTypeDropdownData?.data?.map((item) => ({
+                    id: item.id,
+                    name: `${item.name}`
+                  })) ?? []
+                }
+                name="RequisitionType"
+                //   onInputChange={setTransactionId}
+              />
+            </div>
+          </div>
+
+          {/* Status */}
+          <div className="col-xl-6 form-group mb-3 row">
+            <div className="col-xl-4">
+              <label className="col-form-label fs-5" htmlFor={`input-Status`}>
+                Status
+              </label>
+            </div>
+            <div className="col-xl-8">
+              <AccSelectInputController
+                control={control}
+                name="Status"
+                options={
+                  statusDropdownData?.data?.map((item) => ({
+                    id: item.id,
+                    name: `${item.name}`
+                  })) ?? []
+                }
+              />
+            </div>
+          </div>
+
+          {/* Required Date From*/}
+          <div className="col-xl-6 form-group row">
+            <div className="col-xl-4">
+              <label
+                className="col-form-label fs-5"
+                htmlFor={`input-RequiredDateFrom`}>
+                Required From Date
+              </label>
+            </div>
+            <div className="col-xl-8">
+              <div>
+                {/* <AccDatePickerController
+                  control={control}
+                  name={'RequiredDateFrom'}
+                  placeholder="Select from date"
+                  dateOnly
+                  max={getCurrentDate()}
+                /> */}
+                <CommonInputFields
+                  type="date"
+                  placeholder="Select from date"
+                  name="RequiredDateFrom"
+                  control={control}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Required Date To*/}
+          <div className="col-xl-6 form-group row">
+            <div className="col-xl-4">
+              <label
+                className="col-form-label fs-5"
+                htmlFor={`input-RequiredDateTo`}>
+                Required To Date
+              </label>
+            </div>
+            <div className="col-xl-8">
+              <div>
+                {/* <AccDatePickerController
+                  control={control}
+                  name={'RequiredDateTo'}
+                  placeholder="Select from date"
+                  dateOnly
+                  max={getCurrentDate()}
+                /> */}
+                <CommonInputFields
+                  type="date"
+                  placeholder="Select to date"
+                  name="RequiredDateTo"
+                  control={control}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* From Date*/}
+          <div className="col-xl-6 form-group row">
+            <div className="col-xl-4">
+              <label
+                className="col-form-label fs-5"
+                htmlFor={`input-CreatedDateFrom`}>
+                Created From Date
+              </label>
+            </div>
+            <div className="col-xl-8">
+              <div>
+                {/* <AccDatePickerController
+                  control={control}
+                  name={'CreatedDateFrom'}
+                  placeholder="Select from date"
+                  dateOnly
+                  max={getCurrentDate()}
+                /> */}
+                <CommonInputFields
+                  type="date"
+                  placeholder="Select from date"
+                  name="CreatedDateFrom"
+                  control={control}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* To Date*/}
+          <div className="col-xl-6 form-group row">
+            <div className="col-xl-4">
+              <label
+                className="col-form-label fs-5"
+                htmlFor={`input-CreatedDateTo`}>
+                Created To Date
+              </label>
+            </div>
+            <div className="col-xl-8">
+              <div>
+                {/* <AccDatePickerController
+                  control={control}
+                  name={'CreatedDateTo'}
+                  placeholder="Select to date"
+                  dateOnly
+                  max={getCurrentDate()}
+                /> */}
+                <CommonInputFields
+                  type="date"
+                  placeholder="Select to date"
+                  name="CreatedDateTo"
+                  control={control}
+                />
+              </div>
+            </div>
+          </div>
+
           {/* Request ID */}
           <div className="col-xl-6 form-group mb-3 row">
             <div className="col-xl-4">
@@ -233,140 +392,6 @@ const RequisitionFilter = () => {
                   </>
                 )}
               />
-            </div>
-          </div>
-
-          {/* Status */}
-          <div className="col-xl-6 form-group mb-3 row">
-            <div className="col-xl-4">
-              <label className="col-form-label fs-5" htmlFor={`input-Status`}>
-                Status
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <AccSelectInputController
-                control={control}
-                name="Status"
-                options={
-                  statusDropdownData?.data?.map((item) => ({
-                    id: item.id,
-                    name: `${item.name}`
-                  })) ?? []
-                }
-              />
-            </div>
-          </div>
-
-          {/* Required Date From*/}
-          <div className="col-xl-6 form-group mb-3 row">
-            <div className="col-xl-4">
-              <label
-                className="col-form-label fs-5"
-                htmlFor={`input-RequiredDateFrom`}>
-                Required From Date
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <div>
-                <AccDatePickerController
-                  control={control}
-                  name={'RequiredDateFrom'}
-                  placeholder="Select from date"
-                  dateOnly
-                  // max={getCurrentDate()}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Required Date To*/}
-          <div className="col-xl-6 form-group mb-3 row">
-            <div className="col-xl-4">
-              <label
-                className="col-form-label fs-5"
-                htmlFor={`input-RequiredDateTo`}>
-                Required To Date
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <div>
-                <AccDatePickerController
-                  control={control}
-                  name={'RequiredDateTo'}
-                  placeholder="Select from date"
-                  dateOnly
-                  // max={getCurrentDate()}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Requisition Type */}
-          <div className="col-xl-6 form-group mb-3 row">
-            <div className="col-xl-4">
-              <label
-                className="col-form-label fs-5"
-                htmlFor={`input-RequisitionType`}>
-                Requisition Type
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <AccReactSelectInputController
-                control={control}
-                //   options={transactionList}requisitionTypeDropdownData
-                options={
-                  requisitionTypeDropdownData?.data?.map((item) => ({
-                    id: item.id,
-                    name: `${item.name}`
-                  })) ?? []
-                }
-                name="RequisitionType"
-                //   onInputChange={setTransactionId}
-              />
-            </div>
-          </div>
-
-          {/* From Date*/}
-          <div className="col-xl-6 form-group mb-3 row">
-            <div className="col-xl-4">
-              <label
-                className="col-form-label fs-5"
-                htmlFor={`input-CreatedDateFrom`}>
-                Created From Date
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <div>
-                <AccDatePickerController
-                  control={control}
-                  name={'CreatedDateFrom'}
-                  placeholder="Select from date"
-                  dateOnly
-                  // max={getCurrentDate()}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* To Date*/}
-          <div className="col-xl-6 form-group mb-3 row">
-            <div className="col-xl-4">
-              <label
-                className="col-form-label fs-5"
-                htmlFor={`input-CreatedDateTo`}>
-                Created To Date
-              </label>
-            </div>
-            <div className="col-xl-8">
-              <div>
-                <AccDatePickerController
-                  control={control}
-                  name={'CreatedDateTo'}
-                  placeholder="Select to date"
-                  dateOnly
-                  // max={getCurrentDate()}
-                />
-              </div>
             </div>
           </div>
 
