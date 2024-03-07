@@ -244,10 +244,10 @@ function RequisitionDashboard() {
           (item?.status === STATUS_CODE['Pending'] ||
             item?.status === STATUS_CODE['SentBack'])
         ) {
-          return { display: 'inline-block' };
+          return true;
         }
 
-        return { display: 'none' };
+        return false;
       }
     },
     {
@@ -255,7 +255,7 @@ function RequisitionDashboard() {
       handler: (item) =>
         navigate(`${REQUISITION_APPROVAL__ROUTE_PATH}/${item?.id}`),
       bgColor: 'btn-success',
-      tooltip: 'Approved',
+      tooltip: 'Approve',
       disableHandler: (item) => {
         if (
           item?.isButtonShown &&
@@ -271,17 +271,18 @@ function RequisitionDashboard() {
           item?.isButtonShown &&
           item?.status === STATUS_CODE['SendForApproval']
         ) {
-          return { display: 'inline-block' };
+          return true;
         }
 
-        return { display: 'none' };
+        return false;
       }
     },
     {
       icon: <BsEyeFill size={16} />,
       handler: (item) => navigate(`${REQUISITION_VIEW__ROUTE_PATH}/${item.id}`),
       bgColor: 'btn-info',
-      tooltip: 'View'
+      tooltip: 'View',
+      isShow: () => true
     }
   ];
   // end filtering & table-action
