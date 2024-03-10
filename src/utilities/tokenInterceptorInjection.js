@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { FLIGHT_ADMIN_BASE_URL } from '../constants/ServerEndpoints';
+import { AUTH_ADMIN_BASE_URL } from '../constants/ServerEndpoints';
 import {
   clearLocalStorage,
   getAccessToken,
@@ -49,7 +49,7 @@ const tokenInterceptorInjection = (axiosInstance) => {
       if (!isRefreshingToken) {
         isRefreshingToken = true;
         axios
-          .post(`${FLIGHT_ADMIN_BASE_URL}/api/Login/refresh-token`, {
+          .post(`${AUTH_ADMIN_BASE_URL}/api/Login/refresh-token`, {
             refreshToken
           })
           .then(({ data = {} }) => {

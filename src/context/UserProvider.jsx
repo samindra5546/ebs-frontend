@@ -1,29 +1,28 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { createContext, useContext } from 'react';
-import flightAPI from '../flight/helpers/flightAPI';
 
 const UserContext = createContext();
 
 const UserProvider = ({ children }) => {
   const {
-    data: { data: { data: userData = {} } = {} } = {},
+    data: { data: userData = {} } = {},
     isLoading: userLoading,
     refetch: userRefetch
-  } = useQuery(['userInfo'], () => flightAPI('/api/User/GetUserInfobyToken'), {
+  } = useQuery(['/api/User/GetUserInfobyToken'], {
     retry: false,
     refetchOnWindowFocus: false,
     cacheTime: 0
   });
 
   const {
-    data: { data: { data: authorizedMenus = [] } = {} } = {},
+    data: { data: authorizedMenus = [] } = {},
     isLoading: authorizedMenusLoading
   } = useQuery(
-    ['userRole', userData?.roleId],
-    () =>
-      flightAPI(
-        `/api/RoleWiseMenu/GetRoleWiseMenuPermission/${userData?.roleId}`
-      ),
+    [
+      `/api/RoleWiseMenu/GetRoleWiseMenuPermission/${userData?.roleId}`,
+      userData?.roleId
+    ],
+
     {
       enabled: !!userData?.roleId
     }
