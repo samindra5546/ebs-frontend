@@ -298,10 +298,9 @@ const ThemeContextProvider = (props) => {
     body.setAttribute('data-header-position', 'fixed');
     body.setAttribute('data-container', 'wide');
     body.setAttribute('direction', 'ltr');
+    body.setAttribute('data-sidebar-style', 'full');
     let resizeWindow = debounce(() => {
-      //setWindowWidth(window.innerWidth);
       dispatch({ windowWidth: window.innerWidth });
-      //setWindowHeight(window.innerHeight);
       dispatch({ windowHeight: window.innerHeight });
       window.innerWidth >= 768 && window.innerWidth < 1024
         ? body.setAttribute('data-sidebar-style', 'mini')
