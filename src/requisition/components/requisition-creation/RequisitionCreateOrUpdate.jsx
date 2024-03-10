@@ -742,7 +742,7 @@ export default function RequisitionCreateOrUpdate({
                 className="btn btn-primary mt-2"
                 disabled={isCreateLoading}
                 onClick={() => setIsSendForApproval(false)}>
-                {isEditing ? 'Update' : 'Submit'}
+                {isEditing ? 'Update' : 'Save'}
               </button>
 
               <button

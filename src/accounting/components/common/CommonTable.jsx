@@ -85,7 +85,7 @@ const CommonTable = ({
                       <div className="d-flex gap-1 justify-content-center">
                         {actionIcons?.map((action, index) => (
                           <Fragment key={index}>
-                            {action?.isShow(item) ? <CommonTooltip text={action.tooltip}>
+                            {(action?.isShow && action?.isShow(item)) ? <CommonTooltip text={action.tooltip}>
                               <button
                                 key={index}
                                 onClick={() => {
