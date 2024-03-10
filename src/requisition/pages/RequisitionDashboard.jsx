@@ -391,6 +391,7 @@ function RequisitionDashboard() {
                 setPage={isSearching ? setSearchPage : setPageNo}
                 size={pageSize}
                 setSize={setPageSize}
+                isActionSticky={true}
               />
             </div>
 
