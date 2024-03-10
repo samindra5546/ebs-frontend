@@ -16,6 +16,8 @@ export const OPERATION = 'operation';
 export const VOUCHER_TYPE = 'voucher-type';
 export const VOUCHER_PARTICULAR = 'voucher-particular';
 export const VOUCHER_TYPE_PARTICULAR = 'voucher-type-particular-map';
+export const COMP_COMM_GL = 'companies-common-gl';
+export const SUPPLIER_W_PARENT_GL = 'supplier-wise-parent-gl';
 
 // reports
 export const CASH_FLOW_REPORT_PATH = 'cash-flow-report';
