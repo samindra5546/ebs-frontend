@@ -12,17 +12,17 @@ import SwitchInputController from '../../../common/components/FormComponents/Swi
 import ActiveStatusTableCell from '../../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import { useUserContext } from '../../../context/UserProvider';
-import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import { scrollToForm } from '../../../utilities/helperUtils';
-import { validateEmail } from '../../../utilities/validationUtils';
-import CustomTable from '../../Common/TableComponents/CustomTable';
-import TablePagination from '../../Common/TableComponents/TablePagination';
-import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
-import PageTitle from '../../SharedLayouts/PageTitle';
-import { notifyError } from '../../SharedLayouts/Toaster';
+import CustomTable from '../../../flight/components/Common/TableComponents/CustomTable';
+import TablePagination from '../../../flight/components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
+import { notifyError } from '../../../flight/components/SharedLayouts/Toaster';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
+import { validateEmail } from '../../../utilities/validationUtils';
+import { scrollToForm } from '../../../utilities/helperUtils';
+import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
 
 const Users = () => {
   const [userId, setUserId] = useState('');

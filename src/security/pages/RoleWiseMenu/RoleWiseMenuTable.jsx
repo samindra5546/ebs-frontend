@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
+import TableEmptyMessage from '../../../flight/components/SharedLayouts/TableEmptyMessage';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
 
 const RoleWiseMenuTable = ({

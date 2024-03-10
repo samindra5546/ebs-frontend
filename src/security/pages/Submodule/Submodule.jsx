@@ -5,10 +5,10 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import TableSearchBar from '../../../flight/components/Common/TableComponents/TableSearchBar';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
-import TableSearchBar from '../Common/TableComponents/TableSearchBar';
-import PageTitle from '../SharedLayouts/PageTitle';
 import SubmoduleTable from './SubmoduleTable';
 
 const Submodule = () => {
