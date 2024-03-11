@@ -278,6 +278,8 @@ const CommonSupplier = () => {
     endpoint: '/api/CommonSupplier/Delete',
     onSuccess: () => {
       allCommonSupplierRefetch();
+      reset();
+      setSupplierIdForUpdate(null);
     }
   });
 

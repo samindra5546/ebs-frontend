@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import TablePagination from '../../Common/TableComponents/TablePagination';
-import Loader from '../../SharedLayouts/Loader';
 import useFlightDelete from '../../../hooks/useFlightDelete';
 import CustomTable from '../../Common/TableComponents/CustomTable';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
 
 const CountryTable = ({
   data,
@@ -13,7 +13,9 @@ const CountryTable = ({
   page,
   size,
   refetch,
-  id
+  id,
+  reset,
+  setCountryId: setCountryIdFromParent
 }) => {
   const [countryId, setCountryId] = useState('');
 
@@ -24,6 +26,8 @@ const CountryTable = ({
       Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
       setCountryId('');
       refetch();
+      reset();
+      setCountryIdFromParent('');
     }
   });
 

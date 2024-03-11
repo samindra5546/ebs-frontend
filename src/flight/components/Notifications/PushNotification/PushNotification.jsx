@@ -16,24 +16,24 @@ const Notifications = () => {
 
   const {
     isLoading: allPushNotificationsLoading,
-    data: { data: allPushNotifications = {} } = {},
+    data: { data: allPushNotifications = {} } = {}
   } = useQuery(
     [
-      `/api/PushNotification/GetAll?BooklingId=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`,
+      `/api/PushNotification/GetAll?BooklingId=${searchParam}&PageNumber=${page}&PageSize=${size}&${queryFilters}`
     ],
     {
       onSuccess: ({ data = {} }) => {
         rollbackPageByRecords(data?.totalRecords);
-      },
-    },
+      }
+    }
   );
 
   const { data: { data: pushNotificationStatus = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForPushNotificationStatus',
+    '/api/CommonDropdown/DropdownForPushNotificationStatus'
   ]);
 
   const { data: { data: serviceTypes = [] } = {} } = useQuery([
-    '/api/CommonDropdown/DropdownForB2CServiceCode',
+    '/api/CommonDropdown/DropdownForB2CServiceCode'
   ]);
 
   const searchFields = [
@@ -43,16 +43,16 @@ const Notifications = () => {
       controller: ReactSelectInputController,
       inputProps: {
         options: serviceTypes,
-        isClearable: true,
-      },
+        isClearable: true
+      }
     },
     {
       name: 'PushNotificationType',
       controller: ReactSelectInputController,
       inputProps: {
         options: pushNotificationStatus,
-        isClearable: true,
-      },
+        isClearable: true
+      }
     },
     {
       name: 'PushNotificationFilterTypes',
@@ -61,16 +61,16 @@ const Notifications = () => {
         options: [
           {
             id: 2,
-            name: 'Read',
+            name: 'Read'
           },
           {
             id: 3,
-            name: 'Unread',
-          },
+            name: 'Unread'
+          }
         ],
-        isClearable: true,
-      },
-    },
+        isClearable: true
+      }
+    }
   ];
 
   const toggleFilterMenu = () => {
@@ -90,28 +90,28 @@ const Notifications = () => {
       headerName: 'SL',
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => index + 1,
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'serviceId',
+      field: 'serviceId'
     },
     {
-      field: 'bookingId',
+      field: 'bookingId'
     },
     {
-      field: 'bookingCode',
+      field: 'bookingCode'
     },
     {
       field: 'pushNotificationTypeName',
-      headerName: 'Type',
+      headerName: 'Type'
     },
     {
-      field: 'message',
+      field: 'message'
     },
     {
       field: 'sendTime',
-      renderCell: ({ value }) => prettyDateTime(value, true),
-    },
+      renderCell: ({ value }) => prettyDateTime(value, true)
+    }
   ];
 
   return (

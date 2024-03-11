@@ -21,6 +21,7 @@ import { BsEyeFill } from 'react-icons/bs';
 import { MdClose } from 'react-icons/md';
 import CommonModal from '../../accounting/components/common/CommonModal';
 import styles from '../../accounting/pages/chequeManagement/common.module.css';
+import { STATUS_CODE_REF, STATUS_NAME_REF } from '../utils/statusNameCode';
 
 const { REQUISITION_TITLE__TXT, REQUISITION_DASHBOARD__TXT } = BREADCRUMB_TEXT;
 
@@ -36,6 +37,7 @@ const STATUS_CODE = {
 
 function RequisitionDashboard() {
   const { userData } = useUserContext();
+  const {id: userId, email: userEmail} = userData ?? {}
 
   // states
   const [searchLayout, setSearchLayout] = useState(false);
@@ -46,7 +48,7 @@ function RequisitionDashboard() {
   const [pageSize, setPageSize] = useState(10);
   const [searchPage, setSearchPage] = useState(1);
   const [approvers, setApprovers] = useState([]);
-  const [searchStatus, setSearchStatus] = useState('');
+  const [searchStatus, setSearchStatus] = useState({});
 
   const navigate = useNavigate();
 
@@ -67,13 +69,31 @@ function RequisitionDashboard() {
   // -- requisition data --
   const isSearching = useIsSearching(searchValues);
 
+  const cParams = (searchStatus, searchValues) => {
+    if (searchStatus?.statusCode && Object.keys(searchValues)?.length === 0) {
+      // notified checking
+      if ((searchStatus?.statusCode === STATUS_CODE_REF?.sendForApproval) && (searchStatus?.statusName === STATUS_NAME_REF?.notified)) {
+        console.log('notified')
+        return `&status=${searchStatus?.statusCode}&NotifyTo=${userEmail}`
+        // pending checking 
+      } else if ((STATUS_CODE_REF?.sendForApproval === 5) && searchStatus?.statusName === STATUS_NAME_REF?.pending) {
+        console.log('pending')
+        return `&status=5&ApprovedBy=${userId}`
+      }
+
+      return `&status=${searchStatus?.statusCode}&CreatedBy=${userId}`
+    }
+
+    return `&CreatedBy=${userId}`
+  }
+
   const {
     data: allRequisitionData,
     isLoading: loadingRequisionData,
     refetch
   } = useGET({
-    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${(isSearching || searchStatus) ? searchPage : pageNo
-      }&PageSize=${pageSize}${searchStatus && Object.keys(searchValues)?.length === 0 ? `&status=${searchStatus}`: ''}`,
+    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${(isSearching || searchStatus?.statusCode) ? searchPage : pageNo
+      }&PageSize=${pageSize}${cParams(searchStatus, searchValues)}`,
     queryParams: searchValues
   });
 
@@ -244,10 +264,10 @@ function RequisitionDashboard() {
           (item?.status === STATUS_CODE['Pending'] ||
             item?.status === STATUS_CODE['SentBack'])
         ) {
-          return { display: 'inline-block' };
+          return true;
         }
 
-        return { display: 'none' };
+        return false;
       }
     },
     {
@@ -255,7 +275,7 @@ function RequisitionDashboard() {
       handler: (item) =>
         navigate(`${REQUISITION_APPROVAL__ROUTE_PATH}/${item?.id}`),
       bgColor: 'btn-success',
-      tooltip: 'Approved',
+      tooltip: 'Approve',
       disableHandler: (item) => {
         if (
           item?.isButtonShown &&
@@ -271,17 +291,18 @@ function RequisitionDashboard() {
           item?.isButtonShown &&
           item?.status === STATUS_CODE['SendForApproval']
         ) {
-          return { display: 'inline-block' };
+          return true;
         }
 
-        return { display: 'none' };
+        return false;
       }
     },
     {
       icon: <BsEyeFill size={16} />,
       handler: (item) => navigate(`${REQUISITION_VIEW__ROUTE_PATH}/${item.id}`),
       bgColor: 'btn-info',
-      tooltip: 'View'
+      tooltip: 'View',
+      isShow: () => true
     }
   ];
   // end filtering & table-action
@@ -334,7 +355,7 @@ function RequisitionDashboard() {
 
   const approversHeadings = [
     { label: 'Approver Name', className: 'w-33', key: 'approverName' },
-    { label: 'Approver Name', className: 'w-33', key: 'approverMail' },
+    { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
     { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
   ];
 
@@ -390,6 +411,7 @@ function RequisitionDashboard() {
                 setPage={isSearching ? setSearchPage : setPageNo}
                 size={pageSize}
                 setSize={setPageSize}
+                isActionSticky={true}
               />
             </div>
 

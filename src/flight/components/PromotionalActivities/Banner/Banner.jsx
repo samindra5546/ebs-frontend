@@ -87,7 +87,6 @@ const Banner = () => {
       name: yup.string().trim().required('This field is required'),
       action: yup
         .string()
-        .url('This is must be a valid url')
         .required('Blog Resource Path is required')
         .max(2000, 'Blog Resource Path should be less than 2000 characters'),
       image: yup.lazy((value) => {
@@ -158,7 +157,6 @@ const Banner = () => {
     {
       name: 'action',
       label: 'Blog Resource Path',
-      type: 'url',
       required: true,
       inputProps: {
         placeholder: 'Enter action url'

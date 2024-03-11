@@ -82,7 +82,6 @@ const Operation = () => {
   const headings = [
     { label: 'Operation Name', className: '', key: 'operationName' },
     { label: 'Service Name', className: '', key: 'serviceName' }
-    // { label: 'Created Info', className: '', key: 'createdAt' }
   ];
 
   const handleEdit = (data) => {

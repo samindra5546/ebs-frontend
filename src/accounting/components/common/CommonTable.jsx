@@ -84,25 +84,27 @@ const CommonTable = ({
                       }}>
                       <div className="d-flex gap-1 justify-content-center">
                         {actionIcons?.map((action, index) => (
-                          <CommonTooltip key={index} text={action.tooltip}>
-                            <button
-                              key={index}
-                              onClick={() => {
-                                action.handler(item);
-                                scrollToTopOnAction();
-                              }}
-                              className={` btn  shadow btn-xs sharp me-1 ${action.bgColor}`}
-                              style={{
-                                backgroundColor: action.bgColor,
-                                ...(action?.isShow && action?.isShow(item))
-                              }} // Set the background color
-                              disabled={
-                                action?.disableHandler &&
-                                action?.disableHandler(item)
-                              }>
-                              {action?.icon}
-                            </button>
-                          </CommonTooltip>
+                          <Fragment key={index}>
+                            {(action?.isShow && action?.isShow(item)) ? <CommonTooltip text={action.tooltip}>
+                              <button
+                                key={index}
+                                onClick={() => {
+                                  action.handler(item);
+                                  scrollToTopOnAction();
+                                }}
+                                className={` btn  shadow btn-xs sharp me-1 ${action.bgColor}`}
+                                style={{
+                                  backgroundColor: action.bgColor
+                                }} // Set the background color
+                                disabled={
+                                  action?.disableHandler &&
+                                  action?.disableHandler(item)
+                                }>
+                                {action?.icon}
+                              </button>
+
+                            </CommonTooltip> : <button disabled className='btn btn-xs sharp me-1' />}
+                          </Fragment>
                         ))}
                       </div>
                     </td>
