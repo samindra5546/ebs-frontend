@@ -2,13 +2,23 @@ import { lazy } from '@loadable/component';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 // import 'rsuite/dist/rsuite-no-reset.min.css';
 
+// Error component
+import ErrorComponent from './common/pages/Error/ErrorComponent';
+
 //outlets
+import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
 import AppOutlet from './outlets/AppOutlet';
 import AuthorizedOutlet from './outlets/AuthorizedOutlet';
+import CodAdminOutlet from './outlets/CodAdminOutlet';
 import CRMOutlet from './outlets/CRMOutlet';
 import FlightAdminOutlet from './outlets/FlightAdminOutlet';
+import GreetingsAdminOutlet from './outlets/GreetingsAdminOutlet';
+import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
+import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
 import RequiredPassOutlet from './outlets/RequiredPassOutlet';
+import TourAdminOutlet from './outlets/TourAdminOutlet';
 import UnauthorizedOutlet from './outlets/UnauthorizedOutlet';
+import VisaAdminOutlet from './outlets/VisaAdminOutlet';
 
 // project routes
 import AccountingRoutes from './accounting/AccountingRoutes';
@@ -19,36 +29,19 @@ import GreetingsRoutes from './greetings/GreetingsRoutes';
 import GroupFareRoutes from './groupFare/GroupFareRoutes';
 import HotelRoutes from './hotel/Routes';
 import InsuranceRoutes from './insurance/InsuranceRoutes';
-import AccountingAdminOutlet from './outlets/AccountingAdminOutlet';
-import CodAdminOutlet from './outlets/CodAdminOutlet';
-import GreetingsAdminOutlet from './outlets/GreetingsAdminOutlet';
-import GroupFareAdminOutlet from './outlets/GroupFareAdminOutlet';
-import HotelAdminOutlet from './outlets/HotelAdminOutlet';
-import InsuranceAdminOutlet from './outlets/InsuranceAdminOutlet';
-import TourAdminOutlet from './outlets/TourAdminOutlet';
-import VisaAdminOutlet from './outlets/VisaAdminOutlet';
 import TourRoutes from './tour/Routes';
-import VisaRoutes from './visa/VisaRoutes';
 import RequisitionRoutes from './requisition/RequisitionRoutes';
 import RequisitionAdminOutlet from './outlets/RequisitionAdminOutlet';
+import VisaRoutes from './visa/VisaRoutes';
 
 //#region Lazy imports
-const ChangeDefaultPassword = lazy(() =>
-  import('./common/pages/Auth/ChangeDefaultPassword')
-);
-
-// auth
+const HomePage = lazy(() => import('./common/pages/Home/HomePage'));
 const Login = lazy(() => import('./common/pages/Auth/Login'));
 const ChangePassword = lazy(() => import('./common/pages/Auth/ChangePassword'));
-
-//not found page
 const Error404 = lazy(() => import('./common/pages/Error/Error404'));
-const ErrorComponent = lazy(() =>
-  import('./common/pages/Error/ErrorComponent')
+const ChangeDefaultPassword = lazy(
+  () => import('./common/pages/Auth/ChangeDefaultPassword')
 );
-
-// dashboard
-const HomePage = lazy(() => import('./common/pages/Home/HomePage'));
 //#endregion
 
 const MainApp = () => {

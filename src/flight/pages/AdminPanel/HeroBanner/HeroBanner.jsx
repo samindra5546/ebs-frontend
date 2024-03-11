@@ -296,6 +296,7 @@ const HeroBanner = () => {
                   size={size}
                   id={heroBannerId}
                   page={page}
+                  setHeroBannerId={setHeroBannerId}
                 />
               )}
             </div>

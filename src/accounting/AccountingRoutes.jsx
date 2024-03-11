@@ -18,7 +18,8 @@ import {
   CHEQUE_QUEUE,
   OPERATION,
   VOUCHER_TYPE,
-  VOUCHER_PARTICULAR
+  VOUCHER_PARTICULAR,
+  VOUCHER_TYPE_PARTICULAR
 } from '../accounting/utilities/pathName';
 
 /**
@@ -90,6 +91,12 @@ const Operation = lazy(() => import('./pages/ota-integration/Operation'));
 const VoucherType = lazy(() => import('./pages/ota-integration/VoucherType'));
 const VoucherParticulars = lazy(
   () => import('./pages/ota-integration/VoucherParticulars')
+);
+const VoucherTypeParticularMap = lazy(
+  () => import('./pages/ota-integration/VoucherTypeParticularMap')
+);
+const VoucherTypeParticularMapCreate = lazy(
+  () => import('./pages/ota-integration/VoucherTypeParticularMapCreate')
 );
 
 // reports
@@ -254,6 +261,14 @@ const AccountingRoutes = [
   {
     path: VOUCHER_PARTICULAR,
     element: <VoucherParticulars />
+  },
+  {
+    path: VOUCHER_TYPE_PARTICULAR,
+    element: <VoucherTypeParticularMap />
+  },
+  {
+    path: `${VOUCHER_TYPE_PARTICULAR}/${CHEQUE_MODIFY_CREATE}`,
+    element: <VoucherTypeParticularMapCreate />
   },
 
   // reports
