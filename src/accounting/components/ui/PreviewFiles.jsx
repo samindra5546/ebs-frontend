@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import styles from "./PreviewFiles.module.css";
 import CommonModal from '../common/CommonModal';
 
-function PreviewFiles({ files, setDeletedIds, deletedIds, hideDeleteBtn = false }) {
+export default function PreviewFiles({ files, setDeletedIds, deletedIds, hideDeleteBtn = false }) {
   const [openModal, setOpenModal] = useState(false);
   const [modalFileSrc, setModalFileSrc] = useState('')
 
@@ -90,5 +90,3 @@ function PreviewFiles({ files, setDeletedIds, deletedIds, hideDeleteBtn = false 
     </div>
   )
 }
-
-export default PreviewFiles

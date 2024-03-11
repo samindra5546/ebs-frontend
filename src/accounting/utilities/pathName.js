@@ -15,6 +15,7 @@ export const SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_PATH =
 export const OPERATION = 'operation';
 export const VOUCHER_TYPE = 'voucher-type';
 export const VOUCHER_PARTICULAR = 'voucher-particular';
+export const VOUCHER_TYPE_PARTICULAR = 'voucher-type-particular-map';
 
 // reports
 export const CASH_FLOW_REPORT_PATH = 'cash-flow-report';
@@ -28,3 +29,4 @@ export const CHEQUE_BANK_LIST = 'cheque-bank-info';
 export const CHEQUE_BANK_BRANCH = 'cheque-bank-branch';
 export const CHEQUE_BANK_ACCOUNT = 'cheque-bank-acc';
 export const CHEQUE_QUEUE = 'cheque-queue';
+
