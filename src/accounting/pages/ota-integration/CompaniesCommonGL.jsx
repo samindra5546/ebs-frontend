@@ -5,8 +5,10 @@ import CommonCardHeader from '../../components/common/CommonCardHeader';
 import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
 import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
-import { useForm } from 'react-hook-form';
-import CommonInputFields from '../../components/common/CommonInputFields';
+import { useForm, useFieldArray } from 'react-hook-form';
+import CommonInputFields, {
+  CustomInput
+} from '../../components/common/CommonInputFields';
 
 const CompaniesCommonGL = () => {
   const { COMP_COM_GL, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
@@ -50,13 +52,29 @@ const CompaniesCommonGL = () => {
   };
 
   const {
-    register,
+    // register,
     reset,
     control,
     handleSubmit,
     setValue,
     formState: { errors }
-  } = useForm({ defaultValues: { id: 0, supplierId: 0 } });
+  } = useForm({
+    defaultValues: {
+      dataSet: [
+        {
+          voucherParticularId: '',
+          chartOfAccountId: '',
+          supplierId: 0,
+          chartOfParentAccountId: ''
+        }
+      ]
+    }
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'dataSet'
+  });
 
   // Get particulars list
   const { data, isLoading, isError, error, refetch } = useGET(
@@ -64,7 +82,36 @@ const CompaniesCommonGL = () => {
       `?PageNumber=1&PageSize=100&ParticularType=${ParticularType.Common}`
   );
 
-  //   console.log(data?.data?.data);
+  const getSelectedValueGlName = (obj, index, voucher) => {
+    if (!obj) return;
+    setValue(`${index}.chartOfAccountId`, obj?.id);
+    // setValue(`${index}.accountNo`, obj?.accountNo);
+    setValue(`${index}.voucherParticularId`, voucher?.id);
+    setValue(`${index}.accName`, obj?.accName);
+    setValue(`${index}.chartOfParentAccountId`, obj?.chartOfParentAccountId);
+    setValue(`${index}.supplierId`, 0);
+  };
+
+  // const getSelectedValueGlName = (obj, index) => {
+  //   if (!obj) return;
+  //   setValue(`${index}.accountNo`, obj?.accountNo);
+  //   setValue(`${index}.accName`, obj?.accName);
+  //   setValue(`${index}.chartofAccountId`, obj?.id);
+  //   setValue(`${index}.currentBalance`, obj?.currentBalance);
+  //   setValue(`${index}.currentAccTypeId`, obj?.accTypeId);
+  // };
+
+  // console.log(data?.data?.data);
+
+  // [
+  //   {
+  //     "voucherParticularId": 1,
+  //     "chartOfAccountId": 0, // search select
+
+  //     "supplierId": 0,
+  //     "chartOfParentAccountId": 0 // search select -> parent ID
+  //   }
+  // ]
 
   return (
     <>
@@ -108,43 +155,59 @@ const CompaniesCommonGL = () => {
                             </th>
                           </tr>
                         </thead>
+
                         {/* insert the body from notepad */}
                         <tbody>
                           {data?.data?.data &&
-                            data?.data?.data?.map((item) => (
+                            data?.data?.data?.map((item, index) => (
                               <tr key={item?.id}>
-                                <td className="px-3">
-                                  <input
-                                    {...register(`voucherParticularId`)}
-                                    type="hidden"
-                                    value={item.id}
-                                  />
-                                  {item.name}
-                                </td>
+                                <td className="px-3">{item.name}</td>
 
                                 <td className="px-3 pt-3">
                                   {/* <div className="position-relative"> */}
-                                    <CommonInputFields
-                                      errors={errors}
-                                      type={'autocomplete'}
-                                      placeholder={'Enter GL Code'}
-                                      name={`chartOfAccountId`}
-                                      control={control}
-                                      asyncOptionsUrl={
-                                        API.GlCode + `?isActive=true&glCode=`
-                                      }
-                                      getSelectedValue={(data) => {
-                                        setValue(
-                                          `chartOfAccountId`,
-                                          data?.accountNo
-                                        );
-                                      }}
-                                      onKeyPress={allowOnlyIntegerNumber}
-                                      inputDisable={true}
-                                      dataLabel={'accountNo'}
-                                      dataValue={'accountNo'}
-                                    />
-                                    {/* <Button
+                                  {/* <CommonInputFields
+                                    errors={errors}
+                                    type={'autocomplete'}
+                                    placeholder={'Enter GL Code'}
+                                    name={`dataSet.${index}.accountNo`}
+                                    control={control}
+                                    asyncOptionsUrl={
+                                      API.GlCode + `?isActive=true&glCode=`
+                                    }
+                                    getSelectedValue={(obj) =>
+                                      getSelectedValueGlName(
+                                        obj,
+                                        `dataSet.${index}`,
+                                        item
+                                      )
+                                    }
+                                    onKeyPress={allowOnlyIntegerNumber}
+                                    inputDisable={true}
+                                    dataLabel={'accountNo'}
+                                    dataValue={'accountNo'}
+                                  /> */}
+
+                                  <CommonInputFields
+                                    errors={errors}
+                                    type={'autocomplete'}
+                                    name={`dataSet.${index}.accountNo`}
+                                    asyncOptionsUrl={
+                                      API.GlCode + '?isActive=true&glCode='
+                                    }
+                                    dataLabel="accountNo"
+                                    dataValue="accountNo"
+                                    control={control}
+                                    inputDisable={true}
+                                    getSelectedValue={(obj) =>
+                                      getSelectedValueGlName(
+                                        obj,
+                                        `dataSet.${index}`,
+                                        item
+                                      )
+                                    }
+                                  />
+
+                                  {/* <Button
                                   className="position-absolute top-0 p-2"
                                   variant="outline-primary"
                                   style={{ right: 0 }}>
@@ -165,10 +228,9 @@ const CompaniesCommonGL = () => {
                                   <CommonInputFields
                                     errors={errors}
                                     type={'text'}
-                                    name={`chartOfParentAccountId`}
+                                    name={`dataSet.${index}.accName`}
                                     control={control}
-                                    placeholder={'Enter GL Name'}
-                                    disabled
+                                    disabled={true}
                                   />
                                 </td>
                               </tr>

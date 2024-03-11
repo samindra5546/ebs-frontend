@@ -661,7 +661,7 @@ export const AutoComplete = ({
               autoComplete="off"
               as="input"
               type="text"
-              value={value}
+              value={value || ''}
               onChange={_handleInputChange}
               name={name}
               onFocus={() => setOnFocus(true)}
