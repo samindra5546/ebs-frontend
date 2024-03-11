@@ -209,28 +209,32 @@ const RequisitionFilter = () => {
             </div>
           </div>
 
-          {/* Requisition Type */}
+          {/* Request ID */}
           <div className="col-xl-6 form-group mb-3 row">
             <div className="col-xl-4">
               <label
                 className="col-form-label fs-5"
-                htmlFor={`input-RequisitionType`}>
-                Requisition Type
+                htmlFor={`input-RequisitionCode`}>
+                Request ID
               </label>
             </div>
             <div className="col-xl-8">
-              <AccReactSelectInputController
-                isClearable={true}
+              <Controller
                 control={control}
-                //   options={transactionList}requisitionTypeDropdownData
-                options={
-                  requisitionTypeDropdownData?.data?.map((item) => ({
-                    id: item.id,
-                    name: `${item.name}`
-                  })) ?? []
-                }
-                name="RequisitionType"
-                //   onInputChange={setTransactionId}
+                name={'RequisitionCode'}
+                defaultValue={''}
+                render={({ field: { value, ...field } }) => (
+                  <>
+                    <input
+                      type="text"
+                      className="form-control"
+                      id={`RequisitionCode`}
+                      placeholder="Request ID"
+                      {...field}
+                      value={value ?? ''}
+                    />
+                  </>
+                )}
               />
             </div>
           </div>
@@ -368,33 +372,29 @@ const RequisitionFilter = () => {
               </div>
             </div>
           </div>
-
-          {/* Request ID */}
+          
+          {/* Requisition Type */}
           <div className="col-xl-6 form-group mb-3 row">
             <div className="col-xl-4">
               <label
                 className="col-form-label fs-5"
-                htmlFor={`input-RequisitionCode`}>
-                Request ID
+                htmlFor={`input-RequisitionType`}>
+                Requisition Type
               </label>
             </div>
             <div className="col-xl-8">
-              <Controller
+              <AccReactSelectInputController
+                isClearable={true}
                 control={control}
-                name={'RequisitionCode'}
-                defaultValue={''}
-                render={({ field: { value, ...field } }) => (
-                  <>
-                    <input
-                      type="text"
-                      className="form-control"
-                      id={`RequisitionCode`}
-                      placeholder="Request ID"
-                      {...field}
-                      value={value ?? ''}
-                    />
-                  </>
-                )}
+                //   options={transactionList}requisitionTypeDropdownData
+                options={
+                  requisitionTypeDropdownData?.data?.map((item) => ({
+                    id: item.id,
+                    name: `${item.name}`
+                  })) ?? []
+                }
+                name="RequisitionType"
+                //   onInputChange={setTransactionId}
               />
             </div>
           </div>
