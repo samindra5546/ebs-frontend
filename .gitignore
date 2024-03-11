@@ -14,9 +14,7 @@ build
 *.local
 
 # Cypress
-/cypress/**
-!/cypress/**/*.js
-!/cypress/**/*.json
+cypress/downloads
 
 # Editor directories and files
 .vscode
