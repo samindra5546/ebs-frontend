@@ -1,14 +1,20 @@
+/// <reference types="cypress" />
+
 const GET_USER_API = '/api/User/GetUserInfobyToken';
 const LOGIN_API = '/api/Login/user-login';
 
-describe('Authentication Process Verification', () => {
-  beforeEach(() => {
+describe('Login Process Verification', () => {
+  before(() => {
     cy.intercept('GET', GET_USER_API).as('getUserInfo');
     cy.intercept('POST', LOGIN_API).as('loginRequest');
     cy.visit(Cypress.env('BASE_URL'));
   });
 
-  it('validates successful redirection to login page, login functionality, and API call', () => {
+  after(() => {
+    cy.saveLocalStorageState();
+  });
+
+  it('should login successfully and navigate to homepage', () => {
     cy.fixture('loginUser').then((loginUser) => {
       cy.wait('@getUserInfo').then((interception) => {
         expect(interception.response.statusCode).to.eq(401);

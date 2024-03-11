@@ -44,7 +44,10 @@ const TableSearchBar = ({ placeholderText = 'Search' }) => {
           />
         )}
       </div>
-      <button className="btn btn-primary px-3" onClick={() => searchHandler()}>
+      <button
+        id="table-search-btn"
+        className="btn btn-primary px-3"
+        onClick={() => searchHandler()}>
         Search
       </button>
     </div>
