@@ -101,7 +101,6 @@ const VoucherParticulars = () => {
     reset,
     control,
     setValue,
-    // clearErrors,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(voucherParticularAddSchema),

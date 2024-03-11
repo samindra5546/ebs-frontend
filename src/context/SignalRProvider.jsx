@@ -1,6 +1,6 @@
 import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { FLIGHT_ADMIN_BASE_URL } from '../flight/helpers/flightAPI';
+import { FLIGHT_ADMIN_BASE_URL } from '../constants/ServerEndpoints';
 import { getAccessToken } from '../utilities/localStorage';
 
 const SignalRContext = createContext();

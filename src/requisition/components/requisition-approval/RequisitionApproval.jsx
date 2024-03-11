@@ -37,7 +37,7 @@ const headings = [
 
 const approversHeadings = [
   { label: 'Approver Name', className: 'w-33', key: 'approverName' },
-  { label: 'Approver Name', className: 'w-33', key: 'approverMail' },
+  { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
   { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
 ];
 
@@ -151,7 +151,7 @@ export default function RequisitionApprovalCreate({
       const userInputData = {
         requisitionId: parseInt(data?.id),
         status: approvalStatus,
-        remarks: data?.approverRemarks || null
+        remarks: data?.approverRemarks || 'Approved'
       };
 
       await requisitionAPI.put(
@@ -335,7 +335,7 @@ export default function RequisitionApprovalCreate({
                     </div>
                   ) : formField?.name === 'attachment' ? (
                     <div
-                      className="form-group mb-3 row mb-3"
+                      className={`form-group mb-3 row mb-3 ${requisitionData?.requisitionAttachments?.length > 0 ? 'd-block' : 'd-none'}`}
                       style={{
                         isolation: 'isolate'
                       }}>
@@ -373,6 +373,7 @@ export default function RequisitionApprovalCreate({
 
           <div className="row mx-0 ">
             {/* ----- start requisition details table ----- */}
+            <div className={`${requisitionData?.requisitionDetails?.length > 0 ? 'd-block' : 'd-none'}`}>
             <h5 className="mt-2"># Requisition Details</h5>
             <Table
               responsive
@@ -492,6 +493,7 @@ export default function RequisitionApprovalCreate({
                 </tr>
               </tbody>
             </Table>
+            </div>
             {/* ----- end requisition details table ----- */}
 
             {/* ----------------- approval list table -----------------*/}

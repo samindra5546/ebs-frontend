@@ -1,6 +1,5 @@
 import axios from 'axios';
-import { FLIGHT_ADMIN_BASE_URL } from '../flight/helpers/flightAPI';
-import flightQueryClient from '../flight/helpers/flightQueryClient';
+import { FLIGHT_ADMIN_BASE_URL } from '../constants/ServerEndpoints';
 import {
   clearLocalStorage,
   getAccessToken,
@@ -60,7 +59,7 @@ const tokenInterceptorInjection = (axiosInstance) => {
           .catch(() => {
             clearLocalStorage();
             processRequestQueue(false);
-            flightQueryClient.resetQueries();
+            window.location.reload();
           })
           .finally(() => {
             isRefreshingToken = false;
