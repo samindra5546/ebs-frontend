@@ -306,6 +306,7 @@ const Company = () => {
               onClick={() => {
                 setCompanyId(row?.id);
               }}
+              title="Edit"
               disabled={row?.id === companyId}
               className="btn btn-primary shadow btn-xs sharp me-1">
               <i className="fas fa-edit"></i>
@@ -317,7 +318,8 @@ const Company = () => {
                 className="btn btn-danger shadow btn-xs sharp"
                 onClick={() => {
                   deleteHandler(row?.id);
-                }}>
+                }}
+                title="Delete">
                 <i className="fa fa-trash"></i>
               </button>
             )}
@@ -346,7 +348,10 @@ const Company = () => {
             </div>
             <div className="card-body">
               <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+                <form
+                  id="company-form"
+                  className="form-valide"
+                  onSubmit={handleSubmit(onSubmit)}>
                   <SimpleFormBuilder
                     control={control}
                     formInputs={formInputs}
