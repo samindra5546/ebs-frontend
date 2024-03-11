@@ -28,6 +28,8 @@ import FlightRoutes from './flight/FlightRoutes';
 import GreetingsRoutes from './greetings/GreetingsRoutes';
 import GroupFareRoutes from './groupFare/GroupFareRoutes';
 import InsuranceRoutes from './insurance/InsuranceRoutes';
+import SecurityAdminOutlet from './outlets/SecurityAdminOutlet';
+import SecurityRoutes from './security/SecurityRoutes';
 import TourRoutes from './tour/Routes';
 import RequisitionRoutes from './requisition/RequisitionRoutes';
 import RequisitionAdminOutlet from './outlets/RequisitionAdminOutlet';
@@ -86,6 +88,11 @@ const MainApp = () => {
             {
               path: 'change-password',
               element: <ChangePassword />
+            },
+            {
+              path: '',
+              element: <SecurityAdminOutlet />,
+              children: SecurityRoutes
             },
             {
               path: '',

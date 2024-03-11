@@ -38,6 +38,7 @@ const ImageInputController = ({
             {({ getRootProps, getInputProps, open }) => (
               <div
                 {...getRootProps({
+                  name,
                   className: 'dropzone',
                   style: {
                     aspectRatio,
@@ -46,9 +47,10 @@ const ImageInputController = ({
                     maxWidth: '100%'
                   }
                 })}>
-                <input {...getInputProps()} />
+                <input id={`input-${name}`} {...getInputProps()} />
                 {!readOnly && (
-                  <div
+                  <label
+                    htmlFor={`input-${name}`}
                     className={`dropzone__selector ${
                       fieldValue ? 'dropzone__selector__hidden' : ''
                     }`}>
@@ -71,7 +73,7 @@ const ImageInputController = ({
                       className="btn btn-primary my-2 dropzone__selector__btn">
                       Choose image
                     </button>
-                  </div>
+                  </label>
                 )}
 
                 {!!fieldValue && (
