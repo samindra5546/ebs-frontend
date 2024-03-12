@@ -412,6 +412,7 @@ function RequisitionDashboard() {
                 size={pageSize}
                 setSize={setPageSize}
                 isActionSticky={true}
+                checkPermission={true}
               />
             </div>
 
