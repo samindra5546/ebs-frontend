@@ -134,7 +134,7 @@ const VoucherTypeParticularMapCreate = () => {
         motherMenu={`${INTEGRATION_TITLE_TXT}`}
         activeMenu={VOUCHER_TYPE_PARTICULAR}
         isBack
-        subMenus={['create']}
+        subMenus={['Create']}
       />
 
       <div className="card">

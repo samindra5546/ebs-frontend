@@ -1,117 +1,64 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+
+import { useNavigate } from 'react-router-dom';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
-import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
+import CommonTable from '../../components/common/CommonTable';
 import { API } from '../../api/endpoints';
 import useGET from '../../hooks/use-get.hook';
-import { useForm, useFieldArray } from 'react-hook-form';
-import CommonInputFields, {
-  CustomInput
-} from '../../components/common/CommonInputFields';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 
 const CompaniesCommonGL = () => {
+  const navigate = useNavigate();
   const { COMP_COM_GL, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
-  // styles
-  const tableContainerStyle = {
-    height: '100%',
-    maxHeight: '600px',
-    overflow: 'auto'
+  const [editableItem, setEditableItem] = useState({});
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [searchValues, setSearchValues] = useState({});
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+
+  const handleAddBtn = () => {
+    navigate(`create`);
   };
 
-  const ParticularType = {
-    Common: 1,
-    Supplier: 2,
-    NonSupplier: 3
-  };
+  const handleEdit = () => console.log('edit');
+  const handleDelete = () => console.log('delete');
 
-  const tableStyle = {
-    // borderCollapse: 'separate',
-    // borderSpacing: '0 5px',
-  };
+  const headings = [
+    { label: 'Particular Name', className: '', key: 'particularName' },
+    {
+      label: 'Account Name',
+      className: '',
+      key: 'accName'
+    },
+    { label: 'Account Number', className: '', key: 'accountNo' },
+    { label: 'Parent Account', className: '', key: 'parentAccName' }
+  ];
 
-  const tHeadStyle = {
-    position: 'sticky',
-    top: 40,
-    zIndex: 10,
-    isolation: 'isolate',
-    background: '#9568ff',
-    color: 'white',
-    borderRadius: '12px'
-  };
-
-  const tBodyStyle = {
-    height: '100%',
-    maxHeight: '450px',
-    overflow: 'auto'
-  };
-
-  const onSubmit = (data) => {
-    console.log(data);
-  };
-
-  const {
-    // register,
-    reset,
-    control,
-    handleSubmit,
-    setValue,
-    formState: { errors }
-  } = useForm({
-    defaultValues: {
-      dataSet: [
-        {
-          voucherParticularId: '',
-          chartOfAccountId: '',
-          supplierId: 0,
-          chartOfParentAccountId: ''
-        }
-      ]
+  //actions
+  const actionIcons = [
+    {
+      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      handler: handleEdit,
+      bgColor: 'btn-primary',
+      tooltip: 'Edit'
+    },
+    {
+      icon: <MdDelete color="white" size={16} />, // Delete icon
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete'
     }
-  });
+  ];
 
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: 'dataSet'
-  });
-
-  // Get particulars list
+  // Get all voucher particular GL map list
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.VOUCHER_PARTICULAR_LIST +
-      `?PageNumber=1&PageSize=100&ParticularType=${ParticularType.Common}`
+    API.GET_ALL_MAPPING_API + `PageNumber=${page}&PageSize=${size}`,
+    searchValues
   );
-
-  const getSelectedValueGlName = (obj, index, voucher) => {
-    if (!obj) return;
-    setValue(`${index}.chartOfAccountId`, obj?.id);
-    // setValue(`${index}.accountNo`, obj?.accountNo);
-    setValue(`${index}.voucherParticularId`, voucher?.id);
-    setValue(`${index}.accName`, obj?.accName);
-    setValue(`${index}.chartOfParentAccountId`, obj?.chartOfParentAccountId);
-    setValue(`${index}.supplierId`, 0);
-  };
-
-  // const getSelectedValueGlName = (obj, index) => {
-  //   if (!obj) return;
-  //   setValue(`${index}.accountNo`, obj?.accountNo);
-  //   setValue(`${index}.accName`, obj?.accName);
-  //   setValue(`${index}.chartofAccountId`, obj?.id);
-  //   setValue(`${index}.currentBalance`, obj?.currentBalance);
-  //   setValue(`${index}.currentAccTypeId`, obj?.accTypeId);
-  // };
-
-  // console.log(data?.data?.data);
-
-  // [
-  //   {
-  //     "voucherParticularId": 1,
-  //     "chartOfAccountId": 0, // search select
-
-  //     "supplierId": 0,
-  //     "chartOfParentAccountId": 0 // search select -> parent ID
-  //   }
-  // ]
 
   return (
     <>
@@ -123,146 +70,26 @@ const CompaniesCommonGL = () => {
             <CommonCardHeader
               title={'Voucher Particular With GL Map'}
               disabledFilter
-              disabledAdd
+              handleAdd={handleAddBtn}
               enableExport={false}
+              // setSearchLayout={setSearchLayout}
+              // searchlayout={searchLayout}
+              refetch={refetch}
             />
 
-            <div className="row">
-              <div className="card-body">
-                <div className="form-validation">
-                  <form
-                    className="form-valide"
-                    action="#"
-                    method="post"
-                    onSubmit={handleSubmit(onSubmit)}>
-                    <div
-                      //   style={tableContainerStyle}
-                      className="position-relative">
-                      <table
-                        className="table-responsive table-striped border-2 w-100"
-                        // style={tableStyle}
-                      >
-                        <thead style={tHeadStyle}>
-                          <tr>
-                            <th className="table-primary p-2 text-white">
-                              Particular Name
-                            </th>
-                            <th className="table-primary p-2 text-white">
-                              GL Code
-                            </th>
-                            <th className="table-primary p-2 text-white">
-                              GL Name
-                            </th>
-                          </tr>
-                        </thead>
-
-                        {/* insert the body from notepad */}
-                        <tbody>
-                          {data?.data?.data &&
-                            data?.data?.data?.map((item, index) => (
-                              <tr key={item?.id}>
-                                <td className="px-3">{item.name}</td>
-
-                                <td className="px-3 pt-3">
-                                  {/* <div className="position-relative"> */}
-                                  {/* <CommonInputFields
-                                    errors={errors}
-                                    type={'autocomplete'}
-                                    placeholder={'Enter GL Code'}
-                                    name={`dataSet.${index}.accountNo`}
-                                    control={control}
-                                    asyncOptionsUrl={
-                                      API.GlCode + `?isActive=true&glCode=`
-                                    }
-                                    getSelectedValue={(obj) =>
-                                      getSelectedValueGlName(
-                                        obj,
-                                        `dataSet.${index}`,
-                                        item
-                                      )
-                                    }
-                                    onKeyPress={allowOnlyIntegerNumber}
-                                    inputDisable={true}
-                                    dataLabel={'accountNo'}
-                                    dataValue={'accountNo'}
-                                  /> */}
-
-                                  <CommonInputFields
-                                    errors={errors}
-                                    type={'autocomplete'}
-                                    name={`dataSet.${index}.accountNo`}
-                                    asyncOptionsUrl={
-                                      API.GlCode + '?isActive=true&glCode='
-                                    }
-                                    dataLabel="accountNo"
-                                    dataValue="accountNo"
-                                    control={control}
-                                    inputDisable={true}
-                                    getSelectedValue={(obj) =>
-                                      getSelectedValueGlName(
-                                        obj,
-                                        `dataSet.${index}`,
-                                        item
-                                      )
-                                    }
-                                  />
-
-                                  {/* <Button
-                                  className="position-absolute top-0 p-2"
-                                  variant="outline-primary"
-                                  style={{ right: 0 }}>
-                                  <BiSearch
-                                    size={25}
-                                    onClick={() => {
-                                      setShowModal(true);
-                                      setCurParentGLCodeName(
-                                        `${index}.${i}.accParent`
-                                      );
-                                    }}
-                                  />
-                                </Button> */}
-                                  {/* </div> */}
-                                </td>
-
-                                <td className="px-3 pt-3">
-                                  <CommonInputFields
-                                    errors={errors}
-                                    type={'text'}
-                                    name={`dataSet.${index}.accName`}
-                                    control={control}
-                                    disabled={true}
-                                  />
-                                </td>
-                              </tr>
-                            ))}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-                      <button type="submit" className="btn btn-primary mt-2">
-                        Submit
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-danger mt-2"
-                        onClick={reset}>
-                        Clear
-                      </button>
-                    </div>
-                  </form>
-
-                  {/* modal */}
-                  {/* <SearchModal
-            show={showModal}
-            onClose={handleCloseModal}
-            size={'lg'}
-            criteria={'p'}
-            getItemFromParentGlTable={getItemFromParentGlTable}
-            status={true}
-          /> */}
-                </div>
-              </div>
+            <div className="card-body">
+              <CommonTable
+                headings={headings}
+                data={data?.data}
+                isLoading={isLoading}
+                actionIcons={actionIcons}
+                page={page}
+                setPage={setPage}
+                size={size}
+                setSize={setSize}
+                refetch={refetch}
+                isActionSticky
+              />
             </div>
           </div>
         </div>
