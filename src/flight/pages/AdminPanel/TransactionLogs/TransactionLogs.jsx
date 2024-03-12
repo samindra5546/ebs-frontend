@@ -9,7 +9,12 @@ const TransactionLogs = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeAccordionTabs, setActiveAccordionTabs] = useState([]);
 
-  const { data = [], isLoading } = useQuery(
+  const {
+    data: transactionLogs = [],
+    isLoading,
+    isFetching,
+    refetch: refetchTransactionLogs
+  } = useQuery(
     ['transactionLogs', searchQuery],
     async () => {
       const { data = [] } = await logServerAPI(`/api/log?${searchQuery}`);
@@ -23,6 +28,14 @@ const TransactionLogs = () => {
     }
   );
 
+  const handleSearchSubmit = (newSearchQuery) => {
+    if (newSearchQuery === searchQuery) {
+      refetchTransactionLogs();
+    } else {
+      setSearchQuery(newSearchQuery);
+    }
+  };
+
   return (
     <div className="transaction-log-container">
       <div className="card">
@@ -31,24 +44,25 @@ const TransactionLogs = () => {
         </div>
         <div className="card-body">
           <TransactionLogSearchForm
-            setSearchQuery={setSearchQuery}
-            isLoading={!!searchQuery && isLoading}
+            setSearchQuery={handleSearchSubmit}
+            isLoading={!!searchQuery && isFetching}
           />
         </div>
       </div>
       <div className="card">
         <div className="card-header">
           <h4 className="card-title">
-            Transaction Logs {!!data?.length && `(${data?.length})`}
+            Transaction Logs{' '}
+            {!!transactionLogs?.length && `(${transactionLogs?.length})`}
           </h4>
 
-          {!!searchQuery && !!data?.length && (
+          {!!searchQuery && !!transactionLogs?.length && (
             <div className="d-flex justify-content-end gap-3">
               <button
                 className="btn btn-primary"
                 onClick={() => {
                   setActiveAccordionTabs(
-                    new Array(10)?.fill(null)?.map((_, idx) => idx + 1)
+                    transactionLogs?.map((_, idx) => idx + 1)
                   );
                 }}>
                 Expand All
@@ -70,8 +84,7 @@ const TransactionLogs = () => {
                 <CustomLoading fullscreen={false} />
               ) : (
                 <TransactionLogViewer
-                  logData={data}
-                  isLoading={isLoading}
+                  logData={transactionLogs}
                   setActiveAccordionTabs={setActiveAccordionTabs}
                   activeAccordionTabs={activeAccordionTabs}
                 />
