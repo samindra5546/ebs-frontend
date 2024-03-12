@@ -48,6 +48,7 @@ const MainApp = () => {
     {
       path: '/',
       element: <AppOutlet />,
+      errorElement: <ErrorComponent />,
       children: [
         //auth
         {
@@ -136,22 +137,19 @@ const MainApp = () => {
               element: <CodAdminOutlet />,
               children: CodRoutes
             },
-
-            // not found page
+            // inner 404 page
             {
               path: '*',
               element: <Error404 />
             }
           ]
         },
-
-        // not found page
+        // outer 404 page
         {
           path: '*',
           element: <Error404 />
         }
-      ],
-      errorElement: <ErrorComponent />
+      ]
     }
   ]);
 
