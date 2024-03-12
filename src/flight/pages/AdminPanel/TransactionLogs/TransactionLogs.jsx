@@ -62,7 +62,7 @@ const TransactionLogs = () => {
                 className="btn btn-primary"
                 onClick={() => {
                   setActiveAccordionTabs(
-                    new Array(10)?.fill(null)?.map((_, idx) => idx + 1)
+                    transactionLogs?.map((_, idx) => idx + 1)
                   );
                 }}>
                 Expand All
