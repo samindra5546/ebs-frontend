@@ -422,7 +422,7 @@ export const CustomDropdown = ({
             onChange={handleOnChange}
             {...rest}
             disabled={props?.disabled}
-            defaultValue=""
+            // defaultValue=""
             value={value ?? ''}
             className={`${styles['form-select']}`}
             style={{
