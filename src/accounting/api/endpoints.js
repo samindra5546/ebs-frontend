@@ -163,6 +163,7 @@ export const API = {
 
   // ota integration
   GET_ALL_MAPPING_API: `${ApiPrefix}/Mapping/GetAll?`, // get api for [common, supplier, chart-of-parent-account]
+  ADD_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/AddMap`, 
   // common coa
   COMMON_COA_MAP_EXPORT_API: `${ApiPrefix}/`, // get
   // supplier coa

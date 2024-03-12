@@ -19,7 +19,9 @@ import {
   OPERATION,
   VOUCHER_TYPE,
   VOUCHER_PARTICULAR,
-  VOUCHER_TYPE_PARTICULAR
+  VOUCHER_TYPE_PARTICULAR,
+  COMP_COMM_GL,
+  SUPPLIER_W_PARENT_GL
 } from '../accounting/utilities/pathName';
 
 /**
@@ -97,6 +99,15 @@ const VoucherTypeParticularMap = lazy(
 );
 const VoucherTypeParticularMapCreate = lazy(
   () => import('./pages/ota-integration/VoucherTypeParticularMapCreate')
+);
+const SupplierWiseParentGL = lazy(
+  () => import('./pages/ota-integration/SupplierWiseParentGL')
+);
+const CompaniesCommonGL = lazy(
+  () => import('./pages/ota-integration/CompaniesCommonGL')
+);
+const CompaniesCommonGLCreate = lazy(
+  () => import('./pages/ota-integration/CompaniesCommonGLCreate')
 );
 
 // reports
@@ -269,6 +280,18 @@ const AccountingRoutes = [
   {
     path: `${VOUCHER_TYPE_PARTICULAR}/${CHEQUE_MODIFY_CREATE}`,
     element: <VoucherTypeParticularMapCreate />
+  },
+  {
+    path: COMP_COMM_GL,
+    element: <CompaniesCommonGL />
+  },
+  {
+    path: `${COMP_COMM_GL}/${CHEQUE_MODIFY_CREATE}`,
+    element: <CompaniesCommonGLCreate />
+  },
+  {
+    path: SUPPLIER_W_PARENT_GL,
+    element: <SupplierWiseParentGL />
   },
 
   // reports
