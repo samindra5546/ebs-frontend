@@ -152,7 +152,7 @@ const CompaniesCommonGL = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Voucher Particular With GL Map'}
+              title={'Common Voucher Particular With GL Map'}
               disabledFilter
               handleAdd={handleAddBtn}
               enableExport={false}
