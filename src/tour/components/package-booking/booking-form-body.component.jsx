@@ -2,6 +2,16 @@ import React, { Fragment, useEffect, useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import Select from 'react-select';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
+import { CustomDatePicker } from '../../../shared/hook-form-components';
+import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import { numberFormat } from '../../../shared/utils/numberFormat';
+import { dateFormatter } from '../../../utilities/dateFormatter';
 import { PACKAGE_BOOKING } from '../../constants/constants';
 import { AppInput } from '../common/AppInput';
 import { AppArrayInput } from '../common/app-array-input.component';
@@ -60,7 +70,7 @@ export const BookingFormBody = ({
     formState: { errors },
     trigger
   } = useHookForm({
-    resolver: getPackageBookingFormSchema(),
+    schema: getPackageBookingFormSchema(),
     defaultValues: packageBookingFormDefaultValues
   });
 
@@ -390,7 +400,8 @@ export const BookingFormBody = ({
     let payload = {
       name: data?.bookingName,
       mobileNumber: data?.mobileNumber,
-      bookingDate: dateFormatter(data?.bookingDate),
+      bookingDate: data?.bookingDate,
+      // bookingDate: dateFormatter(data?.bookingDate),
       email: data?.bookingEmail,
       address: data?.invoiceAddress,
       packageName: data?.tourName,
@@ -405,7 +416,8 @@ export const BookingFormBody = ({
       packageMode: data?.packageMode,
       travelMode: data?.travelMode,
       audienceId: data?.packageFor,
-      journeyDate: dateFormatter(data?.journeyDate),
+      journeyDate: data?.journeyDate,
+      // journeyDate: dateFormatter(data?.journeyDate),
       isHajjUmrahPackage: data?.isHajjUmrah,
       tourDescription: data?.tourDescription,
       packageBookingMethod: data?.tourPackageId ? 2 : 1, // 1 for inquiry-based booking
@@ -483,14 +495,12 @@ export const BookingFormBody = ({
   };
 
   // package booking post
-  const { mutate: tourPostMutate, isLoading: tourPostLoading } = usePostMutation(
-    `/tourBookings`,
-    {
+  const { mutate: tourPostMutate, isLoading: tourPostLoading } =
+    usePostMutation(`/tourBookings`, {
       onSuccess: () => {
         navigate(PACKAGE_BOOKING);
       }
-    }
-  );
+    });
 
   // package booking put
   const { mutate: tourPutMutate, isLoading: tourPutLoading } = usePutMutation(
