@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { FLIGHT_ADMIN_BASE_URL } from '../../flight/helpers/flightAPI';
+import { FLIGHT_ADMIN_BASE_URL } from '../../constants/ServerEndpoints';
 import {
   getAccessToken,
   getRefreshToken,
