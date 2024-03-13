@@ -1,65 +1,37 @@
-import React, { Fragment } from 'react'
+import React from 'react'
 import { Card } from 'react-bootstrap';
-import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 
-function DashboardQuickInfo({ statusData }) {
-  const statusDataList =  Object.keys(statusData ?? {}) ?? [];
+import styles from "./DashboardQuickInfo.module.css"
+import { STATUS_NAME_REF, STATUS_CODE_REF } from './../../utils/statusNameCode';
+
+function DashboardQuickInfo({ statusData, onClick }) {
+  const _statusData = {
+    pending: statusData?.['pending'],
+    notified: statusData?.['notified'],
+    sendForApproval: statusData?.['sendForApproval'],
+    drafted: statusData?.['drafted'],
+    approved: statusData?.['approved'],
+    sentBack: statusData?.['sentBack'],
+    rejected: statusData?.['rejected'],
+    all: statusData?.['all']
+  }
+
+  const statusDataList =  Object.keys(_statusData ?? {}) ?? [];
 
   return (
     <div
-      className='m-3 mx-4 mb-0'
-      style={{
-        minWidth: 200,
-        maxWidth: 'max-content'
-      }}>
-      <Card
-        style={{
-          border: '1px dashed rgba(0, 0, 0, 0.15)',
-          borderRadius: 7,
-          marginBottom: 0,
-          height: 'auto'
-        }}
-      >
-        <Card.Header
-          className='px-3 py-2 justify-content-end align-items-center gap-2'
-        >
-          <span>📆</span>
-          <span
-            style={{
-              fontSize: '13px',
-              fontWeight: 500
-            }}>
-            {formatDatewithMonth(new Date())}
-          </span>
-        </Card.Header>
-
-        <Card.Body className='px-3 py-2 h-auto'>
-          <div className="d-flex flex-column">
-            {statusDataList?.length > 0 ? statusDataList?.map((key) => (
+      className='mx-4 mb-0'>
+      <Card>
+        <Card.Body>
+          <div className="d-flex flex-wrap gap-3">
+            {statusDataList?.map((item, i) => (
               <div
-                key={key}
-                className='d-flex justify-content-between align-items-center gap-5'
-              >
-                <div
-                  className="flex-auto"
-                  style={{
-                    fontSize: 16,
-                    lineHeight: '28px',
-                    textTransform: 'capitalize'
-                  }}>
-                  {key.toLowerCase() === 'sentback' ? "Sent Back" : key.toLowerCase()}
-                </div>
-                <div
-                  className="flex-1"
-                  style={{
-                    fontSize: 16,
-                    fontWeight: 500
-                  }}
-                >
-                  {statusData[key]}
-                </div>
-              </div>
-            )) : null}
+                key={i}
+                className={`${styles.pointer} ${styles?.[item]} d-flex flex-column flex-grow-1 flex-1 px-1 py-3 text-center`}
+                onClick={() => onClick({statusCode: STATUS_CODE_REF?.[item], statusName: STATUS_NAME_REF?.[item]})}>
+                <span className={`fs-4`}>{statusData?.[item]}</span>
+                <span className='fs-5'>{STATUS_NAME_REF?.[item]}</span>
+              </div>))}
           </div>
         </Card.Body>
       </Card>

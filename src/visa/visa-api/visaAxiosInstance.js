@@ -1,11 +1,11 @@
 import axios from 'axios';
-import { FLIGHT_ADMIN_BASE_URL } from '../../flight/helpers/flightAPI';
-import { VISA_BASE_URL } from './visaApi';
+import { FLIGHT_ADMIN_BASE_URL } from '../../constants/ServerEndpoints';
 import {
   getAccessToken,
   getRefreshToken,
   setAccessToken
 } from '../../utilities/localStorage';
+import { VISA_BASE_URL } from './visaApi';
 
 export const globalAxiosInstance = axios.create({
   baseURL: FLIGHT_ADMIN_BASE_URL

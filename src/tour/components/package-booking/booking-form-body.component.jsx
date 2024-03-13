@@ -34,6 +34,12 @@ import { childAgesList } from './staticData/staticData';
 import { TourSmallCounter } from './tour-small-counter.component';
 import { TourSmallInput } from './tour-small-input.component';
 import { TourSmallTextDisplay } from './tour-small-text-display.component';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import { useGetQuery, usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { CustomDatePicker } from '../../../shared/hook-form-components';
+import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
+import { numberFormat } from '../../../shared/utils/numberFormat';
 
 export const BookingFormBody = ({
   inquiryId,

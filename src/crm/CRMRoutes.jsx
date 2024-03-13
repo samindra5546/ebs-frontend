@@ -122,11 +122,15 @@ const CRMRoutes = [
     element: <CRMAllLeads />
   },
   {
-    path: 'crm-customer-profile/:customer_id',
+    path: 'crm-all-customers/crm-customer-profile/:customer_id',
     element: <CRMCustomerProfile />
   },
   {
-    path: 'crm-create-lead',
+    path: 'crm-all-leads/create',
+    element: <CRMLeadsCreateForm />
+  },
+  {
+    path: 'crm-all-leads/update',
     element: <CRMLeadsCreateForm />
   },
   {
@@ -134,7 +138,7 @@ const CRMRoutes = [
     element: <CRMSupportType />
   },
   {
-    path: 'crm-leads-upload',
+    path: 'crm-all-leads/upload',
     element: <CRMLeadsUpload />
   },
   {

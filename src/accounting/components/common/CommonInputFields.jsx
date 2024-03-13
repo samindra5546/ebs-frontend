@@ -12,6 +12,7 @@ import useClickOutside from '../../hooks/useClickOutside';
 import formatDate from '../../utils/formatDate';
 
 import styles from "./CommonInputFields.module.css";
+import './__datepicker__adjust.css'
 
 function CommonInputFields({
   label,
@@ -346,7 +347,7 @@ export const CustomDate = ({ name, control, placeholder, ...props }) => {
       name={name}
       control={control}
       render={({ field: { ref, value, onChange, ...rest } }) => (
-        <div ref={ref}>
+        <div ref={ref} className="customDatePickerWidth">
           <ReactDatePicker
             showYearDropdown
             showMonthDropdown

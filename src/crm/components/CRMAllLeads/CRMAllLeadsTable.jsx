@@ -51,7 +51,7 @@ const CRMAllLeadsTable = ({ data, dataLoading }) => {
             className="btn btn-primary shadow btn-xs sharp me-1"
             title="Update"
             onClick={() => {
-              navigate(`/crm-create-lead?leadsId=${row.id}`);
+              navigate(`/crm-all-leads/update?leadsId=${row.id}`);
             }}>
             <i className="fa-solid fa-edit"></i>
           </button>
@@ -76,4 +76,3 @@ const CRMAllLeadsTable = ({ data, dataLoading }) => {
 };
 
 export default CRMAllLeadsTable;
-

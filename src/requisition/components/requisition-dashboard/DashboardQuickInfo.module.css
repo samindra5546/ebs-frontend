@@ -1,0 +1,43 @@
+.pointer {
+  cursor: pointer;
+}
+
+.card-body {
+  padding: 1rem !important;
+}
+
+.pending, .approved, .rejected, .sentBack, .sendForApproval, .all, .drafted, .notified {
+  border-radius: 12px !important;
+  flex: 1;
+  flex-basis: 150px;
+}
+
+.pending, .drafted {
+  border: 1px solid rgba(255, 255, 0, 0.5);
+  background-color: rgba(255, 255, 0, 0.1);
+}
+
+.approved {
+  border: 1px solid rgba(0, 255, 0, 0.1);
+  background-color: rgba(0, 255, 10, 0.11);
+}
+
+.sendForApproval, .notified {
+  border: 1px solid rgba(0, 255, 0, 0.1);
+  background-color: rgba(0, 255, 0, 0.08);
+}
+
+.rejected {
+  border: 1px solid rgba(255, 0, 0, 0.1);
+  background-color: rgba(255, 0, 0, 0.1);
+}
+
+.sentBack {
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.all {
+  background-color: #8BC6EC;
+  background-image: linear-gradient(135deg, #8BC6EC 0%, #9599E2 100%);
+}

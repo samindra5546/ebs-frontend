@@ -227,28 +227,30 @@ const SplitTicket = () => {
                   disabled={ticketInfo?.passengersInfoSplitETicket?.length <= 1}
                 />
 
-                <form onSubmit={handleSubmit(handleFormSubmit)}>
-                  {new Array(totalTickets).fill(null).map((_, idx) => (
-                    <SplitTicketFormContainer
-                      key={idx + 1}
-                      ticketIndex={idx}
-                      totalTickets={totalTickets}
-                      control={control}
-                      setValue={setValue}
-                    />
-                  ))}
+                {ticketInfo?.passengersInfoSplitETicket?.length > 1 && (
+                  <form onSubmit={handleSubmit(handleFormSubmit)}>
+                    {new Array(totalTickets).fill(null).map((_, idx) => (
+                      <SplitTicketFormContainer
+                        key={idx + 1}
+                        ticketIndex={idx}
+                        totalTickets={totalTickets}
+                        control={control}
+                        setValue={setValue}
+                      />
+                    ))}
 
-                  <div className="col-lg-3 mx-auto">
-                    <button
-                      className="btn btn-primary w-100 mx-auto"
-                      disabled={
-                        totalTickets <= 1 ||
-                        ticketInfo?.passengersInfoSplitETicket?.length <= 1
-                      }>
-                      {splitTicektAddLoading ? 'Saving...' : 'Save'}
-                    </button>
-                  </div>
-                </form>
+                    <div className="col-lg-3 mx-auto">
+                      <button
+                        className="btn btn-primary w-100 mx-auto"
+                        disabled={
+                          totalTickets <= 1 ||
+                          ticketInfo?.passengersInfoSplitETicket?.length <= 1
+                        }>
+                        {splitTicektAddLoading ? 'Saving...' : 'Save'}
+                      </button>
+                    </div>
+                  </form>
+                )}
               </>
             )}
           </>

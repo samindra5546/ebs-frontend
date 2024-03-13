@@ -1,43 +1,57 @@
 import { useFieldArray, useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import RequisitionSchema from '../../validation/requisition-schema';
-import CommonInputFields, { Label } from '../../../accounting/components/common/CommonInputFields';
+import CommonInputFields, {
+  Label
+} from '../../../accounting/components/common/CommonInputFields';
 import { Fragment, useRef, useState } from 'react';
-import { Table, Button } from 'react-bootstrap';
-import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
-import useGET from '../../hooks/useGet';
+import { Table } from 'react-bootstrap';
 import { API } from '../../api/endpoints';
 import Select from 'react-select';
-import CustomAttachment from '../custom/CustomAttachment';
 import CommonTable from '../../../accounting/components/common/CommonTable';
 import { allowOnlyIntegerNumber } from '../../../accounting/utils/commonFunc';
-import { BiSearch } from 'react-icons/bi';
-import useGETAcc from './../../../accounting/hooks/use-get.hook';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import {
+  notifyError,
+  notifySuccess
+} from '../../../flight/components/SharedLayouts/Toaster';
 import requisitionAPI from '../../helpers/requisitionAPI';
 import axiosErrorHandler from '../../helpers/axiosErrorHandler';
 import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { useNavigate } from 'react-router-dom';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from './../../utils/routePathName';
+import PreviewFiles from '../../../accounting/components/ui/PreviewFiles';
+import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
+import formatDate from '../../../accounting/utils/formatDate';
+import { useUserContext } from '../../../context/UserProvider';
 
 const headings = [
-  { label: "Review Date", className: "w-33", key: 'createdDate', render: (value) => formatDatewithMonth(value) },
-  { label: "Remarks", className: "w-33", key: 'approverRemarks' },
-  { label: "Review Given By", className: "w-33", key: 'createdUser' },
+  {
+    label: 'Review Date',
+    className: 'w-33',
+    key: 'createdDate',
+    render: (value) => formatDatewithMonth(value)
+  },
+  { label: 'Remarks', className: 'w-33', key: 'approverRemarks' },
+  { label: 'Review Given By', className: 'w-33', key: 'createdUser' }
 ];
- 
-function RequisitionApprovalCreate({
+
+const approversHeadings = [
+  { label: 'Approver Name', className: 'w-33', key: 'approverName' },
+  { label: 'Approver Mail', className: 'w-33', key: 'approverMail' },
+  { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
+];
+
+// main component
+export default function RequisitionApprovalCreate({
   formFields,
   requisitionId,
   requisitionData,
-  requisitionDropdownList,
   usersList
 }) {
-  const [showModal, setShowModal] = useState(false);
-
   const createUpdateCardHeaderRef = useRef(null);
+  const { userData } = useUserContext()
 
-  const [isEditing, setIsEditing] = useState(requisitionId ? true : false)
+  const [isEditing] = useState(requisitionId ? true : false);
   const [isCreateLoading, setIsCreateLoading] = useState(false);
   const [approvalStatus, setApprovalStatus] = useState('');
 
@@ -48,41 +62,35 @@ function RequisitionApprovalCreate({
     rejected: 3,
     sendBack: 4,
     sendForApproval: 5
-  }
+  };
 
   const navigate = useNavigate();
 
-  // data fetching
-  const {
-    data: currencyDropdownData,
-    isLoading: currencyDropdownLoading
-  } = useGETAcc(API.GET_CURRENCY_INFORMATION_DROPDOWN__URL);
-
-  const selectedRequisitionCode = requisitionDropdownList?.filter((item) => item?.value === requisitionData?.requisitionCode);
-
-  const selectedNotifyList = requisitionData?.notifyTo?.split(',')
+  const selectedNotifyList = requisitionData?.notifyTo?.split(',');
   const _selectedNotifyList = usersList?.filter((user) => {
     if (selectedNotifyList?.includes(user?.email)) {
-      return user
+      return user;
+    }
+  });
+
+  const selectedApprovedByList = usersList?.filter((user) => {
+    if (requisitionData?.requisitionApprovers?.some((ap) => ap?.approverId === user?.id)) {
+      return user;
     }
   })
 
-  const selectedApprovedByList = usersList?.filter((item) => {
-    return item.id === requisitionData?.approvedBy
-  });
-  const _selectedApprovedBy = selectedApprovedByList?.[0]
-
-  const selectedRequisitionDetails = requisitionData?.requisitionDetails.map((item) => {
-    return item
-  });
+  const selectedRequisitionDetails = requisitionData?.requisitionDetails.map(
+    (item) => {
+      return item;
+    }
+  );
 
   const _requisitionData = {
     ...requisitionData,
     id: requisitionId,
-    requisitionCode: selectedRequisitionCode,
     notifyTo: _selectedNotifyList,
-    approvedBy: _selectedApprovedBy,
-    requisitionDetails: selectedRequisitionDetails,
+    approvedBy: selectedApprovedByList,
+    requisitionDetails: selectedRequisitionDetails
   };
 
   // form hook
@@ -90,71 +98,95 @@ function RequisitionApprovalCreate({
     register,
     control,
     handleSubmit,
-    setValue,
-    getValue,
-    setError,
     reset,
     watch,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(RequisitionSchema),
-    defaultValues: isEditing ? _requisitionData : {
-      requisitionDate: new Date(),
-      approverRemarks: '',
-      remarks: '',
-      subject: '',
-      department: '',
-      requisitionDetails: [{
-        itemDescription: '',
-        amount: 0,
-        currencyInformationId: currencyDropdownData?.data?.[0]?.id,
-      }],
-      totalAmountCurrency: currencyDropdownData?.data?.[0]?.code,
-    },
-    values: isEditing ? _requisitionData : {
-      requisitionDetails: [{
-        itemDescription: '',
-        amount: 0,
-        currencyInformationId: 1,
-      }],
-      totalAmountCurrency: currencyDropdownData?.data?.[0]?.code,
-    }
+    defaultValues: isEditing
+      ? _requisitionData
+      : {
+        requisitionDate: formatDate(new Date()),
+        approverRemarks: '',
+        remarks: '',
+        subject: '',
+        department: '',
+        requisitionDetails: [
+          {
+            itemDescription: '',
+            amount: 0,
+            currencyInformationId: 1
+          }
+        ],
+        totalAmountCurrency: "BDT"
+      },
+    values: isEditing
+      ? _requisitionData
+      : {
+        requisitionDetails: [
+          {
+            itemDescription: '',
+            amount: 0,
+            currencyInformationId: 1
+          }
+        ],
+        totalAmountCurrency: "BDT"
+      }
   });
 
   // submit form
   async function onSubmit(data) {
-    setIsCreateLoading(true)
+    if (approvalStatus === 3 && data?.approverRemarks?.length === 0) {
+      notifyError('Please write some remarks for Rejection');
+      return;
+    }
+
+    if (approvalStatus === 4 && data?.approverRemarks?.length === 0) {
+      notifyError('Please write some remarks for Send-Back');
+      return;
+    }
+    setIsCreateLoading(true);
     
     try {
       const userInputData = {
         requisitionId: parseInt(data?.id),
         status: approvalStatus,
-        remarks: data?.approverRemarks
+        remarks: data?.approverRemarks || 'Approved'
+      };
+
+      await requisitionAPI.put(
+        API.APPROVE_STATUS_REQUISITION__URL,
+        userInputData
+      );
+
+      if (approvalStatus === 3) {
+        notifySuccess('Requisition is Rejected');
+      } else if (approvalStatus === 4) {
+        notifySuccess('Requisition is SendBacked');
+      } else {
+        notifySuccess('Requisition is Successfully Approved');
       }
 
-      await requisitionAPI.put(API.APPROVE_STATUS_REQUISITION__URL, userInputData)
-
-      notifySuccess("Successfully Update")
       handleReset();
       setIsCreateLoading(false);
       navigate(REQUISITION_DASHBOARD__ROUTE_PATH);
     } catch (error) {
-      setIsCreateLoading(false)
-      axiosErrorHandler(error)
+      setIsCreateLoading(false);
+      axiosErrorHandler(error);
     }
   }
 
   // reset form
   function handleReset() {
     reset({
-      approvedBy: "",
+      approvedBy: '',
       notifyTo: null,
       files: null,
-      totalAmountCurrency: currencyDropdownData?.data?.[0]?.code,
+      totalAmountCurrency: "BDT"
     });
   }
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields } = useFieldArray({
     control,
     name: 'requisitionDetails'
   });
@@ -163,159 +195,191 @@ function RequisitionApprovalCreate({
   const watchRequisitionDetails = watch('requisitionDetails');
 
   function getTotalAmount() {
-    const totalAmount = watchRequisitionDetails?.reduce((amount, requisitionList) => {
-      const numericValue = Number(requisitionList?.amount);
-      const totalAmount = isNaN(numericValue) ? amount : amount + numericValue
-      return totalAmount;
-    }, 0);
+    const totalAmount = watchRequisitionDetails?.reduce(
+      (amount, requisitionList) => {
+        const numericValue = Number(requisitionList?.amount);
+        const totalAmount = isNaN(numericValue)
+          ? amount
+          : amount + numericValue;
+        return totalAmount;
+      },
+      0
+    );
 
     return totalAmount ?? 0;
   }
+
+  function isAccessableForStatus() {
+    const { requisitionApprovers } = requisitionData ?? {};
+    const {id: userId} = userData ?? ""; 
+
+    const currrentApprover = requisitionApprovers?.find((item) => item?.approverId === userId)
+
+    if (currrentApprover?.approverStatus === 1) {
+      return false;
+    }
+
+    return true;
+  }
+
   return (
     <div ref={createUpdateCardHeaderRef} className="card-body">
       <div className="form-validation">
-        <form onSubmit={handleSubmit(onSubmit)} encType={"multipart/form-data"}>
+        <form onSubmit={handleSubmit(onSubmit)} encType={'multipart/form-data'}>
           <div className="row p-0 m-0">
-            {/* requisition code field */}
-            <div className="col-xs-12 col-lg-6">
-              <div className="form-group mb-3 row mb-3">
-                <label
-                  className="col-lg-4 col-form-label mt-0"
-                  htmlFor={'requsitionCode'}>
-                  {"Requisition Code"}
-                </label>
-                <div className="col-lg-8">
-                  <Controller
-                    className="form-control"
-                    style={{
-                      border: '1px solid #FFFFFF'
-                    }}
-                    name={'requisitionCode'}
-                    {...register('requisitionCode', {
-                      required: true
-                    })}
-                    disabled={true}
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        className='fs-5'
-                        placeholder={isEditing ? `Select Requisition Code` : "System Generated Code"}
-                        closeMenuOnSelect={false}
-                        options={requisitionDropdownList}
-                        isDisabled={true}
-                        {...field}
-                      />
-                    )}
-                  />
-                  {errors?.requisitionCode && (
-                    <p className="text-danger m-0">Please Select User</p>
-                  )}
-                </div>
-              </div>
-            </div>
-            {
-              formFields?.map((formField) => (
-                <div
-                  key={formField?.name}
-                  className={formField?.name === 'attachment' ? 'col-xs-12' : 'col-xs-12 col-lg-6'}>
-                  <div className="">
-                    {((formField?.name === 'approvedBy') ||
-                      (formField?.name === 'notifyTo')) ?
-                      <div className="form-group mb-3 row mb-3">
-                        <label
-                          className="col-lg-4 col-form-label mt-0"
-                          htmlFor={formField?.name}>
-                          {formField?.label}
+            {formFields?.map((formField) => (
+              <div
+                key={formField?.name}
+                className={
+                  formField?.name === 'attachment' ||
+                    formField?.name === 'subject' ||
+                    formField?.name === 'remarks'
+                    ? 'col-xs-12'
+                    : 'col-xs-12 col-lg-6'
+                }>
+                <div className="">
+                  {formField?.name === 'approvedBy' ||
+                    formField?.name === 'notifyTo' ? (
+                    <div className="form-group mb-3 row mb-3">
+                      <label
+                        className="col-lg-4 col-form-label mt-0"
+                        htmlFor={formField?.name}>
+                        {formField?.label}
 
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
+                        <span className="text-danger">&nbsp;*</span>
+                      </label>
 
-                        <div className="col-lg-8">
-                          <Controller
-                            className="form-control"
-                            style={{
-                              border: '1px solid #FFFFFF'
-                            }}
-                            name={formField?.name}
-                            {...register(formField?.name, {
-                              required: true
-                            })}
-                            control={control}
-                            render={({ field }) => (
-                              <Select
-                                className='fs-5'
-                                placeholder={`Select ${formField?.label}`}
-                                closeMenuOnSelect={false}
-                                isMulti={formField?.name === 'approvedBy' ? false : true}
-                                options={formField?.options}
-                                isDisabled={true}
-                                {...field}
-                              />
-                            )}
-                          />
-                          {errors?.[formField?.name] && (
-                            <p className="text-danger m-0">Please Select User</p>
+                      <div className="col-lg-8">
+                        <Controller
+                          className="form-control"
+                          style={{
+                            border: '1px solid #FFFFFF'
+                          }}
+                          name={formField?.name}
+                          {...register(formField?.name, {
+                            required: true
+                          })}
+                          control={control}
+                          render={({ field }) => (
+                            <Select
+                              className="fs-5"
+                              placeholder={`Select ${formField?.label}`}
+                              closeMenuOnSelect={false}
+                              isMulti={true}
+                              options={formField?.options}
+                              isDisabled={true}
+                              {...field}
+                            />
                           )}
+                        />
+                        {errors?.[formField?.name] && (
+                          <p className="text-danger m-0">Please Select User</p>
+                        )}
+                      </div>
+                    </div>
+                  ) : formField?.name === 'subject' ? (
+                    <div
+                      className="form-group mb-3 row mb-3"
+                      style={{
+                        isolation: 'isolate'
+                      }}>
+                      <div className="col-xl-12">
+                        <div className="form-group row">
+                          <label
+                            className="col-lg-2 col-form-label"
+                            htmlFor={formField?.name}>
+                            Subject
+                          </label>
+                          <div className="col-lg-10">
+                            <input
+                              type="text"
+                              disabled
+                              className="form-control"
+                              id="val-subject"
+                              name="val-subject"
+                              placeholder="Specify Subject"
+                              {...register('subject')}
+                            />
+                            {errors && (
+                              <p className="text-danger m-0">
+                                {errors.subject?.message}
+                              </p>
+                            )}
+                          </div>
                         </div>
                       </div>
-                      :
-                      formField?.name === 'attachment' ?
-                        <div
-                          className="form-group mb-3 row mb-3"
-                          style={{
-                            isolation: 'isolate',
-                          }}
-                        >
+                    </div>
+                  ) : formField?.name === 'remarks' ? (
+                    <div
+                      className="form-group mb-3 row mb-3"
+                      style={{
+                        isolation: 'isolate'
+                      }}>
+                      <div className="col-xl-12">
+                        {/* contentBody */}
+                        <div className="form-group mb-3 row">
                           <label
-                            className="col-lg-2 col-form-label mt-0"
+                            className="col-lg-2 col-form-label"
                             htmlFor={formField?.name}>
-                            {formField?.label}
-                            <span className="text-danger">&nbsp;*</span>
+                            Details
                           </label>
-
-                          <div className="col-lg-10 overflow-hidden">
-                            <CustomAttachment
+                          <div className="col-xl-10">
+                            <RichTextEditorController
                               control={control}
-                              multiple={true}
-                              lenghtInfo={`(Width: 250px X Height: 250px)`}
-                              aspectRatioInfo={'100/100'}
-                              registerName={'files'}
-                              registerpath={(v) =>
-                                setValue(`files.path`, v?.path)
-                              }
-                              savedFiles={requisitionData?.requisitionAttachments}
-                              disableClearAddBtn={true}
+                              name={formField?.name}
+                              isReadOnly
                             />
                           </div>
                         </div>
-                        :
-                        <CommonInputFields
-                          control={control}
-                          type={formField?.type}
-                          name={formField?.name}
-                          label={formField?.label}
-                          placeholder={formField?.placeholder}
-                          options={formField?.options}
-                          disabled={formField?.disabled ?? false}
-                          errors={errors}
-                          {...formField}
-                        />}
-                  </div>
+                      </div>
+                    </div>
+                  ) : formField?.name === 'attachment' ? (
+                    <div
+                      className={`form-group mb-3 row mb-3 ${requisitionData?.requisitionAttachments?.length > 0 ? 'd-block' : 'd-none'}`}
+                      style={{
+                        isolation: 'isolate'
+                      }}>
+                      <label
+                        className="col-lg-2 col-form-label mt-0"
+                        htmlFor={formField?.name}>
+                        {formField?.label}
+                      </label>
+
+                      <div className="col-lg-10 overflow-hidden">
+                        {/* previews_files */}
+                        <PreviewFiles
+                          hideDeleteBtn={true}
+                          files={requisitionData?.requisitionAttachments}
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <CommonInputFields
+                      control={control}
+                      type={formField?.type}
+                      name={formField?.name}
+                      label={formField?.label}
+                      placeholder={formField?.placeholder}
+                      options={formField?.options}
+                      disabled={formField?.disabled ?? false}
+                      errors={errors}
+                      {...formField}
+                    />
+                  )}
                 </div>
-              ))
-            }
+              </div>
+            ))}
           </div>
 
           <div className="row mx-0 ">
-
             {/* ----- start requisition details table ----- */}
-            <h5 className='mt-2'># Requistion Details</h5>
+            <div className={`${requisitionData?.requisitionDetails?.length > 0 ? 'd-block' : 'd-none'}`}>
+            <h5 className="mt-2"># Requisition Details</h5>
             <Table
               responsive
-              className='table m-0 p-0 table-borderless table-responsive overflow-auto responsive mb-5'
-            >
-              <thead className='thead-primary'>
-                <tr className='bg-primary'>
+              className="table m-0 p-0 table-borderless table-responsive overflow-auto responsive mb-5">
+              <thead className="thead-primary">
+                <tr className="bg-primary">
                   <th>SL</th>
                   <th>Item Description</th>
                   <th>Amount</th>
@@ -326,7 +390,7 @@ function RequisitionApprovalCreate({
               <tbody>
                 {fields.map((item, index) => {
                   return (
-                    <tr key={item.id} >
+                    <tr key={item.id}>
                       <td
                         style={{
                           maxWidth: '3rem',
@@ -348,11 +412,10 @@ function RequisitionApprovalCreate({
                         />
 
                         {errors?.requisitionDetails && (
-                          <div
-                            className="text-danger">
+                          <div className="text-danger">
                             {
-                              errors?.requisitionDetails[index]
-                                ?.itemDescription?.message
+                              errors?.requisitionDetails[index]?.itemDescription
+                                ?.message
                             }
                           </div>
                         )}
@@ -370,12 +433,8 @@ function RequisitionApprovalCreate({
                         />
 
                         {errors?.requisitionDetails && (
-                          <div
-                            className="text-danger">
-                            {
-                              errors?.requisitionDetails[index]
-                                ?.amount?.message
-                            }
+                          <div className="text-danger">
+                            {errors?.requisitionDetails[index]?.amount?.message}
                           </div>
                         )}
                       </td>
@@ -383,28 +442,28 @@ function RequisitionApprovalCreate({
                       {/* currency */}
                       <td style={{ width: '200px' }}>
                         <input
-                          className='form-control'
+                          className="form-control"
                           type="text"
                           disabled
-                          value={currencyDropdownData?.data?.[0]?.code}
+                          value={"BDT"}
                           style={{
                             transform: 'translateY(-8px)'
                           }}
                         />
                         <input
                           name={`requisitionDetails.${index}.currencyInformationId`}
-                          value={currencyDropdownData?.data?.[0]?.id}
-                          type='hidden'
+                          value={1}
+                          type="hidden"
                         />
                       </td>
                     </tr>
                   );
                 })}
                 {/* total amount row */}
-                <tr className='item-center'>
+                <tr className="item-center">
                   {/* total amount title */}
-                  <td colSpan={2} className='text-end'>
-                    <p className='fs-4 fw-medium p-1'>Total Amount:</p>
+                  <td colSpan={2} className="text-end">
+                    <p className="fs-4 fw-medium p-1">Total Amount:</p>
                   </td>
 
                   {/* total amount */}
@@ -415,17 +474,17 @@ function RequisitionApprovalCreate({
                       name={`totalAmount`}
                       control={control}
                       disabled={true}
-                      value={getTotalAmount()}
+                      value={getTotalAmount()?.toFixed(2)}
                     />
                   </td>
 
                   {/* total amount currency */}
                   <td>
                     <input
-                      className='form-control'
+                      className="form-control"
                       type="text"
                       disabled
-                      value={currencyDropdownData?.data?.[0]?.code}
+                      value={"BDT"}
                       style={{
                         transform: 'translateY(-8px)'
                       }}
@@ -434,30 +493,42 @@ function RequisitionApprovalCreate({
                 </tr>
               </tbody>
             </Table>
+            </div>
             {/* ----- end requisition details table ----- */}
+
+            {/* ----------------- approval list table -----------------*/}
+            {requisitionData?.requisitionApprovers?.length > 0 ? (
+              <Fragment>
+                <h5 className="mt-5"># Requisition Approvers Details</h5>
+                <CommonTable
+                  headings={approversHeadings}
+                  data={requisitionData?.requisitionApprovers}
+                  page={0}
+                  size={0}
+                />
+              </Fragment>
+            ) : null}
 
             {/* ----- start approver remarks ----- */}
             {/* approval list table */}
-            {
-              (isEditing && requisitionData?.requisitionApproverRemarks?.length > 0)
-                ? <Fragment>
-                  <h5 className='mt-5'># Remarks List</h5>
-                  <CommonTable
-                    headings={headings}
-                    data={requisitionData?.requisitionApproverRemarks}
-                    page={0}
-                    size={0}
-                  />
-                </Fragment> : null
-            }
+            {isEditing &&
+              requisitionData?.requisitionApproverRemarks?.length > 0 ? (
+              <Fragment>
+                <h5 className="mt-5"># Remarks List</h5>
+                <CommonTable
+                  headings={headings}
+                  data={requisitionData?.requisitionApproverRemarks}
+                  page={0}
+                  size={0}
+                />
+              </Fragment>
+            ) : null}
 
-            <div className="col-12 mb-5">
-              <Label
-                label={'📄 Approver Remarks'}
-              />
+            <div className="col-12 my-5">
+              <Label label={'📄 Approver Remarks'} />
               <textarea
-                className='form-control'
-                placeholder='Write Approver Remarks Here...'
+                className="form-control"
+                placeholder="Write Approver Remarks Here..."
                 {...register('approverRemarks')}
               />
 
@@ -470,39 +541,33 @@ function RequisitionApprovalCreate({
             {/* ----- end approver remarks ----- */}
 
             <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-
               <button
-                type='submit'
+                type="submit"
                 className="btn btn-danger mt-2"
-                disabled={isCreateLoading}
-                onClick={() => setApprovalStatus(status_code?.rejected)}
-              >
-                {"Reject"}
+                disabled={isCreateLoading || isAccessableForStatus()}
+                onClick={() => setApprovalStatus(status_code?.rejected)}>
+                {'Reject'}
               </button>
 
               <button
                 type="submit"
                 className="btn btn-secondary mt-2"
-                disabled={isCreateLoading}
-                onClick={() => setApprovalStatus(status_code?.sendBack)}
-              >
-                {"Send Back"}
+                disabled={isCreateLoading || isAccessableForStatus()}
+                onClick={() => setApprovalStatus(status_code?.sendBack)}>
+                {'Send Back'}
               </button>
 
               <button
                 type="submit"
                 className="btn btn-primary mt-2"
-                disabled={isCreateLoading}
-                onClick={() => setApprovalStatus(status_code?.approved)}
-              >
-                {"Approve"}
+                disabled={isCreateLoading || isAccessableForStatus()}
+                onClick={() => setApprovalStatus(status_code?.approved)}>
+                {'Approve'}
               </button>
             </div>
           </div>
         </form>
       </div>
     </div>
-  )
+  );
 }
-
-export default RequisitionApprovalCreate
