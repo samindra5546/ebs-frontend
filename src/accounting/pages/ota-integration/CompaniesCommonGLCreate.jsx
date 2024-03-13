@@ -107,24 +107,13 @@ const CompaniesCommonGLCreate = () => {
     setValue(`${index}.supplierId`, 0);
   };
 
-  // const getSelectedValueGlName = (obj, index) => {
-  //   if (!obj) return;
-  //   setValue(`${index}.accountNo`, obj?.accountNo);
-  //   setValue(`${index}.accName`, obj?.accName);
-  //   setValue(`${index}.chartofAccountId`, obj?.id);
-  //   setValue(`${index}.currentBalance`, obj?.currentBalance);
-  //   setValue(`${index}.currentAccTypeId`, obj?.accTypeId);
-  // };
-
-  // console.log(data?.data?.data);
-
   const onSuccess = (message) => {
     notifySuccess(message);
     reset();
     navigate(-1);
   };
 
-  //Create Bank Branch
+  //Create Mapping
   const addEndPint = API.ADD_VOUCHER_PARTICULAR_GL_MAP_API;
   const { mutate, isLoading } = usePost(addEndPint, onSuccess);
 
@@ -141,7 +130,7 @@ const CompaniesCommonGLCreate = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Voucher Particular With GL Map'}
+              title={'Common Particular With GL Map'}
               disabledFilter
               disabledAdd
               enableExport={false}
