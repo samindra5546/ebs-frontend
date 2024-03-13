@@ -137,11 +137,7 @@ const MainApp = () => {
               element: <CodAdminOutlet />,
               children: CodRoutes
             },
-            {
-              path: '',
-              element: <HotelAdminOutlet />,
-              children: HotelRoutes
-            },
+         
 
             // not found page
             {
