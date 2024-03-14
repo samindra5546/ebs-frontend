@@ -9,7 +9,8 @@ function PackageImageTable({
   control,
   setValue,
   name = 'image',
-  trigger = () => {}
+  trigger = () => {},
+  sectionTitle = ''
 }) {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -40,7 +41,7 @@ function PackageImageTable({
 
   return (
     <div>
-      <h3>Package Image Upload</h3>
+      <h3>{sectionTitle ? sectionTitle : 'Package Image Upload'}</h3>
       <hr />
       {fields?.map((item, index) => {
         return (
@@ -64,3 +65,4 @@ function PackageImageTable({
 }
 
 export default PackageImageTable;
+
