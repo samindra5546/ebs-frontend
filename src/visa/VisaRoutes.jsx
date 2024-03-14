@@ -32,7 +32,7 @@ const VisaRoutes = [
     element: <TravellerStatus />
   },
   {
-    path: 'visa-type-setup',
+    path: 'visa-type-list/create',
     element: <VisaTypeSetup />
   },
   {
@@ -40,7 +40,7 @@ const VisaRoutes = [
     element: <VisaTypeList />
   },
   {
-    path: 'visa-country-setup',
+    path: 'visa-country-list/create',
     element: <VisaCountrySetup />
   },
   {
@@ -56,7 +56,7 @@ const VisaRoutes = [
     element: <InquiryResponseVisa />
   },
   {
-    path: 'country-visa-service',
+    path: 'visa-service-list/create',
     element: <VisaServiceCreation />
   },
   {
@@ -68,7 +68,7 @@ const VisaRoutes = [
     element: <VisaReport />
   },
   {
-    path: 'visa-booking',
+    path: 'visa-booking-list/create',
     element: <VisaBookingSetup />
   },
   {

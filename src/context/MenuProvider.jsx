@@ -1,45 +1,57 @@
 import { useQuery } from '@tanstack/react-query';
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   getLocalActiveMenu,
-  getLocalActiveSubMenu,
   getLocalModuleId,
-  getLocalServiceId,
+  getLocalSubmoduleId,
   setLocalActiveMenu,
-  setLocalActiveSubMenu,
   setLocalModuleId,
-  setLocalServiceId
+  setLocalSubmoduleId
 } from '../utilities/localStorage';
+import { useUserContext } from './UserProvider';
 
 const MenuContext = createContext();
 
 const MenuProvider = ({ children }) => {
-  const [moduleId, setModuleId] = useState();
-  const [serviceId, setServiceId] = useState();
-  const [activeMenu, setActiveMenu] = useState(getLocalActiveMenu());
-  const [activeSubmenu, setActiveSubmenu] = useState(getLocalActiveSubMenu());
+  const [selectedModuleId, setSelectedModuleId] = useState();
+  const [selectedSubmoduleId, setSelectedSubmoduleId] = useState();
+  const [expandedRootMenuId, setExpandedRootMenuId] = useState();
 
-  const handleModuleIdChange = (id) => {
-    setModuleId(id);
-    setLocalModuleId(id);
-  };
+  const { getAuthorizedMenuByPath } = useUserContext();
+  const { pathname } = useLocation();
 
-  const handleServiceIdChange = (id) => {
-    setServiceId(id);
-    setLocalServiceId(id);
-  };
+  const authorizedMenu = getAuthorizedMenuByPath(pathname);
+  const authorizedMenuModuleId = `${authorizedMenu?.moduleId ?? ''}`;
+  const authorizedMenuSubmoduleId = `${authorizedMenu?.submoduleId ?? ''}`;
+  const authorizedMenuParentId = `${authorizedMenu?.parentId ?? ''}`;
 
-  const handleActiveMenuChange = (status) => {
-    let activeStatus = activeMenu === status ? '' : status;
-    setActiveMenu(activeStatus);
-    setLocalActiveMenu(activeStatus);
-  };
+  useEffect(() => {
+    const localModuleId = getLocalModuleId();
+    if (localModuleId?.toString() !== selectedModuleId?.toString()) {
+      setLocalModuleId(selectedModuleId);
+    }
+  }, [selectedModuleId]);
 
-  const handleActiveSubmenuChange = (status) => {
-    let activeStatus = activeSubmenu === status ? '' : status;
-    setActiveSubmenu(activeStatus);
-    setLocalActiveSubMenu(activeStatus);
-  };
+  useEffect(() => {
+    const localSubmoduleId = getLocalSubmoduleId();
+    if (localSubmoduleId?.toString() !== selectedSubmoduleId?.toString()) {
+      setLocalSubmoduleId(selectedSubmoduleId);
+    }
+  }, [selectedSubmoduleId]);
+
+  useEffect(() => {
+    const localActiveMenu = getLocalActiveMenu();
+    if (localActiveMenu?.toString() !== expandedRootMenuId?.toString()) {
+      setLocalActiveMenu(expandedRootMenuId);
+    }
+  }, [expandedRootMenuId]);
+
+  useEffect(() => {
+    if (authorizedMenuModuleId && authorizedMenuModuleId !== selectedModuleId) {
+      setSelectedModuleId(authorizedMenuModuleId);
+    }
+  }, [authorizedMenuModuleId]);
 
   // get module data by user
   const { data: { data: moduleData = [] } = {} } = useQuery(
@@ -49,44 +61,64 @@ const MenuProvider = ({ children }) => {
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       onSuccess: (module) => {
-        if (!moduleId && !!getLocalModuleId()) {
-          setModuleId(getLocalModuleId());
-        } else if (module?.data?.length) {
-          handleModuleIdChange(module?.data[0]?.id);
-        }
+        const localModuleId = getLocalModuleId();
+        setSelectedModuleId(
+          !selectedModuleId && localModuleId ? localModuleId : module.data[0].id
+        );
       },
       refetchOnMount: true
     }
   );
 
-  // get services data by module id
-  const { data: { data: servicesData = [] } = {} } = useQuery(
-    [`/api/Submodule/DropdownForSubmodulesByUserAndModuleId/${moduleId}`],
+  // get submodule data by module id
+  const { data: { data: submoduleData = [] } = {} } = useQuery(
+    [
+      `/api/Submodule/DropdownForSubmodulesByUserAndModuleId/${selectedModuleId}`
+    ],
     {
-      enabled: Boolean(moduleId),
+      enabled: Boolean(selectedModuleId),
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       onSuccess: (service) => {
-        if (!serviceId && !!getLocalServiceId()) {
-          setServiceId(getLocalServiceId());
-        } else if (service?.data?.length) {
-          handleServiceIdChange(service?.data[0]?.id);
+        if (service?.data?.length) {
+          const localSubmoduleId = getLocalSubmoduleId();
+          const foundService = service.data.find(
+            ({ id = '' }) => `${id}` === authorizedMenuSubmoduleId
+          );
+          setSelectedSubmoduleId(
+            foundService
+              ? authorizedMenuSubmoduleId
+              : !selectedSubmoduleId && localSubmoduleId
+                ? localSubmoduleId
+                : service.data[0].id
+          );
         }
       }
     }
   );
 
   const { data: { data: menuData = [] } = {} } = useQuery(
-    [`/api/Menu/GetUserWiseMenu?SubmoduleId=${serviceId}`],
+    [
+      `/api/Menu/GetUserWiseMenu?SubmoduleId=${selectedSubmoduleId}`,
+      selectedSubmoduleId
+    ],
     {
-      enabled: Boolean(serviceId),
+      enabled: Boolean(selectedSubmoduleId),
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
-      onSuccess: (menu) => {
-        const exist = menu?.data?.find((item) => item?.id === activeMenu);
-        if (!exist) {
-          handleActiveMenuChange(menu?.data[0]?.id);
-          handleActiveSubmenuChange('');
+      onSuccess: (menuData) => {
+        if (menuData?.data?.length) {
+          const localActiveMenu = getLocalActiveMenu();
+          const foundMenu = menuData.data.some(
+            ({ id = '' }) => `${id}` === authorizedMenuParentId
+          );
+          setExpandedRootMenuId(
+            foundMenu
+              ? authorizedMenuParentId
+              : !expandedRootMenuId && localActiveMenu
+                ? localActiveMenu
+                : menuData.data[0].id
+          );
         }
       }
     }
@@ -94,19 +126,17 @@ const MenuProvider = ({ children }) => {
 
   const menuContextValues = {
     // states
-    moduleId,
-    serviceId,
     moduleData,
-    servicesData,
+    submoduleData,
     menuData,
-    activeMenu,
-    activeSubmenu,
+    selectedModuleId,
+    selectedSubmoduleId,
+    expandedRootMenuId,
 
     // methods
-    handleModuleIdChange,
-    handleServiceIdChange,
-    handleActiveMenuChange,
-    handleActiveSubmenuChange
+    setSelectedModuleId,
+    setSelectedSubmoduleId,
+    setExpandedRootMenuId
   };
 
   return (

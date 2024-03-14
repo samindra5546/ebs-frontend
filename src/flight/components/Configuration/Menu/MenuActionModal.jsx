@@ -12,9 +12,17 @@ import { notifySuccess } from '../../SharedLayouts/Toaster';
 //Menu create schema
 const menu_schema = yup
   .object({
-    name: yup.string().trim().required('Menu name is required'),
+    name: yup
+      .string()
+      .trim()
+      .required('Menu name is required')
+      .max(200, 'Menu name should be less than 200 characters'),
     menuOrder: yup.string().trim().required('Menu Order is required'),
-    action: yup.string().trim().required('Menu Action Path is required')
+    action: yup
+      .string()
+      .trim()
+      .required('Menu Action Path is required')
+      .max(200, 'Menu action path should be less than 200 characters')
   })
   .required();
 
@@ -273,6 +281,7 @@ const MenuActionModal = ({
       show={!!menuAction?.key}
       aria-labelledby="contained-modal-title-vcenter"
       centered
+      backdrop="static"
       onHide={handleClose}>
       <Modal.Header closeButton>
         <Modal.Title

@@ -1,21 +1,20 @@
-import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
-import { CustomTourTableClient } from '../common/CustomTourTableClient';
+import { useGetQuery } from '../../../shared/api/Mutations';
 import {
   ActiveInactive,
   CreateOrBackToList,
   DeleteAction,
   EditAction
-} from '../common/CustomTourTableActions';
-import TourPageTitle from '../common/TourPageTitle';
+} from '../../../shared/components/table/CustomTableActions';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const ChildPolicyListComponent = () => {
   const navigate = useNavigate();
-  const columnHelper = createColumnHelper();
 
-  const { data, isLoading, refetch } = useTourQuery(
+  const { data, isLoading, refetch } = useGetQuery(
     ['child-policy-list'],
     `/childPolicies`
   );
@@ -26,7 +25,7 @@ const ChildPolicyListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/child-policy', {
+              navigate('/child-policy-list/create', {
                 state: tableInstance?.row?.original
               });
             }}
@@ -43,52 +42,50 @@ const ChildPolicyListComponent = () => {
     );
   };
 
-  const ChildPolicyColumns = [
-    columnHelper.accessor('policyTitle', {
-      header: () => <span>Child Policy Title</span>
-    }),
-    columnHelper.accessor('policyTypeValue', {
-      header: () => <span>Child Policy Type</span>
-    }),
-    columnHelper.accessor('maxAge', {
-      header: () => <span>Max Age (Up to Years)</span>
-    }),
-    columnHelper.accessor('feePercentage', {
+  const columnsData = [
+    { key: 'policyTitle', header: () => <span>Child Policy Title</span> },
+    { key: 'policyTypeValue', header: () => <span>Child Policy Type</span> },
+    { key: 'maxAge', header: () => <span>Max Age (Up to Years)</span> },
+    {
+      key: 'feePercentage',
       header: () => <span>Fee Percentage</span>,
       cell: (props) => (
         <>
           {props.getValue()} <span>%</span>
         </>
       )
-    }),
-    columnHelper.accessor('isActive', {
+    },
+    {
+      key: 'isActive',
       header: () => <span>Status</span>,
       cell: (props) => <ActiveInactive props={props} />
-    }),
-    columnHelper.accessor('id', {
-      header: () => <span>Actions</span>,
-      cell: childPolicyActionFn
-    })
+    },
+    { key: 'id', header: () => <span>Actions</span>, cell: childPolicyActionFn }
   ];
+
+  const { columnData: childPolicyColumn } = useTableColumn({ columnsData });
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Child Policy List'}
         motherMenu="Child Policy"
         pageContent={'Child Policy List : Child Policy'}
       />
 
       <div className="mb-4">
-        <CreateOrBackToList path={'/child-policy'} title={'Create'} />
-      </div>
-      {!isLoading && (
-        <CustomTourTableClient
-          columns={ChildPolicyColumns}
-          data={data}
-          title="Child Policy List"
+        <CreateOrBackToList
+          path={'/child-policy-list/create'}
+          type={'create'}
         />
-      )}
+      </div>
+
+      <CustomTable
+        isLoading={isLoading}
+        columns={childPolicyColumn}
+        data={data}
+        title="Child Policy List"
+      />
     </Fragment>
   );
 };

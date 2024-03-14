@@ -3,14 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
+import CountryTable from '../../../components/Configuration/Country/CountryTable';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
-import PageTitle from '../../../components/SharedLayouts/PageTitle';
-import CountryTable from '../../../components/Configuration/Country/CountryTable';
-import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
-import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 
 const Country = () => {
   const inputFormRef = useRef(null);
@@ -101,7 +101,6 @@ const Country = () => {
   });
 
   const formSubmitHandler = (data) => {
-    console.log(data);
     if (!countryId) {
       addCountryMutation({ ...data });
     } else {
@@ -205,6 +204,8 @@ const Country = () => {
                 refetch={refetch}
                 id={countryId}
                 setId={setCountryId}
+                reset={reset}
+                setCountryId={setCountryId}
               />
             </div>
           </div>
@@ -215,3 +216,4 @@ const Country = () => {
 };
 
 export default Country;
+

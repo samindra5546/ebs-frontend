@@ -1,14 +1,45 @@
 import moment from 'moment';
 import React from 'react';
-import { Accordion } from 'react-bootstrap';
+import { Accordion, Alert } from 'react-bootstrap';
 import { JsonView } from 'react-json-view-lite';
+import XMLViewer from 'react-xml-viewer';
 import copyToClipboard from '../../helpers/copyToClipboard';
 
-const getParsedData = (jsonData) => {
-  try {
-    return JSON.parse(decodeURI(jsonData));
-  } catch (_) {
-    return {};
+const getBgColorClass = (logName) => {
+  const logNameLower = logName?.toLowerCase();
+  if (logNameLower?.includes('b2c')) {
+    return 'b2c-background';
+  } else if (logNameLower?.includes('admin')) {
+    return 'admin-background';
+  } else if (logNameLower?.includes('supplier')) {
+    return 'supplier-background';
+  } else {
+    return 'other-background';
+  }
+};
+
+const renderLogView = ({ data = '', logType = '' }) => {
+  switch (logType) {
+    case '.json':
+      try {
+        return <JsonView data={JSON.parse(decodeURI(data))} />;
+      } catch (_) {
+        return (
+          <Alert variant="warning" key={data}>
+            Invalid JSON data
+          </Alert>
+        );
+      }
+
+    case '.xml':
+      return <XMLViewer xml={data} collapsible />;
+
+    default:
+      return (
+        <Alert variant="warning" key={data}>
+          Unsupported log type
+        </Alert>
+      );
   }
 };
 
@@ -29,7 +60,7 @@ const TransactionLogViewer = ({
               <Accordion.Item
                 eventKey={idx + 1}
                 key={log.logName}
-                className="log-accordion-item">
+                className={`log-accordion-item ${getBgColorClass(log?.logName)}`}>
                 <Accordion.Header
                   onClick={() =>
                     setActiveAccordionTabs((prev) =>
@@ -54,7 +85,7 @@ const TransactionLogViewer = ({
                         <i className="fa-solid fa-copy me-2"></i> Copy Log
                       </button>
                     </div>
-                    <JsonView data={getParsedData(log?.data)} />
+                    {renderLogView(log)}
                   </div>
                 </Accordion.Body>
               </Accordion.Item>

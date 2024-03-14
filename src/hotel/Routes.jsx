@@ -1,7 +1,7 @@
 import { lazy } from '@loadable/component';
 
-const LocationListPage = lazy(() => import('./pages/LocationListPage'));
-const LocationSetupPage = lazy(() => import('./pages/LocationSetupPage'));
+const DestinationListPage = lazy(() => import('./pages/DestinationListPage'));
+const DestinationSetupPage = lazy(() => import('./pages/DestinationSetupPage'));
 
 const TagSetupPage = lazy(() => import('./pages/TagSetupPage'));
 const TagListPage = lazy(() => import('./pages/TagListPage'));
@@ -43,12 +43,12 @@ const ServiceWiseSupplierSetupPage = lazy(
 
 const HotelRoutes = [
   {
-    path: '/hotel-location-list',
-    element: <LocationListPage />
+    path: '/hotel-destination-list',
+    element: <DestinationListPage />
   },
   {
-    path: '/hotel-location',
-    element: <LocationSetupPage />
+    path: '/hotel-destination',
+    element: <DestinationSetupPage />
   },
   {
     path: '/hotel-properties',
@@ -95,19 +95,19 @@ const HotelRoutes = [
     element: <TagListPage />
   },
   {
-    path: 'hotel-child-policy',
+    path: '/hotel-child-policy',
     element: <ChildPolicy />
   },
   {
-    path: 'hotel-child-policy-list',
+    path: '/hotel-child-policy-list',
     element: <ChildPolicyList />
   },
   {
-    path: 'hotel-refund-policy',
+    path: '/hotel-refund-policy',
     element: <RefundPolicy />
   },
   {
-    path: 'hotel-refund-policy-list',
+    path: '/hotel-refund-policy-list',
     element: <RefundPolicyList />
   },
   {

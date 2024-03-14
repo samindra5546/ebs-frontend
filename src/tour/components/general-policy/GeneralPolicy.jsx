@@ -1,10 +1,10 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Controller, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
-import { useTourPut, useTourQuery } from '../../tour-api/tourQueryClient';
-import TourPageTitle from '../common/TourPageTitle';
+import { useGetQuery, usePutMutation } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import useHookForm from '../../../shared/hooks/useHookForm'
 
 const GeneralPolicy = () => {
   const [generalPolicyId, setGeneralPolicyId] = useState(null);
@@ -82,9 +82,8 @@ const GeneralPolicy = () => {
     trigger,
     control,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(gpSchema),
+  } = useHookForm({
+    schema: gpSchema,
     defaultValues: initialValues
   });
 
@@ -96,7 +95,7 @@ const GeneralPolicy = () => {
   const handleRevalidate = () => trigger();
 
   //get all general policies
-  const { refetch, data: generalPolicy } = useTourQuery(
+  const { refetch, data: generalPolicy } = useGetQuery(
     [`/general_policy_fetch`],
     `/generalPolicies`,
     {
@@ -124,7 +123,7 @@ const GeneralPolicy = () => {
     setFormValues(generalPolicy);
   }
 
-  const { mutate: gpUpdateMutate } = useTourPut('/generalPolicies', {
+  const { mutate: gpUpdateMutate } = usePutMutation('/generalPolicies', {
     onSuccess: (response) => {
       setFormValues(response?.data);
       refetch();
@@ -141,7 +140,7 @@ const GeneralPolicy = () => {
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu="General Policy"
         motherMenu="Tour Configuration"
         pageContent="General Policy"

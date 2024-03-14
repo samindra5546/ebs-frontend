@@ -11,17 +11,17 @@ import SimpleFormBuilder from '../../../../common/components/FormComponents/Simp
 import TextAreaInputController from '../../../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { validateEmail } from '../../../../utilities/validationUtils';
+import CustomTable from '../../../components/Common/TableComponents/CustomTable';
+import TablePagination from '../../../components/Common/TableComponents/TablePagination';
+import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
+import Loader from '../../../components/SharedLayouts/Loader';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightDelete from '../../../hooks/useFlightDelete';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import CustomTable from '../../../components/Common/TableComponents/CustomTable';
-import TablePagination from '../../../components/Common/TableComponents/TablePagination';
-import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
-import Loader from '../../../components/SharedLayouts/Loader';
-import PageTitle from '../../../components/SharedLayouts/PageTitle';
 
 const Company = () => {
   const [companyId, setCompanyId] = useState('');
@@ -62,7 +62,7 @@ const Company = () => {
     }
   );
 
-  // getting Ticket histoy details data
+  // getting single company data
   const { data: { data: singleCompanyData } = {} } = useQuery(
     [`/api/Company/Get/${companyId}`],
     {
@@ -83,17 +83,25 @@ const Company = () => {
         .trim()
         .required('Company name is required')
         .max(200, 'Company name should be less than 200 characters'),
-      email: validateEmail().required('Email is required'),
+      email: validateEmail()
+        .required('Email is required')
+        .max(100, 'Email should be less than 100 characters'),
       phone: yup
         .string()
         .required('Phone number can not be empty')
-        .matches(/^\d{11}$/, 'Phone number must be 11 digits'),
+        .max(20, 'Phone number should be less than 20 characters'),
       organizationId: yup
         .mixed()
         .oneOf(organizationData ?? [], 'Choose a organization')
         .required(),
-      addressFirstLine: yup.string().required('Address one is required'),
-      addressSecondLine: yup.string().required('Address two is required'),
+      addressFirstLine: yup
+        .string()
+        .required('Address one is required')
+        .max(200, 'Address one should be less than 200 characters'),
+      addressSecondLine: yup
+        .string()
+        .required('Address two is required')
+        .max(200, 'Address two should be less than 200 characters'),
       logo: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -252,7 +260,7 @@ const Company = () => {
       headerName: 'SL',
       headerClasses: 'w-5 text-center',
       bodyClasses: 'text-center fw-bold',
-      renderCell: ({ index }) => index + 1
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
       field: 'organizationName'

@@ -1,18 +1,20 @@
-import React from 'react';
-import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
 import { useQuery } from '@tanstack/react-query';
-import useFlightCreate from '../../../hooks/useFlightCreate';
-import { saveConfirmation } from '../../../helpers/swalConfirmations';
-import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
-import FilePickerController from '../../../../common/components/FormComponents/FilePickerController';
+import React from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
-import TextInputController from '../../../../common/components/FormComponents/TextInputController';
+import FilePickerController from '../../../../common/components/FormComponents/FilePickerController';
 import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import { getCurrentDate } from '../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import { validateDate } from '../../../../utilities/validationUtils';
+import { saveConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightCreate from '../../../hooks/useFlightCreate';
 
 const PaymentReceivedDetails = ({
   serviceId = '',
@@ -34,13 +36,22 @@ const PaymentReceivedDetails = ({
   const { data: { data: paymentMethodData = [] } = {} } = useQuery([
     '/api/PaymentMethod/DropdownForPaymentMethods'
   ]);
+  //.........getting chart Of Account Id Data.........//
+  const { data: { data: chartOfAccountIdData = [] } = {} } = useQuery([
+    '/api/PaymentReceive/GetDropdownForVoucherParticulars'
+  ]);
   const paymentMethodIds = paymentMethodData?.map((item) => `${item.id}`);
+  const chartOfAccountIds = chartOfAccountIdData?.map((item) => item.id);
 
   // schema
   const schema = yup.object().shape({
     paymentMethodId: yup
       .mixed()
       .oneOf(paymentMethodIds, 'Choose one payment method')
+      .required('This is required'),
+    chartOfAccountId: yup
+      .mixed()
+      .oneOf(chartOfAccountIds, 'Choose one chart of account')
       .required('This is required'),
     paymentAmount: yup
       .string()
@@ -49,7 +60,7 @@ const PaymentReceivedDetails = ({
         /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/,
         'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
       ),
-    paymentDate: yup.string().required('This is required')
+    paymentDate: validateDate().required('This is required')
   });
 
   // Hook Form Initalize
@@ -112,6 +123,18 @@ const PaymentReceivedDetails = ({
     }
   ];
 
+  const formInputs2 = [
+    {
+      name: 'chartOfAccountId',
+      label: 'Chart of accounts',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: chartOfAccountIdData
+      }
+    }
+  ];
+
   return (
     <div className="card">
       <div className="card-header">
@@ -122,6 +145,35 @@ const PaymentReceivedDetails = ({
           <div className="col-xl-6">
             {/* Form  */}
             {inputFields.map(
+              ({
+                name = ' ',
+                label = '',
+                controller: InputController = TextInputController,
+                inputProps = {},
+                required = false
+              }) => (
+                <div className={`col-xl-12 form-group mb-3 row`} key={name}>
+                  <div className="col-xl-4">
+                    <FormInputLabel
+                      label={label || convertToTitleCase(name)}
+                      inputName={name}
+                      required={required}
+                    />
+                  </div>
+                  <div className="col-xl-8">
+                    <InputController
+                      control={control}
+                      name={name}
+                      {...inputProps}
+                    />
+                  </div>
+                </div>
+              )
+            )}
+          </div>
+          <div className="col-xl-6">
+            {/* Form  */}
+            {formInputs2.map(
               ({
                 name = ' ',
                 label = '',
@@ -160,3 +212,4 @@ const PaymentReceivedDetails = ({
 };
 
 export default PaymentReceivedDetails;
+

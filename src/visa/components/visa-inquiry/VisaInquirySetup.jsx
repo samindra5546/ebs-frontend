@@ -1,16 +1,15 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
 import React, { Fragment, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import useHookForm from '../../../shared/hooks/useHookForm';
 import Select from 'react-select';
 import * as yup from 'yup';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import {
-  useVisaPost,
-  useVisaPut,
-  useVisaQuery
-} from '../../visa-api/visaQueryClient';
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from './../../../shared/api/Mutations';
+import PageTitle from './../../../shared/components/Pagetitle';
 import VisaInquiryCreateMailModal from './VisaInquiryCreateMailModal';
-import { CustomDatePicker } from '../../../tour/components/hook-form-components';
 import moment from 'moment';
 
 export const VisaInquirySetup = () => {
@@ -114,15 +113,14 @@ export const VisaInquirySetup = () => {
     clearErrors,
     control,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
+  } = useHookForm({
     defaultValues: {
       requestDate: moment(new Date()).format('YYYY-MM-DDTHH:mm:ss')
     },
-    resolver: yupResolver(viSchema)
+    schema: viSchema
   });
 
-  const { data: inquiryNumbers, refetch: refetchInquiryNumbers } = useVisaQuery(
+  const { data: inquiryNumbers, refetch: refetchInquiryNumbers } = useGetQuery(
     ['inquiry_number_search'],
     `/visaInquiries/inquiryNumbers`
   );
@@ -132,7 +130,7 @@ export const VisaInquirySetup = () => {
     value: item
   }));
 
-  const { data: countries } = useVisaQuery(
+  const { data: countries } = useGetQuery(
     ['visa_countries_search'],
     `/visaInquiries/visaServices`
   );
@@ -147,7 +145,7 @@ export const VisaInquirySetup = () => {
     }
   }
 
-  const { data: fetchedMailData, refetch: refetchMailData } = useVisaQuery(
+  const { data: fetchedMailData, refetch: refetchMailData } = useGetQuery(
     ['mail_data', savedInquiryId],
     `/email/getEmailData?id=${savedInquiryId}&area=VISA_INQUIRY_SUBMITTED`,
     {
@@ -155,7 +153,7 @@ export const VisaInquirySetup = () => {
     }
   );
 
-  const { mutate: viCreateMutate } = useVisaPost(`/visaInquiries`, {
+  const { mutate: viCreateMutate } = usePostMutation(`/visaInquiries`, {
     onSuccess: (response) => {
       setFormValues(response.data);
       setIsCreate(false);
@@ -165,7 +163,7 @@ export const VisaInquirySetup = () => {
     }
   });
 
-  const { mutate: viUpdateMutate } = useVisaPut(
+  const { mutate: viUpdateMutate } = usePutMutation(
     `/visaInquiries/${savedInquiryId}`,
     {
       onSuccess: (response) => {
@@ -329,7 +327,7 @@ export const VisaInquirySetup = () => {
     <>
       <div ref={inputFormRef} />
 
-      <TourPageTitle
+      <PageTitle
         activeMenu="Visa Service Inquiry Registration"
         motherMenu="Visa Service"
         pageContent="Visa Service Inquiry Registration"

@@ -3,6 +3,7 @@ import {
   dateFormatter,
   timeFormatter
 } from '../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 
@@ -25,11 +26,11 @@ const PaymentReceivedAllTable = ({
     },
     {
       field: 'requestCode',
-      headerName: <>Request Id</>
+      headerName: 'Request Id'
     },
     {
       field: 'requestDate',
-      headerName: <>Request Date</>,
+      headerName: 'Request Date',
       renderCell: ({ value }) => (
         <>
           {dateFormatter(value)} :{timeFormatter(value)}
@@ -39,19 +40,19 @@ const PaymentReceivedAllTable = ({
 
     {
       field: 'serviceName',
-      headerName: <>Service Name</>
+      headerName: 'Service Name',
+      renderCell: ({ value }) => convertToTitleCase(value)
     },
     {
-      field: 'customerName',
-      headerName: <>Customer Name</>
+      field: 'customerName'
     },
     {
       field: 'phone',
-      headerName: <>Booking Contact No </>
+      headerName: 'Booking Contact No '
     },
     {
       field: 'bookingDate',
-      headerName: <>Booking Date</>,
+      headerName: 'Booking Date',
       renderCell: ({ value }) => (
         <>
           {dateFormatter(value)} :{timeFormatter(value)}
@@ -60,18 +61,17 @@ const PaymentReceivedAllTable = ({
     },
     {
       field: 'paymentDate',
-      headerName: <>Payment Date</>,
+      headerName: 'Payment Date',
       renderCell: ({ value }) => (
         <>
           {dateFormatter(value)} :{timeFormatter(value)}
         </>
       )
     },
-
-    { field: 'paymentMethodName', headerName: <>Payment Mode</> },
-    { field: 'paymentAmount', headerName: <>Payment Amount</> },
-    { field: 'paymentReference', headerName: <>Payment Reference</> },
-    { field: 'remarks', headerName: <>Remarks</> },
+    { field: 'paymentMethodName', headerName: 'Payment Mode' },
+    { field: 'paymentAmount', headerName: 'Payment Amount' },
+    { field: 'paymentReference', headerName: 'Payment Reference' },
+    { field: 'remarks', headerName: 'Remarks' },
     {
       field: 'action',
       headerClasses: 'text-center sticky-col-right',

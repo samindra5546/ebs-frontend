@@ -3,17 +3,18 @@ import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CustomLoader from '../../../flight/components/SharedLayouts/Loader';
-import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import { CreateOrBackToList } from '../common/CustomTourTableActions';
-import TourPageTitle from '../common/TourPageTitle';
 import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
 import locationSetupScheme from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutFormData,
+  usePutMutation
+} from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -37,7 +38,7 @@ export const LocationSetup = () => {
   const [locationTagSorts, setLocationTagSorts] = useState([]);
 
   // location create mutation
-  const { mutate: locationCreateMutate } = useTourPost('/locations', {
+  const { mutate: locationCreateMutate } = usePostMutation('/locations', {
     onSuccess: (data) => {
       setLocationSetupId(data?.data?.id);
     }
@@ -45,17 +46,17 @@ export const LocationSetup = () => {
 
   // location update mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
-    useTourPut(`/locations/${locationSetupId}`, {
+    usePutFormData({apiEndPoint : `/locations/${locationSetupId}`, options:{
       onSuccess: (data) => {}
-    });
+    }});
 
-  const { data: tagIdentifierResponse, refetch } = useTourQuery(
+  const { data: tagIdentifierResponse, refetch } = useGetQuery(
     ['tag_identifier'],
     `/tagIdentifiers/forLocation`
   );
 
   //country api
-  const { data: countryResponse } = useTourQuery(
+  const { data: countryResponse } = useGetQuery(
     ['country'],
     `/tourCountries/active`
   );
@@ -65,7 +66,7 @@ export const LocationSetup = () => {
     data: cityResponse,
     refetch: cityRefetch,
     isLoading: cityIsLoading
-  } = useTourQuery([`city + ${countryId}`], `/tourCities/${countryId}`, {
+  } = useGetQuery([`city + ${countryId}`], `/tourCities/${countryId}`, {
     enabled: !!countryId
   });
 
@@ -339,7 +340,7 @@ export const LocationSetup = () => {
 
   return (
     <>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Location Setup'}
         motherMenu="Location"
         pageContent="Location Setup"
@@ -348,7 +349,7 @@ export const LocationSetup = () => {
       <div className="d-flex justify-content-between align-items-center p-1">
         <h2>Location Setup</h2>
 
-        <CreateOrBackToList path="/location-list" title="Back to List" />
+        <CreateOrBackToList path="/location-list" type={'list'} />
       </div>
 
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>

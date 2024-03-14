@@ -1,11 +1,14 @@
 import React, { Fragment, useState } from 'react';
-import { createColumnHelper } from '@tanstack/react-table';
-import { dateFormatter } from '../../visa-utils/dateFormatter';
-import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
-import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import VisaInquiryCreateMailModal from '../visa-inquiry/VisaInquiryCreateMailModal';
-import { EditAction, MailAction } from '../common/CustomVisaTableActions';
-import TableCellLargeText from '../../../tour/components/common/TableCellLargeText';
+import {
+  EditAction,
+  MailAction,
+  TableCellLargeText
+} from '../../../shared/components/table/CustomTableActions';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const InquiryHistoryListComponent = ({
   data,
@@ -32,7 +35,7 @@ const InquiryHistoryListComponent = ({
     isLoading: inquiryResponseEmailLoading,
     refetch: inquiryResponseEmailDataRefetch,
     data: inquiryResponseEmailData
-  } = useVisaQuery(
+  } = useGetQuery(
     ['inquiryResponseById', emailbodycallingId],
     `/email/getEmailData?id=${emailbodycallingId}&area=VISA_INQUIRY_RESPONSE`,
 
@@ -58,7 +61,6 @@ const InquiryHistoryListComponent = ({
     setValue('visaServiceInquiryId', data?.visaServiceInquiryId);
   };
 
-  const columnHelper = createColumnHelper();
 
   const responseListFunc = (row) => {
     {
@@ -84,8 +86,9 @@ const InquiryHistoryListComponent = ({
     }
   };
 
-  const InquiryResponseListColumns = [
-    columnHelper.accessor('responseDate', {
+  const columnsData = [
+    {
+      key: 'responseDate',
       header: () => <span>Response Date</span>,
       cell: (p) => (
         <>
@@ -94,12 +97,14 @@ const InquiryHistoryListComponent = ({
           </div>
         </>
       )
-    }),
-    columnHelper.accessor('responseText', {
+    },
+    {
+      key: 'responseText',
       header: () => <span>Response Text</span>,
       cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
-    }),
-    columnHelper.accessor('nextReminderDate', {
+    },
+    {
+      key: 'nextReminderDate',
       header: () => <span>Next Reminder Date</span>,
       cell: (p) => (
         <>
@@ -108,8 +113,9 @@ const InquiryHistoryListComponent = ({
           </div>
         </>
       )
-    }),
-    columnHelper.accessor('inquiryStatus', {
+    },
+    {
+      key: 'inquiryStatus',
       header: () => <span>Status</span>,
       cell: (p) => (
         <>
@@ -130,21 +136,24 @@ const InquiryHistoryListComponent = ({
           </div>
         </>
       )
-    }),
-    columnHelper.accessor('action', {
+    },
+    {
+      key: 'action',
       header: () => <span>Action</span>,
       cell: ({ row }) => (
         <div style={{ padding: '5px' }}>{responseListFunc(row)}</div>
       )
-    })
+    }
   ];
+
+  const { columnData: inquiryHistoryColumn } = useTableColumn({ columnsData });
 
   return (
     <>
       <Fragment>
         {!dataLoading && (
-          <CustomVisaTableClient
-            columns={InquiryResponseListColumns}
+          <CustomTable
+            columns={inquiryHistoryColumn}
             data={data}
             title="Inquiry History List"
           />

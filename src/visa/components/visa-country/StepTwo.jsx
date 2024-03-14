@@ -1,10 +1,16 @@
 import React, { Fragment } from 'react';
 import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray } from 'react-hook-form';
 import { useVisaPost, useVisaPut } from '../../visa-api/visaQueryClient';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
-const StepTwo = ({ prevStep, formData, setFormData, visaCountryId, setVisaCountryId }) => {
+const StepTwo = ({
+  prevStep,
+  formData,
+  setFormData,
+  visaCountryId,
+  setVisaCountryId
+}) => {
   const visaCountryStepTwoSchema = yup
     .object({
       faq: yup.array().of(
@@ -28,9 +34,9 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId, setVisaCountr
     reset,
     watch,
     formState: { errors }
-  } = useForm({
+  } = useHookForm({
     mode: 'all',
-    resolver: yupResolver(visaCountryStepTwoSchema),
+    schema: visaCountryStepTwoSchema,
     defaultValues: formData.stepTwo
   });
 

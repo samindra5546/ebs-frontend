@@ -54,7 +54,7 @@ const CreateLedgerReport = ({ fields }) => {
       toDate: dateFormatter(data?.toDate)
     });
 
-    window.open(`/ledger-report-preview?${searchParams.toString()}`, '_blank');
+    window.open(`/ledger-report/preview?${searchParams.toString()}`, '_blank');
   };
 
   // form texts

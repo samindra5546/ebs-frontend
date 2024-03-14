@@ -1,8 +1,8 @@
 import React from 'react';
 import { useFieldArray } from 'react-hook-form';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
 import ImageTableRows from './image-table-rows.component';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 function ImageTable({
   errors,
@@ -21,14 +21,14 @@ function ImageTable({
     name: `pointsOfInterests.${parentIndex}.pointsOfInterestContents`
   });
 
-  const { rollbackPageByRecords } = useTourUrlPagination();
+  const { rollbackPageByRecords } = useUrlPagination();
 
   //getting all image positions
   const {
     isLoading: allImagePositionsLoading,
     data: allImagePosition = [],
     refetch
-  } = useTourQuery(
+  } = useGetQuery(
     [`/locations/position/dropDown`],
     `/locations/position/dropDown`,
 

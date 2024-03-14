@@ -12,6 +12,7 @@ import useClickOutside from '../../hooks/useClickOutside';
 import formatDate from '../../utils/formatDate';
 
 import styles from "./CommonInputFields.module.css";
+import './__datepicker__adjust.css'
 
 function CommonInputFields({
   label,
@@ -346,7 +347,7 @@ export const CustomDate = ({ name, control, placeholder, ...props }) => {
       name={name}
       control={control}
       render={({ field: { ref, value, onChange, ...rest } }) => (
-        <div ref={ref}>
+        <div ref={ref} className="customDatePickerWidth">
           <ReactDatePicker
             showYearDropdown
             showMonthDropdown
@@ -541,6 +542,7 @@ export const AutoComplete = ({
   };
   // console.log(inputRef.current.value)
   useClickOutside(elementRef, handleClickOutside); // Use the custom hook
+
   return (
     <Controller
       name={name}
@@ -554,25 +556,37 @@ export const AutoComplete = ({
 
         const optionList = options
           ? options?.filter((option) =>
-              option[dataLabel]
+            option[dataLabel]
+              ?.toString()
+              ?.toLowerCase()
+              .includes(
+                inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
+              ) || option['accName']
                 ?.toString()
                 ?.toLowerCase()
                 .includes(
                   inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
                 )
-            )
+          )
           : data?.data?.filter((option) =>
-              option[dataLabel]
+            option[dataLabel]
+              ?.toString()
+              ?.toLowerCase()
+              .includes(
+                inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
+              ) || option['accName']
                 ?.toString()
                 ?.toLowerCase()
                 .includes(
                   inputRef?.current?.value?.toString()?.toLowerCase() ?? ''
                 )
-            );
+          );
+
         // transform option data
         const _options = optionList?.map((option) => ({
           label: option[dataLabel] ?? '',
-          value: option[dataValue] ?? ''
+          value: option[dataValue] ?? '',
+          accName: option['accName'] ?? '',
         }));
 
         // onClick edit account info set to func getSelectedValue
@@ -669,7 +683,11 @@ export const AutoComplete = ({
                         key={index}
                         onClick={(e) => handleOnChange(option)}
                         style={{ cursor: 'pointer' }}>
-                        {option?.label}
+                        <span className='d-block fw-bold'>
+                          {option?.label}
+                        </span>
+                        
+                        <span>{option?.accName}</span>
                       </ListGroup.Item>
                     ))}
                   </ListGroup>
@@ -718,10 +736,10 @@ export const CustomFieldLayout = ({
 };
 
 // Label Component
-export const Label = ({ label, required }) =>
+export const Label = ({ label, required, className, style }) =>
   label ? (
-    <Form.Label className={'fs-5 d-flex w-100'}>
-      <span> {label} </span>
+    <Form.Label className={`fs-5 d-flex w-100 ${className}`}>
+      <span style={style}> {label} </span>
       {required && <span className="text-danger">*</span>}
     </Form.Label>
   ) : (

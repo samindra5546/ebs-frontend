@@ -12,6 +12,18 @@ const Header = () => {
   const { pathname } = useLocation();
   const [headerFix, setHeaderFix] = useState(false);
 
+  const {
+    // states
+    moduleData,
+    submoduleData,
+    selectedModuleId,
+    selectedSubmoduleId,
+
+    // methods
+    setSelectedModuleId,
+    setSelectedSubmoduleId
+  } = useMenuContext();
+
   useEffect(() => {
     const handleScroll = () => {
       setHeaderFix(window.scrollY > 50);
@@ -24,26 +36,14 @@ const Header = () => {
     };
   }, []);
 
-  const {
-    // states
-    moduleId,
-    serviceId,
-    moduleData,
-    servicesData,
-
-    // methods
-    handleModuleIdChange,
-    handleServiceIdChange,
-  } = useMenuContext();
-
   const handleModuleChange = (id) => {
     navigate('/');
-    handleModuleIdChange(id);
+    setSelectedModuleId(id);
   };
 
   const handleServiceChange = (id) => {
     navigate('/');
-    handleServiceIdChange(id);
+    setSelectedSubmoduleId(id);
   };
 
   return (
@@ -60,12 +60,12 @@ const Header = () => {
                 {/* module selector */}
                 <div
                   className="form-group col-md-3 p-0 d-none d-md-block"
-                  style={{ width: '150px' }}>
+                  style={{ width: '200px' }}>
                   <select
                     className="form-select"
                     id="val-modules"
                     name="val-modules"
-                    value={moduleId}
+                    value={selectedModuleId}
                     onChange={(e) => {
                       handleModuleChange(e.target.value);
                     }}>
@@ -84,19 +84,19 @@ const Header = () => {
                 {/* service selector */}
                 <div
                   className="form-group col-md-3 p-0 d-none d-md-block"
-                  style={{ width: '150px' }}>
+                  style={{ width: '200px' }}>
                   <select
                     className="form-select"
                     id="val-services"
                     name="val-services"
-                    value={serviceId}
+                    value={selectedSubmoduleId}
                     onChange={(e) => handleServiceChange(e.target.value)}
                     // style={{ height: "2rem", lineHeight: "1rem" }}
                   >
-                    {!servicesData?.length ? (
+                    {!submoduleData?.length ? (
                       <option value="">No Services</option>
                     ) : (
-                      servicesData?.map(({ id, name }) => (
+                      submoduleData?.map(({ id, name }) => (
                         <option key={id} value={id}>
                           {name}
                         </option>

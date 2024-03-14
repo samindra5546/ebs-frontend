@@ -1,16 +1,16 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import React, { useEffect, useRef, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import React, { useEffect, useState } from 'react';
+import { useWatch } from 'react-hook-form';
 import {
+  CustomAdvanceSelect,
   CustomAmountInput,
   CustomInput,
   CustomSelect
-} from '../../../../tour/components/hook-form-components';
+} from '../../../../shared/hook-form-components/index';
 import { Button } from 'react-bootstrap';
-import { useVisaQuery } from '../../../visa-api/visaQueryClient';
 import { schema } from './step-one-form-options';
-import CustomSearchable from '../../../../tour/components/hook-form-components/CustomSearchable';
-import { useDebounce } from '../../../hooks/useDebounce';
+import { useGetQuery } from '../../../../shared/api/Mutations';
+import { useDebounce } from '../../../../shared/hooks/useDebounce';
+import useHookForm from '../../../../shared/hooks/useHookForm';
 
 export const VisaServiceCreationStepOne = ({
   formData,
@@ -30,10 +30,9 @@ export const VisaServiceCreationStepOne = ({
     getValues,
     formState: { errors },
     setValue
-  } = useForm({
-    mode: 'all',
+  } = useHookForm({
     defaultValues: formData,
-    resolver: yupResolver(schema)
+    schema: schema
   });
 
   const setFormFunction = (item) => {
@@ -71,7 +70,7 @@ export const VisaServiceCreationStepOne = ({
     data: inheritFromVisaNameList,
     isLoading: inheritFromVisaNameListLoading,
     refetch: inheritFromVisaNameRefetch
-  } = useVisaQuery(
+  } = useGetQuery(
     [`inherit-from-dropdown + ${debouncedSearchTerm}`],
     `countryWiseVisaService/countryWiseVisaService/dropDown`,
     {
@@ -93,7 +92,7 @@ export const VisaServiceCreationStepOne = ({
     data: visaServicedataOnInheritedFrom,
     isLoading: visaServiceOnInheritedFromLoading,
     refetch: visaServiceOnInheritedFromRefetch
-  } = useVisaQuery(
+  } = useGetQuery(
     [`inherit-from + ${inheritedFromId}`],
     `countryWiseVisaService/${inheritedFromId}`,
     {
@@ -108,7 +107,7 @@ export const VisaServiceCreationStepOne = ({
     data: countryList,
     isLoading: countryLoading,
     refetch: countryRefetch
-  } = useVisaQuery(
+  } = useGetQuery(
     [`country-name`],
     `countryWiseVisaService/visaCountry/dropDown`,
     {
@@ -120,7 +119,7 @@ export const VisaServiceCreationStepOne = ({
     data: entryTypeList,
     isLoading: entryTypeLoading,
     refetch: entryTypeRefetch
-  } = useVisaQuery(
+  } = useGetQuery(
     [`entry-type`],
     `countryWiseVisaService/entryType/dropDown`,
     {
@@ -132,7 +131,7 @@ export const VisaServiceCreationStepOne = ({
     data: visaTypeList,
     isLoading: visaTypeLoading,
     refetch: visaTypeRefetch
-  } = useVisaQuery([`visa-type`], `countryWiseVisaService/visaType/dropDown`, {
+  } = useGetQuery([`visa-type`], `countryWiseVisaService/visaType/dropDown`, {
     onSuccess: (data) => {}
   });
   //visa mode
@@ -140,7 +139,7 @@ export const VisaServiceCreationStepOne = ({
     data: visaModeList,
     isLoading: visaModeLoading,
     refetch: visaModeRefetch
-  } = useVisaQuery([`visa-mode`], `countryWiseVisaService/visaMode/dropDown`, {
+  } = useGetQuery([`visa-mode`], `countryWiseVisaService/visaMode/dropDown`, {
     onSuccess: (data) => {}
   });
   //sales channel
@@ -148,7 +147,7 @@ export const VisaServiceCreationStepOne = ({
     data: salesChannelList,
     isLoading: salesChannelLoading,
     refetch: salesChannelRefetch
-  } = useVisaQuery(
+  } = useGetQuery(
     [`sales-channel`],
     `countryWiseVisaService/salesChannel/dropDown`,
     {
@@ -223,7 +222,7 @@ export const VisaServiceCreationStepOne = ({
               </div>
 
               <div className="col-lg-6 mb-sm-3">
-                <CustomSearchable
+                <CustomAdvanceSelect
                   name="inheritFrom"
                   control={control}
                   placeholder="Write Inherit From - Visa Service Name"

@@ -1,18 +1,19 @@
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import { createColumnHelper } from '@tanstack/react-table';
-import Swal from 'sweetalert2';
-import TourPageTitle from '../common/TourPageTitle';
-import { DeleteAction, EditAction } from '../common/CustomTourTableActions';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
-import TableCellLargeText from '../common/TableCellLargeText';
+import PageTitle from '../../../shared/components/Pagetitle';
+import {
+  DeleteAction,
+  EditAction,
+  TableCellLargeText
+} from '../../../shared/components/table/CustomTableActions';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
 
 const PackageTagListComponent = () => {
   const navigate = useNavigate();
-  const columnHelper = createColumnHelper();
 
-  const { data, isLoading, refetch } = useTourQuery(
+  const { data, isLoading, refetch } = useGetQuery(
     ['packageTags'],
     `/packageTags`
   );
@@ -25,7 +26,7 @@ const PackageTagListComponent = () => {
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() => {
-              navigate('/package-tag', {
+              navigate('/package-tag-list/create', {
                 state: tableInstance?.row?.original
               });
             }}
@@ -42,18 +43,16 @@ const PackageTagListComponent = () => {
     );
   };
 
-  const PackageTagColumns = [
-    columnHelper.accessor('tagName', {
-      header: () => <span>Package Tag Name</span>
-    }),
-    columnHelper.accessor('tagDescription', {
+  const columnsData = [
+    { key: 'tagName', header: () => <span>Package Tag Name</span> },
+    {
+      key: 'tagDescription',
       header: () => <span>Description</span>,
       cell: (p) => <TableCellLargeText cellValue={p.getValue()} />
-    }),
-    columnHelper.accessor('tagIdentifierName', {
-      header: () => <span>Tag Identifier</span>
-    }),
-    columnHelper.accessor('isApplicableForHajjUmrah', {
+    },
+    { key: 'tagIdentifierName', header: () => <span>Tag Identifier</span> },
+    {
+      key: 'isApplicableForHajjUmrah',
       header: () => <span>Is Hajj/Umrah</span>,
       cell: (props) => (
         <>
@@ -68,20 +67,23 @@ const PackageTagListComponent = () => {
           )}
         </>
       )
-    }),
-    columnHelper.accessor('colorCode', {
+    },
+    {
+      key: 'colorCode',
       header: () => <span>Color Code</span>,
       cell: (props) => (
         <input type="color" className="" disabled value={props.getValue()} />
       )
-    }),
-    columnHelper.accessor('textColorCode', {
+    },
+    {
+      key: 'textColorCode',
       header: () => <span>Text Color Code</span>,
       cell: (props) => (
         <input type="color" className="" disabled value={props.getValue()} />
       )
-    }),
-    columnHelper.accessor('isActive', {
+    },
+    {
+      key: 'isActive',
       header: () => <span>Status</span>,
       cell: (props) => (
         <>
@@ -96,16 +98,17 @@ const PackageTagListComponent = () => {
           )}
         </>
       )
-    }),
-    columnHelper.accessor('id', {
-      header: () => <span>Action</span>,
-      cell: packageTagActionFn
-    })
+    },
+    { key: 'id', header: () => <span>Action</span>, cell: packageTagActionFn }
   ];
+
+  const { columnData: packageTagListColumn } = useTableColumn({
+    columnsData
+  });
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Package Tag List'}
         motherMenu="Policy"
         pageContent={'Package Tag List : Package Tag'}
@@ -114,13 +117,14 @@ const PackageTagListComponent = () => {
       <div className="d-flex justify-content-end mb-4">
         <button
           className="btn btn-secondary"
-          onClick={() => navigate('/package-tag')}>
+          onClick={() => navigate('/package-tag-list/create')}>
           {'Create'}
         </button>
       </div>
 
-      <CustomTourTableClient
-        columns={PackageTagColumns}
+      <CustomTable
+        isLoading={isLoading}
+        columns={packageTagListColumn}
         data={data}
         title="Package Tag List"
       />

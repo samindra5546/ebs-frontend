@@ -50,7 +50,7 @@ const CreateTrailbalanceReport = ({ fields }) => {
       toDate: dateFormatter(data?.toDate)
     });
     window.open(
-      `/trail-balance-report-preview?${searchParams.toString()}`,
+      `/trail-balance-report/preview?${searchParams.toString()}`,
       '_blank'
     );
   };

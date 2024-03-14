@@ -5,9 +5,9 @@ import {
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useReactToPrint } from 'react-to-print';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
 import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetailsInvoiceCopy';
 import MailConfiguration from './MailConfiguration';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 const BookingInvoiceModal = ({
   rowId = null,
@@ -18,12 +18,12 @@ const BookingInvoiceModal = ({
 }) => {
   const invoiceRef = useRef();
 
-  const { data: bookingData } = useTourQuery(
+  const { data: bookingData } = useGetQuery(
     ['bookingData', bookingPackageID],
     `/tourReports/bookingInvoice/${bookingPackageID}`
   );
 
-  const { data: mailData, refetch } = useTourQuery(
+  const { data: mailData, refetch } = useGetQuery(
     ['mailData', bookingPackageID, rowId],
     `/email/getEmailData?id=${bookingPackageID}&area=${notificationArea}`,
     {},

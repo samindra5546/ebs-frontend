@@ -1,17 +1,18 @@
 import React, { Fragment, useEffect, useState } from 'react';
-
-import { yupResolver } from '@hookform/resolvers/yup';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Controller, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import Select from 'react-select';
-import { PACKAGE_BOOKING } from '../../constants/constants';
 import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import { dateFormatter } from '../../tour-utils/dateFormatter';
-import { numberFormat } from '../../tour-utils/numberFormat';
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
+import { CustomDatePicker } from '../../../shared/hook-form-components';
+import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import { numberFormat } from '../../../shared/utils/numberFormat';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import { PACKAGE_BOOKING } from '../../constants/constants';
 import { AppInput } from '../common/AppInput';
 import { AppArrayInput } from '../common/app-array-input.component';
 import { AppSelectControlled } from '../common/app-select-controlled.component';
@@ -20,8 +21,6 @@ import { AppTourReadonlyInput } from '../common/app-tour-readonly-input.componen
 import { SearchableCreatableSelect } from '../common/searchable-creatable-select.component';
 import { reactSelectStyles } from '../common/searchable-select.component';
 import { TourDialpadStyleSelect } from '../common/tour-dialpad-style-select.component';
-import CustomDatePicker from '../hook-form-components/CustomDatePicker';
-import MyJoditEditor from '../hook-form-components/MyJoditEditor';
 import {
   getChildAgesArray,
   getPackageBookingFormSchema,
@@ -64,9 +63,8 @@ export const BookingFormBody = ({
     resetField,
     formState: { errors },
     trigger
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(getPackageBookingFormSchema()),
+  } = useHookForm({
+    schema: getPackageBookingFormSchema(),
     defaultValues: packageBookingFormDefaultValues
   });
 
@@ -267,7 +265,7 @@ export const BookingFormBody = ({
 
   // this uses client-side react-select component search
   const [customLocation, setCustomLocation] = useState(null);
-  const { data: locations } = useTourQuery(
+  const { data: locations } = useGetQuery(
     ['locations'],
     `/locations/locationDropdown`,
     {
@@ -396,7 +394,8 @@ export const BookingFormBody = ({
     let payload = {
       name: data?.bookingName,
       mobileNumber: data?.mobileNumber,
-      bookingDate: dateFormatter(data?.bookingDate),
+      bookingDate: data?.bookingDate,
+      // bookingDate: dateFormatter(data?.bookingDate),
       email: data?.bookingEmail,
       address: data?.invoiceAddress,
       packageName: data?.tourName,
@@ -411,7 +410,8 @@ export const BookingFormBody = ({
       packageMode: data?.packageMode,
       travelMode: data?.travelMode,
       audienceId: data?.packageFor,
-      journeyDate: dateFormatter(data?.journeyDate),
+      journeyDate: data?.journeyDate,
+      // journeyDate: dateFormatter(data?.journeyDate),
       isHajjUmrahPackage: data?.isHajjUmrah,
       tourDescription: data?.tourDescription,
       packageBookingMethod: data?.tourPackageId ? 2 : 1, // 1 for inquiry-based booking
@@ -489,17 +489,15 @@ export const BookingFormBody = ({
   };
 
   // package booking post
-  const { mutate: tourPostMutate, isLoading: tourPostLoading } = useTourPost(
-    `/tourBookings`,
-    {
+  const { mutate: tourPostMutate, isLoading: tourPostLoading } =
+    usePostMutation(`/tourBookings`, {
       onSuccess: () => {
         navigate(PACKAGE_BOOKING);
       }
-    }
-  );
+    });
 
   // package booking put
-  const { mutate: tourPutMutate, isLoading: tourPutLoading } = useTourPut(
+  const { mutate: tourPutMutate, isLoading: tourPutLoading } = usePutMutation(
     `/tourBookings`,
     {
       onSuccess: () => {
@@ -511,7 +509,7 @@ export const BookingFormBody = ({
   // Don't fetch package data initially, it already comes with booking or inquiry response
   // Or it will be blank for new form
   const [packageFetchId, setPackageFetchId] = useState(null);
-  useTourQuery(
+  useGetQuery(
     [`single-package-for-package-booking-form-${packageFetchId}`],
     `/tourPackages/package-code/${packageFetchId}`,
     {
@@ -540,7 +538,7 @@ export const BookingFormBody = ({
 
   // this uses client-side react-select component search
   const [customPackage, setCustomPackage] = useState(null);
-  const { data: packageDropdown } = useTourQuery(
+  const { data: packageDropdown } = useGetQuery(
     ['tour-packages'],
     '/tourPackages/package-code/active-all',
     {
@@ -570,7 +568,7 @@ export const BookingFormBody = ({
   );
 
   // data for tour directions
-  const { data: tourDirections } = useTourQuery(
+  const { data: tourDirections } = useGetQuery(
     ['tour-directions'],
     `/tourPackages/tourDirections`,
     {
@@ -583,7 +581,7 @@ export const BookingFormBody = ({
   );
 
   // data for travel modes
-  const { data: travelModes } = useTourQuery(
+  const { data: travelModes } = useGetQuery(
     ['travel-modes'],
     `/tourPackages/travelModes`,
     {
@@ -596,7 +594,7 @@ export const BookingFormBody = ({
   );
 
   // data for travel modes
-  const { data: packageModes } = useTourQuery(
+  const { data: packageModes } = useGetQuery(
     ['package-modes'],
     `/tourPackages/packageModes`,
     {
@@ -609,7 +607,7 @@ export const BookingFormBody = ({
   );
 
   // data for audiences / 'Package For'
-  const { data: audiences } = useTourQuery(
+  const { data: audiences } = useGetQuery(
     ['package-for-audiences'],
     `/tourPackages/audience/active-all`,
     {
@@ -621,7 +619,7 @@ export const BookingFormBody = ({
     }
   );
 
-  const { data: genders } = useTourQuery(
+  const { data: genders } = useGetQuery(
     ['tour-genders'],
     `/tourBookings/gender/list`,
     {
@@ -634,7 +632,7 @@ export const BookingFormBody = ({
   );
 
   // data for child policy dropdown
-  const { data: refundPolicyDropdown } = useTourQuery(
+  const { data: refundPolicyDropdown } = useGetQuery(
     ['refund-policy'],
     '/refundPolicies/active-all',
     {
@@ -647,7 +645,7 @@ export const BookingFormBody = ({
   );
 
   // data for child policy dropdown
-  const { data: childPolicyDropdown } = useTourQuery(
+  const { data: childPolicyDropdown } = useGetQuery(
     ['child-policies'],
     '/childPolicies/active-all',
     {
@@ -659,7 +657,7 @@ export const BookingFormBody = ({
     }
   );
 
-  const { data: dataGeneralPolicy } = useTourQuery(
+  const { data: dataGeneralPolicy } = useGetQuery(
     ['general_policy'],
     `/generalPolicies`
   );
@@ -742,7 +740,17 @@ export const BookingFormBody = ({
     }
   };
 
-  // const formWatch = useWatch({ control });
+  /**
+   * packageFor, tourName, tourDirection and packageMode will remain disabled (because they belong to their corresponding tour package)
+   * for all cases except when generalInquiry is loaded, since it has no tour package associated with it.
+   * Even for bookings created with generalInquiry have a custom package, so it also follows the same rule.
+   */
+  const shouldPackagePropertyFieldBeImmutable = () => {
+    return (
+      fetchedFormData?.inquiryType === 2 ||
+      (fetchedFormData?.inquiryType === 1 && fetchedFormData?.bookingNumber)
+    );
+  };
 
   return (
     <form onSubmit={onSubmit} noValidate>
@@ -931,10 +939,7 @@ export const BookingFormBody = ({
                   label="Package For"
                   placeholder="Select audience"
                   isRequired
-                  disabled={fetchedFormData?.inquiryType === 2}
-                  // for tour package based inquiries, which are identified by inquiryType 2 in the backend,
-                  // packageFor, tourName, tourDirection and packageMode will remain disabled,
-                  // because they come with the respective package they belong to.
+                  disabled={shouldPackagePropertyFieldBeImmutable()}
                   control={control}
                 />
                 {!nonInputVariables?.isPackageActivityBased ? (
@@ -973,7 +978,7 @@ export const BookingFormBody = ({
                   label="Tour Name"
                   placeholder="Enter tour name"
                   isRequired
-                  disabled={fetchedFormData?.inquiryType === 2}
+                  disabled={shouldPackagePropertyFieldBeImmutable()}
                   register={register}
                   errors={errors}
                 />
@@ -984,7 +989,7 @@ export const BookingFormBody = ({
                   label="Tour Direction"
                   placeholder="Select tour direction"
                   isRequired
-                  disabled={fetchedFormData?.inquiryType === 2}
+                  disabled={shouldPackagePropertyFieldBeImmutable()}
                   control={control}
                 />
 
@@ -1018,7 +1023,7 @@ export const BookingFormBody = ({
                   label="Package Mode"
                   placeholder="Select package mode"
                   isRequired
-                  disabled={fetchedFormData?.inquiryType === 2}
+                  disabled={shouldPackagePropertyFieldBeImmutable()}
                   control={control}
                 />
 

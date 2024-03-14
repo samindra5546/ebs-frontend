@@ -3,16 +3,14 @@ import {
   SortableContext,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
-import { useMutation } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import Swal from 'sweetalert2';
-import flightAPI from '../../../helpers/flightAPI';
-import mutationToaster from '../../../helpers/mutationToaster';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import useFlightDelete from '../../../hooks/useFlightDelete';
 import TableLoaderSkeleton from '../../SharedLayouts/TableLoaderSkeleton';
 import PaymentMethodDraggableItem from './PaymentMethodDraggableItem';
+import useFlightCreate from '../../../hooks/useFlightCreate';
 
 const PaymentMethodTable = ({
   data,
@@ -25,7 +23,7 @@ const PaymentMethodTable = ({
 }) => {
   const [paymentMethodId, setPaymentMethodId] = useState('');
 
-  // organization Delete mutation
+  // Delete mutation
   const { mutate: paymentMethodDeleteMutate } = useFlightDelete({
     endpoint: '/api/PaymentMethod/Delete',
     enabled: !!paymentMethodId,
@@ -34,6 +32,7 @@ const PaymentMethodTable = ({
       refetch();
       reset();
       setPaymentMethodId('');
+      setId('');
     }
   });
   const paymentMethodDeleteHandler = (id) => {
@@ -47,15 +46,14 @@ const PaymentMethodTable = ({
     }
   };
 
-  const { mutate: reorderMutation, isLoading: reorderLoading } = useMutation(
-    (payload) =>
-      mutationToaster(flightAPI.post('/api/PaymentMethod/Reorder', payload)),
-    {
+  // POST Request
+  const { mutate: reorderMutation, isLoading: reorderLoading } =
+    useFlightCreate({
+      endpoint: '/api/PaymentMethod/Reorder',
       onSuccess: () => {
         refetch();
       }
-    }
-  );
+    });
 
   // on draggable handler
   const handleDragEnd = ({ active, over }) => {

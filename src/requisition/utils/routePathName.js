@@ -1,4 +1,8 @@
 // requisition
-export const REUISITION_DASHBOARD__ROUTE_PATH = "requisition-dashboard";
-export const REUISITION_CREATION__ROUTE_PATH = "requisition-creation";
-export const REUISITION_APPROVAL__ROUTE_PATH = "requisition-approval";
+const REQUISITION__BASE_ROUTE_PATH = "/requisition";
+export const REQUISITION_DASHBOARD__ROUTE_PATH = REQUISITION__BASE_ROUTE_PATH;
+export const REQUISITION_CREATION__ROUTE_PATH = `${REQUISITION__BASE_ROUTE_PATH}-creation`;
+export const REQUISITION_UPDATE__ROUTE_PATH = `${REQUISITION__BASE_ROUTE_PATH}-update`;
+export const REQUISITION_APPROVAL__ROUTE_PATH = `${REQUISITION__BASE_ROUTE_PATH}/approval`;
+export const REQUISITION_VIEW__ROUTE_PATH = `${REQUISITION__BASE_ROUTE_PATH}/view`;
+export const REQUISITION_REPORTS = `${REQUISITION__BASE_ROUTE_PATH}-reports`;

@@ -1,27 +1,28 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import moment from 'moment';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
+import TextAreaInputController from '../../../../common/components/FormComponents/TextAreaInputController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import { getCurrentDateTime } from '../../../../utilities/dateFormatter';
 import { validAndActivationValidationSchemaInject } from '../../../helpers/commonValidationSchemas';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import CouponTable from './CouponTable';
-import PaymentTable from './PaymentTable';
+import PaymentFormTable from './PaymentFormTable';
 
 const Coupon = () => {
   // coupon id setup
   const [couponId, setCouponId] = useState('');
 
   // page and size for pagination
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   const inputFormRef = useRef(null);
 
@@ -76,7 +77,11 @@ const Coupon = () => {
       .min(6, 'Coupon code can not be less than 6 characters')
       .max(200, 'Coupon code can not be more than 200 characters')
       .matches(/^[a-zA-Z0-9]*$/, 'Coupon code must be alphanumeric'),
-    description: yup.string().trim().required('Description is required'),
+    description: yup
+      .string()
+      .trim()
+      .required('Description is required')
+      .max(500, 'Description should be less than 500 characters'),
     defaultPaymentMethodId: yup
       .number()
       .typeError('Must be a number type')
@@ -162,9 +167,7 @@ const Coupon = () => {
 
   // coupon submit form
   const {
-    register,
     handleSubmit,
-    watch,
     setFocus,
     control,
     reset,
@@ -252,6 +255,93 @@ const Coupon = () => {
     });
   };
 
+  const formInputs = [
+    {
+      name: 'code',
+      required: true
+    },
+    {
+      name: 'validFrom',
+      label: (
+        <>
+          Valid From <small className="fs-12"> (Flight Date)</small>
+        </>
+      ),
+      controller: DatePickerController,
+      required: true
+    },
+    {
+      name: 'discountRate',
+      label: 'Discount Rate (%)',
+      required: true
+    },
+    {
+      name: 'validTo',
+      label: (
+        <>
+          Valid To <small className="fs-12"> (Flight Date)</small>
+        </>
+      ),
+      controller: DatePickerController,
+      required: true
+    },
+    {
+      name: 'maximumDiscountAmount',
+      label: 'Max Discount Amount',
+      required: true
+    },
+    {
+      name: 'activationStart',
+      label: (
+        <>
+          Activation Start <small className="fs-12"> (Search Date)</small>
+        </>
+      ),
+      controller: DatePickerController
+    },
+    {
+      name: 'defaultPaymentMethodId',
+      label: 'Default Payment Method',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: paymentMethodOptions
+      }
+    },
+    {
+      name: 'activationEnd',
+      label: (
+        <>
+          Activation End <small className="fs-12"> (Flight Date)</small>
+        </>
+      ),
+      controller: DatePickerController
+    },
+    {
+      name: 'flightType',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: flighTypes
+      }
+    },
+    {
+      name: 'isActive',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active'
+      }
+    },
+    {
+      name: 'description',
+      required: true,
+      controller: TextAreaInputController,
+      inputProps: {
+        rowNumber: 2
+      }
+    }
+  ];
+
   return (
     <Fragment>
       <PageTitle activeMenu="Coupon" motherMenu="Promotion" />
@@ -268,292 +358,17 @@ const Coupon = () => {
             <div className="card-body">
               <div className="form-validation">
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+
                   <div className="row">
-                    <div className="col-xl-6">
-                      {/* Code input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-code">
-                          Code
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            ref={inputFormRef}
-                            type="text"
-                            className="form-control"
-                            id="val-code"
-                            name="val-code"
-                            placeholder="Enter coupon code"
-                            {...register('code')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.code?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Discount type input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-discountRate">
-                          Discount Rate (%)
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="number"
-                            step="any"
-                            className="form-control"
-                            id="val-discountRate"
-                            name="discountRate"
-                            placeholder="Enter discount rate"
-                            {...register('discountRate')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors?.discountRate?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Discount amount input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-maximumDiscountAmount">
-                          Max Discount Amount
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            type="number"
-                            step="any"
-                            className="form-control"
-                            id="val-maximumDiscountAmount"
-                            name="maximumDiscountAmount"
-                            placeholder="Enter maximum discount amount"
-                            {...register('maximumDiscountAmount')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.maximumDiscountAmount?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* payment method type input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-defaultPaymentMethodId-id">
-                          Default Payment Method
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-defaultPaymentMethodId-id"
-                            name="defaultPaymentMethodId"
-                            {...register('defaultPaymentMethodId')}>
-                            <option value={0} hidden>
-                              Select one
-                            </option>
-                            {paymentMethodOptions?.map(
-                              ({ name = '', id = 0 }) => (
-                                <option value={id} key={id}>
-                                  {name}
-                                </option>
-                              )
-                            )}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors?.discountType?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* Flight type input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-flightType-id">
-                          Flight type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-flightType-id"
-                            name="flightType"
-                            {...register('flightType')}>
-                            <option value={0} hidden>
-                              Select one
-                            </option>
-                            {flighTypes?.map(({ name = '', id = 0 }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors?.flightType?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {/* isActrive input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="isActive">
-                          Status
-                        </label>
-                        <div className="col-lg-6">
-                          <div className="form-check form-switch">
-                            <input
-                              className="form-check-input"
-                              type="checkbox"
-                              role="switch"
-                              id="isActive"
-                              {...register('isActive')}
-                            />
-                            <label
-                              className="form-check-label"
-                              htmlFor="isActive">
-                              Active
-                            </label>
-
-                            {errors && (
-                              <p className="text-danger m-0">
-                                {errors.isActive?.message}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-6">
-                      {/* valid from input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-validFrom">
-                          Valid From
-                          <small className="fs-12"> (Flight Date)</small>
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <DatePickerController
-                            id="val-validFrom"
-                            name={'validFrom'}
-                            control={control}
-                            readOnly={moment(
-                              couponSingleData?.validFrom
-                            ).isBefore(moment())}
-                            min={getCurrentDateTime()}
-                          />
-                        </div>
-                      </div>
-                      {/* Valid to date input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-validTo">
-                          Valid To
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <DatePickerController
-                            id="val-validTo"
-                            name={'validTo'}
-                            control={control}
-                            readOnly={moment(
-                              couponSingleData?.validTo
-                            ).isBefore(moment())}
-                            min={watch('validFrom') || getCurrentDateTime()}
-                          />
-                        </div>
-                      </div>
-                      {/* Activation start date input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-activationStart">
-                          Activation Start
-                          <small className="fs-12"> (Search Date)</small>
-                        </label>
-                        <div className="col-lg-6">
-                          <DatePickerController
-                            id="val-activationStart"
-                            name={'activationStart'}
-                            control={control}
-                            readOnly={moment(
-                              couponSingleData?.activationStart ??
-                                couponSingleData?.validFrom
-                            ).isBefore(moment())}
-                            min={getCurrentDateTime()}
-                            max={watch('validFrom')}
-                          />
-                        </div>
-                      </div>
-                      {/* Activation end date input */}
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-activationEnd">
-                          Activation End
-                        </label>
-                        <div className="col-lg-6">
-                          <DatePickerController
-                            id="val-activationEnd"
-                            name={'activationEnd'}
-                            control={control}
-                            readOnly={moment(
-                              couponSingleData?.activationEnd ??
-                                couponSingleData?.validTo
-                            ).isBefore(moment())}
-                            min={
-                              watch('activationStart') || getCurrentDateTime()
-                            }
-                            max={watch('validTo')}
-                          />
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-description">
-                          Description
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <textarea
-                            className="form-control"
-                            id="val-description"
-                            name="val-description"
-                            placeholder="Enter coupon description"
-                            {...register('description')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.description?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
                     <div>
                       <hr />
                     </div>
                     <div>
-                      <PaymentTable
+                      <PaymentFormTable
                         paymentMethodTypeData={paymentMethodOptions}
                         control={control}
                       />
@@ -565,7 +380,7 @@ const Coupon = () => {
                     </div>
 
                     <div className="col-xl-12">
-                      <div className="form-group mb-3  gap-2">
+                      <div className="form-group ps-2  gap-2">
                         <div className="ms-auto d-flex gap-1">
                           {!couponId ? (
                             <button
@@ -623,9 +438,7 @@ const Coupon = () => {
                 data={allCouponsData}
                 dataLoading={allCouponsLoading}
                 page={page}
-                setPage={setPage}
                 size={size}
-                setSize={setSize}
                 refetch={refetch}
                 couponId={couponId}
                 setCouponId={setCouponId}

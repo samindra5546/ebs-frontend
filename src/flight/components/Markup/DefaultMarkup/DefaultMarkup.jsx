@@ -3,21 +3,25 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
+import Swal from 'sweetalert2';
 import * as yup from 'yup';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import flightAPI from '../../../helpers/flightAPI';
 import mutationToaster from '../../../helpers/mutationToaster';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
-import DefaultMarkupTable from './DefaultMarkupTable';
 
 const DefaultMarkup = () => {
   const [markUpId, setMarkUpId] = useState('');
   const inputFormRef = useRef(null);
 
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useUrlPagination();
-  const [singleMarkUp, setSingleMarkUp] = useState({});
+  const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
   //getting suppliers
   const { data: { data: suppliers = [] } = {} } = useQuery(
@@ -29,7 +33,7 @@ const DefaultMarkup = () => {
 
   //getting all dfault mark up data
   const {
-    data: allMarkups = {},
+    data: { data: allMarkups = {} } = {},
     isLoading: allDefaultMarkUpLoading,
     refetch
   } = useQuery(
@@ -48,7 +52,7 @@ const DefaultMarkup = () => {
     }
   );
   //getting single dfault mark up data
-  const { refetch: singleRefetch } = useQuery(
+  const { data: { data: singleMarkup = {} } = {} } = useQuery(
     [`/api/DefaultMarkup/Get/${markUpId}`],
     {
       enabled: !!markUpId,
@@ -62,14 +66,14 @@ const DefaultMarkup = () => {
   );
 
   //.........getting Type data.........//data?.discountType
-  const { data: { data: type = [] } = {} } = useQuery([
+  const { data: { data: markupType = [] } = {} } = useQuery([
     '/api/CommonDropdown/DropdownForCalculationTypes'
   ]);
 
-  let typeData = type?.map((item = {}) => `${item?.id}`);
+  let typeData = markupType?.map((item = {}) => item?.id);
 
   //deault markup create validation schema
-  let suppliersData = suppliers?.map((item = {}) => `${item?.id}`);
+  let suppliersData = suppliers?.map((item = {}) => item?.id);
   const markup_create_schema = yup
     .object({
       markupType: yup
@@ -78,7 +82,7 @@ const DefaultMarkup = () => {
         .required(),
       markupValue: yup
         .string()
-        .test('isValue', 'Value type is not selected', (value, context) => {
+        .test('isValue', 'Please type markup value', (value, context) => {
           return !!context.parent.markupType;
         })
         .test(
@@ -108,7 +112,8 @@ const DefaultMarkup = () => {
           }
         ),
       supplierId: yup
-        .mixed()
+        .number()
+        .typeError('Please select supplier')
         .oneOf(suppliersData ?? [], 'Please select a supplier')
         .required()
     })
@@ -124,7 +129,6 @@ const DefaultMarkup = () => {
           setMarkUpId('');
           reset();
           refetch();
-          setSingleMarkUp(null);
         }
       }
     );
@@ -146,7 +150,7 @@ const DefaultMarkup = () => {
   );
 
   const setFormValues = (data) => {
-    clearErrors();
+    reset();
     setValue('supplierId', data?.supplierId);
     setValue('markupType', `${data?.markupType}`);
     setValue('markupValue', `${data?.markupValue}`);
@@ -156,11 +160,6 @@ const DefaultMarkup = () => {
       behavior: 'smooth',
       top: inputFormRef.current?.offsetTop
     });
-  };
-
-  // markup update handler
-  const defaultMarkUpUpdateHandler = (id) => {
-    setMarkUpId(id);
   };
 
   // submit mark up form
@@ -178,18 +177,108 @@ const DefaultMarkup = () => {
   };
 
   // markup submit form
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    setFocus,
-    reset,
-    clearErrors,
-    formState: { errors }
-  } = useForm({
+  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
     mode: 'all',
     resolver: yupResolver(markup_create_schema)
   });
+
+  // user Delete mutation
+  const { mutate: markupDeleteMutate } = useMutation(
+    () => flightAPI.delete(`/api/DefaultMarkUp/Delete/${markUpId}`),
+    {
+      enabled: !!markUpId,
+      onSuccess: (response) => {
+        Swal.fire('Deleted!', `${response.data.message}`, 'success');
+        refetch();
+        reset();
+        setMarkUpId('');
+      }
+    }
+  );
+  const markUpDeleteHandler = (id) => {
+    if (id) {
+      deleteConfirmation().then((result) => {
+        if (result.isConfirmed) {
+          setMarkUpId(id);
+          markupDeleteMutate();
+        }
+      });
+    }
+  };
+
+  const handleFormReset = () => {
+    reset();
+    setMarkUpId(null);
+  };
+
+  const formInputs = [
+    {
+      name: 'supplierId',
+      label: 'Supplier Name',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: suppliers
+      }
+    },
+    {
+      name: 'markupType',
+      required: true,
+      controller: SelectInputController,
+      inputProps: {
+        options: markupType
+      }
+    },
+    {
+      name: 'markupValue',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    }
+  ];
+
+  const tableColumns = [
+    {
+      field: 'id',
+      headerName: 'SL',
+      headerClasses: 'w-5 text-center',
+      bodyClasses: 'text-center fw-bold',
+      renderCell: ({ index }) => (page - 1) * size + (index + 1)
+    },
+    {
+      field: 'supplierName'
+    },
+    {
+      field: 'markupType',
+      renderCell: ({ value }) => {
+        return value === 'F' ? 'Flat' : 'Percentage';
+      }
+    },
+    {
+      field: 'markupValue'
+    },
+    {
+      field: 'action',
+      renderCell: ({ row }) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <button
+            onClick={() => setMarkUpId(row?.id)}
+            className="btn btn-primary shadow btn-xs sharp me-1"
+            disabled={markUpId === row?.id}>
+            <i className="fas fa-edit"></i>
+          </button>
+          <button
+            className="btn btn-danger shadow btn-xs sharp"
+            onClick={() => {
+              markUpDeleteHandler(row?.id);
+            }}>
+            <i className="fa fa-trash"></i>
+          </button>
+        </div>
+      )
+    }
+  ];
 
   return (
     <Fragment>
@@ -207,137 +296,18 @@ const DefaultMarkup = () => {
             <div className="card-body">
               <div className="form-validation">
                 <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row">
-                    <div className="col-xl-6">
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-supplierId">
-                          Supplier Name
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-supplierId"
-                            name="val-supplierId"
-                            defaultValue={singleMarkUp?.supplierId}
-                            {...register('supplierId')}>
-                            <option value={''} hidden>
-                              Please Select Supplier
-                            </option>
-                            {suppliers?.map(({ name, id }) => (
-                              <option value={id} key={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.supplierId?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-markUpType">
-                          Markup Type
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <select
-                            className="form-select"
-                            id="val-markUpType"
-                            name="val-markUpType"
-                            defaultValue={''}
-                            {...register('markupType')}>
-                            <option value={''} hidden>
-                              Please Select Markup Type
-                            </option>
-                            {type?.map(({ id, name }) => (
-                              <option key={id} value={id}>
-                                {name}
-                              </option>
-                            ))}
-                          </select>
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.markupType?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="form-group mb-3 row">
-                        <label
-                          className="col-lg-4 col-form-label"
-                          htmlFor="val-markUpType">
-                          Markup Value
-                          <span className="text-danger">&nbsp;*</span>
-                        </label>
-                        <div className="col-lg-6">
-                          <input
-                            ref={inputFormRef}
-                            type="number"
-                            className="form-control"
-                            id="val-markUpValue"
-                            name="val-markUpValue"
-                            placeholder="Enter markup value"
-                            step="any"
-                            {...register('markupValue')}
-                          />
-                          {errors && (
-                            <p className="text-danger m-0">
-                              {errors.markupValue?.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-xl-12">
-                      <div className="form-group mb-3 row gap-2">
-                        <div className="col-lg-10 ms-auto d-flex gap-1">
-                          {!markUpId ? (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={defaultMarkUpAddLoading}>
-                              {defaultMarkUpAddLoading ? `Saving...` : 'Save'}
-                            </button>
-                          ) : (
-                            <button
-                              type="submit"
-                              className="btn btn-primary"
-                              disabled={defaultMarkUpUpdateLoading}>
-                              {defaultMarkUpUpdateLoading
-                                ? 'Updating...'
-                                : 'Update'}
-                            </button>
-                          )}
-                          {markUpId && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                singleRefetch();
-                              }}
-                              className="btn btn-info">
-                              Reset
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              reset();
-                              setMarkUpId('');
-                            }}
-                            className="btn btn-danger">
-                            {markUpId ? 'Cancel' : 'Reset'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <SimpleFormBuilder
+                    control={control}
+                    formInputs={formInputs}
+                  />
+                  <SimpleFormActions
+                    onFormReset={handleFormReset}
+                    onUpdateReset={() => setFormValues(singleMarkup)}
+                    isUpdating={!!markUpId}
+                    isLoading={
+                      defaultMarkUpAddLoading || defaultMarkUpUpdateLoading
+                    }
+                  />
                 </form>
               </div>
             </div>
@@ -350,18 +320,15 @@ const DefaultMarkup = () => {
               <TableSearchBar />
             </div>
             <div className="card-body">
-              <DefaultMarkupTable
-                allMarkups={allMarkups}
-                allDefaultMarkUpLoading={allDefaultMarkUpLoading}
-                page={page}
-                setPage={setPage}
-                size={size}
-                setSize={setSize}
-                defaultMarkUpUpdateHandler={defaultMarkUpUpdateHandler}
-                refetch={refetch}
-                reset={reset}
-                markUpId={markUpId}
-                setMarkUpId={setMarkUpId}
+              <CustomTable
+                columns={tableColumns}
+                data={allMarkups?.data}
+                tableLoading={allDefaultMarkUpLoading}
+              />
+
+              <TablePagination
+                totalPages={allMarkups?.totalPages}
+                totalRecords={allMarkups?.totalRecords}
               />
             </div>
           </div>

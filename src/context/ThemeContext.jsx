@@ -10,6 +10,7 @@ import '@fontsource/roboto';
 // module imports
 import React, { createContext, useEffect, useReducer } from 'react';
 import { Slide, ToastContainer } from 'react-toastify';
+import { debounce } from '../utilities/helperUtils';
 import { dezThemeSet } from './ThemeDemo';
 
 export const ThemeContext = createContext();
@@ -297,7 +298,7 @@ const ThemeContextProvider = (props) => {
     body.setAttribute('data-header-position', 'fixed');
     body.setAttribute('data-container', 'wide');
     body.setAttribute('direction', 'ltr');
-    let resizeWindow = () => {
+    let resizeWindow = debounce(() => {
       //setWindowWidth(window.innerWidth);
       dispatch({ windowWidth: window.innerWidth });
       //setWindowHeight(window.innerHeight);
@@ -307,7 +308,7 @@ const ThemeContextProvider = (props) => {
         : window.innerWidth <= 768
           ? body.setAttribute('data-sidebar-style', 'overlay')
           : body.setAttribute('data-sidebar-style', 'full');
-    };
+    });
     resizeWindow();
     window.addEventListener('resize', resizeWindow);
     return () => window.removeEventListener('resize', resizeWindow);
