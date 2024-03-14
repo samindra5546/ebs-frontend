@@ -1,4 +1,4 @@
-export const PROD_FLIGHT_ADMIN_BASE_URL = 'http://18.138.20.165:6301';
+export const PROD_FLIGHT_ADMIN_BASE_URL = 'http://18.138.20.165:6001';
 export const PROD_COD_ADMIN_BASE_URL = 'http://18.138.20.165:6301';
 export const PROD_INSURANCE_ADMIN_BASE_URL = 'http://192.168.61.26:6302';
 export const PROD_GROUPFARE_ADMIN_BASE_URL = 'http://192.168.61.26:6303';

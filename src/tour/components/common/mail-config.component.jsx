@@ -43,7 +43,7 @@ const MailConfig = ({
       mailBody = data?.body?.replace('[Remarks]', '');
     }
     setValue(
-      'toMailAddress',
+      'toEmail',
       data?.toEmail?.map((mail) => ({ value: mail, label: mail }))
     );
     setValue(
@@ -102,7 +102,7 @@ const MailConfig = ({
                   <div className="col-xl-12">
                     <Controller
                       control={control}
-                      name="toMailAddress"
+                      name="toEmail"
                       defaultValue={[]}
                       render={({ field, fieldState: { error } }) => {
                         return (
@@ -280,4 +280,3 @@ const MailConfig = ({
 };
 
 export default MailConfig;
-
