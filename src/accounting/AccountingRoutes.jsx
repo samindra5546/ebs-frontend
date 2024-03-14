@@ -112,6 +112,9 @@ const CompaniesCommonGL = lazy(
 const CompaniesCommonGLCreate = lazy(
   () => import('./pages/ota-integration/CompaniesCommonGLCreate')
 );
+const VoucherParticularGLSubGLMapCreate = lazy(
+  () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
+);
 
 // reports
 const FinancialReport = lazy(() => import('./pages/reports/FinancialReport'));
@@ -299,6 +302,10 @@ const AccountingRoutes = [
   {
     path: `${SUPPLIER_W_PARENT_GL}/${CHEQUE_MODIFY_CREATE}`,
     element: <SupplierWiseParentGLCreate />
+  },
+  {
+    path: `${SUPPLIER_W_PARENT_GL}/Add`,
+    element: <VoucherParticularGLSubGLMapCreate />
   },
 
   // reports
