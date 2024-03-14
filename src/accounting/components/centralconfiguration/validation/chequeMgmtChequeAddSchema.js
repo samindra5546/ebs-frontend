@@ -6,5 +6,18 @@ const chequeMgmtChequeAddSchema = yup
   })
   .required();
 
+export const chequeUpdateSchema = yup
+  .object({
+    bankId: yup.string().required('Please Select A Bank'),
+    chequeType: yup.string().required('Please Select Cheque Type'),
+    bankBranchId: yup.string().required('Please Select A Branch'),
+    banKAccountId: yup.string().required('Please Select An Account'),
+    chequeNo: yup.string().trim().required('Cheque number is required'),
+    passDate: yup.string().trim().required('Cheque pass date is required'),
+    expireDate: yup.string().trim().required('Cheque expiry date is required'),
+    party: yup.string().trim().required('Party name is required')
+  })
+  .required();
+
 export default chequeMgmtChequeAddSchema;
 

@@ -1,11 +1,6 @@
 import axios from 'axios';
 import tokenInterceptorInjection from '../../utilities/tokenInterceptorInjection';
-
-const PROD_INSURANCE_ADMIN_BASE_URL = 'http://18.138.20.165:6002';
-
-export const INSURANCE_ADMIN_BASE_URL =
-  import.meta.env.VITE_INSURANCE_ADMIN_BASE_URL ??
-  PROD_INSURANCE_ADMIN_BASE_URL;
+import { INSURANCE_ADMIN_BASE_URL } from '../../constants/ServerEndpoints';
 
 const insuranceAPI = axios.create({ baseURL: INSURANCE_ADMIN_BASE_URL });
 

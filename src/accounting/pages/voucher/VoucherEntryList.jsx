@@ -5,20 +5,18 @@ import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 
 import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
 
-import { formatDatewithMonth, formatDatewithTime } from '../../../utilities/dateFormatter';
+import { formatDatewithMonth } from '../../../utilities/dateFormatter';
 import { API } from '../../api/endpoints';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonTable from '../../components/common/CommonTable';
-import CreateVoucherEntry from '../../components/voucher/voucherEntry/CreateVoucherEntry';
 import useExcelDownload from '../../hooks/use-download-excel';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import formatDate from '../../utils/formatDate';
 import { BsEye } from 'react-icons/bs';
 import CreateVoucherReviewPost from '../../components/voucher/voucherReview/CreateVoucherReviewPost';
 import { useNavigate } from 'react-router-dom';
-import { voucher_edit_route__path, voucher_entry_route__path, voucher_list_item_view_route__path, voucher_list_route__path } from '../../utilities/pathName';
+import { voucher_entry_route__path } from '../../utilities/pathName';
 import { notifyError, notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 import axiosErrorHandler from './../../../requisition/helpers/axiosErrorHandler';
 import { useUserContext } from '../../../context/UserProvider';
@@ -252,24 +250,25 @@ export default function VoucherEntryList() {
 
   const actionIcons = [
     {
-      icon: <BsEye color="white" size={16} />,
-      handler: (item) => handleView(item),
-      bgColor: 'btn-primary',
-      tooltip: 'View'
-    },
-    {
       icon: key === 'postedTab' ? null : <MdModeEditOutline color="white" size={16} />,
       handler: (item) => editHandler(item),
       bgColor: 'btn-primary',
       tooltip: 'View',
       isShow: (item) => {
         if (userData?.id === item?.createdBy) {
-          return {display: 'inline-block'}
+          return true
         }
 
-        return {display: 'none'};
+        return false;
       },
-    }
+    },
+    {
+      icon: <BsEye color="white" size={16} />,
+      handler: (item) => handleView(item),
+      bgColor: 'btn-primary',
+      tooltip: 'View',
+      isShow: () => true,
+    },
   ];
 
   

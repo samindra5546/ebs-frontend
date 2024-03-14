@@ -63,6 +63,7 @@ const CodInquiryCreation = () => {
           }
         ),
       journeyDate: validateDate().required('Journey date is required'),
+      returnDate: validateDate(),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers is required')
@@ -295,4 +296,3 @@ const CodInquiryCreation = () => {
 };
 
 export default CodInquiryCreation;
-

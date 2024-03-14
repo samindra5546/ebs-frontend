@@ -24,6 +24,7 @@ import { SearchLoader } from '../../../assets';
 import CommonInputFields from '../../common/CommonInputFields';
 import formatDate from '../../../utils/formatDate';
 import Loading from '../../common/Loading';
+import DatePicker from 'react-datepicker';
 
 export const CreateHoliday = ({ closebtn, refetch }) => {
   const [fiscalYearId, setFiscalId] = useState(''); // for fiscal year Id
@@ -125,7 +126,7 @@ export const CreateHoliday = ({ closebtn, refetch }) => {
   // For Initial FIscalYear Id Set ...
   useEffect(() => {
     setFiscalId(fiscaldata && fiscaldata?.data?.[0]?.id);
-    setValue('financialYearName', fiscaldata && fiscaldata?.data[0]?.id);
+    setValue('financialYearName', fiscaldata && fiscaldata?.data?.[0]?.id);
   }, [fiscaldata]);
 
   // For handle Add Row...

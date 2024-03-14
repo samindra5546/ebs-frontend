@@ -1,19 +1,20 @@
-import React from 'react';
-import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
 import { useQuery } from '@tanstack/react-query';
-import useFlightCreate from '../../../hooks/useFlightCreate';
-import { saveConfirmation } from '../../../helpers/swalConfirmations';
-import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
-import FilePickerController from '../../../../common/components/FormComponents/FilePickerController';
+import React from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
-import TextInputController from '../../../../common/components/FormComponents/TextInputController';
+import FilePickerController from '../../../../common/components/FormComponents/FilePickerController';
 import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
-import { convertToTitleCase } from '../../../../utilities/helperUtils';
-import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import TextInputController from '../../../../common/components/FormComponents/TextInputController';
+import { getCurrentDate } from '../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import { validateDate } from '../../../../utilities/validationUtils';
+import { saveConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightCreate from '../../../hooks/useFlightCreate';
 
 const PaymentReceivedDetails = ({
   serviceId = '',
@@ -59,7 +60,7 @@ const PaymentReceivedDetails = ({
         /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/,
         'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
       ),
-    paymentDate: yup.string().required('This is required')
+    paymentDate: validateDate().required('This is required')
   });
 
   // Hook Form Initalize
@@ -211,3 +212,4 @@ const PaymentReceivedDetails = ({
 };
 
 export default PaymentReceivedDetails;
+
