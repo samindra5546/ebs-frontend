@@ -60,7 +60,7 @@ const SupplierWiseParentGLCreate = () => {
       dataSet: [
         {
           voucherParticularId: '',
-          chartOfAccountId: '',
+          chartOfAccountId: 0,
           supplierId: 0,
           chartOfParentAccountId: ''
         }
@@ -75,8 +75,8 @@ const SupplierWiseParentGLCreate = () => {
 
   // Get particulars list
   const { data } = useGET(
-    API.VOUCHER_PARTICULAR_LIST +
-      `?PageNumber=1&PageSize=100&ParticularType=${ParticularType.Supplier}`
+    API.VOUCHER_TYPE_PARTICULAR_LIST +
+      `?ParticularType=${ParticularType.Supplier}&ServiceId=1&ServiceId=2&ServiceId=3&ServiceId=4&ServiceId=5&ServiceId=6&ServiceId=7&ServiceId=8&IsDistinctValue=true`
   );
 
   const getSelectedValueGlName = (obj, index, voucher) => {
@@ -84,7 +84,7 @@ const SupplierWiseParentGLCreate = () => {
     if (!obj) return;
     // setValue(`${index}.chartOfAccountId`, obj?.id);
     // setValue(`${index}.accountNo`, obj?.accountNo);
-    setValue(`${index}.voucherParticularId`, voucher?.id);
+    setValue(`${index}.voucherParticularId`, voucher?.voucherParticularId);
     setValue(`${index}.accName`, obj?.accName);
     setValue(`${index}.chartOfParentAccountId`, obj?.id);
     setValue(`${index}.supplierId`, 0);
@@ -164,7 +164,7 @@ const SupplierWiseParentGLCreate = () => {
                           {data?.data?.data &&
                             data?.data?.data?.map((item, index) => (
                               <tr key={item?.id}>
-                                <td className="px-3">{item.name}</td>
+                                <td className="px-3">{item.voucherParticularName}</td>
 
                                 <td className="px-3 pt-3">
                                   {/* <div className="position-relative"> */}
