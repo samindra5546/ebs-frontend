@@ -6,6 +6,7 @@ import { useLocation } from 'react-router-dom';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
 import {
+  CustomAdvanceSelect,
   CustomAmountInput,
   CustomInput,
   CustomSelect
@@ -228,6 +229,7 @@ const VisaBookingSetup = () => {
       setValue('inquiryNumber', undefined);
       setValue('dateOfInquiry', '');
       setValue('countryName', '');
+      setValue('preferredJourneyDate', '');
       setValue('contactName', '');
       setValue('phoneNumber', '');
       setValue('email', '');
@@ -487,20 +489,18 @@ const VisaBookingSetup = () => {
               <div className="card-body">
                 <div className="row justify-content-lg-between">
                   <div className="col-lg-6">
-                    <CustomSelect
+                    <CustomAdvanceSelect
                       control={control}
                       name="inquiryNumber"
                       label="Request ID"
                       placeholder="Select request ID"
                       options={inquiryData}
-                      handleSearch={handleSearchInquiry}
-                      handleBlur={handleInquiryBlur}
-                      conditions={{
-                        getOptionLabel: (option) => option?.inquiryNumber,
-                        getOptionValue: (option) => option?.inquiryNumber,
-                        isClearable: true
-                      }}
-                      handleChange={handleInquiryNumberChange}
+                      onSearch={handleSearchInquiry}
+                      onBlur={handleInquiryBlur}
+                      getOptionLabel={(option) => option?.inquiryNumber}
+                      getOptionValue={(option) => option?.inquiryNumber}
+                      onChange={handleInquiryNumberChange}
+                      isClearable
                       isRequired
                     />
                   </div>
@@ -933,3 +933,4 @@ const VisaBookingSetup = () => {
 };
 
 export default VisaBookingSetup;
+
