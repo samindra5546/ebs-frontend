@@ -7,11 +7,14 @@ import { toast } from 'react-toastify';
 import * as yup from 'yup';
 import DatePickerController from '../../../common/components/FormComponents/DatePickerController';
 import PhoneNumberInputController from '../../../common/components/FormComponents/PhoneNumberInputController';
+import { getCurrentDate } from '../../../utilities/dateFormatter';
 import { scrollToForm } from '../../../utilities/helperUtils';
-import { validateEmail } from '../../../utilities/validationUtils';
+import {
+  validateDate,
+  validateEmail
+} from '../../../utilities/validationUtils';
 import useCrmCreate from '../../hooks/useCrmCreate';
 import useCrmUpdate from '../../hooks/useCrmUpdate';
-import { getCurrentDate } from '../../../utilities/dateFormatter';
 
 const CRMLeadsCreateForm = () => {
   const [queryParams] = useSearchParams();
@@ -58,7 +61,7 @@ const CRMLeadsCreateForm = () => {
   const leadsSchema = yup.object().shape({
     firstName: yup.string().required('First name is required'),
     lastName: yup.string().required('Last name is required'),
-    dateOfBirth: yup.string().required('Birth date is required'),
+    dateOfBirth: validateDate().required('Birth date is required'),
     genderId: yup
       .number('Gender is required')
       .typeError('Gender is required')
@@ -416,3 +419,4 @@ const CRMLeadsCreateForm = () => {
 };
 
 export default CRMLeadsCreateForm;
+

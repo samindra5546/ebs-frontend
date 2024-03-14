@@ -7,10 +7,9 @@ import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toast
 import { API } from '../../../api/endpoints';
 import CommonTable from '../../../components/common/CommonTable';
 import usePost from '../../../hooks/use-post.hook';
-import formatDate from '../../../utils/formatDate';
 import CommonInputFields from '../../common/CommonInputFields';
 import { formatDatewithMonth } from '../../../../utilities/dateFormatter';
-import ViewAttachment from '../ViewAttachment';
+import PreviewFiles from '../../ui/PreviewFiles';
 function CreateVoucherReviewPost({
   closebtn,
   voucherInfo,
@@ -132,13 +131,9 @@ function CreateVoucherReviewPost({
               <CommonTable
                 headings={headingsVoucherDetails}
                 data={voucherDetails}
-                // isLoading={Isloading}
-                // actionIcons={actionIcons}
                 page={0}
                 disablePagination={true}
                 size={0}
-                // setSize={setSize}
-                // refetch={Rfetech}
               >
                 <tr>
                   <td colSpan="2"></td>
@@ -154,7 +149,7 @@ function CreateVoucherReviewPost({
             </>
           </fieldset>
 
-          <ViewAttachment files={attachmentFiles}/>
+          <PreviewFiles hideDeleteBtn={true} files={attachmentFiles}/>
 
           {tabKey === 'unpostedTab' && (createById !== userData?.id) && (
             <form onSubmit={handleSubmit(_handleSubmit)}>
@@ -181,43 +176,15 @@ function CreateVoucherReviewPost({
                       rules={{ required: true }}
                     />
                   </div>
-                  {/* <div className="col">
-                <CommonInputFields
-                  label={'Reviewed By'}
-                  errors={errors}
-                  type={'text'}
-                  name={'reviewedBy'}
-                  control={control}
-                />
-                <CommonInputFields
-                  label={'Review Date'}
-                  errors={errors}
-                  type={'date'}
-                  placeholder={'Enter Date'}
-                  name={'reviewDate'}
-                  control={control}
-                />
-                <div
-                  className="d-flex gap-3"
-                  style={{ marginLeft: '35%', padding: '10px' }}
-                >
-                  <Button variant="primary">Add to review</Button>
-                  <Button variant="info">Review List</Button>
-                </div>
-              </div> */}
                 </div>
               </fieldset>
 
               <div
                 className="d-flex justify-content-center  gap-3"
                 style={{ padding: '10px' }}>
-                {/* <Button variant="info" onClick={_handlePostTransaction}>
-                Post
-              </Button> */}
                 <Button
                   variant="warning"
                   type="submit"
-                  // onClick={_handleSentReview}
                 >
                   Sent Review
                 </Button>
@@ -225,9 +192,6 @@ function CreateVoucherReviewPost({
                   variant="danger"
                   onClick={() => {
                     reset();
-                    // setPostDate([])
-                    // setVoucherDetails([])
-                    // setVoucherInfo({})
                   }}>
                   Clear
                 </Button>

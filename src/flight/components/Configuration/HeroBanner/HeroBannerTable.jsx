@@ -15,7 +15,8 @@ const HeroBannerTable = ({
   reset,
   size,
   page,
-  id
+  id,
+  setHeroBannerId: setParentHeroBannerId
 }) => {
   const [heroBannerId, setHeroBannerId] = useState('');
 
@@ -26,6 +27,7 @@ const HeroBannerTable = ({
       Swal.fire('Deleted!', `${response.data.message}`, 'success');
       refetch();
       reset();
+      setParentHeroBannerId('');
     }
   });
 
