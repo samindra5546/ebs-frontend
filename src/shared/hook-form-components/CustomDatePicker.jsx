@@ -88,7 +88,7 @@ const CustomDatePicker = ({
   showTimeInput = false,
   placeholder = '',
   size = 'medium',
-  format = 'dd MMM, yyyy',
+  format = 'DD-MM-YYYY',
   position = '4/8', // 4 columns for label & 8 columns for field
   separator = 'between',
   ...otherProps
@@ -211,7 +211,7 @@ const CustomDatePicker = ({
                   }
                   endDate={!isRangePicker ? null : generateDateVal(value?.[1])}
                   onChange={(date) => handleChange(date, onChange)}
-                  value={value}
+                  value={value && moment(value)?.format(format)}
                   {...otherProps}
                 />
 
