@@ -41,7 +41,9 @@ function PackageImageTable({
 
   return (
     <div>
-      <h3>{sectionTitle ? sectionTitle : 'Package Image Upload'}</h3>
+      <h3 className="px-2">
+        {sectionTitle ? sectionTitle : 'Package Image Upload'}
+      </h3>
       <hr />
       {fields?.map((item, index) => {
         return (
