@@ -6,13 +6,20 @@ import { Button } from 'react-bootstrap';
 import { FORM_TEXTS } from '../../utils/formText';
 import SearchModal from '../../components/common/SearchModal';
 import useGET from '../../hooks/use-get.hook';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
+import Select from 'react-select';
 import { API } from '../../api/endpoints';
 import { allowOnlyIntegerNumber } from '../../utils/commonFunc';
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { useNavigate } from 'react-router-dom';
+import {
+  notifyWarning,
+  notifySuccess
+} from '../../../flight/components/SharedLayouts/Toaster';
+import usePost from '../../hooks/use-post.hook';
+// import ReactSelectInputController from '../../../common/components/FormComponents/ReactSelectInputController';
 
 const ServiceTable = ({
   serviceData,
@@ -22,7 +29,10 @@ const ServiceTable = ({
   setValue,
   setShowModal,
   setCurParentGLCodeName,
-  isParticularLoading
+  isParticularLoading,
+  isParentGl,
+  currentTab,
+  setSupplier
 }) => {
   if (!serviceData || serviceData.length === 0)
     return isParticularLoading ? (
@@ -64,8 +74,64 @@ const ServiceTable = ({
           <td
             className="px-3 text-xl"
             style={{ paddingTop: index === 0 ? '10px' : '0px' }}>
-            <h5>Service: {serviceName}</h5>
+            {currentTab === FLIGHT_TAB_NAME ? (
+              <h5>Supplier:</h5>
+            ) : (
+              <h5>Service: {serviceName}</h5>
+            )}
           </td>
+
+          {currentTab === FLIGHT_TAB_NAME && (
+            <td
+              className="px-3 text-xl"
+              style={{ paddingTop: index === 0 ? '10px' : '0px' }}>
+              <div className="mb-3">
+                {/* <ReactSelectInputController
+                  control={control}
+                  name={`${index}.supplierId`}
+                  options={
+                    MockSupplier?.map((item) => ({
+                      id: item.id,
+                      name: item.name
+                    })) ?? []
+                  }
+                /> */}
+
+                <Controller
+                  control={control}
+                  name="supplierID"
+                  defaultValue={null}
+                  render={({ field: { onChange, value, ref } }) => {
+                    const selectedOpn = MockSupplier?.find(
+                      (e) => value === e?.id
+                    );
+
+                    return (
+                      <Select
+                        inputRef={ref}
+                        inputId="val-supplierID"
+                        options={MockSupplier}
+                        getOptionLabel={(option) => option?.name}
+                        getOptionValue={(option) => option?.id}
+                        onChange={(e) => {
+                          onChange(e.id);
+                          setSupplier(e.id);
+                        }}
+                        value={selectedOpn ?? null}
+                        classNamePrefix="select"
+                        placeholder="Select Supplier"
+                        style={{
+                          lineHeight: '35px',
+                          color: '#7e7e7e',
+                          paddingLeft: ' 15px'
+                        }}
+                      />
+                    );
+                  }}
+                />
+              </div>
+            </td>
+          )}
         </tr>
 
         {_parentServiceListLength > 0 &&
@@ -73,9 +139,9 @@ const ServiceTable = ({
             <tr key={i}>
               <td className="px-3">
                 <input
-                  {...register(`${index}.${i}.particularId`)}
+                  {...register(`${index}.${i}.voucherParticularId`)}
                   type="hidden"
-                  value={serviceData?.[i]?.voucherParticularCode}
+                  value={serviceData?.[i]?.voucherParticularId}
                 />
                 {item}
               </td>
@@ -85,15 +151,42 @@ const ServiceTable = ({
                   <CommonInputFields
                     errors={errors}
                     type={'autocomplete'}
-                    placeholder={'Enter GL Code'}
+                    placeholder={
+                      isParentGl ? 'Enter GL Code' : 'Enter Sub GL Code'
+                    }
                     name={`${index}.${i}.accParent`}
                     control={control}
                     asyncOptionsUrl={
-                      API.ChartOfParentAccountGetByGLCodeAndTypeId +
-                      `?isActive=true&glCode=`
+                      (isParentGl
+                        ? API.ChartOfParentAccountGetByGLCodeAndTypeId
+                        : API.GlCode) + `?isActive=true&glCode=`
                     }
                     getSelectedValue={(data) => {
-                      setValue(`${index}.${i}.accParent`, data?.accountNo);
+                      // console.log(data);
+
+                      if (isParentGl) {
+                        // setValue(`${index}.voucherParticularId`, voucher?.voucherParticularId);
+                        setValue(`${index}.${i}.accName`, data?.accName);
+                        setValue(
+                          `${index}.${i}.chartOfParentAccountId`,
+                          data?.id
+                        );
+                        setValue(`${index}.${i}.supplierId`, 0);
+                        setValue(`${index}.${i}.isDefault`, true);
+                      } else {
+                        //   setValue(`${index}.${i}.accParent`, data?.accountNo);
+
+                        setValue(`${index}.${i}.chartOfAccountId`, data?.id);
+                        // setValue(`${index}.accountNo`, obj?.accountNo);
+                        // setValue(`${index}.voucherParticularId`, voucher?.voucherParticularId);
+                        setValue(`${index}.${i}.accName`, data?.accName);
+                        setValue(
+                          `${index}.${i}.chartOfParentAccountId`,
+                          data?.chartOfParentAccountId
+                        );
+                        setValue(`${index}.${i}.supplierId`, 0);
+                        setValue(`${index}.${i}.isDefault`, true);
+                      }
                     }}
                     onKeyPress={allowOnlyIntegerNumber}
                     inputDisable={true}
@@ -121,8 +214,34 @@ const ServiceTable = ({
                   type={'text'}
                   name={`${index}.${i}.accName`}
                   control={control}
-                  placeholder={'Enter GL Name'}
+                  placeholder={isParentGl ? 'GL Name' : 'Sub GL Name'}
+                  disabled
                 />
+              </td>
+
+              <td className="px-3">
+                <CommonInputFields
+                  errors={errors}
+                  type={'dropdown'}
+                  name={`${index}.${i}.isDefault`}
+                  control={control}
+                  dataLabel="name"
+                  dataValue="value"
+                  options={isDefaultOptions}
+                  placeholder="Select One"
+                  // {...register(`${index}.${i}.isDefault`)}
+                />
+                {/* <div className='mt-0'>
+                  <select
+                    name={`${index}.${i}.isDefault`}
+                    className="form-select"
+                    onChange={(e) => {
+                      setValue(`${index}.${i}.isDefault`, e.target.value);
+                    }}>
+                    <option value={true}>Yes</option>
+                    <option value={false}>No</option>
+                  </select>
+                </div> */}
               </td>
             </tr>
           ))}
@@ -154,6 +273,16 @@ const ParticularType = {
   NonSupplier: 3
 };
 
+const isDefaultOptions = [
+  { name: 'Yes', value: true },
+  { name: 'No', value: false }
+];
+
+const MockSupplier = [
+  { name: 'Samindra', id: 1 },
+  { name: 'Nabil', id: 2 }
+];
+
 // service id
 const FLIGHT_SERVICE_ID = 'ServiceId=1';
 const OTHER_SERVICE_ID =
@@ -163,6 +292,7 @@ const VoucherParticularGLSubGLMapCreate = () => {
   const navigate = useNavigate();
   const { COMP_COM_GL, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
+  const [selectedSupplierID, setSelectedSupplierID] = useState(0);
   const [showModal, setShowModal] = useState(false);
   const [curParentGLCodeName, setCurParentGLCodeName] = useState('');
   const [currentTab, setCurrentTab] = useState(COMMON_TAB_NAME);
@@ -201,6 +331,7 @@ const VoucherParticularGLSubGLMapCreate = () => {
 
   const toggleServiceIdTab = (tabId) => {
     reset();
+    setSelectedSupplierID(0);
     setCurrentTab(tabId);
 
     switch (tabId) {
@@ -225,8 +356,68 @@ const VoucherParticularGLSubGLMapCreate = () => {
     }
   };
 
+  const filterAndTransformData = (inputData) => {
+    const filteredData = [];
+
+    inputData.forEach((obj) => {
+      // Check if voucherParticularId is not empty and other keys are defined
+      if (
+        obj.voucherParticularId !== '' &&
+        Object.values(obj).every(
+          (value, index) =>
+            index === 0 || (value !== undefined && value !== null)
+        )
+      ) {
+        const parsedVoucherParticularId = parseInt(obj.voucherParticularId);
+
+        // Check if all values except voucherParticularId are not 0
+        const allValuesNotZero = Object.values(obj)
+          .slice(1)
+          .some((value) => value !== 0);
+
+        // If all values except voucherParticularId are not 0, create a new object
+        if (allValuesNotZero) {
+          const filteredObj = {
+            voucherParticularId: parsedVoucherParticularId,
+            chartOfAccountId: obj.chartOfAccountId || 0,
+            supplierId: selectedSupplierID || 0,
+            chartOfParentAccountId: obj.chartOfParentAccountId || 0,
+            isDefault: obj.isDefault === 'false' ? false : true
+          };
+
+          // Add the filtered object to the filteredData array
+          filteredData.push(filteredObj);
+        }
+      }
+    });
+
+    // Return the filtered array
+    return filteredData;
+  };
+
+  function resetFormHandler() {
+    setSelectedSupplierID(0);
+    reset();
+  }
+
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    resetFormHandler();
+    navigate(-1);
+  };
+
+  //Create Mapping
+  const addEndPint = API.ADD_VOUCHER_PARTICULAR_GL_MAP_API;
+  const { mutate, isLoading } = usePost(addEndPint, onSuccess);
+
   function onSubmit(data) {
-    console.log(data);
+    const dataArray = Object.values(data).flat();
+    let toSubmit = filterAndTransformData(dataArray);
+
+    if (toSubmit.length === 0) {
+      notifyWarning('Can not submit empty data!');
+      return;
+    } else mutate(toSubmit);
   }
 
   function getItemFromParentGlTable(data) {
@@ -235,10 +426,6 @@ const VoucherParticularGLSubGLMapCreate = () => {
 
   function handleCloseModal() {
     setShowModal(false);
-  }
-
-  function resetFormHandler() {
-    reset();
   }
 
   // styles
@@ -361,6 +548,9 @@ const VoucherParticularGLSubGLMapCreate = () => {
                                 </th>
                               </>
                             )}
+                            <th className="table-primary p-2 text-white">
+                              Is Default
+                            </th>
                           </tr>
                         </thead>
 
@@ -374,19 +564,27 @@ const VoucherParticularGLSubGLMapCreate = () => {
                             setShowModal={setShowModal}
                             setCurParentGLCodeName={setCurParentGLCodeName}
                             isParticularLoading={ParticularLoading}
+                            isParentGl={currentTab === SUPPLIER_TAB_NAME}
+                            currentTab={currentTab}
+                            setSupplier={setSelectedSupplierID}
                           />
                         </tbody>
                       </table>
                     </div>
 
                     <div className="d-flex align-items-center justify-content-center pt-5 gap-3">
-                      <Button type="submit" variant="primary" className="mt-2">
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        className="mt-2"
+                        disabled={isLoading}>
                         {FORM_TEXTS.SUBMIT}
                       </Button>
                       <button
                         type="button"
                         className="btn btn-danger mt-2"
-                        onClick={resetFormHandler}>
+                        onClick={resetFormHandler}
+                        disabled={isLoading}>
                         {FORM_TEXTS.CLEAR}
                       </button>
                     </div>
