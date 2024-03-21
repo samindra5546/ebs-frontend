@@ -19,6 +19,8 @@ const DatabaseAuditLogs = () => {
     [`/api/AuditLog/GetAll?PageNumber=${page}&PageSize=${size}&${searchQuery}`],
     {
       enabled: Boolean(searchQuery),
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
       onSuccess: () => {
         setActiveAccordionTabs([]);
       }
