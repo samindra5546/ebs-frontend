@@ -187,7 +187,9 @@ const Organization = () => {
           </h4>
         </div>
         <div className="card-body">
-          <form onSubmit={handleSubmit(handleFormSubmit)}>
+          <form
+            onSubmit={handleSubmit(handleFormSubmit)}
+            id="organization-form">
             <SimpleFormBuilder control={control} formInputs={formInputs} />
             <SimpleFormActions
               onFormReset={handleFormReset}

@@ -1,12 +1,9 @@
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation } from '@tanstack/react-query';
 import React, { Fragment, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import flightAPI from '../../../flight/helpers/flightAPI';
-import mutationToaster from '../../../flight/helpers/mutationToaster';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
+import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
 import useFlightCreate from '../../../flight/hooks/useFlightCreate';
 
 // change password form schema

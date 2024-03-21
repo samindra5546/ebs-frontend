@@ -1,5 +1,5 @@
 import moment from 'moment';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { FaEye } from 'react-icons/fa';
 import { MdFileDownload } from 'react-icons/md';
 import * as yup from 'yup';
@@ -26,7 +26,10 @@ const ReportFilter = ({
       .required('From date is required')
       .test('minToday', 'From date can not greter than today', (value) => {
         return moment(value).isSameOrBefore(moment(), 'day');
-      }),
+      })
+      .transform((value) =>
+        moment(value).format('YYYY-MM-DDTHH:mm:ss').concat('Z')
+      ),
     toDate: yup
       .string()
       .required('To date is required')
@@ -38,10 +41,20 @@ const ReportFilter = ({
           return moment(value).isSameOrAfter(moment(schema?.parent?.fromDate));
         }
       )
+      .transform((value) =>
+        moment(value).format('YYYY-MM-DDTHH:mm:ss').concat('Z')
+      )
   });
 
-  const { control, handleSubmit, reset, setValue } =
-    useValidatedForm(filter_schema);
+  const defaultValues = {
+    fromDate: moment().format('YYYY-MM-DDT00:00:00').concat('Z'),
+    toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z')
+  };
+
+  const { control, handleSubmit, reset } = useValidatedForm(
+    filter_schema,
+    defaultValues
+  );
 
   const onFormSubmit = (data, e) => {
     const submitter = e?.nativeEvent?.submitter;
@@ -64,23 +77,11 @@ const ReportFilter = ({
     setApiUrl(searchQuery);
     setPage(1);
   };
-  const defaultValues = {
-    fromDate: moment().format('YYYY-MM-DD 00:00'),
-    toDate: moment().format('YYYY-MM-DD 23:59')
-  };
 
   const onFormReset = () => {
     reset({ ...defaultValues });
     setApiUrl('');
   };
-
-  useEffect(() => {
-    if (typeof defaultValues === 'object') {
-      Object.entries(defaultValues)?.map(([key, value]) => {
-        setValue(key, value);
-      });
-    }
-  }, []);
 
   return (
     <div>

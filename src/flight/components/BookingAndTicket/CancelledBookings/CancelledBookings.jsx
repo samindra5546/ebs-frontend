@@ -2,16 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import React, { Fragment } from 'react';
 import { AiFillEye } from 'react-icons/ai';
 import { Link } from 'react-router-dom';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import {
   dateFormatter,
   timeFormatter
 } from '../../../../utilities/dateFormatter';
 import CustomTable from '../../Common/TableComponents/CustomTable';
+import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
-import ReactPagination from '../../SharedLayouts/ReactPagination';
 import { notifyError } from '../../SharedLayouts/Toaster';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 
 const columns = [
   {
@@ -161,7 +161,7 @@ const columns = [
 ];
 
 const CancelledBookings = () => {
-  const { page, size, searchParam, setPage, setSize } = useUrlPagination();
+  const { page, size, searchParam } = useUrlPagination();
 
   // get all tickets data
   const { data: allTickets, isLoading: allTicketsLoading } = useQuery(
@@ -193,28 +193,10 @@ const CancelledBookings = () => {
               columns={columns}
             />
 
-            {!!allTickets?.data?.data && (
-              <div className="d-flex gap-2 justify-content-between align-items-center">
-                <div>
-                  <select
-                    value={size}
-                    name="page"
-                    id="page"
-                    className="form-select"
-                    onChange={(e) => setSize(e.target.value)}>
-                    <option value={10}>10</option>
-                    <option value={20}>20</option>
-                    <option value={50}>50</option>
-                    <option value={100}>100</option>
-                  </select>
-                </div>
-                <ReactPagination
-                  currentPage={page}
-                  setCurrentPage={setPage}
-                  totalPages={allTickets?.data?.totalPages}
-                />
-              </div>
-            )}
+            <TablePagination
+              totalPages={allTickets?.data?.totalPages}
+              totalRecords={allTickets?.data?.totalRecords}
+            />
           </div>
         </div>
       </div>
