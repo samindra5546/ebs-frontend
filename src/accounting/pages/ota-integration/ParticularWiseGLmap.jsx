@@ -6,7 +6,10 @@ import { useNavigate } from 'react-router-dom';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
 import CommonTable from '../../components/common/CommonTable';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+import {
+  notifySuccess,
+  notifyWarning
+} from '../../../flight/components/SharedLayouts/Toaster';
 import { useForm, Controller } from 'react-hook-form';
 import Select from 'react-select';
 import CommonInputFields from '../../components/common/CommonInputFields';
@@ -21,10 +24,12 @@ import styles from '../chequeManagement/common.module.css';
 
 const ParticularWiseGLmap = () => {
   const navigate = useNavigate();
-  const { PARTICULAR_W_GL_MAP, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
+  const { PARTICULAR_W_GL_MAP, INTEGRATION_TITLE_TXT } =
+    BREADCRUMB_TEXT.otaIntegration;
 
-  // const [editableItem, setEditableItem] = useState({});
-  const [searchLayout, setSearchLayout] = useState(false);
+  // const [editableItem, setEditableItem] = useState();
+  // const [searchLayout, setSearchLayout] = useState(false);
+  const [isMapped, setIsMapped] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [isUpdating, setIsUpdating] = useState(false);
   const [page, setPage] = useState(1);
@@ -49,12 +54,18 @@ const ParticularWiseGLmap = () => {
   };
 
   const getSelectedValueGlName = (obj) => {
-    // console.log(obj);
     if (!obj) return;
 
-    // setValue(`chartOfAccountId`, obj?.id);
-    setValue(`accName`, obj?.accName);
+    // code === 1 ? console.log('parent') : console.log('child');
+    // console.log(obj);
+
+    setValue(`parentAccName`, obj?.accName);
     setValue(`chartOfParentAccountId`, obj?.id);
+
+    //reset COA
+    setValue(`chartOfAccountId`, 0);
+    setValue(`accName`, '');
+    setValue(`accountNo`, '');
 
     // {
     //   "id": 0,
@@ -65,16 +76,38 @@ const ParticularWiseGLmap = () => {
     // }
   };
 
+  const getSelectedValueSubGlName = (obj) => {
+    if (!obj) return;
+    // console.log(obj);
+
+    setValue(`chartOfAccountId`, obj?.id);
+    setValue(`accName`, obj?.accName);
+
+    //update parent COA
+    setValue(`parentAccountNo`, obj?.accParent);
+    setValue(`parentAccName`, obj?.accParentName);
+    setValue(`chartOfParentAccountId`, obj?.chartOfParentAccountId);
+  };
+
   const handleEdit = (data) => {
-    console.log(data);
+    // console.log(data);
+
+    data?.chartOfAccountId && data?.chartOfParentAccountId
+      ? setIsMapped(true)
+      : setIsMapped(false);
 
     setValue(`id`, data?.id);
     setValue(`voucherParticularId`, data?.voucherParticularId);
-    // setValue(`accName`, data?.accName);
     setValue(`particularName`, data?.particularName);
-    // setValue(`accountNo`, data?.accountNo);
-    setValue(`accName`, data?.parentAccName);
-    setValue(`accountNo`, data?.parentAccountNo);
+
+    setValue(`chartOfAccountId`, data?.chartOfAccountId);
+    setValue(`chartOfParentAccountId`, data?.chartOfParentAccountId);
+
+    setValue(`accName`, data?.accName);
+    setValue(`accountNo`, data?.accountNo);
+
+    setValue(`parentAccName`, data?.parentAccName);
+    setValue(`parentAccountNo`, data?.parentAccountNo);
 
     // setEditableItem(data);
     setIsUpdating(true);
@@ -82,7 +115,8 @@ const ParticularWiseGLmap = () => {
 
   const modalClose = () => {
     setIsUpdating(false);
-    // setEditableItem({});
+    setIsMapped(false);
+    // setEditableItem();
   };
 
   const onSuccess = (message) => {
@@ -103,10 +137,15 @@ const ParticularWiseGLmap = () => {
   const { mutate } = useDelete(deleteEndpoint, onSuccess);
 
   const onSubmit = (data) => {
-    console.log(data);
-    // if (isUpdating) {
-    //   UpdateMapping(data);
-    // }
+    // console.log(data);
+    // modalClose();
+    if (isUpdating) {
+      if (isMapped) {
+        data?.chartOfAccountId && data?.chartOfParentAccountId
+          ? UpdateMapping(data)
+          : notifyWarning('Both Gl and Sub Gl should be selected');
+      } else UpdateMapping(data);
+    }
   };
 
   const handleDelete = (item) => {
@@ -159,7 +198,10 @@ const ParticularWiseGLmap = () => {
 
   return (
     <>
-      <PageTitle motherMenu={INTEGRATION_TITLE_TXT} activeMenu={PARTICULAR_W_GL_MAP} />
+      <PageTitle
+        motherMenu={INTEGRATION_TITLE_TXT}
+        activeMenu={PARTICULAR_W_GL_MAP}
+      />
 
       <div className="row">
         <div className="col-lg-12">
@@ -203,8 +245,55 @@ const ParticularWiseGLmap = () => {
 
                   <form onSubmit={handleSubmit(onSubmit)}>
                     <>
-                      <div className="form-group mb-2 row">
-                        <div className="form-group mt-3">
+                      <div className="form-group mb-2">
+                        <div className="my-3 col-lg-12">
+                          <div className="row">
+                            <label
+                              htmlFor="val-supplierId"
+                              className="col-4 fs-5 form-label">
+                              Supplier
+                            </label>
+
+                            <div className="col-8">
+                              <Controller
+                                control={control}
+                                name="supplierId"
+                                defaultValue={null}
+                                render={({
+                                  field: { onChange, value, ref }
+                                }) => {
+                                  const selectedOpn = MockSupplier?.find(
+                                    (e) => value === e?.id
+                                  );
+
+                                  return (
+                                    <Select
+                                      inputRef={ref}
+                                      inputId="val-supplierId"
+                                      options={MockSupplier}
+                                      getOptionLabel={(option) => option?.name}
+                                      getOptionValue={(option) => option?.id}
+                                      onChange={(e) => {
+                                        onChange(e.id);
+                                        // setSupplier(e.id);
+                                      }}
+                                      value={selectedOpn ?? null}
+                                      classNamePrefix="select"
+                                      placeholder="Select Supplier"
+                                      style={{
+                                        lineHeight: '35px',
+                                        color: '#7e7e7e',
+                                        paddingLeft: ' 15px'
+                                      }}
+                                    />
+                                  );
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="col-lg-12 mt-3">
                           <CommonInputFields
                             errors={errors}
                             type={'text'}
@@ -215,11 +304,11 @@ const ParticularWiseGLmap = () => {
                           />
                         </div>
 
-                        <div className="col-lg-12 mt-4">
+                        <div className="col-lg-12 mt-3">
                           <CommonInputFields
                             errors={errors}
                             type={'autocomplete'}
-                            name={`accountNo`}
+                            name={`parentAccountNo`}
                             asyncOptionsUrl={
                               API.ChartOfParentAccountGetByGLCodeAndTypeId +
                               '?isActive=true&glCode='
@@ -231,22 +320,22 @@ const ParticularWiseGLmap = () => {
                             getSelectedValue={(obj) =>
                               getSelectedValueGlName(obj)
                             }
-                            label={'Parent Account Number'}
+                            label={'GL Number'}
                           />
                         </div>
 
-                        <div className="col-lg-12 mt-2">
+                        <div className="col-lg-12 mt-3">
                           <CommonInputFields
                             errors={errors}
                             type={'text'}
-                            name={`accName`}
+                            name={`parentAccName`}
                             control={control}
-                            label={'Parent Account Name'}
+                            label={'GL Name'}
                             disabled
                           />
                         </div>
 
-                        <div className="col-lg-12 mt-2">
+                        <div className="col-lg-12 mt-3">
                           <CommonInputFields
                             errors={errors}
                             type={'autocomplete'}
@@ -259,73 +348,38 @@ const ParticularWiseGLmap = () => {
                             control={control}
                             // inputDisable={true}
                             getSelectedValue={(obj) =>
-                              getSelectedValueGlName(obj)
+                              getSelectedValueSubGlName(obj)
                             }
                             label={'Sub GL Number'}
                           />
                         </div>
 
-                        <div className="col-lg-12 mt-4">
+                        <div className="col-lg-12 mt-3">
                           <CommonInputFields
                             errors={errors}
                             type={'text'}
                             name={`accName`}
                             control={control}
-                            label={'Sub GL Number Name'}
+                            label={'Sub GL Name'}
                             disabled
-                          />
-                        </div>
-
-                        <div className="col-lg-12 mt-3">
-                          <Controller
-                            control={control}
-                            name="supplierId"
-                            defaultValue={null}
-                            render={({ field: { onChange, value, ref } }) => {
-                              const selectedOpn = MockSupplier?.find(
-                                (e) => value === e?.id
-                              );
-
-                              return (
-                                <Select
-                                  inputRef={ref}
-                                  inputId="val-supplierId"
-                                  options={MockSupplier}
-                                  getOptionLabel={(option) => option?.name}
-                                  getOptionValue={(option) => option?.id}
-                                  onChange={(e) => {
-                                    onChange(e.id);
-                                    // setSupplier(e.id);
-                                  }}
-                                  value={selectedOpn ?? null}
-                                  classNamePrefix="select"
-                                  placeholder="Select Supplier"
-                                  style={{
-                                    lineHeight: '35px',
-                                    color: '#7e7e7e',
-                                    paddingLeft: ' 15px'
-                                  }}
-                                />
-                              );
-                            }}
                           />
                         </div>
                       </div>
 
                       <div className="d-flex justify-content-end gap-3 mt-4">
-                        <button
+                        {/* <button
                           type="button"
                           className="btn btn-danger"
                           onClick={reset}
                           disabled={updateInProgress}>
                           Reset
-                        </button>
+                        </button> */}
 
                         <button
                           type="submit"
                           className="btn btn-primary"
                           disabled={updateInProgress}>
-                          Save
+                          Update
                         </button>
                       </div>
                     </>{' '}
