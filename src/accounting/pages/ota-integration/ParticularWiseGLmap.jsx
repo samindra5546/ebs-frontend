@@ -21,7 +21,7 @@ import styles from '../chequeManagement/common.module.css';
 
 const ParticularWiseGLmap = () => {
   const navigate = useNavigate();
-  const { COMP_COM_GL, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
+  const { PARTICULAR_W_GL_MAP, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
   // const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
@@ -45,8 +45,7 @@ const ParticularWiseGLmap = () => {
   } = useForm({ defaultValues: { supplierId: 0 } });
 
   const handleAddBtn = () => {
-    navigate(`Add`);
-    // navigate(`create`);
+    navigate(`create`);
   };
 
   const getSelectedValueGlName = (obj) => {
@@ -160,13 +159,13 @@ const ParticularWiseGLmap = () => {
 
   return (
     <>
-      <PageTitle motherMenu={INTEGRATION_TITLE_TXT} activeMenu={COMP_COM_GL} />
+      <PageTitle motherMenu={INTEGRATION_TITLE_TXT} activeMenu={PARTICULAR_W_GL_MAP} />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Supplierwise Voucher Particular With GL Map'}
+              title={'Particular wise GL Map List'}
               disabledFilter
               handleAdd={handleAddBtn}
               enableExport={false}

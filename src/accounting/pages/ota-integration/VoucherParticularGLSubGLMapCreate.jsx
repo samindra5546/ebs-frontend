@@ -290,7 +290,7 @@ const OTHER_SERVICE_ID =
 
 const VoucherParticularGLSubGLMapCreate = () => {
   const navigate = useNavigate();
-  const { COMP_COM_GL, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
+  const { PARTICULAR_W_GL_MAP, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
   const [selectedSupplierID, setSelectedSupplierID] = useState(0);
   const [showModal, setShowModal] = useState(false);
@@ -485,7 +485,7 @@ const VoucherParticularGLSubGLMapCreate = () => {
     <>
       <PageTitle
         motherMenu={`${INTEGRATION_TITLE_TXT}`}
-        activeMenu={COMP_COM_GL}
+        activeMenu={PARTICULAR_W_GL_MAP}
         isBack
         subMenus={['Create']}
       />
@@ -494,7 +494,7 @@ const VoucherParticularGLSubGLMapCreate = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Supplierwise Particular With GL Map'}
+              title={'Particular Wise GL Map'}
               disabledFilter
               disabledAdd
               enableExport={false}
