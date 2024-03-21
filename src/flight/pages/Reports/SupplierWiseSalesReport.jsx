@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import moment from 'moment';
-import React, { Fragment, useEffect } from 'react';
+import React, { Fragment } from 'react';
 import { Table } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
@@ -67,24 +67,17 @@ const SupplierWiseSalesReport = () => {
       .min(yup.ref('fromDate'), 'To date must be greater than from date')
   });
 
-  //  Hook form for  validation  and  form  handling //
-  const { handleSubmit, reset, control, watch, setValue } = useForm({
-    mode: 'all',
-    resolver: yupResolver(filter_schema)
-  });
-
   const defaultValues = {
-    fromDate: moment().format('YYYY-MM-DD 00:00'),
-    toDate: moment().format('YYYY-MM-DD 23:59')
+    fromDate: moment().format('YYYY-MM-DDT00:00:00').concat('Z'),
+    toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z')
   };
 
-  useEffect(() => {
-    if (typeof defaultValues === 'object') {
-      Object.entries(defaultValues)?.map(([key, value]) => {
-        setValue(key, value);
-      });
-    }
-  }, []);
+  //  Hook form for  validation  and  form  handling //
+  const { handleSubmit, reset, control, watch } = useForm({
+    mode: 'all',
+    resolver: yupResolver(filter_schema),
+    defaultValues: defaultValues
+  });
 
   //onSubmit
   const onSubmit = (data, e) => {
