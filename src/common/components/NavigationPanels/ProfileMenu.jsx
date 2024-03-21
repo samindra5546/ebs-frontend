@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
 import React from 'react';
 import { Dropdown } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
+import { AUTH_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
 import { useUserContext } from '../../../context/UserProvider';
-import flightAPI from '../../../flight/helpers/flightAPI';
 import {
   clearLocalStorage,
   getAccessToken,
@@ -18,8 +19,8 @@ const ProfileMenu = () => {
 
   const { mutate: logoutMutation } = useMutation(
     ({ refreshToken, accessToken }) =>
-      flightAPI.post(
-        '/api/Login/user-logout',
+      axios.post(
+        `${AUTH_ADMIN_BASE_URL}/api/Login/user-logout`,
         { refreshToken },
         {
           headers: {
