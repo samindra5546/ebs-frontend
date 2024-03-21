@@ -21,7 +21,7 @@ import {
   VOUCHER_PARTICULAR,
   VOUCHER_TYPE_PARTICULAR,
   COMP_COMM_GL,
-  SUPPLIER_W_PARENT_GL
+  PARTICULAR_W_GL_MAP
 } from '../accounting/utilities/pathName';
 
 /**
@@ -100,18 +100,22 @@ const VoucherTypeParticularMap = lazy(
 const VoucherTypeParticularMapCreate = lazy(
   () => import('./pages/ota-integration/VoucherTypeParticularMapCreate')
 );
-const SupplierWiseParentGL = lazy(
-  () => import('./pages/ota-integration/SupplierWiseParentGL')
+const ParticularWiseGLmap = lazy(
+  () => import('./pages/ota-integration/ParticularWiseGLmap')
 );
-const SupplierWiseParentGLCreate = lazy(
-  () => import('./pages/ota-integration/SupplierWiseParentGLCreate')
+const VoucherParticularGLSubGLMapCreate = lazy(
+  () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
 );
+// const SupplierWiseParentGLCreate = lazy(
+//   () => import('./pages/ota-integration/SupplierWiseParentGLCreate')
+// );
 const CompaniesCommonGL = lazy(
   () => import('./pages/ota-integration/CompaniesCommonGL')
 );
 const CompaniesCommonGLCreate = lazy(
   () => import('./pages/ota-integration/CompaniesCommonGLCreate')
 );
+
 
 // reports
 const FinancialReport = lazy(() => import('./pages/reports/FinancialReport'));
@@ -293,12 +297,12 @@ const AccountingRoutes = [
     element: <CompaniesCommonGLCreate />
   },
   {
-    path: SUPPLIER_W_PARENT_GL,
-    element: <SupplierWiseParentGL />
+    path: PARTICULAR_W_GL_MAP,
+    element: <ParticularWiseGLmap />
   },
   {
-    path: `${SUPPLIER_W_PARENT_GL}/${CHEQUE_MODIFY_CREATE}`,
-    element: <SupplierWiseParentGLCreate />
+    path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
+    element: <VoucherParticularGLSubGLMapCreate />
   },
 
   // reports
