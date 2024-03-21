@@ -22,6 +22,8 @@ const TransactionLogs = () => {
     },
     {
       enabled: Boolean(searchQuery),
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
       onSuccess: () => {
         setActiveAccordionTabs([]);
       }
