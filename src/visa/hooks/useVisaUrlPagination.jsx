@@ -5,6 +5,8 @@ const useVisaUrlPagination = () => {
   const [queryParams, setQueryParams] = useSearchParams();
   const page = parseInt(queryParams.get('page')) || 1;
   const size = parseInt(queryParams.get('size')) || 10;
+  const total = parseInt(queryParams.get('total') || 0);
+
   const searchParam = queryParams.get('search') || '';
   const fromDate = queryParams.get('FromDate')
     ? queryParams.get('FromDate')
@@ -58,17 +60,45 @@ const useVisaUrlPagination = () => {
     });
   };
 
+  /**
+   {
+   pageNumber: 0,
+   pageSize: 10,
+   totalPages: 0,
+   totalElements: 0
+   }
+   */
+
+  const setPagination = (data) => {
+    if (!data) return;
+
+    setQueryParams((params) => {
+      if (data?.pageNumber) {
+        params.set('page', data?.pageNumber);
+      }
+      if (data?.pageSize) {
+        params.set('size', data?.pageSize);
+      }
+      if (data?.totalElements !== undefined) {
+        params.set('total', data?.totalElements);
+      }
+      return params;
+    });
+  };
+
   return {
     page,
     size,
     searchParam,
     fromDate,
     toDate,
+    total,
     setFromDate,
     setToDate,
     setPage,
     setSize,
     setSearch,
+    setPagination,
     rollbackPageByRecords
   };
 };

@@ -7,7 +7,7 @@ export const visaQueryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
-      refetchOnMount: false,
+      refetchOnMount: true,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       queryFn: visaBackEnd
@@ -22,7 +22,9 @@ export const useVisaQuery = (
   queryParam = {}
 ) => {
   return useQuery(
-    [queryKey],
+    Array.isArray(queryKey)
+      ? [...queryKey, apiEndPoint]
+      : [queryKey, apiEndPoint],
     async () => {
       const { data } = await visaBackEnd.get(apiEndPoint, {
         params: queryParam
@@ -36,32 +38,66 @@ export const useVisaQuery = (
   );
 };
 
-
 export const useVisaPost = (apiEndPoint, options = {}, config) =>
   useMutation(
     (payload) =>
-    visaMutationToaster(visaBackEnd.post(apiEndPoint, payload, config)),
-    { ...options }
+      options?.isDisableToaster
+        ? visaBackEnd.post(apiEndPoint, payload, config)
+        : visaMutationToaster(visaBackEnd.post(apiEndPoint, payload, config)),
+    {
+      ...options,
+      onSuccess: (res) => {
+        visaQueryClient.invalidateQueries(apiEndPoint);
+        return options?.onSuccess(res);
+      }
+    }
   );
 
 export const useVisaPut = (apiEndPoint, options, config = {}) =>
   useMutation(
-    (payload) => visaMutationToaster(visaBackEnd.put(apiEndPoint, payload, config)),
-    { ...options }
+    (payload) =>
+      visaMutationToaster(visaBackEnd.put(apiEndPoint, payload, config)),
+    {
+      ...options,
+      onSuccess: (res) => {
+        visaQueryClient.invalidateQueries({
+          queryKey: apiEndPoint,
+          exact: false
+        });
+        return options?.onSuccess(res);
+      }
+    }
   );
 
 export const useVisaPatch = (apiEndPoint, options, config = {}) =>
   useMutation(
     (payload) =>
-    visaMutationToaster(visaBackEnd.patch(apiEndPoint, payload, config)),
-    { ...options }
+      visaMutationToaster(visaBackEnd.patch(apiEndPoint, payload, config)),
+    {
+      ...options,
+      onSuccess: (res) => {
+        visaQueryClient.invalidateQueries({
+          queryKey: apiEndPoint,
+          exact: false
+        });
+        return options?.onSuccess(res);
+      }
+    }
   );
 
 export const useVisaDelete = (apiEndPoint, options, config = {}) =>
   useMutation(
-    (id) => visaMutationToaster(visaBackEnd.delete(`${apiEndPoint}/${id}`, config)),
+    (id) =>
+      visaMutationToaster(visaBackEnd.delete(`${apiEndPoint}/${id}`, config)),
     {
-      ...options
+      ...options,
+      onSuccess: (res) => {
+        visaQueryClient.invalidateQueries({
+          queryKey: apiEndPoint,
+          exact: false
+        });
+        return options?.onSuccess(res);
+      }
     }
   );
 

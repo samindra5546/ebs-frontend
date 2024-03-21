@@ -1,26 +1,31 @@
-import {
-  useTourPatch,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import { dateFormatter } from '../../../utilities/dateFormatter';
 import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import {
-  BookingAction,
-  DeclineAction,
-  EditAction,
-  MailAction,
-  ResponseAction
-} from '../common/CustomTourTableActions';
-import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import TourPageTitle from '../common/TourPageTitle';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
-import cancelConfirmation from '../../tour-utils/swal/cancel-confirmation';
 import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
 import { PACKAGE_BOOKING } from '../../constants/constants';
+import MailConfig from '../common/mail-config.component';
+import * as yup from 'yup';
+import { Button } from 'react-bootstrap';
+import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
+import { actionableStatusMapping } from '../common/CommonTypes';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import { cancelConfirmation } from '../../../shared/utils/swal';
+import {
+  DeclineAction,
+  EditAction,
+  MailAction
+} from '../../../shared/components/table/CustomTableActions';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 const BookedPackageListComponent = () => {
   const navigate = useNavigate();
@@ -28,44 +33,362 @@ const BookedPackageListComponent = () => {
 
   const columnHelper = createColumnHelper();
 
-  const [tourPackageInquiryId, setTourPackageInquiryId] = useState(null);
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
-  const [queryState, setQueryState] = useState(0);
   const [showModal, setShowModal] = useState(false);
+  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [bookingId, setBookingId] = useState('');
   const [email, setEmail] = useState('');
+  const [searchParam, setSearchParam] = useState({});
+  const [isSearchOn, setIsSearchOn] = useState(false);
+  const [isDateSelected, setIsDateSelected] = useState(false);
+  const [bookingDateSelected, setBookingDateSelected] = useState(false);
+  const [inquiryDateSelected, setInquiryDateSelected] = useState(false);
+  const {
+    page: page,
+    size: size,
+    setPage,
+    setSize,
+    setPagination
+  } = useUrlPagination();
 
-  const handleRadioChange = () => {
-    setHajjUmrahPackage((state) => !state);
+  const [searchState, setSearchState] = useState({
+    inquiryId: '',
+    bookingNumber: '',
+    name: '',
+    mobile: '',
+    package: '',
+    location: '',
+    bookingStatus: '',
+    paymentStatus: ''
+  });
+
+  const { data: inquiryNumbers } = useGetQuery(
+    [searchState?.inquiryId, hajjUmrahPackage],
+    `tourInquiries/inquiryNumbers/dropDown`,
+    { enabled: isSearchModalOpen },
+    {
+      inquiryNumber: searchState?.inquiryId,
+      inquiryType: null,
+      isHajjUmrah: hajjUmrahPackage
+    }
+  );
+
+  const bookingStatuses = [
+    {
+      value: 1,
+      label: 'Pending'
+    },
+    {
+      value: 2,
+      label: 'Confirmed'
+    },
+    {
+      value: 3,
+      label: 'Cancelled'
+    }
+  ];
+
+  const paymentStatuses = [
+    {
+      value: 1,
+      label: 'Unpaid'
+    },
+    {
+      value: 2,
+      label: 'Partially Paid'
+    },
+    {
+      value: 3,
+      label: 'Fully Paid'
+    }
+  ];
+
+  const { data: bookingNumbers } = useGetQuery(
+    [searchState?.bookingNumber, hajjUmrahPackage],
+    `tourBookings/bookingNumber/dropDown`,
+    { enabled: isSearchModalOpen },
+    { bookingNumber: searchState?.bookingNumber, isHajjUmrah: hajjUmrahPackage }
+  );
+
+  const { data: locations } = useGetQuery(
+    [searchState?.location, hajjUmrahPackage],
+    `tourBookings/location/dropDown`,
+    {
+      enabled: isSearchModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
+    { inquiryLocation: searchState?.location, isHajjUmrah: hajjUmrahPackage }
+  );
+
+  const { data: names } = useGetQuery(
+    [searchState?.name, hajjUmrahPackage],
+    `tourBookings/customerName/dropDown`,
+    {
+      enabled: isSearchModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
+    { customerName: searchState?.name, isHajjUmrah: hajjUmrahPackage }
+  );
+
+  const { data: mobileNumbers } = useGetQuery(
+    [searchState?.mobile, hajjUmrahPackage],
+    `tourBookings/mobile/dropDown`,
+    {
+      enabled: isSearchModalOpen,
+      select: (res) => res.map((item) => ({ label: item, value: item }))
+    },
+    {
+      mobileNumber: searchState?.mobile,
+      isHajjUmrah: hajjUmrahPackage
+    }
+  );
+
+  const { data: packageNames } = useGetQuery(
+    [searchState?.package, hajjUmrahPackage],
+    `tourPackages/packageNames/DropDown`,
+    { enabled: isSearchModalOpen },
+    {
+      packageName: searchState?.package,
+      isHajjUmrah: hajjUmrahPackage
+    }
+  );
+
+  const advanceSearchSchema = yup
+    .object({
+      inquiryNumber: yup.array().of(yup.object()).optional().nullable(),
+      bookingNumber: yup.array().of(yup.object()).optional().nullable(),
+      location: yup.array().of(yup.object()).optional().nullable(),
+      mobile: yup.array().of(yup.object()).optional().nullable(),
+      name: yup.array().of(yup.object()).optional().nullable(),
+      package: yup.array().of(yup.object()).optional().nullable(),
+      bookingStatus: yup.array().of(yup.object()).optional().nullable(),
+      paymentStatus: yup.array().of(yup.object()).optional().nullable(),
+      fromDate: yup.string().nullable().optional(),
+      toDate: yup.string().optional().nullable()
+    })
+    .test({
+      test: function (values, schema) {
+        const nonNullFields = Object.values(values).filter((value) => {
+          return (
+            value !== null &&
+            value !== undefined &&
+            Array.isArray(value) &&
+            value.length !== 0
+          );
+        });
+        if (isDateSelected && (!values.fromDate || !values.toDate)) {
+          return schema.createError({
+            path: 'date',
+            message: 'Date must be selected when date type is specified'
+          });
+        } else if (values.fromDate && !values.toDate) {
+          return schema.createError({
+            path: 'toDate',
+            message: `'To Date' cannot be blank when 'From Date' is set`
+          });
+        } else if (values.toDate && !values.fromDate) {
+          if (!values.fromDate) {
+            return schema.createError({
+              path: 'fromDate',
+              message: `'From Date' cannot be blank when 'To Date' is set`
+            });
+          }
+        } else if (values.fromDate && values.toDate) {
+          let fromDate = new Date(values.fromDate);
+          let toDate = new Date(values.toDate);
+          if (fromDate > toDate) {
+            return schema.createError({
+              path: 'fromDate',
+              message: `'From Date' cannot be larger than 'To Date'`
+            });
+          }
+        } else if (nonNullFields.length === 0) {
+          return schema.createError({
+            path: 'search',
+            message: 'At least one field must be filled'
+          });
+        }
+        return true;
+      }
+    });
+
+  const advanceSearchDefault = {
+    inquiryNumber: null,
+    location: null,
+    mobile: null,
+    name: null,
+    package: null,
+    status: null,
+    isDateSelected: false,
+    fromDate: null,
+    toDate: null,
+    bookingStatus: null,
+    paymentStatus: null
+  };
+  const defaultParam = {
+    isAllNull: true,
+    inquiryNumber: null,
+    location: null,
+    mobile: null,
+    name: null,
+    package: null,
+    status: null,
+    startInquiryDate: null,
+    endInquiryDate: null,
+    startBookingDate: null,
+    endBookingDate: null,
+    bookingStatus: null,
+    paymentStatus: null
   };
 
-  useEffect(() => {
-    setQueryState((state) => state + 1);
-  }, [hajjUmrahPackage]);
+  const {
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors }
+  } = useHookForm({
+    schema: advanceSearchSchema,
+    defaultValues: advanceSearchDefault
+  });
+
+  const resetForm = () => {
+    setIsDateSelected(false);
+    setBookingDateSelected(false);
+    setInquiryDateSelected(false);
+    reset(advanceSearchDefault);
+    setPage(1);
+    setSize(10);
+    setIsSearchOn(false);
+  };
 
   const {
+    mutate,
     data: bookedPackages,
-    isLoading: bookedPackagesLoading,
-    refetch: bookedPackageRefetch
-  } = useTourQuery(
-    ['packageQueryManual', queryState],
-    `/tourBookings?pageNumber=${1}&pageSize=${1000}&isHajjUmrahPackage=${hajjUmrahPackage}`
+    isLoading: bookedPackagesLoading
+  } = usePostMutation(
+    `/tourBookings/search`,
+    {
+      isDisableToaster: true,
+      onSuccess: (data) => {
+        const response = data?.data;
+        if (response) {
+          const { content, ...rest } = response;
+          setPagination(rest);
+          if (isSearchOn) {
+            setIsSearchModalOpen(false);
+          }
+        }
+      }
+    },
+    {
+      params: {
+        isHajjUmrah: hajjUmrahPackage,
+        page,
+        size
+      }
+    }
   );
+  const onSubmit = (data) => {
+    const params = {};
+    data?.bookingNumber && data?.bookingNumber?.length > 0
+      ? (params.bookingId = data?.bookingNumber?.map((item) => item?.id))
+      : (params.bookingId = null);
+    data?.inquiryNumber && data?.inquiryNumber?.length > 0
+      ? (params.inquiryId = data?.inquiryNumber?.map((item) => item?.id))
+      : (params.inquiryId = null);
+    data?.location && data?.location?.length > 0
+      ? (params.inquiryLocation = data?.location?.map((item) => item?.value))
+      : (params.inquiryLocation = null);
+    data?.mobile && data?.mobile?.length > 0
+      ? (params.mobileNumber = data?.mobile?.map((item) => item?.value))
+      : (params.mobileNumber = null);
+    data?.name && data?.name?.length > 0
+      ? (params.name = data?.name?.map((item) => item?.value))
+      : (params.name = null);
+    data?.package && data?.package?.length > 0
+      ? (params.packageId = data?.package?.map((item) => item?.id))
+      : (params.packageId = null);
+    data?.bookingStatus && data?.bookingStatus?.length > 0
+      ? (params.bookingStatus = data?.bookingStatus?.map((item) => item?.value))
+      : (params.bookingStatus = null);
+    data?.paymentStatus && data?.paymentStatus?.length > 0
+      ? (params.paymentStatus = data?.paymentStatus?.map((item) => item?.value))
+      : (params.paymentStatus = null);
+    if (isDateSelected) {
+      if (inquiryDateSelected) {
+        data?.fromDate
+          ? (params.startInquiryDate = new Date(data?.fromDate).toISOString())
+          : (params.startInquiryDate = null);
+        data?.toDate
+          ? (params.endInquiryDate = new Date(data?.toDate).toISOString())
+          : (params.endInquiryDate = null);
+        params.startBookingDate = null;
+        params.endBookingDate = null;
+      } else {
+        data?.fromDate
+          ? (params.startBookingDate = new Date(data?.fromDate).toISOString())
+          : (params.startBookingDate = null);
+        data?.toDate
+          ? (params.endBookingDate = new Date(data?.toDate).toISOString())
+          : (params.endBookingDate = null);
+        params.startInquiryDate = null;
+        params.endInquiryDate = null;
+      }
+    }
+    // mutate(searchParam);
+    setIsSearchOn(true);
+    setSearchParam(params);
+    setPage(1);
+    setSize(10);
+    mutate(params);
+  };
+
+  const refetchBookingList = () => {
+    isSearchOn ? mutate(searchParam) : mutate(defaultParam);
+  };
+  useEffect(() => {
+    refetchBookingList();
+  }, [page, size, isSearchOn, hajjUmrahPackage]);
+
+  const [showCancellationMailModal, setShowCancellationMailModal] =
+    useState(false);
+  const [shouldGetCancellationEmail, setShouldGetCancellationEmail] =
+    useState(false);
+
+  const { data: mailData } = useGetQuery(
+    ['tour-booking-cancellation-mail-data', bookingId],
+    `/email/getEmailData?id=${bookingId}&area=BOOKING_CANCELLED`,
+    {
+      enabled: shouldGetCancellationEmail
+    }
+  );
+  const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
+    onSuccess: () => {
+      setShouldGetCancellationEmail(false);
+    }
+  });
+
+  const handleRadioChange = (value) => {
+    setHajjUmrahPackage(value);
+    resetForm();
+  };
 
   // decline mutate
   const {
     mutate: bookingPackageCancelMutate,
     isLoading: bookedPackageDeclineLoading
-  } = useTourPut(`tourBookings/cancel`, {
+  } = usePutMutation(`tourBookings/cancel`, {
     onSuccess: () => {
+      setShouldGetCancellationEmail(true);
       Swal.fire(
         'Declined!',
         `Tour Package Inquiry has been declined.`,
         'success'
       );
-      bookedPackageRefetch();
+      refetchBookingList();
     }
   });
+
   const bookedPackageDeclineHandler = (bookedPackageId) => {
     if (bookedPackageId) {
       cancelConfirmation().then((result) => {
@@ -75,6 +398,7 @@ const BookedPackageListComponent = () => {
             cancellationRemarks: result?.value
           };
           bookingPackageCancelMutate(data);
+          setShowCancellationMailModal(true);
         }
       });
     }
@@ -90,14 +414,16 @@ const BookedPackageListComponent = () => {
   const tourPackageInquiryActionFn = (row) => {
     return bookedPackageDeclineLoading ? (
       <Loader roleDeleteLoading />
-    ) : (
+    ) : Object.keys(actionableStatusMapping)?.includes(
+        row.original?.bookingStatus
+      ) ? (
       <>
         <div className="d-flex gap-1 justify-content-center">
           <EditAction
             onCLick={() =>
               navigate(PACKAGE_BOOKING, {
                 state: {
-                  // inquiryId: row?.original?.inquiryId,
+                  inquiryId: row?.original?.inquiryId,
                   bookingId: row?.original?.id,
                   path: 'booked-package'
                 }
@@ -109,12 +435,13 @@ const BookedPackageListComponent = () => {
           />
           <DeclineAction
             onCLick={() => {
+              setBookingId(row?.original?.id);
               bookedPackageDeclineHandler(row?.original.id);
             }}
           />
         </div>
       </>
-    );
+    ) : null;
   };
 
   const BookedPackageColumns = [
@@ -123,11 +450,15 @@ const BookedPackageListComponent = () => {
     }),
     columnHelper.accessor('personalInfo', {
       header: () => <span>Personal Info</span>,
-
+      accessorFn: (row) => `${row?.name} ${row?.email}`,
       cell: ({ row }) => {
         return (
           <div className="d-flex flex-column">
-            <span className="class-for-name">{row.original.name}</span>
+            <span
+              className="class-for-name text-break"
+              style={{ whiteSpace: 'pre-line' }}>
+              {row.original.name}
+            </span>
             <span
               className="class-for-description"
               style={{ color: '#999999' }}>
@@ -210,26 +541,11 @@ const BookedPackageListComponent = () => {
       header: () => <span>Due Amount</span>
     }),
     columnHelper.accessor('paymentStatus', {
-      header: () => <span>Status</span>
+      header: () => <span>Payment Status</span>
     }),
-
-    // columnHelper.accessor('tagDescription', {
-    //   header: () => <span>Description</span>,
-    //   cell: (p) => (
-    //     <>
-    //       <div className="text-break" style={{ whiteSpace: 'pre-line' }}>
-    //         {p.getValue()}
-    //       </div>
-    //     </>
-    //   )
-    // }),
-    // cell: (row) => (
-    //   <td>
-    //     <span>{row.name}</span> <br />
-    //     <span style={{ color: '#999999' }}>{row.email}</span>
-    //   </td>
-    // )
-    // accessorFn: durationColumn
+    columnHelper.accessor('bookingStatus', {
+      header: () => <span>Booking Status</span>
+    }),
 
     columnHelper.accessor('id', {
       header: () => <span>Action</span>,
@@ -239,7 +555,7 @@ const BookedPackageListComponent = () => {
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={`Booked Package Inquiry`}
         motherMenu="Dashboard"
         pageContent={`Booked Package Inquiry`}
@@ -248,17 +564,25 @@ const BookedPackageListComponent = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-body">
-              <div className="mb-2">
+              <div className="mb-2 ">
+                <div></div>
                 <input
                   id="tour"
                   className="mt-2"
                   type="radio"
                   name="isHajjOrUmrah"
                   value={false}
-                  onChange={handleRadioChange}
+                  onClick={() => {
+                    if (hajjUmrahPackage) {
+                      handleRadioChange(false);
+                    }
+                  }}
                   defaultChecked={!state}
-                  // checked={!hajjUmrahPackage}
-                  style={{ height: '20px', width: '20px' }}
+                  style={{
+                    height: '20px',
+                    width: '20px',
+                    ...(hajjUmrahPackage ? { cursor: 'pointer' } : null)
+                  }}
                 />
                 <label htmlFor="tour" className="ms-2 me-3">
                   <span style={{ fontSize: '18px' }}>Tour Package</span>
@@ -270,12 +594,19 @@ const BookedPackageListComponent = () => {
                   type="radio"
                   name="isHajjOrUmrah"
                   value={true}
-                  onChange={handleRadioChange}
+                  onClick={() => {
+                    if (!hajjUmrahPackage) {
+                      handleRadioChange(true);
+                    }
+                  }}
                   defaultChecked={!!state}
-                  // checked={hajjUmrahPackage}
-                  style={{ height: '20px', width: '20px' }}
+                  style={{
+                    height: '20px',
+                    width: '20px',
+                    ...(!hajjUmrahPackage ? { cursor: 'pointer' } : null)
+                  }}
                 />
-                <label htmlFor="hajj" className="ms-2">
+                <label htmlFor="hajj" className="ms-2 ">
                   <span style={{ fontSize: '18px' }}>Hajj Package</span>
                 </label>
               </div>
@@ -283,11 +614,46 @@ const BookedPackageListComponent = () => {
           </div>
         </div>
       </div>
+      <div className="d-flex justify-content-end mb-4">
+        <Button
+          variant="outline-secondary"
+          type="button"
+          onClick={() => setIsSearchModalOpen(true)}>
+          <i className="fa fa-filter"></i>
+        </Button>
+      </div>
       <div>
-        <CustomTourTableClient
+        <CustomTable
+          isLoading={bookedPackagesLoading}
           columns={BookedPackageColumns}
-          data={bookedPackages?.content}
+          data={bookedPackages?.data?.content}
           title="Booked Package List"
+          serverPagination
+        />
+
+        <AdvanceSearchBookingComponent
+          isModalOpen={isSearchModalOpen}
+          setIsModalOpen={setIsSearchModalOpen}
+          setSearchState={setSearchState}
+          isHajj={hajjUmrahPackage}
+          setIsDateSelected={setIsDateSelected}
+          inquiryDateSelected={inquiryDateSelected}
+          setInquiryDateSelected={setInquiryDateSelected}
+          bookingDateSelected={bookingDateSelected}
+          setBookingDateSelected={setBookingDateSelected}
+          packageNames={packageNames}
+          inquiryNumbers={inquiryNumbers}
+          bookingNumbers={bookingNumbers}
+          inquiryLocations={locations}
+          customerNames={names}
+          contactNumbers={mobileNumbers}
+          bookingStatuses={bookingStatuses}
+          paymentStatuses={paymentStatuses}
+          control={control}
+          resetForm={resetForm}
+          handleSubmit={handleSubmit}
+          onSubmit={onSubmit}
+          errors={errors}
         />
       </div>
 
@@ -297,6 +663,19 @@ const BookedPackageListComponent = () => {
           email={email}
           setShow={setShowModal}
           show={showModal}
+        />
+      )}
+
+      {showCancellationMailModal && (
+        <MailConfig
+          mailData={mailData}
+          showModal={showCancellationMailModal}
+          // setShowModal={setShowCancellationMailModal}
+          onSubmit={(formData) => sendMailMutate(formData)}
+          onClose={() => {
+            setShowCancellationMailModal(false);
+            setShouldGetCancellationEmail(false);
+          }}
         />
       )}
     </Fragment>

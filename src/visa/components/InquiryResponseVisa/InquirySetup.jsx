@@ -1,37 +1,45 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import moment from 'moment';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import 'react-datepicker/dist/react-datepicker.css';
-import { Controller, useForm } from 'react-hook-form';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Controller } from 'react-hook-form';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import { useLocation } from 'react-router-dom';
 import Select from 'react-select';
 import * as yup from 'yup';
-import InquiryHistoryList from './InquiryHistoryList';
-import useTourUrlPagination from '../../../tour/hooks/useTourUrlPagination';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-import formatDate from '../../../tour/components/common/dateFormatter';
-import { useVisaPost, useVisaQuery } from '../../visa-api/visaQueryClient';
+import { dateFormatter } from '../../../utilities/dateFormatter';
+import CustomDatePicker from '../../../shared/hook-form-components/CustomDatePicker';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
+import InquiryHistoryListComponent from './InquiryHistoryListComponent';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import PageTitle from '../../../shared/components/Pagetitle';
+import CustomInput from '../../../shared/hook-form-components/CustomInput';
 
 const InquirySetup = () => {
   const typeaheadRef = useRef(null);
-  const navigate = useNavigate();
   const [selectedInquiryId, setSelectedInquiryId] = useState(null);
   const [selectedInquiryNumber, setSelectedInquiryNumber] = useState(null);
   const [urlPath, setUrlPath] = useState('');
   const [inquiryNumber, setInquiryNumber] = useState('');
   const [isClosed, setIsClosed] = useState(false);
+  const [latestResponseRow, setLatestResponseRow] = useState('');
   const inputFormRef = useRef(null);
+  const [selectedInquiryHistory, setSelectedInquiryHistory] = useState({});
 
   //getting the state value from general inquiry list
   const location = useLocation();
-  const stateData = location?.state;
-  const serializedFunction = stateData?.function;
 
   useEffect(() => {
-    setSelectedInquiryId(stateData?.selectedData);
-    setSelectedInquiryNumber(stateData?.selectedinquiryNumber);
-    setValue('visaServiceInquiryId', stateData?.selectedData);
-    setUrlPath(stateData?.path);
+    const stateData = location?.state;
+    if (stateData) {
+      setSelectedInquiryId(stateData?.selectedData);
+      setSelectedInquiryNumber(stateData?.selectedinquiryNumber);
+      setValue('visaServiceInquiryId', stateData?.selectedData);
+      setUrlPath(stateData?.path);
+    }
   }, []);
 
   //STYLE
@@ -50,21 +58,29 @@ const InquirySetup = () => {
   };
 
   //pagination
-  const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useTourUrlPagination();
+  const { page, size } = useUrlPagination();
 
   //location create schema
   const inquiryResponseSchema = yup
     .object({
-      responseText: yup
-        .string('Please enter a valid response text')
-        .trim()
-        .required('Response Text is required.'),
-      nextReminderDate: yup
-        .date()
-        .min(new Date(), 'Next Reminder Date has to be upcoming days')
+      responseText: yup.string().trim().required('Response Text is required.'),
+      nextReminderDate: yup.date().when('inquiryStatus', {
+        is: 2 || '2',
+        then: () =>
+          yup
+            .date()
+            .min(new Date(), 'Next Reminder Date has to be upcoming days')
+            .required('Date is required for Reminder status')
+            .typeError('Put a valid next reminder date'),
+        otherwise: () => yup.date().notRequired()
+      })
     })
     .required();
+
+  const initialValues = {
+    responseText: '',
+    nextReminderDate: ''
+  };
 
   // Location submit form
   const {
@@ -77,18 +93,17 @@ const InquirySetup = () => {
     control,
     watch,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(inquiryResponseSchema)
-    // defaultValues: initialFormData,
+  } = useHookForm({
+    schema: inquiryResponseSchema,
+    defaultValues: initialValues
   });
 
   // get all Inquiry ID's list
   const {
-    isLoading: allLocationLoading,
-    refetch: inquiryRefetch,
+    isLoading: allInquiryIdListLoading,
+    refetch: allInquiryIdListRefetch,
     data: allInquiryIdList
-  } = useVisaQuery(
+  } = useGetQuery(
     [`inquiry_list + ${inquiryNumber}`],
     `/visaInquiryResponse/inquiryNumber/list?inquiryNumber=${inquiryNumber}`
   );
@@ -100,6 +115,8 @@ const InquirySetup = () => {
 
   const handleInputChange = (inputValue) => {
     setInquiryNumber(inputValue);
+    setValue('responseText', '');
+    setValue('nextReminderDate', null);
   };
 
   // single inquiry Response By Id
@@ -107,7 +124,7 @@ const InquirySetup = () => {
     isLoading: inquiryResponseLoading,
     refetch: inquiryResponseRefetch,
     data: inquiryResponseByIdData
-  } = useVisaQuery(
+  } = useGetQuery(
     ['inquiryResponseById', selectedInquiryId],
     `/visaInquiryResponse/visaInquiry?id=${selectedInquiryId}`,
 
@@ -118,81 +135,93 @@ const InquirySetup = () => {
         data?.inquiryStatus != 5
           ? setValue('inquiryStatus', 2)
           : setValue('inquiryStatus', 5);
-
-        setIsClosed(false);
       }
     }
   );
 
-  // TourinquiryResponseHistoryListById
+  // visainquiryResponseHistoryListById
   const {
-    isLoading: tourInquiryResponseLoading,
+    isLoading: inquiryHistoryListLoading,
     refetch: responseHistoryRefetch,
     data: inquiryHistoryListById
-  } = useVisaQuery(
+  } = useGetQuery(
     ['inquiryHistoryListById', selectedInquiryId, page, size],
-    `/visaInquiryResponse/inquiryId?inquiryId=${selectedInquiryId}&pageNumber=${page}&pageSize=${size}`,
+    `/visaInquiryResponse/inquiryId?inquiryId=${selectedInquiryId}`,
     {
-      enabled: !!selectedInquiryId,
-      onSuccess: ({ data = {} }) => {
-        rollbackPageByRecords(data?.totalElements);
-      }
+      enabled: !!selectedInquiryId
     }
   );
 
   //submit response
   const { mutate: inquiryResponseAdd, isLoading: inquiryResponseAddLoading } =
-    useVisaPost('/visaInquiryResponse', {
+    usePostMutation('/visaInquiryResponse', {
       onSuccess: () => {
         responseHistoryRefetch();
         setValue('responseText', '');
-        setInquiryNumber(' ');
-        // reset()
+        setValue('nextReminderDate', null);
+        if (watch('inquiryStatus') == 5) {
+          setIsClosed(true);
+        } else {
+          setIsClosed(false);
+        }
+      }
+    });
+
+  // updtae 1sr row history data
+  const { mutate: responseUpdate, isLoading: responseUpdateLoading } =
+    usePutMutation(`/visaInquiryResponse/${latestResponseRow}`, {
+      onSuccess: () => {
+        responseHistoryRefetch();
+        setValue('responseText', '');
+        setValue('nextReminderDate', null);
+        setLatestResponseRow('');
+        if (watch('inquiryStatus') == 5) {
+          setIsClosed(true);
+        } else {
+          setIsClosed(false);
+        }
       }
     });
 
   const onSubmit = (data) => {
-    const formattedNextReminderDate = moment
-      .utc(data.nextReminderDate)
-      .local()
-      .format('YYYY-MM-DDTHH:mm:ss.SSS');
-    data.nextReminderDate = formattedNextReminderDate;
-    const {
-      responseText,
-      responseDate,
-      inquiryStatus,
-      nextReminderDate,
-      visaServiceInquiryId
-    } = data;
-    const newObject = {
-      responseText,
-      responseDate,
-      inquiryStatus,
-      nextReminderDate,
-      visaServiceInquiryId
-    };
-    inquiryResponseAdd(newObject);
-
-    // If 'Close Inquiry' is selected, update the state variable
-    if (data.inquiryStatus == '5') {
-      setIsClosed(true);
+    if (data.inquiryStatus == 5) {
+      data.nextReminderDate = null;
     } else {
-      setIsClosed(false);
+      const formattedNextReminderDate = moment
+        .utc(data?.nextReminderDate || new Date())
+        .local()
+        .format('YYYY-MM-DDTHH:mm:ss.SSS');
+      data.nextReminderDate = formattedNextReminderDate;
     }
 
-    serializedFunction();
+    const formattedResponseDate = moment
+      .utc(new Date())
+      .local()
+      .format('YYYY-MM-DDTHH:mm:ss.SSS');
+    data.responseDate = formattedResponseDate;
+    const newObject = {
+      ...data,
+      visaServiceInquiryId: selectedInquiryId
+    };
+    {
+      !latestResponseRow
+        ? inquiryResponseAdd(newObject)
+        : responseUpdate(newObject);
+    }
   };
 
   return (
     <>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Visa Inquiry Request Response'}
         motherMenu="Visa Service"
         pageContent="Inquiry Setup"
       />
 
-      <div className="px-2">
-        <h3 className="">Visa Inquiry Request Response</h3>
+      <div className="mt-2 mb-4">
+        <h1 className="fw-bold fs-32" style={{ color: '#362465' }}>
+          Visa Inquiry Request Response
+        </h1>
       </div>
 
       <Fragment>
@@ -205,16 +234,14 @@ const InquirySetup = () => {
                 <div className="card-header">
                   <h4 className="card-title">Visa Service Inquiry Info</h4>
                   {urlPath && (
-                    <button
-                      className="btn"
-                      onClick={() => {
+                    <CreateOrBackToList
+                      path={
                         urlPath === 'visa-inquiry-list'
-                          ? navigate('/visa-inquiry-list')
-                          : navigate('/inquiry-response-visa');
-                      }}
-                      style={{ backgroundColor: '#EAE0FF', color: 'black' }}>
-                      Back To List
-                    </button>
+                          ? '/visa-inquiry-list'
+                          : '/inquiry-response-visa'
+                      }
+                      type="list"
+                    />
                   )}
                 </div>
 
@@ -244,6 +271,8 @@ const InquirySetup = () => {
                               onChange={(e) => {
                                 setSelectedInquiryId(e.value);
                                 setValue('visaServiceInquiryId', e.value);
+                                setIsClosed(false);
+                                setLatestResponseRow('');
                               }}
                               onInputChange={handleInputChange}
                               styles={customReactSelectStyles}
@@ -257,365 +286,391 @@ const InquirySetup = () => {
                           </div>
                         </div>
                       </div>
-                      {selectedInquiryId && (
-                        <>
-                          <div className="col-xl-12">
-                            <div className="row">
-                              <div className="col-lg-12">
-                                <div className="form-group mb-1 row">
-                                  <label
-                                    className="col-lg-3 col-form-label"
-                                    htmlFor="responseDate">
-                                    Request Date
-                                  </label>
-                                  <div className="col-lg-8 pt-1">
-                                    <p
-                                      type="text"
-                                      placeholder="Enter description">
-                                      {formatDate(
-                                        inquiryResponseByIdData?.dateOfInquiry
-                                      )}
-                                    </p>
+
+                      <>
+                        {selectedInquiryId && (
+                          <>
+                            <div className="col-xl-12">
+                              <div className="row">
+                                <div className="col-lg-12">
+                                  <div className="form-group mb-1 row">
+                                    <label
+                                      className="col-lg-3 col-form-label"
+                                      htmlFor="dateOfInquiry">
+                                      Request Date
+                                    </label>
+                                    <div className="col-lg-8 pt-1">
+                                      <p
+                                        type="text"
+                                        placeholder="Enter description">
+                                        {inquiryResponseByIdData &&
+                                          dateFormatter(
+                                            inquiryResponseByIdData?.dateOfInquiry
+                                          )}
+                                      </p>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
                             </div>
-                          </div>
-                          <div className="col-xl-12">
-                            <div className="form-group mb-1 row">
-                              <label
-                                htmlFor="requirement"
-                                className="col-lg-3 col-form-label">
-                                Customer Name
-                              </label>
-                              <div className="col-lg-8 pt-1">
-                                <p
-                                  type="text"
-                                  {...register('name')}
-                                  defaultValue={''}>
-                                  {inquiryResponseByIdData?.contactName}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-xl-12">
-                            <div className="row">
-                              <div className="col-lg-12">
-                                <div className="form-group mb-1 row">
-                                  <label
-                                    className="col-lg-3 col-form-label"
-                                    htmlFor="email">
-                                    Customer Email
-                                  </label>
-                                  <div className="col-lg-8 pt-1">
-                                    <p
-                                      type="text"
-                                      placeholder="Enter description"
-                                      {...register('email')}>
-                                      {inquiryResponseByIdData?.email}
-                                    </p>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-xl-12">
-                            {/* <div className="row"> */}
-                            <div className="col-lg-12">
+                            <div className="col-xl-12">
                               <div className="form-group mb-1 row">
                                 <label
-                                  className="col-lg-3 col-form-label"
-                                  htmlFor="inquiryNumber">
-                                  Customer Phone No
+                                  htmlFor="requirement"
+                                  className="col-lg-3 col-form-label">
+                                  Customer Name
                                 </label>
                                 <div className="col-lg-8 pt-1">
                                   <p
                                     type="text"
-                                    placeholder="Enter description"
-                                    {...register('inquiryNumber')}>
-                                    {inquiryResponseByIdData?.phoneNumber}
+                                    {...register('name')}
+                                    defaultValue={''}>
+                                    {inquiryResponseByIdData?.contactName}
                                   </p>
                                 </div>
-                                {/* </div> */}
                               </div>
                             </div>
-                          </div>
-                          <div className="col-xl-12">
-                            <div className="row">
+                            <div className="col-xl-12">
+                              <div className="row">
+                                <div className="col-lg-12">
+                                  <div className="form-group mb-1 row">
+                                    <label
+                                      className="col-lg-3 col-form-label"
+                                      htmlFor="email">
+                                      Customer Email
+                                    </label>
+                                    <div className="col-lg-8 pt-1">
+                                      <p
+                                        type="text"
+                                        placeholder="Enter description"
+                                        {...register('email')}>
+                                        {inquiryResponseByIdData?.email}
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="col-xl-12">
+                              {/* <div className="row"> */}
                               <div className="col-lg-12">
                                 <div className="form-group mb-1 row">
                                   <label
                                     className="col-lg-3 col-form-label"
-                                    htmlFor="dateOfInquiry">
-                                    Inquiry Date
+                                    htmlFor="phoneNumber">
+                                    Customer Phone No
                                   </label>
                                   <div className="col-lg-8 pt-1">
                                     <p
                                       type="text"
                                       placeholder="Enter description"
-                                      {...register('dateOfInquiry')}>
-                                      {formatDate(
-                                        inquiryResponseByIdData?.dateOfInquiry
-                                      )}
+                                      {...register('inquiryNumber')}>
+                                      {inquiryResponseByIdData?.phoneNumber}
                                     </p>
                                   </div>
+                                  {/* </div> */}
                                 </div>
                               </div>
                             </div>
-                          </div>
-                          <div className="col-xl-12">
-                            <div className="row">
-                              <div className="col-lg-12">
-                                <div className="form-group mb-1 row">
-                                  <label
-                                    className="col-lg-3 col-form-label"
-                                    htmlFor="responseDate">
-                                    Destination Country
-                                  </label>
-                                  <div className="col-lg-8 pt-1">
-                                    <p
-                                      type="text"
-                                      placeholder="Enter description">
-                                      {
-                                        inquiryResponseByIdData?.destinationCountry
-                                      }
-                                    </p>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-xl-12">
-                            <div className="row">
-                              <div className="col-lg-12">
-                                <div className="form-group mb-1 row">
-                                  <label
-                                    className="col-lg-3 col-form-label"
-                                    htmlFor="responseDate">
-                                    Visa Type
-                                  </label>
-                                  <div className="col-lg-8 pt-1">
-                                    <p
-                                      type="text"
-                                      placeholder="Enter description">
-                                      {inquiryResponseByIdData?.visaType}
-                                    </p>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-xl-12">
-                            <div className="row">
-                              <div className="col-lg-12">
-                                <div className="form-group mb-1 row">
-                                  <label
-                                    className="col-lg-3 col-form-label"
-                                    htmlFor="responseDate">
-                                    Preffered Journey Date
-                                  </label>
-                                  <div className="col-lg-8 pt-1">
-                                    <p
-                                      type="text"
-                                      placeholder="Enter description">
-                                      {formatDate(
-                                        inquiryResponseByIdData?.departureDate
-                                      )}
-                                    </p>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-xl-12">
-                            <div className="row">
-                              <div className="col-lg-12">
-                                <div className="form-group mb-1 row">
-                                  <label
-                                    className="col-lg-3 col-form-label"
-                                    htmlFor="responseDate">
-                                    Number of Travelers
-                                  </label>
-                                  <div className="col-lg-8 pt-1">
-                                    <p
-                                      type="text"
-                                      placeholder="Enter description">
-                                      {inquiryResponseByIdData?.noOfTravellers}
-                                    </p>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="col-xl-12">
-                            <div className="row">
-                              <div className="col-lg-12">
-                                <div className="form-group mb-1 row">
-                                  <label
-                                    className="col-lg-3 col-form-label"
-                                    htmlFor="responseDate">
-                                    Message from Customers
-                                  </label>
-                                  <div className="col-lg-8 pt-1">
-                                    <p
-                                      type="text"
-                                      placeholder="Enter description">
-                                      {inquiryResponseByIdData?.inquiryMessage}
-                                    </p>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
 
-                          <div className="col-lg-12">
-                            <div className="row">
-                              <div className="col-lg-12">
-                                <div className="form-group mb-3 row">
-                                  <label
-                                    className="col-md-4 col-lg-3 col-sm-6 col-form-label"
-                                    htmlFor="responseText">
-                                    Response Text
-                                    <span className="text-danger ps-1">*</span>
-                                  </label>
-                                  <div className="col-lg-8">
-                                    <input
-                                      type="text"
-                                      className="form-control border-light"
-                                      placeholder="Enter Response"
-                                      {...register('responseText')}
-                                    />
-                                    {errors && (
-                                      <p className="text-danger m-0">
-                                        {errors?.responseText?.message}
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
-                          {watch('inquiryStatus') != 5 && (
                             <div className="col-xl-12">
+                              <div className="row">
+                                <div className="col-lg-12">
+                                  <div className="form-group mb-1 row">
+                                    <label
+                                      className="col-lg-3 col-form-label"
+                                      htmlFor="destinationCountry">
+                                      Destination Country
+                                    </label>
+                                    <div className="col-lg-8 pt-1">
+                                      <p
+                                        type="text"
+                                        placeholder="Enter description">
+                                        {
+                                          inquiryResponseByIdData?.destinationCountry
+                                        }
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="col-xl-12">
+                              <div className="row">
+                                <div className="col-lg-12">
+                                  <div className="form-group mb-1 row">
+                                    <label
+                                      className="col-lg-3 col-form-label"
+                                      htmlFor="visaType">
+                                      Visa Type
+                                    </label>
+                                    <div className="col-lg-8 pt-1">
+                                      <p
+                                        type="text"
+                                        placeholder="Enter description">
+                                        {inquiryResponseByIdData?.visaType}
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="col-xl-12">
+                              <div className="row">
+                                <div className="col-lg-12">
+                                  <div className="form-group mb-1 row">
+                                    <label
+                                      className="col-lg-3 col-form-label"
+                                      htmlFor="departureDate">
+                                      Preffered Journey Date
+                                    </label>
+                                    <div className="col-lg-8 pt-1">
+                                      <p
+                                        type="text"
+                                        placeholder="Enter description">
+                                        {inquiryResponseByIdData &&
+                                          dateFormatter(
+                                            inquiryResponseByIdData?.departureDate
+                                          )}
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="col-xl-12">
+                              <div className="row">
+                                <div className="col-lg-12">
+                                  <div className="form-group mb-1 row">
+                                    <label
+                                      className="col-lg-3 col-form-label"
+                                      htmlFor="noOfTravellers">
+                                      Number of Travelers
+                                    </label>
+                                    <div className="col-lg-8 pt-1">
+                                      <p
+                                        type="text"
+                                        placeholder="Enter description">
+                                        {
+                                          inquiryResponseByIdData?.noOfTravellers
+                                        }
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="col-xl-12">
+                              <div className="row">
+                                <div className="col-lg-12">
+                                  <div className="form-group mb-1 row">
+                                    <label
+                                      className="col-lg-3 col-form-label"
+                                      htmlFor="inquiryMessage">
+                                      Message from Customers
+                                    </label>
+                                    <div className="col-lg-8 pt-1">
+                                      <p
+                                        type="text"
+                                        placeholder="Enter description">
+                                        {
+                                          inquiryResponseByIdData?.inquiryMessage
+                                        }
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="col-xl-12">
+                              <div className="row">
+                                <div className="col-lg-12">
+                                  <div className="form-group mb-1 row">
+                                    <label
+                                      className="col-lg-3 col-form-label"
+                                      htmlFor="responseDate">
+                                      Response Date
+                                    </label>
+                                    <div className="col-lg-8 pt-1">
+                                      <p
+                                        type="text"
+                                        placeholder="Enter description">
+                                        {inquiryResponseByIdData &&
+                                          dateFormatter(
+                                            inquiryResponseByIdData?.responseDate
+                                          )}
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="col-lg-12">
                               <div className="row">
                                 <div className="col-lg-12">
                                   <div className="form-group mb-3 row">
-                                    <label
-                                      htmlFor="nextReminderDate"
-                                      className="col-lg-3 col-form-label">
-                                      Next Reminder Date
-                                    </label>
-
-                                    <div className="col-lg-4">
-                                      <Controller
-                                        control={control}
-                                        name="nextReminderDate"
-                                        // defaultValue={getCurrentDate}
-                                        render={({
-                                          field,
-                                          fieldState: { error }
-                                        }) => (
-                                          <>
-                                            <input
-                                              id="val-validFrom"
-                                              type="date"
-                                              // min={getCurrentDateTime}
-                                              className="form-control"
-                                              {...field}
-                                            />
-                                          </>
-                                        )}
-                                      />
-
-                                      {errors && (
-                                        <p className="text-danger m-0">
-                                          {errors?.nextReminderDate?.message}
-                                        </p>
-                                      )}
-                                    </div>
+                                    <CustomInput
+                                      isRequired
+                                      label="Response Text"
+                                      control={control}
+                                      name="responseText"
+                                      separator="start"
+                                      position="3/4"
+                                      placeholder="Write Your Response"
+                                    />
                                   </div>
                                 </div>
                               </div>
                             </div>
-                          )}
 
-                          {!isClosed && (
-                            <div className="col-xl-12">
-                              <div className="row">
-                                <div className="col-lg-12">
-                                  <div className="form-group mb-3 row d-flex align-items-center">
-                                    <label
-                                      className="col-lg-3 col-form-label"
-                                      htmlFor="inquiryStatus">
-                                      Status
-                                    </label>
-                                    <div className="col-lg-8">
-                                      <Controller
-                                        name="inquiryStatus"
+                            {watch('inquiryStatus') !== 5 && (
+                              <div className="col-xl-12">
+                                <div className="row">
+                                  <div className="col-lg-12">
+                                    <div className="form-group mb-3 row">
+                                      <CustomDatePicker
+                                        separator="start"
+                                        position="3/4"
+                                        autoComplete="off"
+                                        isRequired
+                                        label="Next Reminder Date"
+                                        id="nextReminderDate"
+                                        name={'nextReminderDate'}
                                         control={control}
-                                        render={({
-                                          field: { value, onChange }
-                                        }) => (
-                                          <div>
-                                            <div className="form-check form-check-inline cursor-pointer">
-                                              <input
-                                                className="form-check-input me-0"
-                                                type="radio"
-                                                checked={value === 2}
-                                                onChange={() => {
-                                                  onChange(2);
-                                                }}
-                                                id="inlineRadio1"
-                                              />
-                                              <label
-                                                className="form-check-label"
-                                                htmlFor="inlineRadio1">
-                                                Reminder
-                                              </label>
-                                            </div>
-                                            <div className="form-check form-check-inline cursor-pointer">
-                                              <input
-                                                className="form-check-input me-0"
-                                                type="radio"
-                                                checked={value === 5}
-                                                onChange={() => {
-                                                  onChange(5);
-                                                }}
-                                                id="inlineRadio2"
-                                              />
-                                              <label
-                                                className="form-check-label"
-                                                htmlFor="inlineRadio2">
-                                                Close Inquiry
-                                              </label>
-                                            </div>
-                                          </div>
-                                        )}
+                                        min={moment(new Date())
+                                          .add(1, 'days')
+                                          .toDate()}
                                       />
                                     </div>
                                   </div>
                                 </div>
                               </div>
-                            </div>
-                          )}
+                            )}
 
-                          {!isClosed && (
-                            <div className="d-flex justify-content-end">
-                              <button
-                                type="submit"
-                                style={{
-                                  backgroundColor: '#362465',
-                                  color: 'white',
-                                  marginRight: '5px'
-                                }}
-                                className="btn">
-                                Save Response
-                              </button>
-                            </div>
-                          )}
-                        </>
-                      )}{' '}
+                            {!isClosed && (
+                              <div className="col-xl-12">
+                                <div className="row">
+                                  <div className="col-lg-12">
+                                    <div className="form-group mb-3 row d-flex align-items-center">
+                                      <label
+                                        className="col-lg-3 col-form-label"
+                                        htmlFor="inquiryStatus">
+                                        Status
+                                      </label>
+                                      <div className="col-lg-8">
+                                        <Controller
+                                          name="inquiryStatus"
+                                          control={control}
+                                          render={({
+                                            field: { value, onChange }
+                                          }) => (
+                                            <div>
+                                              <div className="form-check form-check-inline cursor-pointer">
+                                                <input
+                                                  className="form-check-input me-0"
+                                                  type="radio"
+                                                  checked={value === 2}
+                                                  onChange={() => {
+                                                    onChange(2);
+                                                  }}
+                                                  id="inlineRadio1"
+                                                />
+                                                <label
+                                                  className="form-check-label"
+                                                  htmlFor="inlineRadio1">
+                                                  Reminder
+                                                </label>
+                                              </div>
+                                              <div className="form-check form-check-inline cursor-pointer">
+                                                <input
+                                                  className="form-check-input me-0"
+                                                  type="radio"
+                                                  checked={value === 5}
+                                                  onChange={() => {
+                                                    onChange(5);
+                                                  }}
+                                                  id="inlineRadio2"
+                                                />
+                                                <label
+                                                  className="form-check-label"
+                                                  htmlFor="inlineRadio2">
+                                                  Close Inquiry
+                                                </label>
+                                              </div>
+                                            </div>
+                                          )}
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+
+                            {!isClosed && (
+                              <div className="d-flex justify-content-end align-items-center">
+                                <div>
+                                  {!latestResponseRow ? (
+                                    <button
+                                      type="submit"
+                                      style={{
+                                        backgroundColor: '#362465',
+                                        color: 'white',
+                                        marginRight: '5px'
+                                      }}
+                                      className="btn">
+                                      Save Response
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="submit"
+                                      style={{
+                                        backgroundColor: '#362465',
+                                        color: 'white',
+                                        marginRight: '5px'
+                                      }}
+                                      className="btn">
+                                      Update Response
+                                    </button>
+                                  )}
+                                </div>
+                                <div className="border-primary">
+                                  <button
+                                    type="button"
+                                    style={{
+                                      backgroundColor: '#FFFFFF',
+                                      color: '#362465',
+                                      border: '1px solid #777777',
+                                      fontWeight: 'bold'
+                                    }}
+                                    onClick={() => {
+                                      latestResponseRow
+                                        ? reset({
+                                            responseText:
+                                              selectedInquiryHistory?.responseText,
+                                            nextReminderDate:
+                                              selectedInquiryHistory?.nextReminderDate,
+                                            inquiryStatus:
+                                              selectedInquiryHistory?.inquiryStatus
+                                          })
+                                        : reset({
+                                            responseText: '',
+                                            nextReminderDate: null,
+                                            inquiryStatus: 2,
+                                            latestResponseRow:
+                                              setLatestResponseRow('')
+                                          });
+                                    }}
+                                    className="btn">
+                                    RESET
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </>
                     </div>
                   </div>
                 </div>
@@ -625,17 +680,14 @@ const InquirySetup = () => {
         </form>
       </Fragment>
 
-      <div className="px-2">
-        <h3>Inquiry History List</h3>
-      </div>
-
       <Fragment>
-        <div className="card">
-          <InquiryHistoryList
-            dataLoading={false}
+        <div className="">
+          <InquiryHistoryListComponent
+            setLatestResponseRow={setLatestResponseRow}
+            setValue={setValue}
+            dataLoading={inquiryHistoryListLoading}
             data={inquiryHistoryListById}
-            page={page}
-            size={size}
+            setSelectedInquiryHistory={setSelectedInquiryHistory}
           />
         </div>
       </Fragment>

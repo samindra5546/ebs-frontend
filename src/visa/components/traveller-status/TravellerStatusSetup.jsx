@@ -1,15 +1,14 @@
 import moment from 'moment';
 import React, {Fragment, useEffect, useRef, useState} from 'react';
-import 'react-datepicker/dist/react-datepicker.css';
-import Select from 'react-select';
-import TourPageTitle from "../../../tour/components/common/TourPageTitle";
-import {useVisaPut, useVisaQuery} from "../../visa-api/visaQueryClient";
 import {TravellerStatusTable} from "./TravellerStatusTable";
 import {useLocation} from "react-router-dom";
+import CreatableSelect from 'react-select/creatable'
+import { useGetQuery, usePutMutation } from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 export const TravellerStatusSetup = () => {
 	const { state } = useLocation();
-	const bookingInquiryNumber = state?.inquiryNumber;
+	const [stateBookingInquiryNumber, setStateBookingInquiryNumber] = useState(state?.inquiryNumber);
 	const inputFormRef = useRef(null);
 	const travelerTableRef = useRef(null);
 	const inquiryNumberSearchRef = useRef(null);
@@ -23,15 +22,21 @@ export const TravellerStatusSetup = () => {
 	const customerEmailRef = useRef(null);
 	const customerRemarksRef = useRef(null);
 	const [remarksLengthError, setRemarksLengthError] = useState(false);
-	const [bookingId, setBookingId] = useState('');
+	const [bookingId, setBookingId] = useState(null);
 	const [initialBookingStatus, setInitialBookingStatus] = useState('');
 	const [selectedBookingStatus, setSelectedBookingStatus] = useState('');
 	const [travellerList, setTravellerList] = useState([]);
 	const [selectedInquiryNumber, setSelectedInquiryNumber] = useState([]);
 	const [initialTravellerStatus, setInitialTravellerStatus] = useState(new Map());
 	const [currentTravellerStatus, setCurrentTravellerStatus] = useState(new Map());
+	const [useCustomSearchResult, setUseCustomSearchResult] = useState(false);
+	const [inquiryNumberForSearch, setInquiryNumberForSearch] = useState('');
+	const [menuIsOpen, setMenuIsOpen] = useState(false);
+	const [isManualSearch, setIsManualSearch] = useState(false);
 	const dashedPlaceholder = "---------------";
 	const mailData = {};
+	const cancelStatusCode = 6;
+	const mailEligibleStatusCode = [3, 4, 5, 6];
 
 	const customReactSelectStyles = {
 		control: (defaultStyles) => ({
@@ -51,86 +56,158 @@ export const TravellerStatusSetup = () => {
 		return moment(date).format('DD-MMM-YYYY');
 	}
 
-	const handleInquiryNumberChange = (selectedItem) => {
-		const itemData = selectedItem?.value;
-		if (itemData) {
+	const handleInquiryNumberChange = async (selectedItem) => {
+		setMenuIsOpen(false);
+		setIsManualSearch(false);
+		if (selectedItem) {
+			await setBookingId(parseInt(selectedItem?.value?.bookingId));
 			setSelectedInquiryNumber(selectedItem);
-			setBookingId(itemData.bookingId);
-			setInitialBookingStatus(itemData.bookingStatus);
-			setSelectedBookingStatus(itemData.bookingStatus);
-			visaCountryRef.current.value = itemData.country;
-			visaServiceRef.current.value = itemData.visaService;
-			visaTypeRef.current.value = itemData.visaType;
-			visaModeRef.current.value = itemData.visaMode;
-			customerNameRef.current.value = itemData.customerName;
-			customerMobileRef.current.value = itemData.customerMobile;
-			customerEmailRef.current.value = itemData.customerEmail;
-			requestDateRef.current.value = formatDateForDisplay(itemData.dateOfInquiry);
-			refetchTravellerList();
+			setMenuIsOpen(false);
+			if (bookingId) {
+				bookingIdInquirySearchRefetch();
+			}
 		} else {
 			clearForm();
 		}
 	};
 
-	const { data: inquiryNumbers, refetch: refetchInquiryNumbers } = useVisaQuery(
-		['inquiry_number_search'],
-		`/visaBooking/travellerStatusInquiries`,
-		{
-			select : value => value?.map(item => ({
-					label: item.inquiryNumber,
-					value: item
-			})),
-			onSuccess : value => value?.map(item => {
-				if (item?.label === bookingInquiryNumber) {
-					setSelectedInquiryNumber(item);
-					handleInquiryNumberChange(item);
-				}
-			})
+	const populateBookingData = (data) => {
+		visaCountryRef.current.value = data.country;
+		visaServiceRef.current.value = data.visaService;
+		visaTypeRef.current.value = data.visaType;
+		visaModeRef.current.value = data.visaMode;
+		customerNameRef.current.value = data.customerName;
+		customerMobileRef.current.value = data.customerMobile;
+		customerEmailRef.current.value = data.customerEmail;
+		requestDateRef.current.value = formatDateForDisplay(data.requestDate);
+	}
+
+	const { data: inquiryNumbers = [], refetch: refetchInquiryNumbers } =
+    useGetQuery(
+      ['inquiry_number_search'],
+      `/visaBooking/travellerStatusInquiries`,
+      {
+        select: (value) =>
+          value?.map((item) => ({
+            label: item.inquiryNumber,
+            value: item
+          })),
+        refetchOnMount: true
+      }
+    );
+
+	useEffect(() => {
+		let found = false;
+		inquiryNumbers?.map((item) => {
+			if (item?.label === stateBookingInquiryNumber) {
+				setSelectedInquiryNumber(item);
+				handleInquiryNumberChange(item);
+				setStateBookingInquiryNumber(null);
+				found = true;
+			}
+		});
+		if (!found) {
+			setInquiryNumberForSearch(stateBookingInquiryNumber);
+			if (inquiryNumberForSearch) {
+				requestIdInquirySearchRefetch();
+			}
 		}
-	);
+	}, [stateBookingInquiryNumber]);
 
-	const { data: bookingStatusList } = useVisaQuery(
-		['booking_status'],
-		`/visaBooking/bookingStatusDropdown`
-	);
+	const {
+    data: requestIdInquirySearchResult = [],
+    refetch: requestIdInquirySearchRefetch
+  } = useGetQuery(
+    [
+      'request_id_inquiry_number_search',
+      inquiryNumberForSearch,
+      stateBookingInquiryNumber
+    ],
+    `/visaBooking/searchTravellerStatusInquiries/${inquiryNumberForSearch}`,
+    {
+      enabled: !!inquiryNumberForSearch,
+      select: (value) =>
+        value?.map((item) => ({
+          label: item.inquiryNumber,
+          value: item
+        })),
+      onSuccess: (response) => {
+        if (response) {
+          if (isManualSearch) {
+            setMenuIsOpen(true);
+          } else {
+            if (response[0]?.value?.bookingId) {
+              setBookingId(parseInt(response[0]?.value?.bookingId));
+            }
+            setSelectedInquiryNumber(response[0]);
+          }
+          if (stateBookingInquiryNumber) {
+            setStateBookingInquiryNumber(null);
+          }
+        }
+      }
+    }
+  );
 
-	const { data: fetchedTravellers, refetch: refetchTravellerList, isLoading: travellerListLoading } = useVisaQuery(
-		['booking_traveller_list', bookingId],
-		`/visaBooking/travellerStatus/${bookingId}`, {
-			enabled: bookingId !== ''
-		}
-	);
+	const {
+    data: bookingIdInquirySearchResult,
+    refetch: bookingIdInquirySearchRefetch,
+    isLoading: travellerListLoading
+  } = useGetQuery(
+    ['booking_id_inquiry_number_search', bookingId],
+    `/visaBooking/searchInquiryByBookingId/${bookingId}`,
+    {
+      enabled: !!bookingId,
+      onSuccess: (response) => {
+        populateBookingData(response?.bookingData);
+        setInitialBookingStatus(response?.bookingData?.bookingStatus);
+        setSelectedBookingStatus(response?.bookingData?.bookingStatus);
+        refetchMailData();
+      }
+    }
+  );
 
-	const { data: fetchedMailData, refetch: refetchMailData } = useVisaQuery(
-		['mail_data', bookingId],
-		`/email/getEmailData?id=${bookingId}&area=VISA_BOOKING_STATUS_UPDATE`, {
-			enabled: bookingId !== ''
-		}
-	);
+	const { data: bookingStatusList } = useGetQuery(
+    ['booking_status'],
+    `/visaBooking/bookingStatusDropdown`
+  );
 
-	const { mutate: tsUpdateMutate } = useVisaPut(`/visaBooking/bookingTravellerStatus`, {
+	const { data: fetchedMailData = [], refetch: refetchMailData } = useGetQuery(
+    ['mail_data', bookingId],
+    `/email/getEmailData?id=${bookingId}&area=VISA_BOOKING_STATUS_UPDATE`,
+    {
+      enabled: false
+    }
+  );
+
+	const { mutate: tsUpdateMutate } = usePutMutation(`/visaBooking/bookingTravellerStatus`, {
 		onSuccess: (response) => {
-			setInitialBookingStatus(selectedBookingStatus);
-			setInitialTravellerStatus(currentTravellerStatus);
+			setInitialBookingStatus(parseInt(selectedBookingStatus));
+			setInitialTravellerStatus(new Map(currentTravellerStatus));
 			refetchInquiryNumbers();
 			refetchMailData();
 		}
 	});
 
 	useEffect(() => {
-		if (fetchedTravellers) {
-			setTravellerList(fetchedTravellers);
-			setInitialTravellerStatus(new Map(fetchedTravellers?.map(item => [item.travellerId, item.visaStatus])));
-			setCurrentTravellerStatus(new Map(fetchedTravellers?.map(item => [item.travellerId, item.visaStatus])));
+		if (bookingIdInquirySearchResult) {
+			setTravellerList(bookingIdInquirySearchResult?.travellerData);
+			const travellerStatusMap =
+				bookingIdInquirySearchResult?.travellerData?.map(item => [item.travellerId, item.visaStatus]);
+			setInitialTravellerStatus(new Map(travellerStatusMap));
+			setCurrentTravellerStatus(new Map(travellerStatusMap));
 		}
-	}, [fetchedTravellers]);
+	}, [bookingIdInquirySearchResult]);
 
 	const handleBookingStatusUpdateSubmit = () => {
-		if (bookingId) {
+		if (selectedInquiryNumber) {
+			if (parseInt(selectedBookingStatus) === cancelStatusCode) {
+				travelerTableRef.current.applyToAllTravellerStatus(cancelStatusCode);
+			}
 			const data = {};
 			data.bookingId = bookingId;
-			data.bookingStatus = selectedBookingStatus;
-			data.travellersStatus = []
+			data.bookingStatus = parseInt(selectedBookingStatus);
+			data.travellersStatus = [];
 			for (let key of currentTravellerStatus.keys()) {
 				const value = currentTravellerStatus.get(key);
 				data.travellersStatus.push({travellerId: key, status: value})
@@ -140,8 +217,9 @@ export const TravellerStatusSetup = () => {
 	}
 
 	const clearForm = () => {
-		setSelectedInquiryNumber([]);
-		setBookingId('');
+		setUseCustomSearchResult(false);
+		setSelectedInquiryNumber(null);
+		setBookingId(null);
 		setInitialBookingStatus('');
 		setSelectedBookingStatus('');
 		visaCountryRef.current.value = dashedPlaceholder;
@@ -151,13 +229,14 @@ export const TravellerStatusSetup = () => {
 		customerNameRef.current.value = dashedPlaceholder;
 		customerMobileRef.current.value = dashedPlaceholder;
 		customerEmailRef.current.value = dashedPlaceholder;
-		customerRemarksRef.current.value = "";
+		customerRemarksRef.current.value = '';
 		requestDateRef.current.value = dashedPlaceholder;
 		setTravellerList([]);
 	}
 
 	const resetToInitialBookingStatus = () => {
 		setSelectedBookingStatus(initialBookingStatus);
+		setCurrentTravellerStatus(new Map(initialTravellerStatus));
 	}
 
 	const prepareMailData = () => {
@@ -170,11 +249,28 @@ export const TravellerStatusSetup = () => {
 		}
 	}
 
+	const handleInquiryNumberSearch = (value) => {
+		if (inquiryNumbers.findIndex(item => item.label === value) === -1) {
+			clearForm();
+			setIsManualSearch(true);
+			setInquiryNumberForSearch(value);
+			setUseCustomSearchResult(true);
+			if (inquiryNumberForSearch) {
+				requestIdInquirySearchRefetch();
+			}
+		}
+	}
+
+	const isValidInquirySearchOption = (value) => {
+		const valueIndex = inquiryNumbers?.filter(item => item.label.toLowerCase().match(value.toLowerCase()));
+		return (value.trim() !== '' && valueIndex.length <= 0);
+	}
+
 	return (
 		<Fragment>
 			<div ref={inputFormRef} />
 
-			<TourPageTitle
+			<PageTitle
 				activeMenu="Traveler Wise Status Update"
 				motherMenu="Visa Service"
 				pageContent="Traveler Wise Status Update"
@@ -200,14 +296,21 @@ export const TravellerStatusSetup = () => {
 											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
-											<Select
-												ref={inquiryNumberSearchRef}
+											<CreatableSelect
 												isClearable={true}
+												menuIsOpen={menuIsOpen}
+												onMenuOpen={() => setMenuIsOpen(true)}
+												onMenuClose={() => setMenuIsOpen(false)}
+												ref={inquiryNumberSearchRef}
 												value={selectedInquiryNumber}
 												inputId="selectInputElement"
+												noOptionsMessage={() => "No Request ID Found"}
+												isValidNewOption={isValidInquirySearchOption}
 												onChange={handleInquiryNumberChange}
-												options={inquiryNumbers || []}
-												placeholder="Search an Inquiry Number"
+												onCreateOption={handleInquiryNumberSearch}
+												options={useCustomSearchResult ? requestIdInquirySearchResult : inquiryNumbers}
+												formatCreateLabel={value => `Search For: ${value}`}
+												placeholder="Select a Request ID"
 												styles={customReactSelectStyles}
 											/>
 										</div>
@@ -217,7 +320,6 @@ export const TravellerStatusSetup = () => {
 										<label
 											className="col-form-label">
 											Request Date
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -244,7 +346,6 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Visa Country
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -260,7 +361,6 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Visa Service
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -276,7 +376,6 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Visa Type
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -292,7 +391,6 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Visa Mode
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -319,7 +417,6 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Customer Name
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -335,7 +432,6 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Phone Number
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -351,7 +447,6 @@ export const TravellerStatusSetup = () => {
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
 											Email Address
-											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
 											<input
@@ -366,7 +461,7 @@ export const TravellerStatusSetup = () => {
 
 									<div className="col col-6 form-group mb-3">
 										<label className="col-form-label">
-											Booking Status
+											Status Update
 											<span className="text-danger">&nbsp;*</span>
 										</label>
 										<div>
@@ -408,10 +503,9 @@ export const TravellerStatusSetup = () => {
 							<div className="col-lg-12 p-0 text-end">
 								<button
 									type="button"
-									className={`btn btn-lg me-4 py-4 ${!bookingId ? 'disabled' : ''}`}
-									style={{ backgroundColor: '#362465', color: '#fff' }}
+									className={`btn btn-secondary me-4 ${!bookingId ? 'disabled' : ''}`}
 									onClick={() => {
-										travelerTableRef.current.updateAllTravellerStatus(parseInt(selectedBookingStatus));
+										travelerTableRef.current.applyToAllTravellerStatus(parseInt(selectedBookingStatus));
 									}}>
 									Apply To All
 								</button>
@@ -433,6 +527,9 @@ export const TravellerStatusSetup = () => {
 							bookingStatusList={bookingStatusList}
 							mailData={mailData}
 							prepareMailData={prepareMailData}
+							initialBookingStatus={initialBookingStatus}
+							mailEligibleStatusCode={mailEligibleStatusCode}
+							selectedInquiryNumber={selectedInquiryNumber}
 							customerRemarksRef={customerRemarksRef}
 							travellerList={travellerList}
 							travellerListLoading={travellerListLoading}

@@ -1,46 +1,32 @@
-import React, { Fragment } from 'react';
-import TourPageTitle from '../common/TourPageTitle';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
+import React, { Fragment, useState } from 'react';
 import GeneralInquiryList from './GeneralInquiryList';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
+import { Button } from 'react-bootstrap';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 export const GeneralInquiry = () => {
-  const { page, size, setPage, setSize, rollbackPageByRecords } =
-    useTourUrlPagination();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const {
-    data: generalInquiries,
-    isLoading: generalInquiriesLoading,
-    refetch: generalInquiryRefetch
-  } = useTourQuery(
-    [`general-inquiry`, page, size],
-    // `/tourInquiries?page=${page}&size=${size}`,
-    `/tourInquiries?page=${1}&size=${1000}`,
-    {
-      onSuccess: (data) => {
-        rollbackPageByRecords(data?.content);
-      }
-    }
-  );
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu="General Inquiries"
         motherMenu="Tour Inquiry"
         pageContent="General Inquiries"
       />
-      <div className="d-flex justify-content-end"></div>
+      <div className="d-flex justify-content-end mb-4">
+        <Button
+          variant="outline-secondary"
+          type="button"
+          onClick={() => setIsModalOpen(true)}>
+          <i className="fa fa-filter"></i>
+        </Button>
+      </div>
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <GeneralInquiryList
-              allGeneralInquiries={generalInquiries}
-              refetch={generalInquiryRefetch}
-              allGeneralInquiriesLoading={generalInquiriesLoading}
-              // page={page}
-              // size={size}
-              // setPage={setPage}
-              // setSize={setSize}
+              isModalOpen={isModalOpen}
+              setIsModalOpen={setIsModalOpen}
             />
           </div>
         </div>

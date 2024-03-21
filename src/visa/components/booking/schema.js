@@ -1,4 +1,5 @@
 import * as yup from 'yup';
+import { configs } from '../../../tour/tour-configs/config';
 
 export const visaBookingSchema = yup.object({
   inquiryNumber: yup.object().required('Request ID is required'),
@@ -66,16 +67,29 @@ export const visaBookingSchema = yup.object({
     .string()
     .max(300, 'Remarks not more than 300 character')
     .nullable(),
-  visaBookingTravellerInfo: yup.array().of(
-    yup.object().shape({
-      travellerName: yup.string().optional().nullable(),
-      dateOfBirth: yup.string().optional().nullable(),
-      nationality: yup.string().optional().nullable(),
-      passportNumber: yup.string().optional().nullable(),
-      passportExpiryDate: yup.string().optional().nullable()
-    })
-  ),
-  // .length(yup.ref('noOfTravellers')),
+  visaBookingTravellerInfo: yup
+    .array()
+    .of(
+      yup.object().shape({
+        travellerName: yup
+          .string()
+          .max(350, 'Traveller name should be maximum 350 character')
+          .required('Traveller name is required'),
+        dateOfBirth: yup.string().optional().nullable(),
+        nationality: yup.string().optional().nullable(),
+        passportNumber: yup
+          .string()
+          .max(50, 'Passport number should be maximum 50 character')
+          .required('Passport number is required'),
+        passportExpiryDate: yup.string().optional().nullable()
+      })
+    )
+    .when('noOfTravellers', (noOfTravellers, schema) =>
+      schema.min(
+        noOfTravellers,
+        `Travelers Information must have ${noOfTravellers} items`
+      )
+    ),
   perPersonPrice: yup
     .number()
     .typeError('Per person price must be number')
@@ -85,31 +99,61 @@ export const visaBookingSchema = yup.object({
     .number()
     .typeError('Total supplier cost must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
+    )
+    .min(0, 'Minimum value should be 0')
     .required('Total supplier cost is required'),
   totalVisaFeeBooking: yup
     .number()
     .typeError('Visa fee must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
+    )
+    .min(0, 'Minimum value should be 0')
     .required('Visa fee is required'),
   totalServiceChargeBooking: yup
     .number()
     .typeError('Service charge must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
+    )
+    .min(0, 'Minimum value should be 0')
     .required('Service charge is required'),
   convinienceFeeBooking: yup
     .number()
     .typeError('Convenience fee must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
+    )
+    .min(0, 'Minimum value should be 0')
     .optional(),
   courierFeeBooking: yup
     .number()
     .typeError('Courier fee must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
+    )
+    .min(0, 'Minimum value should be 0')
     .optional(),
   otherFeeBooking: yup
     .number()
     .typeError('Other fee must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
+    )
+    .min(0, 'Minimum value should be 0')
     .optional(),
   totalSellingPriceWithoutDiscBooking: yup
     .number()
@@ -121,6 +165,11 @@ export const visaBookingSchema = yup.object({
     .typeError('Discount in amount must be number')
     .transform((val, orig) => (orig == '' ? 0 : val))
     .min(0, 'Discount in amount must be greater than or equal to 0')
+    .max(
+      configs.MAX_INPUT_DIGIT,
+      `Maximum value should be ${configs.MAX_INPUT_DIGIT}`
+    )
+    .min(0, 'Minimum value should be 0')
     .optional(),
   netServiceAmountAfterDiscBooking: yup
     .number()

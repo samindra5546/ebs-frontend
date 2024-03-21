@@ -1,21 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useRef, useState } from 'react';
-import 'react-datepicker/dist/react-datepicker.css';
-import { Controller, useForm } from 'react-hook-form';
-import {
-  useTourPost,
-  useTourPostFile,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import ReportTable from './ReportTable';
-import FormLabel from '../../components/common/FormLabel';
-import {
-  CustomInput,
-  CustomSelect
-} from '../../components/hook-form-components';
-import TourPageTitle from '../../components/common/TourPageTitle';
 import moment from 'moment';
+import CustomDatePicker from '../hook-form-components/CustomDatePicker';
+import { CustomSelect } from '../../../shared/hook-form-components';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { useGetQuery, usePostFileMutation, usePostMutation } from '../../../shared/api/Mutations';
 
 const TourPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -24,7 +16,7 @@ const TourPackageReport = () => {
 
   const tourReportSchema = yup
     .object({
-      packageModeList: yup.mixed().required('Select a package type'),
+      packageModeList: yup.mixed(),
       fromDate: yup
         .date()
         .required('Select a start date')
@@ -32,27 +24,36 @@ const TourPackageReport = () => {
       toDate: yup
         .date()
         .required('Select an end date')
-        .min(yup.ref('fromDate'), 'End date must be after start date')
         .typeError('Please provide a valid end date')
     })
     .required();
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    setValue,
-    register,
-    getValues,
-    clearErrors
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(tourReportSchema)
+  const initialValues = {
+    reportType: 1,
+    fromDate: '',
+    toDate: '',
+    isBookingDate: true,
+    tourPackageIds: '',
+    locationIds: '',
+    packageCategoryIds: '',
+    packageType: ''
+  };
+
+  const { control, handleSubmit, reset, register, getValues } =
+    useForm({
+      mode: 'all',
+      defaultValues: initialValues,
+      resolver: yupResolver(tourReportSchema)
+    });
+
+  const [fromDate, toDate] = useWatch({
+    name: ['fromDate', 'toDate'],
+    control: control
   });
 
   // get all packge mode list
   const { refetch: packageModeListRefetch, data: packageModeList } =
-    useTourQuery(
+    useGetQuery(
       ['package-mode-list'],
       `/tourPackages/packageModes`,
 
@@ -67,7 +68,7 @@ const TourPackageReport = () => {
     );
 
   // get all used location list
-  const { refetch, data: allUsedLocationList } = useTourQuery(
+  const { refetch, data: allUsedLocationList } = useGetQuery(
     ['used-location-list'],
     `/locations/locationUsedDropdown`,
 
@@ -81,7 +82,7 @@ const TourPackageReport = () => {
     }
   );
   // get all packages name list
-  const { refetch: packagesNameRefetch, data: packagesName } = useTourQuery(
+  const { refetch: packagesNameRefetch, data: packagesName } = useGetQuery(
     ['package-name-list'],
     `/tourPackages/packageNameDropdown`,
 
@@ -94,10 +95,9 @@ const TourPackageReport = () => {
         }))
     }
   );
-
   // get all packages category dropdown
   const { refetch: packagesCategoryRefetch, data: packagesCategory } =
-    useTourQuery(
+    useGetQuery(
       ['package-category-list'],
       `/tourPackages/categoryDropdown`,
 
@@ -110,20 +110,19 @@ const TourPackageReport = () => {
           }))
       }
     );
-
   // detail report create mutation
-  const { mutate: tourDetailReportMutate } = useTourPost(
-    `/tourReports/packageDetailsReport`,
+  const { mutate: tourDetailReportMutate, isLoading: detailReportLoading } =
+    usePostMutation(
+      `/tourReports/packageDetailsReport`,
 
-    {
-      onSuccess: (data) => {
-        setDetailsReportData(data?.data);
+      {
+        onSuccess: (data) => {
+          setDetailsReportData(data?.data);
+        }
       }
-    }
-  );
-
+    );
   // summary report create mutation
-  const { mutate: tourSummaryReportMutate } = useTourPost(
+  const { mutate: tourSummaryReportMutate , isLoading  : summaryReportLoading} = usePostMutation(
     `/tourReports/packageDetailsSummaryReport`,
 
     {
@@ -132,22 +131,28 @@ const TourPackageReport = () => {
       }
     }
   );
-
   // Details Report Excel download
   const {
     mutate: detailReportExcelMutate,
     isLoading: detailReportExcelLoading
-  } = useTourPostFile(`/tourReports/detailsReport/exportExcel`);
+  } = usePostFileMutation(`/tourReports/detailsReport/exportExcel`);
   // Summary Report Excel Download
   const {
     mutate: summaryReportExcelMutate,
     isLoading: summaryReportExcelLoading
-  } = useTourPostFile(`/tourReports/summaryReport/exportExcel`);
+  } = usePostFileMutation(`/tourReports/summaryReport/exportExcel`);
 
   const formattedDate = (x) => {
-    return moment.utc(x).local().format('YYYY-MM-DDTHH:mm:ss.SSS');
+    return moment.utc(x).local().format('YYYY-MM-DD');
   };
-  //
+
+  // Calculate min and max based on selected dates
+  const minFromDate = toDate
+    ? moment(toDate).subtract(90, 'days').toDate()
+    : null;
+  const minToDate = fromDate ? moment(fromDate).toDate() : null;
+  const maxFromDate = toDate ? moment(toDate).toDate() : null;
+  const maxToDate = fromDate ? moment(fromDate).add(90, 'days').toDate() : null;
 
   const createRequestBody = (data) => {
     const reportPackageList = data?.reportPackageList
@@ -192,253 +197,228 @@ const TourPackageReport = () => {
     isDownloadDisabledRef.current = true;
   };
 
-  const handleReset = () => {
-    const fieldsToReset = [
-      'packageModeList',
-      'toDate',
-      'fromDate',
-      'reportPackageList',
-      'reportCategoryList',
-      'reportLocationList'
-    ]; // Add your field names
-    fieldsToReset.forEach((field) => setValue(field, ''));
-    clearErrors();
-  };
-
   return (
     <div>
-      <TourPageTitle activeMenu="Tour Package" motherMenu="Reports" />
+      <PageTitle activeMenu="Tour Package" motherMenu="Reports" />
 
-      <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-        <Fragment>
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">Package Inquiry Info</h4>
-            </div>
-
-            <div className="col-lg-12 d-flex justify-content-center align-items-center my-5">
-              <div>
-                <div className="form-check form-check-inline cursor-pointer">
-                  <input
-                    className="form-check-input me-0"
-                    type="radio"
-                    value={1}
-                    {...register('reportType')}
-                    defaultChecked
-                    id="inlineRadio1"
-                  />
-                  <label className="form-check-label" htmlFor="inlineRadio1">
-                    Tour Package Details Report
-                  </label>
-                </div>
-                <div className="form-check form-check-inline cursor-pointer">
-                  <input
-                    className="form-check-input me-0"
-                    type="radio"
-                    value={2}
-                    {...register('reportType')}
-                    id="inlineRadio2"
-                  />
-                  <label className="form-check-label" htmlFor="inlineRadio2">
-                    Tour Package Summary Report
-                  </label>
-                </div>
+      <div>
+        <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+          <Fragment>
+            <div className="card">
+              <div className="card-header">
+                <h4 className="card-title">Package Inquiry Info</h4>
               </div>
-            </div>
-          </div>
-        </Fragment>
-        <Fragment>
-          <div className="card">
-            <div className="card-body">
-              <h4>Report Filtering Criteria</h4>
-            </div>
 
-            <div className="row mb-3">
-              <div className="col-xl-6">
-                <div className="form-group mb-3 mx-3 row">
-                  <div className="col-lg-10">
-                    <CustomSelect
-                      control={control}
-                      name="packageModeList"
-                      label="Package Type"
-                      options={packageModeList}
-                      isRequired
+              <div className="col-lg-12 d-flex justify-content-center align-items-center my-5">
+                <div>
+                  <div className="form-check form-check-inline cursor-pointer">
+                    <input
+                      className="form-check-input me-0"
+                      type="radio"
+                      value={1}
+                      {...register('reportType')}
+                      defaultChecked
+                      id="inlineRadio1"
                     />
+                    <label className="form-check-label" htmlFor="inlineRadio1">
+                      Tour Package Details Report
+                    </label>
                   </div>
-                </div>
-              </div>
-              <div className="col-xl-6">
-                <div className="form-group mb-3 mx-3 row">
-                  <div className="col-lg-10">
-                    <CustomSelect
-                      control={control}
-                      // defaultValue={stepOneData?.packageTag}
-                      name="reportLocationList"
-                      label="Location"
-                      options={allUsedLocationList}
-                      // isRequired
-                      isMultiSelect
+                  <div className="form-check form-check-inline cursor-pointer">
+                    <input
+                      className="form-check-input me-0"
+                      type="radio"
+                      value={2}
+                      {...register('reportType')}
+                      id="inlineRadio2"
                     />
+                    <label className="form-check-label" htmlFor="inlineRadio2">
+                      Tour Package Summary Report
+                    </label>
                   </div>
                 </div>
               </div>
             </div>
-            <div className="row mb-3">
-              <div className="col-xl-6">
-                <div className="form-group mb-3 mx-3 row">
-                  <div className="col-lg-10">
-                    <CustomSelect
-                      control={control}
-                      // defaultValue={stepOneData?.packageTag}
-                      name="reportPackageList"
-                      label="Package name"
-                      options={packagesName}
-                      // isRequired
-                      isMultiSelect
-                    />
-
-                    {/* {errors && (
-									<p className="text-danger m-0">
-										{errors?.inquiry_list?.message}
-									</p>
-								)} */}
-                  </div>
-                </div>
+          </Fragment>
+          <Fragment>
+            <div className="card">
+              <div className="card-body">
+                <h4>Report Filtering Criteria</h4>
               </div>
-              <div className="col-xl-6">
-                <div className="form-group mb-3 mx-3 row">
-                  <div className="col-lg-10">
-                    <CustomSelect
-                      control={control}
-                      // defaultValue={stepOneData?.packageTag}
-                      name="reportCategoryList"
-                      label="Category name"
-                      options={packagesCategory}
-                      // isRequired
-                      isMultiSelect
-                    />
 
-                    {/* {errors && (
-									<p className="text-danger m-0">
-										{errors?.inquiry_list?.message}
-									</p>
-								)} */}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="row mb-4">
-              <div className="col-xl-6">
-                <div className="form-group mx-3 row">
-                  <label
-                    htmlFor="inquiry_list"
-                    className="col-md-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
-                    Date Range
-                    <span className="text-danger ps-1">*</span>
-                  </label>
-                  <div className="col-lg-6 d-flex align-items-center p-0 ms-sm-3">
-                    <p className="d-inline-block mb-0 ">
-                      <input
-                        type="radio"
-                        defaultChecked
-                        value={true}
-                        className="form-check-input me-0"
-                        {...register('isBookingDate')}
+              <div className="row mb-3">
+                <div className="col-xl-6">
+                  <div className="form-group mb-3 mx-3 row">
+                    <div className="col-lg-10">
+                      <CustomSelect
+                        control={control}
+                        name="packageModeList"
+                        label="Package Type"
+                        options={packageModeList}
                       />
-                      <span className="px-2">Booking Date</span>
-                    </p>
-                    <p className="d-inline-block mb-0 mx-3">
-                      <input
-                        type="radio"
-                        value={false}
-                        className="form-check-input me-0 "
-                        {...register('isBookingDate')}
+                    </div>
+                  </div>
+                </div>
+                <div className="col-xl-6">
+                  <div className="form-group mb-3 mx-3 row">
+                    <div className="col-lg-10">
+                      <CustomSelect
+                        control={control}
+                        // defaultValue={stepOneData?.packageTag}
+                        name="reportLocationList"
+                        label="Location"
+                        options={allUsedLocationList}
+                        // isRequired
+                        isMultiSelect
                       />
-                      <span className="px-2">Journey Date</span>
-                    </p>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-            <div className="row mb-3">
-              <div className="col-xl-6">
-                <div className="form-group mx-3 row">
-                  <div className="col-xl-4">
-                    <FormLabel title="From" />
-                    <span className="text-danger fs-4 fw-bold ps-1">*</span>
+              <div className="row mb-3">
+                <div className="col-xl-6">
+                  <div className="form-group mb-3 mx-3 row">
+                    <div className="col-lg-10">
+                      <CustomSelect
+                        control={control}
+                        // defaultValue={stepOneData?.packageTag}
+                        name="reportPackageList"
+                        label="Package name"
+                        options={packagesName}
+                        // isRequired
+                        isMultiSelect
+                      />
+                    </div>
                   </div>
-                  <div className="col-xl-6">
-                    <CustomInput
-                      control={control}
-                      name="fromDate"
-                      type="date"
-                      hideLabel
-                      isRequired
-                      // isRequired = {true}
-                    />
+                </div>
+                <div className="col-xl-6">
+                  <div className="form-group mb-3 mx-3 row">
+                    <div className="col-lg-10">
+                      <CustomSelect
+                        control={control}
+                        // defaultValue={stepOneData?.packageTag}
+                        name="reportCategoryList"
+                        label="Category name"
+                        options={packagesCategory}
+                        // isRequired
+                        isMultiSelect
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
-              <div className="col-xl-6">
-                <div className="form-group mx-3 row">
-                  <div className="col-lg-4">
-                    <FormLabel title="To" />
-                    <span className="text-danger fs-4 fw-bold ps-1">*</span>
-                  </div>
-                  <div className="col-xl-6">
-                    {' '}
-                    <CustomInput
-                      // defaultValue={stepOneData?.packageStartDate}
-                      control={control}
-                      name="toDate"
-                      type="date"
-                      hideLabel
-                    />
+              <div className="row mb-4">
+                <div className="col-xl-6">
+                  <div className="form-group mx-3 row">
+                    <label
+                      htmlFor="inquiry_list"
+                      className="col-lg-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
+                      Date Range
+                      <span className="text-danger ps-1">*</span>
+                    </label>
+                    <div className="col-lg-6 d-flex align-items-center p-0 ms-sm-3">
+                      <p className="d-inline-block mb-0 ">
+                        <input
+                          type="radio"
+                          defaultChecked
+                          value={true}
+                          className="form-check-input me-0"
+                          {...register('isBookingDate')}
+                        />
+                        <span className="px-2">Booking Date</span>
+                      </p>
+                      <p className="d-inline-block mb-0 mx-3">
+                        <input
+                          type="radio"
+                          value={false}
+                          className="form-check-input me-0 "
+                          {...register('isBookingDate')}
+                        />
+                        <span className="px-2">Journey Date</span>
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
+              <div className="row mb-3">
+                <div className="col-xl-6">
+                  <div className="form-group mx-3 row">
+                    <div className="col-lg-10">
+                      <CustomDatePicker
+                        isRequired
+                        labelCls="col-lg-4"
+                        fieldCls="col-lg-8"
+                        label="From"
+                        dateOnly
+                        id="fromDate"
+                        name={'fromDate'}
+                        control={control}
+                        min={minFromDate}
+                        max={maxFromDate}
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="col-xl-6">
+                  <div className="form-group mx-3 row">
+                    <div className="col-lg-10">
+                      <CustomDatePicker
+                        isRequired
+                        labelCls="col-lg-4"
+                        fieldCls="col-lg-8"
+                        label="To"
+                        dateOnly
+                        id="toDate"
+                        name={'toDate'}
+                        control={control}
+                        min={minToDate}
+                        max={maxToDate}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="d-flex justify-content-center gap-3 card-body">
+                <button
+                  className="btn btn-success"
+                  type="button"
+                  disabled={isDownloadDisabledRef.current}
+                  onClick={() => {
+                    exportToExcel();
+                  }}>
+                  {detailReportExcelLoading || summaryReportExcelLoading
+                    ? 'Downloading...'
+                    : 'Download'}
+                </button>
+                <button className="btn btn-primary" type="submit">
+                  Search
+                </button>
+                <button
+                  className="btn btn-info"
+                  type="button"
+                  onClick={() => {
+                    reset();
+                  }}>
+                  Reset
+                </button>
+              </div>
             </div>
-            <div className="d-flex justify-content-center gap-3 card-body">
-              <button
-                className="btn btn-success"
-                type="button"
-                disabled={isDownloadDisabledRef.current}
-                onClick={() => {
-                  exportToExcel();
-                }}>
-                {detailReportExcelLoading || summaryReportExcelLoading
-                  ? 'Downloading...'
-                  : 'Download'}
-              </button>
-              <button className="btn btn-primary" type="submit">
-                Search
-              </button>
-              <button
-                className="btn btn-info"
-                type="button"
-                onClick={() => {
-                  handleReset();
-                }}>
-                Reset
-              </button>
-            </div>
-          </div>
-        </Fragment>
-
-        <Fragment>
-          <div className="card">
-            <ReportTable
-              reportValue={getValues('reportType')}
-              exportToExcel={exportToExcel}
-              data={
-                getValues('reportType') == '1'
-                  ? detailsReportData
-                  : summaryReportData
-              }
-            />
-          </div>
-        </Fragment>
-      </form>
+          </Fragment>
+        </form>
+      </div>
+      <Fragment>
+        <div className="card">
+          <ReportTable
+            isLoading={summaryReportLoading || detailReportLoading}
+            reportValue={getValues('reportType')}
+            data={
+              getValues('reportType') == '1'
+                ? detailsReportData
+                : summaryReportData
+            }
+          />
+        </div>
+      </Fragment>
     </div>
   );
 };

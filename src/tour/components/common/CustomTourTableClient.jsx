@@ -14,15 +14,22 @@ export const CustomTourTableClient = ({
   columns,
   title,
   data,
-  serverPagination = false
+  serverPagination = false,
+  showTitle = true,
+  showSearchBar = true,
+  showPagination = true
 }) => {
   const [filtering, setFiltering] = React.useState('');
-
-  const { page: serverPage, size: serverSize } = useTourUrlPagination();
+  const {
+    page: serverPage,
+    size: serverSize,
+    total: serverTotal
+  } = useTourUrlPagination();
 
   const tableInstance = useReactTable({
     data: data || [],
     columns: columns,
+    manualPagination: !!serverPagination,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -44,10 +51,14 @@ export const CustomTourTableClient = ({
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between gap-2">
-              <h4 className="card-title">{title}</h4>
-              <TableSearchBar value={filtering} setValue={setFiltering} />
-            </div>
+            {(showTitle || showSearchBar) && (
+              <div className="card-header d-flex justify-content-between gap-2">
+                {showTitle && <h4 className="card-title">{title}</h4>}
+                {showSearchBar && (
+                  <TableSearchBar value={filtering} setValue={setFiltering} />
+                )}
+              </div>
+            )}
             <div className="card-body" style={{ paddingTop: '10px' }}>
               <div className="custom-tour-table-container">
                 <Table className="primary-table-bordered table-bordered">
@@ -80,7 +91,7 @@ export const CustomTourTableClient = ({
                             {(page - 1) * size + (idx + 1)}
                           </td>
                           {row.getVisibleCells().map((cell, idx) => (
-                            <td className="sticky-col-right" key={idx}>
+                            <td key={idx}>
                               {flexRender(
                                 cell.column.columnDef.cell,
                                 cell.getContext()
@@ -105,9 +116,9 @@ export const CustomTourTableClient = ({
               </div>
 
               <TourTablePaginationClient
-                serverPagination={serverPagination}
                 tableInstance={tableInstance}
-                dataLength={data?.length ?? 0}
+                dataLength={serverPagination ? serverTotal : data?.length ?? 0}
+                serverPagination={serverPagination}
               />
             </div>
           </div>

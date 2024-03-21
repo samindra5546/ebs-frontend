@@ -1,10 +1,3 @@
-import {
-  createColumnHelper,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  useReactTable
-} from '@tanstack/react-table';
 import React from 'react';
 import { Table } from 'react-bootstrap';
 import TableEmptyMessage from '../common/table/TableEmptyMessage';
@@ -62,6 +55,11 @@ export const ClaimTable = ({
                       {claimAmount > tableData[0]?.totalDue ? (
                         <p className="text-danger m-0">
                           Claim amount must not exceed total due
+                        </p>
+                      ) : null}
+                      {claimAmount && claimAmount <= 0 ? (
+                        <p className="text-danger m-0">
+                          A valid claim amount is required
                         </p>
                       ) : null}
                     </td>

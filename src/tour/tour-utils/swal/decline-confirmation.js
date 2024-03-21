@@ -8,7 +8,7 @@ const declineConfirmation = () => {
     showCancelButton: true,
     confirmButtonColor: '#9568FF',
     cancelButtonColor: '#d33',
-    confirmButtonText: 'Yes, decline this tour inquiry!'
+    confirmButtonText: 'Yes, decline this inquiry!'
   });
 };
 

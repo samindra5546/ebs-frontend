@@ -1,4 +1,4 @@
-import { useMutation, useQuery, QueryClient } from '@tanstack/react-query';
+import { QueryClient, useMutation, useQuery } from '@tanstack/react-query';
 import tourBackEnd from './tourAxiosInstance';
 import mutationToaster from '../../tour/tour-api/tourMutationToaster';
 import FileSaver from 'file-saver';
@@ -7,7 +7,7 @@ export const tourQueryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: false,
-      refetchOnMount: false,
+      refetchOnMount: true,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       queryFn: tourBackEnd
@@ -22,7 +22,9 @@ export const useTourQuery = (
   queryParam = {}
 ) => {
   return useQuery(
-    [queryKey],
+    Array.isArray(queryKey)
+      ? [...queryKey, apiEndPoint]
+      : [queryKey, apiEndPoint],
     async () => {
       const { data } = await tourBackEnd.get(apiEndPoint, {
         params: queryParam
@@ -46,8 +48,16 @@ mutation function. */
 export const useTourPost = (apiEndPoint, options = {}, config) =>
   useMutation(
     (payload) =>
-      mutationToaster(tourBackEnd.post(apiEndPoint, payload, config)),
-    { ...options }
+      options?.isDisableToaster
+        ? tourBackEnd.post(apiEndPoint, payload, config)
+        : mutationToaster(tourBackEnd.post(apiEndPoint, payload, config)),
+    {
+      ...options,
+      onSuccess: (res) => {
+        tourQueryClient.invalidateQueries(apiEndPoint);
+        return options?.onSuccess(res);
+      }
+    }
   );
 
 export const useTourPut = (apiEndPoint, options, config = {}) =>

@@ -1,13 +1,13 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Modal } from 'react-bootstrap';
+import { useReactToPrint } from 'react-to-print';
+import MailConfiguration from '../../../shared/components/MailConfiguration';
 import {
   exportPdfAndSaveAsync,
   exportPdfFile
 } from '../../../utilities/exportPdfUtils';
-import React, { useEffect, useRef, useState } from 'react';
-import { Modal } from 'react-bootstrap';
-import { useReactToPrint } from 'react-to-print';
-import { useVisaQuery } from '../../visa-api/visaQueryClient';
-import BookingDetailsInvoiceCopy from '../../../tour/components/BookingDetails/BookingDetailsComponents/BookingDetailsInvoiceCopy';
-import MailConfiguration from '../../../tour/components/BookingDetails/MailConfiguration';
+import VisaBookingDetailsInvoice from '../booking/invoice/VisaBookingDetailsInvoice';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 const VisaBookingInvoiceModal = ({
   rowId = null,
@@ -18,12 +18,12 @@ const VisaBookingInvoiceModal = ({
 }) => {
   const invoiceRef = useRef();
 
-  const { data: bookingData } = useVisaQuery(
+  const { data: bookingData } = useGetQuery(
     ['bookingData', bookingPackageID],
-    `/tourReports/bookingInvoice/${bookingPackageID}`
+    `/visaBooking/bookingInvoice/${bookingPackageID}`
   );
 
-  const { data: mailData, refetch } = useVisaQuery(
+  const { data: mailData, refetch } = useGetQuery(
     ['mailData', bookingPackageID, rowId],
     `/email/getEmailData?id=${bookingPackageID}&area=${notificationArea}`,
     {},
@@ -116,7 +116,7 @@ const VisaBookingInvoiceModal = ({
                   <MailConfiguration mailData={mailData} invoice={invoice} />
                   {!!bookingData && (
                     <div style={{ display: 'none' }}>
-                      <BookingDetailsInvoiceCopy
+                      <VisaBookingDetailsInvoice
                         ref={invoiceRef}
                         data={bookingData}
                       />
@@ -125,7 +125,7 @@ const VisaBookingInvoiceModal = ({
                 </>
               )}
               {selectedComponent === 'invoicePreview' && !!bookingData && (
-                <BookingDetailsInvoiceCopy
+                <VisaBookingDetailsInvoice
                   ref={invoiceRef}
                   data={bookingData}
                 />
@@ -139,3 +139,4 @@ const VisaBookingInvoiceModal = ({
 };
 
 export default VisaBookingInvoiceModal;
+

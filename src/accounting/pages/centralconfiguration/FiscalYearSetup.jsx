@@ -1,5 +1,4 @@
 import React, { Fragment, useState } from 'react';
-import 'react-datepicker/dist/react-datepicker.css';
 
 // Inner Import
 import { BiSolidFoodMenu } from 'react-icons/bi';
@@ -23,10 +22,11 @@ import CommonFilterFields from '../../components/common/CommonFilterFields';
 import CommonTooltip from '../../components/common/CommonTooltip';
 import useDelete from '../../hooks/use-delete';
 import useExcelDownload from '../../hooks/use-download-excel';
+import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import formatDate from '../../utils/formatDate';
 
-const { CONFIG_TITLE_TXT, FISCAL_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, FISCAL_TXT, FISCAL_LIST_TXT, FISCAL_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 const FiscalYearSetup = () => {
   // All Use State .......
@@ -72,17 +72,13 @@ const FiscalYearSetup = () => {
         if (value === false) {
           return (
             <CommonTooltip text="Inactive" placement="top">
-              <span className="text-white p-2 rounded">
-                <RiCloseCircleFill className="text-danger fs-2" />
-              </span>
+              ❌
             </CommonTooltip>
           );
         } else {
           return (
             <CommonTooltip text="Active" placement="top">
-              <span className="text-white  p-2 rounded  ">
-                <RiCheckboxCircleFill className="text-success fs-2" />
-              </span>
+              ✔️
             </CommonTooltip>
           );
         }
@@ -90,8 +86,12 @@ const FiscalYearSetup = () => {
     }
   ];
 
+  // check is searching or not
+  const isSearching = useIsSearching(searchValues);
+
   const { data, isLoading, isError, error, refetch } = useGET(
-    API.GetAllFiscalYear + `PageNumber=${page}&PageSize=${size}`,
+    API.GetAllFiscalYear +
+      `PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     {
       ...searchValues,
       FromDate: formatDate(searchValues?.FromDate),
@@ -165,12 +165,12 @@ const FiscalYearSetup = () => {
       handler: handleRetainedList,
       bgColor: 'btn-primary'
     },
-    {
-      icon: <MdDelete color="white" size={16} />, // Delete icon
-      tooltip: 'Delete',
-      handler: handleDelete,
-      bgColor: 'btn-danger'
-    }
+    // {
+    //   icon: <MdDelete color="white" size={16} />, // Delete icon
+    //   tooltip: 'Delete',
+    //   handler: handleDelete,
+    //   bgColor: 'btn-danger'
+    // }
   ];
 
   const searchFields = [
@@ -229,7 +229,7 @@ const FiscalYearSetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Fiscal Year Setup'}
+              title={addbtn ? FISCAL_CREATE_TXT : FISCAL_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

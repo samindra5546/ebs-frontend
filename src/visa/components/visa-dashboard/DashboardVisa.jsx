@@ -9,7 +9,7 @@ export const DashboardVisa = () => {
     <div className="row">
       <div className="col-lg-4">
         <div className="card p-4" style={{ borderRadius: '30px' }}>
-          <h3>Visa Service Inquiry</h3>
+          <h3>Visa Pending Service Inquiry</h3>
           <div className="row">
             <div className="col-5 mt-2">
               <Link to="/visa-inquiry-list">
@@ -24,3 +24,4 @@ export const DashboardVisa = () => {
     </div>
   );
 };
+

@@ -1,23 +1,37 @@
 import { Button, Modal } from 'react-bootstrap';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
-import CustomSearchable from '../../../tour/components/hook-form-components/CustomSearchable';
 import FormLabel from '../../../tour/components/common/FormLabel';
-import { CustomInput } from '../../../tour/components/hook-form-components';
-import { Controller } from 'react-hook-form';
+import { CustomSelect } from '../../../tour/components/hook-form-components';
 import React from 'react';
+import {
+  InquiryStatuses,
+  VisaInquiryStatuses
+} from '../../../tour/components/tour-inquiry/InquiryStatuses';
+import { CustomDatePicker } from '../../../shared/hook-form-components';
 
 export const VisaInquirySearchComponent = ({
-  isModalOpen,
+  isModalOpen = false,
   setIsModalOpen,
-  visaInquiries,
-  modes,
-  countries,
+  setSearchState,
+  inquiryNumbers = [],
+  contactNames = [],
+  modes = [],
+  countries = [],
   control,
   resetForm,
   handleSubmit,
   onSubmit,
   errors
 }) => {
+  const handleSearchState = (newValue, action, keyName) => {
+    setSearchState((prev) => {
+      return {
+        ...prev,
+        [keyName]: newValue
+      };
+    });
+  };
+
   return (
     <Modal
       show={isModalOpen}
@@ -28,8 +42,8 @@ export const VisaInquirySearchComponent = ({
           <Modal.Title>Advance Search</Modal.Title>
           <IoIosCloseCircleOutline
             onClick={() => {
-                setIsModalOpen(false);
-                resetForm();
+              setIsModalOpen(false);
+              resetForm();
             }}
             style={{
               width: '32px',
@@ -42,12 +56,16 @@ export const VisaInquirySearchComponent = ({
         <Modal.Body>
           <div className="row g-4">
             <div className="col-lg-6">
-              <CustomSearchable
+              <CustomSelect
                 control={control}
                 name="inquiryNumber"
                 label="Request ID"
-                options={visaInquiries?.content}
+                options={inquiryNumbers}
                 inlineLabel={false}
+                // handleSearch={(newValue, action) =>
+                //   handleSearchState(newValue, action, 'inquiryId')
+                // }
+                isMultiSelect
                 conditions={{
                   getOptionLabel: (option) => option?.inquiryNumber,
                   getOptionValue: (option) => option?.inquiryNumber,
@@ -56,7 +74,7 @@ export const VisaInquirySearchComponent = ({
               />
             </div>
             <div className="col-lg-6">
-              <CustomSearchable
+              <CustomSelect
                 control={control}
                 name="mode"
                 label="Visa Mode"
@@ -70,29 +88,37 @@ export const VisaInquirySearchComponent = ({
               />
             </div>
             <div className="col-lg-6">
-              <CustomSearchable
+              <CustomSelect
                 control={control}
                 name="country"
                 label="Country"
                 options={countries}
                 inlineLabel={false}
+                handleSearch={(newValue, action) =>
+                  handleSearchState(newValue, action, 'country')
+                }
+                isMultiSelect
                 conditions={{
-                  getOptionLabel: (option) => option?.displayName,
+                  getOptionLabel: (option) => option?.name,
                   getOptionValue: (option) => option?.id,
                   isClearable: true
                 }}
               />
             </div>
             <div className="col-lg-6">
-              <CustomSearchable
+              <CustomSelect
                 control={control}
                 name="name"
                 label="Booking Customer Name"
-                options={visaInquiries?.content}
+                options={contactNames}
                 inlineLabel={false}
+                // handleSearch={(newValue, action) =>
+                //   handleSearchState(newValue, action, 'name')
+                // }
+                isMultiSelect
                 conditions={{
-                  getOptionLabel: (option) => option?.name,
-                  getOptionValue: (option) => option?.name,
+                  getOptionLabel: (option) => option?.label,
+                  getOptionValue: (option) => option?.value,
                   isClearable: true
                 }}
               />
@@ -101,7 +127,7 @@ export const VisaInquirySearchComponent = ({
               <div className="row mt-1">
                 <div className="col-lg-6">
                   <FormLabel title="From Date" />
-                  <CustomInput
+                  <CustomDatePicker
                     control={control}
                     name="fromDate"
                     type="date"
@@ -110,7 +136,7 @@ export const VisaInquirySearchComponent = ({
                 </div>
                 <div className="col-lg-6">
                   <FormLabel title="To Date" />
-                  <CustomInput
+                  <CustomDatePicker
                     control={control}
                     name="toDate"
                     type="date"
@@ -119,94 +145,26 @@ export const VisaInquirySearchComponent = ({
                 </div>
               </div>
             </div>
+            <div className="col-lg-6">
+              <CustomSelect
+                control={control}
+                name="status"
+                label="Inquiry Status"
+                options={VisaInquiryStatuses}
+                inlineLabel={false}
+                isMultiSelect
+                conditions={{
+                  getOptionLabel: (option) => option?.label,
+                  getOptionValue: (option) => option?.value,
+                  isClearable: true
+                }}
+              />
+            </div>
             {errors?.search && (
               <div className="col-lg-12">
                 <p className="text-danger m-0">{errors?.search?.message}</p>
               </div>
             )}
-            <div className="col-lg-12">
-              <div>
-                <FormLabel title="Inquiry Status" />
-                <Controller
-                  name="status"
-                  control={control}
-                  render={({ field: { value, onChange } }) => (
-                    <div>
-                      <div className="form-check form-check-inline cursor-pointer">
-                        <input
-                          className="form-check-input me-0"
-                          type="radio"
-                          checked={value === 1}
-                          onChange={() => {
-                            onChange(1);
-                          }}
-                          id="status1"
-                        />
-                        <label className="form-check-label" htmlFor="status1">
-                          Pending
-                        </label>
-                      </div>
-                      <div className="form-check form-check-inline cursor-pointer">
-                        <input
-                          className="form-check-input me-0"
-                          type="radio"
-                          checked={value === 2}
-                          onChange={() => {
-                            onChange(2);
-                          }}
-                          id="status2"
-                        />
-                        <label className="form-check-label" htmlFor="status2">
-                          Lead
-                        </label>
-                      </div>
-                      <div className="form-check form-check-inline cursor-pointer">
-                        <input
-                          className="form-check-input me-0"
-                          type="radio"
-                          checked={value === 3}
-                          onChange={() => {
-                            onChange(3);
-                          }}
-                          id="status3"
-                        />
-                        <label className="form-check-label" htmlFor="status3">
-                          Booked
-                        </label>
-                      </div>
-                      <div className="form-check form-check-inline cursor-pointer">
-                        <input
-                          className="form-check-input me-0"
-                          type="radio"
-                          checked={value === 4}
-                          onChange={() => {
-                            onChange(4);
-                          }}
-                          id="status4"
-                        />
-                        <label className="form-check-label" htmlFor="status4">
-                          Declined
-                        </label>
-                      </div>
-                      <div className="form-check form-check-inline cursor-pointer">
-                        <input
-                          className="form-check-input me-0"
-                          type="radio"
-                          checked={value === 5}
-                          onChange={() => {
-                            onChange(5);
-                          }}
-                          id="status5"
-                        />
-                        <label className="form-check-label" htmlFor="status5">
-                          Closed
-                        </label>
-                      </div>
-                    </div>
-                  )}
-                />
-              </div>
-            </div>
           </div>
         </Modal.Body>
         <Modal.Footer>

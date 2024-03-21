@@ -21,7 +21,11 @@ export const TourSmallTextDisplay = ({
         <div
           className="form-control fs-6 d-flex align-items-center justify-content-end text-truncate"
           style={{ backgroundColor: '#e9ecef' }}>
-          {value != null && value >= 0 ? value : null}
+          {typeof value === 'string'
+            ? value
+            : value != null && value >= 0
+            ? value
+            : null}
         </div>
         {currency ? (
           <strong className="text-end" style={{ width: '5ch' }}>
@@ -37,3 +41,4 @@ export const TourSmallTextDisplay = ({
     </div>
   );
 };
+

@@ -3,17 +3,18 @@ import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CustomLoader from '../../../flight/components/SharedLayouts/Loader';
-import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import { CreateOrBackToList } from '../common/CustomTourTableActions';
-import TourPageTitle from '../common/TourPageTitle';
 import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
 import locationSetupScheme from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutFormData,
+  usePutMutation
+} from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -34,10 +35,10 @@ export const LocationSetup = () => {
     locationTagSorts: [{ tagIdentifierId: '', sortOrder: '' }]
   };
   const [initialFormData, setInitialFormData] = useState(initialData);
-  const sortOrderItems = [1, 2, 3, 4, 5, 6];
+  const [locationTagSorts, setLocationTagSorts] = useState([]);
 
   // location create mutation
-  const { mutate: locationCreateMutate } = useTourPost('/locations', {
+  const { mutate: locationCreateMutate } = usePostMutation('/locations', {
     onSuccess: (data) => {
       setLocationSetupId(data?.data?.id);
     }
@@ -45,29 +46,17 @@ export const LocationSetup = () => {
 
   // location update mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
-    useTourPut(`/locations/${locationSetupId}`, {
+    usePutFormData({apiEndPoint : `/locations/${locationSetupId}`, options:{
       onSuccess: (data) => {}
-    });
+    }});
 
-  const { data: tagIdentifierResponse, refetch } = useTourQuery(
+  const { data: tagIdentifierResponse, refetch } = useGetQuery(
     ['tag_identifier'],
-    `/tourIdentifiers/forLocation`,
-    {
-      onSuccess: (response) => {
-        // response.forEach(item => {
-        //   setTagIdentifierIds(prevState => [...prevState, item.id]);
-        // });
-      }
-    }
-  );
-
-  const { data: usedSortOrders, refetch: refetchUsedSortOrders } = useTourQuery(
-    ['used_sort_orders'],
-    `/tourIdentifiers/usedSortOrders`
+    `/tagIdentifiers/forLocation`
   );
 
   //country api
-  const { data: countryResponse } = useTourQuery(
+  const { data: countryResponse } = useGetQuery(
     ['country'],
     `/tourCountries/active`
   );
@@ -77,7 +66,7 @@ export const LocationSetup = () => {
     data: cityResponse,
     refetch: cityRefetch,
     isLoading: cityIsLoading
-  } = useTourQuery([`city + ${countryId}`], `/tourCities/${countryId}`, {
+  } = useGetQuery([`city + ${countryId}`], `/tourCities/${countryId}`, {
     enabled: !!countryId
   });
 
@@ -99,28 +88,6 @@ export const LocationSetup = () => {
     resolver: yupResolver(locationSetupScheme),
     defaultValues: initialFormData
   });
-
-  const {
-    fields: tagSortFields,
-    append: appendSortTag,
-    remove: removeSortTag
-  } = useFieldArray({
-    control,
-    name: 'locationTagSorts'
-  });
-
-  const handleTagSortDelete = (index) => {
-    if (index > 0) {
-      removeSortTag(index);
-    } else {
-      if (tagSortFields.length == 1) {
-        resetField(`locationTagSorts.${index}.tagIdentifierId`);
-        resetField(`locationTagSorts.${index}.sortOrder`);
-      } else {
-        removeSortTag(index);
-      }
-    }
-  };
 
   const convertToFormData = async (poiImages, locationImages, jsonObject) => {
     const formData = new FormData();
@@ -157,6 +124,7 @@ export const LocationSetup = () => {
     const locationImages = locationContents.map(
       (contentItem) => contentItem?.file
     );
+    delete data.locationTagSorts;
 
     const sanitizedJsonObject = removeFilePropertiesFromJSON(data);
 
@@ -223,23 +191,11 @@ export const LocationSetup = () => {
     setValue('weather', data.weather);
     setValue('isActive', data.isActive);
     setValue('countryId', data?.country?.id);
-    setCountryId(data.country.id);
+    setCountryId(data?.country?.id);
     setValue('cityId', data?.city?.id);
 
     if (data.locationTagSorts && Array.isArray(data.locationTagSorts)) {
-      if (data.locationTagSorts.length === 0) {
-        tagSortFields.length = 1;
-      } else {
-        tagSortFields.length = 0;
-      }
-      tagSortFields.push(...data.locationTagSorts);
-      data.locationTagSorts.map((item, index) => {
-        setValue(
-          `locationTagSorts[${index}].tagIdentifierId`,
-          item.tagIdentifierId
-        );
-        setValue(`locationTagSorts[${index}].sortOrder`, item.sortOrder);
-      });
+      setLocationTagSorts(data.locationTagSorts);
     }
 
     if (
@@ -384,13 +340,17 @@ export const LocationSetup = () => {
 
   return (
     <>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Location Setup'}
         motherMenu="Location"
         pageContent="Location Setup"
       />
 
-      <CreateOrBackToList path="/location-list" title="Back to List" />
+      <div className="d-flex justify-content-between align-items-center p-1">
+        <h2>Location Setup</h2>
+
+        <CreateOrBackToList path="/location-list" type={'list'} />
+      </div>
 
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <Fragment>
@@ -646,7 +606,7 @@ export const LocationSetup = () => {
                                   className="form-select"
                                   // defaultValue={''}
                                   {...register('cityId')}>
-                                  <option>--Select--</option>
+                                  <option value="">--Select--</option>
                                   {cityResponse?.map((item) => (
                                     <option key={item?.id} value={item?.id}>
                                       {item?.cityName}
@@ -704,23 +664,12 @@ export const LocationSetup = () => {
                       </div>
                       <div
                         className={`col-xl-12 border border-2 rounded pb-0 pt-2 ${
-                          tagSortFields.length > 0 ? '' : 'd-none'
+                          locationTagSorts.length > 0 ? '' : 'd-none'
                         }`}>
-                        {tagSortFields.map((field, index) => (
-                          <LocationTagSorts
-                            key={index}
-                            index={index}
-                            errors={errors}
-                            register={register}
-                            getValues={getValues}
-                            watch={watch}
-                            handleTagSortDelete={handleTagSortDelete}
-                            usedSortOrders={usedSortOrders}
-                            sortOrderItems={sortOrderItems}
-                            tagIdentifierResponse={tagIdentifierResponse}
-                            appendSortTag={appendSortTag}
-                          />
-                        ))}
+                        <LocationTagSorts
+                          locationTagSorts={locationTagSorts}
+                          tagIdentifierResponse={tagIdentifierResponse}
+                        />
                       </div>
                     </div>
                   </div>

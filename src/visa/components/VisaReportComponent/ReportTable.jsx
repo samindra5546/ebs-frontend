@@ -1,8 +1,8 @@
 import React from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
-import { CustomVisaTableClient } from '../common/CustomVisaTableClient';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
 
-const ReportTable = ({ data, reportValue = '1' }) => {
+const ReportTable = ({ data, reportValue = '1', isLoading }) => {
   const columnHelper = createColumnHelper();
 
   const detailReportListColumns = [
@@ -72,29 +72,11 @@ const ReportTable = ({ data, reportValue = '1' }) => {
   ];
 
   const summaryReportListColumns = [
-    columnHelper.accessor('noOfVisaPackage', {
-      header: () => <span>Number Of Visa Package</span>
+    columnHelper.accessor('nameOfField', {
+      header: () => <span>Name of Field </span>
     }),
-    columnHelper.accessor('totalSupplierCost', {
-      header: () => <span>Total Supplier Cost</span>
-    }),
-    columnHelper.accessor('totalSellingPrice', {
-      header: () => <span>Total Selling Price</span>
-    }),
-    columnHelper.accessor('discountInAmount', {
-      header: () => <span>Discount In Amount</span>
-    }),
-    columnHelper.accessor('netInvoicedAmount', {
-      header: () => <span>Net Invoiced Amount</span>
-    }),
-    columnHelper.accessor('totalPaid', {
-      header: () => <span>Total Paid Amount</span>
-    }),
-    columnHelper.accessor('totalDue', {
-      header: () => <span>Total Due Amount</span>
-    }),
-    columnHelper.accessor('totalGrossMargin', {
-      header: () => <span>Gross Margin</span>
+    columnHelper.accessor('amount', {
+      header: () => <span>Amount</span>
     })
   ];
 
@@ -102,7 +84,8 @@ const ReportTable = ({ data, reportValue = '1' }) => {
     <div>
       {reportValue == '1' ? (
         <>
-          <CustomVisaTableClient
+          <CustomTable
+            isLoading={isLoading}
             columns={detailReportListColumns}
             data={data?.detailsReport || []}
             title="Visa Package Details Report"
@@ -110,7 +93,8 @@ const ReportTable = ({ data, reportValue = '1' }) => {
         </>
       ) : (
         <>
-          <CustomVisaTableClient
+          <CustomTable
+            isLoading={isLoading}
             columns={summaryReportListColumns}
             data={data?.summaryReportList || []}
             title="Visa Package Summary Report"

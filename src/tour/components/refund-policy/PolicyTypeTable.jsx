@@ -1,13 +1,60 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
-import { useFieldArray } from 'react-hook-form';
+import { useFieldArray, useWatch } from 'react-hook-form';
 import { PolicyTypeTableRows } from './PolicyTypeTableRows';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
 export const PolicyTypeTable = ({ control, errors, setValue, cleanErrors }) => {
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'policyMethods'
   });
+
+  const selectedPolicyMethods = useWatch({
+    control,
+    name: `policyMethods`,
+    defaultValue: 0,
+    disabled: false
+  });
+
+  useEffect(() => {
+    if (Array.isArray(selectedPolicyMethods)) {
+      const selectedPolicyTypes = new Set();
+
+      selectedPolicyMethods.forEach((method) => {
+        if (method?.policyTypeId !== 0) {
+          selectedPolicyTypes.add(parseInt(method?.policyTypeId));
+        }
+      });
+
+      setPolicyTypes((prev) => {
+        if (Array.isArray(prev)) {
+          return prev.map((policyType) => {
+            if (policyType?.id === 2) {
+              return policyType;
+            } else {
+              return selectedPolicyTypes.has(policyType?.id)
+                ? { ...policyType, disabled: true }
+                : { ...policyType, disabled: false };
+            }
+          });
+        }
+      });
+    }
+  }, [selectedPolicyMethods]);
+
+  const [policyTypes, setPolicyTypes] = useState([]);
+  const { data } = useGetQuery(['policyTypes'], '/refundPolicies/policyTypes');
+  useEffect(() => {
+    if (Array.isArray(data)) {
+      const dataWithDisableStatus = data.map((policyType) => ({
+        ...policyType,
+        disabled: false
+      }));
+      setPolicyTypes(dataWithDisableStatus);
+    }
+  }, [data]);
+
   return (
     <Table responsive className="form-table">
       <thead>
@@ -39,6 +86,7 @@ export const PolicyTypeTable = ({ control, errors, setValue, cleanErrors }) => {
               append={append}
               setValue={setValue}
               cleanErrors={cleanErrors}
+              policyTypes={policyTypes}
             />
           );
         })}

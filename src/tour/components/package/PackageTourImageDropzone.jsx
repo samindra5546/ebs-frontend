@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import Dropzone from 'react-dropzone';
 import { Controller } from 'react-hook-form';
-import { sizeOfFile } from '../../tour-utils/helperUtils';
+import { sizeOfFile } from '../../../shared/utils/helperUtils';
 
 const PackageTourImageDropzone = ({
   control,
@@ -13,7 +13,8 @@ const PackageTourImageDropzone = ({
   imageHeight,
   maxSize,
   setValue,
-  isDisableIndex = false
+  isDisableIndex = false,
+  trigger = () => {}
 }) => {
   const selectorConditions = {};
   if (isDisableIndex) {
@@ -29,6 +30,7 @@ const PackageTourImageDropzone = ({
             <Dropzone
               onDrop={(files) => {
                 onChange(files[0]);
+                trigger(registerName?.split('.')?.[0]);
               }}
               noClick
               accept={{
@@ -53,8 +55,8 @@ const PackageTourImageDropzone = ({
                     <div
                       className="dropzone__selector px-5 text-center"
                       {...selectorConditions}>
-                      <p className="text-primary ">
-                        Drag and drop your image here...
+                      <p className="text-primary">
+                        Drag and drop image from local device...
                       </p>
                       <p
                         className="text-primary "
@@ -90,7 +92,10 @@ const PackageTourImageDropzone = ({
                       />
                       <button
                         className="dropzone__preview__remove"
-                        onClick={() => onChange(null)}>
+                        onClick={() => {
+                          onChange(null);
+                          trigger(registerName?.split('.')?.[0]);
+                        }}>
                         <i className="material-icons">close</i>
                       </button>
                     </div>

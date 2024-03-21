@@ -1,15 +1,22 @@
 import moment from 'moment';
-import React, { Fragment, useEffect, useRef, useState } from 'react';
+import React, {
+  Fragment,
+  useContext,
+  useEffect,
+  useRef,
+  useState
+} from 'react';
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import { ModuleContext } from '../../../shared/contexts/ModuleContext';
 import Final from '../../components/package/Final';
 import StepFour from '../../components/package/StepFour';
 import StepOne from '../../components/package/StepOne';
 import StepThree from '../../components/package/StepThree';
 import StepTwo from '../../components/package/StepTwo';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
-import TourPageTitle from '../common/TourPageTitle';
 import { CreateOrBackToList } from '../common/CustomTourTableActions';
+import TourPageTitle from '../common/TourPageTitle';
 
 const COLOR_CODE = '#362465';
 const DEFAULT_FORM_DATA = {
@@ -22,7 +29,8 @@ const DEFAULT_FORM_DATA = {
       {
         isActive: true
       }
-    ]
+    ],
+    noOfNights: null
   },
   stepTwo: {},
   stepThree: {
@@ -50,7 +58,6 @@ const stepData = [
 const CreateOrEditPackage = () => {
   const { state } = useLocation();
   const [packageId, setPackageId] = useState(state?.packageId);
-  const navigate = useNavigate();
   const inputFormRef = useRef(null);
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
@@ -68,17 +75,18 @@ const CreateOrEditPackage = () => {
   });
 
   const { data: dataPackageCategoryList, refetch: refetchCategory } =
-    useTourQuery(['package_category_list'], `/tourPackages/categoryDropdown`, {
+    useGetQuery(['package_category_list'], `/tourPackages/categoryDropdown`, {
       select: (res) =>
         res?.map((entry) => ({
           id: entry?.id,
           value: entry?.id,
           label: entry?.displayName,
-          hajjUmrah: entry?.hajjUmrah
+          hajjUmrah: entry?.hajjUmrah,
+          active: entry?.active
         }))
     });
 
-  const { data: dataPackageTagList, refetch: refetchTag } = useTourQuery(
+  const { data: dataPackageTagList, refetch: refetchTag } = useGetQuery(
     ['package_tag_list'],
     `/tourPackages/tag`,
     {
@@ -87,12 +95,13 @@ const CreateOrEditPackage = () => {
           id: entry?.id,
           value: entry?.id,
           label: entry?.displayName,
-          hajjUmrah: entry?.hajjUmrah
+          hajjUmrah: entry?.hajjUmrah,
+          active: entry?.active
         }))
     }
   );
 
-  const { data: dataTourDayList } = useTourQuery(
+  const { data: dataTourDayList } = useGetQuery(
     ['tour_days_list'],
     `/tourPackages/tourDays`,
     {
@@ -104,7 +113,7 @@ const CreateOrEditPackage = () => {
     }
   );
 
-  const { data: dataChildPolicy } = useTourQuery(
+  const { data: dataChildPolicy } = useGetQuery(
     ['child_policy'],
     `/childPolicies/active-all`,
     {
@@ -116,7 +125,7 @@ const CreateOrEditPackage = () => {
     }
   );
 
-  const { data: packageDetails = {}, refetch } = useTourQuery(
+  const { data: packageDetails = {}, refetch } = useGetQuery(
     ['package_details', packageId],
     `/tourPackages/${packageId}`,
     {
@@ -464,3 +473,4 @@ const StepCountComponent = ({
     </div>
   );
 };
+

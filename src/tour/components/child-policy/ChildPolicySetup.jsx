@@ -1,19 +1,20 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
+import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import * as yup from 'yup';
 import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
-import { CreateOrBackToList } from '../common/CustomTourTableActions';
-import FormLabel from '../common/FormLabel';
-import TourPageTitle from '../common/TourPageTitle';
-import CustomInput from '../hook-form-components/CustomInput';
-import CustomSelect from '../hook-form-components/CustomSelect';
-import MyJoditEditor from '../hook-form-components/MyJoditEditor';
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import FormLabel from '../../../shared/components/FormLabel';
+import {
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components';
 
 export const ChildPolicySetup = () => {
   const { state } = useLocation();
@@ -25,7 +26,7 @@ export const ChildPolicySetup = () => {
   const [cpEditorData, setCpEditorData] = useState('');
   const [isFeeApplicable, setIsFeeApplicable] = useState(true);
 
-  const { data: policyTypes } = useTourQuery(
+  const { data: policyTypes } = useGetQuery(
     'policyTypes',
     `/childPolicies/policyTypes`,
     {
@@ -69,7 +70,7 @@ export const ChildPolicySetup = () => {
     })
     .required();
 
-  const { mutate: cpAddMutate, isLoading: cpLoading } = useTourPost(
+  const { mutate: cpAddMutate, isLoading: cpLoading } = usePostMutation(
     '/childPolicies/create',
     {
       onSuccess: (response) => {
@@ -80,14 +81,17 @@ export const ChildPolicySetup = () => {
     }
   );
 
-  const { mutate: cpUpdateMutate, isLoading: cpUpdateLoading } = useTourPut(
-    `childPolicies/update/${childPolicyId}`,
+  const { mutate: cpUpdateMutate, isLoading: cpUpdateLoading } = usePutMutation(
+    `childPolicies/update`,
     {
       onSuccess: (response) => {
         setFormValues(response?.data);
         setChildPolicyId(response?.data?.id);
         setSingleChildPolicy(response?.data);
       }
+    },
+    {
+      id: childPolicyId
     }
   );
 
@@ -101,10 +105,9 @@ export const ChildPolicySetup = () => {
     control,
     watch,
     formState: { errors }
-  } = useForm({
-    defaultValues: state,
-    mode: 'all',
-    resolver: yupResolver(cpSchema)
+  } = useHookForm({
+    schema: cpSchema,
+    defaultValues: state
   });
 
   const onSubmit = (data) => {
@@ -165,16 +168,19 @@ export const ChildPolicySetup = () => {
   }, [state]);
 
   return (
-    <Fragment>
+    <>
       <div ref={inputFormRef} />
 
-      <TourPageTitle
+      <PageTitle
         activeMenu="Child Policy Setup"
-        motherMenu="Child Policy/Child Policy List"
+        motherMenu="Child Policy / Child Policy List"
         pageContent="Child Policy"
       />
 
-      <CreateOrBackToList path={'/child-policy-list'} title={'Back To List'} />
+      <div className="d-flex justify-content-between align-items-center p-1 mb-2">
+        <h2>Child Policy Setup</h2>
+        <CreateOrBackToList path={'/child-policy-list'} type={'list'} />{' '}
+      </div>
 
       <div className="row">
         <form
@@ -184,13 +190,6 @@ export const ChildPolicySetup = () => {
           onSubmit={handleSubmit(onSubmit)}>
           <div className="col-lg-12">
             <div className="card">
-              <div className="card-header">
-                <h1
-                  className="card-title fw-bold fs-24"
-                  style={{ color: '#362465' }}>
-                  Child Policy Setup
-                </h1>
-              </div>
               <div className="card-body">
                 <div className="form-validation">
                   <div className="row">
@@ -228,11 +227,13 @@ export const ChildPolicySetup = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <div className="col-lg-2">
+                        <div className="col-lg-4">
                           <FormLabel required title="Child Policy Type" />
                         </div>
                         <div className="col-lg-6">
                           <CustomSelect
+                            hideLabel={true}
+                            fieldCls={'col-lg-12'}
                             control={control}
                             name={'policyTypeField'}
                             options={policyTypes}
@@ -242,29 +243,33 @@ export const ChildPolicySetup = () => {
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <div className="col-lg-2">
+                        <div className="col-lg-4">
                           <FormLabel required title="Maximum Age (Year)" />
                         </div>
                         <div className="col-lg-6">
                           <CustomInput
+                            hideLabel={true}
+                            fieldCls={'col-lg-12'}
                             control={control}
                             name="maxAge"
                             placeholder="Enter Max Child Age"
-                            type="number"
+                            type="text"
                           />
                         </div>
                       </div>
                       <div className="form-group mb-3 row">
-                        <div className="col-lg-2 ">
+                        <div className="col-lg-4">
                           <FormLabel required title=" Fee Percentage" />
                         </div>
 
                         <div className="col-lg-6">
                           <CustomInput
+                            hideLabel={true}
+                            fieldCls={'col-lg-12'}
                             control={control}
                             name="feePercentage"
                             placeholder="Enter Fee Percentage"
-                            type="number"
+                            type="text"
                             conditions={{
                               disabled:
                                 !isFeeApplicable ||
@@ -305,56 +310,53 @@ export const ChildPolicySetup = () => {
               </div>
             </div>
           </div>
-          <div className="col-lg-12">
-            <div className="form-group mb-3 row gap-2">
+          <div className="col-lg-12 mt-3 mb-4">
+            <div className="form-group">
               <div className="col-lg-12 text-end">
                 {!childPolicyId ? (
                   <button
                     type="submit"
-                    className="btn me-3"
-                    style={{ backgroundColor: '#362465', color: '#fff' }}
+                    className="btn btn-secondary me-3"
                     disabled={cpLoading}>
                     {cpLoading ? `Saving...` : 'Save Policy'}
                   </button>
                 ) : (
                   <button
                     type="submit"
-                    className="btn me-3"
-                    style={{ backgroundColor: '#362465', color: '#fff' }}
+                    className="btn btn-secondary me-3"
                     disabled={cpUpdateLoading}>
-                    {cpUpdateLoading ? 'Updating...' : 'Update'}
-                  </button>
-                )}
-                {childPolicyId && (
-                  <button
-                    type="button"
-                    className="btn btn-info me-3"
-                    onClick={() => {
-                      setFormValues(singleChildPolicy);
-                    }}>
-                    Reset
+                    {cpUpdateLoading ? 'Updating...' : 'Update Policy'}
                   </button>
                 )}
                 <button
                   type="button"
+                  className="btn btn-outline-secondary"
                   onClick={() => {
-                    childPolicyId
-                      ? navigate('/child-policy-list')
-                      : (reset(),
-                        setChildPolicyId(''),
-                        setCpEditorData(''),
-                        setSingleChildPolicy({}),
-                        setIsStatusActive(true));
-                  }}
-                  className="btn btn-danger">
-                  {childPolicyId ? 'Cancel' : 'Reset'}
+                    if (childPolicyId) {
+                      setFormValues(singleChildPolicy);
+                    } else {
+                      reset();
+                      setChildPolicyId('');
+                      setCpEditorData('');
+                      setSingleChildPolicy({});
+                      setIsStatusActive(true);
+                    }
+                  }}>
+                  Reset
                 </button>
+                {childPolicyId && (
+                  <button
+                    type="button"
+                    onClick={() => navigate('/child-policy-list')}
+                    className="btn ms-3  btn-danger">
+                    Cancel
+                  </button>
+                )}
               </div>
             </div>
           </div>
         </form>
-        {/* )} */}
       </div>
-    </Fragment>
+    </>
   );
 };

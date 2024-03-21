@@ -1,4 +1,3 @@
-import { createColumnHelper } from '@tanstack/react-table';
 import React, { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -6,14 +5,13 @@ import {
   CreateOrBackToList,
   DeleteAction,
   EditAction
-} from '../common/CustomTourTableActions';
-import { CustomTourTableClient } from '../common/CustomTourTableClient';
-import TourPageTitle from '../common/TourPageTitle';
-import { useTourQuery } from '../../tour-api/tourQueryClient';
+} from '../../../shared/components/table/CustomTableActions';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
+import { CustomTable } from '../../../shared/components/table/CustomTable';
+import PageTitle from '../../../shared/components/Pagetitle';
 
 const RefundPolicyListComponent = () => {
-  const columnHelper = createColumnHelper();
-
   const refundPolicyActionFn = ({ row }) => {
     const navigate = useNavigate();
 
@@ -21,7 +19,7 @@ const RefundPolicyListComponent = () => {
       <div className="d-flex gap-1 justify-content-center">
         <EditAction
           onCLick={() => {
-            navigate('/refund-policy', {
+            navigate('/refund-policy-list/create', {
               state: row?.original
             });
           }}
@@ -37,39 +35,45 @@ const RefundPolicyListComponent = () => {
     );
   };
 
-  const RefundPolicyColumns = [
-    columnHelper.accessor('name', {
-      header: () => <span>Refund Policy Title</span>
-    }),
-    columnHelper.accessor('policyMethods', {
+  const columnsData = [
+    { key: 'name', header: () => <span>Refund Policy Title</span> },
+    {
+      key: 'policyMethods',
       header: () => <span>Refund Policy Type</span>,
       cell: (props) => <NestedCell props={props} type="policyTypeName" />
-    }),
-    columnHelper.accessor('policyMethods', {
+    },
+    {
+      key: 'policyMethods',
       header: () => <span>Percentage</span>,
       cell: (props) => <NestedCell props={props} type="percentage" />
-    }),
-    columnHelper.accessor('policyMethods', {
+    },
+    {
+      key: 'policyMethods',
       header: () => <span>Prior Days</span>,
       cell: (props) => <NestedCell props={props} type="priorDays" />
-    }),
-    columnHelper.accessor('policyMethods', {
+    },
+    {
+      key: 'policyMethods',
       header: () => <span>Max. Refund Adjustment Days</span>,
       cell: (props) => <NestedCell props={props} type="adjustmentDays" />
-    }),
-    columnHelper.accessor('status', {
+    },
+    {
+      key: 'status',
       header: () => <span>Status</span>,
       cell: (props) => <ActiveInactive props={props} />
-    }),
-    columnHelper.accessor('id', {
+    },
+    {
+      key: 'id',
       header: () => <span>Actions</span>,
       cell: refundPolicyActionFn
-    })
+    }
   ];
 
-  const { data, refetch } = useTourQuery(
+  const { columnData: refundPolicyColumn } = useTableColumn({ columnsData });
+
+  const { data, isLoading, refetch } = useGetQuery(
     ['refund-policy-list'],
-    `/refundPolicies?page=1&size=1111`
+    `/refundPolicies`
   );
 
   const NestedCell = ({ props, type }) => {
@@ -89,17 +93,21 @@ const RefundPolicyListComponent = () => {
   };
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Refund Policy List'}
         motherMenu="Refund Policy"
         pageContent={'Refund Policy List : Refund Policy'}
       />
 
-      <CreateOrBackToList path={'/refund-policy'} title={'Create'} />
+      <CreateOrBackToList
+        path={'/refund-policy-list/create'}
+        title={'Create'}
+      />
 
-      <CustomTourTableClient
-        columns={RefundPolicyColumns}
-        data={data?.content}
+      <CustomTable
+        isLoading={isLoading}
+        columns={refundPolicyColumn}
+        data={data}
         title="Refund Policy List"
       />
     </Fragment>

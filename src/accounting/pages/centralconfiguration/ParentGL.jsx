@@ -28,7 +28,7 @@ import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { searchValueInColumn } from '../../utils/commonFunc';
 import { exportToExcel } from '../../utils/exportToExcel';
 
-const { CONFIG_TITLE_TXT, PARENT_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, PARENT_TXT, PARENT_LIST_TXT, PARENT_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 function ParentGL() {
   // All Use State .......
@@ -78,10 +78,21 @@ function ParentGL() {
 
   const columns = useMemo(
     () => [
-      { header: 'GL Name', accessorKey: 'accName' },
-
-      { header: 'GL Code', accessorKey: 'accountNo', filterFn: filterByColumn },
-
+      {
+        header: '',
+        accessorKey: 'accNameNav'
+      },
+      {
+        header: 'GL Name',
+        accessorKey: 'accName',
+        enableColumnFilter: true,
+        filterFn: filterByColumn
+      },
+      {
+        header: 'GL Code',
+        accessorKey: 'accountNo',
+        filterFn: filterByColumn
+      },
       {
         header: 'GL Type',
         accessorKey: 'accTypeName',
@@ -109,7 +120,7 @@ function ParentGL() {
           if (value) {
             return '🟢 Active';
           } else {
-            return '🔴 InActive';
+            return '🔴 In Active';
           }
         }
       },
@@ -197,7 +208,7 @@ function ParentGL() {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Parent GL List'}
+              title={addbtn ? PARENT_CREATE_TXT :  PARENT_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}
@@ -212,6 +223,7 @@ function ParentGL() {
               <CreateOrUpdateParentGL
                 closebtn={handleCloseForm}
                 editItem={editData}
+                setEditFn={setEditData}
                 refetch={refetch}
               />
             ) : (

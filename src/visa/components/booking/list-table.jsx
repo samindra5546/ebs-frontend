@@ -1,43 +1,102 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import { useNavigate } from 'react-router-dom';
-import { useVisaPut } from '../../visa-api/visaQueryClient';
+import {
+  useVisaPost,
+  useVisaPut,
+  useVisaQuery
+} from '../../visa-api/visaQueryClient';
 import { visaBookingDateFormatter } from '../../visa-utils/dateFormatter';
+import { Fragment, useState } from 'react';
+import Swal from 'sweetalert2';
+import MailConfig from '../../../tour/components/common/mail-config.component';
+import { cancelConfirmation } from '../../../tour/tour-utils/swal';
+import {
+  CancelAction,
+  EditAction,
+  UpdateAction
+} from '../../../shared/components/table/CustomTableActions';
 
 const columnHelper = createColumnHelper();
 
 const VisaBookingActionColumn = (props) => {
+  const [showCancellationMailModal, setShowCancellationMailModal] =
+    useState(false);
+  const [shouldGetCancellationEmail, setShouldGetCancellationEmail] =
+    useState(false);
   const navigate = useNavigate();
-  const { mutate: handleCancel } = useVisaPut(
-    `/visaBooking/cancleVisaBooking?id=${props?.getValue()}`
+
+  const { data: mailData } = useVisaQuery(
+    ['tour-booking-cancellation-mail-data', props.getValue()],
+    `/email/getEmailData?id=${props.getValue()}&area=VISA_BOOKING_STATUS_UPDATE`,
+    {
+      enabled: shouldGetCancellationEmail
+    }
   );
+
+  const { mutate: sendMailMutate } = useVisaPost(`/email/sendmail`, {
+    onSuccess: () => {
+      setShouldGetCancellationEmail(false);
+    }
+  });
+
+  const { mutate: handleMutate } = useVisaPut(
+    `/visaBooking/cancleVisaBooking?id=${props?.getValue()}`,
+    {
+      onSuccess: (res) => {
+        setShouldGetCancellationEmail(true);
+        Swal.fire('Cancelled!', `Visa booking has been cancelled.`, 'success');
+      }
+    }
+  );
+
+  const handleCancel = (data) => {
+    cancelConfirmation().then((result) => {
+      if (result.isConfirmed) {
+        const data = {
+          id: props.getValue(),
+          cancellationRemarks: result?.value
+        };
+        handleMutate(data);
+        setShowCancellationMailModal(true);
+      }
+    });
+  };
   return (
-    <div className="d-flex gap-2">
-      <span
-        style={{ cursor: 'pointer' }}
-        onClick={() => {
-          navigate('/visa-booking', {
-            state: {
-              bookingId: props.getValue()
-            }
-          });
-        }}>
-        <u>Edit</u>
-      </span>
-      <span style={{ cursor: 'pointer' }} onClick={() => handleCancel({})}>
-        <u>Cancel</u>
-      </span>
-      <span
-        style={{ cursor: 'pointer' }}
-        onClick={() =>
-          navigate('/traveller-status', {
-            state: {
-              inquiryNumber: props?.row?.getValue('inquiryNumber')
-            }
-          })
-        }>
-        <u>Status Update</u>
-      </span>
-    </div>
+    <Fragment>
+      <div className="d-flex gap-2">
+        <EditAction
+          onCLick={() => {
+            navigate('/visa-booking-list/create', {
+              state: {
+                bookingId: props.getValue()
+              }
+            });
+          }}
+        />
+        <CancelAction onCLick={() => handleCancel({})} />
+        <UpdateAction
+          onCLick={() => {
+            navigate('/traveller-status', {
+              state: {
+                inquiryNumber: props?.row?.getValue('inquiryNumber')
+              }
+            });
+          }}
+        />
+      </div>
+      {showCancellationMailModal && (
+        <MailConfig
+          mailData={mailData}
+          showModal={showCancellationMailModal}
+          // setShowModal={setShowCancellationMailModal}
+          onSubmit={(formData) => sendMailMutate(formData)}
+          onClose={() => {
+            setShowCancellationMailModal(false);
+            setShouldGetCancellationEmail(false);
+          }}
+        />
+      )}
+    </Fragment>
   );
 };
 
@@ -75,7 +134,8 @@ export const VisaBookingListColumns = [
     header: () => <span>Visa Entry Type</span>
   }),
   columnHelper.accessor('noOfTravellers', {
-    header: () => <span>Number of Travelers</span>
+    header: () => <span>Number of Travelers</span>,
+    cell: (data) => <div className="text-end">{data.getValue()}</div>
   }),
   columnHelper.accessor('nameOfCustomer', {
     header: () => <span>Name of Customer</span>
@@ -84,13 +144,16 @@ export const VisaBookingListColumns = [
     header: () => <span>Contact Info</span>
   }),
   columnHelper.accessor('netServiceAmountAfterDiscBooking', {
-    header: () => <span>Total Service Amount</span>
+    header: () => <span>Total Service Amount</span>,
+    cell: (data) => <div className="text-end">{data.getValue()}</div>
   }),
   columnHelper.accessor('totalPaid', {
-    header: () => <span>Total Paid</span>
+    header: () => <span>Total Paid</span>,
+    cell: (data) => <div className="text-end">{data.getValue()}</div>
   }),
   columnHelper.accessor('totalDue', {
-    header: () => <span>Total Due</span>
+    header: () => <span>Total Due</span>,
+    cell: (data) => <div className="text-end">{data.getValue()}</div>
   }),
   columnHelper.accessor('visaBookingStatus', {
     header: () => <span>Status</span>

@@ -48,6 +48,7 @@ const Login = () => {
       onSuccess: (response) => {
         setAccessToken(response?.data?.data?.jwtToken);
         setRefreshToken(response?.data?.data?.refreshToken);
+        localStorage.removeItem('tableData');
 
         if (state?.authSuccessRedirect) {
           window.location.assign(state?.authSuccessRedirect);

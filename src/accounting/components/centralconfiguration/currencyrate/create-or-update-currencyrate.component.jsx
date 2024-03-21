@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useState } from 'react';
-import 'react-datepicker/dist/react-datepicker.css';
 import { useForm } from 'react-hook-form';
 
 import { notifySuccess } from '../../../../flight/components/SharedLayouts/Toaster';
@@ -12,9 +11,12 @@ import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
 import { FORM_TEXTS } from '../../../utils/formText';
 import CommonInputFields from '../../common/CommonInputFields';
 import CurrencyRateValidationSchema from '../validation/currencyrate-validation-schema';
+import {
+  fnBlockInvalidChar,
+  fnFixTwoDecimal
+} from '../../../utils/inputNumberValidator';
 
 export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
-  const [currency, setCurrency] = useState('');
   // Get fetch dropdownyear
   const currencydropdownyear = API.currencydropdownyear;
   const { data, isLoading: IsLoading } = useGET(currencydropdownyear);
@@ -34,16 +36,19 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
   } = useForm({
     resolver: yupResolver(CurrencyRateValidationSchema),
     values: {
-      currencyInformationId: data?.data[0].id
+      currencyInformationId: data?.data[0]?.id,
+      currencyCode: data?.data[0]?.code,
+      currencyName: data?.data[0]?.name
     }
   });
 
   const { SUBMIT, UPDATE, CLEAR } = FORM_TEXTS;
 
   const getSelectedValue = (obj) => {
-    console.log(obj);
+    setValue('currencyCode', obj?.code);
     setValue('currencyName', obj?.name);
   };
+
   //success response
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -56,9 +61,14 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
   const AddCurrencyRate = API.AddCurrencyRate;
   const { mutate, isLoading } = usePost(AddCurrencyRate, onSuccess);
 
-  const curencydefaultname = data?.data[0]?.name;
+  const currencyDefaultCode = data?.data[0]?.code;
+
   const onSubmit = (data) => {
-    data.currencyCode = currency ? currency : curencydefaultname;
+    delete data?.currencyName;
+    data.rateAtBuy = parseFloat(data.rateAtBuy);
+    data.rateAtSale = parseFloat(data.rateAtSale);
+
+    data?.currencyCode ?? currencyDefaultCode;
     mutate(data);
   };
 
@@ -123,12 +133,15 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                   <div className="col-lg-6">
                     <input
                       type="number"
+                      inputMode="decimal"
                       className="form-control"
                       id="val-rateAtBuy"
                       name="val-rateAtBuy"
                       placeholder="Enter Buy Rate"
                       {...register('rateAtBuy')}
                       step="0.01"
+                      onKeyDown={fnBlockInvalidChar}
+                      onChange={fnFixTwoDecimal}
                     />
                     {errors.rateAtBuy && (
                       <p className="text-danger m-0">
@@ -148,12 +161,15 @@ export const CreateorUpdateCurrencyRate = ({ closebtn, title, refetch }) => {
                   <div className="col-lg-6">
                     <input
                       type="number"
+                      inputMode="decimal"
                       className="form-control"
                       id="val-rateAtSale"
                       name="val-rateAtSale"
                       placeholder="Enter Sale rate"
                       {...register('rateAtSale')}
                       step="0.01"
+                      onKeyDown={fnBlockInvalidChar}
+                      onChange={fnFixTwoDecimal}
                     />
                     {errors.rateAtSale && (
                       <p className="text-danger m-0">

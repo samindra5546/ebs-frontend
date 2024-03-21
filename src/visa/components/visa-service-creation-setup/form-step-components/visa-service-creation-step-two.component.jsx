@@ -1,85 +1,81 @@
 import React, { useEffect, useState } from 'react';
-import MyJoditEditor from '../../../../tour/components/hook-form-components/MyJoditEditor';
-import FormLabel from '../../../../tour/components/common/FormLabel';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useForm } from 'react-hook-form';
 import { stepTwoSchema } from './step-two-form-options';
-import { useVisaPost, useVisaPut } from '../../../visa-api/visaQueryClient';
 import { Button } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
+import useHookForm from '../../../../shared/hooks/useHookForm';
+import { usePostMutation, usePutMutation } from '../../../../shared/api/Mutations';
+import FormLabel from '../../../../shared/components/FormLabel';
+import MyJoditEditor from '../../../../shared/hook-form-components/MyJoditEditor';
 
 export const VisaServiceCreationStepTwo = ({
-  buttonstep2Ref,
   formData,
-  setFormData,
   state,
   prevStep = () => {}
 }) => {
   const [updatedServiceId, setUpdatedServiceId] = useState(null);
+  const navigate = useNavigate();
 
   const {
     register,
     handleSubmit,
-    setValue,
-    setFocus,
     reset,
-    clearErrors,
     control,
     watch,
     formState: { errors }
-  } = useForm({
+  } = useHookForm({
     defaultValues: formData,
-    mode: 'all',
-    resolver: yupResolver(stepTwoSchema)
+    schema: stepTwoSchema
   });
 
   //save visa service mutate
   const {
     mutate: coutryWiseVisaPostMutate,
-    isLoading: coutryWiseVisaPostLoading
-  } = useVisaPost(`/countryWiseVisaService`, {
-    onSuccess: (response) => {}
+    isLoading: countryWiseVisaPostLoading
+  } = usePostMutation(`/countryWiseVisaService`, {
+    onSuccess: (response) => {
+      navigate('/visa-service-list/create', {
+        state: {
+          inheritFromId: response?.data?.data
+        }
+      });
+      prevStep();
+    }
   });
 
   // update visa service mutate
   const {
     mutate: coutryWiseVisaUpdateMutate,
-    isLoading: ccoutryWiseVisaUpdateLoading
-  } = useVisaPut(`/countryWiseVisaService/${updatedServiceId}`, {
-    onSuccess: (response) => {}
+    isLoading: countryWiseVisaUpdateLoading
+  } = usePutMutation(`/countryWiseVisaService/${updatedServiceId}`, {
+    onSuccess: () => {
+      prevStep();
+    }
   });
 
-  const onSubmit = handleSubmit((data) => {
-    setFormData((prevFormData) => {
-      const updatedData = {
-        ...prevFormData,
-        ...data
-      };
+  const onSubmit = (data) => {
+    const dataObj = { ...formData, ...data };
 
-      const { inheritFrom, ...newObj } = updatedData;
+    const { inheritFrom, ...newObj } = dataObj;
 
-      {
-        !state
-          ? !coutryWiseVisaPostLoading && coutryWiseVisaPostMutate(newObj)
-          : !ccoutryWiseVisaUpdateLoading && coutryWiseVisaUpdateMutate(newObj);
-      }
-
-      return updatedData;
-    });
-  });
+    if (!state) {
+      coutryWiseVisaPostMutate(newObj);
+    } else {
+      coutryWiseVisaUpdateMutate(newObj);
+    }
+  };
 
   useEffect(() => {
     setUpdatedServiceId(state?.inheritFromId);
   }, []);
 
-  
-
   const [cpEditorData, setCpEditorData] = useState('');
+
   return (
     <div className="card">
       <div className="card-header">
         <h4 className="card-title">Visa Guidelines</h4>
       </div>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit((data) => onSubmit(data))}>
         <div className="card-body">
           <div className="form-validation">
             <div className="row">
@@ -91,7 +87,6 @@ export const VisaServiceCreationStepTwo = ({
 
                 <div className="col-lg-12">
                   <MyJoditEditor
-                  
                     value={cpEditorData ?? ''}
                     control={control}
                     name="applicationGuideline"
@@ -168,13 +163,35 @@ export const VisaServiceCreationStepTwo = ({
                 </div>
               </div>
               <div>
-                <Button
-                  style={{ display: 'none' }}
-                  ref={buttonstep2Ref}
-                  type="submit">
-                  {' '}
-                  Submit
-                </Button>
+                <div className="d-flex justify-content-end gap-2">
+                  <Button
+                    style={{
+                      background: 'white',
+                      color: 'black'
+                    }}
+                    variant="secondary"
+                    type="button"
+                    className="px-5"
+                    onClick={prevStep}>
+                    Previous
+                  </Button>
+
+                  <Button
+                    variant="secondary"
+                    type="submit"
+                    className="px-5"
+                    disabled={
+                      countryWiseVisaUpdateLoading || countryWiseVisaPostLoading
+                    }>
+                    {state
+                      ? countryWiseVisaUpdateLoading
+                        ? 'Updating'
+                        : 'Update'
+                      : countryWiseVisaPostLoading
+                        ? 'Saving'
+                        : 'Save'}
+                  </Button>
+                </div>
               </div>
             </div>
           </div>

@@ -1,17 +1,17 @@
-import { useTourQuery } from '../../tour-api/tourQueryClient';
 import FormLabel from '../common/FormLabel';
-import { yupResolver } from '@hookform/resolvers/yup';
 import React from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller } from 'react-hook-form';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
 import { packageStepOneSchema } from './packageSchema';
-
 import {
   CustomInput,
-  CustomSelect
-} from '../../components/hook-form-components/index';
+  CustomSelect,
+  CustomDatePicker
+} from '../../../shared/hook-form-components/index';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 const StepOne = ({
   nextStep,
@@ -33,32 +33,32 @@ const StepOne = ({
     control,
     getValues,
     reset,
-    formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(packageStepOneSchema),
+    formState: { errors },
+    trigger
+  } = useHookForm({
+    schema: packageStepOneSchema,
     defaultValues: stepOneData
   });
 
   const isHajjUmrahPackage = watch('isHajjUmrahPackage');
   const packageMode = watch('packageMode');
 
-  const { data: dataTourDirectionList } = useTourQuery(
+  const { data: dataTourDirectionList } = useGetQuery(
     ['tour_direction_list'],
     `/tourPackages/tourDirections`
   );
 
-  const { data: dataSuitableForList } = useTourQuery(
+  const { data: dataSuitableForList } = useGetQuery(
     ['suitable_for_list'],
     `/tourAudiences`
   );
 
-  const { data: dataTravelModeList } = useTourQuery(
+  const { data: dataTravelModeList } = useGetQuery(
     ['travel_mode_list'],
     `/tourPackages/travelModes`
   );
 
-  const { data: dataPackageModeList } = useTourQuery(
+  const { data: dataPackageModeList } = useGetQuery(
     ['package_mode_list'],
     `/tourPackages/packageModes`,
     {
@@ -71,7 +71,7 @@ const StepOne = ({
     }
   );
 
-  const { data: dataSalesChannelList } = useTourQuery(
+  const { data: dataSalesChannelList } = useGetQuery(
     'sales_channel_list',
     `/tourPackages/salesChannels`,
     {
@@ -80,7 +80,7 @@ const StepOne = ({
     }
   );
 
-  const { data: dataLocationList, refetch: refetchLocation } = useTourQuery(
+  const { data: dataLocationList, refetch: refetchLocation } = useGetQuery(
     'location_list',
     `/locations/locationDropdown`
   );
@@ -132,7 +132,7 @@ const StepOne = ({
               <h3>Package Details</h3>
 
               <div className="form-group d-flex align-items-center gap-2 mb-3">
-                <FormLabel title="Is Hajj/Umrah ?" />
+                <FormLabel title="Hajj/Umrah" />
                 <div className="form-check form-switch mb-1">
                   <Controller
                     name="isHajjUmrahPackage"
@@ -170,7 +170,7 @@ const StepOne = ({
                 <CustomInput
                   label="Tour Code"
                   defaultValue={stepOneData.packageCode}
-                  placeholder="Enter Tour Code"
+                  placeholder="Enter tour code"
                   name="packageCode"
                   control={control}
                   isRequired
@@ -181,7 +181,7 @@ const StepOne = ({
                 <CustomInput
                   label="Package Name"
                   defaultValue={stepOneData.packageName}
-                  placeholder="Enter Package Name"
+                  placeholder="Enter package name"
                   name="packageName"
                   control={control}
                   isRequired
@@ -228,7 +228,7 @@ const StepOne = ({
                   defaultValue={stepOneData?.countryId}
                   name="countryId"
                   label="Country"
-                  placeholder="---Select Location---"
+                  placeholder="---Select location---"
                   options={
                     dataLocationList?.length
                       ? dataLocationList.map((item) => ({
@@ -247,7 +247,7 @@ const StepOne = ({
                   defaultValue={stepOneData?.cityId}
                   name="cityId"
                   label="City"
-                  placeholder="---Select Location---"
+                  placeholder="---Select location---"
                   options={
                     dataLocationList?.length
                       ? dataLocationList.map((item) => ({
@@ -270,9 +270,13 @@ const StepOne = ({
                   defaultValue={stepOneData?.packageCategory}
                   name="packageCategory"
                   label="Package Category"
-                  options={categories?.filter(
-                    (i) => i.hajjUmrah == isHajjUmrahPackage
-                  )}
+                  options={categories?.filter((i) => {
+                    if (isEditMode) {
+                      return i.hajjUmrah == isHajjUmrahPackage;
+                    } else {
+                      return i.hajjUmrah == isHajjUmrahPackage && i.active;
+                    }
+                  })}
                   isRequired
                   isMultiSelect
                 />
@@ -284,9 +288,13 @@ const StepOne = ({
                   defaultValue={stepOneData?.packageTag}
                   name="packageTag"
                   label="Package Tag"
-                  options={tags?.filter(
-                    (i) => i.hajjUmrah == isHajjUmrahPackage
-                  )}
+                  options={tags?.filter((i) => {
+                    if (isEditMode) {
+                      return i.hajjUmrah == isHajjUmrahPackage;
+                    } else {
+                      return i.hajjUmrah == isHajjUmrahPackage && i.active;
+                    }
+                  })}
                   isRequired
                   isMultiSelect
                 />
@@ -429,29 +437,20 @@ const StepOne = ({
                   <div className="col-lg-8">
                     <div className="row align-items-center">
                       <div className="col-lg-6">
-                        <CustomInput
-                          defaultValue={stepOneData?.packageStartDate}
+                        <CustomDatePicker
                           control={control}
                           name="packageStartDate"
-                          type="date"
-                          label="Start"
+                          readOnly={isEditMode}
+                          dateOnly
                           hideLabel
-                          conditions={{
-                            min: isEditMode
-                              ? null
-                              : new Date()?.toISOString()?.split('T')?.[0],
-                            disabled: isEditMode
-                          }}
                         />
                       </div>
 
                       <div className="col-lg-6">
-                        <CustomInput
-                          defaultValue={stepOneData?.packageEndDate}
+                        <CustomDatePicker
                           control={control}
                           name="packageEndDate"
-                          type="date"
-                          label="End"
+                          dateOnly
                           hideLabel
                         />
                       </div>
@@ -516,6 +515,8 @@ const StepOne = ({
                           {...register('packageBookingMethod')}
                           id="inlineRadio2"
                           value={2}
+                          disabled
+                          readOnly
                           defaultChecked={
                             stepOneData?.packageBookingMethod == 2
                           }
@@ -595,7 +596,7 @@ const StepOne = ({
                 <CustomInput
                   label="Video Link"
                   defaultValue={stepOneData?.videoLink}
-                  placeholder="Enter Video Link"
+                  placeholder="Enter video link"
                   control={control}
                   name="videoLink"
                 />
@@ -617,10 +618,11 @@ const StepOne = ({
                   name="image"
                   errors={errors}
                   isEditMode={false}
+                  trigger={trigger}
                 />
                 {errors && (
                   <p className="text-danger m-0">
-                    {errors.image?.root?.message}
+                    {errors.image?.message || errors.image?.root?.message}
                   </p>
                 )}
               </div>

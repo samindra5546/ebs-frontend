@@ -33,6 +33,7 @@ export const CreateorUpdateCurrency = ({
     reset,
     control,
     setValue,
+    clearErrors,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(CurrencyValidationSchema),
@@ -107,11 +108,17 @@ export const CreateorUpdateCurrency = ({
   };
 
   const getSelectedValue = (obj) => {
-    console.log(obj);
-    setValue('currencyName', obj?.name);
+    setValue('currencyName', obj?.name ?? '');
+    if (obj?.name) {
+      clearErrors('currencyName');
+    }
+
     const words = obj?.name.split(' ');
-    const lastWord = words[words.length - 1];
-    setValue('currencyUnitName', lastWord);
+    const lastWord = words?.[words?.length - 1];
+    setValue('currencyUnitName', lastWord ?? '');
+    if (lastWord) {
+      clearErrors('currencyUnitName');
+    }
   };
 
   const handleKeyPress = (event) => {
@@ -161,7 +168,7 @@ export const CreateorUpdateCurrency = ({
                     name="val-currencyName"
                     placeholder="Enter Currency Name"
                     {...register('currencyName')}
-                    onKeyPress={handleKeyPress}
+                    onChange={handleKeyPress}
                   />
                   {errors && (
                     <p className="text-danger m-0">
@@ -176,7 +183,6 @@ export const CreateorUpdateCurrency = ({
                   className="col-lg-4 col-form-label"
                   htmlFor="val-currencySymbol">
                   Symbol
-                  <span className="text-danger">&nbsp;*</span>
                 </label>
                 <div className="col-lg-8">
                   <input
@@ -210,7 +216,7 @@ export const CreateorUpdateCurrency = ({
                     name="val-currencyUnitName"
                     placeholder="Enter unit Name"
                     {...register('currencyUnitName')}
-                    onKeyPress={handleKeyPress}
+                    onChange={handleKeyPress}
                   />
                   {errors && (
                     <p className="text-danger m-0">
@@ -235,7 +241,7 @@ export const CreateorUpdateCurrency = ({
                     name="val-currencySubUnitName"
                     placeholder="Enter currencySubUnitName "
                     {...register('currencySubUnitName')}
-                    onKeyPress={handleKeyPress}
+                    onChange={handleKeyPress}
                   />
                   {errors && (
                     <p className="text-danger m-0">

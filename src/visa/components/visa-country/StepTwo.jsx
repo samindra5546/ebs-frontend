@@ -1,10 +1,16 @@
 import React, { Fragment } from 'react';
 import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray } from 'react-hook-form';
 import { useVisaPost, useVisaPut } from '../../visa-api/visaQueryClient';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
-const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
+const StepTwo = ({
+  prevStep,
+  formData,
+  setFormData,
+  visaCountryId,
+  setVisaCountryId
+}) => {
   const visaCountryStepTwoSchema = yup
     .object({
       faq: yup.array().of(
@@ -28,9 +34,9 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
     reset,
     watch,
     formState: { errors }
-  } = useForm({
+  } = useHookForm({
     mode: 'all',
-    resolver: yupResolver(visaCountryStepTwoSchema),
+    schema: visaCountryStepTwoSchema,
     defaultValues: formData.stepTwo
   });
 
@@ -40,7 +46,11 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
   });
 
   const { mutate: visaCountryCreateMutate, isLoading: addCountryLoading } =
-    useVisaPost(`/visaCountries`);
+    useVisaPost(`/visaCountries`, {
+      onSuccess: (response) => {
+        setVisaCountryId(response.data.id);
+      }
+    });
 
   //  update mutation
   const {
@@ -124,7 +134,7 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
                         className="form-label fw-bold"
                         htmlFor={`faq.${index}.question`}>
                         Question
-                        <span className="text-danger">&nbsp;</span>
+                        <span className="text-danger">&nbsp;*</span>
                       </label>
                       <input
                         className="form-control"
@@ -145,7 +155,7 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
                         className="form-label fw-bold"
                         htmlFor={`faq.${index}.answer`}>
                         Answer
-                        <span className="text-danger">&nbsp;</span>
+                        <span className="text-danger">&nbsp;*</span>
                       </label>
                       <input
                         className="form-control"
@@ -161,17 +171,17 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
                       )}
                     </div>
 
-                    <div className="col-md-2 mt-5 d-flex gap-2">
+                    <div className="col-md-1 mt-5 d-flex gap-2">
                       <button
                         type="button"
-                        className="btn btn-success px-2 py-0"
+                        className="btn btn-lg btn-success shadow px-2 py-0"
                         onClick={() => append({ question: '', answer: '' })}>
-                        <i className="fa-solid fa-plus"></i>
+                        <i className="bi bi-plus-circle-fill"></i>
                       </button>
                       {index > 0 ? (
                         <button
                           type="button"
-                          className="btn btn-danger px-2 py-0"
+                          className="btn btn-lg btn-danger shadow px-2 py-0"
                           onClick={() => remove(index)}>
                           <i className="bi bi-trash-fill"></i>
                         </button>
@@ -179,7 +189,7 @@ const StepTwo = ({ prevStep, formData, setFormData, visaCountryId }) => {
                         <button
                           disabled
                           type="button"
-                          className="btn btn-danger px-2 py-0"
+                          className="btn btn-lg btn-danger shadow px-2 py-0"
                           onClick={() => remove(index)}>
                           <i className="bi bi-trash-fill"></i>
                         </button>

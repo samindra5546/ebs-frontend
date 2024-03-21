@@ -1,11 +1,12 @@
-import { useTourQuery } from '../../tour-api/tourQueryClient';
-import { MAX_IMAGE_SIZE, isValidFileType } from '../../tour-utils/validation';
-import { yupResolver } from '@hookform/resolvers/yup';
+import { MAX_IMAGE_SIZE, isValidFileType } from '../../../shared/utils/validation';
 import React, { Fragment, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
 import ItineraryItem from './ItineraryItem';
+import { configs } from '../../tour-configs/config';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import useHookForm from "../../../shared/hooks/useHookForm"
 
 const StepThree = ({
   nextStep,
@@ -21,7 +22,7 @@ const StepThree = ({
     formData?.isItineraryShown || !!runtimeBackup.stepThree
   );
 
-  const { data: itineraryElements } = useTourQuery(
+  const { data: itineraryElements } = useGetQuery(
     ['itineraryElement'],
     '/tourPackages/itineraryElement'
   );
@@ -35,14 +36,24 @@ const StepThree = ({
     itineraries: yup.array().of(
       yup.object().shape({
         itineraryDay: yup.number().required('Select Day required'),
-        itineraryTitle: yup.string().required('Itinerary Title required'),
+        itineraryTitle: yup
+          .string()
+          .max(
+            configs.MAX_INPUT_TEXT,
+            `Maximum character should be ${configs.MAX_INPUT_TEXT}`
+          )
+          .required('Itinerary Title required'),
         itineraryElementId: yup
           .number()
           .typeError('Element required')
           .required('Element required'),
         startTime: yup.string().required('Start Time required'),
         endTime: yup.string().optional().nullable(),
-        description: yup.string().optional(),
+        description: yup
+          .string()
+          .max(250, 'Itinerary description must be at most 250 characters')
+          .optional()
+          .nullable(),
         itineraryContents: yup
           .array()
           .of(
@@ -118,9 +129,9 @@ const StepThree = ({
     control,
     reset,
     getValues
-  } = useForm({
-    mode: 'all',
-    resolver: isItineraryShown ? yupResolver(itinerarySchema) : undefined,
+  } = useHookForm({
+  
+    schema: isItineraryShown ? itinerarySchema : undefined,
     defaultValues: runtimeBackup.stepThree ? runtimeBackup.stepThree : formData
   });
 
@@ -242,3 +253,4 @@ const StepThree = ({
 };
 
 export default StepThree;
+

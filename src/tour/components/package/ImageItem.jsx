@@ -13,7 +13,8 @@ export const ImageItem = ({
   append,
   fieldsLength,
   allImagePosition,
-  isEditMode
+  isEditMode,
+  trigger = () => {}
 }) => {
   return (
     <div className="card p-3 mb-4 rounded">
@@ -34,6 +35,7 @@ export const ImageItem = ({
                 }
                 maxSize={2}
                 setValue={setValue}
+                trigger={trigger}
               />
             </div>
           </div>
@@ -92,7 +94,8 @@ export const ImageItem = ({
                   className="btn btn-success w-100 ms-2"
                   onClick={() => {
                     append({
-                      isActive: true
+                      isActive: true,
+                      file: ''
                     });
                   }}>
                   {`+ Add Image`}

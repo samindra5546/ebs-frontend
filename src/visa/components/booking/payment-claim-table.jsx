@@ -7,13 +7,13 @@ import {
 } from '@tanstack/react-table';
 import React from 'react';
 import { Table } from 'react-bootstrap';
-import TableLoaderSkeleton from '../../../tour/components/common/table/TableLoaderSkeleton';
 import TableEmptyMessage from '../../../tour/components/common/table/TableEmptyMessage';
+import TableLoaderSkeleton from '../../../tour/components/common/table/TableLoaderSkeleton';
 
 export const VisaBookingPaymentClaimTable = ({
   tableData,
-  claimAmount,
-  setClaimAmount,
+  claimData,
+  setClaimData,
   clientPaymentFetchLoading
 }) => {
   const [filtering, setFiltering] = React.useState('');
@@ -23,10 +23,14 @@ export const VisaBookingPaymentClaimTable = ({
     return (
       <input
         className="form-control"
-        type="text"
-        value={claimAmount}
+        type="number"
+        value={claimData.amount}
         onChange={(e) => {
-          setClaimAmount && setClaimAmount(e.target.value);
+          setClaimData &&
+            setClaimData((prevState) => ({
+              ...prevState,
+              amount: Number(e.target.value)
+            }));
         }}
       />
     );
@@ -109,11 +113,31 @@ export const VisaBookingPaymentClaimTable = ({
                     <td>
                       <input
                         className="form-control"
-                        type="text"
+                        type="number"
+                        min={0}
+                        max={totalDue}
                         placeholder="Enter Claim Amount"
-                        value={claimAmount}
-                        onChange={(e) => setClaimAmount(e.target.value)}
+                        value={claimData.amount}
+                        onChange={(e) => {
+                          const amount = e.target.value;
+                          setClaimData((prevState) => ({
+                            ...prevState,
+                            error:
+                              amount > totalDue
+                                ? 'Claim amount must be less than or equal to total due'
+                                : Number(amount) == 0
+                                ? 'Claim amount must be a positive number'
+                                : ''
+                          }));
+                          setClaimData((prevState) => ({
+                            ...prevState,
+                            amount: amount
+                          }));
+                        }}
                       />
+                      {claimData.error && (
+                        <p className="text-danger m-0">{claimData.error}</p>
+                      )}
                     </td>
                   </tr>
                 );

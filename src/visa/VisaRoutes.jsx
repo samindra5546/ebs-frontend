@@ -2,22 +2,25 @@ import { lazy } from '@loadable/component';
 
 const TravellerStatus = lazy(() => import('./pages/TravellerStatus'));
 const VisaInquiry = lazy(() => import('./pages/VisaInquiry'));
-import { Fragment } from 'react';
 const VisaTypeSetup = lazy(() => import('./pages/VisaTypeSetup'));
 const VisaTypeList = lazy(() => import('./pages/VisaTypeList'));
 const VisaCountrySetup = lazy(() => import('./pages/VisaCountrySetup'));
 const VisaCountryList = lazy(() => import('./pages/VisaCountryList'));
 const VisaDashboard = lazy(() => import('./pages/VisaDashboard'));
-import InquiryResponseVisa from './pages/InquiryResponseVisa';
-import VisaServiceList from './components/visa-service-creation-setup/VisaServiceList';
-import VisaReport from './pages/VisaReport';
 const VisaBookingSetup = lazy(() => import('./pages/booking/setup'));
 const VisaBookingList = lazy(() => import('./pages/booking/list'));
-import VisaSupplier from './pages/VisaSupplier';
 
 const VisaServiceCreation = lazy(() => import('./pages/visa-service-creation'));
 
 const VisaInquiryPage = lazy(() => import('../visa/pages/VisaInquiryPage'));
+const VisaCountryDnd = lazy(() => import('./pages/VisaCountryDnd'));
+
+const VisaServiceList = lazy(() =>
+  import('./components/visa-service-creation-setup/VisaServiceList')
+);
+const InquiryResponseVisa = lazy(() => import('./pages/InquiryResponseVisa'));
+const VisaReport = lazy(() => import('./pages/VisaReport'));
+const VisaSupplier = lazy(() => import('./pages/VisaSupplier'));
 
 const VisaRoutes = [
   {
@@ -29,19 +32,19 @@ const VisaRoutes = [
     element: <TravellerStatus />
   },
   {
-    path: 'visa-type-setup',
+    path: 'visa-type-list/create',
     element: <VisaTypeSetup />
   },
   {
-    path: 'visa-type/list',
+    path: 'visa-type-list',
     element: <VisaTypeList />
   },
   {
-    path: 'visa-country-setup',
+    path: 'visa-country-list/create',
     element: <VisaCountrySetup />
   },
   {
-    path: 'visa-country/list',
+    path: 'visa-country-list',
     element: <VisaCountryList />
   },
   {
@@ -53,7 +56,7 @@ const VisaRoutes = [
     element: <InquiryResponseVisa />
   },
   {
-    path: 'country-visa-service',
+    path: 'visa-service-list/create',
     element: <VisaServiceCreation />
   },
   {
@@ -65,11 +68,11 @@ const VisaRoutes = [
     element: <VisaReport />
   },
   {
-    path: 'visa-booking',
+    path: 'visa-booking-list/create',
     element: <VisaBookingSetup />
   },
   {
-    path: 'visa-booking/list',
+    path: 'visa-booking-list',
     element: <VisaBookingList />
   },
   {
@@ -79,6 +82,10 @@ const VisaRoutes = [
   {
     path: 'visa-inquiry-list',
     element: <VisaInquiryPage />
+  },
+  {
+    path: 'visa-country-dnd',
+    element: <VisaCountryDnd />
   }
 ];
 

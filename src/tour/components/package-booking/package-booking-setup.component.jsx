@@ -51,3 +51,4 @@ const BookingForm = ({ inquiryId, bookingId }) => {
     </div>
   );
 };
+

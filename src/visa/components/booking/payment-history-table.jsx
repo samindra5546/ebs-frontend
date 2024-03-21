@@ -5,6 +5,7 @@ import { CustomTourTableClient } from '../../../tour/components/common/CustomTou
 
 export const VisaBookingPaymentHistoryTable = ({
   paymentData,
+  setClaimData,
   setRowID = () => {}
 }) => {
   const columnHelper = createColumnHelper();
@@ -13,7 +14,17 @@ export const VisaBookingPaymentHistoryTable = ({
 
   const paymentHistoryActionFn = (row) => {
     return (
-      <div className="text-center">
+      <div className="text-end">
+        {row.row.index == 0 && (
+          <button
+          className="btn btn-info shadow btn-xs sharp me-1"
+          type="button"
+          onClick={() => {
+              setClaimData(prevState => ({...prevState, id: row.getValue(), amount: row.row.getValue("claimAmount")}));
+            }}>
+            <i className="fas fa-pen"></i>
+          </button>
+        )}
         <button
           className="btn btn-info shadow btn-xs sharp me-1"
           type="button"
@@ -42,10 +53,12 @@ export const VisaBookingPaymentHistoryTable = ({
       header: () => <span>Reference</span>
     }),
     columnHelper.accessor('claimAmount', {
-      header: () => <span>Claim Amount</span>
+      header: () => <div className="text-end">Claim Amount</div>,
+      cell: (data) => <div className="text-end">{data.getValue()}</div>
     }),
     columnHelper.accessor('paymentAmount', {
-      header: () => <span>Payment Amount</span>
+      header: () => <div className="text-end">Payment Amount</div>,
+      cell: (data) => <div className="text-end">{data.getValue()}</div>
     }),
     columnHelper.accessor('remarks', {
       header: () => <span>Remarks</span>
@@ -64,3 +77,4 @@ export const VisaBookingPaymentHistoryTable = ({
     />
   );
 };
+

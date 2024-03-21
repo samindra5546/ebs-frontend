@@ -1,16 +1,18 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useWatch } from 'react-hook-form';
 import {
+  CustomAdvanceSelect,
+  CustomAmountInput,
   CustomInput,
   CustomSelect
-} from '../../../../tour/components/hook-form-components';
+} from '../../../../shared/hook-form-components/index';
 import { Button } from 'react-bootstrap';
-import { useVisaQuery } from '../../../visa-api/visaQueryClient';
 import { schema } from './step-one-form-options';
+import { useGetQuery } from '../../../../shared/api/Mutations';
+import { useDebounce } from '../../../../shared/hooks/useDebounce';
+import useHookForm from '../../../../shared/hooks/useHookForm';
 
 export const VisaServiceCreationStepOne = ({
-  buttonstep1Ref,
   formData,
   setFormData,
   nextStep,
@@ -19,22 +21,25 @@ export const VisaServiceCreationStepOne = ({
   const [inheritFromText, setInheritFromText] = useState('');
   const [inheritedFromId, setInheritedFromId] = useState(null);
 
+  const debouncedSearchTerm = useDebounce(inheritFromText, 500);
+
   const {
     register,
     handleSubmit,
     control,
+    getValues,
     formState: { errors },
     setValue
-  } = useForm({
-    mode: 'all',
+  } = useHookForm({
     defaultValues: formData,
-    resolver: yupResolver(schema)
+    schema: schema
   });
 
   const setFormFunction = (item) => {
     setValue('visaServiceName', item.visaServiceName);
     setValue('validity', item.validity);
     setValue('maxStay', item.maxStay);
+    setValue('disclaimer', item.disclaimer);
     setValue('processingTime', item.processingTime);
     setValue('salesChannel', item.salesChannel);
     setValue('visaFeePerPerson', item.visaFeePerPerson);
@@ -65,12 +70,21 @@ export const VisaServiceCreationStepOne = ({
     data: inheritFromVisaNameList,
     isLoading: inheritFromVisaNameListLoading,
     refetch: inheritFromVisaNameRefetch
-  } = useVisaQuery(
-    [`inherit-from-dropdown + ${inheritFromText}`],
-    `countryWiseVisaService/countryWiseVisaService/dropDown?searchText=${inheritFromText}`,
+  } = useGetQuery(
+    [`inherit-from-dropdown + ${debouncedSearchTerm}`],
+    `countryWiseVisaService/countryWiseVisaService/dropDown`,
     {
-      onSuccess: (data) => {}
-    }
+      select: (data) =>
+        data?.map((item) => ({
+          label: item?.name,
+          value: item?.id
+        }))
+    },
+    debouncedSearchTerm
+      ? {
+          searchText: debouncedSearchTerm
+        }
+      : null
   );
 
   //visa service on change of inherit From
@@ -78,7 +92,7 @@ export const VisaServiceCreationStepOne = ({
     data: visaServicedataOnInheritedFrom,
     isLoading: visaServiceOnInheritedFromLoading,
     refetch: visaServiceOnInheritedFromRefetch
-  } = useVisaQuery(
+  } = useGetQuery(
     [`inherit-from + ${inheritedFromId}`],
     `countryWiseVisaService/${inheritedFromId}`,
     {
@@ -93,7 +107,7 @@ export const VisaServiceCreationStepOne = ({
     data: countryList,
     isLoading: countryLoading,
     refetch: countryRefetch
-  } = useVisaQuery(
+  } = useGetQuery(
     [`country-name`],
     `countryWiseVisaService/visaCountry/dropDown`,
     {
@@ -105,7 +119,7 @@ export const VisaServiceCreationStepOne = ({
     data: entryTypeList,
     isLoading: entryTypeLoading,
     refetch: entryTypeRefetch
-  } = useVisaQuery(
+  } = useGetQuery(
     [`entry-type`],
     `countryWiseVisaService/entryType/dropDown`,
     {
@@ -117,7 +131,7 @@ export const VisaServiceCreationStepOne = ({
     data: visaTypeList,
     isLoading: visaTypeLoading,
     refetch: visaTypeRefetch
-  } = useVisaQuery([`visa-type`], `countryWiseVisaService/visaType/dropDown`, {
+  } = useGetQuery([`visa-type`], `countryWiseVisaService/visaType/dropDown`, {
     onSuccess: (data) => {}
   });
   //visa mode
@@ -125,7 +139,7 @@ export const VisaServiceCreationStepOne = ({
     data: visaModeList,
     isLoading: visaModeLoading,
     refetch: visaModeRefetch
-  } = useVisaQuery([`visa-mode`], `countryWiseVisaService/visaMode/dropDown`, {
+  } = useGetQuery([`visa-mode`], `countryWiseVisaService/visaMode/dropDown`, {
     onSuccess: (data) => {}
   });
   //sales channel
@@ -133,7 +147,7 @@ export const VisaServiceCreationStepOne = ({
     data: salesChannelList,
     isLoading: salesChannelLoading,
     refetch: salesChannelRefetch
-  } = useVisaQuery(
+  } = useGetQuery(
     [`sales-channel`],
     `countryWiseVisaService/salesChannel/dropDown`,
     {
@@ -141,12 +155,15 @@ export const VisaServiceCreationStepOne = ({
     }
   );
 
-  const [isActive] = useWatch({ control, name: ['isActive'] });
+  const [isActive, totalChargePerPersonInWeb] = useWatch({
+    control,
+    name: ['isActive', 'totalChargePerPersonInWeb']
+  });
 
   const feeDefaults = {
-    visaFeePerPerson: 0,
-    serviceChargePerPerson: 0,
-    totalChargePerPersonInWeb: 0
+    visaFeePerPerson: formData?.visaFeePerPerson ?? 0,
+    serviceChargePerPerson: formData?.serviceChargePerPerson ?? 0,
+    totalChargePerPersonInWeb: formData?.totalChargePerPersonInWeb ?? 0
   };
   const [feeValues, setFeeValues] = useState(feeDefaults);
 
@@ -155,16 +172,14 @@ export const VisaServiceCreationStepOne = ({
     const serviceChargePerPerson =
       parseFloat(feeValues?.serviceChargePerPerson) || 0;
 
-    if (visaFeePerPerson || serviceChargePerPerson) {
-      setFeeValues((prev) => ({
-        ...prev,
-        totalChargePerPersonInWeb: visaFeePerPerson + serviceChargePerPerson
-      }));
-      setValue(
-        'totalChargePerPersonInWeb',
-        visaFeePerPerson + serviceChargePerPerson
-      );
-    }
+    setFeeValues((prev) => ({
+      ...prev,
+      totalChargePerPersonInWeb: visaFeePerPerson + serviceChargePerPerson
+    }));
+    setValue(
+      'totalChargePerPersonInWeb',
+      visaFeePerPerson + serviceChargePerPerson
+    );
   }, [feeValues?.visaFeePerPerson, feeValues?.serviceChargePerPerson]);
 
   const onSubmit = (value) => {
@@ -175,16 +190,14 @@ export const VisaServiceCreationStepOne = ({
     nextStep();
   };
 
-  const handleInheritFrom = (e, handler) => {
-    setInheritedFromId(e.target.value);
-
-    // visaServiceOnInheritedFromRefetch();
+  const handleInheritFrom = (v, action, e) => {
+    setInheritedFromId(v?.value);
+    setValue('inheritFrom', v);
   };
 
   useEffect(() => {
     setInheritedFromId(state?.inheritFromId);
   }, []);
-
 
   return (
     <div>
@@ -192,36 +205,10 @@ export const VisaServiceCreationStepOne = ({
         <div className="card">
           <div className="card-header">
             <h4 className="fw-bold">Visa Service Setup</h4>
-            <div className="text-nowrap d-flex align-items-center">
-              <label
-                role="button"
-                className="col-form-label user-select-none text-dark fw-bold"
-                htmlFor="isActive">
-                Status
-              </label>
-              <div className="form-check form-switch">
-                <input
-                  {...register('isActive')}
-                  style={{ marginLeft: '-20px' }}
-                  className="form-check-input"
-                  type="checkbox"
-                  role="switch"
-                  id="isActive"
-                />
-                {errors && (
-                  <p className="text-danger m-0">{errors?.isActive?.message}</p>
-                )}
-              </div>
-              <div
-                className="ms-2 fs-6 user-select-none fw-bold"
-                style={{ width: '4rem' }}>
-                {isActive ? 'Active' : 'Inactive'}
-              </div>
-            </div>
           </div>
           <div className="card-body">
             <div className="row mb-3">
-              <div className="col-lg-6">
+              <div className="col-lg-6 mb-sm-3">
                 <CustomSelect
                   isRequired
                   name="visaCountryId"
@@ -234,23 +221,21 @@ export const VisaServiceCreationStepOne = ({
                 />
               </div>
 
-              <div className="col-lg-6">
-                <CustomSelect
+              <div className="col-lg-6 mb-sm-3">
+                <CustomAdvanceSelect
                   name="inheritFrom"
                   control={control}
                   placeholder="Write Inherit From - Visa Service Name"
                   label="Inherit From - Visa Service Name"
-                  options={inheritFromVisaNameList?.map((item) => ({
-                    label: item?.name,
-                    value: item?.id
-                  }))}
+                  options={inheritFromVisaNameList}
                   handleChange={handleInheritFrom}
+                  handleSearch={(value, action) => setInheritFromText(value)}
                 />
               </div>
             </div>
 
             <div className="row mb-3">
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomInput
                   isRequired
                   name="visaServiceName"
@@ -259,7 +244,7 @@ export const VisaServiceCreationStepOne = ({
                   placeholder="Write Visa Service Name"
                 />
               </div>
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomSelect
                   isRequired
                   placeholder="Select Mode"
@@ -275,7 +260,7 @@ export const VisaServiceCreationStepOne = ({
             </div>
 
             <div className="row mb-3">
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomSelect
                   isRequired
                   placeholder="Select Visa Type"
@@ -288,7 +273,7 @@ export const VisaServiceCreationStepOne = ({
                   }))}
                 />
               </div>
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomSelect
                   isRequired
                   placeholder="Select Entry Type"
@@ -304,28 +289,28 @@ export const VisaServiceCreationStepOne = ({
             </div>
 
             <div className="row mb-3">
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomInput
                   isRequired
                   name="validity"
                   control={control}
-                  label="Validity (In Days)"
-                  placeholder="Select Validity"
+                  label="Validity"
+                  placeholder="Write Validity"
                 />
               </div>
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomInput
                   isRequired
                   name="maxStay"
                   control={control}
-                  label="Maximum Stay (In Days)"
-                  placeholder="Select Maximum Stay"
+                  label="Maximum Stay"
+                  placeholder="Write Maximum Stay"
                 />
               </div>
             </div>
 
             <div className="row mb-3">
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomInput
                   isRequired
                   name="processingTime"
@@ -334,7 +319,7 @@ export const VisaServiceCreationStepOne = ({
                   placeholder="Write Processing Time"
                 />
               </div>
-              <div className="col-xl-6">
+              <div className="col-xl-6 mb-sm-3">
                 <CustomSelect
                   isRequired
                   name="salesChannel"
@@ -351,22 +336,41 @@ export const VisaServiceCreationStepOne = ({
             <div className="row mb-3">
               <div className="col-xl-6">
                 <CustomInput
-                  isRequired
                   name="disclaimer"
                   control={control}
                   label="Disclaimer"
                   placeholder="Write Disclaimer"
                 />
               </div>
+              <div className="col-xl-6">
+                <div className="text-nowrap d-flex gap-2 align-items-center">
+                  <label
+                    role="button"
+                    className="col-lg-4 col-form-label user-select-none text-dark fw-bold"
+                    htmlFor="isActive">
+                    Status
+                  </label>
+                  <div className="col-lg-6 form-check form-switch">
+                    <input
+                      defaultChecked={
+                        getValues('isActive') != undefined
+                          ? getValues('isActive')
+                          : true
+                      }
+                      className="form-check-input"
+                      type="checkbox"
+                      role="switch"
+                      id="isActive"
+                      {...register('isActive')}
+                    />
+                    <label htmlFor="isActive" className="form-check-label mx-2">
+                      {getValues('isActive') == true ? 'Active' : 'Inactive'}
+                    </label>
+                  </div>
+                </div>
+              </div>
             </div>
-            <Button
-              style={{ display: 'none' }}
-              ref={buttonstep1Ref}
-              onClick={() => {}}
-              type="submit">
-              {' '}
-              Submit
-            </Button>
+
             {/* <DevTool control={control} placement="bottom-left" /> */}
           </div>
         </div>
@@ -376,107 +380,52 @@ export const VisaServiceCreationStepOne = ({
             <h4 className="fw-bold">Payment Details</h4>
           </div>
           <div className="card-body">
-            <div className="row">
-              <div className="col-md-12 col-lg-10 col-xl-9 offset-lg-2 offset-xl-3 d-flex flex-column align-items-end">
-                <div className="col-12">
-                  <div className="form-group row mb-2">
-                    <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
-                      <label
-                        style={{ alignSelf: 'flex-start' }}
-                        htmlFor="visaFee"
-                        className="mb-0 form-label fw-bold text-dark">
-                        Visa Fee (Per Person)
-                        <span className="text-danger">&nbsp;*</span> :
-                      </label>
-                    </div>
-                    <div className="col-4" style={{ fontSize: '1rem' }}>
-                      <div className="d-flex align-items-start">
-                        <input
-                          type="number"
-                          className="form-control text-end text-bold"
-                          {...register('visaFeePerPerson')}
-                          id="visaFee"
-                          // value={feeValues?.visaFeePerPerson}
-                          onChange={(e) =>
-                            setFeeValues((prev) => ({
-                              ...prev,
-                              visaFeePerPerson: e.target?.value
-                            }))
-                          }
-                        />
-                        <strong
-                          className="text-end mt-2"
-                          style={{ width: '5ch' }}>
-                          BDT
-                        </strong>
-                      </div>
-                      {/* TODO - Show Errors */}
-                    </div>
-                  </div>
-
-                  <div className="form-group row mb-2">
-                    <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
-                      <label
-                        style={{ alignSelf: 'flex-start' }}
-                        htmlFor="serviceCharge"
-                        className="mb-0 form-label fw-bold text-dark">
-                        Service Charge (Per Person)
-                        <span className="text-danger">&nbsp;*</span> :
-                      </label>
-                    </div>
-                    <div className="col-4" style={{ fontSize: '1rem' }}>
-                      <div className="d-flex align-items-start">
-                        <input
-                          type="number"
-                          {...register('serviceChargePerPerson')}
-                          className="form-control text-end text-bold"
-                          id="serviceCharge"
-                          // value={feeValues?.serviceChargePerPerson}
-                          onChange={(e) =>
-                            setFeeValues((prev) => ({
-                              ...prev,
-                              serviceChargePerPerson: e.target?.value
-                            }))
-                          }
-                        />
-                        <strong
-                          className="text-end mt-2"
-                          style={{ width: '5ch' }}>
-                          BDT
-                        </strong>
-                      </div>
-                      {/* TODO - Show Errors */}
-                    </div>
-                  </div>
-
-                  <div className="form-group row mb-2">
-                    <div className="col-8 col-form-label d-flex gap-2 align-items-center justify-content-end">
-                      <label className="mb-0 form-label fw-bold text-dark">
-                        Per Person price in Web :
-                      </label>
-                    </div>
-                    <div
-                      className="col-4 d-flex align-items-center"
-                      style={{ fontSize: '1rem', cursor: 'default' }}>
-                      <input
-                        readOnly
-                        type="number"
-                        id="totalChargePerPersonInWeb"
-                        {...register('totalChargePerPersonInWeb')}
-                        className="form-control fs-6 d-flex align-items-center justify-content-end text-truncate"
-                        style={{ backgroundColor: '#e9ecef' }}
-                        // value={feeValues?.totalChargePerPersonInWeb}
-                      />
-
-                      <strong className="text-end" style={{ width: '5ch' }}>
-                        BDT
-                      </strong>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div
+              className="d-flex flex-column justify-content-end align-items-end gap-2 w-lg-50"
+              style={{ marginLeft: 'auto' }}>
+              <CustomAmountInput
+                control={control}
+                label="Visa Fee (Per Person)"
+                name="visaFeePerPerson"
+                onChange={(event, handler) => {
+                  setFeeValues((prev) => ({
+                    ...prev,
+                    visaFeePerPerson: event.target?.value
+                  }));
+                  handler(event);
+                }}
+                isRequired
+              />
+              <CustomAmountInput
+                control={control}
+                label="Service Charge (Per Person)"
+                name="serviceChargePerPerson"
+                onChange={(event, handler) => {
+                  setFeeValues((prev) => ({
+                    ...prev,
+                    serviceChargePerPerson: event.target?.value
+                  }));
+                  handler(event);
+                }}
+                isRequired
+              />
+              <CustomAmountInput
+                control={control}
+                label="Per Person price in Web :"
+                name="totalChargePerPersonInWeb"
+                defaultValue={0}
+                conditions={{ disabled: true, readOnly: true }}
+                isFormattedValue
+                isRequired
+              />
             </div>
           </div>
+        </div>
+
+        <div className="d-flex justify-content-end">
+          <Button variant="secondary" type="submit" className="px-5">
+            Continue
+          </Button>
         </div>
       </form>
     </div>

@@ -1,16 +1,15 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import TourPageTitle from '../common/TourPageTitle';
-import useTourUrlPagination from '../../hooks/useTourUrlPagination';
-import { CreateOrBackToList } from '../common/CustomTourTableActions';
 import { useLocation, useNavigate } from 'react-router-dom';
+import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import {
-  useTourPost,
-  useTourPut,
-  useTourQuery
-} from '../../tour-api/tourQueryClient';
+  useGetQuery,
+  usePostMutation,
+  usePutMutation
+} from '../../../shared/api/Mutations';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 export const PackageTag = () => {
   const { state } = useLocation();
@@ -21,26 +20,22 @@ export const PackageTag = () => {
   const inputFormRef = useRef(null);
 
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
-    useTourUrlPagination();
+    useUrlPagination();
 
   //getting all package tag data
   const {
     isLoading: allPackageTagLoading,
     data: allPackageTag,
     refetch
-  } = useTourQuery(
-    ['packageTags', page, size],
-    `/packageTags?Name=${searchParam}&PageNumber=${page}&PageSize=${size}`,
-    {
-      onSuccess: (data) => {
-        rollbackPageByRecords(data?.totalElements);
-      }
+  } = useGetQuery(['packageTags', page, size], `/packageTags`, {
+    onSuccess: (data) => {
+      rollbackPageByRecords(data?.totalElements);
     }
-  );
+  });
 
   // package tag create mutation
   const { mutate: packageTagCreateMutate, isLoading: packageTagCreateLoading } =
-    useTourPost('/packageTags', {
+    usePostMutation('/packageTags', {
       onSuccess: (response) => {
         refetch();
         setPackageTagId(response?.data?.id);
@@ -51,7 +46,7 @@ export const PackageTag = () => {
 
   // package tag update mutation
   const { mutate: packageTagUpdateMutate, isLoading: packageTagUpdateLoading } =
-    useTourPut('/packageTags/updatePackageTag', {
+    usePutMutation('/packageTags', {
       onSuccess: (response) => {
         refetch();
         setPackageTagId(response?.data?.id);
@@ -60,9 +55,9 @@ export const PackageTag = () => {
       }
     });
 
-  const { data: tagIdentifierList } = useTourQuery(
+  const { data: tagIdentifierList } = useGetQuery(
     ['tag_identifier'],
-    `/tourIdentifiers/forPackage`
+    `/tagIdentifiers/forPackage`
   );
 
   const packageTagSchema = yup
@@ -82,15 +77,15 @@ export const PackageTag = () => {
         .trim()
         .test(
           'equal-to-text-color-code',
-          'Color Code and Text Color Code cannot be same',
+          'Color code and text color code cannot be same',
           (value, scheme) => {
             const textColorCode = scheme.parent.textColorCode;
             if (value === textColorCode) {
               return scheme.createError({
-                message: 'Color Code and Text color code cannot be same'
+                message: 'Color code and text color code cannot be same'
               });
             } else {
-              clearErrors();
+              clearErrors('textColorCode');
               return value;
             }
           }
@@ -101,20 +96,20 @@ export const PackageTag = () => {
         .trim()
         .test(
           'equal-to-text-color-code',
-          'Color Code and Text Color Code cannot be same',
+          'Color code and text color code cannot be same',
           (value, scheme) => {
             const colorCode = scheme.parent.colorCode;
             if (value === colorCode) {
               return scheme.createError({
-                message: 'Color Code and Text color code cannot be same'
+                message: 'Color code and text color code cannot be same'
               });
             } else {
-              clearErrors();
+              clearErrors('colorCode');
               return value;
             }
           }
         )
-        .required('Text Color code is required'),
+        .required('Text color code is required'),
       tagIdentifierId: yup.mixed().nullable()
     })
     .required();
@@ -128,9 +123,8 @@ export const PackageTag = () => {
     reset,
     watch,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(packageTagSchema),
+  } = useHookForm({
+    schema: packageTagSchema,
     defaultValues: {
       isActive: true,
       isApplicableForHajjUmrah: false,
@@ -181,12 +175,12 @@ export const PackageTag = () => {
     if (state) {
       packageTagUpdateHandler(state);
     }
-  }, [state]);
+  }, [state, tagIdentifierList]);
 
   return (
     <Fragment>
       <div ref={inputFormRef} />
-      <TourPageTitle
+      <PageTitle
         activeMenu={
           showTagList
             ? `Package Tag List`
@@ -200,16 +194,15 @@ export const PackageTag = () => {
         }
       />
 
-      <CreateOrBackToList path={'/package-tag-list'} title={'Back To List'} />
+      <div className="d-flex justify-content-between align-items-center p-1">
+        <h2>Package Tag Setup</h2>
+
+        <CreateOrBackToList path={'/package-tag-list'} type={'list'} />
+      </div>
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header">
-              <h1 className="fw-bold fs-24" style={{ color: '#362465' }}>
-                Package Tag Setup
-              </h1>
-            </div>
             <div className="card-body">
               <div className="form-validation">
                 <form

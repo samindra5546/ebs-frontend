@@ -4,10 +4,13 @@ import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import Select from 'react-select';
 import PackageTourImageDropzone from '../../../tour/components/package/PackageTourImageDropzone';
-import { useVisaQuery } from '../../visa-api/visaQueryClient';
 import CountryTagSorts from './CountryTagSorts';
+import { useGetQuery } from '../../../shared/api/Mutations';
 
-export const StepOne = ({ nextStep, formData, setFormData }) => {
+export const StepOne = ({ nextStep, formData, setFormData, visaCountryId }) => {
+  const [specialOffers, setSpecialOffers] = useState('');
+  const [hotDeals, setHotDeals] = useState('');
+
   const visaCountryStepOneSchema = yup
     .object({
       countryId: yup.object().required('Visa country name is required'),
@@ -31,6 +34,26 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
         .test('fileSize', 'Maximum file size 6MB', (value) => {
           return value?.size <= 6000000;
         })
+        .test(
+          'imageDimensions',
+          'Image width must be at least 1920px',
+          async (file) => {
+            if (!file) return true; // If no file is provided, don't perform the validation.
+            if (typeof file === 'string') return true;
+            const img = new Image();
+            img.src = URL.createObjectURL(file);
+            return new Promise((resolve) => {
+              img.onload = () => {
+                if (!img.width) resolve(false); // Ensure that the width and height properties exist.
+
+                // Define your criteria for width and height here.
+                const width = 1920;
+
+                resolve(img.width >= width);
+              };
+            });
+          }
+        )
         .required('Country banner image is required')
     })
     .required();
@@ -42,7 +65,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
       countryTagSorts: yup.array().of(
         yup.object().shape({
           tagIdentifierId: yup.string(),
-          displayPosition: yup.string()
+          displayPosition: yup.string().nonNullable("Select a sort order")
         })
       ),
 
@@ -58,6 +81,26 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
         .test('fileSize', 'Maximum file size 6MB', (value) => {
           return value?.size <= 6000000;
         })
+        .test(
+          'imageDimensions',
+          'Image width must be at least 1920px',
+          async (file) => {
+            if (!file) return true; // If no file is provided, don't perform the validation.
+            if (typeof file === 'string') return true;
+            const img = new Image();
+            img.src = URL.createObjectURL(file);
+            return new Promise((resolve) => {
+              img.onload = () => {
+                if (!img.width) resolve(false); // Ensure that the width and height properties exist.
+
+                // Define your criteria for width and height here.
+                const width = 1920;
+
+                resolve(img.width >= width);
+              };
+            });
+          }
+        )
         .required('Country banner image is required')
     })
     .required();
@@ -96,7 +139,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
 
   const activeStatus = watch('isActive');
 
-  const { data: dataCountryList, refetch: refetchCountry } = useVisaQuery(
+  const { data: dataCountryList, refetch: refetchCountry } = useGetQuery(
     ['country_list'],
     `/visaCountries/countryInfo`,
     {
@@ -109,7 +152,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
   );
 
   const { data: identifiersAndSortOrder, refetch: refetchUsedSortOrders } =
-    useVisaQuery(
+    useGetQuery(
       ['country_used_sort_orders'],
       `/visaCountries/identifiersAndSortOrder`
     );
@@ -147,6 +190,29 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
       setValue(`countryTagSorts.${index}.displayPosition`, '');
       setValue(`countryTagSorts.${index}.tagIdentifierId`, v?.target?.value);
     };
+
+    if (visaCountryId) {
+      if (formData?.stepOne?.countryTagSorts[0]?.tagIdentifierId == 1) {
+        setSpecialOffers(
+          formData?.stepOne?.countryTagSorts[0]?.displayPosition
+        );
+      }
+
+      if (formData?.stepOne?.countryTagSorts[1]?.tagIdentifierId == 1) {
+        setSpecialOffers(
+          formData?.stepOne?.countryTagSorts[1]?.displayPosition
+        );
+      }
+
+      if (formData?.stepOne?.countryTagSorts[0]?.tagIdentifierId == 2) {
+        setHotDeals(formData?.stepOne?.countryTagSorts[0]?.displayPosition);
+      }
+
+      if (formData?.stepOne?.countryTagSorts[1]?.tagIdentifierId == 2) {
+        setHotDeals(formData?.stepOne?.countryTagSorts[1]?.displayPosition);
+      }
+    }
+
     return (
       <div className="row  mb-4 mb-lg-3 mt-lg-1">
         <div className="row col-12 col-lg-11 mb-lg-0">
@@ -186,7 +252,52 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
             </label>
 
             <div className="col-lg-7">
-              <select
+              {visaCountryId ? (
+                <select
+                  className="form-select"
+                  // defaultValue={specialOffers}
+                  {...register(`countryTagSorts.${index}.displayPosition`)}
+                  id={`countryTagSorts.${index}.displayPosition`}>
+                  <option value="">--Select--</option>
+
+                  {formData?.stepOne?.countryTagSorts[0]?.tagIdentifierId ==
+                    1 && <option value={specialOffers}>{specialOffers}</option>}
+
+                  {formData?.stepOne?.countryTagSorts[1]?.tagIdentifierId ==
+                    1 && <option value={specialOffers}>{specialOffers}</option>}
+
+                  {formData?.stepOne?.countryTagSorts[0]?.tagIdentifierId ==
+                    2 && <option value={hotDeals}>{hotDeals}</option>}
+
+                  {formData?.stepOne?.countryTagSorts[1]?.tagIdentifierId ==
+                    2 && <option value={hotDeals}>{hotDeals}</option>}
+
+                  {unUsed?.unUsedSortOrder.map((item) => {
+                    return (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    );
+                  })}
+                </select>
+              ) : (
+                <select
+                  className="form-select"
+                  defaultValue=""
+                  {...register(`countryTagSorts.${index}.displayPosition`)}
+                  id={`countryTagSorts.${index}.displayPosition`}>
+                  <option value="">--Select--</option>
+                  {unUsed?.unUsedSortOrder.map((item) => {
+                    return (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    );
+                  })}
+                </select>
+              )}
+
+              {/* <select
                 className="form-select"
                 defaultValue=""
                 {...register(`countryTagSorts.${index}.displayPosition`)}
@@ -199,7 +310,8 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                     </option>
                   );
                 })}
-              </select>
+              </select> */}
+
               {errors && (
                 <p className="text-danger m-0">
                   {errors.countryTagSorts?.[index]?.displayPosition?.message}
@@ -295,29 +407,6 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
 
               <div className="row mt-3 mb-4">
                 <div className="col-md-3">
-                  <label className="col-form-label" htmlFor="isActive">
-                    Status
-                  </label>
-                </div>
-                <div className="col-md-8 form-check form-switch mx-3">
-                  <input
-                    role="switch"
-                    className="form-check-input"
-                    type="checkbox"
-                    {...register('isActive')}
-                    id="isActive"
-                  />
-                  <label htmlFor="isActive" className="form-check-label">
-                    {activeStatus === true ? `Active` : `Inactive`}
-                  </label>
-                </div>
-                {errors && (
-                  <p className="text-danger m-0">{errors.isActive?.message}</p>
-                )}
-              </div>
-
-              <div className="row mt-3 mb-4">
-                <div className="col-md-3">
                   <label className="col-form-label" htmlFor="imageFile">
                     Visa Service Image
                     <span className="text-danger">&nbsp;*</span>
@@ -327,7 +416,7 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                 <div className="col-md-6">
                   <PackageTourImageDropzone
                     control={control}
-                    lengthInfo={`(Width: 800px X Height: 400px)`}
+                    lengthInfo={``}
                     aspectRatioInfo={'450/200'}
                     widthInfo={'350px'}
                     registerName={'imageFile'}
@@ -349,14 +438,38 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
                 <div className="col-md-6">
                   <PackageTourImageDropzone
                     control={control}
-                    lengthInfo={`(Width: 800px X Height: 400px)`}
+                    lengthInfo={`Min width 1920px`}
                     aspectRatioInfo={'450/200'}
                     widthInfo={'350px'}
                     registerName={'bannerFile'}
                     maxSize={2}
                     // registerpath={(v) => setValue(`image.path`, v?.path)}
+                    isDisableIndex
                   />
                 </div>
+              </div>
+
+              <div className="row mt-3 mb-4">
+                <div className="col-md-3">
+                  <label className="col-form-label" htmlFor="isActive">
+                    Status
+                  </label>
+                </div>
+                <div className="col-md-8 form-check form-switch mx-3">
+                  <input
+                    role="switch"
+                    className="form-check-input"
+                    type="checkbox"
+                    {...register('isActive')}
+                    id="isActive"
+                  />
+                  <label htmlFor="isActive" className="form-check-label">
+                    {activeStatus === true ? `Active` : `Inactive`}
+                  </label>
+                </div>
+                {errors && (
+                  <p className="text-danger m-0">{errors.isActive?.message}</p>
+                )}
               </div>
 
               <div className="border py-4 px-2 ">
@@ -375,3 +488,4 @@ export const StepOne = ({ nextStep, formData, setFormData }) => {
     </Fragment>
   );
 };
+

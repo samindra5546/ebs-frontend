@@ -21,6 +21,23 @@
   }
 }
 
+/* Scrollbar Style */
+.rt-scrollbar {
+  &::-webkit-scrollbar {
+    width: 0.5rem;
+    height: 10px;
+  }
+  /* scrollbar-thumb */
+  &::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #313131;
+  }
+  /* scrollbar-track */
+  &::-webkit-scrollbar-track {
+    border-radius: 10px;
+    background: #cacaca;
+  }
+}
 .dz-scroll {
   overflow-y: scroll;
 }

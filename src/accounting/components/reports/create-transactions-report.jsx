@@ -28,7 +28,7 @@ const CreateTransactionReport = ({ fields }) => {
       postingStatus: 'both',
       postingType: '',
       dateFilter: 'vd',
-      entryUser: userData?.id,
+      userId: "",
       fromDate: new Date(),
       toDate: new Date()
     }
@@ -45,27 +45,37 @@ const CreateTransactionReport = ({ fields }) => {
       toDate: dateFormatter(data?.toDate)
     });
     window.open(
-      `/transaction-report-preview?${searchParams.toString()}`,
+      `/transaction-report/preview?${searchParams.toString()}`,
       '_blank'
     );
   };
 
+  // get autocomplete value
   const getSelectedValueParentGlName = (obj) => {
     if (!obj) return;
+
+    setValue('accountNo', obj?.accountNo);
     setValue('subsidiaryGLName', obj?.accName);
     setValue('accountId', obj?.id);
   };
+
   const getSelectedTransNo = (obj) => {
     if (!obj) return;
     setValue('transactionId', obj?.id);
   };
+
   // Close Modal ...
   const handleCloseModal = () => {
     setShowModal(false);
   };
 
+  // get autocomplete value from search-modal
   const getItemFromParentGlTable = (obj) => {
-    obj?.accountNo && setValue('accountNo', obj?.accountNo);
+    if (!obj) return;
+
+    setValue('accountNo', obj?.accountNo);
+    setValue('subsidiaryGLName', obj?.accName);
+    setValue('accountId', obj?.id);
   };
 
   return (
@@ -98,6 +108,7 @@ const CreateTransactionReport = ({ fields }) => {
                                 {...field}
                                 {...(field?.name === 'accountNo'
                                   ? {
+                                      onUseMemo: false,
                                       getSelectedValue:
                                         getSelectedValueParentGlName
                                     }
@@ -169,7 +180,7 @@ const CreateTransactionReport = ({ fields }) => {
 
             <div className="d-flex align-items-center justify-content-center pt-1 gap-3">
               <Button type="submit" variant="primary" className="mt-2">
-                preview
+                Preview
               </Button>
 
               <button

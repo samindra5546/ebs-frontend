@@ -1,18 +1,13 @@
 import React, { Fragment, useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
+import useHookForm from '../../../shared/hooks/useHookForm';
 import * as yup from 'yup';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
-// import MyJoditEditor from '../../../tour/components/hook-form-components/MyJoditEditor';
-import {
-  useTourPost,
-  useTourPut
-} from '../../../tour/tour-api/tourQueryClient';
-import { useLocation } from 'react-router-dom';
-import { CreateOrBackToList } from '../../../tour/components/common/CustomTourTableActions';
-import { useVisaPost, useVisaPut } from '../../visa-api/visaQueryClient';
+import { useLocation, useNavigate } from 'react-router-dom';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
+import { usePostMutation, usePutMutation } from '../../../shared/api/Mutations';
 
 export const VisaTypeSetupComponent = () => {
+  const navigate = useNavigate();
   const { state } = useLocation();
   const [visaTypeId, setVisaTypeId] = useState('');
   const inputFormRef = useRef(null);
@@ -37,15 +32,12 @@ export const VisaTypeSetupComponent = () => {
     register,
     handleSubmit,
     setValue,
-    clearErrors,
-    setFocus,
     control,
     reset,
     watch,
     formState: { errors }
-  } = useForm({
-    mode: 'all',
-    resolver: yupResolver(visaTypeSchema),
+  } = useHookForm({
+    schema: visaTypeSchema,
     defaultValues: { isActive: true }
   });
 
@@ -53,7 +45,7 @@ export const VisaTypeSetupComponent = () => {
 
   // visa type create mutation
   const { mutate: visaTypeCreateMutate, isLoading: visaTypeLoading } =
-    useVisaPost(`/visaTypes`, {
+    usePostMutation(`/visaTypes`, {
       onSuccess: (response) => {
         setVisaTypeId(response?.data?.id);
         setFormValues(response?.data);
@@ -62,7 +54,7 @@ export const VisaTypeSetupComponent = () => {
 
   // visa type update mutation
   const { mutate: visaTypeUpdateMutate, isLoading: visaTypeUpdateLoading } =
-    useVisaPut(`/visaTypes/${visaTypeId}`, {
+    usePutMutation(`/visaTypes/${visaTypeId}`, {
       onSuccess: (response) => {
         setVisaTypeId(response?.data?.id);
         setFormValues(response?.data);
@@ -104,14 +96,14 @@ export const VisaTypeSetupComponent = () => {
 
   return (
     <Fragment>
-      <TourPageTitle
+      <PageTitle
         activeMenu={'Visa Type List / Visa Type Setup'}
         motherMenu="Visa Service Configurations"
         pageContent={'Visa'}
       />
       <div className="d-flex justify-content-between mb-4">
         <h2>Visa Type Setup</h2>
-        <CreateOrBackToList path={'/visa-type/list'} title={'Back To List'} />
+        <CreateOrBackToList path={'/visa-type-list'} type={'list'} />
       </div>
 
       <div>
@@ -121,7 +113,7 @@ export const VisaTypeSetupComponent = () => {
               <div className="row">
                 <div className="col-md-3">
                   <label className="col-form-label" htmlFor="name">
-                    Visa Category Name
+                    Visa Type Name
                     <span className="text-danger">&nbsp;*</span>
                   </label>
                 </div>
@@ -189,9 +181,18 @@ export const VisaTypeSetupComponent = () => {
             </div>
           </div>
 
-          <div>
-            <button className="btn btn-secondary float-end">
+          <div className="float-end">
+            <button className="btn btn-secondary btn-sm">
               {visaTypeId ? 'Update' : 'Save'} Visa Type
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                visaTypeId ? navigate('/visa-type-list') : reset();
+              }}
+              className="btn btn-danger btn-sm ms-2">
+              {visaTypeId ? 'Cancel' : 'Reset'}
             </button>
           </div>
         </form>

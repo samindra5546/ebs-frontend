@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import Dropzone from 'react-dropzone';
 import { Controller } from 'react-hook-form';
-import { sizeOfFile } from '../../tour-utils/helperUtils';
+import { sizeOfFile } from '../../../shared/utils/helperUtils';
 
 const TourImageDropzone = ({
   control,
@@ -48,7 +48,7 @@ const TourImageDropzone = ({
                 {!value ? (
                   <div className="dropzone__selector">
                     <p className="text-primary ">
-                      Drag and drop your image here...
+                      Drag and drop image from local device...
                     </p>
                     <p
                       className="text-primary "
@@ -106,3 +106,4 @@ const TourImageDropzone = ({
 };
 
 export default TourImageDropzone;
+

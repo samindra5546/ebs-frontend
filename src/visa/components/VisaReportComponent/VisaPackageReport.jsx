@@ -1,21 +1,15 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+import  useHookForm  from '../../../shared/hooks/useHookForm';
 import React, { Fragment, useRef, useState } from 'react';
-import 'react-datepicker/dist/react-datepicker.css';
-import { Controller, useForm } from 'react-hook-form';
+import {  useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import ReportTable from './ReportTable';
-import {
-  CustomInput,
-  CustomSelect
-} from '../../../tour/components/hook-form-components';
-import {
-  useVisaPost,
-  useVisaPostFile,
-  useVisaQuery
-} from '../../visa-api/visaQueryClient';
-import FormLabel from '../../../tour/components/common/FormLabel';
-import TourPageTitle from '../../../tour/components/common/TourPageTitle';
 import moment from 'moment';
+import {
+  CustomDatePicker,
+  CustomSelect
+} from '../../../shared/hook-form-components';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { useGetQuery, usePostFileMutation, usePostMutation } from '../../../shared/api/Mutations';
 
 const VisaPackageReport = () => {
   const [detailsReportData, setDetailsReportData] = useState('');
@@ -24,8 +18,6 @@ const VisaPackageReport = () => {
 
   const visaReportSchema = yup
     .object({
-      // packagesNameList: yup.mixed().required('Select a package type'),
-      // reportCountryList: yup.mixed().required('Select a Country type'),
       fromDate: yup
         .date()
         .required('Select a start date')
@@ -47,38 +39,34 @@ const VisaPackageReport = () => {
     visaPackageId: ''
   };
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    setValue,
-    register,
-    getValues,
-    clearErrors
-  } = useForm({
-    mode: 'all',
-    defaultValues: initialValues,
-    resolver: yupResolver(visaReportSchema)
+  const { control, handleSubmit, reset, setValue, register, getValues } =
+    useHookForm({
+      defaultValues: initialValues,
+      schema: visaReportSchema
+    });
+
+  const [fromDate, toDate] = useWatch({
+    name: ['fromDate', 'toDate'],
+    control: control
   });
 
   // get all country name list
-  const { refetch: packagesNameRefetch, data: reportCountryList } =
-    useVisaQuery(
-      ['country-name-list'],
-      `/visaReport/usedCountryNameDropdown`,
+  const { refetch: packagesNameRefetch, data: reportCountryList } = useGetQuery(
+    ['country-name-list'],
+    `/visaReport/usedCountryNameDropdown`,
 
-      {
-        select: (res) =>
-          res?.map((entry) => ({
-            id: entry?.id,
-            value: entry?.id,
-            label: entry?.displayName
-          }))
-      }
-    );
+    {
+      select: (res) =>
+        res?.map((entry) => ({
+          id: entry?.id,
+          value: entry?.id,
+          label: entry?.displayName
+        }))
+    }
+  );
 
   // get all packages category dropdown
-  const { refetch: packagesRefetch, data: packagesNameList } = useVisaQuery(
+  const { refetch: packagesRefetch, data: packagesNameList } = useGetQuery(
     ['package-list'],
     `/visaReport/packageNameDropdown`,
 
@@ -92,7 +80,7 @@ const VisaPackageReport = () => {
     }
   );
   // detail report create mutation
-  const { mutate: visaDetailReportMutate } = useVisaPost(
+  const { mutate: visaDetailReportMutate , isLoading : detailReportLoading } = usePostMutation(
     `/visaReport/visaBookingDetailsReport`,
 
     {
@@ -102,7 +90,7 @@ const VisaPackageReport = () => {
     }
   );
   // summary report create mutation
-  const { mutate: visaSummaryReportMutate } = useVisaPost(
+  const { mutate: visaSummaryReportMutate, isLoading : summaryReportLoading } = usePostMutation(
     `/visaReport/visaBookingSummaryReport`,
 
     {
@@ -115,17 +103,25 @@ const VisaPackageReport = () => {
   const {
     mutate: detailReportExcelMutate,
     isLoading: detailReportExcelLoading
-  } = useVisaPostFile(`/visaReport/visaBookingDetailsReportExcel`);
+  } = usePostFileMutation(`/visaReport/visaBookingDetailsReportExcel`);
   // Summary Report Excel Download
   const {
     mutate: summaryReportExcelMutate,
     isLoading: summaryReportExcelLoading
-  } = useVisaPostFile(`/visaReport/visaBookingSummaryReportExcel`);
+  } = usePostFileMutation(`/visaReport/visaBookingSummaryReportExcel`);
 
   const formattedDate = (date) => {
     return moment.utc(date).local().format('YYYY-MM-DD');
   };
-  //
+  // Calculate min and max based on selected dates
+  const minFromDate = toDate
+    ? moment(toDate).subtract(3, 'months').toDate()
+    : null;
+  const minToDate = fromDate ? moment(fromDate).toDate() : null;
+  const maxFromDate = toDate ? moment(toDate).toDate() : null;
+  const maxToDate = fromDate
+    ? moment(fromDate).add(3, 'months').toDate()
+    : null;
 
   const createRequestBody = (data) => {
     const packagesNameList = data?.packagesNameList
@@ -167,7 +163,7 @@ const VisaPackageReport = () => {
 
   return (
     <div>
-      <TourPageTitle activeMenu="Visa Package" motherMenu="Reports" />
+      <PageTitle activeMenu="Visa Package" motherMenu="Reports" />
       <div>
         <form className="form-valide" onSubmit={handleSubmit(onSearch)}>
           <Fragment>
@@ -176,7 +172,7 @@ const VisaPackageReport = () => {
                 <h4 className="card-title">Visa Package Report</h4>
               </div>
 
-              <div className="col-lg-12 d-flex justify-content-center align-items-center my-5">
+              <div className="col-lg-12 d-flex justify-content-center align-items-center my-5 ps-5">
                 <div>
                   <div className="form-check form-check-inline cursor-pointer">
                     <input
@@ -214,59 +210,93 @@ const VisaPackageReport = () => {
               </div>
 
               <div className="row mb-3">
-                <div className="col-xl-6">
-                  <div className="form-group mb-3 mx-3 row">
-                    <div className="col-lg-10">
-                      <CustomSelect
-                        control={control}
-                        // defaultValue={stepOneData?.packageTag}
-                        name="reportCountryList"
-                        label="Country"
-                        options={reportCountryList}
-                        // isRequired
-                        isMultiSelect
-                      />
+                <div className="col-lg-6 ">
+                  <div className="form-group mx-3 row mb-3">
+                    <CustomSelect
+                      control={control}
+                      labelCls="col-lg-4"
+                      fieldCls="col-lg-8"
+                      name="reportCountryList"
+                      label="Country"
+                      options={reportCountryList}
+                      // isRequired
+                      isMultiSelect
+                    />
 
-                      {/* {errors && (
+                    {/* {errors && (
 									<p className="text-danger m-0">
 										{errors?.inquiry_list?.message}
 									</p>
 								)} */}
-                    </div>
                   </div>
                 </div>
-                <div className="col-xl-6">
-                  <div className="form-group mb-3 mx-3 row">
-                    <div className="col-lg-10">
-                      <CustomSelect
-                        control={control}
-                        // defaultValue={stepOneData?.packageTag}
-                        name="packagesNameList"
-                        label="Visa Package name"
-                        options={packagesNameList}
-                        // isRequired
-                        isMultiSelect
-                      />
+                <div className="col-lg-6">
+                  <div className="form-group mx-3 row mb-3">
+                    <CustomSelect
+                      control={control}
+                      labelCls="col-lg-4"
+                      fieldCls="col-lg-8"
+                      name="packagesNameList"
+                      label="Visa Package name"
+                      options={packagesNameList}
+                      // isRequired
+                      isMultiSelect
+                    />
 
-                      {/* {errors && (
+                    {/* {errors && (
 									<p className="text-danger m-0">
 										{errors?.inquiry_list?.message}
 									</p>
 								)} */}
-                    </div>
                   </div>
                 </div>
               </div>
               <div className="row mb-4">
-                <div className="col-xl-6">
+                <div className="col-lg-6 mb-3">
+                  <div className="form-group mx-3 row ">
+                    <CustomDatePicker
+                      isRequired
+                      labelCls="col-lg-4"
+                      fieldCls="col-lg-8"
+                      label="From"
+                      dateOnly
+                      id="fromDate"
+                      name={'fromDate'}
+                      control={control}
+                      min={minFromDate}
+                      max={maxFromDate}
+                      autoComplete="off"
+                    />
+                  </div>
+                </div>
+                <div className="col-lg-6 mb-3">
+                  <div className="form-group mx-3 row">
+                    <CustomDatePicker
+                      isRequired
+                      labelCls="col-lg-4"
+                      fieldCls="col-lg-8"
+                      label="To"
+                      dateOnly
+                      id="toDate"
+                      name={'toDate'}
+                      control={control}
+                      min={minToDate}
+                      max={maxToDate}
+                      autoComplete="off"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="row mb-4">
+                <div className="col-xl-7">
                   <div className="form-group mx-3 row">
                     <label
                       htmlFor="inquiry_list"
-                      className="col-md-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
+                      className="col-lg-4 col-md-4 col-sm-6 col-form-label form-label fw-bolder text-black-50">
                       Date Range
                       <span className="text-danger ps-1">*</span>
                     </label>
-                    <div className="col-lg-6 d-flex align-items-center p-0 ms-sm-3">
+                    <div className="col-lg-7 d-flex align-items-center ">
                       <p className="d-inline-block mb-0 ">
                         <input
                           type="radio"
@@ -290,42 +320,7 @@ const VisaPackageReport = () => {
                   </div>
                 </div>
               </div>
-              <div className="row mb-3">
-                <div className="col-xl-6">
-                  <div className="form-group mx-3 row">
-                    <div className="col-xl-4">
-                      <FormLabel title="From" />
-                      <span className="text-danger fs-4 fw-bold ps-1">*</span>
-                    </div>
-                    <div className="col-xl-6">
-                      <CustomInput
-                        control={control}
-                        name="fromDate"
-                        type="date"
-                        hideLabel
-                        isRequired
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="col-xl-6">
-                  <div className="form-group mx-3 row">
-                    <div className="col-lg-4">
-                      <FormLabel title="To" />
-                      <span className="text-danger fs-4 fw-bold ps-1">*</span>
-                    </div>
-                    <div className="col-xl-6">
-                      {' '}
-                      <CustomInput
-                        control={control}
-                        name="toDate"
-                        type="date"
-                        hideLabel
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
+
               <div className="d-flex justify-content-center gap-3 card-body">
                 <button
                   className="btn btn-success"
@@ -357,6 +352,7 @@ const VisaPackageReport = () => {
 
       <Fragment>
         <ReportTable
+        isLoading={summaryReportLoading || detailReportLoading}
           reportValue={getValues('reportType')}
           data={
             getValues('reportType') == '1'
