@@ -77,7 +77,6 @@ const VoucherTypeParticularMap = () => {
   const handleEdit = (data) => {
     setIsUpdating(true);
     setEditableItem(data);
-    console.log(data);
   };
 
   const handleAddBtn = () => {
@@ -358,7 +357,7 @@ const VoucherTypeParticularMap = () => {
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
-                    <h3>Add Voucher Type</h3>
+                    <h3>Update Mapping</h3>
                     <div
                       onClick={modalClose}
                       className={styles.hoverEffectPointer}>
