@@ -28,6 +28,8 @@ import FlightRoutes from './flight/FlightRoutes';
 import GreetingsRoutes from './greetings/GreetingsRoutes';
 import GroupFareRoutes from './groupFare/GroupFareRoutes';
 import InsuranceRoutes from './insurance/InsuranceRoutes';
+import SecurityAdminOutlet from './outlets/SecurityAdminOutlet';
+import SecurityRoutes from './security/SecurityRoutes';
 import TourRoutes from './tour/Routes';
 import RequisitionRoutes from './requisition/RequisitionRoutes';
 import RequisitionAdminOutlet from './outlets/RequisitionAdminOutlet';
@@ -36,7 +38,6 @@ import VisaRoutes from './visa/VisaRoutes';
 //#region Lazy imports
 const HomePage = lazy(() => import('./common/pages/Home/HomePage'));
 const Login = lazy(() => import('./common/pages/Auth/Login'));
-const ChangePassword = lazy(() => import('./common/pages/Auth/ChangePassword'));
 const Error404 = lazy(() => import('./common/pages/Error/Error404'));
 const ChangeDefaultPassword = lazy(
   () => import('./common/pages/Auth/ChangeDefaultPassword')
@@ -48,6 +49,7 @@ const MainApp = () => {
     {
       path: '/',
       element: <AppOutlet />,
+      errorElement: <ErrorComponent />,
       children: [
         //auth
         {
@@ -84,8 +86,9 @@ const MainApp = () => {
               element: <HomePage />
             },
             {
-              path: 'change-password',
-              element: <ChangePassword />
+              path: '',
+              element: <SecurityAdminOutlet />,
+              children: SecurityRoutes
             },
             {
               path: '',
@@ -136,22 +139,19 @@ const MainApp = () => {
               element: <CodAdminOutlet />,
               children: CodRoutes
             },
-
-            // not found page
+            // inner 404 page
             {
               path: '*',
               element: <Error404 />
             }
           ]
         },
-
-        // not found page
+        // outer 404 page
         {
           path: '*',
           element: <Error404 />
         }
-      ],
-      errorElement: <ErrorComponent />
+      ]
     }
   ]);
 

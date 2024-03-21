@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import * as yup from 'yup';
-import { FLIGHT_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
+import { AUTH_ADMIN_BASE_URL } from '../../../constants/ServerEndpoints';
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
 import logo from '../../../images/logo/logo-full.svg';
@@ -42,7 +42,7 @@ const Login = () => {
   const { mutate: loginMutation, isLoading: loginLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        axios.post(`${FLIGHT_ADMIN_BASE_URL}/api/Login/user-login`, payload)
+        axios.post(`${AUTH_ADMIN_BASE_URL}/api/Login/user-login`, payload)
       ),
     {
       onSuccess: (response) => {

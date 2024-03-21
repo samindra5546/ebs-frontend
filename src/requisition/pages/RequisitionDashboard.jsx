@@ -73,11 +73,9 @@ function RequisitionDashboard() {
     if (searchStatus?.statusCode && Object.keys(searchValues)?.length === 0) {
       // notified checking
       if ((searchStatus?.statusCode === STATUS_CODE_REF?.sendForApproval) && (searchStatus?.statusName === STATUS_NAME_REF?.notified)) {
-        console.log('notified')
         return `&status=${searchStatus?.statusCode}&NotifyTo=${userEmail}`
         // pending checking 
       } else if ((STATUS_CODE_REF?.sendForApproval === 5) && searchStatus?.statusName === STATUS_NAME_REF?.pending) {
-        console.log('pending')
         return `&status=5&ApprovedBy=${userId}`
       }
 
@@ -412,6 +410,7 @@ function RequisitionDashboard() {
                 size={pageSize}
                 setSize={setPageSize}
                 isActionSticky={true}
+                checkPermission={true}
               />
             </div>
 
