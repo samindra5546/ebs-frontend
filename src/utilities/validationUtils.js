@@ -17,12 +17,10 @@ export const validateEmail = (message = 'Invalid email address') => {
 };
 
 export const validateDate = () => {
-  return yup
-    .date()
-    .notRequired()
-    .transform((current) => {
-      return current
-        ? new Date(current.getTime() - current.getTimezoneOffset() * 60000)
-        : null;
-    });
+  return yup.date().notRequired();
+  // .transform((current) => {
+  //   return current
+  //      ? new Date(current.getTime() - current.getTimezoneOffset() * 60000)
+  //      : null;
+  // });
 };

@@ -106,8 +106,8 @@ const Company = () => {
         if (typeof value === 'object') {
           return yup
             .mixed()
-            .test('fileSize', 'Maximum file size 3MB', (value) => {
-              return value?.size <= 3000000;
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
             })
             .required('logo is required');
         } else {
@@ -306,6 +306,7 @@ const Company = () => {
               onClick={() => {
                 setCompanyId(row?.id);
               }}
+              title="Edit"
               disabled={row?.id === companyId}
               className="btn btn-primary shadow btn-xs sharp me-1">
               <i className="fas fa-edit"></i>
@@ -317,7 +318,8 @@ const Company = () => {
                 className="btn btn-danger shadow btn-xs sharp"
                 onClick={() => {
                   deleteHandler(row?.id);
-                }}>
+                }}
+                title="Delete">
                 <i className="fa fa-trash"></i>
               </button>
             )}
@@ -346,7 +348,10 @@ const Company = () => {
             </div>
             <div className="card-body">
               <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
+                <form
+                  id="company-form"
+                  className="form-valide"
+                  onSubmit={handleSubmit(onSubmit)}>
                   <SimpleFormBuilder
                     control={control}
                     formInputs={formInputs}

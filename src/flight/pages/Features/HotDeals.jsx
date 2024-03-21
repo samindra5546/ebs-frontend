@@ -89,8 +89,8 @@ const HotDeals = () => {
         .max(2000, 'Blog Resource Path should be less than 2000 characters'),
       image: yup
         .mixed()
-        .test('fileSize', 'Maximum file size 3MB', (value) => {
-          return value?.size <= 3000000;
+        .test('fileSize', 'Maximum file size 2MB', (value) => {
+          return value?.size <= 2 * 1024 * 1024;
         })
         .required('Image is required')
     })
@@ -123,8 +123,8 @@ const HotDeals = () => {
         if (typeof value === 'object') {
           return yup
             .mixed()
-            .test('fileSize', 'Maximum file size 3MB', (value) => {
-              return value?.size <= 3000000;
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
             })
             .required('Image is required');
         } else {

@@ -1,6 +1,8 @@
 export const PROD_FLIGHT_ADMIN_BASE_URL = 'http://18.138.20.165:6001';
-export const PROD_COD_ADMIN_BASE_URL = 'http://18.138.20.165:6301';
-export const PROD_INSURANCE_ADMIN_BASE_URL = 'http://192.168.61.26:6302';
-export const PROD_GROUPFARE_ADMIN_BASE_URL = 'http://192.168.61.26:6303';
-export const PROD_GREETINGS_ADMIN_BASE_URL = 'http://192.168.61.26:6304';
-export const PROD_CRM_ADMIN_BASE_URL = 'http://192.168.61.26:6305';
+export const PROD_COD_ADMIN_BASE_URL = 'http://18.138.20.165:6001';
+export const PROD_INSURANCE_ADMIN_BASE_URL = 'http://18.138.20.165:6002';
+export const PROD_GROUPFARE_ADMIN_BASE_URL = 'http://18.138.20.165:6003';
+export const PROD_GREETINGS_ADMIN_BASE_URL = 'http://18.138.20.165:6004';
+export const PROD_CRM_ADMIN_BASE_URL = 'http://18.138.20.165:6005';
+export const PROD_AUTH_ADMIN_BASE_URL = 'http://18.138.20.165:6006';
+
