@@ -87,7 +87,8 @@ export const BREADCRUMB_TEXT = {
 
     COMP_COM_GL: 'Companies Common GL ---- Remove this',
     SUPPLIER_W_PARENT_GL: 'Supplier Wise Parent GL ---- Remove this',
-    PARTICULAR_W_GL_MAP: 'Particular Wise GL Map'
+    PARTICULAR_W_GL_MAP: 'Particular Wise GL Map',
+    PARTICULAR_WISE_GL_CREATE_AND_MAP: 'Particular Wise GL Create And Map'
   },
 
   // voucher
