@@ -39,7 +39,8 @@ const SupplierWiseParentGL = () => {
   } = useForm({ defaultValues: { supplierId: 0 } });
 
   const handleAddBtn = () => {
-    navigate(`create`);
+    navigate(`Add`);
+    // navigate(`create`);
   };
 
   const getSelectedValueGlName = (obj) => {
