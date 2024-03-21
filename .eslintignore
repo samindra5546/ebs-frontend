@@ -35,4 +35,3 @@ package-lock.json
 # Vendor directory
 src/vendor
 src/icons
-cypress
