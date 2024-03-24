@@ -4,17 +4,18 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import ImageInputController from '../../../common/components/FormComponents/ImageInputController';
 import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
-import ImageDropzone from '../../components/Common/ImageDropzone';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
 import B2CServiceTable from '../../components/Features/B2CService/B2CServiceTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
+import { imageDimensionChecker } from '../../helpers/utilities';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
 
@@ -125,6 +126,16 @@ const B2CService = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
+            .test(
+              'fileDimension',
+              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+              async (value) => {
+                if (typeof value !== 'string') {
+                  return await imageDimensionChecker(value, 1024, 1024);
+                }
+                return true;
+              }
+            )
             .required('Icon is required');
         } else {
           return yup.string().required('This is required field');
@@ -137,6 +148,16 @@ const B2CService = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
+            .test(
+              'fileDimension',
+              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+              async (value) => {
+                if (typeof value !== 'string') {
+                  return await imageDimensionChecker(value, 1024, 1024);
+                }
+                return true;
+              }
+            )
             .required('Banner image is required');
         } else {
           return yup.string().required('This is required field');
@@ -149,6 +170,16 @@ const B2CService = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
+            .test(
+              'fileDimension',
+              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+              async (value) => {
+                if (typeof value !== 'string') {
+                  return await imageDimensionChecker(value, 1024, 1024);
+                }
+                return true;
+              }
+            )
             .required('Featured image is required');
         } else {
           return yup.string().required('This is required field');
@@ -265,33 +296,33 @@ const B2CService = () => {
       name: 'bannerImage',
       label: 'Banner Image',
       required: true,
-      controller: ImageDropzone,
+      controller: ImageInputController,
       inputProps: {
-        lengthInfo: `(Recommended size: Width: ${B2CServiceBannerImageUrlWidth}px X Height: ${B2CServiceBannerImageUrlHeight}px)`,
-        aspectRatioInfo: 6 / 2,
-        registerName: 'bannerImage'
+        recommendation: `(Recommended size: Width: ${B2CServiceBannerImageUrlWidth}px X Height: ${B2CServiceBannerImageUrlHeight}px)`,
+        aspectRatio:
+          B2CServiceBannerImageUrlWidth / B2CServiceBannerImageUrlHeight
       }
     },
     {
       name: 'iconImage',
       label: 'Icon',
       required: true,
-      controller: ImageDropzone,
+      controller: ImageInputController,
       inputProps: {
-        lengthInfo: `(Recommended size: Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`,
-        aspectRatioInfo: 6 / 2,
-        registerName: 'iconImage'
+        recommendation: `(Recommended size: Width: ${B2CServiceIconUrlImageUrlWidth}px X Height: ${B2CServiceIconUrlImageUrlHeight}px)`,
+        aspectRatio:
+          B2CServiceIconUrlImageUrlWidth / B2CServiceIconUrlImageUrlHeight
       }
     },
     {
       name: 'featuredIconImage',
       label: 'Featured Icon',
       required: true,
-      controller: ImageDropzone,
+      controller: ImageInputController,
       inputProps: {
-        lengthInfo: `(Recommended size: Width: ${B2CServiceFeaturedImageUrlWidth}px X Height: ${B2CServiceFeaturedImageUrlHeight}px)`,
-        aspectRatioInfo: 6 / 2,
-        registerName: 'featuredIconImage'
+        recommendation: `(Recommended size: Width: ${B2CServiceFeaturedImageUrlWidth}px X Height: ${B2CServiceFeaturedImageUrlHeight}px)`,
+        aspectRatio:
+          B2CServiceFeaturedImageUrlWidth / B2CServiceFeaturedImageUrlHeight
       }
     }
   ];
