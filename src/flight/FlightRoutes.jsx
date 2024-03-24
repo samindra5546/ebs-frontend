@@ -193,6 +193,9 @@ const Campaign = lazy(
 );
 
 // configuration module
+const PromotionalBanner = lazy(
+  () => import('./pages/Configuration/PromotionalBanner.jsx')
+);
 const Company = lazy(() => import('./pages/AdminPanel/Company/Company.jsx'));
 const Branch = lazy(() => import('./pages/AdminPanel/Branch/Branch.jsx'));
 const Currency = lazy(
@@ -554,6 +557,10 @@ const FlightRoutes = [
   {
     path: 'payment-received-all',
     element: <PaymentReceivedAll />
+  },
+  {
+    path: 'promotional-banner',
+    element: <PromotionalBanner />
   },
   {
     path: 'general-configuration',
