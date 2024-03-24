@@ -6,8 +6,10 @@ import SimpleFormActions from '../../../common/components/FormComponents/SimpleF
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
 import useValidatedForm from '../../../common/hooks/useValidatedForm';
+import CustomLoading from '../../components/SharedLayouts/CustomLoading';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
+import { imageDimensionChecker } from '../../helpers/utilities';
 import useFlightCreate from '../../hooks/useFlightCreate';
 
 const PromotionalBanner = () => {
@@ -36,12 +38,22 @@ const PromotionalBanner = () => {
             return value?.size <= 2 * 1024 * 1024;
           }
           return true;
-        }),
+        })
+        .test(
+          'fileDimension',
+          `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+          async (value) => {
+            if (typeof value !== 'string') {
+              return await imageDimensionChecker(value, 1024, 1024);
+            }
+            return true;
+          }
+        ),
       isActive: yup.boolean().required('This field is required')
     })
     .required();
 
-  const { control, handleSubmit, setValue } = useValidatedForm(
+  const { control, handleSubmit, setValue, reset } = useValidatedForm(
     promotionalBannerSchema
   );
 
@@ -77,17 +89,21 @@ const PromotionalBanner = () => {
   ];
 
   const setFormValues = (data) => {
+    reset();
     setValue('name', data?.name);
     setValue('contentUrl', data?.contentUrl);
     setValue('image', data?.imageUrl);
     setValue('isActive', data?.isActive);
   };
 
-  const { data: { data: currentBanner } = {}, refetch: refetchCurrentBanner } =
-    useQuery(['/api/PromotionalBanner/GetCurrentItem'], {
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: false
-    });
+  const {
+    data: { data: currentBanner } = {},
+    refetch: refetchCurrentBanner,
+    isLoading: currentBannerLoading
+  } = useQuery(['/api/PromotionalBanner/GetCurrentItem'], {
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false
+  });
 
   useEffect(() => {
     if (currentBanner) {
@@ -119,15 +135,19 @@ const PromotionalBanner = () => {
           <h4 className="card-title">Promotional Banner</h4>
         </div>
         <div className="card-body">
-          <div className="form-validation">
-            <form onSubmit={handleSubmit(handleFormSubmit)}>
-              <SimpleFormBuilder control={control} formInputs={formInputs} />
-              <SimpleFormActions
-                onFormReset={() => setFormValues(currentBanner)}
-                isLoading={updateBannerMutationLoading}
-              />
-            </form>
-          </div>
+          {currentBannerLoading ? (
+            <CustomLoading fullscreen={false} />
+          ) : (
+            <div className="form-validation">
+              <form onSubmit={handleSubmit(handleFormSubmit)}>
+                <SimpleFormBuilder control={control} formInputs={formInputs} />
+                <SimpleFormActions
+                  onFormReset={() => setFormValues(currentBanner)}
+                  isLoading={updateBannerMutationLoading}
+                />
+              </form>
+            </div>
+          )}
         </div>
       </div>
     </div>
