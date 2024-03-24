@@ -11,7 +11,7 @@ const ImageInputController = ({
   readOnly = false,
   hideErrorMessage = false,
   width = '100%',
-  height = '170px'
+  height = 'unset'
 }) => {
   return (
     <Controller
@@ -57,14 +57,16 @@ const ImageInputController = ({
                     <p className="text-primary ">Drag and drop image here...</p>
 
                     {!!recommendation && (
-                      <p
-                        className="text-primary "
-                        style={{
-                          fontSize: '11px',
-                          fontStyle: 'italic'
-                        }}>
-                        {recommendation}
-                      </p>
+                      <div className="dropzone__selector__recommendation">
+                        <p
+                          className="text-primary "
+                          style={{
+                            fontSize: '11px',
+                            fontStyle: 'italic'
+                          }}>
+                          {recommendation}
+                        </p>
+                      </div>
                     )}
 
                     <button
