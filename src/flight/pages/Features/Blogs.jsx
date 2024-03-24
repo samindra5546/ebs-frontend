@@ -4,16 +4,16 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import ImageDropzone from '../../components/Common/ImageDropzone';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
+import BlogsTable from '../../components/Features/Blogs/BlogsTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
-import BlogsTable from '../../components/Features/Blogs/BlogsTable';
-import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
-import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
-import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 
 const Blogs = () => {
   const [blogId, setBlogId] = useState('');
@@ -67,8 +67,8 @@ const Blogs = () => {
         if (typeof value === 'object') {
           return yup
             .mixed()
-            .test('fileSize', 'Maximum file size 3MB', (value) => {
-              return value?.size <= 3000000;
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
             })
             .required('This is required field');
         } else {
@@ -79,8 +79,8 @@ const Blogs = () => {
         if (typeof value === 'object') {
           return yup
             .mixed()
-            .test('fileSize', 'Maximum file size 3MB', (value) => {
-              return value?.size <= 3000000;
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
             })
             .required('This is required field');
         } else {

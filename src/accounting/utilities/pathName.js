@@ -6,17 +6,10 @@ export const voucher_list_route__path = `${voucher_route_path__prefix}/list`;
 export const voucher_list_item_view_route__path = `${voucher_route_path__prefix}/list/:id`;
 
 // ota integration
-export const COMMON_COA_MAP_PATH = 'common-coa-map';
-export const SUPPLIER_COA_MAP_PATH = 'supplier-coa-map';
-export const VOUCHER_WISE_PARTICULAR_MAP_PATH = 'voucher-wise-particular-map';
-export const CHART_OF_PARENT_ACCOUNT_MAP_PATH = 'chart-of-parent-account-map';
-export const SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_PATH =
-  'service-wise-subsidiary-gl-mapping-for-other-service';
 export const OPERATION = 'operation';
 export const VOUCHER_TYPE = 'voucher-type';
 export const VOUCHER_PARTICULAR = 'voucher-particular';
 export const VOUCHER_TYPE_PARTICULAR = 'voucher-type-particular-map';
-export const COMP_COMM_GL = 'companies-common-gl';
 export const PARTICULAR_W_GL_MAP = 'particular-wise-gl-map';
 export const PARTICULAR_WISE_GL_CREATE_AND_MAP = 'particular-wise-gl-create-map';
 

@@ -13,9 +13,6 @@ dist-ssr
 build
 *.local
 
-# Cypress
-cypress/downloads
-
 # Editor directories and files
 .vscode
 # .vscode/*
