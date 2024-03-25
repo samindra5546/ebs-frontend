@@ -85,7 +85,10 @@ export const BREADCRUMB_TEXT = {
     VOUCHER_TYPE_PARTICULAR: 'Voucher Type Particular Map',
     VOUCHER_TYPE_PARTICULAR_LIST: 'Voucher Type Particular Map List',
 
-    PARTICULAR_W_GL_MAP: 'Particular Wise GL Map'
+    COMP_COM_GL: 'Companies Common GL ---- Remove this',
+    SUPPLIER_W_PARENT_GL: 'Supplier Wise Parent GL ---- Remove this',
+    PARTICULAR_W_GL_MAP: 'Particular Wise GL Map',
+    PARTICULAR_WISE_GL_CREATE_AND_MAP: 'Particular Wise GL Create And Map'
   },
 
   // voucher
