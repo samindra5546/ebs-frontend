@@ -42,7 +42,7 @@ const ReactSelectInputController = ({
             <Select
               isMulti={isMulti}
               menuShouldScrollIntoView
-              inputId={name}
+              inputId={`input-${name}`}
               isLoading={isLoading}
               components={{ MenuList: VirtualizedReactSelectMenu }}
               isDisabled={readOnly}

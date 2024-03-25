@@ -14,6 +14,7 @@ import TableSearchBar from '../../components/Common/TableComponents/TableSearchB
 import SpecialOffersTable from '../../components/Features/SpecialOffers/SpecialOffersTable';
 import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
+import { imageDimensionChecker } from '../../helpers/utilities';
 import { handleOnErrorValidationMessage } from '../../helpers/validationMessageHandler';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
@@ -92,9 +93,19 @@ const SpecialOffers = () => {
         .max(2000, 'Blog Resource Path should be less than 2000 characters'),
       image: yup
         .mixed()
-        .test('fileSize', 'Maximum file size 3MB', (value) => {
-          return value?.size <= 3000000;
+        .test('fileSize', 'Maximum file size 2MB', (value) => {
+          return value?.size <= 2 * 1024 * 1024;
         })
+        .test(
+          'fileDimension',
+          `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+          async (value) => {
+            if (typeof value !== 'string') {
+              return await imageDimensionChecker(value, 1024, 1024);
+            }
+            return true;
+          }
+        )
         .required('Image is required')
     })
     .required();
@@ -126,9 +137,19 @@ const SpecialOffers = () => {
         if (typeof value === 'object') {
           return yup
             .mixed()
-            .test('fileSize', 'Maximum file size 3MB', (value) => {
-              return value?.size <= 3000000;
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
             })
+            .test(
+              'fileDimension',
+              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+              async (value) => {
+                if (typeof value !== 'string') {
+                  return await imageDimensionChecker(value, 1024, 1024);
+                }
+                return true;
+              }
+            )
             .required('Image is required');
         } else {
           return yup.string().notRequired();
