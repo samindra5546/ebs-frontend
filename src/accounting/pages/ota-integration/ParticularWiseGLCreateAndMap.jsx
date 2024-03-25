@@ -7,19 +7,29 @@ import { useForm } from 'react-hook-form';
 import { Button, Table } from 'react-bootstrap';
 import { FORM_TEXTS } from '../../utils/formText';
 import ParticularFormTable from '../../components/ota-integration/table/ParticularFormTable';
+import useGET from '../../hooks/use-get.hook';
+import { API } from '../../api/endpoints';
+
+// other content
+const tableHeadings = [
+  { id: 0, className: 'text-white w-20', label: 'Particular Name' },
+  { id: 1, className: 'text-white w-20', label: 'Parent GL Name' },
+  { id: 2, className: 'text-white w-20', label: 'Parent GL Code' },
+  { id: 3, className: 'text-white w-20', label: 'Parent GL Type' },
+  { id: 4, className: 'text-white w-20', label: 'GL Name' },
+];
 
 function ParticularWiseGLCreateAndMap() {
   const { PARTICULAR_WISE_GL_CREATE_AND_MAP, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
 
-  // other content
-  const tableHeadings = [
-    { id: 0, className: 'text-white', label: 'Particular Name' },
-    { id: 1, className: 'text-white', label: 'Parent GL Name' },
-    { id: 2, className: 'text-white', label: 'Parent GL Code' },
-    { id: 3, className: 'text-white', label: 'Parent GL Type' },
-    { id: 4, className: 'text-white', label: 'GL Name' },
-  ];
+  // data
+  const {
+    data: particularData,
+    isLoading: ParticularLoading,
+    refetch
+  } = useGET(API.GET_CPA_PARTICULAR_API);
 
+  // form data
   const {
     register,
     reset,
@@ -32,6 +42,8 @@ function ParticularWiseGLCreateAndMap() {
   function onSubmit() {
     //
   }
+
+
 
   return (
     <Fragment>
@@ -56,7 +68,8 @@ function ParticularWiseGLCreateAndMap() {
                     onSubmit={handleSubmit(onSubmit)}>
                     <Table
                       responsive
-                      className="primary-table-bordered table-bordered table-hover">
+                      className="primary-table-bordered table-bordered "
+                      >
                       <thead className="thead-primary">
                         <tr>
                           {tableHeadings.map((th) => (<th key={th.id} className={th.className}>{th.label}</th>))}
@@ -64,20 +77,20 @@ function ParticularWiseGLCreateAndMap() {
                       </thead>
 
                       <tbody>
-                        <ParticularFormTable/>
-                        {/* <ServiceTable
-                            serviceData={serviceData?.data?.data}
-                            register={register}
-                            errors={errors}
-                            control={control}
-                            setValue={setValue}
-                            setShowModal={setShowModal}
-                            setCurParentGLCodeName={setCurParentGLCodeName}
-                            isParticularLoading={ParticularLoading}
-                            isParentGl={currentTab === SUPPLIER_TAB_NAME}
-                            currentTab={currentTab}
-                            setSupplier={setSelectedSupplierID}
-                          /> */}
+                        
+                        <ParticularFormTable
+                          data={particularData?.data}
+                          register={register}
+                          errors={errors}
+                          control={control}
+                          setValue={setValue}
+                          // setShowModal={setShowModal}
+                          // setCurParentGLCodeName={setCurParentGLCodeName}
+                          isParticularLoading={ParticularLoading}
+                          // isParentGl={currentTab === SUPPLIER_TAB_NAME}
+                          // currentTab={currentTab}
+                          // setSupplier={setSelectedSupplierID}
+                        />
                       </tbody>
                     </Table>
 

@@ -1,9 +1,151 @@
-import React from 'react'
+import React, { Fragment } from 'react'
+import TableNoDataFound from '../../common/TableNoDataFound'
+import CommonInputFields from '../../common/CommonInputFields';
+import { Controller } from 'react-hook-form';
+import Select from 'react-select';
 
-function ParticularFormTable() {
-  return (
-    <div>ParticularFormTable</div>
-  )
+const isDefaultOptions = [
+  { name: 'Yes', value: true },
+  { name: 'No', value: false }
+];
+
+const MockSupplier = [
+  { name: 'Samindra', id: 1 },
+  { name: 'Nabil', id: 2 }
+];
+
+
+function ParticularFormTable({
+  data,
+  register,
+  errors,
+  control,
+  isParticularLoading,
+  setSupplier
+}) {
+
+  if (!data || (data?.length === 0) || !Array.isArray(data))
+    return isParticularLoading
+      ? <TableNoDataFound colSpan={5} title='Loading....' messageType='primary' />
+      : <TableNoDataFound />
+
+
+  const supplierRow = <tr>
+    <td
+      className="px-3 text-xl"
+      colSpan={5}
+    >
+      <div className="d-flex gap-3 align-items-center">
+        <h5>Supplier:</h5>
+
+        <div className="mb-2 col-xs-12 col-sm-8 col-md-6 col-lg-4 col-xl-3">
+          <Controller
+            control={control}
+            name="supplierID"
+            defaultValue={null}
+            render={({ field: { onChange, value, ref } }) => {
+              const selectedOpn = MockSupplier?.find(
+                (e) => value === e?.id
+              );
+
+              return (
+                <Select
+                  inputRef={ref}
+                  inputId="val-supplierID"
+                  options={MockSupplier}
+                  getOptionLabel={(option) => option?.name}
+                  getOptionValue={(option) => option?.id}
+                  onChange={(e) => {
+                    onChange(e.id);
+                    setSupplier(e.id);
+                  }}
+                  value={selectedOpn ?? null}
+                  classNamePrefix="select"
+                  placeholder="Select Supplier"
+                  style={{
+                    lineHeight: '35px',
+                    color: '#7e7e7e',
+                    paddingLeft: ' 15px'
+                  }}
+                />
+              );
+            }}
+          />
+        </div>
+      </div>
+    </td>
+  </tr>
+
+  const dataRow = data?.map((particular, index) => (
+    <tr key={particular?.id} className='border-0'>
+      <td className='border-0'>
+      <input
+        {...register(`${index}.voucherParticularId`)}
+        type="hidden"
+        value={data?.voucherParticularId}
+      />
+      <span className='fw-semibold'>{particular?.particularName}</span>
+      </td>
+
+      {/* <td className="px-3">
+        <CommonInputFields
+          errors={errors}
+          type={'text'}
+          name={`${index}.particularName`}
+          value={particular?.particularName}
+          control={control}
+          disabled
+        />
+      </td> */}
+
+      <td className="px-3">
+        <CommonInputFields
+          errors={errors}
+          type={'text'}
+          name={`${index}.accName`}
+          value={particular?.parentAccName}
+          control={control}
+          disabled
+        />
+      </td>
+
+      <td className="px-3">
+        <CommonInputFields
+          errors={errors}
+          type={'text'}
+          name={`${index}.accName`}
+          value={particular?.parentAccountNo}
+          control={control}
+          disabled
+        />
+      </td>
+
+      <td className="px-3">
+        <CommonInputFields
+          errors={errors}
+          type={'text'}
+          name={`${index}.accName`}
+          value={particular?.parentAccType}
+          control={control}
+          disabled
+        />
+      </td>
+
+      <td className="px-3">
+        <CommonInputFields
+          errors={errors}
+          type={'text'}
+          name={`${index}.accName`}
+          control={control}
+        />
+      </td>
+    </tr>
+  ));
+
+  return <Fragment>
+    {supplierRow}
+    {dataRow}
+  </Fragment>
 }
 
 export default ParticularFormTable

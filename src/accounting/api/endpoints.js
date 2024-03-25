@@ -179,6 +179,7 @@ export const API = {
   DROPDOWN_FOR_OPERATIONS_MAP_API: `${ApiPrefix}/Mapping/DropdownForOperations`,
   DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API: `${ApiPrefix}/Mapping/DropdownForVoucherParticulars`,
   DROPDOWN_FOR_VOUCHER_TYPES_MAP_API: `${ApiPrefix}/Mapping/DropdownForVoucherTypes`,
+  GET_CPA_PARTICULAR_API: `${ApiPrefix}/Mapping/GetChartOfParentAccountAndParticular`,
 
   //-------------------------------- cheque management --------------------------------
 
