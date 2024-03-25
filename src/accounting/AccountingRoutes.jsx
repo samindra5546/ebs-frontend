@@ -15,7 +15,8 @@ import {
   VOUCHER_TYPE,
   VOUCHER_PARTICULAR,
   VOUCHER_TYPE_PARTICULAR,
-  PARTICULAR_W_GL_MAP
+  PARTICULAR_W_GL_MAP,
+  INTEGRATED_DATA_LIST
 } from '../accounting/utilities/pathName';
 
 /**
@@ -83,6 +84,9 @@ const ParticularWiseGLmap = lazy(
 );
 const VoucherParticularGLSubGLMapCreate = lazy(
   () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
+);
+const IntegratedDataList = lazy(
+  () => import('./pages/ota-integration/IntegratedDataList')
 );
 
 // reports
@@ -244,6 +248,10 @@ const AccountingRoutes = [
   {
     path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
     element: <VoucherParticularGLSubGLMapCreate />
+  },
+  {
+    path: INTEGRATED_DATA_LIST,
+    element: <IntegratedDataList />
   },
 
   // reports
