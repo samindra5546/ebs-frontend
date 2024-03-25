@@ -24,7 +24,10 @@ const PaymentAdvanceFilter = ({
       .required('From date is required')
       .test('minToday', 'From date can not greter than today', (value) => {
         return moment(value).isSameOrBefore(moment(), 'day');
-      }),
+      })
+      .transform((value) =>
+        moment(value).format('YYYY-MM-DDTHH:mm:ss').concat('Z')
+      ),
     toDate: yup
       .string()
       .required('To date is required')
@@ -35,6 +38,9 @@ const PaymentAdvanceFilter = ({
           if (!schema?.parent?.fromDate) return true;
           return moment(value).isSameOrAfter(moment(schema?.parent?.fromDate));
         }
+      )
+      .transform((value) =>
+        moment(value).format('YYYY-MM-DDTHH:mm:ss').concat('Z')
       )
   });
 
