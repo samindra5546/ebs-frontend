@@ -4,6 +4,11 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
+import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
 import ImageDropzone from '../../components/Common/ImageDropzone';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
@@ -12,11 +17,6 @@ import PageTitle from '../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../context/ConfigurationProvider';
 import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
-import SwitchInputController from '../../../common/components/FormComponents/SwitchInputController';
-import SelectInputController from '../../../common/components/FormComponents/SelectInputController';
-import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
-import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
-import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 
 const B2CService = () => {
   const [b2cServiceId, setB2cServiceId] = useState('');
@@ -122,8 +122,8 @@ const B2CService = () => {
         if (typeof value === 'object') {
           return yup
             .mixed()
-            .test('fileSize', 'Maximum file size 3MB', (value) => {
-              return value?.size <= 3000000;
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
             })
             .required('Icon is required');
         } else {
@@ -134,8 +134,8 @@ const B2CService = () => {
         if (typeof value === 'object') {
           return yup
             .mixed()
-            .test('fileSize', 'Maximum file size 3MB', (value) => {
-              return value?.size <= 3000000;
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
             })
             .required('Banner image is required');
         } else {
@@ -146,8 +146,8 @@ const B2CService = () => {
         if (typeof value === 'object') {
           return yup
             .mixed()
-            .test('fileSize', 'Maximum file size 3MB', (value) => {
-              return value?.size <= 3000000;
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
             })
             .required('Featured image is required');
         } else {

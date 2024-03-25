@@ -2,29 +2,30 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
-import Swal from 'sweetalert2';
 import * as yup from 'yup';
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
-import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
-import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
 import TextAreaInputController from '../../../../common/components/FormComponents/TextAreaInputController';
 import ActiveStatusTableCell from '../../../../common/components/TableComponents/ActiveStatusTableCell';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import useFlightCreate from '../../../hooks/useFlightCreate';
-import useFlightDelete from '../../../hooks/useFlightDelete';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import TableSearchBar from '../../Common/TableComponents/TableSearchBar';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import { notifyError } from '../../SharedLayouts/Toaster';
+import SupplierUpdateModal from './SupplierUpdateModal';
 
 const Supplier = () => {
   const [supplierId, setSupplierId] = useState('');
   const inputFormRef = useRef(null);
+  const [show, setShow] = useState(false);
+
+  const handleClose = () => {
+    handleFormReset();
+    setShow(false);
+  };
+  const handleShow = () => setShow(true);
 
   const { page, size, searchParam, rollbackPageByRecords } = useUrlPagination();
 
@@ -53,7 +54,7 @@ const Supplier = () => {
   );
 
   //getting Single Data
-  const { data: { data: singleSupplierType = {} } = {} } = useQuery(
+  const { refetch: supplierRefetch, isLoading: supplierLoading } = useQuery(
     [`/api/Supplier/Get/${supplierId}`],
 
     {
@@ -81,40 +82,16 @@ const Supplier = () => {
     ?.find((supplier) => supplier?.name?.toLowerCase() === 'aggregator')
     ?.id?.toString();
 
-  //getting currency
-  const { data: { data: currency = [] } = {} } = useQuery(
-    [`/api/Currency/DropdownForCurrencies`],
-
-    {
-      cacheTime: 0,
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      }
-    }
-  );
-
   //supplier create validation schema
   let supplierTypeData = supplierType?.map((item = {}) => `${item?.id}`);
-  let currencyData = currency?.map((item = {}) => `${item?.id}`);
-
-  // ADD mutation
-  const { mutate: supplierCreateMutate, isLoading: supplierCreateLoading } =
-    useFlightCreate({
-      endpoint: '/api/Supplier/Add',
-      onSuccess: () => {
-        reset();
-        allSupplierRefetch();
-      }
-    });
 
   // PUT mutation
   const { mutate: supplierUpdateMutate, isLoading: supplierUpdateLoading } =
     useFlightUpdate({
       endpoint: '/api/Supplier/Update',
       onSuccess: () => {
+        supplierRefetch();
         allSupplierRefetch();
-        reset();
-        setSupplierId('');
       }
     });
 
@@ -149,10 +126,7 @@ const Supplier = () => {
         .mixed()
         .oneOf(supplierTypeData ?? [], 'Choose a supplier type')
         .required(),
-      currencyId: yup
-        .mixed()
-        .oneOf(currencyData ?? [], 'Choose a currency')
-        .required(),
+
       feesType: yup
         .mixed()
         .when('supplierTypeId', (supplierTypeId, schema) =>
@@ -183,27 +157,6 @@ const Supplier = () => {
     resolver: yupResolver(supplierSchema)
   });
 
-  // Delete mutation
-  const { mutate: supplierDeleteMutate } = useFlightDelete({
-    endpoint: '/api/Supplier/Delete',
-    onSuccess: (response) => {
-      Swal.fire('Deleted!', `${response.data.message}`, 'success');
-      allSupplierRefetch();
-      reset();
-    }
-  });
-
-  const supplierDeleteHandler = (id) => {
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          setSupplierId(id);
-          supplierDeleteMutate(id);
-        }
-      });
-    }
-  };
-
   const isAggreator = watch('supplierTypeId') === aggreator;
 
   const onSubmit = (data) => {
@@ -213,23 +166,11 @@ const Supplier = () => {
         watch('supplierTypeId') === aggreator
           ? {
               ...data,
-              supplierTypeId: parseInt(data.supplierTypeId),
-              currencyId: parseInt(data.currencyId)
+              supplierTypeId: parseInt(data.supplierTypeId)
             }
           : {
               ...data,
               supplierTypeId: parseInt(data.supplierTypeId),
-              currencyId: parseInt(data.currencyId),
-              feesType: '',
-              feesValue: 0
-            }
-      );
-    } else {
-      supplierCreateMutate(
-        watch('supplierTypeId') === aggreator
-          ? data
-          : {
-              ...data,
               feesType: '',
               feesValue: 0
             }
@@ -246,7 +187,6 @@ const Supplier = () => {
     setValue('feesType', `${data.feesType}`);
     setValue('feesValue', data.feesValue);
     setValue('supplierTypeId', `${data.supplierTypeId}`);
-    setValue('currencyId', `${data.currencyId}`);
     setValue('supplierCode', `${data.supplierCode}`);
     setValue('supplierShortCode', `${data.supplierShortCode}`);
     setValue('supplierColorCode', `${data.supplierColorCode}`);
@@ -265,8 +205,11 @@ const Supplier = () => {
     },
     {
       name: 'supplierCode',
-      required: true
+      inputProps: {
+        readOnly: true
+      }
     },
+
     {
       name: 'supplierTypeId',
       label: 'Supplier Type',
@@ -276,10 +219,15 @@ const Supplier = () => {
         options: supplierType
       }
     },
+
     {
       name: 'supplierShortCode',
-      required: true
+      label: 'Short Code',
+      inputProps: {
+        readOnly: true
+      }
     },
+
     {
       name: 'feesType',
       required: true,
@@ -289,15 +237,7 @@ const Supplier = () => {
         options: feesType
       }
     },
-    {
-      name: 'currencyId',
-      label: 'Currency',
-      required: true,
-      controller: SelectInputController,
-      inputProps: {
-        options: currency
-      }
-    },
+
     {
       name: 'feesValue',
       required: true,
@@ -308,23 +248,29 @@ const Supplier = () => {
     },
     {
       name: 'supplierColorCode',
+      label: 'Color Code',
       required: true,
       inputProps: {
-        type: 'color'
+        type: 'color',
+        defaultValue: '#000000'
+      }
+    },
+    {
+      name: 'isActive',
+      label: 'Status',
+      controller: SwitchInputController,
+      inputProps: {
+        activeText: 'Active'
       }
     },
     {
       name: 'description',
-      label: 'Supplier Description',
+      label: 'Description',
       required: true,
       controller: TextAreaInputController,
       inputProps: {
         rowNumber: 2
       }
-    },
-    {
-      name: 'isActive',
-      controller: SwitchInputController
     }
   ];
 
@@ -352,10 +298,6 @@ const Supplier = () => {
       headerName: 'Supplier Type'
     },
     {
-      field: 'currencyName',
-      headerName: 'Currency'
-    },
-    {
       field: 'description'
     },
     {
@@ -378,21 +320,19 @@ const Supplier = () => {
     },
     {
       filed: 'Action',
-      headerClasses: 'w-10 text-center',
+      headerName: 'Action',
+      headerClasses: 'text-center sticky-col-right',
+      bodyClasses: 'text-center sticky-col-right',
       renderCell: ({ row }) => (
         <div className="d-flex gap-1 justify-content-center">
           <button
-            onClick={() => setSupplierId(row?.id)}
+            onClick={() => {
+              setSupplierId(row?.id);
+              handleShow();
+            }}
             disabled={supplierId === row?.id}
             className="btn btn-primary shadow btn-xs sharp me-1">
             <i className="fas fa-edit"></i>
-          </button>
-          <button
-            className="btn btn-danger shadow btn-xs sharp"
-            onClick={() => {
-              supplierDeleteHandler(row?.id);
-            }}>
-            <i className="fa fa-trash"></i>
           </button>
         </div>
       )
@@ -405,31 +345,6 @@ const Supplier = () => {
       <PageTitle activeMenu="Supplier" motherMenu="Configuration" />
 
       <div className="row">
-        <div className="col-lg-12">
-          <div className="card">
-            <div className="card-header">
-              <h4 className="card-title">
-                {supplierId ? 'Update' : 'Create'} Supplier
-              </h4>
-            </div>
-            <div className="card-body">
-              <div className="form-validation">
-                <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
-                  <SimpleFormBuilder
-                    control={control}
-                    formInputs={filterFromInputs}
-                  />
-                  <SimpleFormActions
-                    onFormReset={handleFormReset}
-                    onUpdateReset={() => setFormValues(singleSupplierType)}
-                    isUpdating={!!supplierId}
-                    isLoading={supplierCreateLoading || supplierUpdateLoading}
-                  />
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between flex-wrap gap-2">
@@ -452,6 +367,20 @@ const Supplier = () => {
           </div>
         </div>
       </div>
+      <SupplierUpdateModal
+        show={show}
+        handleClose={handleClose}
+        setFormValues={setFormValues}
+        supplierId={supplierId}
+        dataLoading={supplierLoading}
+        updateLoading={supplierUpdateLoading}
+        refetch={supplierRefetch}
+        handleFormReset={handleFormReset}
+        handleSubmit={handleSubmit}
+        onSubmit={onSubmit}
+        control={control}
+        filterFromInputs={filterFromInputs}
+      />
     </Fragment>
   );
 };
