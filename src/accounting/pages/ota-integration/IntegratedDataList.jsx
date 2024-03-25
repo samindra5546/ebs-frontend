@@ -37,44 +37,44 @@ const IntegratedDataList = () => {
         header: 'GL Name',
         accessorKey: 'accName',
         enableColumnFilter: true,
-        // filterFn: filterByColumn
+        filterFn: filterByColumn
       },
-      // {
-      //   header: 'GL Code',
-      //   accessorKey: 'accountNo',
-      //   filterFn: filterByColumn
-      // },
-      // {
-      //   header: 'GL Type',
-      //   accessorKey: 'accTypeName',
-      //   enableColumnFilter: true,
-      //   filterFn: filterByColumn
-      // },
-      // {
-      //   header: 'Currency',
-      //   accessorKey: 'currencyCode',
-      //   enableColumnFilter: true,
-      //   filterFn: filterByColumn
-      // },
-      // {
-      //   header: 'Parent GL Code',
-      //   accessorKey: 'accParent',
-      //   filterFn: filterByColumn
-      // },
-      // {
-      //   accessorKey: 'accStatus',
-      //   enableColumnFilter: true,
-      //   filterFn: filterByColumn,
-      //   header: 'Status',
-      //   cell: (info) => {
-      //     let value = info.getValue();
-      //     if (value) {
-      //       return '🟢 Active';
-      //     } else {
-      //       return '🔴 In Active';
-      //     }
-      //   }
-      // },
+      {
+        header: 'GL Code',
+        accessorKey: 'accountNo',
+        filterFn: filterByColumn
+      },
+      {
+        header: 'GL Type',
+        accessorKey: 'accTypeName',
+        enableColumnFilter: true,
+        filterFn: filterByColumn
+      },
+      {
+        header: 'Currency',
+        accessorKey: 'currencyCode',
+        enableColumnFilter: true,
+        filterFn: filterByColumn
+      },
+      {
+        header: 'Parent GL Code',
+        accessorKey: 'accParent',
+        filterFn: filterByColumn
+      },
+      {
+        accessorKey: 'accStatus',
+        enableColumnFilter: true,
+        filterFn: filterByColumn,
+        header: 'Status',
+        cell: (info) => {
+          let value = info.getValue();
+          if (value) {
+            return '🟢 Active';
+          } else {
+            return '🔴 In Active';
+          }
+        }
+      }
       // {
       //   header: 'Action',
       //   cell: ({ row }) => (
