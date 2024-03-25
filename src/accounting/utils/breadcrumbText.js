@@ -65,8 +65,10 @@ export const BREADCRUMB_TEXT = {
 
     PARTICULAR_W_GL_MAP: 'Particular Wise GL Map',
 
+    PARTICULAR_WISE_GL_CREATE_AND_MAP: 'Particular Wise GL Create And Map',
+
     ALL_IN_ONE: 'All In One Map Directory',
-    ALL_IN_ONE_LIST: 'All Map List',
+    ALL_IN_ONE_LIST: 'All Map List'
   },
 
   // voucher
