@@ -30,7 +30,6 @@ const VoucherParticulars = () => {
     .object({
       code: yup.string().trim().required('Code is required'),
       name: yup.string().trim().required('Name is required'),
-      isSupplierWise: yup.string().trim().notRequired(),
       particularType: yup
         .string()
         .trim()
@@ -52,31 +51,31 @@ const VoucherParticulars = () => {
   const headings = [
     { label: 'Name', className: '', key: 'name' },
     { label: 'Code', className: '', key: 'code' },
-    { label: 'Particular Name', className: '', key: 'particularName' },
-    {
-      label: 'Supplier Wise',
-      className: '',
-      key: 'isSupplierWise',
-      render: (value) => {
-        if (value === false) {
-          return (
-            <div className="text-center">
-              <CommonTooltip text="No" placement="top">
-                ❌
-              </CommonTooltip>
-            </div>
-          );
-        } else {
-          return (
-            <div className="text-center">
-              <CommonTooltip text="Yes" placement="top">
-                ✔️
-              </CommonTooltip>{' '}
-            </div>
-          );
-        }
-      }
-    }
+    { label: 'Particular Type', className: '', key: 'particularTypeName' }
+    // {
+    //   label: 'Supplier Wise',
+    //   className: '',
+    //   key: 'isSupplierWise',
+    //   render: (value) => {
+    //     if (value === false) {
+    //       return (
+    //         <div className="text-center">
+    //           <CommonTooltip text="No" placement="top">
+    //             ❌
+    //           </CommonTooltip>
+    //         </div>
+    //       );
+    //     } else {
+    //       return (
+    //         <div className="text-center">
+    //           <CommonTooltip text="Yes" placement="top">
+    //             ✔️
+    //           </CommonTooltip>{' '}
+    //         </div>
+    //       );
+    //     }
+    //   }
+    // }
   ];
 
   const handleEdit = (data) => {
@@ -107,7 +106,7 @@ const VoucherParticulars = () => {
     values: {
       name: editableItem?.name,
       code: editableItem?.code,
-      isSupplierWise: editableItem?.isSupplierWise,
+      // isSupplierWise: editableItem?.isSupplierWise,
       particularType: editableItem?.particularType
     }
   });
@@ -148,9 +147,9 @@ const VoucherParticulars = () => {
   };
 
   const onSubmit = (data) => {
-    data.isSupplierWise === 'true'
-      ? (data.isSupplierWise = true)
-      : (data.isSupplierWise = false);
+    // data.isSupplierWise === 'true'
+    //   ? (data.isSupplierWise = true)
+    //   : (data.isSupplierWise = false);
 
     if (isUpdating) {
       data.id = editableItem?.id;
@@ -165,7 +164,7 @@ const VoucherParticulars = () => {
     if (isUpdating) {
       setValue('name', editableItem?.name);
       setValue('code', editableItem?.code);
-      setValue('isSupplierWise', editableItem?.isSupplierWise);
+      // setValue('isSupplierWise', editableItem?.isSupplierWise);
       setValue('particularType', editableItem?.particularType);
     } else {
       reset();
@@ -217,12 +216,12 @@ const VoucherParticulars = () => {
       name: 'code',
       type: 'text',
       placeholder: 'Enter Code'
-    },
-    {
-      label: 'Supplier Wise',
-      name: 'isSupplierWise',
-      type: 'booleanRadio'
     }
+    // {
+    //   label: 'Supplier Wise',
+    //   name: 'isSupplierWise',
+    //   type: 'booleanRadio'
+    // }
   ];
 
   //actions
@@ -365,18 +364,6 @@ const VoucherParticulars = () => {
                               {errors.code?.message}
                             </p>
                           )}
-                        </div>
-                      </div>
-
-                      <div className="form-group mb-2 row">
-                        <div className="col-lg-12">
-                          <CommonInputFields
-                            label="Supplier Wise"
-                            name={'isSupplierWise'}
-                            type={'booleanRadio'}
-                            control={control}
-                            errors={errors}
-                          />
                         </div>
                       </div>
 
