@@ -4,16 +4,16 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
+import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import ImageDropzone from '../../../components/Common/ImageDropzone';
+import PaymentMethodTable from '../../../components/Payment/PaymentMethod/PaymentMethodTable';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
-import ImageDropzone from '../../../components/Common/ImageDropzone';
-import PageTitle from '../../../components/SharedLayouts/PageTitle';
-import PaymentMethodTable from '../../../components/Payment/PaymentMethod/PaymentMethodTable';
-import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
-import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
-import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
 
 const PaymentMethod = () => {
   const [paymentMethodId, setPaymentMethodId] = useState('');
@@ -89,8 +89,8 @@ const PaymentMethod = () => {
       isBank: yup.string().trim().required('Is Bank is required'),
       logo: yup
         .mixed()
-        .test('fileSize', 'Maximum file size 3MB', (value) => {
-          return value?.size <= 3000000;
+        .test('fileSize', 'Maximum file size 2MB', (value) => {
+          return value?.size <= 2 * 1024 * 1024;
         })
         .required('Logo is required')
     })
@@ -142,8 +142,8 @@ const PaymentMethod = () => {
         if (typeof value === 'object') {
           return yup
             .mixed()
-            .test('fileSize', 'Maximum file size 3MB', (value) => {
-              return value?.size <= 3000000;
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
             })
             .required('Image is required');
         } else {

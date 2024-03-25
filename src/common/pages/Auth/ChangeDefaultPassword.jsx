@@ -6,8 +6,8 @@ import * as yup from 'yup';
 import logo from '../../../images/logo/logo-full.svg';
 
 import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
-import flightAPI from '../../../flight/helpers/flightAPI';
 import mutationToaster from '../../../flight/helpers/mutationToaster';
+import securityAPI from '../../../security/helpers/securityAPI';
 import { clearLocalStorage } from '../../../utilities/localStorage';
 
 // change password form schema
@@ -55,7 +55,7 @@ const ChangeDefaultPassword = () => {
   const { mutate, isLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        flightAPI.put('/api/User/UpdateUserPassword', {
+        securityAPI.put('/api/User/UpdateUserPassword', {
           password: payload.newPassword
         })
       ),
