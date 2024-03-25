@@ -165,7 +165,9 @@ export const API = {
   GET_ALL_MAPPING_API: `${ApiPrefix}/Mapping/GetAll?`, // get api for [common, supplier, chart-of-parent-account]
   ADD_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/AddMap`, 
   DEL_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/Delete`, 
-  UPDATE_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/UpdateMap`, 
+  UPDATE_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/UpdateMap`,
+  ALL_INTEGRATED_DATA: `${ApiPrefix}/Mapping/GetIntegratedData`,
+
   // common coa
   COMMON_COA_MAP_EXPORT_API: `${ApiPrefix}/`, // get
   // supplier coa
