@@ -287,6 +287,7 @@ const Branch = () => {
   // form value set
   const setFormValues = (data) => {
     setOrgId(data?.organizationId);
+    reset();
 
     formInputs.forEach(({ name }) => {
       setValue(name, data[name]);
@@ -298,8 +299,6 @@ const Branch = () => {
       top: inputFormRef.current?.offsetTop
     });
   };
-
-  console.log(watch('organizationId'));
 
   const { mutate: branchDeleteMutate, isLoading: branchDeleteLoading } =
     useFlightDelete({
