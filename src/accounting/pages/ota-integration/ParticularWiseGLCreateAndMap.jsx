@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react'
+import React, { Fragment, useState } from 'react'
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -9,6 +9,8 @@ import { FORM_TEXTS } from '../../utils/formText';
 import ParticularFormTable from '../../components/ota-integration/table/ParticularFormTable';
 import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
+import usePost from '../../hooks/use-post.hook';
+import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
 
 // other content
 const tableHeadings = [
@@ -17,10 +19,13 @@ const tableHeadings = [
   { id: 2, className: 'text-white w-20', label: 'Parent GL Code' },
   { id: 3, className: 'text-white w-20', label: 'Parent GL Type' },
   { id: 4, className: 'text-white w-20', label: 'GL Name' },
+  { id: 5, className: 'text-white', label: 'Default' },
 ];
 
+const { PARTICULAR_WISE_GL_CREATE_AND_MAP, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
+
 function ParticularWiseGLCreateAndMap() {
-  const { PARTICULAR_WISE_GL_CREATE_AND_MAP, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
+  const [supplierId, setSupplierId] = useState(null);
 
   // data
   const {
@@ -39,11 +44,31 @@ function ParticularWiseGLCreateAndMap() {
     formState: { errors }
   } = useForm();
 
-  function onSubmit() {
-    //
+  const onSuccess = (message) => {
+    notifySuccess(message);
+    reset();
+  };
+
+  const {mutate, isLoading} = usePost(API?.ADD_PARTICULAR_GL_CREATE_AND_MAP_API, onSuccess);
+
+  function onSubmit(data) {
+    const formData = {...data};
+    delete formData?.supplierID;
+
+    const userInput = Object.values(formData)?.map((_data) => {
+      const inputData = {
+        supplierId: data?.['supplierID'],
+        voucherParticularId: _data?.['voucherParticularId'],
+        chartOfAccountId: _data?.['chartOfAccountId'] || null,
+        chartOfParentAccountId: _data?.['chartOfParentAccountId'],
+        isDefault: _data?.['isDefault'] ?? true
+      };
+
+      return inputData;
+    })
+    
+    mutate(userInput)
   }
-
-
 
   return (
     <Fragment>
@@ -84,12 +109,9 @@ function ParticularWiseGLCreateAndMap() {
                           errors={errors}
                           control={control}
                           setValue={setValue}
-                          // setShowModal={setShowModal}
-                          // setCurParentGLCodeName={setCurParentGLCodeName}
                           isParticularLoading={ParticularLoading}
-                          // isParentGl={currentTab === SUPPLIER_TAB_NAME}
-                          // currentTab={currentTab}
-                          // setSupplier={setSelectedSupplierID}
+                          setSupplierId={setSupplierId}
+                          supplierId={supplierId}
                         />
                       </tbody>
                     </Table>

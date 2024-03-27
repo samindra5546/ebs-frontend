@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react'
+import React, { Fragment, useState } from 'react'
 import TableNoDataFound from '../../common/TableNoDataFound'
 import CommonInputFields from '../../common/CommonInputFields';
 import { Controller } from 'react-hook-form';
@@ -21,8 +21,8 @@ function ParticularFormTable({
   errors,
   control,
   isParticularLoading,
-  setSupplier
 }) {
+  console.log('data: ', data);
 
   if (!data || (data?.length === 0) || !Array.isArray(data))
     return isParticularLoading
@@ -50,6 +50,7 @@ function ParticularFormTable({
 
               return (
                 <Select
+                  required
                   inputRef={ref}
                   inputId="val-supplierID"
                   options={MockSupplier}
@@ -57,7 +58,6 @@ function ParticularFormTable({
                   getOptionValue={(option) => option?.id}
                   onChange={(e) => {
                     onChange(e.id);
-                    setSupplier(e.id);
                   }}
                   value={selectedOpn ?? null}
                   classNamePrefix="select"
@@ -79,30 +79,34 @@ function ParticularFormTable({
   const dataRow = data?.map((particular, index) => (
     <tr key={particular?.id} className='border-0'>
       <td className='border-0'>
-      <input
-        {...register(`${index}.voucherParticularId`)}
-        type="hidden"
-        value={data?.voucherParticularId}
-      />
+        <input
+          type="hidden"
+          {...register(`${index}.voucherParticularId`)}
+          value={particular?.voucherParticularId || ''}
+        />
+        {/* <input
+          type="hidden"
+          {...register(`${index}.supplierId`)}
+          value={currSID || ''}
+        /> */}
+        <input
+          type='hidden'
+          {...register(`${index}.chartOfParentAccountId`)}
+          value={particular?.chartOfParentAccountId || ''}
+        />
+        <input
+          type='hidden'
+          {...register(`${index}.chartOfAccountId`)}
+          value={particular?.chartOfAccountId || ''}
+        />
       <span className='fw-semibold'>{particular?.particularName}</span>
       </td>
-
-      {/* <td className="px-3">
-        <CommonInputFields
-          errors={errors}
-          type={'text'}
-          name={`${index}.particularName`}
-          value={particular?.particularName}
-          control={control}
-          disabled
-        />
-      </td> */}
 
       <td className="px-3">
         <CommonInputFields
           errors={errors}
           type={'text'}
-          name={`${index}.accName`}
+          name={`${index}.parentAccName`}
           value={particular?.parentAccName}
           control={control}
           disabled
@@ -113,7 +117,7 @@ function ParticularFormTable({
         <CommonInputFields
           errors={errors}
           type={'text'}
-          name={`${index}.accName`}
+          name={`${index}.parentAccountNo`}
           value={particular?.parentAccountNo}
           control={control}
           disabled
@@ -124,7 +128,7 @@ function ParticularFormTable({
         <CommonInputFields
           errors={errors}
           type={'text'}
-          name={`${index}.accName`}
+          name={`${index}.parentAccType`}
           value={particular?.parentAccType}
           control={control}
           disabled
@@ -135,7 +139,16 @@ function ParticularFormTable({
         <CommonInputFields
           errors={errors}
           type={'text'}
-          name={`${index}.accName`}
+          name={`${index}.glName`}
+          control={control}
+        />
+      </td>
+
+      <td className="px-3 d-flex justify-content-center">
+        <CommonInputFields
+          errors={errors}
+          type={'checkbox'}
+          name={`${index}.isDefault`}
           control={control}
         />
       </td>
