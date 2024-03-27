@@ -1,18 +1,17 @@
-import { useState } from 'react';
-import React from 'react';
-import PageTitle from '../../../components/SharedLayouts/PageTitle';
-import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
-import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import TableSearchBar from '../../../components/Common/TableComponents/TableSearchBar';
 import PaymentTransactionTable from '../../../components/General/Payment/PaymentTransactionTable';
+import PageTitle from '../../../components/SharedLayouts/PageTitle';
 
 const PaymentTransaction = () => {
   const { page, size, setPage, setSize, searchParam, rollbackPageByRecords } =
     useUrlPagination();
 
   const [serviceId, setServiceId] = useState('');
-  const [status, setStatus] = useState(3);
+  const [status, setStatus] = useState(2);
 
   //.........getting Transaction Posting Status Data.........//
   const { data: { data: transactionPostingStatusData = [] } = {} } = useQuery([
