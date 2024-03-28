@@ -154,8 +154,7 @@ const Roles = () => {
         refetch();
         reset();
         setRoleId('');
-      },
-      onError: handleOnErrorValidationMessage
+      }
     });
 
   const deleteHandler = (id) => {
