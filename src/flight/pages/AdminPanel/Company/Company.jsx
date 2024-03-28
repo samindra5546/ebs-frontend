@@ -75,7 +75,6 @@ const Company = () => {
   );
 
   //company create schema
-  let organizationData = organizations?.map((item = {}) => `${item?.id}`);
   const company_schema = yup
     .object({
       name: yup
@@ -91,9 +90,9 @@ const Company = () => {
         .required('Phone number can not be empty')
         .max(20, 'Phone number should be less than 20 characters'),
       organizationId: yup
-        .mixed()
-        .oneOf(organizationData ?? [], 'Choose a organization')
-        .required(),
+        .number()
+        .typeError('Choose a organization')
+        .required('Choose a organization'),
       addressFirstLine: yup
         .string()
         .required('Address one is required')
@@ -109,9 +108,9 @@ const Company = () => {
             .test('fileSize', 'Maximum file size 2MB', (value) => {
               return value?.size <= 2 * 1024 * 1024;
             })
-            .required('logo is required');
+            .required('Logo is required');
         } else {
-          return yup.string().required();
+          return yup.string().required('Logo is required');
         }
       })
     })
@@ -163,7 +162,8 @@ const Company = () => {
       }
     },
     {
-      name: 'email'
+      name: 'email',
+      required: true
     },
     {
       name: 'addressFirstLine',
@@ -183,6 +183,7 @@ const Company = () => {
     },
     {
       name: 'logo',
+      required: true,
       controller: ImageInputController,
       inputProps: {
         recommendation: `(Recommended size: Width: ${CompanyImageWidth}px X Height: ${CompanyImageWidthHeight}px)`,
@@ -199,30 +200,32 @@ const Company = () => {
   };
 
   // company submit form
-  const { control, handleSubmit, setValue, setFocus, reset, clearErrors } =
-    useForm({
-      mode: 'all',
-      resolver: yupResolver(company_schema)
-    });
+  const { control, handleSubmit, setValue, setFocus, reset } = useForm({
+    mode: 'all',
+    resolver: yupResolver(company_schema)
+  });
 
   // on submit
   const onSubmit = (data) => {
-    setValue('logo', typeof data.logo === 'object' ? data.logo : null);
-    const mutateFunction = companyId ? companyUpdateMutate : companyAddMutate;
-    mutateFunction(data);
+    if (companyId) {
+      data['id'] = companyId;
+      companyUpdateMutate(data);
+    } else {
+      companyAddMutate(data);
+    }
   };
+
   // company update handler
   const updateFormData = (data) => {
     setCompanyId(data?.id);
-    clearErrors();
-    setValue('id', data.id);
-    setValue('name', data.name);
-    setValue('email', data.email);
-    setValue('phone', data.phone);
-    setValue('organizationId', `${data.organizationId}`);
-    setValue('addressFirstLine', data.addressFirstLine);
-    setValue('addressSecondLine', data.addressSecondLine);
-    setValue('logo', data.logoUrl);
+    reset();
+
+    formInputs.forEach(({ name }) => {
+      setValue(name, data[name]);
+    });
+
+    setValue('logo', data?.logoUrl);
+
     setFocus('name');
     window.scrollTo({
       behavior: 'smooth',
@@ -238,8 +241,7 @@ const Company = () => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
-      },
-      onError: handleOnErrorValidationMessage
+      }
     });
 
   // delete handler
