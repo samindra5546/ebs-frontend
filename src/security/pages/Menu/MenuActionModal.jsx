@@ -109,8 +109,7 @@ const MenuActionModal = ({
           `/api/Menu/GetUserWiseMenu?subModuleId=${subModuleId}`
         ]);
         handleClose();
-      },
-      onError: handleOnErrorValidationMessage
+      }
     });
 
   const handleFormSubmit = (data) => {
