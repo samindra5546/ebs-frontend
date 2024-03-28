@@ -1,10 +1,8 @@
-import { useMutation } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
-import flightAPI from '../../../helpers/flightAPI';
 import { deleteConfirmation } from '../../../helpers/swalConfirmations';
-import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
+import useFlightDelete from '../../../hooks/useFlightDelete';
 import CustomTable from '../../Common/TableComponents/CustomTable';
 import TablePagination from '../../Common/TableComponents/TablePagination';
 import Loader from '../../SharedLayouts/Loader';
@@ -21,23 +19,19 @@ const SpecialOffersTable = ({
   const [SpecialOfferId, setSpecialOfferId] = useState('');
 
   // Delete mutation
-  const { mutate: deleteMutate, isLoading: deleteLoading } = useMutation(
-    () => flightAPI.delete(`/api/SpecialOffer/Delete/${SpecialOfferId}`),
-    {
-      onSuccess: () => {
-        Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
-        refetch();
-      },
-      onError: handleOnErrorValidationMessage
+  const { mutate: deleteMutate, isLoading: deleteLoading } = useFlightDelete({
+    endpoint: '/api/SpecialOffer/Delete',
+    onSuccess: () => {
+      Swal.fire('Deleted!', 'Entry has been deleted.', 'success');
+      refetch();
     }
-  );
+  });
 
   const deleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
         if (result.isConfirmed) {
-          setSpecialOfferId(id);
-          deleteMutate();
+          deleteMutate(id);
         }
       });
     }
@@ -192,4 +186,3 @@ const SpecialOffersTable = ({
 };
 
 export default SpecialOffersTable;
-

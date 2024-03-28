@@ -241,8 +241,7 @@ const Company = () => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
-      },
-      onError: handleOnErrorValidationMessage
+      }
     });
 
   // delete handler
