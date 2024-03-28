@@ -1,11 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { Fragment, useEffect } from 'react';
 import { Table } from 'react-bootstrap';
+import useFlightCreate from '../../../hooks/useFlightCreate';
 import PageTitle from '../../SharedLayouts/PageTitle';
 import TableEmptyMessage from '../../SharedLayouts/TableEmptyMessage';
 import useNotificationSetup from './useNotificationSetup';
-import useFlightCreate from '../../../hooks/useFlightCreate';
-import { handleOnErrorValidationMessage } from '../../../helpers/validationMessageHandler';
 
 const NotificationSetup = () => {
   const { notificationDispatch, notifications } = useNotificationSetup();
@@ -14,8 +13,7 @@ const NotificationSetup = () => {
   const { refetch, data: { data: allnotifications = [] } = {} } = useQuery(
     [`/api/NotificationSetup/GetAll`],
     {
-      onSuccess: () => {},
-      onError: handleOnErrorValidationMessage
+      onSuccess: () => {}
     }
   );
 

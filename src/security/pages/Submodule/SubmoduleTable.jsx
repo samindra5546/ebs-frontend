@@ -6,8 +6,7 @@ import Loader from '../../../flight/components/SharedLayouts/Loader';
 import TableEmptyMessage from '../../../flight/components/SharedLayouts/TableEmptyMessage';
 import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton';
 import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { handleOnErrorValidationMessage } from '../../../flight/helpers/validationMessageHandler';
-import useSecurityUpdate from '../../hooks/useSecurityUpdate';
+import useSecurityDelete from '../../hooks/useSecurityDelete';
 
 const SubmoduleTable = ({
   allSubmodules,
@@ -24,16 +23,16 @@ const SubmoduleTable = ({
 
   // submodule Delete mutation
   const { mutate: submoduleDeleteMutate, isLoading: submoduleDeleteLoading } =
-    useSecurityUpdate({
+    useSecurityDelete({
       endpoint: '/api/Submodule/Delete',
       onSuccess: (response) => {
         Swal.fire('Deleted!', `${response.data.message}`, 'success');
         refetch();
         reset();
         setSubmoduleIdFromParent('');
-      },
-      onError: handleOnErrorValidationMessage
+      }
     });
+
   const submoduleDeleteHandler = (id) => {
     if (id) {
       deleteConfirmation().then((result) => {
