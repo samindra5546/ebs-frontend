@@ -1185,7 +1185,7 @@ export const sampleData = [
   }
 ];
 
-export const sampleData2 = [
+export const sampleData3 = [
   {
     id: 1,
     name: 'Flight',
@@ -4816,7 +4816,7 @@ export const sampleData2 = [
   }
 ];
 
-export const sampleData3 = [
+export const sampleData4 = [
   {
     id: 1,
     name: 'Layer 1 Node 1',
@@ -4867,6 +4867,151 @@ export const sampleData3 = [
             children: null
           }
         ]
+      }
+    ]
+  }
+];
+
+export const sampleData2 = [
+  {
+    id: 1,
+    name: 'Flight',
+    operations: [
+      {
+        operationName: 'Ticket Refund',
+        serviceId: 1,
+        voucherTypes: [
+          {
+            operationId: 3,
+            voucherName: 'Accounting For Refund Purchase',
+            code: '0006',
+            operation: null,
+            voucherTypeAndParticularMaps: [
+              {
+                voucherParticularId: 23,
+                voucherTypeId: 6,
+                operationId: 3,
+                isDebit: false,
+                transactionType: 0,
+                voucherParticular: {
+                  code: '0023',
+                  name: 'Other Service Sales',
+                  isSupplierWise: false,
+                  particularType: 3,
+                  chartOfAccountAndParticularMaps: [
+                    {
+                      voucherParticularId: 23,
+                      chartOfAccountId: 14,
+                      supplierId: null,
+                      chartOfParentAccountId: 39,
+                      isDefault: true,
+                      voucherParticular: null,
+                      chartofAccount: {
+                        accountNo: '100112000000021',
+                        accName: 'TRAACS Software',
+                        accParent: '11200',
+                        chartOfParentAccountId: 39,
+                        accTypeId: 1,
+                        accLevel: 4,
+                        accStatus: true,
+                        accCurrCode: 'BDT',
+                        cfsparentId: 1,
+                        branchCode: '100',
+                        branchId: 2,
+                        currencyInformationId: 1,
+                        allowManualTransaction: true,
+                        allowAutoTransaction: false,
+                        accountCategoryId: 1,
+                        branch: null,
+                        chartOfParentAccount: null,
+                        accType: null,
+                        balance: null,
+                        retainedEarningGLMaps: null,
+                        financialYears: null,
+                        chartOfAccountAndParticularMap: [null],
+                        currencyInformation: null,
+                        accountCategory: null,
+                        bankAccount: null,
+                        id: 14,
+                        isDeleted: false,
+                        createdBy: 1,
+                        createdDate: '2023-11-28T18:16:08.403773Z',
+                        modifiedBy: 1,
+                        modifiedDate: '2023-11-28T18:16:08.403774Z',
+                        createdByUser: null,
+                        updatedByUser: null
+                      },
+                      chartOfParentAccount: {
+                        accountNo: '11200',
+                        accName: 'Intangible Assets',
+                        accTypeName: 'Asset (BDT)',
+                        accTypeId: 1,
+                        accLevel: 3,
+                        accParent: '11000',
+                        accParentId: 5,
+                        accStatus: true,
+                        currencyCode: 'BDT',
+                        currencyInformationId: 1,
+                        currencyInformation: null,
+                        accType: null,
+                        id: 39,
+                        isDeleted: false,
+                        createdBy: 1,
+                        createdDate: '2023-11-28T18:16:02.131641Z',
+                        modifiedBy: 1,
+                        modifiedDate: '2023-11-28T18:16:02.131643Z',
+                        createdByUser: null,
+                        updatedByUser: null
+                      },
+                      id: 55,
+                      isDeleted: false,
+                      createdBy: 1,
+                      createdDate: '2024-02-11T00:00:00Z',
+                      modifiedBy: 1,
+                      modifiedDate: '2024-02-11T00:00:00Z',
+                      createdByUser: null,
+                      updatedByUser: null
+                    }
+                  ],
+                  id: 23,
+                  isDeleted: false,
+                  createdBy: 1,
+                  createdDate: '2023-12-24T16:31:59.68Z',
+                  modifiedBy: 1,
+                  modifiedDate: '2023-12-24T16:31:59.68Z',
+                  createdByUser: null,
+                  updatedByUser: null
+                },
+                voucherType: null,
+                operation: null,
+                id: 3,
+                isDeleted: false,
+                createdBy: 1,
+                createdDate: '2023-12-20T12:51:55.043333Z',
+                modifiedBy: 20065,
+                modifiedDate: '2024-03-05T13:25:54.588242Z',
+                createdByUser: null,
+                updatedByUser: null
+              }
+            ],
+            id: 6,
+            isDeleted: false,
+            createdBy: 1,
+            createdDate: '2023-12-24T16:31:00.43Z',
+            modifiedBy: 1,
+            modifiedDate: '2023-12-24T16:31:00.43Z',
+            createdByUser: null,
+            updatedByUser: null
+          }
+        ],
+        id: 3,
+        isDeleted: false,
+        createdBy: 1,
+        createdDate: '2023-12-24T16:31:00.286666Z',
+        modifiedBy: 1,
+        modifiedDate: '2023-12-24T16:31:00.286666Z',
+        createdByUser: null,
+        updatedByUser: null
       }
     ]
   }
