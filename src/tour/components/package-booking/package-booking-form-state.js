@@ -359,17 +359,30 @@ export function setPackageBookingForm(
   // booking data, where the travelerInformation property is present
   if (data?.travellerInformation?.length > 0) {
     const travelerList = data?.travellerInformation;
-    const travelerProcessed = {
-      name: travelerList[0]?.name,
-      mobileNumber: travelerList[0]?.mobileNumber,
-      emailAddress: travelerList[0]?.email,
-      nidCardNumber: travelerList[0]?.identityInformation,
-      age: travelerList[0]?.age,
-      gender: travelerList[0]?.gender?.value
-    };
-    if (data?.noOfTravellers > 0) {
-      setValue(`travelerInformation.${0}`, travelerProcessed);
-    }
+    // const travelerProcessed = {
+    //   name: travelerList[0]?.name,
+    //   mobileNumber: travelerList[0]?.mobileNumber,
+    //   emailAddress: travelerList[0]?.email,
+    //   nidCardNumber: travelerList[0]?.identityInformation,
+    //   age: travelerList[0]?.age,
+    //   gender: travelerList[0]?.gender?.value
+    // };
+    // if (data?.noOfTravellers > 0) {
+    //   setValue(`travelerInformation.${0}`, travelerProcessed);
+    // }
+
+    // Setting all the travelers from the response at once
+    setValue(
+      `travelerInformation`,
+      travelerList.map((traveler) => ({
+        name: traveler?.name,
+        mobileNumber: traveler?.mobileNumber,
+        emailAddress: traveler?.email,
+        nidCardNumber: traveler?.identityInformation,
+        age: traveler?.age,
+        gender: traveler?.gender?.value
+      }))
+    );
   }
 
   // booking policy
@@ -388,3 +401,4 @@ export function setPackageBookingForm(
   setValue('totalPackageSalesPrice', data?.packageSalesPrice);
   setValue('discount', data?.discount);
 }
+
