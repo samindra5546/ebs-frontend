@@ -20,14 +20,13 @@ function ParticularFormTable({
   register,
   errors,
   control,
-  isParticularLoading,
+  isParticularLoading
 }) {
-  console.log('data: ', data);
 
   if (!data || (data?.length === 0) || !Array.isArray(data))
     return isParticularLoading
-      ? <TableNoDataFound colSpan={5} title='Loading....' messageType='primary' />
-      : <TableNoDataFound />
+      ? <TableNoDataFound colSpan={6} title='Loading....' messageType='primary' />
+      : <TableNoDataFound colSpan={6} />
 
 
   const supplierRow = <tr>
@@ -84,11 +83,6 @@ function ParticularFormTable({
           {...register(`${index}.voucherParticularId`)}
           value={particular?.voucherParticularId || ''}
         />
-        {/* <input
-          type="hidden"
-          {...register(`${index}.supplierId`)}
-          value={currSID || ''}
-        /> */}
         <input
           type='hidden'
           {...register(`${index}.chartOfParentAccountId`)}
@@ -99,7 +93,16 @@ function ParticularFormTable({
           {...register(`${index}.chartOfAccountId`)}
           value={particular?.chartOfAccountId || ''}
         />
-      <span className='fw-semibold'>{particular?.particularName}</span>
+        <div className="d-flex align-item-center gap-2">
+          <CommonInputFields
+            errors={errors}
+            type={'checkbox'}
+            name={`${index}.isSending`}
+            control={control}
+            id={`${index}.isSending`}
+          />
+          <label htmlFor={`${index}.isSending`} className='fw-semibold mt-1'>{particular?.particularName}</label>
+        </div>
       </td>
 
       <td className="px-3">
@@ -139,7 +142,7 @@ function ParticularFormTable({
         <CommonInputFields
           errors={errors}
           type={'text'}
-          name={`${index}.glName`}
+          name={`${index}.AccName`}
           control={control}
         />
       </td>

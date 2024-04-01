@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react'
+import React, { Fragment, useEffect, useState } from 'react'
 import PageTitle from '../../../flight/components/SharedLayouts/PageTitle'
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import CommonCardHeader from '../../components/common/CommonCardHeader';
@@ -11,6 +11,7 @@ import useGET from '../../hooks/use-get.hook';
 import { API } from '../../api/endpoints';
 import usePost from '../../hooks/use-post.hook';
 import { notifySuccess } from '../../../flight/components/SharedLayouts/Toaster';
+
 
 // other content
 const tableHeadings = [
@@ -41,6 +42,7 @@ function ParticularWiseGLCreateAndMap() {
     control,
     handleSubmit,
     setValue,
+    getValues,
     formState: { errors }
   } = useForm();
 
@@ -55,12 +57,15 @@ function ParticularWiseGLCreateAndMap() {
     const formData = {...data};
     delete formData?.supplierID;
 
-    const userInput = Object.values(formData)?.map((_data) => {
+    const userInput = Object.values(formData)
+    ?.filter((item) => item?.isSending)
+    ?.map((_data) => {
       const inputData = {
         supplierId: data?.['supplierID'],
-        voucherParticularId: _data?.['voucherParticularId'],
-        chartOfAccountId: _data?.['chartOfAccountId'] || null,
-        chartOfParentAccountId: _data?.['chartOfParentAccountId'],
+        voucherParticularId: parseInt(_data?.['voucherParticularId']),
+        chartOfAccountId: parseInt(_data?.['chartOfAccountId']) || null,
+        chartOfParentAccountId: parseInt(_data?.['chartOfParentAccountId']),
+        accName: _data?.['AccName'] ?? '',
         isDefault: _data?.['isDefault'] ?? true
       };
 
@@ -68,7 +73,14 @@ function ParticularWiseGLCreateAndMap() {
     })
     
     mutate(userInput)
+    refetch();
   }
+
+  useEffect(() => {
+    particularData?.data?.map((_, index) => {
+      setValue(`${index}.isDefault`, true)
+    });
+  }, [particularData])
 
   return (
     <Fragment>
@@ -112,6 +124,7 @@ function ParticularWiseGLCreateAndMap() {
                           isParticularLoading={ParticularLoading}
                           setSupplierId={setSupplierId}
                           supplierId={supplierId}
+                          getValues={getValues}
                         />
                       </tbody>
                     </Table>
@@ -121,15 +134,16 @@ function ParticularWiseGLCreateAndMap() {
                         type="submit"
                         variant="primary"
                         className="mt-2"
-                        // disabled={isLoading}
+                        disabled={isLoading}
                         >
                         {FORM_TEXTS.SUBMIT}
                       </Button>
+
                       <button
                         type="button"
                         className="btn btn-danger mt-2"
-                        // onClick={resetFormHandler}
-                        // disabled={isLoading}
+                        // onClick={() => reset()}
+                        disabled={isLoading}
                         >
                         {FORM_TEXTS.CLEAR}
                       </button>
