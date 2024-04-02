@@ -1,13 +1,15 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useQuery } from '@tanstack/react-query';
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import SwitchInputController from '../../../../common/components/FormComponents/SwitchInputController';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
+import { scrollToForm } from '../../../../utilities/helperUtils';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
+import { imageDimensionChecker } from '../../../helpers/utilities';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 import ImageDropzone from '../../Common/ImageDropzone';
@@ -16,7 +18,6 @@ import BannersTable from './BannersTable';
 
 const Banner = () => {
   const { page, size, setPage, setSize } = useUrlPagination();
-  const inputFormRef = useRef(null);
   const [bannerId, setBannerId] = useState('');
   const { ImageConfiguration = {} } = useConfigurationContext();
 
@@ -46,6 +47,7 @@ const Banner = () => {
         refetch();
       }
     });
+
   //PUT Mutation
   const { isLoading: bannerUpdateLoading, mutate: bannerUpdateMutate } =
     useFlightUpdate({
@@ -59,93 +61,75 @@ const Banner = () => {
     });
 
   //validation schema
-  const bannerSchema = yup
-    .object({
-      name: yup
-        .string()
-        .matches(
-          /^[a-zA-Z\s]+$/,
-          'Banner name must contain only letters and spaces'
-        )
-        .required('This field is required'),
-      action: yup
-        .string()
-        .url('This is must be a valid url')
-        .required('This field is required'),
-      image: yup
-        .mixed()
-        .test('fileSize', 'Maximum file size 2MB', (value) => {
-          return value?.size <= 2 * 1024 * 1024;
-        })
-        .required('Image is required')
+  const bannerSchema = yup.object({
+    name: yup
+      .string()
+      .matches(
+        /^[a-zA-Z\s]+$/,
+        'Banner name must contain only letters and spaces'
+      )
+      .required('This field is required'),
+    resourcePath: yup
+      .string()
+      .required('Blog resource Path required')
+      .max(2000, 'Blog Resource Path should be less than 2000 characters'),
+    image: yup.lazy((value) => {
+      if (typeof value === 'object') {
+        return yup
+          .mixed()
+          .test('fileSize', 'Maximum file size 2MB', (value) => {
+            return value?.size <= 2 * 1024 * 1024;
+          })
+          .test(
+            'fileDimension',
+            `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+            async (value) => {
+              if (typeof value !== 'string') {
+                return await imageDimensionChecker(value, 1024, 1024);
+              }
+              return true;
+            }
+          )
+          .required('Image is required');
+      } else {
+        return yup.string().notRequired();
+      }
     })
-    .required();
-
-  //banner update schema
-  const bannerUpdateSchema = yup
-    .object({
-      name: yup.string().trim().required('This field is required'),
-      action: yup
-        .string()
-        .required('Blog Resource Path is required')
-        .max(2000, 'Blog Resource Path should be less than 2000 characters'),
-      image: yup.lazy((value) => {
-        if (typeof value === 'object') {
-          return yup
-            .mixed()
-            .test('fileSize', 'Maximum file size 2MB', (value) => {
-              return value?.size <= 2 * 1024 * 1024;
-            })
-            .required('Image is required');
-        } else {
-          return yup.string().notRequired();
-        }
-      })
-    })
-    .required();
+  });
 
   // hook form
   const { handleSubmit, setValue, setFocus, control, reset } = useForm({
     mode: 'all',
-    resolver: yupResolver(bannerId ? bannerUpdateSchema : bannerSchema),
+    resolver: yupResolver(bannerSchema),
     defaultValues: {
       image: undefined
     }
   });
 
   const handleFormSubmit = (data) => {
-    setValue('name', data.name);
-    setValue('action', data.action);
-    setValue('isActive', data.isActive);
+    if (bannerId) {
+      data.id = bannerId;
+      if (typeof data.image !== 'object') {
+        data.image = null;
+      }
 
-    if (typeof data.image === 'object') {
-      setValue('image', data.image);
-    } else {
-      setValue('image', null);
-    }
-
-    if (!bannerId) {
-      // top banner add mutation
-      addBannerMutate(data);
-    } else {
-      // top banner update mutation
       bannerUpdateMutate(data);
+    } else {
+      addBannerMutate(data);
     }
   };
 
   const setFormValues = (data) => {
     reset();
-    setValue('id', data.id);
+    setBannerId(data?.id);
+
     setValue('name', data?.name);
-    setValue('action', data?.action);
+    setValue('resourcePath', data?.resourcePath);
     setValue('isActive', data?.isActive);
     setValue('image', data?.imageUrl);
 
     setFocus('name');
-    window.scrollTo({
-      behavior: 'smooth',
-      top: inputFormRef.current?.offsetTop
-    });
+    scrollToForm();
   };
 
   const formInputs = [
@@ -155,11 +139,11 @@ const Banner = () => {
       required: true
     },
     {
-      name: 'action',
+      name: 'resourcePath',
       label: 'Blog Resource Path',
       required: true,
       inputProps: {
-        placeholder: 'Enter action url'
+        placeholder: 'Enter Resource Path'
       }
     },
     {
@@ -185,7 +169,6 @@ const Banner = () => {
 
   return (
     <div>
-      <div ref={inputFormRef} />
       <PageTitle
         activeMenu="Banner"
         motherMenu="Promotion"
