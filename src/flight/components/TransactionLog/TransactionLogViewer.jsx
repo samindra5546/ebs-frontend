@@ -47,8 +47,8 @@ const TransactionLogViewer = ({
   return (
     <div className="log-accordion-container">
       <Accordion
-        defaultActiveKey={['1']}
         activeKey={activeAccordionTabs}
+        onSelect={setActiveAccordionTabs}
         alwaysOpen>
         {logData?.length ? (
           logData?.map((log, idx) => {
@@ -57,14 +57,7 @@ const TransactionLogViewer = ({
                 eventKey={idx + 1}
                 key={log.logName}
                 className={`log-accordion-item ${getBgColorClass(log?.logName)}`}>
-                <Accordion.Header
-                  onClick={() =>
-                    setActiveAccordionTabs((prev) =>
-                      prev.includes(idx + 1)
-                        ? prev.filter((el) => el !== idx + 1)
-                        : prev.concat(idx + 1)
-                    )
-                  }>
+                <Accordion.Header>
                   <p className="m-0">{log?.logName + log?.logType}</p>
                   <p className="m-0">
                     {!!log?.logTime &&
