@@ -74,7 +74,7 @@ const TransactionLogViewer = ({
                   <p className="m-0">{log?.logName + log?.logType}</p>
                   <div className="d-flex">
                     {!!logStatusCode && (
-                      <p className="me-2">
+                      <p className="m-0 me-2">
                         Status Code: <strong>{logStatusCode}</strong> -
                       </p>
                     )}
@@ -94,7 +94,9 @@ const TransactionLogViewer = ({
                         <i className="fa-solid fa-copy me-2"></i> Copy Log
                       </button>
                     </div>
-                    {renderLogView(log)}
+                    {activeAccordionTabs.includes(idx + 1) && (
+                      <>{renderLogView(log)}</>
+                    )}
                   </div>
                 </Accordion.Body>
               </Accordion.Item>
