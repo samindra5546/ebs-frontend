@@ -21,6 +21,7 @@ import useDelete from '../../hooks/use-delete';
 import usePut from '../../hooks/use-put.hook';
 
 import styles from '../chequeManagement/common.module.css';
+import CommonFilterFields from '../../components/common/CommonFilterFields';
 
 const ParticularWiseGLmap = () => {
   const navigate = useNavigate();
@@ -28,7 +29,7 @@ const ParticularWiseGLmap = () => {
     BREADCRUMB_TEXT.otaIntegration;
 
   // const [editableItem, setEditableItem] = useState();
-  // const [searchLayout, setSearchLayout] = useState(false);
+  const [searchLayout, setSearchLayout] = useState(false);
   const [isMapped, setIsMapped] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [isUpdating, setIsUpdating] = useState(false);
@@ -112,6 +113,85 @@ const ParticularWiseGLmap = () => {
     // setEditableItem(data);
     setIsUpdating(true);
   };
+
+  const { data: voucherDropDown } = useGET(API.DROPDOWN_VOUCHER_PARTICULAR);
+
+  const ParticularTypeOptions = [
+    {
+      name: 'Common',
+      id: '1'
+    },
+    {
+      name: 'Supplier',
+      id: '2'
+    },
+    {
+      name: 'NonSupplier',
+      id: '3'
+    }
+  ];
+
+  const searchFields = [
+    {
+      label: 'Voucher Name',
+      placeholder: 'Select A Voucher',
+      dataLabel: 'name',
+      dataValue: 'id',
+      name: 'VoucherParticularId',
+      type: 'dropdown',
+      options: voucherDropDown?.data,
+      isSearchable: true
+    },
+    {
+      label: 'Parent Account Name',
+      name: 'AccParentAccountName',
+      type: 'text',
+      placeholder: 'Enter Parent Account Name'
+    },
+    {
+      label: 'Parent Account Number',
+      name: 'AccParentAccountNo',
+      type: 'text',
+      placeholder: 'Enter Parent Account Number'
+    },
+    {
+      label: 'Sub GL Name',
+      name: 'ChartOfAccountName',
+      type: 'text',
+      placeholder: 'Enter Account Name'
+    },
+    {
+      label: 'Sub GL Number',
+      name: 'ChartOfAccountNo',
+      type: 'text',
+      placeholder: 'Enter Account Number'
+    },
+    {
+      label: 'Supplier Name',
+      name: 'SupplierName',
+      type: 'text',
+      placeholder: 'Enter Supplier Name'
+    },
+    {
+      label: 'Particular Type',
+      name: 'ParticularType',
+      type: 'dropdown',
+      placeholder: 'Select An Option',
+      dataLabel: 'name',
+      dataValue: 'id',
+      options: ParticularTypeOptions
+    },
+    {
+      label: 'Supplier Wise',
+      name: 'IsSupplierWise',
+      type: 'booleanRadio'
+    },
+    {
+      label: 'Is Parent',
+      name: 'IsParent',
+      type: 'booleanRadio'
+    }
+  ];
 
   const modalClose = () => {
     setIsUpdating(false);
@@ -208,13 +288,23 @@ const ParticularWiseGLmap = () => {
           <div className="card">
             <CommonCardHeader
               title={'Particular wise GL Map List'}
-              disabledFilter
+              // disabledFilter
               handleAdd={handleAddBtn}
               enableExport={false}
-              // setSearchLayout={setSearchLayout}
-              // searchlayout={searchLayout}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchLayout}
               refetch={refetch}
             />
+
+            {/*...................... Filter Component  ......................*/}
+            {searchLayout && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={setSearchValues}
+                searchValues={searchValues}
+                refetch={refetch}
+              />
+            )}
 
             <div className="card-body">
               <CommonTable
