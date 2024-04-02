@@ -4,10 +4,12 @@ import React, { Fragment, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import * as yup from 'yup';
+import FormInputLabel from '../../../common/components/FormComponents/FormInputLabel';
 import RichTextEditorController from '../../../common/components/FormComponents/RichTextEditorController';
 import SimpleFormActions from '../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../common/hooks/useUrlPagination';
+import { scrollToForm } from '../../../utilities/helperUtils';
 import ImageDropzone from '../../components/Common/ImageDropzone';
 import TableSearchBar from '../../components/Common/TableComponents/TableSearchBar';
 import BlogsTable from '../../components/Features/Blogs/BlogsTable';
@@ -16,7 +18,7 @@ import useFlightCreate from '../../hooks/useFlightCreate';
 import useFlightUpdate from '../../hooks/useFlightUpdate';
 
 const Blogs = () => {
-  const [blogId, setBlogId] = useState('');
+  const [blogIdForUpdate, setBlogIdForUpdate] = useState('');
   const inputFormRef = useRef(null);
   const { page, size, searchParam, setPage, setSize, rollbackPageByRecords } =
     useUrlPagination();
@@ -40,13 +42,13 @@ const Blogs = () => {
 
   //getting Single Data
   const { refetch: singleDataRefetch } = useQuery(
-    [`/api/BlogPost/Get/${blogId}`],
+    [`/api/BlogPost/Get/${blogIdForUpdate}`],
 
     {
-      enabled: !!blogId,
+      enabled: !!blogIdForUpdate,
       cacheTime: 0,
       onSuccess: ({ data }) => {
-        b2cServiceHandler(data);
+        setFormData(data);
       },
       onError: (error) => {
         console.log(error);
@@ -62,7 +64,13 @@ const Blogs = () => {
         .trim()
         .required('Title is required')
         .max(200, 'Title should be less than 200 characters'),
-      contentBody: yup.string().required('Blog details is required'),
+      contentBody: yup.string().test({
+        name: 'plainContentCheck',
+        message: 'Content body is required',
+        test: (value = '') => {
+          return !!value?.replace(/<[^>]*>|&[A-Za-z0-9#]+;/gi, '')?.length;
+        }
+      }),
       webBannerImage: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -109,46 +117,47 @@ const Blogs = () => {
       onSuccess: () => {
         refetch();
         reset();
-        setBlogId('');
+        setBlogIdForUpdate('');
       }
     });
 
   // submit form
-  const { handleSubmit, setValue, setFocus, reset, clearErrors, control } =
-    useForm({
-      mode: 'all',
-      resolver: yupResolver(schema)
-    });
+  const { handleSubmit, setValue, setFocus, reset, control } = useForm({
+    mode: 'all',
+    resolver: yupResolver(schema)
+  });
 
   // on submit
   const onSubmit = (data) => {
-    setValue(
-      'webBannerImage',
-      typeof data.webBannerImage === 'object' ? data.webBannerImage : null
-    );
-    setValue(
-      'mobileBannerImage',
-      typeof data.mobileBannerImage === 'object' ? data.mobileBannerImage : null
-    );
+    if (blogIdForUpdate) {
+      data.id = blogIdForUpdate;
 
-    const mutateFunction = blogId ? blogUpdateMutate : blogAddMutate;
-    mutateFunction(data);
+      if (typeof data.webBannerImage !== 'object') {
+        data.webBannerImage = null;
+      }
+
+      if (typeof data.mobileBannerImage !== 'object') {
+        data.mobileBannerImage = null;
+      }
+
+      blogUpdateMutate(data);
+    } else {
+      blogAddMutate(data);
+    }
   };
 
   // update handler
-  const b2cServiceHandler = (data) => {
-    setBlogId(data?.id);
-    clearErrors();
-    setValue('id', data.id);
+  const setFormData = (data) => {
+    reset();
+
+    setBlogIdForUpdate(data?.id);
     setValue('headerName', data.headerName);
     setValue('contentBody', data.contentBody);
     setValue('webBannerImage', data.webBannerPath);
     setValue('mobileBannerImage', data.mobileBannerPath);
     setFocus('headerName');
-    window.scrollTo({
-      behavior: 'smooth',
-      top: inputFormRef.current?.offsetTop
-    });
+
+    scrollToForm();
   };
 
   const formInputs = [
@@ -196,7 +205,7 @@ const Blogs = () => {
           <div className="card">
             <div className="card-header">
               <h4 className="card-title">
-                {blogId ? 'Update' : 'Create'} Blog
+                {blogIdForUpdate ? 'Update' : 'Create'} Blog
               </h4>
             </div>
             <div className="card-body">
@@ -211,12 +220,14 @@ const Blogs = () => {
                     <div className="col-xl-12">
                       {/* contentBody */}
                       <div className="form-group mb-3 row">
-                        <label
-                          className="col-xl-2 col-form-label"
-                          htmlFor="contentBody">
-                          Content Body
-                        </label>
-                        <div className="col-xl-9 ">
+                        <div className="col-xl-2">
+                          <FormInputLabel
+                            label={'Content Body'}
+                            inputName={'contentBody'}
+                            required
+                          />
+                        </div>
+                        <div className="col-xl-9 ps-1">
                           <RichTextEditorController
                             control={control}
                             name="contentBody"
@@ -228,10 +239,10 @@ const Blogs = () => {
                   <SimpleFormActions
                     onFormReset={() => {
                       reset();
-                      setBlogId('');
+                      setBlogIdForUpdate('');
                     }}
                     onUpdateReset={() => singleDataRefetch()}
-                    isUpdating={blogId}
+                    isUpdating={blogIdForUpdate}
                     isLoading={blogAddMutateLoading || blogUpdateLoading}
                   />
                 </form>
@@ -253,9 +264,9 @@ const Blogs = () => {
                 setPage={setPage}
                 size={size}
                 setSize={setSize}
-                setId={setBlogId}
+                setId={setBlogIdForUpdate}
                 refetch={refetch}
-                blogId={blogId}
+                blogId={blogIdForUpdate}
               />
             </div>
           </div>

@@ -24,11 +24,7 @@ const renderLogView = ({ data = '', logType = '' }) => {
       try {
         return <JsonView data={JSON.parse(decodeURI(data))} />;
       } catch (_) {
-        return (
-          <Alert variant="warning" key={data}>
-            Invalid JSON data
-          </Alert>
-        );
+        return decodeURI(data);
       }
 
     case '.xml':
