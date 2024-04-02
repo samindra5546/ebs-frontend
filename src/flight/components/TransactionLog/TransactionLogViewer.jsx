@@ -18,11 +18,13 @@ const getBgColorClass = (logName) => {
   }
 };
 
-const renderLogView = ({ data = '', logType = '' }) => {
+const renderLogView = ({ data = '', logType = '', uploadTime = null }) => {
   switch (logType) {
     case '.json':
       try {
-        return <JsonView data={JSON.parse(decodeURI(data))} />;
+        const dataJson = JSON.parse(decodeURI(data));
+        dataJson['ActualUploadTime'] = uploadTime;
+        return <JsonView data={dataJson} />;
       } catch (_) {
         return decodeURI(data);
       }
@@ -39,6 +41,15 @@ const renderLogView = ({ data = '', logType = '' }) => {
   }
 };
 
+const extractLogStatusCode = (data = '') => {
+  try {
+    const dataJson = JSON.parse(decodeURI(data));
+    return dataJson?.['StatusCode'];
+  } catch (_) {
+    return null;
+  }
+};
+
 const TransactionLogViewer = ({
   logData = [],
   activeAccordionTabs,
@@ -52,6 +63,8 @@ const TransactionLogViewer = ({
         alwaysOpen>
         {logData?.length ? (
           logData?.map((log, idx) => {
+            const logStatusCode = extractLogStatusCode(log?.data);
+
             return (
               <Accordion.Item
                 eventKey={idx + 1}
@@ -59,10 +72,17 @@ const TransactionLogViewer = ({
                 className={`log-accordion-item ${getBgColorClass(log?.logName)}`}>
                 <Accordion.Header>
                   <p className="m-0">{log?.logName + log?.logType}</p>
-                  <p className="m-0">
-                    {!!log?.logTime &&
-                      moment(log?.logTime).format('DD MMM YYYY - hh:mm:ss A')}
-                  </p>
+                  <div className="d-flex">
+                    {!!logStatusCode && (
+                      <p className="me-2">
+                        Status Code: <strong>{logStatusCode}</strong> -
+                      </p>
+                    )}
+                    <p className="m-0">
+                      {!!log?.logTime &&
+                        moment(log?.logTime).format('DD MMM YYYY - hh:mm:ss A')}
+                    </p>
+                  </div>
                 </Accordion.Header>
                 <Accordion.Body>
                   <div className="log-accordion-body">
