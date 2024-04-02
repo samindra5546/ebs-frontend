@@ -164,6 +164,7 @@ export const API = {
   // ota integration
   GET_ALL_MAPPING_API: `${ApiPrefix}/Mapping/GetAll?`, // get api for [common, supplier, chart-of-parent-account]
   ADD_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/AddMap`, 
+  ADD_PARTICULAR_GL_CREATE_AND_MAP_API: `${ApiPrefix}/Mapping/Add`, 
   DEL_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/Delete`, 
   UPDATE_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/UpdateMap`,
   ALL_INTEGRATED_DATA: `${ApiPrefix}/Mapping/GetIntegratedData`,

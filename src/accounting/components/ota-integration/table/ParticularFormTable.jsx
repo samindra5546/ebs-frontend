@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react'
+import React, { Fragment, useState } from 'react'
 import TableNoDataFound from '../../common/TableNoDataFound'
 import CommonInputFields from '../../common/CommonInputFields';
 import { Controller } from 'react-hook-form';
@@ -20,14 +20,13 @@ function ParticularFormTable({
   register,
   errors,
   control,
-  isParticularLoading,
-  setSupplier
+  isParticularLoading
 }) {
 
   if (!data || (data?.length === 0) || !Array.isArray(data))
     return isParticularLoading
-      ? <TableNoDataFound colSpan={5} title='Loading....' messageType='primary' />
-      : <TableNoDataFound />
+      ? <TableNoDataFound colSpan={6} title='Loading....' messageType='primary' />
+      : <TableNoDataFound colSpan={6} />
 
 
   const supplierRow = <tr>
@@ -50,6 +49,7 @@ function ParticularFormTable({
 
               return (
                 <Select
+                  required
                   inputRef={ref}
                   inputId="val-supplierID"
                   options={MockSupplier}
@@ -57,7 +57,6 @@ function ParticularFormTable({
                   getOptionValue={(option) => option?.id}
                   onChange={(e) => {
                     onChange(e.id);
-                    setSupplier(e.id);
                   }}
                   value={selectedOpn ?? null}
                   classNamePrefix="select"
@@ -79,30 +78,38 @@ function ParticularFormTable({
   const dataRow = data?.map((particular, index) => (
     <tr key={particular?.id} className='border-0'>
       <td className='border-0'>
-      <input
-        {...register(`${index}.voucherParticularId`)}
-        type="hidden"
-        value={data?.voucherParticularId}
-      />
-      <span className='fw-semibold'>{particular?.particularName}</span>
-      </td>
-
-      {/* <td className="px-3">
-        <CommonInputFields
-          errors={errors}
-          type={'text'}
-          name={`${index}.particularName`}
-          value={particular?.particularName}
-          control={control}
-          disabled
+        <input
+          type="hidden"
+          {...register(`${index}.voucherParticularId`)}
+          value={particular?.voucherParticularId || ''}
         />
-      </td> */}
+        <input
+          type='hidden'
+          {...register(`${index}.chartOfParentAccountId`)}
+          value={particular?.chartOfParentAccountId || ''}
+        />
+        <input
+          type='hidden'
+          {...register(`${index}.chartOfAccountId`)}
+          value={particular?.chartOfAccountId || ''}
+        />
+        <div className="d-flex align-item-center gap-2">
+          <CommonInputFields
+            errors={errors}
+            type={'checkbox'}
+            name={`${index}.isSending`}
+            control={control}
+            id={`${index}.isSending`}
+          />
+          <label htmlFor={`${index}.isSending`} className='fw-semibold mt-1'>{particular?.particularName}</label>
+        </div>
+      </td>
 
       <td className="px-3">
         <CommonInputFields
           errors={errors}
           type={'text'}
-          name={`${index}.accName`}
+          name={`${index}.parentAccName`}
           value={particular?.parentAccName}
           control={control}
           disabled
@@ -113,7 +120,7 @@ function ParticularFormTable({
         <CommonInputFields
           errors={errors}
           type={'text'}
-          name={`${index}.accName`}
+          name={`${index}.parentAccountNo`}
           value={particular?.parentAccountNo}
           control={control}
           disabled
@@ -124,7 +131,7 @@ function ParticularFormTable({
         <CommonInputFields
           errors={errors}
           type={'text'}
-          name={`${index}.accName`}
+          name={`${index}.parentAccType`}
           value={particular?.parentAccType}
           control={control}
           disabled
@@ -135,7 +142,16 @@ function ParticularFormTable({
         <CommonInputFields
           errors={errors}
           type={'text'}
-          name={`${index}.accName`}
+          name={`${index}.AccName`}
+          control={control}
+        />
+      </td>
+
+      <td className="px-3 d-flex justify-content-center">
+        <CommonInputFields
+          errors={errors}
+          type={'checkbox'}
+          name={`${index}.isDefault`}
           control={control}
         />
       </td>
