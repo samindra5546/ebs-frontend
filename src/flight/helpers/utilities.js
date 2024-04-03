@@ -14,13 +14,32 @@ export const sizeOfFile = (bytes) => {
   );
 };
 
-export const imageDimensionChecker = async (w = 0, h = 0, image = '') => {
-  if (image instanceof Blob || image instanceof File) {
-    let img = new Image();
-    img.src = URL.createObjectURL(image);
-    await img.decode();
-    return img.width === parseInt(w) && img.height === parseInt(h);
+export const imageDimensionChecker = async (
+  image = null,
+  maxWidth = 0,
+  maxHeight = 0
+) => {
+  if (!(image instanceof Blob || image instanceof File)) {
+    return false;
   }
+  const maxW = parseInt(maxWidth, 10);
+  const maxH = parseInt(maxHeight, 10);
+
+  return new Promise((resolve, reject) => {
+    let img = new Image();
+    img.onerror = () => {
+      URL.revokeObjectURL(img.src);
+      reject(new Error('Failed to load image'));
+    };
+    img.onload = () => {
+      URL.revokeObjectURL(img.src);
+      resolve(img.width <= maxW && img.height <= maxH);
+    };
+    img.src = URL.createObjectURL(image);
+  }).catch((error) => {
+    console.error(error);
+    return false;
+  });
 };
 
 export const getMenuActionPath = () => {

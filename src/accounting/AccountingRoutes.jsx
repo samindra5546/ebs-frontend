@@ -2,11 +2,6 @@ import { lazy } from '@loadable/component';
 import {
   CASH_FLOW_REPORT_PATH,
   CASH_FLOW_REPORT_PREVIEW_PATH,
-  CHART_OF_PARENT_ACCOUNT_MAP_PATH,
-  COMMON_COA_MAP_PATH,
-  SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_PATH,
-  SUPPLIER_COA_MAP_PATH,
-  VOUCHER_WISE_PARTICULAR_MAP_PATH,
   voucher_edit_route__path,
   voucher_entry_route__path,
   voucher_list_route__path,
@@ -19,7 +14,10 @@ import {
   OPERATION,
   VOUCHER_TYPE,
   VOUCHER_PARTICULAR,
-  VOUCHER_TYPE_PARTICULAR
+  VOUCHER_TYPE_PARTICULAR,
+  PARTICULAR_W_GL_MAP,
+  INTEGRATED_DATA_LIST,
+  PARTICULAR_WISE_GL_CREATE_AND_MAP
 } from '../accounting/utilities/pathName';
 
 /**
@@ -71,22 +69,6 @@ const CashFlowStatement = lazy(
 );
 
 // ota integration
-const CommonCOAMap = lazy(() => import('./pages/ota-integration/CommonCOAMap'));
-const SupplierCOAMap = lazy(
-  () => import('./pages/ota-integration/SupplierCOAMap')
-);
-const VoucherWiseParticularMap = lazy(
-  () => import('./pages/ota-integration/VoucherWiseParticularMap')
-);
-const ChartOfParentAccountMap = lazy(
-  () => import('./pages/ota-integration/ChartOfParentAccountMap')
-);
-const ServiceWiseSubsidiaryGLMappnigForOtherService = lazy(
-  () =>
-    import(
-      './pages/ota-integration/ServiceWiseSubsidiaryGLMappnigForOtherService'
-    )
-);
 const Operation = lazy(() => import('./pages/ota-integration/Operation'));
 const VoucherType = lazy(() => import('./pages/ota-integration/VoucherType'));
 const VoucherParticulars = lazy(
@@ -97,6 +79,16 @@ const VoucherTypeParticularMap = lazy(
 );
 const VoucherTypeParticularMapCreate = lazy(
   () => import('./pages/ota-integration/VoucherTypeParticularMapCreate')
+);
+const ParticularWiseGLmap = lazy(
+  () => import('./pages/ota-integration/ParticularWiseGLmap')
+);
+const ParticularWiseGLCreateAndMap = lazy(() => import('./pages/ota-integration/ParticularWiseGLCreateAndMap'));
+const VoucherParticularGLSubGLMapCreate = lazy(
+  () => import('./pages/ota-integration/VoucherParticularGLSubGLMapCreate')
+);
+const IntegratedDataList = lazy(
+  () => import('./pages/ota-integration/IntegratedDataList')
 );
 
 // reports
@@ -229,27 +221,8 @@ const AccountingRoutes = [
     path: 'cash-flow-caption',
     element: <CashFlowStatement />
   },
+
   // ota integration
-  {
-    path: COMMON_COA_MAP_PATH,
-    element: <CommonCOAMap />
-  },
-  {
-    path: CHART_OF_PARENT_ACCOUNT_MAP_PATH,
-    element: <ChartOfParentAccountMap />
-  },
-  {
-    path: SUPPLIER_COA_MAP_PATH,
-    element: <SupplierCOAMap />
-  },
-  {
-    path: VOUCHER_WISE_PARTICULAR_MAP_PATH,
-    element: <VoucherWiseParticularMap />
-  },
-  {
-    path: SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_PATH,
-    element: <ServiceWiseSubsidiaryGLMappnigForOtherService />
-  },
   {
     path: OPERATION,
     element: <Operation />
@@ -269,6 +242,22 @@ const AccountingRoutes = [
   {
     path: `${VOUCHER_TYPE_PARTICULAR}/${CHEQUE_MODIFY_CREATE}`,
     element: <VoucherTypeParticularMapCreate />
+  },
+  {
+    path: PARTICULAR_W_GL_MAP,
+    element: <ParticularWiseGLmap />
+  },
+  {
+    path: PARTICULAR_WISE_GL_CREATE_AND_MAP,
+    element: <ParticularWiseGLCreateAndMap/>
+  },
+  {
+    path: `${PARTICULAR_W_GL_MAP}/${CHEQUE_MODIFY_CREATE}`,
+    element: <VoucherParticularGLSubGLMapCreate />
+  },
+  {
+    path: INTEGRATED_DATA_LIST,
+    element: <IntegratedDataList />
   },
 
   // reports

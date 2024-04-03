@@ -77,9 +77,6 @@ const Branch = () => {
     [`/api/Company/DropdownForCompaniesByOrganizationId/${orgId}`, orgId],
     {
       enabled: !!orgId,
-      onError: (error) => {
-        toast.error(error.response.data.message);
-      },
       onSuccess: () => {
         setTimeout(() => {
           if (singleBranch?.companyId) {
@@ -91,9 +88,6 @@ const Branch = () => {
   );
 
   //branch create validation schema
-  let organizationData = organiazation?.map((item = {}) => `${item?.id}`);
-  let companyData = company?.map((item = {}) => `${item?.id}`);
-  let currencyData = currency?.map((item = {}) => `${item?.id}`);
   const branch_schema = yup
     .object({
       name: yup
@@ -104,19 +98,20 @@ const Branch = () => {
       shortName: yup
         .string()
         .trim()
+        .required('Branch short name is required')
         .max(200, 'Branch short name can not be more than 200 characters'),
       companyId: yup
-        .mixed()
-        .oneOf(companyData ?? [], 'Choose a company')
-        .required(),
+        .number()
+        .typeError('Choose a company')
+        .required('Choose a company'),
       organizationId: yup
-        .mixed()
-        .oneOf(organizationData ?? [], 'Choose a Organization')
-        .required(),
+        .number()
+        .typeError('Choose a Organization')
+        .required('Choose a Organization'),
       currencyInformationId: yup
-        .mixed()
-        .oneOf(currencyData ?? [], 'Choose a currency')
-        .required(),
+        .number()
+        .typeError('Choose a currency')
+        .required('Choose a currency'),
       email: validateEmail()
         .required('Email is required')
         .max(200, 'Email can not be more than 200 characters'),
@@ -190,36 +185,13 @@ const Branch = () => {
 
   const onSubmit = (data) => {
     if (branchId) {
+      data['id'] = branchId;
       branchUpdateMutate(data);
     } else {
       branchAddMutate(data);
     }
   };
-  // form value set
-  const setFormValues = (data) => {
-    setOrgId(data?.organizationId);
-    setValue('id', data?.id);
-    setValue('name', data?.name);
-    setValue('organizationId', `${data?.organizationId}`);
-    setValue('companyId', `${data?.companyId}`);
-    setValue('email', `${data?.email}`);
-    setValue('contactnumber', `${data?.contactnumber}`);
-    setValue('facebookUrl', `${data?.facebookUrl}`);
-    setValue('instagramUrl', `${data?.instagramUrl}`);
-    setValue('youTubeUrl', `${data?.youTubeUrl}`);
-    setValue('branchCode', `${data?.branchCode}`);
-    setValue('shortName', `${data?.shortName}`);
-    setValue('currencyInformationId', `${data?.currencyInformationId}`);
-    setValue('address', `${data?.address}`);
-    setValue('notificationEmail', `${data?.notificationEmail}`);
-    setValue('isActive', data?.isActive);
 
-    setFocus('name');
-    window.scrollTo({
-      behavior: 'smooth',
-      top: inputFormRef.current?.offsetTop
-    });
-  };
   // form input define
   const formInputs = [
     {
@@ -231,11 +203,8 @@ const Branch = () => {
       }
     },
     {
-      name: 'contactnumber',
-      label: 'Contact Number',
-      inputProps: {
-        placeholder: 'Enter Contact Number'
-      }
+      name: 'shortName',
+      required: true
     },
     {
       name: 'organizationId',
@@ -292,7 +261,11 @@ const Branch = () => {
       }
     },
     {
-      name: 'shortName'
+      name: 'contactnumber',
+      label: 'Contact Number',
+      inputProps: {
+        placeholder: 'Enter Contact Number'
+      }
     },
     {
       name: 'isActive',
@@ -310,6 +283,22 @@ const Branch = () => {
       }
     }
   ];
+
+  // form value set
+  const setFormValues = (data) => {
+    setOrgId(data?.organizationId);
+    reset();
+
+    formInputs.forEach(({ name }) => {
+      setValue(name, data[name]);
+    });
+
+    setFocus('name');
+    window.scrollTo({
+      behavior: 'smooth',
+      top: inputFormRef.current?.offsetTop
+    });
+  };
 
   const { mutate: branchDeleteMutate, isLoading: branchDeleteLoading } =
     useFlightDelete({
@@ -331,6 +320,7 @@ const Branch = () => {
       });
     }
   };
+
   // table columns define
   const tableColumns = [
     {

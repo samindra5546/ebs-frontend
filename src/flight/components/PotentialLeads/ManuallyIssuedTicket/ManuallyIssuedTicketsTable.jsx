@@ -4,15 +4,13 @@ import { Link, useLocation } from 'react-router-dom';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../../../utilities/helperUtils';
 import CustomTable from '../../Common/TableComponents/CustomTable';
-import ReactPagination from '../../SharedLayouts/ReactPagination';
+import TablePagination from '../../Common/TableComponents/TablePagination';
 
 const ManuallyIssuedTicketsTable = ({
   allExpiredBookingData,
   allExpiredBookingLoading,
   page,
-  size,
-  setPage,
-  setSize
+  size
 }) => {
   const { pathname } = useLocation();
 
@@ -131,29 +129,12 @@ const ManuallyIssuedTicketsTable = ({
           data={allExpiredBookingData?.data}
           tableLoading={allExpiredBookingLoading}
         />
+
+        <TablePagination
+          totalPages={allExpiredBookingData?.totalPages}
+          totalRecords={allExpiredBookingData?.totalRecords}
+        />
       </div>
-      {!!allExpiredBookingData?.totalRecords && (
-        <div className="d-flex gap-2 justify-content-between align-items-center">
-          <div>
-            <select
-              value={size}
-              name="page"
-              id="page"
-              className="form-select"
-              onChange={(e) => setSize(e.target.value)}>
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-            </select>
-          </div>
-          <ReactPagination
-            currentPage={page}
-            setCurrentPage={setPage}
-            totalPages={allExpiredBookingData?.totalPages}
-          />
-        </div>
-      )}
     </div>
   );
 };
