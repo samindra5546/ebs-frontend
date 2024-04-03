@@ -6,11 +6,11 @@ import { Fragment } from 'react';
 import { transactionFilterData } from '../staticData';
 import { useQuery } from '@tanstack/react-query';
 import AccReactSelectInputController from '../../common/FormController/AccReactSelectInputController';
-import AccDatePickerController from '../../common/FormController/AccDatePickerController';
 import AccSelectInputController from '../../common/FormController/AccSelectInputController';
 import { useEffect } from 'react';
 import { getCurrentDate } from '../../../../utilities/dateFormatter';
 import useAccUrlPagination from '../../../hooks/useAccUrlPagination';
+import CommonInputFields from '../../common/CommonInputFields';
 
 const TransactionReportFilter = ({ setQuery }) => {
   const { dataFilter, postingStatus, postingTypes } = transactionFilterData;
@@ -246,12 +246,12 @@ const TransactionReportFilter = ({ setQuery }) => {
           </div>
           <div className="col-xl-7">
             <div>
-              <AccDatePickerController
+              <CommonInputFields
+                type={'date'}
                 control={control}
-                name={'FromDate'}
                 placeholder="Select from date"
-                dateOnly
-                max={getCurrentDate()}
+                name={'FromDate'}
+                maxDate={new Date()}
               />
             </div>
           </div>
@@ -265,13 +265,13 @@ const TransactionReportFilter = ({ setQuery }) => {
           </div>
           <div className="col-xl-7">
             <div>
-              <AccDatePickerController
+              <CommonInputFields
+                type={'date'}
                 control={control}
-                name={'ToDate'}
                 placeholder="Select to date"
-                dateOnly
-                max={getCurrentDate()}
-                min={watch('FromDate')}
+                name={'ToDate'}
+                maxDate={new Date()}
+                minDate={new Date(watch('FromDate'))}
               />
             </div>
           </div>

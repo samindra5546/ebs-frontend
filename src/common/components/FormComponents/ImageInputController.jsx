@@ -54,7 +54,9 @@ const ImageInputController = ({
                     className={`dropzone__selector ${
                       fieldValue ? 'dropzone__selector__hidden' : ''
                     }`}>
-                    <p className="text-primary ">Drag and drop image here...</p>
+                    <p className="text-primary dropzone__selector__instruction">
+                      Drag and drop image here...
+                    </p>
 
                     {!!recommendation && (
                       <div className="dropzone__selector__recommendation">
