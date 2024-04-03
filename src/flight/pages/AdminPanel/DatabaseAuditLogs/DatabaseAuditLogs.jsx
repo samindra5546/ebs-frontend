@@ -13,11 +13,14 @@ const DatabaseAuditLogs = () => {
   const {
     data: { data: auditLogs = [] } = {},
     isLoading: isAuditLogsLoading,
+    isFetching: isAuditLogsFetching,
     refetch: refetchAuditLogs
   } = useQuery(
     [`/api/AuditLog/GetAll?PageNumber=${page}&PageSize=${size}&${searchQuery}`],
     {
       enabled: Boolean(searchQuery),
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
       onSuccess: () => {
         setActiveAccordionTabs([]);
       }
@@ -25,10 +28,10 @@ const DatabaseAuditLogs = () => {
   );
 
   const handleSearchSubmit = (newSearchQuery) => {
-    setSearchQuery(newSearchQuery);
-
-    if (searchQuery === newSearchQuery) {
+    if (newSearchQuery === searchQuery) {
       refetchAuditLogs();
+    } else {
+      setSearchQuery(newSearchQuery);
     }
   };
 
@@ -41,7 +44,7 @@ const DatabaseAuditLogs = () => {
         <div className="card-body">
           <DatabaseAuditLogSearch
             handleSearchSubmit={handleSearchSubmit}
-            isLoading={!!searchQuery && isAuditLogsLoading}
+            isLoading={!!searchQuery && isAuditLogsFetching}
           />
         </div>
       </div>
@@ -81,7 +84,6 @@ const DatabaseAuditLogs = () => {
               ) : (
                 <DatabaseAuditLogViewer
                   logData={auditLogs}
-                  isLoading={isAuditLogsLoading}
                   setActiveAccordionTabs={setActiveAccordionTabs}
                   activeAccordionTabs={activeAccordionTabs}
                 />

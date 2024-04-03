@@ -151,7 +151,6 @@ const Banner = lazy(
 const SpecialCoupon = lazy(
   () => import('./components/SpecialCoupon/SpecialCoupon')
 );
-const Menus = lazy(() => import('./components/Configuration/Menu/Menus'));
 const Coupon = lazy(
   () => import('./components/PromotionalActivities/Coupon/Coupon')
 );
@@ -170,9 +169,6 @@ const PaymentMethod = lazy(
 );
 const TopAirlines = lazy(
   () => import('./components/PromotionalActivities/TopAirlines/TopAirlines')
-);
-const RoleWiseMenu = lazy(
-  () => import('./components/Security/RoleWiseMenu/RoleWiseMenu')
 );
 const Notifications = lazy(
   () => import('./components/Notifications/PushNotification/PushNotification')
@@ -196,13 +192,10 @@ const Campaign = lazy(
   () => import('./components/PromotionalActivities/Campaign/Campaign')
 );
 
-// security module
-const Roles = lazy(() => import('./components/Security/Roles'));
-const Users = lazy(() => import('./components/Security/Users/Users'));
-const Modules = lazy(() => import('./components/Security/Modules'));
-const Submodule = lazy(() => import('./components/Security/Submodule.jsx'));
-
 // configuration module
+const PromotionalBanner = lazy(
+  () => import('./pages/Configuration/PromotionalBanner.jsx')
+);
 const Company = lazy(() => import('./pages/AdminPanel/Company/Company.jsx'));
 const Branch = lazy(() => import('./pages/AdminPanel/Branch/Branch.jsx'));
 const Currency = lazy(
@@ -267,26 +260,6 @@ const FlightRoutes = [
   {
     path: 'overview',
     element: <Overview />
-  },
-  {
-    path: 'roles',
-    element: <Roles />
-  },
-  {
-    path: 'module',
-    element: <Modules />
-  },
-  {
-    path: 'submodule',
-    element: <Submodule />
-  },
-  {
-    path: 'users',
-    element: <Users />
-  },
-  {
-    path: 'role-wise-menu',
-    element: <RoleWiseMenu />
   },
   {
     path: 'organization',
@@ -371,10 +344,6 @@ const FlightRoutes = [
   {
     path: 'currency-conversion',
     element: <CurrencyConversion />
-  },
-  {
-    path: 'menu',
-    element: <Menus />
   },
   {
     path: 'banner',
@@ -588,6 +557,10 @@ const FlightRoutes = [
   {
     path: 'payment-received-all',
     element: <PaymentReceivedAll />
+  },
+  {
+    path: 'promotional-banner',
+    element: <PromotionalBanner />
   },
   {
     path: 'general-configuration',

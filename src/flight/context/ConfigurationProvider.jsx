@@ -35,7 +35,9 @@ const ConfigurationProvider = ({ children }) => {
         webBannerImageWidth: '650',
         webBannerImageHeight: '200',
         mobileBannerImageWidth: '650',
-        mobileBannerImageHeight: '200'
+        mobileBannerImageHeight: '200',
+        PromotionalBannerImageUrlWidth: '1024',
+        PromotionalBannerImageUrlHeight: '1024'
       }
     }
   } = useQuery(

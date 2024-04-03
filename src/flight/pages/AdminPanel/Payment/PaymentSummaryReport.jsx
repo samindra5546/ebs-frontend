@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import moment from 'moment';
 import React, { useState } from 'react';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
@@ -30,18 +29,9 @@ const PaymentSummaryReport = () => {
       const [key, value] = pair.split('=');
       resultObject[key] = isNaN(value) ? value : parseFloat(value) || value;
     });
-    const finalObject = {
-      ...resultObject,
-      fromDate: moment(resultObject.fromDate, 'YYYY-MM-DD HH:mm').format(
-        'YYYY-MM-DDTHH:mm:ss.SSS'
-      ),
-      toDate: moment(resultObject.toDate, 'YYYY-MM-DD HH:mm').format(
-        'YYYY-MM-DDTHH:mm:ss.SSS'
-      )
-    };
 
     downloadExcelCsvFile({
-      payload: { ...finalObject, type: downloadType },
+      payload: { ...resultObject, type: downloadType },
       apiEndoint: '/api/Report/GetPaymentSummaryReportNExport',
       fileName: 'PaymentSummaryReport',
       type: downloadType
@@ -57,24 +47,28 @@ const PaymentSummaryReport = () => {
       renderCell: ({ index }) => (page - 1) * size + (index + 1)
     },
     {
-      field: 'requestCode',
-      headerName: 'bookingId'
+      field: 'requestcode',
+      headerName: 'Booking Id'
     },
     {
-      field: 'serviceName'
+      field: 'servicename',
+      headerName: 'Service Name'
     },
     {
-      field: 'bookingDate',
+      field: 'bookingdate',
+      headerName: 'Booking Date',
       renderCell: ({ value }) => dateFormatter(value, true)
     },
     {
-      field: 'supplierName'
+      field: 'suppliername',
+      headerName: 'Supplier Name'
     },
     {
-      field: 'numberOfTravelers'
+      field: 'numberoftravelers',
+      headerName: 'No. of Travelers'
     },
     {
-      field: 'customerName',
+      field: 'customername',
       headerName: 'Name of Customer (Booking)'
     },
     {
@@ -82,26 +76,27 @@ const PaymentSummaryReport = () => {
       headerName: 'Contact Info (Booking)'
     },
     {
-      field: 'netInvoiceAmount',
+      field: 'netinvoiceamount',
       headerName: 'Total Service Amount'
     },
     {
-      field: 'totalPaidAmount',
+      field: 'totalpaidamount',
       headerName: 'Total Paid'
     },
     {
-      field: 'totalDueAmount',
+      field: 'totaldueamount',
       headerName: 'Total Due'
     },
     {
-      field: 'totalSupplierCost',
+      field: 'totalsuppliercost',
       headerName: 'Supplier Payment'
     },
     {
-      field: 'grossMargin'
+      field: 'grossmargin',
+      headerName: 'Gross Margin'
     },
     {
-      field: 'paymentStatus',
+      field: 'paymentstatus',
       headerName: 'Status'
     }
   ];

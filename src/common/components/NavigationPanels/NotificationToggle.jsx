@@ -25,8 +25,8 @@ function pushNotificationReducer(state, action) {
   switch (action.type) {
     case SET_INITIAL_NOTIFICATIONS:
       return {
-        unreadNotifications: action.payload?.data,
-        unreadCount: action.payload?.totalRecords
+        unreadNotifications: action.payload?.data?.data,
+        unreadCount: action.payload?.data?.totalRecords
       };
 
     case ADD_NEW_NOTIFICATION:
@@ -62,9 +62,11 @@ const NotificationToggle = () => {
   };
 
   const { refetch: refetchUnreadNotifications } = useQuery(
-    [
-      `/api/PushNotification/GetAll?PushNotificationFilterTypes=3&PageNumber=1&PageSize=10`
-    ],
+    ['push-notification-for-popover'],
+    () =>
+      flightAPI(
+        '/api/PushNotification/GetAll?PushNotificationFilterTypes=3&PageNumber=1&PageSize=10'
+      ),
     {
       onSuccess: ({ data }) => {
         dispatch({ type: SET_INITIAL_NOTIFICATIONS, payload: data });

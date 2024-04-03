@@ -33,8 +33,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
   const [tempId, setTempId] = useState();
-  const [requisitionNo, setRequisitionNo] = useState('');
-  const [currentBalanceState, setCurrentBalanceState] = useState([]);
+  const [ setRequisitionNo] = useState('');
   const [templateId, setTemplateId] = useState('');
   const [isMutationLoading, setIsMutationLoading] = useState(false);
   const [deletedIds, setDeletedIds] = useState(['']);

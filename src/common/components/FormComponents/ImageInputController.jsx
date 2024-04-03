@@ -11,7 +11,7 @@ const ImageInputController = ({
   readOnly = false,
   hideErrorMessage = false,
   width = '100%',
-  height = '170px'
+  height = 'unset'
 }) => {
   return (
     <Controller
@@ -38,6 +38,7 @@ const ImageInputController = ({
             {({ getRootProps, getInputProps, open }) => (
               <div
                 {...getRootProps({
+                  name,
                   className: 'dropzone',
                   style: {
                     aspectRatio,
@@ -46,23 +47,28 @@ const ImageInputController = ({
                     maxWidth: '100%'
                   }
                 })}>
-                <input {...getInputProps()} />
+                <input id={`input-${name}`} {...getInputProps()} />
                 {!readOnly && (
-                  <div
+                  <label
+                    htmlFor={`input-${name}`}
                     className={`dropzone__selector ${
                       fieldValue ? 'dropzone__selector__hidden' : ''
                     }`}>
-                    <p className="text-primary ">Drag and drop image here...</p>
+                    <p className="text-primary dropzone__selector__instruction">
+                      Drag and drop image here...
+                    </p>
 
                     {!!recommendation && (
-                      <p
-                        className="text-primary "
-                        style={{
-                          fontSize: '11px',
-                          fontStyle: 'italic'
-                        }}>
-                        {recommendation}
-                      </p>
+                      <div className="dropzone__selector__recommendation">
+                        <p
+                          className="text-primary "
+                          style={{
+                            fontSize: '11px',
+                            fontStyle: 'italic'
+                          }}>
+                          {recommendation}
+                        </p>
+                      </div>
                     )}
 
                     <button
@@ -71,7 +77,7 @@ const ImageInputController = ({
                       className="btn btn-primary my-2 dropzone__selector__btn">
                       Choose image
                     </button>
-                  </div>
+                  </label>
                 )}
 
                 {!!fieldValue && (

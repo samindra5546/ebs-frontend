@@ -60,24 +60,23 @@ const VoucherTypeParticularMap = () => {
     { label: 'Transaction Type', className: '', key: 'transactionTypeName' },
     { label: 'Type Code', className: '', key: 'voucherTypeCode' },
     { label: 'Service Name', className: '', key: 'serviceName' },
-    {
-      label: 'Supplier Wise Map',
-      className: 'w-10 text-center',
-      key: 'isSupplierWise',
-      render: (value) => {
-        if (value) {
-          return '🟢 Yes';
-        } else {
-          return '🟤 No';
-        }
-      }
-    }
+    // {
+    //   label: 'Supplier Wise Map',
+    //   className: 'w-10 text-center',
+    //   key: 'isSupplierWise',
+    //   render: (value) => {
+    //     if (value) {
+    //       return '🟢 Yes';
+    //     } else {
+    //       return '🟤 No';
+    //     }
+    //   }
+    // }
   ];
 
   const handleEdit = (data) => {
     setIsUpdating(true);
     setEditableItem(data);
-    console.log(data);
   };
 
   const handleAddBtn = () => {
@@ -358,7 +357,7 @@ const VoucherTypeParticularMap = () => {
               <CommonModal show={true}>
                 <div>
                   <div className="d-flex justify-content-between">
-                    <h3>Add Voucher Type</h3>
+                    <h3>Update Mapping</h3>
                     <div
                       onClick={modalClose}
                       className={styles.hoverEffectPointer}>

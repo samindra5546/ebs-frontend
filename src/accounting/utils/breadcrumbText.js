@@ -46,32 +46,10 @@ export const BREADCRUMB_TEXT = {
     WEEKEND_LIST_TXT: 'Weekend List',
     WEEKEND_CREATE_TXT: 'Weekend / Create'
   },
+
   // ota integration
   otaIntegration: {
     INTEGRATION_TITLE_TXT: 'OTA Integration',
-
-    COMMON_COA_MAP_TXT: 'Common COA Map',
-    COMMON_COA_MAP_LIST_TXT: 'Common COA Map List',
-    COMMON_COA_MAP_CREATE_TXT: 'Common COA Map / Create',
-
-    CHART_OF_PARENT_ACCOUNT_MAP_TXT: 'Chart of Parent Account Map',
-    CHART_OF_PARENT_ACCOUNT_MAP_LIST_TXT: 'Chart of Parent Account Map List',
-    CHART_OF_PARENT_ACCOUNT_MAP_CREATE_TXT:
-      'Chart of Parent Account Map / Create',
-
-    SUPPLIER_COA_MAP_TXT: 'Supplier COA Map',
-    SUPPLIER_COA_MAP_LIST_TXT: 'Supplier COA Map List',
-    SUPPLIER_COA_MAP_CREATE_TXT: 'Supplier COA Map / Create',
-
-    VOUCHER_WISE_PARTICULAR_MAP_TXT: 'Voucher Wise Particular Map',
-    VOUCHER_WISE_PARTICULAR_MAP_LIST_TXT: 'Voucher Wise Particular Map List',
-    VOUCHER_WISE_PARTICULAR_MAP_CREATE_TXT:
-      'Voucher Wise Particular Map / Create',
-
-    SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_TXT:
-      'Service Wise Subsidiary Gl Mapping For Other Service',
-    SERVICE_WISE_SUBSIDIARY_GL_MAPPING_FOR_OTHER_SERVICE_LIST_TXT:
-      'Service Wise Subsidiary Gl Mapping For Other Service List',
 
     OPERATION: 'Operation',
     OPERATION_LIST: 'Operation List',
@@ -84,6 +62,13 @@ export const BREADCRUMB_TEXT = {
 
     VOUCHER_TYPE_PARTICULAR: 'Voucher Type Particular Map',
     VOUCHER_TYPE_PARTICULAR_LIST: 'Voucher Type Particular Map List',
+
+    PARTICULAR_W_GL_MAP: 'Particular Wise GL Map',
+
+    PARTICULAR_WISE_GL_CREATE_AND_MAP: 'Particular Wise GL Create And Map',
+
+    ALL_IN_ONE: 'All In One Map Directory',
+    ALL_IN_ONE_LIST: 'All Map List'
   },
 
   // voucher

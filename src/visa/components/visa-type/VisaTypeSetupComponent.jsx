@@ -54,7 +54,7 @@ export const VisaTypeSetupComponent = () => {
 
   // visa type update mutation
   const { mutate: visaTypeUpdateMutate, isLoading: visaTypeUpdateLoading } =
-    usePutMutation(`/visaTypes/${visaTypeId}`, {
+    usePutMutation(`/visaTypes`, {
       onSuccess: (response) => {
         setVisaTypeId(response?.data?.id);
         setFormValues(response?.data);

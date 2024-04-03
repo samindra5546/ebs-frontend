@@ -3,15 +3,16 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
+import ImageInputController from '../../../../common/components/FormComponents/ImageInputController';
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
 import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
 import SimpleFormBuilder from '../../../../common/components/FormComponents/SimpleFormBuilder';
 import useUrlPagination from '../../../../common/hooks/useUrlPagination';
-import ImageDropzone from '../../../components/Common/ImageDropzone';
 import HeroBannerTable from '../../../components/Configuration/HeroBanner/HeroBannerTable';
 import CustomLoader from '../../../components/SharedLayouts/CustomLoader';
 import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { useConfigurationContext } from '../../../context/ConfigurationProvider';
+import { imageDimensionChecker } from '../../../helpers/utilities';
 import useFlightCreate from '../../../hooks/useFlightCreate';
 import useFlightUpdate from '../../../hooks/useFlightUpdate';
 
@@ -92,15 +93,35 @@ const HeroBanner = () => {
         .required(),
       image: yup
         .mixed()
-        .test('fileSize', 'Maximum file size 3MB', (value) => {
-          return value?.size <= 3000000;
+        .test('fileSize', 'Maximum file size 2MB', (value) => {
+          return value?.size <= 2 * 1024 * 1024;
         })
+        .test(
+          'fileDimension',
+          `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+          async (value) => {
+            if (typeof value !== 'string') {
+              return await imageDimensionChecker(value, 1024, 1024);
+            }
+            return true;
+          }
+        )
         .required('Image is required'),
       homeAdsImage: yup
         .mixed()
-        .test('fileSize', 'Maximum file size 3MB', (value) => {
-          return value?.size <= 3000000;
+        .test('fileSize', 'Maximum file size 2MB', (value) => {
+          return value?.size <= 2 * 1024 * 1024;
         })
+        .test(
+          'fileDimension',
+          `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+          async (value) => {
+            if (typeof value !== 'string') {
+              return await imageDimensionChecker(value, 1024, 1024);
+            }
+            return true;
+          }
+        )
         .required('Image is required')
     })
     .required();
@@ -114,9 +135,19 @@ const HeroBanner = () => {
         if (typeof value === 'object') {
           return yup
             .mixed()
-            .test('fileSize', 'Maximum file size 3MB', (value) => {
-              return value?.size <= 3000000;
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
             })
+            .test(
+              'fileDimension',
+              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+              async (value) => {
+                if (typeof value !== 'string') {
+                  return await imageDimensionChecker(value, 1024, 1024);
+                }
+                return true;
+              }
+            )
             .required('Image is required');
         } else {
           return yup.string().notRequired();
@@ -126,9 +157,19 @@ const HeroBanner = () => {
         if (typeof value === 'object') {
           return yup
             .mixed()
-            .test('fileSize', 'Maximum file size 3MB', (value) => {
-              return value?.size <= 3000000;
+            .test('fileSize', 'Maximum file size 2MB', (value) => {
+              return value?.size <= 2 * 1024 * 1024;
             })
+            .test(
+              'fileDimension',
+              `Maximum size: Width: ${1024}px and Height: ${1024}px`,
+              async (value) => {
+                if (typeof value !== 'string') {
+                  return await imageDimensionChecker(value, 1024, 1024);
+                }
+                return true;
+              }
+            )
             .required('Image is required');
         } else {
           return yup.string().notRequired();
@@ -207,11 +248,10 @@ const HeroBanner = () => {
       name: 'image',
       label: 'Hero Banner Image',
       required: true,
-      controller: ImageDropzone,
+      controller: ImageInputController,
       inputProps: {
-        lengthInfo: `(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`,
-        aspectRatioInfo: 6 / 2,
-        registerName: 'image'
+        recommendation: `(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`,
+        aspectRatio: 6 / 2
       }
     },
     {
@@ -227,11 +267,10 @@ const HeroBanner = () => {
       name: 'homeAdsImage',
       label: 'Home Ads Image',
       required: true,
-      controller: ImageDropzone,
+      controller: ImageInputController,
       inputProps: {
-        lengthInfo: `(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`,
-        aspectRatioInfo: 6 / 2,
-        registerName: 'homeAdsImage'
+        recommendation: `(Recommended size: Width: ${HeroBannerImageUrlWidthForWeb}px X Height: ${HeroBannerImageUrlHeightForWeb}px)`,
+        aspectRatio: 6 / 2
       }
     }
   ];
@@ -308,5 +347,3 @@ const HeroBanner = () => {
 };
 
 export default HeroBanner;
-
-

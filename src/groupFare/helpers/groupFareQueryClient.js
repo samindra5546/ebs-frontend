@@ -1,5 +1,4 @@
 import { QueryClient } from '@tanstack/react-query';
-import { ON_PRODUCTION } from '../../constants/envVariables';
 import groupFareAPI from './groupFareAPI';
 
 const defaultQueryFn = async ({ queryKey, signal }) => {
@@ -12,8 +11,8 @@ const groupFareQueryClient = new QueryClient({
     queries: {
       retry: false,
       refetchOnMount: true,
-      refetchOnWindowFocus: ON_PRODUCTION,
-      refetchOnReconnect: ON_PRODUCTION,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
       queryFn: defaultQueryFn
     }
   }

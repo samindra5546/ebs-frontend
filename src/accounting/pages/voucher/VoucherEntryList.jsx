@@ -357,6 +357,7 @@ export default function VoucherEntryList() {
                       size={size}
                       setSize={setSize}
                       refetch={refetch}
+                      checkPermission={true}
                     />
                   </Tab>
                   <Tab eventKey="postedTab" title="Posted List">
@@ -370,6 +371,7 @@ export default function VoucherEntryList() {
                       size={size}
                       setSize={setSize}
                       refetch={refetch}
+                      checkPermission={true}
                     />
                   </Tab>
                   <Tab eventKey="reviewlist" title="Review List">
@@ -383,6 +385,7 @@ export default function VoucherEntryList() {
                       size={size}
                       setSize={setSize}
                       refetch={refetch}
+                      checkPermission={true}
                     />
                   </Tab>
                 </Tabs>
