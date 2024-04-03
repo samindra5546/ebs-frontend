@@ -1,4 +1,7 @@
-import { MAX_IMAGE_SIZE, isValidFileType } from '../../../shared/utils/validation';
+import {
+  MAX_IMAGE_SIZE,
+  isValidFileType
+} from '../../../shared/utils/validation';
 import React, { Fragment, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
@@ -6,7 +9,7 @@ import * as yup from 'yup';
 import ItineraryItem from './ItineraryItem';
 import { configs } from '../../tour-configs/config';
 import { useGetQuery } from '../../../shared/api/Mutations';
-import useHookForm from "../../../shared/hooks/useHookForm"
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 const StepThree = ({
   nextStep,
@@ -130,8 +133,7 @@ const StepThree = ({
     reset,
     getValues
   } = useHookForm({
-  
-    schema: isItineraryShown ? itinerarySchema : undefined,
+    schema: isItineraryShown ? itinerarySchema : yup.object(),
     defaultValues: runtimeBackup.stepThree ? runtimeBackup.stepThree : formData
   });
 
