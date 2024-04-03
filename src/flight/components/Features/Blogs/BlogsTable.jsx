@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import TablePagination from '../../Common/TableComponents/TablePagination';
-import CustomTable from '../../Common/TableComponents/CustomTable';
-import Loader from '../../SharedLayouts/Loader';
-import { deleteConfirmation } from '../../../helpers/swalConfirmations';
 import Swal from 'sweetalert2';
-import useFlightDelete from '../../../hooks/useFlightDelete';
 import copyToClipboard from '../../../helpers/copyToClipboard';
+import { deleteConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightDelete from '../../../hooks/useFlightDelete';
+import CustomTable from '../../Common/TableComponents/CustomTable';
+import TablePagination from '../../Common/TableComponents/TablePagination';
+import Loader from '../../SharedLayouts/Loader';
 
 const BlogsTable = ({
   data,
@@ -35,7 +35,10 @@ const BlogsTable = ({
       field: 'contentBody',
       headerName: 'Content Body',
       renderCell: ({ value }) => {
-        return value ? value?.slice(0, 30) + '...' : 'N/A';
+        const plainContent = value?.replace(/<[^>]*>|&[A-Za-z0-9#]+;/gi, ' ');
+        return plainContent
+          ? plainContent?.slice(0, 30) + (plainContent.length > 30 ? '...' : '')
+          : 'N/A';
       }
     },
     {
@@ -163,4 +166,3 @@ const BlogsTable = ({
 };
 
 export default BlogsTable;
-

@@ -18,17 +18,15 @@ const getBgColorClass = (logName) => {
   }
 };
 
-const renderLogView = ({ data = '', logType = '' }) => {
+const renderLogView = ({ data = '', logType = '', uploadTime = null }) => {
   switch (logType) {
     case '.json':
       try {
-        return <JsonView data={JSON.parse(decodeURI(data))} />;
+        const dataJson = JSON.parse(decodeURI(data));
+        dataJson['ActualUploadTime'] = uploadTime;
+        return <JsonView data={dataJson} />;
       } catch (_) {
-        return (
-          <Alert variant="warning" key={data}>
-            Invalid JSON data
-          </Alert>
-        );
+        return decodeURI(data);
       }
 
     case '.xml':
@@ -43,6 +41,15 @@ const renderLogView = ({ data = '', logType = '' }) => {
   }
 };
 
+const extractLogStatusCode = (data = '') => {
+  try {
+    const dataJson = JSON.parse(decodeURI(data));
+    return dataJson?.['StatusCode'];
+  } catch (_) {
+    return null;
+  }
+};
+
 const TransactionLogViewer = ({
   logData = [],
   activeAccordionTabs,
@@ -51,29 +58,31 @@ const TransactionLogViewer = ({
   return (
     <div className="log-accordion-container">
       <Accordion
-        defaultActiveKey={['1']}
         activeKey={activeAccordionTabs}
+        onSelect={setActiveAccordionTabs}
         alwaysOpen>
         {logData?.length ? (
           logData?.map((log, idx) => {
+            const logStatusCode = extractLogStatusCode(log?.data);
+
             return (
               <Accordion.Item
                 eventKey={idx + 1}
                 key={log.logName}
                 className={`log-accordion-item ${getBgColorClass(log?.logName)}`}>
-                <Accordion.Header
-                  onClick={() =>
-                    setActiveAccordionTabs((prev) =>
-                      prev.includes(idx + 1)
-                        ? prev.filter((el) => el !== idx + 1)
-                        : prev.concat(idx + 1)
-                    )
-                  }>
+                <Accordion.Header>
                   <p className="m-0">{log?.logName + log?.logType}</p>
-                  <p className="m-0">
-                    {!!log?.logTime &&
-                      moment(log?.logTime).format('DD MMM YYYY - hh:mm:ss A')}
-                  </p>
+                  <div className="d-flex">
+                    {!!logStatusCode && (
+                      <p className="m-0 me-2">
+                        Status Code: <strong>{logStatusCode}</strong> -
+                      </p>
+                    )}
+                    <p className="m-0">
+                      {!!log?.logTime &&
+                        moment(log?.logTime).format('DD MMM YYYY - hh:mm:ss A')}
+                    </p>
+                  </div>
                 </Accordion.Header>
                 <Accordion.Body>
                   <div className="log-accordion-body">
@@ -85,7 +94,9 @@ const TransactionLogViewer = ({
                         <i className="fa-solid fa-copy me-2"></i> Copy Log
                       </button>
                     </div>
-                    {renderLogView(log)}
+                    {activeAccordionTabs.includes(idx + 1) && (
+                      <>{renderLogView(log)}</>
+                    )}
                   </div>
                 </Accordion.Body>
               </Accordion.Item>
