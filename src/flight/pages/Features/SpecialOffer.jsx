@@ -87,7 +87,7 @@ const SpecialOffers = () => {
         .mixed()
         .oneOf(serviceCodesData ?? [], 'Choose a service code')
         .required(),
-      webUrl: yup
+      resourcePath: yup
         .string()
         .required('Blog resource Path required')
         .max(2000, 'Blog Resource Path should be less than 2000 characters'),
@@ -125,14 +125,10 @@ const SpecialOffers = () => {
         .mixed()
         .oneOf(serviceCodesData ?? [], 'Choose a service code')
         .required(),
-      webUrl: yup
+      resourcePath: yup
         .string()
-        .matches(
-          /((https?):\/\/)?(www.)?[a-z0-9]+(\.[a-z]{2,}){1,3}(#?\/?[a-zA-Z0-9#]+)*\/?(\?[a-zA-Z0-9-_]+=[a-zA-Z0-9-%]+&?)?$/,
-          'Enter correct url!'
-        )
-        .max(2000, 'Web url should be less than 2000 characters')
-        .required('Web url required'),
+        .required('Blog resource Path required')
+        .max(2000, 'Blog Resource Path should be less than 2000 characters'),
       image: yup.lazy((value) => {
         if (typeof value === 'object') {
           return yup
@@ -214,7 +210,7 @@ const SpecialOffers = () => {
     const formData = new FormData();
     formData.append('name', data.name);
     formData.append('description', data.description);
-    formData.append('webUrl', data.webUrl);
+    formData.append('resourcePath', data.resourcePath);
     formData.append('platformType', `${data.platformType}`);
     formData.append('serviceCode', `${data.serviceCode}`);
     formData.append('isTrending', data.isTrending);
@@ -239,7 +235,7 @@ const SpecialOffers = () => {
     clearErrors();
     setValue('name', data.name);
     setValue('description', data.description);
-    setValue('webUrl', data.webUrl);
+    setValue('resourcePath', data.resourcePath);
     setValue('image', data.imageUrl);
     setValue('platformType', `${data.platformType}`);
     setValue('serviceCode', `${data.serviceCode}`);
@@ -294,7 +290,7 @@ const SpecialOffers = () => {
       }
     },
     {
-      name: 'webUrl',
+      name: 'resourcePath',
       label: 'Blog Resource Path',
       type: 'url',
       required: true
