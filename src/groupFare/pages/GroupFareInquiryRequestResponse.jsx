@@ -20,7 +20,7 @@ import flightAPI from '../../flight/helpers/flightAPI';
 import {
   dateFormatter,
   getCurrentDate,
-  getCurrentDateTime
+  getCurrentUTCMinDate
 } from '../../utilities/dateFormatter';
 import { convertToTitleCase } from '../../utilities/helperUtils';
 import { validateDate } from '../../utilities/validationUtils';
@@ -108,7 +108,7 @@ const GroupFareInquiryRequestResponse = () => {
                 ? validateDate()
                     .required('Next reminder date is required')
                     .min(
-                      getCurrentDateTime(),
+                      getCurrentUTCMinDate(),
                       'Must be greater than current date time'
                     )
                 : schema.notRequired()

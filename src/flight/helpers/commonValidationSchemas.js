@@ -1,5 +1,6 @@
 import moment from 'moment';
 import * as yup from 'yup';
+import { getCurrentUTCMinDate } from '../../utilities/dateFormatter';
 import { validateDate } from '../../utilities/validationUtils';
 
 const checkIfPreviousValid = (date) => {
@@ -24,7 +25,7 @@ export const validAndActivationValidationSchemaInject = (
           ),
         otherwise: (schema) =>
           schema.min(
-            new Date(),
+            getCurrentUTCMinDate(),
             'Must be greater than or equal to current date'
           )
       }),
@@ -39,7 +40,7 @@ export const validAndActivationValidationSchemaInject = (
           ),
         otherwise: (subschema) =>
           subschema.min(
-            new Date(),
+            getCurrentUTCMinDate(),
             'Must be greater than or equal to current date'
           )
       }),
@@ -53,7 +54,7 @@ export const validAndActivationValidationSchemaInject = (
           ),
         otherwise: (schema) =>
           schema.min(
-            new Date(),
+            getCurrentUTCMinDate(),
             'Must be greater than or equal to current date'
           )
       })
@@ -80,7 +81,7 @@ export const validAndActivationValidationSchemaInject = (
               ),
             otherwise: (schema) =>
               schema.min(
-                new Date(),
+                getCurrentUTCMinDate(),
                 'Must be greater than or equal to current date'
               )
           })

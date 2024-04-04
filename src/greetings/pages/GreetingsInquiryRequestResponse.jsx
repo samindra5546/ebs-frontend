@@ -19,6 +19,7 @@ import PageTitle from '../../flight/components/SharedLayouts/PageTitle';
 import {
   getCurrentDate,
   getCurrentDateTime,
+  getCurrentUTCMinDate,
   prettyDateTime
 } from '../../utilities/dateFormatter';
 import { validateDate } from '../../utilities/validationUtils';
@@ -81,7 +82,7 @@ const GreetingsInquiryRequestResponse = () => {
                 ? validateDate()
                     .required('Next reminder date is required')
                     .min(
-                      getCurrentDateTime(),
+                      getCurrentUTCMinDate(),
                       'Must be greater than current date time'
                     )
                 : schema.notRequired()
