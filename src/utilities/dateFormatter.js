@@ -29,6 +29,18 @@ export const getCurrentDateTime = () => {
   return moment().format('YYYY-MM-DDTHH:mm');
 };
 
+export const getCurrentUTCMinDate = () => {
+  const current = new Date();
+  current.setSeconds(0, 0);
+  return new Date(current.getTime() - current.getTimezoneOffset() * 60000);
+};
+
+export const getCurrentUTCMaxDate = () => {
+  const current = new Date();
+  current.setSeconds(59, 999);
+  return new Date(current.getTime() - current.getTimezoneOffset() * 60000);
+};
+
 export const getCurrentDate = () => {
   return moment().format('YYYY-MM-DD');
 };
@@ -43,7 +55,7 @@ export const toDateTime = moment().format('YYYY-MM-DDT23:59:59');
 
 export const formatDatewithMonth = (date) => {
   if (!date) return '';
-  
+
   // Use the desired format string to format the date
   return moment(date).format('DD MMM, YYYY');
 };
