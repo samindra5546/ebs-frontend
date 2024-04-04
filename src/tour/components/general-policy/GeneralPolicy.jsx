@@ -16,7 +16,7 @@ const GeneralPolicy = () => {
         .number()
         .required('Default markup is required')
         .typeError('Must be a number')
-        .min(0.01, 'Cannot be less than 0')
+        .min(0, 'Cannot be less than 0')
         .when(['markupType'], {
           is: (markupType) => markupType === 2,
           then: (schema) => schema.max(100, 'Maximum 100')
