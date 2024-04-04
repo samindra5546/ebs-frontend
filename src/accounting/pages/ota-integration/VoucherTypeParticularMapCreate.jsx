@@ -81,7 +81,7 @@ const VoucherTypeParticularMapCreate = () => {
   const VoucherTypeOptions =
     voucherTypeDropdownList?.data?.map((item) => ({
       id: item.id,
-      name: item.name
+      name: `${item.name} - (${item?.code})`
     })) ?? [];
 
   // Get voucher particular dropdown list
@@ -91,7 +91,7 @@ const VoucherTypeParticularMapCreate = () => {
   const ParticularTypeOptions =
     voucherParticularDropdownList?.data?.map((item) => ({
       id: item.id,
-      name: item.name
+      name: `${item.name} - (${item?.code})`
     })) ?? [];
 
   const TransactionTypeOption = [
