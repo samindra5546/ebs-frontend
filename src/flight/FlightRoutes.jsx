@@ -1,5 +1,6 @@
 import { lazy } from '@loadable/component';
 import ToBeRefund from './pages/AdminPanel/Refund/ToBeRefund.jsx';
+import ManualRefund from './pages/AdminPanel/Refund/ManualRefund.jsx';
 
 /**
 Always convert imports to lazy imports
@@ -568,8 +569,12 @@ const FlightRoutes = [
     element: <GeneralConfiguration />
   },
   {
-    path: 'to-be-refund',
+    path: 'to-be-refund-list',
     element: <ToBeRefund />
+  },
+  {
+    path: 'manual-refund',
+    element: <ManualRefund />
   }
 ];
 
