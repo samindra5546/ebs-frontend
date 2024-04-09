@@ -5,10 +5,12 @@ import useUrlPagination from '../../hooks/useUrlPagination';
 import TextInputController from './TextInputController';
 
 const FilterFormBuilder = ({
-  searchFields = [],
   show = false,
+  searchFields = [],
   setQueryFilters = () => {},
-  defaultValues = {}
+  defaultValues = {},
+  filterButtonText = 'Filter',
+  disableButtons = false
 }) => {
   if (!searchFields?.length) {
     return;
@@ -79,12 +81,12 @@ const FilterFormBuilder = ({
             <button
               type="submit"
               className="btn btn-primary px-3"
-              //   disabled={isLoading}
-            >
-              Filter
+              disabled={disableButtons}>
+              {filterButtonText}
             </button>
             <button
               type="button"
+              disabled={disableButtons}
               onClick={onFormReset}
               className="btn btn-danger ms-2 px-3">
               Reset
@@ -97,4 +99,3 @@ const FilterFormBuilder = ({
 };
 
 export default FilterFormBuilder;
-
