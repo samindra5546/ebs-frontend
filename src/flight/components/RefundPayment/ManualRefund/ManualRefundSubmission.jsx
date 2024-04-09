@@ -4,7 +4,6 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
-import FilePickerController from '../../../../common/components/FormComponents/FilePickerController';
 import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
 import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
@@ -19,64 +18,59 @@ import useFlightCreate from '../../../hooks/useFlightCreate';
 const ManualRefundSubmission = ({
   serviceId = '',
   bookingOrRequestID = '',
-  refetch
+  refetch,
+  disableActions = false
 }) => {
   const {
     mutate: manualRefundDetailsMutate,
     isLoading: manualRefundDetailsLoading
   } = useFlightCreate({
     endpoint: '/api/ManualRefund/ManualRefundAdd',
-    isMultiPart: true,
     onSuccess: () => {
       refetch();
       reset();
     }
   });
-  //.........getting payment Method Data.........//
+
   const { data: { data: paymentMethodData = [] } = {} } = useQuery([
     '/api/PaymentMethod/DropdownForPaymentMethods'
   ]);
-  //.........getting chart Of Account Id Data.........//
+
   const { data: { data: chartOfAccountIdData = [] } = {} } = useQuery([
     '/api/PaymentReceive/GetDropdownForVoucherParticulars'
   ]);
-  const paymentMethodIds = paymentMethodData?.map((item) => `${item.id}`);
-  const chartOfAccountIds = chartOfAccountIdData?.map((item) => item.id);
 
-  // schema
   const schema = yup.object().shape({
     paymentMethodId: yup
-      .mixed()
-      .oneOf(paymentMethodIds, 'Choose one payment method')
+      .number()
+      .typeError('This is required')
       .required('This is required'),
-    chartOfAccountId: yup
-      .mixed()
-      .oneOf(chartOfAccountIds, 'Choose one chart of account')
+    reconGLId: yup
+      .number()
+      .typeError('This is required')
       .required('This is required'),
-    paymentAmount: yup
+    refundAmount: yup
       .string()
       .required('The field cannot be left blank.')
       .matches(
         /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/,
         'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
       ),
-    paymentDate: validateDate().required('This is required')
+    refundReason: yup.string().required('The field cannot be left blank.'),
+    refundDate: validateDate().required('This is required')
   });
 
-  // Hook Form Initalize
   const { control, handleSubmit, reset } = useForm({
     mode: 'all',
     resolver: yupResolver(schema)
   });
 
   const onSubmit = (data) => {
-    saveConfirmation().then((result) => {
-      if (result.isConfirmed) {
-        manualRefundDetailsMutate({
-          ...data,
-          serviceId,
-          bookingOrRequestID
-        });
+    saveConfirmation().then(({ isConfirmed = false }) => {
+      if (isConfirmed) {
+        data['serviceId'] = serviceId;
+        data['bookingOrRequestID'] = bookingOrRequestID;
+        manualRefundDetailsMutate(data);
       }
     });
   };
@@ -92,8 +86,7 @@ const ManualRefundSubmission = ({
       }
     },
     {
-      name: 'paymentDate',
-      label: 'Refund Date',
+      name: 'refundDate',
       required: true,
       controller: DatePickerController,
       inputProps: {
@@ -102,31 +95,26 @@ const ManualRefundSubmission = ({
       }
     },
     {
-      name: 'paymentAmount',
-      label: 'Receive Amount',
+      name: 'refundAmount',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'refundReason',
       required: true
     },
     {
       name: 'transactionReferenceNumber',
       label: 'TXN Reference'
-    },
-
-    {
-      name: 'remarks',
-      label: 'Remarks'
-    },
-
-    {
-      name: 'attachmentUrl',
-      label: 'Attachment',
-      controller: FilePickerController
     }
   ];
 
-  const formInputs2 = [
+  const inputFields2 = [
     {
-      name: 'chartOfAccountId',
-      label: 'Chart of accounts',
+      name: 'reconGLId',
+      label: 'Recon GL Id',
       required: true,
       controller: ReactSelectInputController,
       inputProps: {
@@ -169,7 +157,7 @@ const ManualRefundSubmission = ({
 
       {/* Form  */}
       <div className="col-xl-6">
-        {formInputs2.map(
+        {inputFields2.map(
           ({
             name = ' ',
             label = '',
@@ -198,6 +186,7 @@ const ManualRefundSubmission = ({
       </div>
 
       <SimpleFormActions
+        disableActions={disableActions}
         isLoading={manualRefundDetailsLoading}
         onFormReset={() => reset()}
       />

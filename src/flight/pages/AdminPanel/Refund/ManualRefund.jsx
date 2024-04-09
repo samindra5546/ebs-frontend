@@ -4,18 +4,27 @@ import BookingInfoTable from '../../../components/RefundPayment/ManualRefund/Boo
 import BookingSearchForm from '../../../components/RefundPayment/ManualRefund/BookingSearchForm';
 import ManualRefundSubmission from '../../../components/RefundPayment/ManualRefund/ManualRefundSubmission';
 import PageTitle from '../../../components/SharedLayouts/PageTitle';
+import { notifyError } from '../../../components/SharedLayouts/Toaster';
 
 const ManualRefund = () => {
-  const [searchQueryText, setSearchQueryText] = useState('');
+  const [serviceId, setServiceId] = useState('');
+  const [bookingId, setBookingId] = useState('');
 
   const {
     data: { data: bookingData = {} } = {},
-    isLoading: isBookingDataLoading
-    // refetch: refetchBookingData
+    isLoading: isBookingDataLoading,
+    refetch: refetchBookingData
   } = useQuery(
-    [`/api/ManualRefund/GetBookingInfoForRefund?${searchQueryText}`],
+    [
+      `/api/ManualRefund/GetBookingInfoForRefund?ServiceId=${serviceId}&BookingOrRequestID=${bookingId}`
+    ],
     {
-      enabled: !!searchQueryText
+      enabled: !!serviceId && !!bookingId,
+      onError: ({ response }) => {
+        if (response.data.message) {
+          notifyError(response.data.message);
+        }
+      }
     }
   );
 
@@ -27,8 +36,9 @@ const ManualRefund = () => {
         <div className="card-header d-block pb-0">
           <h4 className="card-title">Manual Refund</h4>
           <BookingSearchForm
-            setSearchQueryText={setSearchQueryText}
-            disableActions={searchQueryText && isBookingDataLoading}
+            setServiceId={setServiceId}
+            setBookingId={setBookingId}
+            disableActions={bookingId && isBookingDataLoading}
           />
         </div>
         <div className="card-body">
@@ -41,7 +51,12 @@ const ManualRefund = () => {
           <h4 className="card-title">Manual Refund Details</h4>
         </div>
         <div className="card-body">
-          <ManualRefundSubmission bookingData={bookingData} />
+          <ManualRefundSubmission
+            serviceId={serviceId}
+            bookingOrRequestID={bookingId}
+            refetch={refetchBookingData}
+            disableActions={!bookingId || !bookingData?.id}
+          />
         </div>
       </div>
     </>

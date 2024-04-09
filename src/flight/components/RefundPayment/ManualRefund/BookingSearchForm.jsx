@@ -5,7 +5,11 @@ import SelectInputController from '../../../../common/components/FormComponents/
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
 import useValidatedForm from '../../../../common/hooks/useValidatedForm';
 
-const BookingSearchForm = ({ setSearchQueryText, disableActions = false }) => {
+const BookingSearchForm = ({
+  setBookingId,
+  setServiceId,
+  disableActions = false
+}) => {
   const schema = yup.object().shape({
     ServiceId: yup.string().required('This is required'),
     BookingOrRequestID: yup.string().required('This is required')
@@ -18,16 +22,13 @@ const BookingSearchForm = ({ setSearchQueryText, disableActions = false }) => {
 
   const handleFormReset = () => {
     reset();
-    setSearchQueryText('');
+    setServiceId('');
+    setBookingId('');
   };
 
   const handleFormSubmit = (data) => {
-    const searchQuery = Object.entries(data)
-      .filter((query = []) => Boolean(query[1]))
-      .map(([key, value]) => `${key}=${value}`)
-      .join('&');
-
-    setSearchQueryText(searchQuery);
+    setServiceId(data.ServiceId);
+    setBookingId(data.BookingOrRequestID);
   };
 
   return (
