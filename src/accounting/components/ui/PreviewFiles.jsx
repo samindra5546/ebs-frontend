@@ -1,0 +1,92 @@
+import React, { useState } from 'react'
+
+import styles from "./PreviewFiles.module.css";
+import CommonModal from '../common/CommonModal';
+
+export default function PreviewFiles({ files, setDeletedIds, deletedIds, hideDeleteBtn = false }) {
+  const [openModal, setOpenModal] = useState(false);
+  const [modalFileSrc, setModalFileSrc] = useState('')
+
+  const openModalHandler = (fileUrl) => {
+    setOpenModal(true);
+    setModalFileSrc(fileUrl);
+  };
+  const closeModalHandler = () => {
+    setOpenModal(false);
+    setModalFileSrc('');
+  };
+
+  const _files = files?.filter((file) => {
+    if ( deletedIds?.includes(file?.id)) {
+      return null;
+    } else {
+      return file
+    }
+  });
+
+  return (
+    (files?.length > 0) && <div className="d-flex mt-3 gap-3 overflow-auto" style={{ flexWrap: 'wrap' }}>
+      {_files?.length > 0
+        ? _files?.map((file) => (
+          <div
+            key={file?.id}
+            id="preview-img-container"
+            className='pdf-loading position-relative'
+          >
+            {file?.filePath?.endsWith('.pdf')
+              ? <embed
+                className={`${styles['file-preview-style']} img-fluid`}
+                src={`${file?.baseUrl}/${file?.filePath}`}
+                alt={file?.createdDate}
+                type="application/pdf"
+                onClick={() => openModalHandler(`${file?.baseUrl}/${file?.filePath}`)}
+              >
+              </embed>
+              : file?.filePath?.endsWith(".png" || ".gif" || ".jpeg" || ".jpg" || '.svg')
+              ? <img
+                className={`${styles['file-preview-style']} img-fluid`}
+                src={`${file?.baseUrl}/${file?.filePath}`}
+                alt={file?.createdDate}
+                onClick={() => openModalHandler(`${file?.baseUrl}/${file?.filePath}`)}
+              >
+              </img>
+              : <a className={`${styles['file-preview-style']} ${styles['xlc-bg']} img-fluid d-flex justify-content-center align-items-center text-center`} href={`${file?.baseUrl}/${file?.filePath}`}>
+                There is no preview available. <br />
+                Click To Download.
+                </a>}
+
+            <button
+              type='button'
+              className={`${styles['delete-btn']} position-absolute bg-white ${hideDeleteBtn ? 'd-none' : ''}`}
+              onClick={() => setDeletedIds(file?.id)}
+              >
+
+              <i
+                type={'button'}
+                className="material-icons material-icons--ad"
+              >close</i>
+            </button>
+          </div>
+        ))
+        : null}
+
+      {openModal && <CommonModal onClose={closeModalHandler}
+        show={openModal} size={'xl'}>
+        <div className={styles['modal-view']}>
+          <button
+            className={styles['close-btn']}
+            onClick={closeModalHandler}>
+            X
+          </button>
+
+          {/* image */}
+          <img
+            className={styles[`modal-img`]}
+            src={modalFileSrc}
+            alt={'img'}
+          />
+        </div>
+      </CommonModal>}
+    </div>
+  )
+}

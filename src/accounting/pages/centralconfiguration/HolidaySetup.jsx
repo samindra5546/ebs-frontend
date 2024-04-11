@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useState, startTransition } from 'react';
 import 'react-datepicker/dist/react-datepicker.css';
 
 // Inner Import
@@ -24,7 +24,7 @@ import useIsSearching from '../../hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import formatDate from '../../utils/formatDate';
 
-const { CONFIG_TITLE_TXT, HOLIDAY_TXT } = BREADCRUMB_TEXT.config;
+const { CONFIG_TITLE_TXT, HOLIDAY_TXT, HOLIDAY_LIST_TXT, HOLIDAY_CREATE_TXT } = BREADCRUMB_TEXT.config;
 
 const HolidaySetup = () => {
   // All Use State .......
@@ -107,7 +107,7 @@ const HolidaySetup = () => {
     downloadExcel(holidayexport, searchValues, fileName);
   };
   const handleAddBtn = () => {
-    setAddBtn(true);
+    startTransition(() => setAddBtn(true));
   };
   const handleCloseBtn = () => {
     setAddBtn(false);
@@ -179,7 +179,7 @@ const HolidaySetup = () => {
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={'Holiday List'}
+              title={addbtn ? HOLIDAY_CREATE_TXT : HOLIDAY_LIST_TXT}
               handleAdd={handleAddBtn}
               handleClose={handleCloseBtn}
               setSearchLayout={setSearchLayout}

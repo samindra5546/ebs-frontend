@@ -5,6 +5,28 @@ import ReactPagination from '../../../flight/components/SharedLayouts/ReactPagin
 import TableLoaderSkeleton from '../../../flight/components/SharedLayouts/TableLoaderSkeleton';
 import { scrollToTopOnAction } from '../../../utilities/helperUtils';
 import CommonTooltip from './CommonTooltip';
+import TableNoDataFound from './TableNoDataFound';
+
+function CActionButton({action, index, item}) {
+  return (<CommonTooltip text={action?.tooltip}>
+    <button
+      key={index}
+      onClick={() => {
+        action?.handler(item);
+        scrollToTopOnAction();
+      }}
+      className={` btn  shadow btn-xs sharp me-1 ${action?.bgColor}`}
+      style={{
+        backgroundColor: action?.bgColor
+      }} // Set the background color
+      disabled={
+        action?.disableHandler &&
+        action?.disableHandler(item)
+      }>
+      {action?.icon}
+    </button>
+  </CommonTooltip>)
+}
 
 const CommonTable = ({
   headings,
@@ -16,8 +38,16 @@ const CommonTable = ({
   page,
   setPage,
   disablePagination = false,
-  children
+  children,
+  isActionSticky = false,
+  checkPermission = false
 }) => {
+  const stickyCSS = {
+    position: 'sticky',
+    right: '0',
+    zIndex: '1'
+  };
+
   return (
     <Fragment>
       <Table
@@ -36,7 +66,13 @@ const CommonTable = ({
               </th>
             ))}
             {actionIcons && (
-              <th scope="col" className="text-center" style={{ width: '5%' }}>
+              <th
+                scope="col"
+                className="text-center sticky-col-right"
+                style={{
+                  width: '5%',
+                  ...(isActionSticky ? { ...stickyCSS } : {})
+                }}>
                 Action
               </th>
             )}
@@ -48,13 +84,7 @@ const CommonTable = ({
         ) : (
           <tbody>
             {data?.data?.length === 0 || data?.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={headings?.length + 1}
-                  className="text-center text-danger">
-                  No data found
-                </td>
-              </tr>
+              <TableNoDataFound colSpan={headings?.length + 2} />
             ) : (
               (data?.data || data)?.map((item, index) => (
                 <tr key={index}>
@@ -67,22 +97,31 @@ const CommonTable = ({
                     </td>
                   ))}
                   {actionIcons && (
-                    <td>
+                    <td
+                      className="sticky-col-right"
+                      style={{
+                        ...(isActionSticky
+                          ? { ...stickyCSS, backgroundColor: '#fff' }
+                          : {})
+                      }}>
                       <div className="d-flex gap-1 justify-content-center">
                         {actionIcons?.map((action, index) => (
-                          <CommonTooltip key={index} text={action.tooltip}>
-                            <button
-                              key={index}
-                              onClick={() => {
-                                action.handler(item);
-                                scrollToTopOnAction();
-                              }}
-                              className={` btn  shadow btn-xs sharp me-1 ${action.bgColor}`}
-                              style={{ backgroundColor: action.bgColor }} // Set the background color
-                            >
-                              {action?.icon}
-                            </button>
-                          </CommonTooltip>
+                          <Fragment key={index}>
+                            {checkPermission ? (action?.isShow && action?.isShow(item))
+                              ? <CActionButton
+                                action={action}
+                                index={index}
+                                item={item}
+                              /> : <button
+                                disabled
+                                className='btn btn-xs sharp me-1'
+                              />
+                              : <CActionButton
+                                action={action}
+                                index={index}
+                                item={item}
+                              />}
+                          </Fragment>
                         ))}
                       </div>
                     </td>
@@ -124,3 +163,4 @@ const CommonTable = ({
 };
 
 export default CommonTable;
+

@@ -3,6 +3,7 @@ import { AiOutlineClose, AiOutlineFilter } from 'react-icons/ai';
 import { MdAdd, MdDownload } from 'react-icons/md';
 import CommonTooltip from './CommonTooltip';
 import LoadingButton from './LoadingButton';
+import { BsListUl } from 'react-icons/bs';
 
 const CommonCardHeader = ({
   title,
@@ -16,7 +17,11 @@ const CommonCardHeader = ({
   disabledAdd,
   disabledFilter,
   handleExport,
-  excelIsLoading
+  excelIsLoading,
+  showCardBadge,
+  badgeContent,
+  showList = false,
+  showListAction,
 }) => {
   return (
     <div
@@ -29,11 +34,17 @@ const CommonCardHeader = ({
         borderColor: '#D3D3D3'
       }}>
       <div className="col-lg-4">
-        <h4 className="card-title">{title}</h4>
+        <h4 className="card-title">{title}
+        </h4>
       </div>
 
       <div className="col-lg-8 d-flex gap-4 justify-content-end">
         <div className="d-inline-flex  text-center gap-2">
+          {showCardBadge && <div className='badge border border-2 h-100'>
+            {badgeContent
+              && <span className='text-secondary text-end fs-5'>{badgeContent}</span>}
+          </div>}
+
           {enableExport && (
             <LoadingButton
               text="Download"
@@ -116,6 +127,19 @@ const CommonCardHeader = ({
               </CommonTooltip>
             )
           )}
+
+          {showList && <CommonTooltip text="List" placement="top">
+              <button
+                type="button"
+                className="btn btn-primary d-inline-flex text-center p-1"
+                onClick={() => showListAction && showListAction()}>
+                <BsListUl
+                  className="p-0 font-bold fs-3"
+                  size={26}
+                  color="#FFFFFF"
+                />
+              </button>
+            </CommonTooltip>}
         </div>
       </div>
     </div>

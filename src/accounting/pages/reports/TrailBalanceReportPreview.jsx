@@ -11,6 +11,8 @@ import CommonTooltip from '../../components/common/CommonTooltip';
 import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
+import TableNoDataFound from '../../components/common/TableNoDataFound';
+import TableDataLoader from '../../components/common/TableDataLoader';
 
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
@@ -32,7 +34,7 @@ const TrailBalanceReportPreview = () => {
   }
   const {
     data,
-    isLoading: ChartDataLoading,
+    isLoading: trialBalanceDataLoading,
     isError,
     error,
     refetch
@@ -147,7 +149,7 @@ const TrailBalanceReportPreview = () => {
                 exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
               }
               className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading}>
+              disabled={isLoading || trialBalanceDataLoading}>
               <BsFiletypePdf className="fs-3" />
             </button>
           </CommonTooltip>
@@ -156,11 +158,12 @@ const TrailBalanceReportPreview = () => {
             <button
               onClick={handleExportExcel}
               className={`btn btn-info shadow sharp me-1`}
-              disabled={isLoading}>
+              disabled={isLoading || trialBalanceDataLoading}>
               <SiMicrosoftexcel className="fs-3" />
             </button>
           </CommonTooltip>
         </div>
+
         <div
           // style={{ width: "210mm" }}
           ref={reportRef}
@@ -186,7 +189,9 @@ const TrailBalanceReportPreview = () => {
                 <th className="p-2 text-end">Cr. Amount</th>
               </tr>
             </thead>
+
             <tbody>
+              {trialBalanceDataLoading && <TableDataLoader/>}
               {renderRows(
                 queryParams?.accType === 'c'
                   ? filteredBySubGlList
@@ -195,11 +200,10 @@ const TrailBalanceReportPreview = () => {
               )}
               {data?.data?.chartofAccountTree &&
                 !data?.data?.chartofAccountTree.length && (
-                  <tr className="text-center text-danger">
-                    <td colSpan={3}>No Data Available</td>
-                  </tr>
+                  <TableNoDataFound/>
                 )}
-              <tr>
+              {!trialBalanceDataLoading &&  data?.data?.chartofAccountTree &&
+              (<tr>
                 <td className="text-end fw-bold" colSpan={1}>
                   Total Amount
                 </td>
@@ -209,7 +213,7 @@ const TrailBalanceReportPreview = () => {
                 <td className="p-2 text-end fw-bold">
                   {formatter.format(data?.data?.crAmmount ?? 0)}
                 </td>
-              </tr>
+              </tr>)}
             </tbody>
           </Table>
         </div>

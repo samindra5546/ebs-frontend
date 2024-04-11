@@ -99,17 +99,23 @@ export const API = {
 
   // Transaction
   AddTransaction: `${ApiPrefix}/Transaction/Add`,
+  create_voucher_attachment__url: `${ApiPrefix}/Transaction/AddVoucherAttachments`,
+  update_voucher_attachment__url: `${ApiPrefix}/Transaction/UpdateVoucherAttachments`,
   GetAllTransaction: `${ApiPrefix}/Transaction/GetAll?`,
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
   PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
   FinancialDateTransection: `${ApiPrefix}/FinancialYear/GetFinancialYearInfo`,
   GetPostedList: `${ApiPrefix}/Transaction/GetAllPostedVoucher?`,
   GetTransactionNo: `${ApiPrefix}/Transaction/GetVoucherByTransactionNo`,
+  get_dropdown_for_voucher_category: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
+  get_requisition_dropdown__url: `${ApiPrefix}/Requisition/GetDropDownForRequisition`,
+  // pre-posting
+  GET_PREPOSTING_TRANSACTION_BY_ID_API: `${ApiPrefix}/Transaction/GetPrePostingTransaction/`,
 
   //template of transaction
   DropDownListAccountingTemplate: `${ApiPrefix}/AccountingTemplate/DropdownForAccTemplate`,
   GetAccountingTemplateById: `${ApiPrefix}/AccountingTemplate/GetByAccTemplateId?`,
-  GetPrePostingTransactionById: `${ApiPrefix}/PrePostingTransaction/Get`, //update
+  GetPrePostingTransactionById: `${ApiPrefix}/Transaction/GetPrePostingTransaction`, //update
   AddAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Add`,
   UpdateAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Update`,
   AddVoucherReview: `${ApiPrefix}/Transaction/ReviewVoucher`,
@@ -152,5 +158,96 @@ export const API = {
   //Periodical Process
   GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get
   PostDayOpenClose: `${ApiPrefix}/ValidTransactionDate/DayOpenClose`,
-  GetAllOpenCloseDate: `${ApiPrefix}/ValidTransactionDate/GetAllTransactionDates`
+  GetAllOpenCloseDate: `${ApiPrefix}/ValidTransactionDate/GetAllTransactionDates`,
+  POST_PREPOSTING_YEAR_CLOSING_API: `${ApiPrefix}/Transaction/PrePostingForYearClosing`,
+
+  // ota integration
+  GET_ALL_MAPPING_API: `${ApiPrefix}/Mapping/GetAll?`, // get api for [common, supplier, chart-of-parent-account]
+  ADD_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/AddMap`, 
+  ADD_PARTICULAR_GL_CREATE_AND_MAP_API: `${ApiPrefix}/Mapping/Add`, 
+  DEL_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/Delete`, 
+  UPDATE_VOUCHER_PARTICULAR_GL_MAP_API: `${ApiPrefix}/Mapping/UpdateMap`,
+  ALL_INTEGRATED_DATA: `${ApiPrefix}/Mapping/GetIntegratedData`,
+
+  // common coa
+  COMMON_COA_MAP_EXPORT_API: `${ApiPrefix}/`, // get
+  // supplier coa
+  SUPPLIER_COA_MAP_EXPORT_API: `${ApiPrefix}/`, // get
+  // voucher wise particular map
+  GET_VOUCHER_WISE_PARTICULAR_MAP_API: `${ApiPrefix}/Mapping/GetAllVoucherTypeandParticularMap?`, // get
+  VOUCHER_WISE_PARTICULAR_MAP_EXPORT_API: `${ApiPrefix}/`, // get
+  // chart of parent account map
+  CHART_OF_PARENT_ACCOUNT_MAP_EXPORT_API: `${ApiPrefix}/`, // get
+  // map dropdowns
+  DROPDOWN_FOR_OPERATIONS_MAP_API: `${ApiPrefix}/Mapping/DropdownForOperations`,
+  DROPDOWN_FOR_VOUCHER_PARTICULARS_MAP_API: `${ApiPrefix}/Mapping/DropdownForVoucherParticulars`,
+  DROPDOWN_FOR_VOUCHER_TYPES_MAP_API: `${ApiPrefix}/Mapping/DropdownForVoucherTypes`,
+  GET_CPA_PARTICULAR_API: `${ApiPrefix}/Mapping/GetChartOfParentAccountAndParticular`,
+
+  //-------------------------------- cheque management --------------------------------
+
+  //Bank Info
+  ADD_BANK: `${ApiPrefix}/Bank/Add`,
+  BANK_LIST: `${ApiPrefix}/Bank/GetAll`,
+  UPDATE_BANK: `${ApiPrefix}/Bank/Update`,
+  DEL_BANK: `${ApiPrefix}/Bank/Delete`,
+  DROPDOWN_BANK: `${ApiPrefix}/Bank/DropdownForBank`,
+  EXCEL_BANK: `${ApiPrefix}/Bank/ExportExcel`,
+
+  //Bank Account
+  ADD_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Add`,
+  BANK_ACCOUNT_LIST: `${ApiPrefix}/BankAccount/GetAll`,
+  UPDATE_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Update`,
+  DEL_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Delete`,
+  DROPDOWN_ACCOUNT_TYPES: `${ApiPrefix}/BankAccount/DropdownForBankAccountTypes`,
+  DROPDOWN_ACCOUNT: `${ApiPrefix}/BankAccount/DropdownForBankAccount`,
+  EXCEL_ACCOUNT: `${ApiPrefix}/BankAccount/ExportExcel`,
+
+  //Bank Branch
+  ADD_BANK_BRANCH: `${ApiPrefix}/BankBranch/Add`,
+  BANK_BRANCH_LIST: `${ApiPrefix}/BankBranch/GetAll`,
+  UPDATE_BANK_BRANCH: `${ApiPrefix}/BankBranch/Update`,
+  DEL_BANK_BRANCH: `${ApiPrefix}/BankBranch/Delete`,
+  DROPDOWN_BANK_BRANCH: `${ApiPrefix}/BankBranch/DropdownForBankBranch`,
+  EXCEL_BRANCH: `${ApiPrefix}/BankBranch/ExportExcel`,
+
+  //Subsidiary GL
+  DROPDOWN_SUB_GL_CODE: `${ApiPrefix}/ChartofAccount/GetByGLCode`,
+
+  //Subsidiary GL
+  ADD_CHEQUE: `${ApiPrefix}/ChequeManagement/Add`,
+  UPDATE_CHEQUE: `${ApiPrefix}/ChequeManagement/Update`,
+  UPDATE_CHEQUE_STATUS: `${ApiPrefix}/ChequeManagement/StatusUpdate`,
+  CHEQUE_LIST: `${ApiPrefix}/ChequeManagement/GetAll`,
+  DROPDOWN_CHEQUE_STATUS: `${ApiPrefix}/ChequeManagement/DropdownForChequeStatus`,
+
+  //-------------------------------- OTA integration --------------------------------
+
+  //operation
+  ADD_OPERATION: `${ApiPrefix}/Operation/Add`,
+  OPERATION_LIST: `${ApiPrefix}/Operation/GetAll`,
+  UPDATE_OPERATION: `${ApiPrefix}/Operation/Update`,
+  DEL_OPERATION: `${ApiPrefix}/Operation/Delete`,
+  DROPDOWN_OPERATION: `${ApiPrefix}/Operation/DropdownForOperations`,
+
+  //Voucher Type
+  ADD_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/Add`,
+  VOUCHER_TYPE_LIST: `${ApiPrefix}/VoucherType/GetAll`,
+  UPDATE_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/Update`,
+  DEL_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/Delete`,
+  DROPDOWN_VOUCHER_TYPE: `${ApiPrefix}/VoucherType/DropdownForVoucherTypes`,
+
+  //Voucher Particular
+  ADD_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/Add`,
+  VOUCHER_PARTICULAR_LIST: `${ApiPrefix}/VoucherParticular/GetAll`,
+  UPDATE_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/Update`,
+  DEL_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/Delete`,
+  DROPDOWN_VOUCHER_PARTICULAR: `${ApiPrefix}/VoucherParticular/DropdownForVoucherParticular`,
+
+  //Voucher Type Particular Map
+  ADD_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Add`,
+  VOUCHER_TYPE_PARTICULAR_LIST: `${ApiPrefix}/VoucherTypeAndParticularMap/GetAll`,
+  UPDATE_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Update`,
+  DEL_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Delete`
 };
+
