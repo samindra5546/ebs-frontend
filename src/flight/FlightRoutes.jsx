@@ -1,7 +1,4 @@
 import { lazy } from '@loadable/component';
-import ManualRefund from './pages/AdminPanel/Refund/ManualRefund.jsx';
-import RefundDetails from './pages/AdminPanel/Refund/RefundDetails.jsx';
-import ToBeRefund from './pages/AdminPanel/Refund/ToBeRefund.jsx';
 
 /**
 Always convert imports to lazy imports
@@ -253,9 +250,17 @@ const GeneralConfiguration = lazy(
   () =>
     import('./pages/AdminPanel/GeneralConfiguration/GeneralConfiguration.jsx')
 );
-
 const PaymentSummaryReport = lazy(
   () => import('./pages/AdminPanel/Payment/PaymentSummaryReport.jsx')
+);
+const ManualRefund = lazy(
+  () => import('./pages/AdminPanel/Refund/ManualRefund.jsx')
+);
+const RefundDetails = lazy(
+  () => import('./pages/AdminPanel/Refund/RefundDetails.jsx')
+);
+const ToBeRefund = lazy(
+  () => import('./pages/AdminPanel/Refund/ToBeRefund.jsx')
 );
 //#endregion
 
