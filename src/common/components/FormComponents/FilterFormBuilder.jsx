@@ -18,9 +18,11 @@ const FilterFormBuilder = ({
     return;
   }
 
-  const { control, handleSubmit, reset, setValue } = useForm({
+  const { control, handleSubmit, reset, setValue, watch } = useForm({
     resolver: validationSchema ? yupResolver(validationSchema) : null
   });
+
+  console.log(watch('fromDate'));
 
   const { setPage } = useUrlPagination();
 

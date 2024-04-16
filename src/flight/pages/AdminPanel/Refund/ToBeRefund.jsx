@@ -42,28 +42,32 @@ const ToBeRefund = () => {
   ]);
 
   const toBeRefundSearchSchema = yup.object({
-    FromDate: yup
+    fromDate: yup
       .string()
-      .required('From date is required')
-      .test('minToday', 'From date can not greter than today', (value) => {
-        return moment(value).isSameOrBefore(moment(), 'day');
-      })
       .transform((value) =>
-        moment(value).utc().format('YYYY-MM-DDTHH:mm:ss').concat('Z')
+        value
+          ? moment(value).utc().format('YYYY-MM-DDTHH:mm:ss').concat('Z')
+          : ''
+      )
+      .required('From date is required')
+      .test('minToday', 'From date can not greter than today', (value) =>
+        value ? moment(value).isSameOrBefore(moment(), 'day') : true
       ),
-    ToDate: yup
+    toDate: yup
       .string()
+      .transform((value) =>
+        value
+          ? moment(value).utc().format('YYYY-MM-DDTHH:mm:ss').concat('Z')
+          : ''
+      )
       .required('To date is required')
       .test(
         'minFromDate',
-        'To date can not greter than from date',
-        (value, schema) => {
-          if (!schema?.parent?.fromDate) return true;
-          return moment(value).isSameOrAfter(moment(schema?.parent?.fromDate));
-        }
-      )
-      .transform((value) =>
-        moment(value).utc().format('YYYY-MM-DDTHH:mm:ss').concat('Z')
+        'To date can not be less than from date',
+        (value, schema) =>
+          !!value && !!schema?.parent?.fromDate
+            ? moment(value).isSameOrAfter(moment(schema?.parent?.fromDate))
+            : true
       ),
     PaymentDateSelection: yup
       .number()
@@ -78,12 +82,12 @@ const ToBeRefund = () => {
 
   const searchFields = [
     {
-      name: 'FromDate',
+      name: 'fromDate',
       required: true,
       controller: DatePickerController
     },
     {
-      name: 'ToDate',
+      name: 'toDate',
       required: true,
       controller: DatePickerController
     },
@@ -219,20 +223,22 @@ const ToBeRefund = () => {
         </div>
       </div>
 
-      <div className="card">
-        <div className="card-body">
-          <CustomTable
-            columns={tableColumns}
-            data={allToBeRefund?.data}
-            tableLoading={!!searchQueryFilter && isAllToBeRefundLoading}
-          />
+      {!!searchQueryFilter && (
+        <div className="card">
+          <div className="card-body">
+            <CustomTable
+              columns={tableColumns}
+              data={allToBeRefund?.data}
+              tableLoading={!!searchQueryFilter && isAllToBeRefundLoading}
+            />
 
-          <TablePagination
-            totalPages={allToBeRefund?.totalPages}
-            totalRecords={allToBeRefund?.totalRecords}
-          />
+            <TablePagination
+              totalPages={allToBeRefund?.totalPages}
+              totalRecords={allToBeRefund?.totalRecords}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 };
