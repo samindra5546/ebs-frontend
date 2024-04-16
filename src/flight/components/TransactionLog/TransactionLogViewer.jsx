@@ -38,8 +38,8 @@ const renderLogView = ({ data = '', logType = '', uploadTime = null }) => {
     case '.json':
       try {
         const parsedData = parseJsonData(data);
-        if (typeof parsedData?.data === 'string') {
-          parsedData['data'] = parseJsonData(parsedData?.data);
+        if (typeof parsedData['Data'] === 'string') {
+          parsedData['Data'] = parseJsonData(parsedData['Data']);
         }
         parsedData['ActualUploadTime'] = uploadTime;
         return <JsonView data={parsedData} />;
