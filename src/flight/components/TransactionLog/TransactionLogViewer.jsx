@@ -22,11 +22,17 @@ const renderLogView = ({ data = '', logType = '', uploadTime = null }) => {
   switch (logType) {
     case '.json':
       try {
-        const dataJson = JSON.parse(decodeURI(data));
-        dataJson['ActualUploadTime'] = uploadTime;
-        return <JsonView data={dataJson} />;
+        let parsedData;
+        try {
+          parsedData = JSON.parse(data);
+        } catch (_) {
+          parsedData = JSON.parse(decodeURI(data));
+        }
+
+        parsedData['ActualUploadTime'] = uploadTime;
+        return <JsonView data={parsedData} />;
       } catch (_) {
-        return decodeURI(data);
+        return data;
       }
 
     case '.xml':
