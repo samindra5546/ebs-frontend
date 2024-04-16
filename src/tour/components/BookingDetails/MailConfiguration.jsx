@@ -15,10 +15,7 @@ const schemaMail = yup.object().shape({
 });
 
 const MailConfiguration = ({ mailData, invoice }) => {
-  console.log(
-    '🚀 ~ file: MailConfiguration.jsx:15 ~ MailConfiguration ~ invoice:',
-    invoice
-  );
+
   const {
     register,
     control,
