@@ -1,3 +1,4 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
@@ -5,16 +6,24 @@ import useUrlPagination from '../../hooks/useUrlPagination';
 import TextInputController from './TextInputController';
 
 const FilterFormBuilder = ({
-  searchFields = [],
   show = false,
+  searchFields = [],
   setQueryFilters = () => {},
-  defaultValues = {}
+  defaultValues = {},
+  filterButtonText = 'Filter',
+  disableButtons = false,
+  validationSchema = null
 }) => {
   if (!searchFields?.length) {
     return;
   }
 
-  const { control, handleSubmit, reset, setValue } = useForm();
+  const { control, handleSubmit, reset, setValue, watch } = useForm({
+    resolver: validationSchema ? yupResolver(validationSchema) : null
+  });
+
+  console.log(watch('fromDate'));
+
   const { setPage } = useUrlPagination();
 
   const onFormSubmit = (data) => {
@@ -28,7 +37,7 @@ const FilterFormBuilder = ({
   };
 
   const onFormReset = () => {
-    reset();
+    reset(defaultValues);
     setQueryFilters('');
   };
 
@@ -41,7 +50,7 @@ const FilterFormBuilder = ({
   }, []);
 
   useEffect(() => {
-    !show && reset();
+    !show && onFormReset();
   }, [show]);
 
   return (
@@ -54,6 +63,7 @@ const FilterFormBuilder = ({
               ({
                 name = '',
                 label = '',
+                required = false,
                 controller: InputController = TextInputController,
                 inputProps = {}
               }) => (
@@ -61,6 +71,11 @@ const FilterFormBuilder = ({
                   <div>
                     <label className="fs-5" htmlFor={`input-${name}`}>
                       {`${label || convertToTitleCase(name)}:`}
+                      {required ? (
+                        <span className="text-danger ms-1">*</span>
+                      ) : (
+                        ''
+                      )}
                     </label>
                   </div>
                   <div>
@@ -79,12 +94,12 @@ const FilterFormBuilder = ({
             <button
               type="submit"
               className="btn btn-primary px-3"
-              //   disabled={isLoading}
-            >
-              Filter
+              disabled={disableButtons}>
+              {filterButtonText}
             </button>
             <button
               type="button"
+              disabled={disableButtons}
               onClick={onFormReset}
               className="btn btn-danger ms-2 px-3">
               Reset
@@ -97,4 +112,3 @@ const FilterFormBuilder = ({
 };
 
 export default FilterFormBuilder;
-
