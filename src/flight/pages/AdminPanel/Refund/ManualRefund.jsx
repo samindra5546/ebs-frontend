@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import BookingInfoTable from '../../../components/RefundPayment/ManualRefund/BookingInfoTable';
 import BookingSearchForm from '../../../components/RefundPayment/ManualRefund/BookingSearchForm';
 import ManualRefundSubmission from '../../../components/RefundPayment/ManualRefund/ManualRefundSubmission';
@@ -7,8 +8,12 @@ import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { notifyError } from '../../../components/SharedLayouts/Toaster';
 
 const ManualRefund = () => {
-  const [serviceId, setServiceId] = useState('');
-  const [bookingId, setBookingId] = useState('');
+  const [searchParam] = useSearchParams();
+  const serviceIdFromUrl = searchParam.get('serviceId') || '';
+  const requestIdFromUrl = searchParam.get('requestId') || '';
+
+  const [serviceId, setServiceId] = useState(serviceIdFromUrl);
+  const [bookingId, setBookingId] = useState(requestIdFromUrl);
 
   const {
     data: { data: bookingData = {} } = {},

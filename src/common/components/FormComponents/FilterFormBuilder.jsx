@@ -1,3 +1,4 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { convertToTitleCase } from '../../../utilities/helperUtils';
@@ -10,13 +11,17 @@ const FilterFormBuilder = ({
   setQueryFilters = () => {},
   defaultValues = {},
   filterButtonText = 'Filter',
-  disableButtons = false
+  disableButtons = false,
+  validationSchema = null
 }) => {
   if (!searchFields?.length) {
     return;
   }
 
-  const { control, handleSubmit, reset, setValue } = useForm();
+  const { control, handleSubmit, reset, setValue } = useForm({
+    resolver: validationSchema ? yupResolver(validationSchema) : null
+  });
+
   const { setPage } = useUrlPagination();
 
   const onFormSubmit = (data) => {
@@ -30,7 +35,7 @@ const FilterFormBuilder = ({
   };
 
   const onFormReset = () => {
-    reset();
+    reset(defaultValues);
     setQueryFilters('');
   };
 
@@ -43,7 +48,7 @@ const FilterFormBuilder = ({
   }, []);
 
   useEffect(() => {
-    !show && reset();
+    !show && onFormReset();
   }, [show]);
 
   return (
@@ -56,6 +61,7 @@ const FilterFormBuilder = ({
               ({
                 name = '',
                 label = '',
+                required = false,
                 controller: InputController = TextInputController,
                 inputProps = {}
               }) => (
@@ -63,6 +69,11 @@ const FilterFormBuilder = ({
                   <div>
                     <label className="fs-5" htmlFor={`input-${name}`}>
                       {`${label || convertToTitleCase(name)}:`}
+                      {required ? (
+                        <span className="text-danger ms-1">*</span>
+                      ) : (
+                        ''
+                      )}
                     </label>
                   </div>
                   <div>

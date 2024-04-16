@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import * as yup from 'yup';
 import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
 import TextInputController from '../../../../common/components/FormComponents/TextInputController';
@@ -10,12 +11,19 @@ const BookingSearchForm = ({
   setServiceId,
   disableActions = false
 }) => {
+  const [searchParam] = useSearchParams();
+  const serviceIdFromUrl = searchParam.get('serviceId') || '';
+  const requestIdFromUrl = searchParam.get('requestId') || '';
+
   const schema = yup.object().shape({
     ServiceId: yup.string().required('This is required'),
     BookingOrRequestID: yup.string().required('This is required')
   });
 
-  const { control, handleSubmit, reset } = useValidatedForm(schema);
+  const { control, handleSubmit, reset } = useValidatedForm(schema, {
+    ServiceId: serviceIdFromUrl,
+    BookingOrRequestID: requestIdFromUrl
+  });
   const { data: { data: serviceData = [] } = {} } = useQuery([
     '/api/PaymentReceive/GetDropdownForService'
   ]);
