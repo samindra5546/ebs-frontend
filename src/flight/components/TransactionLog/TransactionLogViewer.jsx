@@ -18,17 +18,29 @@ const getBgColorClass = (logName) => {
   }
 };
 
+const parseJsonData = (data) => {
+  let parsedData;
+  try {
+    try {
+      parsedData = JSON.parse(data);
+    } catch (_) {
+      parsedData = JSON.parse(decodeURI(data));
+    }
+  } catch (_) {
+    parsedData = data;
+  }
+
+  return parsedData;
+};
+
 const renderLogView = ({ data = '', logType = '', uploadTime = null }) => {
   switch (logType) {
     case '.json':
       try {
-        let parsedData;
-        try {
-          parsedData = JSON.parse(data);
-        } catch (_) {
-          parsedData = JSON.parse(decodeURI(data));
+        const parsedData = parseJsonData(data);
+        if (typeof parsedData?.data === 'string') {
+          parsedData['data'] = parseJsonData(parsedData?.data);
         }
-
         parsedData['ActualUploadTime'] = uploadTime;
         return <JsonView data={parsedData} />;
       } catch (_) {
