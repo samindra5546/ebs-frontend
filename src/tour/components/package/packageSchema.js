@@ -68,6 +68,7 @@ export const packageStepOneSchema = yup
     noOfDays: yup
       .number()
       .nullable()
+      .transform((val, orig) => (orig == '' ? 0 : val))
       .when('packageMode', {
         is: (v) => v == 'NIGHT_STAY',
         then: (schema) =>

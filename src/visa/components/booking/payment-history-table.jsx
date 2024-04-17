@@ -15,12 +15,16 @@ export const VisaBookingPaymentHistoryTable = ({
   const paymentHistoryActionFn = (row) => {
     return (
       <div className="text-end">
-        {row.row.index == 0 && (
+        {row.row.index == 0 && !row?.row?.original?.paymentAmount && (
           <button
-          className="btn btn-info shadow btn-xs sharp me-1"
-          type="button"
-          onClick={() => {
-              setClaimData(prevState => ({...prevState, id: row.getValue(), amount: row.row.getValue("claimAmount")}));
+            className="btn btn-info shadow btn-xs sharp me-1"
+            type="button"
+            onClick={() => {
+              setClaimData((prevState) => ({
+                ...prevState,
+                id: row.getValue(),
+                amount: row.row.getValue('claimAmount')
+              }));
             }}>
             <i className="fas fa-pen"></i>
           </button>
