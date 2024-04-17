@@ -18,7 +18,7 @@ import useFlightCreate from '../../../hooks/useFlightCreate';
 const ManualRefundSubmission = ({
   serviceId = '',
   bookingOrRequestID = '',
-  refetch,
+  successCallback,
   disableActions = false,
   maxRefundAmount = 0
 }) => {
@@ -28,7 +28,7 @@ const ManualRefundSubmission = ({
   } = useFlightCreate({
     endpoint: '/api/ManualRefund/ManualRefundAdd',
     onSuccess: () => {
-      refetch();
+      successCallback();
       reset();
     }
   });
