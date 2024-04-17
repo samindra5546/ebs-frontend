@@ -24,6 +24,7 @@ const GeneralPolicy = () => {
         .transform((val, orig) => (orig == '' ? undefined : val)),
       priceRange1: yup
         .number()
+        .required("Price Range 1 is required")
         .typeError('Must be a number')
         .min(0, 'Cannot be less than 0')
         .max(1000000000, 'Cannot be greater than 1000000000')
@@ -37,6 +38,7 @@ const GeneralPolicy = () => {
         ),
       priceRange2: yup
         .number()
+        .required("Price Range 2 is required")
         .typeError('Must be a number')
         .min(0, 'Cannot be less than 0')
         .max(1000000000, 'Cannot be greater than 1000000000')
@@ -51,6 +53,7 @@ const GeneralPolicy = () => {
         ),
       priceRange3: yup
         .number()
+        .required("Price Range 3 is required")
         .typeError('Must be a number')
         .min(0, 'Cannot be less than 0')
         .max(1000000000, 'Cannot be greater than 1000000000')
@@ -181,14 +184,15 @@ const GeneralPolicy = () => {
                         <td>
                           <label
                             htmlFor="defaultMarkup"
-                            className="m-0 p-0 d-flex align-items-center gap-3">
+                            className="m-0 p-0 d-flex align-items-center">
+                            <span className="text-danger pe-1">*</span>
                             Default Markup :
                             <Controller
                               control={control}
                               name="markupType"
                               render={({ field }) => {
                                 return (
-                                  <div className="d-flex flex-column flex-md-row gap-2">
+                                  <div className="d-flex flex-column flex-md-row gap-3 ms-3">
                                     <div className="d-flex gap-2 align-items-center">
                                       <input
                                         type="radio"
@@ -287,7 +291,7 @@ const GeneralPolicy = () => {
                       </tr>
                       <tr>
                         <td>2</td>
-                        <td>Price Range 1 For Package Filtering</td>
+                        <td><span className="text-danger pe-1">*</span>Price Range 1 For Package Filtering</td>
                         <td>
                           <div className="form-group row">
                             <div className="col-lg-6">
@@ -313,7 +317,7 @@ const GeneralPolicy = () => {
                       </tr>
                       <tr>
                         <td>3</td>
-                        <td>Price Range 2 For Package Filtering</td>
+                        <td><span className="text-danger pe-1">*</span>Price Range 2 For Package Filtering</td>
                         <td>
                           <div className="form-group row">
                             <div className="col-lg-6">
@@ -339,7 +343,7 @@ const GeneralPolicy = () => {
                       </tr>
                       <tr>
                         <td>4</td>
-                        <td>Price Range 3 For Package Filtering</td>
+                        <td><span className="text-danger pe-1">*</span>Price Range 3 For Package Filtering </td>
                         <td>
                           <div className="form-group row">
                             <div className="col-lg-6">
