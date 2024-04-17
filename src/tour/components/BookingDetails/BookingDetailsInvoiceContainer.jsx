@@ -6,8 +6,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useReactToPrint } from 'react-to-print';
 import BookingDetailsInvoiceCopy from './BookingDetailsComponents/BookingDetailsInvoiceCopy';
-import MailConfiguration from './MailConfiguration';
-import { useGetQuery } from '../../../shared/api/Mutations';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
+import MailConfiguration from '../../../shared/components/MailConfiguration';
 
 const BookingInvoiceModal = ({
   rowId = null,
@@ -61,6 +61,11 @@ const BookingInvoiceModal = ({
     setSelectedComponent(component);
   };
 
+  const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
+    onSuccess: () => {
+      handleClose();
+    }
+  });
   return (
     <div>
       <Modal show={show} onHide={handleClose} centered size="xl">
@@ -113,7 +118,11 @@ const BookingInvoiceModal = ({
             <div>
               {selectedComponent === 'emailConfig' && (
                 <>
-                  <MailConfiguration mailData={mailData} invoice={invoice} />
+                  <MailConfiguration
+                    mailData={mailData}
+                    invoice={invoice}
+                    onSubmit={sendMailMutate}
+                  />
                   {!!bookingData && (
                     <div style={{ display: 'none' }}>
                       <BookingDetailsInvoiceCopy
