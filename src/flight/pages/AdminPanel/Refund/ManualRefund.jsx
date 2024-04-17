@@ -61,6 +61,7 @@ const ManualRefund = () => {
             bookingOrRequestID={bookingId}
             refetch={refetchBookingData}
             disableActions={!bookingId || !bookingData?.id}
+            maxRefundAmount={bookingData?.totalPaidAmount}
           />
         </div>
       </div>

@@ -19,7 +19,8 @@ const ManualRefundSubmission = ({
   serviceId = '',
   bookingOrRequestID = '',
   refetch,
-  disableActions = false
+  disableActions = false,
+  maxRefundAmount = 0
 }) => {
   const {
     mutate: manualRefundDetailsMutate,
@@ -52,9 +53,17 @@ const ManualRefundSubmission = ({
     refundAmount: yup
       .string()
       .required('The field cannot be left blank.')
-      .matches(
-        /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/,
-        'Min 1 digit, Max 16 digits, after Decimal point 2 digits.'
+      .test(
+        'validRefundAmount',
+        `Min value 1, Max value ${maxRefundAmount}, Min 1 digit, Max 16 digits, after Decimal point 2 digits.`,
+        (value) => {
+          const numberValue = parseFloat(value);
+          return (
+            /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/.test(value) &&
+            numberValue > 0 &&
+            numberValue <= maxRefundAmount
+          );
+        }
       ),
     refundReason: yup.string().required('The field cannot be left blank.'),
     refundDate: validateDate().required('This is required')
