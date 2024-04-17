@@ -218,7 +218,7 @@ export const CustomCheckbox = ({ name, control, text, ...props }) => {
         <Form.Check
           className="fw-none"
           label={text}
-          checked={value}
+          checked={value || false}
           style={{ fontSize: 16, fontWeight: 'normal', marginBottom: 0 }}
           {...props}
           {...rest}
