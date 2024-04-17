@@ -5,7 +5,7 @@ import Swal from 'sweetalert2';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
 import { PACKAGE_BOOKING } from '../../constants/constants';
-import MailConfig from '../common/mail-config.component';
+import CustomMailModal from '../common/CustomMailModal';
 import * as yup from 'yup';
 import { Button } from 'react-bootstrap';
 import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
@@ -34,7 +34,7 @@ const BookedPackageListComponent = () => {
   const columnHelper = createColumnHelper();
 
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
-  const [showModal, setShowModal] = useState(false);
+  const [showMailModal, setShowMailModal] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [bookingId, setBookingId] = useState('');
   const [email, setEmail] = useState('');
@@ -365,6 +365,7 @@ const BookedPackageListComponent = () => {
   const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
     onSuccess: () => {
       setShouldGetCancellationEmail(false);
+      setShowCancellationMailModal(false);
     }
   });
 
@@ -405,7 +406,7 @@ const BookedPackageListComponent = () => {
   };
 
   const handleClick = (id, email) => {
-    setShowModal((state) => !state);
+    setShowMailModal((state) => !state);
     setBookingId(id);
     setEmail(email);
   };
@@ -657,17 +658,17 @@ const BookedPackageListComponent = () => {
         />
       </div>
 
-      {!!showModal && (
+      {!!showMailModal && (
         <BookingInvoiceModal
           bookingId={bookingId}
           email={email}
-          setShow={setShowModal}
-          show={showModal}
+          setShow={setShowMailModal}
+          show={showMailModal}
         />
       )}
 
       {showCancellationMailModal && (
-        <MailConfig
+        <CustomMailModal
           mailData={mailData}
           showModal={showCancellationMailModal}
           // setShowModal={setShowCancellationMailModal}

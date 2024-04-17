@@ -8,7 +8,7 @@ import {
 import { visaBookingDateFormatter } from '../../visa-utils/dateFormatter';
 import { Fragment, useState } from 'react';
 import Swal from 'sweetalert2';
-import MailConfig from '../../../tour/components/common/mail-config.component';
+import CustomMailModal from '../../../tour/components/common/CustomMailModal';
 import { cancelConfirmation } from '../../../tour/tour-utils/swal';
 import {
   CancelAction,
@@ -85,7 +85,7 @@ const VisaBookingActionColumn = (props) => {
         />
       </div>
       {showCancellationMailModal && (
-        <MailConfig
+        <CustomMailModal
           mailData={mailData}
           showModal={showCancellationMailModal}
           // setShowModal={setShowCancellationMailModal}
@@ -163,4 +163,3 @@ export const VisaBookingListColumns = [
     cell: VisaBookingActionColumn
   })
 ];
-

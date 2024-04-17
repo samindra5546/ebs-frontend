@@ -4,15 +4,14 @@ import CreatableSelect from 'react-select/creatable';
 import * as yup from 'yup';
 import { RichEditor } from '../hook-form-components';
 import useHookForm from '../hooks/useHookForm';
-import CustomModal from './CustomModal';
 
 const mailSchema = yup.object().shape({
-  toEmail: yup
+  toMailAddress: yup
     .array()
     .min(1, 'At least one receiver email address is required'),
-  ccEmail: yup.array().min(1, 'At least one CC email address is required'),
+  ccMail: yup.array().min(1, 'At least one CC email address is required'),
   subject: yup.string().required('Subject is required'),
-  body: yup.string().required('Body is required')
+  mailBody: yup.string().required('Body is required')
 });
 
 const MailConfiguration = ({
@@ -22,33 +21,35 @@ const MailConfiguration = ({
   onSubmit = () => {},
   onClose = () => {}
 }) => {
-  const { control, handleSubmit, setValue } = useHookForm({
+  const { control, handleSubmit, setValue, formState } = useHookForm({
     defaultValues: {
-      toEmail: [],
-      ccEmail: [],
+      toMailAddress: [],
+      ccMail: [],
       subject: '',
-      body: ''
+      mailBody: ''
     },
     schema: mailSchema
   });
 
+ 
+
   const setFormValues = (data) => {
-    let body;
+    let mailBody;
     if (data?.remarks?.length > 0 && data?.remarks?.length <= 300) {
-      body = data?.body?.replace('[Remarks]', data?.remarks);
+      mailBody = data?.body?.replace('[Remarks]', data?.remarks);
     } else {
-      body = data?.body?.replace('[Remarks]', '');
+      mailBody = data?.body?.replace('[Remarks]', '');
     }
     setValue(
-      'toEmail',
+      'toMailAddress',
       data?.toEmail?.map((mail) => ({ value: mail, label: mail }))
     );
     setValue(
-      'ccEmail',
+      'ccMail',
       data?.ccEmail?.map((mail) => ({ value: mail, label: mail }))
     );
     setValue('subject', data?.subject);
-    setValue('body', body);
+    setValue('mailBody', mailBody);
   };
 
   useEffect(() => {
@@ -57,14 +58,15 @@ const MailConfiguration = ({
   }, [mailData]);
 
   const handleEmailSend = (data) => {
-    const formData = new FormData();
-    const toMail = data?.toEmail?.map((m) => m.value).join();
-    const ccEmail = data?.ccEmail?.map((m) => m.value).join();
 
-    formData.append('toEmail', toMail);
-    formData.append('ccEmail', ccEmail);
+    const formData = new FormData();
+    const toMail = data?.toMailAddress?.map((m) => m.value).join();
+    const ccMail = data?.ccMail?.map((m) => m.value).join();
+
+    formData.append('toMailAddress', toMail);
+    formData.append('ccMail', ccMail);
     formData.append('subject', data.subject);
-    formData.append('body', data.body);
+    formData.append('mailBody', data.mailBody);
 
     if (invoice) {
       formData.append(
@@ -82,7 +84,7 @@ const MailConfiguration = ({
       formData.append('attachmentList', data.file);
     }
 
-    // viSendMailMutate(formData);
+    // this callback will trigger API call to backend
     onSubmit(formData);
   };
 
@@ -93,7 +95,7 @@ const MailConfiguration = ({
           <div className="col-xl-12">
             <Controller
               control={control}
-              name="toEmail"
+              name="toMailAddress"
               defaultValue={[]}
               render={({ field, fieldState: { error } }) => {
                 return (
@@ -121,7 +123,7 @@ const MailConfiguration = ({
 
             <Controller
               control={control}
-              name="ccEmail"
+              name="ccMail"
               defaultValue={[]}
               render={({ field, fieldState: { error } }) => {
                 return (
@@ -178,7 +180,7 @@ const MailConfiguration = ({
 
             <Controller
               control={control}
-              name="body"
+              name="mailBody"
               defaultValue="<p></p>"
               render={({
                 field: { value, onChange },
