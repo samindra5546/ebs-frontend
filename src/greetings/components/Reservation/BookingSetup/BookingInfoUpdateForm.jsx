@@ -56,7 +56,7 @@ const BookingInfoUpdateForm = ({
         .required('The field cannot be left blank.')
         .min(1, 'Cannot be less than or equal to 0')
         .max(
-          9999999999999999n,
+          10000000000000000n,
           'Total Supplier Cost can not more than 16 digit'
         ),
       totalSellingPrice: yup
@@ -68,7 +68,7 @@ const BookingInfoUpdateForm = ({
           'Cannot be less than total supplier cost'
         )
         .max(
-          9999999999999999n,
+          10000000000000000n,
           'Total Selling Pricecan not more than 16 digit'
         ),
       totalDiscount: yup
