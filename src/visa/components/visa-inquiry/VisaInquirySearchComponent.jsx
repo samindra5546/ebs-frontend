@@ -1,19 +1,19 @@
+import React, { useState } from 'react';
 import { Button, Modal } from 'react-bootstrap';
 import { IoIosCloseCircleOutline } from 'react-icons/io';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import {
+  CustomAdvanceSelect,
+  CustomDatePicker
+} from '../../../shared/hook-form-components';
 import FormLabel from '../../../tour/components/common/FormLabel';
 import { CustomSelect } from '../../../tour/components/hook-form-components';
-import React from 'react';
-import {
-  InquiryStatuses,
-  VisaInquiryStatuses
-} from '../../../tour/components/tour-inquiry/InquiryStatuses';
-import { CustomDatePicker } from '../../../shared/hook-form-components';
+import { VisaInquiryStatuses } from '../../../tour/components/tour-inquiry/InquiryStatuses';
 
 export const VisaInquirySearchComponent = ({
   isModalOpen = false,
   setIsModalOpen,
   setSearchState,
-  inquiryNumbers = [],
   contactNames = [],
   modes = [],
   countries = [],
@@ -31,6 +31,23 @@ export const VisaInquirySearchComponent = ({
       };
     });
   };
+
+  const [inquirySearch, setInquirySearch] = useState('');
+
+  const { data: inquiryNumbers } = useGetQuery(
+    ['inquiry-search-getall', inquirySearch],
+    '/visaInquiries/inquiryNumbers/DropDown',
+    {
+      enabled: isModalOpen,
+      select: (inquiries) =>
+        inquiries?.map((inquiry) => ({
+          ...inquiry,
+          label: inquiry?.inquiryNumber,
+          value: inquiry?.inquiryNumber
+        }))
+    },
+    { ...(inquirySearch && { inquiryNumber: inquirySearch }) }
+  );
 
   return (
     <Modal
@@ -56,7 +73,7 @@ export const VisaInquirySearchComponent = ({
         <Modal.Body>
           <div className="row g-4">
             <div className="col-lg-6">
-              <CustomSelect
+              {/* <CustomSelect
                 control={control}
                 name="inquiryNumber"
                 label="Request ID"
@@ -71,6 +88,21 @@ export const VisaInquirySearchComponent = ({
                   getOptionValue: (option) => option?.inquiryNumber,
                   isClearable: true
                 }}
+              /> */}
+
+              <CustomAdvanceSelect
+                isCreatable
+                isMultiSelect
+                control={control}
+                name="inquiryNumber"
+                label="Request ID"
+                options={inquiryNumbers}
+                inlineLabel={false}
+                isClearable={true}
+                onCreateOption={(searchTerm) => setInquirySearch(searchTerm)}
+                onMenuClose={() => setInquirySearch('')}
+                closeMenuOnSelect={false}
+                formatCreateLabel={(value) => `Search For: ${value}`}
               />
             </div>
             <div className="col-lg-6">
@@ -185,3 +217,4 @@ export const VisaInquirySearchComponent = ({
     </Modal>
   );
 };
+
