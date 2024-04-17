@@ -11,6 +11,7 @@ const MyJoditEditor = ({ control, value = '', name }) => {
       render={({ field }) => (
         <JoditEditor
           config={{
+            removeButtons : ['fullsize'],
             minHeight: 200,
             uploader: {
               insertImageAsBase64URI: true
