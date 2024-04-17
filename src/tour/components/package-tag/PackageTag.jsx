@@ -38,9 +38,9 @@ export const PackageTag = () => {
     usePostMutation('/packageTags', {
       onSuccess: (response) => {
         refetch();
-        setPackageTagId(response?.data?.id);
-        setSinglePackageTag(response?.data);
-        setFormValues(response?.data);
+        setPackageTagId(response?.data?.data?.id);
+        setSinglePackageTag(response?.data?.data);
+        setFormValues(response?.data?.data);
       }
     });
 
@@ -49,9 +49,9 @@ export const PackageTag = () => {
     usePutMutation('/packageTags', {
       onSuccess: (response) => {
         refetch();
-        setPackageTagId(response?.data?.id);
-        setSinglePackageTag(response?.data);
-        setFormValues(response?.data);
+        setPackageTagId(response?.data?.data?.id);
+        setSinglePackageTag(response?.data?.data);
+        setFormValues(response?.data?.data);
       }
     });
 
