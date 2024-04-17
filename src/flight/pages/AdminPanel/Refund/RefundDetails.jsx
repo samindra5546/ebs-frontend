@@ -121,12 +121,7 @@ const RefundDetails = () => {
     },
     {
       field: 'bookingdate',
-      headerName: 'Booking Date/Invoice Date',
-      renderCell: ({ value }) => prettyDateTime(value, true)
-    },
-    {
-      field: 'requestdate',
-      headerName: 'Request Date',
+      headerName: 'Booking Date',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
@@ -134,51 +129,46 @@ const RefundDetails = () => {
       headerName: 'Service Name'
     },
     {
-      field: 'serviceshortdescription',
-      headerName: 'Service Short Description'
-    },
-    {
-      field: 'bookingcanceldate',
-      headerName: 'Booking Cancel Date',
+      field: 'cancellationdate',
+      headerName: 'Cancel Date',
       renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'numberoftravelars',
-      headerName: 'Traverlers Number',
-      bodyClasses: 'text-center'
-    },
-    {
       field: 'customername',
-      headerName: 'Booking Customer Name'
+      headerName: 'Customer Name'
     },
     {
       field: 'phone',
       headerName: 'Contact Info'
     },
     {
-      field: 'totalserviceamount',
-      headerName: 'Total Service Amount'
+      field: 'refunddate',
+      headerName: 'Refund Date',
+      renderCell: ({ value }) => prettyDateTime(value, true)
     },
     {
-      field: 'totalpaidamount',
-      headerName: 'Total Paid Amount'
+      field: 'paymentmethodname',
+      headerName: 'Refund Method'
     },
     {
-      field: 'totaldueamount',
-      headerName: 'Total Due Amount'
+      field: 'refundamount',
+      headerName: 'Refund Amount'
+    },
+    {
+      field: 'refundreason',
+      headerName: 'Refund Reason'
     },
     {
       field: 'action',
-      headerName: 'Action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
       renderCell: () => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <button
-              className="btn btn-danger shadow btn-xs sharp"
-              title="Refund">
-              <i className="fas fa-money-bill-wave"></i>
+              className="btn btn-warning shadow btn-xs sharp"
+              title="Send Email">
+              <i className="fas fa-envelope"></i>
             </button>
           </div>
         );
