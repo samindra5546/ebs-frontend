@@ -33,10 +33,6 @@ const ToBeRefund = () => {
     '/api/ManualRefund/GetDropdownForService'
   ]);
 
-  const { data: { data: paymentMethodOptions = [] } = {} } = useQuery([
-    '/api/PaymentMethod/DropdownForPaymentMethods'
-  ]);
-
   const { data: { data: paymentDateSelectionOptions = [] } = {} } = useQuery([
     '/api/PaymentReceive/GetPaymentDateSelection'
   ]);
@@ -111,14 +107,6 @@ const ToBeRefund = () => {
     },
     {
       name: 'BookingOrRequestID'
-    },
-    {
-      label: 'Payment Method',
-      name: 'PaymentMethodId',
-      controller: SelectInputController,
-      inputProps: {
-        options: paymentMethodOptions
-      }
     }
   ];
 
