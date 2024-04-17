@@ -6,7 +6,7 @@ import Swal from 'sweetalert2';
 import { exportPdfToBase64Async } from '../../../../../utilities/exportPdfUtils';
 import flightAPI from '../../../../helpers/flightAPI';
 import mutationToaster from '../../../../helpers/mutationToaster';
-import TicketCopy from '../../../Common/ReportTemplates/Tickets/TicketCopy';
+import EticketCopyTemplate from '../../Shared/InvoiceTemplates/EticketCopyTemplate';
 import DownloadETicket from './Popups/DownloadETicket';
 import EditETicket from './Popups/EditETicket';
 import SendETicketEmail from './Popups/SendETicketEmail';
@@ -196,7 +196,7 @@ const InvoiceRegistryActions = ({
   );
 
   const ticketInvoice = useMemo(
-    () => <TicketCopy ref={printRef} ticketData={ticketData} />,
+    () => <EticketCopyTemplate ref={printRef} ticketData={ticketData} />,
     [ticketData]
   );
 
