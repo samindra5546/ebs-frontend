@@ -33,10 +33,6 @@ const ToBeRefund = () => {
     '/api/ManualRefund/GetDropdownForService'
   ]);
 
-  const { data: { data: paymentMethodOptions = [] } = {} } = useQuery([
-    '/api/PaymentMethod/DropdownForPaymentMethods'
-  ]);
-
   const { data: { data: paymentDateSelectionOptions = [] } = {} } = useQuery([
     '/api/PaymentReceive/GetPaymentDateSelection'
   ]);
@@ -77,7 +73,8 @@ const ToBeRefund = () => {
 
   const defaultValues = {
     fromDate: moment().format('YYYY-MM-DDT00:00:00').concat('Z'),
-    toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z')
+    toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z'),
+    PaymentDateSelection: 1
   };
 
   const searchFields = [
@@ -110,14 +107,6 @@ const ToBeRefund = () => {
     },
     {
       name: 'BookingOrRequestID'
-    },
-    {
-      label: 'Payment Method',
-      name: 'PaymentMethodId',
-      controller: SelectInputController,
-      inputProps: {
-        options: paymentMethodOptions
-      }
     }
   ];
 

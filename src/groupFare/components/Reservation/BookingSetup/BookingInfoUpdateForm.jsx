@@ -10,6 +10,7 @@ import {
 import useGroupFareUpdate from '../../../hooks/useGroupFareUpdate';
 import BookingCustomerInfo from './Booking/BookingCustomerInfo';
 import BookingInfo from './Booking/BookingInfo';
+import CabinClassInformation from './Booking/CabinClassInformation';
 import PaymentDetails from './Booking/PaymentDetails';
 import TravellersInformation from './Booking/TravellersInformation';
 
@@ -58,10 +59,6 @@ const BookingInfoUpdateForm = ({
           }
         ),
       supplierId: yup
-        .number('The field cannot be left blank.')
-        .typeError('The field cannot be left blank.')
-        .required('The field cannot be left blank.'),
-      cabinClassId: yup
         .number('The field cannot be left blank.')
         .typeError('The field cannot be left blank.')
         .required('The field cannot be left blank.'),
@@ -141,7 +138,46 @@ const BookingInfoUpdateForm = ({
             passportExpireDate: validateDate()
           })
         )
-        .min(1, 'Atleast one traveller information is required')
+        .min(1, 'Atleast one traveller information is required'),
+      bookingClassDetails: yup
+        .array()
+        .of(
+          yup.object({
+            // id: yup
+            //   .number()
+            //   .transform((value) => value || 0)
+            //   .notRequired(),
+            cabinClassId: yup
+              .number('The field cannot be left blank.')
+              .typeError('The field cannot be left blank.')
+              .required('The field cannot be left blank.'),
+            numberOfTickets: yup
+              .number('The field cannot be left blank.')
+              .typeError('The field cannot be left blank.')
+              .required('The field cannot be left blank.')
+          })
+        )
+        .min(1, 'Atleast one cabin class information is required')
+        .test({
+          name: 'is-duplicate-cabin-class',
+          message: 'No duplicate cabin class is allowed',
+          test: (value = []) => {
+            const cabinClassIds = value.map(({ cabinClassId }) => cabinClassId);
+            return cabinClassIds.length === new Set(cabinClassIds).size;
+          }
+        })
+        .test({
+          name: 'total-tickets-equal-to-passenger',
+          message: 'Total tickets must be equal to number of passengers',
+          test: (value, schema) => {
+            const totalNumberOfTickets = value.reduce(
+              (total, booking) => total + booking.numberOfTickets,
+              0
+            );
+
+            return schema?.parent?.numberOfTravelers === totalNumberOfTickets;
+          }
+        })
     })
     .required();
 
@@ -188,9 +224,18 @@ const BookingInfoUpdateForm = ({
       onSuccess: () => bookingInfoRefetch()
     });
 
-  const onFormSubmit = ({ bookingPassengers = [], ...payload }) => {
+  const onFormSubmit = ({
+    bookingPassengers = [],
+    bookingClassDetails = [],
+    ...payload
+  }) => {
     payload['bookingPassengers'] = bookingPassengers.map((pax) => ({
       ...pax,
+      bookingId: bookingInfo?.id
+    }));
+
+    payload['bookingClassDetails'] = bookingClassDetails.map((cabinClass) => ({
+      ...cabinClass,
       bookingId: bookingInfo?.id
     }));
 
@@ -216,6 +261,8 @@ const BookingInfoUpdateForm = ({
               />
               <hr />
               <BookingInfo control={control} onFormSubmit={onFormSubmit} />
+              <hr />
+              <CabinClassInformation control={control} />
               <hr />
               <PaymentDetails control={control} onFormSubmit={onFormSubmit} />
               <hr />
