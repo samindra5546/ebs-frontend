@@ -8,7 +8,7 @@ import PageTitle from '../../../components/SharedLayouts/PageTitle';
 import { notifyError } from '../../../components/SharedLayouts/Toaster';
 
 const ManualRefund = () => {
-  const [searchParam] = useSearchParams();
+  const [searchParam, setSearchParam] = useSearchParams();
   const serviceIdFromUrl = searchParam.get('serviceId') || '';
   const requestIdFromUrl = searchParam.get('requestId') || '';
 
@@ -17,8 +17,7 @@ const ManualRefund = () => {
 
   const {
     data: { data: bookingData = {} } = {},
-    isLoading: isBookingDataLoading,
-    refetch: refetchBookingData
+    isLoading: isBookingDataLoading
   } = useQuery(
     [
       `/api/ManualRefund/GetBookingInfoForRefund?ServiceId=${serviceId}&BookingOrRequestID=${bookingId}`
@@ -32,6 +31,12 @@ const ManualRefund = () => {
       }
     }
   );
+
+  const clearBookingServiceIds = () => {
+    setServiceId('');
+    setBookingId('');
+    setSearchParam({});
+  };
 
   return (
     <>
@@ -59,8 +64,9 @@ const ManualRefund = () => {
           <ManualRefundSubmission
             serviceId={serviceId}
             bookingOrRequestID={bookingId}
-            refetch={refetchBookingData}
+            successCallback={clearBookingServiceIds}
             disableActions={!bookingId || !bookingData?.id}
+            maxRefundAmount={bookingData?.totalPaidAmount}
           />
         </div>
       </div>
