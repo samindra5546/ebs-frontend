@@ -1,9 +1,9 @@
+import PropTypes from 'prop-types';
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import Select from 'react-select';
 import CreatableSelect from 'react-select/creatable';
 import FormLabel from '../components/FormLabel';
-import PropTypes from 'prop-types';
 
 /**
  * @typedef {'start' | 'center' | 'end' | 'between' | 'around'} Separator
@@ -113,8 +113,8 @@ const CustomAdvanceSelect = ({
     'label' in opt
       ? opt.label
       : 'displayName' in opt
-      ? opt.displayName
-      : opt?.name,
+        ? opt.displayName
+        : opt?.name,
   getOptionValue = (opt) => ('value' in opt ? opt.value : opt?.id),
   onChange,
   onCreateOption,
@@ -232,6 +232,7 @@ const CustomAdvanceSelect = ({
                   value={field.value ? field.value : null}
                   isLoading={isLoading}
                   isDisabled={isLoading}
+                  isMulti={isMultiSelect}
                   isClearable={isClearable}
                   options={onCreateOption ? options : localOptions}
                   getOptionLabel={getOptionLabel}
