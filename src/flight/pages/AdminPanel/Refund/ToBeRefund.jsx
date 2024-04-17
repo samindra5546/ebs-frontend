@@ -77,7 +77,8 @@ const ToBeRefund = () => {
 
   const defaultValues = {
     fromDate: moment().format('YYYY-MM-DDT00:00:00').concat('Z'),
-    toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z')
+    toDate: moment().format('YYYY-MM-DDT23:59:59').concat('Z'),
+    PaymentDateSelection: 1
   };
 
   const searchFields = [
