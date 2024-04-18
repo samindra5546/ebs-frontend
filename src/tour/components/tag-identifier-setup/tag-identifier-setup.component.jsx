@@ -14,7 +14,8 @@ export const TagIdentifierSetup = () => {
   const {
     data: dataTagSortedLocations,
     isSuccess: isTagSortedLocationsFetchSuccess,
-    isLoading: isTagSortedLocationsLoading
+    isLoading: isTagSortedLocationsLoading,
+    refetch
   } = useGetQuery(
     ['location-tag-sort-data'],
     `/tagIdentifiers/locationTagSorts`,
@@ -40,7 +41,10 @@ export const TagIdentifierSetup = () => {
   );
 
   const { mutate, isLoading } = usePostMutation(
-    `/tagIdentifiers/locationTagSorts`
+    `/tagIdentifiers/locationTagSorts`,
+    {
+      onSuccess: refetch
+    }
   );
 
   const handleSubmit = (resultList = []) => {
@@ -53,6 +57,17 @@ export const TagIdentifierSetup = () => {
     };
     mutate(payload);
   };
+
+  function handleProcessSecondTableData() {
+    return isTagSortedLocationsFetchSuccess
+      ? dataTagSortedLocations
+          ?.filter(
+            (locationTag) =>
+              locationTag?.tagIdentifierId === parseInt(selectedTagIdentifierId)
+          )
+          ?.filter((location) => location?.locationId)
+      : [];
+  }
 
   return (
     <div>
@@ -97,17 +112,7 @@ export const TagIdentifierSetup = () => {
         firstTableData={dataLocations}
         isFirstTableLoading={isFirstTableLoading}
         secondTableTitle="Tag Sorted Locations"
-        secondTableData={
-          isTagSortedLocationsFetchSuccess
-            ? dataTagSortedLocations
-                ?.filter(
-                  (locationTag) =>
-                    locationTag?.tagIdentifierId ===
-                    parseInt(selectedTagIdentifierId)
-                )
-                ?.filter((location) => location?.locationId)
-            : []
-        }
+        secondTableData={handleProcessSecondTableData()}
         isSecondTableLoading={isTagSortedLocationsLoading}
         onSubmit={handleSubmit}
         submitLoading={isLoading}
@@ -116,3 +121,4 @@ export const TagIdentifierSetup = () => {
     </div>
   );
 };
+

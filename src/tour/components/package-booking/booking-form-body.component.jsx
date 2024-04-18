@@ -97,9 +97,6 @@ export const BookingFormBody = ({
     inquiryLocation,
     discountType,
     travelerInformation,
-    // adultInformation,
-    // childInformation,
-    // infantInformation,
     defaultMarkupType,
     currentMarkupType
   ] = useWatch({
@@ -113,9 +110,6 @@ export const BookingFormBody = ({
       'inquiryLocation',
       'discountType',
       'travelerInformation',
-      // 'adultInformation',
-      // 'childInformation',
-      // 'infantInformation',
       'defaultMarkupType',
       'currentMarkupType'
     ]
@@ -395,7 +389,6 @@ export const BookingFormBody = ({
       name: data?.bookingName,
       mobileNumber: data?.mobileNumber,
       bookingDate: data?.bookingDate,
-      // bookingDate: dateFormatter(data?.bookingDate),
       email: data?.bookingEmail,
       address: data?.invoiceAddress,
       packageName: data?.tourName,
@@ -411,7 +404,6 @@ export const BookingFormBody = ({
       travelMode: data?.travelMode,
       audienceId: data?.packageFor,
       journeyDate: data?.journeyDate,
-      // journeyDate: dateFormatter(data?.journeyDate),
       isHajjUmrahPackage: data?.isHajjUmrah,
       tourDescription: data?.tourDescription,
       packageBookingMethod: data?.tourPackageId ? 2 : 1, // 1 for inquiry-based booking
@@ -736,6 +728,8 @@ export const BookingFormBody = ({
         } else {
           appendTraveler({}, { shouldFocus: false });
         }
+      } else {
+        appendTraveler({}, { shouldFocus: false });
       }
     }
   };
@@ -1820,7 +1814,7 @@ export const BookingFormBody = ({
           </div>
         </div>
       </div>
-      {/* <DevTool control={control} placement="bottom-left" /> */}
     </form>
   );
 };
+

@@ -66,6 +66,7 @@ export const VisaInquirySetup = () => {
         .string()
         .trim()
         .required('Name is required')
+        .min(3, 'Customer name cannot be less than 3 characters')
         .max(100, 'Customer name cannot exceed 100 characters'),
       customerEmail: yup
         .string()
@@ -149,7 +150,10 @@ export const VisaInquirySetup = () => {
     ['mail_data', savedInquiryId],
     `/email/getEmailData?id=${savedInquiryId}&area=VISA_INQUIRY_SUBMITTED`,
     {
-      enabled: savedInquiryId !== ''
+      enabled: savedInquiryId !== '',
+      onSuccess: (data) => {
+        setMailData(data);
+      }
     }
   );
 
@@ -312,15 +316,6 @@ export const VisaInquirySetup = () => {
     setSelectedVisaService([]);
     setIsCreate(true);
     setIsReRequest(false);
-  };
-
-  const prepareMailData = () => {
-    const mailData = {};
-    mailData.toMail = [fetchedMailData?.toEmail];
-    mailData.ccMail = [fetchedMailData?.ccEmail];
-    mailData.subject = fetchedMailData?.subject;
-    mailData.body = fetchedMailData?.body;
-    setMailData(mailData);
   };
 
   return (
@@ -687,7 +682,6 @@ export const VisaInquirySetup = () => {
                   type="button"
                   className={`btn btn-primary ${isCreate ? 'disabled' : ''}`}
                   onClick={() => {
-                    prepareMailData();
                     setShowMailModal(true);
                   }}>
                   Send Mail

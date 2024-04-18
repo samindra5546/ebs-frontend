@@ -5,7 +5,7 @@ import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import {
   useGetQuery,
   usePostMutation,
-  usePutFormData,
+  usePutFormData
 } from '../../../shared/api/Mutations';
 import useHookForm from '../../../shared/hooks/useHookForm';
 import PageTitle from '../../../shared/components/Pagetitle';
@@ -45,9 +45,9 @@ export const PackageCategorySetup = () => {
   } = usePostMutation(`/packageCategories`, {
     onSuccess: (response) => {
       refetch();
-      setPackageCategoryId(response?.data?.id);
-      setSinglePackageCategory(response?.data);
-      setFormValues(response?.data);
+      setPackageCategoryId(response?.data?.data?.id);
+      setSinglePackageCategory(response?.data?.data);
+      setFormValues(response?.data?.data);
     }
   });
 
@@ -60,9 +60,9 @@ export const PackageCategorySetup = () => {
     options: {
       onSuccess: (response) => {
         refetch();
-        setPackageCategoryId(response?.data?.id);
-        setSinglePackageCategory(response?.data);
-        setFormValues(response?.data);
+        setPackageCategoryId(response?.data?.data?.id);
+        setSinglePackageCategory(response?.data?.data);
+        setFormValues(response?.data?.data);
       },
       onError: () => {
         setValue('image', imagePath);

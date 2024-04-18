@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { useTourQuery } from '../../tour-api/tourQueryClient';
 import { CustomTourTableClient } from '../common/CustomTourTableClient';
 import { PackageListColumns } from '../common/CustomTourTableColumns';
@@ -12,6 +12,17 @@ const ListPackage = () => {
     ['package_list', hajjUmrahPackage],
     `/tourPackages?isHajjUmrah=${hajjUmrahPackage}`
   );
+
+  const handleHajjUmrahMood = (value) => {
+    localStorage.setItem('__tour_package_hajj_mood__', value);
+
+    setHajjUmrahPackage(value);
+  };
+
+  useEffect(() => {
+    const isHajjMood = localStorage.getItem('__tour_package_hajj_mood__');
+    setHajjUmrahPackage(JSON.parse(isHajjMood));
+  }, []);
 
   return (
     <Fragment>
@@ -32,7 +43,7 @@ const ListPackage = () => {
                     id="tour"
                     type="radio"
                     name="isHajjOrUmrah"
-                    onChange={() => setHajjUmrahPackage(false)}
+                    onChange={() => handleHajjUmrahMood(false)}
                     checked={!hajjUmrahPackage}
                     style={{ height: '20px', width: '20px' }}
                   />
@@ -46,7 +57,7 @@ const ListPackage = () => {
                     id="hajj"
                     type="radio"
                     name="isHajjOrUmrah"
-                    onChange={() => setHajjUmrahPackage(true)}
+                    onChange={() => handleHajjUmrahMood(true)}
                     checked={hajjUmrahPackage}
                     style={{ height: '20px', width: '20px' }}
                   />
@@ -74,3 +85,4 @@ const ListPackage = () => {
 };
 
 export default ListPackage;
+

@@ -7,7 +7,7 @@ import {
   exportPdfFile
 } from '../../../utilities/exportPdfUtils';
 import VisaBookingDetailsInvoice from '../booking/invoice/VisaBookingDetailsInvoice';
-import { useGetQuery } from '../../../shared/api/Mutations';
+import { useGetQuery, usePostMutation } from '../../../shared/api/Mutations';
 
 const VisaBookingInvoiceModal = ({
   rowId = null,
@@ -61,6 +61,12 @@ const VisaBookingInvoiceModal = ({
     setSelectedComponent(component);
   };
 
+  const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
+    onSuccess: () => {
+      handleClose();
+    }
+  });
+
   return (
     <div>
       <Modal show={show} onHide={handleClose} centered size="xl">
@@ -113,7 +119,11 @@ const VisaBookingInvoiceModal = ({
             <div>
               {selectedComponent === 'emailConfig' && (
                 <>
-                  <MailConfiguration mailData={mailData} invoice={invoice} />
+                  <MailConfiguration
+                    mailData={mailData}
+                    invoice={invoice}
+                    onSubmit={sendMailMutate}
+                  />
                   {!!bookingData && (
                     <div style={{ display: 'none' }}>
                       <VisaBookingDetailsInvoice
@@ -139,4 +149,3 @@ const VisaBookingInvoiceModal = ({
 };
 
 export default VisaBookingInvoiceModal;
-

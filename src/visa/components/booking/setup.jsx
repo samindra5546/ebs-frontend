@@ -360,6 +360,7 @@ const VisaBookingSetup = () => {
       setValue('totalDue', netAmount - defaultState.totalPaid);
     }
     setValue('grossMargin', netAmount - supplier);
+    trigger('discountInAmount');
   }, [
     totalVisaFeeBooking,
     totalServiceChargeBooking,

@@ -1,17 +1,8 @@
 export const onProduction = import.meta.env.PROD;
 
-// BACKEND URLs
-/**
- * 
- DO NOT CHANGE THIS URL !!
- * 
- Update VITE_BASE_URL in .env file 
- for local development backend URL
- * 
-**/
 
 // const PROD_API = "http://192.168.168.169:8089/api/v1";
-// const PROD_API = 'http://192.168.61.26:2005/api/v1'
+// const PROD_API = 'http://192.168.61.26:2005/api/v1';
 const PROD_API = 'http://18.138.20.165:1005/api/v1';
 const DEV_API = import.meta.env.VITE_TOUR_BASE_URL ?? PROD_API;
 

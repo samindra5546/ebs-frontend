@@ -4,7 +4,10 @@ import { Outlet } from 'react-router-dom';
 import CustomLoading from '../flight/components/SharedLayouts/CustomLoading';
 import { hotelQueryClient } from '../hotel/api/hotelQueryClient';
 import ModuleContextProvider from '../shared/contexts/ModuleContext';
-
+/**
+ * 
+ * @Deprecated
+ */
 const HotelAdminOutlet = () => {
   return (
     <Suspense fallback={<CustomLoading />}>

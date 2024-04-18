@@ -31,8 +31,6 @@ const StepOne = ({
     setValue,
     watch,
     control,
-    getValues,
-    reset,
     formState: { errors },
     trigger
   } = useHookForm({
@@ -641,3 +639,4 @@ const StepOne = ({
 };
 
 export default StepOne;
+
