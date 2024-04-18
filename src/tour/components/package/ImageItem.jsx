@@ -22,7 +22,13 @@ export const ImageItem = ({
         <div className="col-lg-6">
           <div className="row align-items-center">
             <div className="col-lg-4">
-              <FormLabel title={`Image Upload`} required />
+              <FormLabel
+                title={`Image Upload`}
+                id={
+                  isEditMode ? `${name}.${index}.path` : `${name}.${index}.file`
+                }
+                required
+              />
             </div>
             <div className="col-lg-8">
               <PackageTourImageDropzone
@@ -108,3 +114,4 @@ export const ImageItem = ({
     </div>
   );
 };
+
