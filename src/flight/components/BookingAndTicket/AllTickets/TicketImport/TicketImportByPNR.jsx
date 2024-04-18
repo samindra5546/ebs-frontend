@@ -5,7 +5,10 @@ import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as yup from 'yup';
-import { getCurrentDateTime } from '../../../../../utilities/dateFormatter';
+import {
+  getCurrentUTCMaxDate,
+  getCurrentUTCMinDate
+} from '../../../../../utilities/dateFormatter';
 import { convertHyphenatedToTitleCase } from '../../../../../utilities/helperUtils';
 import {
   validateDate,
@@ -66,7 +69,7 @@ const TicketImportByPNR = () => {
     ticketStatus: yup.string().required('Ticket Status is required'),
     ticketIssueDate: validateDate()
       .required('Ticket Issue Date is required')
-      .max(getCurrentDateTime(), 'Must be less than current date time'),
+      .max(getCurrentUTCMaxDate(), 'Must be less than current date time'),
     supplierPNR: yup.string().required('Supplier PNR is required'),
     airlinePNR: yup.string().required('Airline PNR is required'),
     tripTypeId: yup.number().typeError('Trip Type is required'),
@@ -135,7 +138,7 @@ const TicketImportByPNR = () => {
           depatureDate: validateDate()
             .required('Departure Date is required')
             .min(
-              getCurrentDateTime(),
+              getCurrentUTCMinDate(),
               'Date must be greater than current date-time'
             ),
           arivalDate: validateDate()

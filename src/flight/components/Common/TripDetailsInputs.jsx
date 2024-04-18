@@ -61,6 +61,7 @@ const TripDetailsInputs = ({
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
           <label htmlFor="trip-type-switch" className="mb-1 ms-4 ps-1">
             Trip Type
+            <span className="text-danger">&nbsp;*</span>
           </label>
         </div>
         <div className="col-lg-8">
@@ -77,6 +78,7 @@ const TripDetailsInputs = ({
         <div className="col-lg-3 col-form-label d-flex gap-2 align-items-start">
           <label htmlFor="cabin-class-switch" className="mb-1 ms-4 ps-1">
             Cabin Class
+            <span className="text-danger">&nbsp;*</span>
           </label>
         </div>
         <div className="col-lg-8">

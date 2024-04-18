@@ -123,6 +123,10 @@ const PromotionalBanner = () => {
   });
 
   const handleFormSubmit = (data) => {
+    if (typeof data.image === 'string') {
+      data.image = null;
+    }
+
     updateBannerMutation(data);
   };
 

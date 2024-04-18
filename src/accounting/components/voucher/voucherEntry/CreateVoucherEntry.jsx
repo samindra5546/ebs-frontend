@@ -33,8 +33,10 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const [showModal, setShowModal] = useState(false);
   const [modalName, setModalName] = useState('');
   const [tempId, setTempId] = useState();
-  const [ setRequisitionNo] = useState('');
+  const [setRequisitionNo] = useState('');
   const [templateId, setTemplateId] = useState('');
+  const [selectedVoucherCategoryCode, setSelectedVoucherCategoryCode] =
+    useState('');
   const [isMutationLoading, setIsMutationLoading] = useState(false);
   const [deletedIds, setDeletedIds] = useState(['']);
 
@@ -238,12 +240,13 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     }
 
     //adding validation check for cheque
-    if (
-      data.voucherCategoryId === '7' ||
-      data.voucherCategoryId === '8' ||
-      data.voucherCategoryId === '9'
-    ) {
-      console.log(data)
+    // if (
+    //   data.voucherCategoryId === '7' ||
+    //   data.voucherCategoryId === '8' ||
+    //   data.voucherCategoryId === '9'
+    // )
+    if (['BC', 'BR', 'BP'].includes(selectedVoucherCategoryCode)) {
+      console.log(data);
       if (
         !data.bankId ||
         !data.bankBranchId ||
@@ -684,7 +687,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
 
   const voucherCategoryType = voucherTypeDropdown?.data?.map((voucherType) => ({
     label: voucherType?.name,
-    value: voucherType?.id
+    value: voucherType?.id,
+    code: voucherType?.code
   }));
 
   const sections = [
@@ -792,16 +796,16 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
           placeholder: 'Enter General Particulars',
           style: { minHeight: '100px' },
           required: true
-        },
-        {
-          label: 'Additional Info',
-          name: 'additionalInfo',
-          type: 'textarea',
-          rows: 4,
-          cols: 4,
-          style: { minHeight: '200px' },
-          placeholder: 'Enter Additional Info'
         }
+        // {
+        //   label: 'Additional Info',
+        //   name: 'additionalInfo',
+        //   type: 'textarea',
+        //   rows: 4,
+        //   cols: 4,
+        //   style: { minHeight: '200px' },
+        //   placeholder: 'Enter Additional Info'
+        // }
       ]
     },
     {
@@ -897,7 +901,17 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
     if (watch('template')) {
       setTemplateId(watch('template'));
     }
-  }, [watch('template')]);
+
+    if (watch('voucherCategoryId')) {
+      const filtered = voucherCategoryType?.filter(
+        (item) => parseInt(item.value) === parseInt(watch('voucherCategoryId'))
+      );
+      const selectedVoucherCategoryCode = filtered[0].code.toUpperCase();
+      console.log(selectedVoucherCategoryCode);
+
+      setSelectedVoucherCategoryCode(selectedVoucherCategoryCode);
+    }
+  }, [watch('template'), watch('voucherCategoryId')]);
 
   const clearChequeRelatedFields = () => {
     setValue('bankId', '');
@@ -913,7 +927,8 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   const sectionsToShow = sections.filter((section) => {
     if (section.id === 5) {
       // Show section with id 5 only if voucherCategoryId is 7, 8, or 9
-      return [7, 8, 9].includes(parseInt(watch('voucherCategoryId')));
+      // return [7, 8, 9].includes(parseInt(watch('voucherCategoryId')));
+      return ['BC', 'BR', 'BP'].includes(selectedVoucherCategoryCode);
     }
     return true;
   });
