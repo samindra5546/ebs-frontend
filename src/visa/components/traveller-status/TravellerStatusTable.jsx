@@ -5,6 +5,7 @@ import {
   TableLoaderSkeleton
 } from '../../../tour/components/common/table';
 import TravellerStatusMailModal from "./TravellerStatusMailModal";
+import VisaInquiryCreateMailModal from '../visa-inquiry/VisaInquiryCreateMailModal';
 
 export const TravellerStatusTable = forwardRef(({
 	bookingId,
@@ -12,7 +13,7 @@ export const TravellerStatusTable = forwardRef(({
   travellerListLoading,
 	bookingStatusList,
 	mailData,
-	prepareMailData,
+	// prepareMailData,
 	initialBookingStatus,
 	mailEligibleStatusCode,
 	selectedInquiryNumber,
@@ -79,7 +80,7 @@ export const TravellerStatusTable = forwardRef(({
           </tr>
         </thead>
 
-        {(travellerListLoading && bookingId) ? (
+        {travellerListLoading && bookingId ? (
           <TableLoaderSkeleton />
         ) : (
           <tbody>
@@ -97,31 +98,39 @@ export const TravellerStatusTable = forwardRef(({
                 } = item;
                 return (
                   <tr key={travellerId} className="bg-white fs-16">
-                    <td className="text-center">
-                      {index + 1}
-                    </td>
+                    <td className="text-center">{index + 1}</td>
                     <td>{travellerName}</td>
                     <td>{dateOfBirth}</td>
                     <td>{passportNumber}</td>
                     <td>{passportExpiryDate}</td>
                     <td>
-											<select
-												className="form-select"
-												style={{minWidth: '150px'}} ref={optionRefs.current[index]}
-												onChange={(e) => {
-													currentTravellerStatus.set(travellerId, parseInt(e.target.value));
-												}}>
-												{travellerWiseOptionRefs.push({travellerId: travellerId, optionRef: optionRefs.current[index]})}
-												<option value="" hidden>--Select--</option>
-												{bookingStatusList?.map((item) => (
-													<option key={item.value}
-																	value={item.value}
-																	selected={item.value === visaStatus}>
-														{item.name}
-													</option>
-												))}
-											</select>
-										</td>
+                      <select
+                        className="form-select"
+                        style={{ minWidth: '150px' }}
+                        ref={optionRefs.current[index]}
+                        onChange={(e) => {
+                          currentTravellerStatus.set(
+                            travellerId,
+                            parseInt(e.target.value)
+                          );
+                        }}>
+                        {travellerWiseOptionRefs.push({
+                          travellerId: travellerId,
+                          optionRef: optionRefs.current[index]
+                        })}
+                        <option value="" hidden>
+                          --Select--
+                        </option>
+                        {bookingStatusList?.map((item) => (
+                          <option
+                            key={item.value}
+                            value={item.value}
+                            selected={item.value === visaStatus}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
                   </tr>
                 );
               })
@@ -130,44 +139,44 @@ export const TravellerStatusTable = forwardRef(({
         )}
       </Table>
 
-			<div className="mt-3 mb-5">
-				<div className="row">
-					<div className="form-group row p-0">
-						<div className="col-lg-12 p-0 text-end">
-							<button
-								type="submit"
-								className={`btn btn-secondary me-3 ${!bookingId ? 'disabled' : ''}`}
-								onClick={() => handleBookingStatusUpdateSubmit()}>
-								Save
-							</button>
-							<button
-								type="button"
-								className={`btn btn-outline-secondary me-3 ${!bookingId ? 'disabled' : ''}`}
-								onClick={() => {
-									resetTravellerStatusDropdown();
-									customerRemarksRef.current.value = '';
-								}}>
-								Reset
-							</button>
-							<button
-								type="button"
-								onClick={() => {
-									prepareMailData();
-									setShowMailModal(true);
-								}}
-								className={`btn btn-primary ${(!mailEligibleStatusCode.includes(initialBookingStatus) || customerRemarksRef?.current?.value?.length > 300) ? 'disabled' : ''}`}>
-								Send Mail
-							</button>
-						</div>
-					</div>
-				</div>
-			</div>
+      <div className="mt-3 mb-5">
+        <div className="row">
+          <div className="form-group row p-0">
+            <div className="col-lg-12 p-0 text-end">
+              <button
+                type="submit"
+                className={`btn btn-secondary me-3 ${!bookingId ? 'disabled' : ''}`}
+                onClick={() => handleBookingStatusUpdateSubmit()}>
+                Save
+              </button>
+              <button
+                type="button"
+                className={`btn btn-outline-secondary me-3 ${!bookingId ? 'disabled' : ''}`}
+                onClick={() => {
+                  resetTravellerStatusDropdown();
+                  customerRemarksRef.current.value = '';
+                }}>
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                //   prepareMailData();
+                  setShowMailModal(true);
+                }}
+                className={`btn btn-primary ${!mailEligibleStatusCode.includes(initialBookingStatus) || customerRemarksRef?.current?.value?.length > 300 ? 'disabled' : ''}`}>
+                Send Mail
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-			<TravellerStatusMailModal
-				mailData={mailData}
-				showModal={showMailModal}
-				setShowModal={setShowMailModal}
-			/>
+      <VisaInquiryCreateMailModal
+        mailData={mailData}
+        showModal={showMailModal}
+        setShowModal={setShowMailModal}
+      />
     </>
   );
 });

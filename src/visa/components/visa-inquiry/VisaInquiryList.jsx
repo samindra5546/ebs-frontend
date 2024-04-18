@@ -1,31 +1,31 @@
+import { yupResolver } from '@hookform/resolvers/yup';
 import React, { Fragment, useEffect, useState } from 'react';
+import { Button } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { declineConfirmation } from '../../../shared/utils/swal';
+import * as yup from 'yup';
+import {
+  useGetQuery,
+  usePatchMutation,
+  usePostMutation
+} from '../../../shared/api/Mutations';
 import {
   BookingAction,
   DeclineAction,
   ResponseAction
 } from '../../../shared/components/table/CustomTableActions';
-import { Button } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
+import useTableColumn from '../../../shared/hooks/useTableColumn';
+import { declineConfirmation } from '../../../shared/utils/swal';
 import {
   actionableStatusMapping,
   customerTypeMapping,
   statusMapping
 } from '../../../tour/components/common/CommonTypes';
-import {
-  useGetQuery,
-  usePostMutation,
-  usePatchMutation
-} from '../../../shared/api/Mutations';
+import PageTitle from './../../../shared/components/Pagetitle';
 import { CustomTable } from './../../../shared/components/table/CustomTable';
 import useUrlPagination from './../../../shared/hooks/useUrlPagination';
-import PageTitle from './../../../shared/components/Pagetitle';
-import useTableColumn from '../../../shared/hooks/useTableColumn';
+import { VisaInquirySearchComponent } from './VisaInquirySearchComponent';
 
 const VisaInquiryList = () => {
   const navigate = useNavigate();
@@ -70,12 +70,12 @@ const VisaInquiryList = () => {
     }
   );
 
-  const { data: inquiryNumbers } = useGetQuery(
-    [searchState?.inquiryId],
-    '/visaInquiries/inquiryNumbers/DropDown',
-    { enabled: isModalOpen },
-    { inquiryNumber: searchState.inquiryId }
-  );
+  // const { data: inquiryNumbers } = useGetQuery(
+  //   [searchState?.inquiryId],
+  //   '/visaInquiries/inquiryNumbers/DropDown',
+  //   { enabled: isModalOpen },
+  //   { inquiryNumber: searchState.inquiryId }
+  // );
 
   const { data: contactNames } = useGetQuery(
     [searchState?.name],
@@ -395,24 +395,26 @@ const VisaInquiryList = () => {
     }
   ];
 
-  const { columnData  : visaInquiryColumn} = useTableColumn({ columnsData });
+  const { columnData: visaInquiryColumn } = useTableColumn({ columnsData });
 
   return (
     <Fragment>
-      <VisaInquirySearchComponent
-        isModalOpen={isModalOpen}
-        setIsModalOpen={setIsModalOpen}
-        setSearchState={setSearchState}
-        inquiryNumbers={inquiryNumbers}
-        contactNames={contactNames}
-        modes={modes}
-        countries={countries}
-        control={control}
-        resetForm={resetForm}
-        handleSubmit={handleSubmit}
-        onSubmit={onSubmit}
-        errors={errors}
-      />
+      {isModalOpen && (
+        <VisaInquirySearchComponent
+          isModalOpen={isModalOpen}
+          setIsModalOpen={setIsModalOpen}
+          setSearchState={setSearchState}
+          // inquiryNumbers={inquiryNumbers}
+          contactNames={contactNames}
+          modes={modes}
+          countries={countries}
+          control={control}
+          resetForm={resetForm}
+          handleSubmit={handleSubmit}
+          onSubmit={onSubmit}
+          errors={errors}
+        />
+      )}
 
       <PageTitle
         activeMenu="Visa Inquiry List"
@@ -442,3 +444,4 @@ const VisaInquiryList = () => {
 };
 
 export default VisaInquiryList;
+

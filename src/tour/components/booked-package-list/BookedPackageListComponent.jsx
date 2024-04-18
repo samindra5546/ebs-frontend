@@ -5,7 +5,7 @@ import Swal from 'sweetalert2';
 import Loader from '../../../flight/components/SharedLayouts/Loader';
 import BookingInvoiceModal from '../BookingDetails/BookingDetailsInvoiceContainer';
 import { PACKAGE_BOOKING } from '../../constants/constants';
-import MailConfig from '../common/mail-config.component';
+import CustomMailModal from '../common/CustomMailModal';
 import * as yup from 'yup';
 import { Button } from 'react-bootstrap';
 import { AdvanceSearchBookingComponent } from './AdvanceSearchBookingComponent';
@@ -18,7 +18,7 @@ import {
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { cancelConfirmation } from '../../../shared/utils/swal';
 import {
-  DeclineAction,
+  CancelAction,
   EditAction,
   MailAction
 } from '../../../shared/components/table/CustomTableActions';
@@ -34,7 +34,7 @@ const BookedPackageListComponent = () => {
   const columnHelper = createColumnHelper();
 
   const [hajjUmrahPackage, setHajjUmrahPackage] = useState(!!state);
-  const [showModal, setShowModal] = useState(false);
+  const [showMailModal, setShowMailModal] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [bookingId, setBookingId] = useState('');
   const [email, setEmail] = useState('');
@@ -365,6 +365,7 @@ const BookedPackageListComponent = () => {
   const { mutate: sendMailMutate } = usePostMutation(`/email/sendmail`, {
     onSuccess: () => {
       setShouldGetCancellationEmail(false);
+      setShowCancellationMailModal(false);
     }
   });
 
@@ -381,8 +382,8 @@ const BookedPackageListComponent = () => {
     onSuccess: () => {
       setShouldGetCancellationEmail(true);
       Swal.fire(
-        'Declined!',
-        `Tour Package Inquiry has been declined.`,
+        'Cancelled!',
+        `Tour Package Inquiry has been Cancelled.`,
         'success'
       );
       refetchBookingList();
@@ -405,7 +406,7 @@ const BookedPackageListComponent = () => {
   };
 
   const handleClick = (id, email) => {
-    setShowModal((state) => !state);
+    setShowMailModal((state) => !state);
     setBookingId(id);
     setEmail(email);
   };
@@ -433,7 +434,7 @@ const BookedPackageListComponent = () => {
           <MailAction
             onCLick={() => handleClick(row?.original?.id, row?.original?.email)}
           />
-          <DeclineAction
+          <CancelAction
             onCLick={() => {
               setBookingId(row?.original?.id);
               bookedPackageDeclineHandler(row?.original.id);
@@ -657,17 +658,17 @@ const BookedPackageListComponent = () => {
         />
       </div>
 
-      {!!showModal && (
+      {!!showMailModal && (
         <BookingInvoiceModal
           bookingId={bookingId}
           email={email}
-          setShow={setShowModal}
-          show={showModal}
+          setShow={setShowMailModal}
+          show={showMailModal}
         />
       )}
 
       {showCancellationMailModal && (
-        <MailConfig
+        <CustomMailModal
           mailData={mailData}
           showModal={showCancellationMailModal}
           // setShowModal={setShowCancellationMailModal}
