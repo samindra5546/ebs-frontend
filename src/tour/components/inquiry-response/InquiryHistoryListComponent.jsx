@@ -33,7 +33,6 @@ const InquiryHistoryListComponent = ({
       enabled: !!emailbodycallingId,
       onSuccess: (data) => {
         setMailData(data);
-        // prepareMailData(data);
       }
     }
   );
