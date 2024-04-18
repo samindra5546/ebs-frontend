@@ -18,7 +18,7 @@ import {
 import useUrlPagination from '../../../shared/hooks/useUrlPagination';
 import { cancelConfirmation } from '../../../shared/utils/swal';
 import {
-  DeclineAction,
+  CancelAction,
   EditAction,
   MailAction
 } from '../../../shared/components/table/CustomTableActions';
@@ -382,8 +382,8 @@ const BookedPackageListComponent = () => {
     onSuccess: () => {
       setShouldGetCancellationEmail(true);
       Swal.fire(
-        'Declined!',
-        `Tour Package Inquiry has been declined.`,
+        'Cancelled!',
+        `Tour Package Inquiry has been Cancelled.`,
         'success'
       );
       refetchBookingList();
@@ -434,7 +434,7 @@ const BookedPackageListComponent = () => {
           <MailAction
             onCLick={() => handleClick(row?.original?.id, row?.original?.email)}
           />
-          <DeclineAction
+          <CancelAction
             onCLick={() => {
               setBookingId(row?.original?.id);
               bookedPackageDeclineHandler(row?.original.id);
