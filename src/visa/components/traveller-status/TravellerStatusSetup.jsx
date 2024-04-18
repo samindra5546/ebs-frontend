@@ -52,10 +52,6 @@ export const TravellerStatusSetup = () => {
 		})
 	};
 
-	const formatDateForDisplay = (date) => {
-		return moment(date).format('DD-MMM-YYYY');
-	}
-
 	const handleInquiryNumberChange = async (selectedItem) => {
 		setMenuIsOpen(false);
 		setIsManualSearch(false);
@@ -79,7 +75,7 @@ export const TravellerStatusSetup = () => {
 		customerNameRef.current.value = data.customerName;
 		customerMobileRef.current.value = data.customerMobile;
 		customerEmailRef.current.value = data.customerEmail;
-		requestDateRef.current.value = formatDateForDisplay(data.requestDate);
+		requestDateRef.current.value = data.requestDate;
 	}
 
 	const { data: inquiryNumbers = [], refetch: refetchInquiryNumbers } =
