@@ -21,14 +21,6 @@ const InquiryHistoryListComponent = ({
   const [emailbodycallingId, setEmailbodycallingId] = useState('');
   const [mailData, setMailData] = useState({});
 
-  const prepareMailData = (item) => {
-    const mailDataobj = {};
-    mailDataobj.toMail = [item?.toEmail];
-    mailDataobj.ccMail = [item?.ccEmail];
-    mailDataobj.subject = item?.subject;
-    mailDataobj.body = item?.body;
-    setMailData(mailDataobj);
-  };
 
   // get inquiry response email body info
   const {
@@ -42,7 +34,7 @@ const InquiryHistoryListComponent = ({
     {
       enabled: !!emailbodycallingId,
       onSuccess: (data) => {
-        prepareMailData(data);
+        setMailData(data);
       }
     }
   );
