@@ -66,6 +66,7 @@ export const VisaInquirySetup = () => {
         .string()
         .trim()
         .required('Name is required')
+        .min(3, 'Customer name cannot be less than 3 characters')
         .max(100, 'Customer name cannot exceed 100 characters'),
       customerEmail: yup
         .string()

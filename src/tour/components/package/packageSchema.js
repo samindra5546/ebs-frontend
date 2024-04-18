@@ -174,7 +174,10 @@ export const packageStepOneSchema = yup
             )
             .required('Image required'),
           isActive: yup.boolean().nullable(),
-          position: yup.string().required('Image position is required')
+          position: yup.string().when('file', {
+            is: (v) => v !== '',
+            then: (schema) => schema.required('Image position is required')
+          })
         })
       )
       // .test(
