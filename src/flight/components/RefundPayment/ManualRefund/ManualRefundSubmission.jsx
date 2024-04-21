@@ -1,0 +1,206 @@
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import DatePickerController from '../../../../common/components/FormComponents/DatePickerController';
+import FormInputLabel from '../../../../common/components/FormComponents/FormInputLabel';
+import ReactSelectInputController from '../../../../common/components/FormComponents/ReactSelectInputController';
+import SelectInputController from '../../../../common/components/FormComponents/SelectInputController';
+import SimpleFormActions from '../../../../common/components/FormComponents/SimpleFormActions';
+import TextInputController from '../../../../common/components/FormComponents/TextInputController';
+import { getCurrentDate } from '../../../../utilities/dateFormatter';
+import { convertToTitleCase } from '../../../../utilities/helperUtils';
+import { validateDate } from '../../../../utilities/validationUtils';
+import { saveConfirmation } from '../../../helpers/swalConfirmations';
+import useFlightCreate from '../../../hooks/useFlightCreate';
+
+const ManualRefundSubmission = ({
+  serviceId = '',
+  bookingOrRequestID = '',
+  successCallback,
+  disableActions = false,
+  maxRefundAmount = 0
+}) => {
+  const {
+    mutate: manualRefundDetailsMutate,
+    isLoading: manualRefundDetailsLoading
+  } = useFlightCreate({
+    endpoint: '/api/ManualRefund/ManualRefundAdd',
+    onSuccess: () => {
+      successCallback();
+      reset();
+    }
+  });
+
+  const { data: { data: paymentMethodData = [] } = {} } = useQuery([
+    '/api/PaymentMethod/DropdownForPaymentMethods'
+  ]);
+
+  const { data: { data: chartOfAccountIdData = [] } = {} } = useQuery([
+    '/api/PaymentReceive/GetDropdownForVoucherParticulars'
+  ]);
+
+  const schema = yup.object().shape({
+    paymentMethodId: yup
+      .number()
+      .typeError('This is required')
+      .required('This is required'),
+    reconGLId: yup
+      .number()
+      .typeError('This is required')
+      .required('This is required'),
+    refundAmount: yup
+      .string()
+      .required('The field cannot be left blank.')
+      .test(
+        'validRefundAmount',
+        `Min value 1, Max value ${maxRefundAmount}, Min 1 digit, Max 16 digits, after Decimal point 2 digits.`,
+        (value) => {
+          const numberValue = parseFloat(value);
+          return (
+            /^(?=.*\d)\d{1,16}(?:\.\d{1,2})?$/.test(value) &&
+            numberValue > 0 &&
+            numberValue <= maxRefundAmount
+          );
+        }
+      ),
+    refundReason: yup.string().required('The field cannot be left blank.'),
+    refundDate: validateDate().required('This is required')
+  });
+
+  const { control, handleSubmit, reset } = useForm({
+    mode: 'all',
+    resolver: yupResolver(schema)
+  });
+
+  const onSubmit = (data) => {
+    saveConfirmation().then(({ isConfirmed = false }) => {
+      if (isConfirmed) {
+        data['serviceId'] = serviceId;
+        data['bookingOrRequestID'] = bookingOrRequestID;
+        manualRefundDetailsMutate(data);
+      }
+    });
+  };
+
+  const inputFields = [
+    {
+      name: 'paymentMethodId',
+      label: 'Refund Mode',
+      controller: SelectInputController,
+      required: true,
+      inputProps: {
+        options: paymentMethodData
+      }
+    },
+    {
+      name: 'refundDate',
+      required: true,
+      controller: DatePickerController,
+      inputProps: {
+        dateOnly: true,
+        max: getCurrentDate()
+      }
+    },
+    {
+      name: 'refundAmount',
+      required: true,
+      inputProps: {
+        type: 'number'
+      }
+    },
+    {
+      name: 'refundReason',
+      required: true
+    },
+    {
+      name: 'transactionReferenceNumber',
+      label: 'TXN Reference'
+    }
+  ];
+
+  const inputFields2 = [
+    {
+      name: 'reconGLId',
+      label: 'Recon GL Id',
+      required: true,
+      controller: ReactSelectInputController,
+      inputProps: {
+        options: chartOfAccountIdData
+      }
+    }
+  ];
+
+  return (
+    <form className="form-group row" onSubmit={handleSubmit(onSubmit)}>
+      <div className="col-xl-6">
+        {/* Form  */}
+        {inputFields.map(
+          ({
+            name = '',
+            label = '',
+            controller: InputController = TextInputController,
+            inputProps = {},
+            required = false
+          }) => (
+            <div className={`col-xl-12 form-group mb-3 row`} key={name}>
+              <div className="col-xl-4">
+                <FormInputLabel
+                  label={label || convertToTitleCase(name)}
+                  inputName={name}
+                  required={required}
+                />
+              </div>
+              <div className="col-xl-8">
+                <InputController
+                  control={control}
+                  name={name}
+                  {...inputProps}
+                />
+              </div>
+            </div>
+          )
+        )}
+      </div>
+
+      {/* Form  */}
+      <div className="col-xl-6">
+        {inputFields2.map(
+          ({
+            name = ' ',
+            label = '',
+            controller: InputController = TextInputController,
+            inputProps = {},
+            required = false
+          }) => (
+            <div className={`col-xl-12 form-group mb-3 row`} key={name}>
+              <div className="col-xl-4">
+                <FormInputLabel
+                  label={label || convertToTitleCase(name)}
+                  inputName={name}
+                  required={required}
+                />
+              </div>
+              <div className="col-xl-8">
+                <InputController
+                  control={control}
+                  name={name}
+                  {...inputProps}
+                />
+              </div>
+            </div>
+          )
+        )}
+      </div>
+
+      <SimpleFormActions
+        disableActions={disableActions}
+        isLoading={manualRefundDetailsLoading}
+        onFormReset={() => reset()}
+      />
+    </form>
+  );
+};
+
+export default ManualRefundSubmission;
