@@ -9,9 +9,11 @@ import useUrlPagination from '../../../../common/hooks/useUrlPagination';
 import { prettyDateTime } from '../../../../utilities/dateFormatter';
 import CustomTable from '../../../components/Common/TableComponents/CustomTable';
 import TablePagination from '../../../components/Common/TableComponents/TablePagination';
+import SendRefundDetailsEmail from '../../../components/RefundPayment/RefundDetails/SendRefundDetailsEmail';
 import PageTitle from '../../../components/SharedLayouts/PageTitle';
 
 const RefundDetails = () => {
+  const [refundForMail, setRefundForMail] = useState(null);
   const [searchQueryFilter, setSearchQueryFilter] = useState('');
   const { page, size } = useUrlPagination();
 
@@ -163,12 +165,13 @@ const RefundDetails = () => {
       field: 'action',
       headerClasses: 'text-center sticky-col-right',
       bodyClasses: 'text-center sticky-col-right',
-      renderCell: () => {
+      renderCell: ({ row }) => {
         return (
           <div className="d-flex gap-1 justify-content-center">
             <button
               className="btn btn-warning shadow btn-xs sharp"
-              title="Send Email">
+              title="Send Email"
+              onClick={() => setRefundForMail(row)}>
               <i className="fas fa-envelope"></i>
             </button>
           </div>
@@ -210,6 +213,14 @@ const RefundDetails = () => {
             />
           </div>
         </div>
+      )}
+
+      {!!refundForMail && (
+        <SendRefundDetailsEmail
+          open={!!refundForMail}
+          handleClose={() => setRefundForMail(null)}
+          refundDetails={refundForMail}
+        />
       )}
     </>
   );
