@@ -147,10 +147,6 @@ const BookingInfoUpdateForm = ({
         .array()
         .of(
           yup.object({
-            // id: yup
-            //   .number()
-            //   .transform((value) => value || 0)
-            //   .notRequired(),
             cabinClassId: yup
               .number('The field cannot be left blank.')
               .typeError('The field cannot be left blank.')
@@ -159,6 +155,7 @@ const BookingInfoUpdateForm = ({
               .number('The field cannot be left blank.')
               .typeError('The field cannot be left blank.')
               .required('The field cannot be left blank.')
+              .min(1, 'The number must be greater than 0.')
           })
         )
         .min(1, 'Atleast one cabin class information is required')
@@ -166,7 +163,9 @@ const BookingInfoUpdateForm = ({
           name: 'is-duplicate-cabin-class',
           message: 'No duplicate cabin class is allowed',
           test: (value = []) => {
-            const cabinClassIds = value.map(({ cabinClassId }) => cabinClassId);
+            const cabinClassIds = value.map(
+              ({ cabinClassId = 0 }) => cabinClassId
+            );
             return cabinClassIds.length === new Set(cabinClassIds).size;
           }
         })
@@ -175,7 +174,7 @@ const BookingInfoUpdateForm = ({
           message: 'Total tickets must be equal to number of passengers',
           test: (value, schema) => {
             const totalNumberOfTickets = value.reduce(
-              (total, booking) => total + booking.numberOfTickets,
+              (total, booking) => total + booking?.numberOfTickets || 0,
               0
             );
 

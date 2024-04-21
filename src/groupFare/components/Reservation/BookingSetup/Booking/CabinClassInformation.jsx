@@ -49,7 +49,8 @@ const CabinClassInformation = ({ control }) => {
       name: 'numberOfTickets',
       required: true,
       inputProps: {
-        type: 'number'
+        type: 'number',
+        defaultValue: 1
       }
     }
   ];
