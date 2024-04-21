@@ -133,8 +133,8 @@ const ParticularWiseGLmap = () => {
 
   const searchFields = [
     {
-      label: 'Voucher Name',
-      placeholder: 'Select A Voucher',
+      label: 'Particular Name',
+      placeholder: 'Select A Particular',
       dataLabel: 'name',
       dataValue: 'id',
       name: 'VoucherParticularId',
