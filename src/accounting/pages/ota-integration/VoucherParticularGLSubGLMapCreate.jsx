@@ -188,7 +188,7 @@ const ServiceTable = ({
                         setValue(`${index}.${i}.isDefault`, true);
                       }
                     }}
-                    onKeyPress={allowOnlyIntegerNumber}
+                    // onKeyPress={allowOnlyIntegerNumber}
                     inputDisable={true}
                     dataLabel={'accountNo'}
                     dataValue={'accountNo'}
