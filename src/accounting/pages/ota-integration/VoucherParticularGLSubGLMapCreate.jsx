@@ -188,7 +188,7 @@ const ServiceTable = ({
                         setValue(`${index}.${i}.isDefault`, true);
                       }
                     }}
-                    onKeyPress={allowOnlyIntegerNumber}
+                    // onKeyPress={allowOnlyIntegerNumber}
                     inputDisable={true}
                     dataLabel={'accountNo'}
                     dataValue={'accountNo'}
@@ -266,6 +266,7 @@ const COMMON_TAB_NAME = 'tab-common';
 const SUPPLIER_TAB_NAME = 'tab-supplier';
 const FLIGHT_TAB_NAME = 'tab-flight';
 const OTHER_TAB_NAME = 'tab-other';
+const B2B_APP = 'tab-b2b';
 
 const ParticularType = {
   Common: 1,
@@ -290,7 +291,8 @@ const OTHER_SERVICE_ID =
 
 const VoucherParticularGLSubGLMapCreate = () => {
   const navigate = useNavigate();
-  const { PARTICULAR_W_GL_MAP, INTEGRATION_TITLE_TXT } = BREADCRUMB_TEXT.otaIntegration;
+  const { PARTICULAR_W_GL_MAP, INTEGRATION_TITLE_TXT } =
+    BREADCRUMB_TEXT.otaIntegration;
 
   const [selectedSupplierID, setSelectedSupplierID] = useState(0);
   const [showModal, setShowModal] = useState(false);
@@ -307,7 +309,8 @@ const VoucherParticularGLSubGLMapCreate = () => {
     { id: 3, code: COMMON_TAB_NAME, name: 'Companies Common GL' },
     { id: 4, code: SUPPLIER_TAB_NAME, name: 'Supplier Wise Parent GL' },
     { id: 5, code: FLIGHT_TAB_NAME, name: 'Sub GL For Flight Services' },
-    { id: 6, code: OTHER_TAB_NAME, name: 'Sub GL For Other Services' }
+    { id: 6, code: OTHER_TAB_NAME, name: 'Sub GL For Other Services' },
+    { id: 7, code: B2B_APP, name: 'Sub GL For B2B Applications' }
   ];
 
   const {
@@ -349,6 +352,10 @@ const VoucherParticularGLSubGLMapCreate = () => {
         break;
       case OTHER_TAB_NAME:
         setCurrentServiceId(OTHER_SERVICE_ID);
+        setCurrentParticularID(ParticularType.NonSupplier);
+        break;
+      case B2B_APP:
+        setCurrentServiceId(FLIGHT_SERVICE_ID);
         setCurrentParticularID(ParticularType.NonSupplier);
         break;
       default:
@@ -481,6 +488,14 @@ const VoucherParticularGLSubGLMapCreate = () => {
     };
   };
 
+  const filterServiceData = (data) => {
+    const filtered = data?.filter((item) =>
+      item.voucherTypeCode.startsWith('B2B')
+    );
+    // console.log(filtered);
+    return filtered;
+  };
+
   return (
     <>
       <PageTitle
@@ -556,7 +571,11 @@ const VoucherParticularGLSubGLMapCreate = () => {
 
                         <tbody style={tBodyStyle} valign="middle">
                           <ServiceTable
-                            serviceData={serviceData?.data?.data}
+                            serviceData={
+                              currentTab === B2B_APP
+                                ? filterServiceData(serviceData?.data?.data)
+                                : serviceData?.data?.data
+                            }
                             register={register}
                             errors={errors}
                             control={control}
@@ -595,7 +614,7 @@ const VoucherParticularGLSubGLMapCreate = () => {
                     show={showModal}
                     onClose={handleCloseModal}
                     size={'lg'}
-                    criteria={'p'}
+                    criteria={currentTab === SUPPLIER_TAB_NAME ? 'p' : 'c'}
                     getItemFromParentGlTable={getItemFromParentGlTable}
                     status={true}
                   />
