@@ -6,6 +6,44 @@ import AccTableEmptyMessage from '../../common/AccTableComponents/AccTableEmptyM
 import CommonTooltip from '../../common/CommonTooltip';
 import { exportPdfAndSaveAsync } from '../../../../utilities/exportPdfUtils';
 import { BsFiletypePdf } from 'react-icons/bs';
+import pdfMake from "pdfmake/build/pdfmake";
+import pdfFonts from "pdfmake/build/vfs_fonts";
+
+function transactionDetailsPDF() {
+  pdfMake.vfs = pdfFonts.pdfMake.vfs;
+
+  const tableData = [
+    {id: 1, label: 'item 1', value: '1'},
+    {id: 2, label: 'item 2', value: '2'},
+    {id: 3, label: 'item 3', value: '3'},
+    {id: 4, label: 'item 4', value: '4'},
+    {id: 5, label: 'item 5', value: '5'},
+    {id: 6, label: 'item 6', value: '6'},
+  ]
+
+  const head = [...new Set(tableData.map(obj => Object.keys(obj)).flat())];
+  const value = tableData.map((obj) => Object.entries(obj));
+
+  const documentDefinition = {
+    content: [
+      { text: 'Transaction Summary', style: 'subheader', fontSize: 14, alignment: 'center', margin: [0, 20] },
+      {
+        style: 'tableExample',
+        table: {
+          widths: ['*','*','*',],
+          body: [
+            head,
+            ...value,
+          ]
+        }
+      },
+    ]
+  };
+
+  const pdfDocGenerator = pdfMake.createPdf(documentDefinition);
+
+  pdfDocGenerator.open();
+} 
 
 const TransactionReportModal = ({ show, handleClose, id, status }) => {
   const reportRef = useRef();
@@ -64,9 +102,10 @@ const TransactionReportModal = ({ show, handleClose, id, status }) => {
             <CommonTooltip text={'PDF'}>
               <button
                 type='button'
-                onClick={() =>
-                  exportPdfAndSaveAsync(reportRef, 'Transaction Report')
-                }
+                // onClick={() =>
+                //   exportPdfAndSaveAsync(reportRef, 'Transaction Report')
+                // }
+                onClick={transactionDetailsPDF}
                 className={`btn btn-success shadow sharp me-1`}
                 disabled={isLoading}>
                 <BsFiletypePdf className="fs-3" />
