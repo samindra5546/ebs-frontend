@@ -162,6 +162,7 @@ const PaymentReceivedAll = () => {
                 reportDonwloadhandler={reportDonwloadhandler}
               />
             </div>
+
             {paymentReceivedAllData?.data && queryFilters && (
               <div className="card-body">
                 <PaymentReceivedAllTable
@@ -177,10 +178,6 @@ const PaymentReceivedAll = () => {
                 />
               </div>
             )}
-
-            {/* <div className="card-body table-container"> */}
-
-            {/* </div> */}
           </div>
         </div>
       </div>
