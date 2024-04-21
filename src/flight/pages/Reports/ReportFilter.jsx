@@ -23,26 +23,30 @@ const ReportFilter = ({
   const filter_schema = yup.object({
     fromDate: yup
       .string()
-      .required('From date is required')
-      .test('minToday', 'From date can not greter than today', (value) => {
-        return moment(value).isSameOrBefore(moment(), 'day');
-      })
       .transform((value) =>
-        moment(value).utc().format('YYYY-MM-DDTHH:mm:ss').concat('Z')
+        value
+          ? moment(value).utc().format('YYYY-MM-DDTHH:mm:ss').concat('Z')
+          : ''
+      )
+      .required('From date is required')
+      .test('minToday', 'From date can not greter than today', (value) =>
+        value ? moment(value).isSameOrBefore(moment(), 'day') : true
       ),
     toDate: yup
       .string()
+      .transform((value) =>
+        value
+          ? moment(value).utc().format('YYYY-MM-DDTHH:mm:ss').concat('Z')
+          : ''
+      )
       .required('To date is required')
       .test(
         'minFromDate',
-        'To date can not greter than from date',
-        (value, schema) => {
-          if (!schema?.parent?.fromDate) return true;
-          return moment(value).isSameOrAfter(moment(schema?.parent?.fromDate));
-        }
-      )
-      .transform((value) =>
-        moment(value).utc().format('YYYY-MM-DDTHH:mm:ss').concat('Z')
+        'To date can not be less than from date',
+        (value, schema) =>
+          !!value && !!schema?.parent?.fromDate
+            ? moment(value).isSameOrAfter(moment(schema?.parent?.fromDate))
+            : true
       )
   });
 

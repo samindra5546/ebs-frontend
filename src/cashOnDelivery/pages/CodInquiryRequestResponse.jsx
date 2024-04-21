@@ -74,6 +74,7 @@ const CodInquiryRequestResponse = () => {
           }
         ),
       journeyDate: validateDate().required('Journey date is required'),
+      returnDate: validateDate(),
       numberOfTravelers: yup
         .number('Number of travellers is required')
         .typeError('Number of travellers must be a number')
@@ -252,6 +253,7 @@ const CodInquiryRequestResponse = () => {
       controller: DatePickerController,
       inputProps: {
         min: getCurrentDateTime(),
+        max: watch('returnDate'),
         readOnly:
           watch('cashOnDeliveryInquiryResponses.inquiryStatus') ===
           `${INQUIRY_CLOSED_STATUS}`
