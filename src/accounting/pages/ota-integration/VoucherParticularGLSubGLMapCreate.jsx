@@ -614,7 +614,7 @@ const VoucherParticularGLSubGLMapCreate = () => {
                     show={showModal}
                     onClose={handleCloseModal}
                     size={'lg'}
-                    criteria={'p'}
+                    criteria={currentTab === SUPPLIER_TAB_NAME ? 'p' : 'c'}
                     getItemFromParentGlTable={getItemFromParentGlTable}
                     status={true}
                   />
