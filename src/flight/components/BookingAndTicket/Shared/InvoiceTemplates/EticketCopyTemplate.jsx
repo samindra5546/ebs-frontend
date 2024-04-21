@@ -18,11 +18,11 @@ const EticketCopyTemplate = ({ ticketData = {} }, ref) => {
               <tbody>
                 <tr>
                   <td className="fw-bold">Booking ID</td>
-                  <td className="ps-3">{ticketData?.bookingId}</td>
+                  <td className="ps-3">{ticketData?.bookingId || 'N/A'}</td>
                 </tr>
                 <tr>
                   <td className="fw-bold">Document ID</td>
-                  <td className="ps-3">{ticketData?.bookingId}</td>
+                  <td className="ps-3">{ticketData?.docId || 'N/A'}</td>
                 </tr>
                 <tr>
                   <td className="fw-bold">Date</td>
