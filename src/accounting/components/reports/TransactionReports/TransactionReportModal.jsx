@@ -8,6 +8,7 @@ import { exportPdfAndSaveAsync } from '../../../../utilities/exportPdfUtils';
 import { BsFiletypePdf } from 'react-icons/bs';
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
+import { defaultStyles } from 'react-json-view-lite';
 
 function transactionDetailsPDF({
   transactionNo,
@@ -30,8 +31,8 @@ function transactionDetailsPDF({
   const tableColumns = [
     {text: 'Account No', style: 'header'},
     {text: 'Account Name', style: 'header'},
-    {text: 'Dr. Amount', style: 'header'},
-    {text: 'Cr. Amount', style: 'header'},
+    {text: 'Dr. Amount (Tk)', style: 'header'},
+    {text: 'Cr. Amount (Tk)', style: 'header'},
     {text: 'Particulars', style: 'header'},
   ]
 
@@ -47,26 +48,35 @@ function transactionDetailsPDF({
 
   const documentDefinition = {
     pageSize: 'A4',
+    defaultStyle: {
+      fontSize: 10
+    },
     styles: {
+      title: {
+        fontSize: 14,
+        bold: true,
+        alignment: 'center',
+        margin: [2, 8]
+      },
       tableData: {
-        fontSize: 12,
         bold: false,
       },
       header: {
-        fontSize: 12,
+        fontSize: 11,
         bold: true,
+        alignment: 'center',
       },
       number: {
         alignment: 'right'
       }
     },
     content: [
-      { text: "Transaction Summary", style: 'subheader', fontSize: 15, bold: true, alignment: 'center', margin: [0, 20] },
       {
         margin: [0, 20],
         table: {
           widths: ['47%','53%',],
           body: [
+            [{text: "Transaction Summary", style: 'title', colSpan: 2}, {}],
             [ `Branch Code: ${branchCode}`, `Branch Name: ${branchName}`],
             [`Transaction No: ${transactionNo}`, `Txn Date: ${dateFormatter(transDate)} | Value Date: ${dateFormatter(clearingDate)}`],
           ]
@@ -79,40 +89,17 @@ function transactionDetailsPDF({
           body: [
             tableColumns,
             ...tableBody,
-          ]
-        }
-      },
-      {
-        table: {
-          widths: ['*','*','*','*','*',],
-          body: [
-            [{text: 'total Amount: ', style: 'number', colSpan: 2}, {} , {text: total ?? '', style: 'number'}, {text: total ?? '', style: 'number'}, '']
+            [{text: 'Total Amount: ', style: 'number', colSpan: 2}, {} , {text: total ?? '', style: 'number'}, {text: total ?? '', style: 'number'}, '']
           ]
         }
       },
       { 
         margin: [0, 20, 0, 0],
         table: {
-          widths: ['*',],
-          body: [
-            [`General Particulars: ${genParticular ?? "N/A"}`,]
-          ]
-        }
-      },
-      { 
-        // margin: [0, 20, 0, 0],
-        table: {
-          widths: ['*',],
-          body: [
-            [`Additional Advice: ${genAdditionalInfo ?? "N/A"}`,]
-          ]
-        }
-      },
-      { 
-        // margin: [0, 20, 0, 0],
-        table: {
           widths: ['*','*','*',],
           body: [
+            [{text: `General Particulars: ${genParticular ?? "N/A"}`, colSpan: 3}, {}, {}],
+            [{text: `Additional Advice: ${genAdditionalInfo ?? "N/A"}`, colSpan: 3}, {}, {}],
             [`Posting Status: ${postingStatus ? 'Posted' : 'Unposted'}`, `Entry User: ${entryBy}`, `Posting User: ${postingBy ?? 'N/A'}`],
             ['', `Entry Date : ${dateFormatter(entryDate)}`, `Posting Date : ${dateFormatter(postedDate)}`],
           ]
