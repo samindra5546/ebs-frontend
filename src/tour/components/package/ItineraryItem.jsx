@@ -21,8 +21,8 @@ const ItineraryItem = ({
     setValue(`itineraries.${index}.itineraryElementId`, defaultData);
   }, [itineraryElements]);
   return (
-    <section className="card shadow-sm rounded my-5">
-      <div className="d-flex justify-content-between align-items-center p-2">
+    <section className={`card shadow-sm rounded ${index ? 'my-5' : 'mb-5'}`}>
+      <div className="card-header p-3">
         <AppCardTitle
           text={`Itinerary ${index + 1 < 10 ? `0${index + 1}` : index + 1}`}
         />
@@ -33,7 +33,7 @@ const ItineraryItem = ({
           <i className="fa fa-trash"></i>
         </button>
       </div>
-      <div className="p-2">
+      <div className="card-body p-3 mt-3">
         <div className="row mb-3">
           <div className="col-lg-6">
             <CustomSelect
@@ -114,7 +114,7 @@ const ItineraryItem = ({
           conditions={{ rows: 2 }}
         />
       </div>
-      <div className="mt-5 relative">
+      <div className="mt-4 relative">
         {isLoadingContent && (
           <div
             className="absolute top-1 left-0 w-100 h-100 text-white"

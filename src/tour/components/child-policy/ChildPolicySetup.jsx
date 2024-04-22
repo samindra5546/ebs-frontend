@@ -1,20 +1,21 @@
-import React, { Fragment, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
 import * as yup from 'yup';
 import {
   useGetQuery,
   usePostMutation,
   usePutMutation
 } from '../../../shared/api/Mutations';
-import useHookForm from '../../../shared/hooks/useHookForm';
+import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import FormLabel from '../../../shared/components/FormLabel';
 import PageTitle from '../../../shared/components/Pagetitle';
 import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
-import FormLabel from '../../../shared/components/FormLabel';
 import {
   CustomInput,
   CustomSelect
 } from '../../../shared/hook-form-components';
+import MyJoditEditor from '../../../shared/hook-form-components/MyJoditEditor';
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 export const ChildPolicySetup = () => {
   const { state } = useLocation();
@@ -177,11 +178,9 @@ export const ChildPolicySetup = () => {
         pageContent="Child Policy"
       />
 
-      <div className="d-flex justify-content-between align-items-center p-1 mb-2">
-        <h2>Child Policy Setup</h2>
+      <div className="d-flex justify-content-end align-items-center p-1 mb-2">
         <CreateOrBackToList path={'/child-policy-list'} type={'list'} />{' '}
       </div>
-
       <div className="row">
         <form
           className="form-valide"
@@ -190,6 +189,9 @@ export const ChildPolicySetup = () => {
           onSubmit={handleSubmit(onSubmit)}>
           <div className="col-lg-12">
             <div className="card">
+              <div className="card-header">
+                <AppCardTitle text="Child Policy Setup" />
+              </div>
               <div className="card-body">
                 <div className="form-validation">
                   <div className="row">
@@ -360,3 +362,4 @@ export const ChildPolicySetup = () => {
     </>
   );
 };
+

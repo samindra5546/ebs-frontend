@@ -118,9 +118,11 @@ const StepTwo = ({
     <>
       <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
-          <div className="card-body">
+          <div className="card-header">
             <AppCardTitle text="Package Details" />
-            <hr />
+          </div>
+
+          <div className="card-body">
             <div className="row">
               <div className="col-lg-12">
                 <div className="form-group mb-3">
@@ -254,9 +256,10 @@ const StepTwo = ({
         </div>
 
         <div className="card">
-          <div className="card-body">
+          <div className="card-header">
             <AppCardTitle text="More Information" />
-            <hr />
+          </div>
+          <div className="card-body">
             <div className="row">
               <div className="col-lg-4">
                 <div className="form-group mb-3">

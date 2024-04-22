@@ -172,66 +172,59 @@ const StepThree = ({
     <>
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
-          <div className="card-body">
-            <div className="d-flex justify-content-between">
-              <div>
-                <AppCardTitle text="Itinerary" />
-              </div>
-              <div>
-                <div className=" form-check form-switch">
-                  <input
-                    style={{ marginLeft: '-20px' }}
-                    className="form-check-input"
-                    type="checkbox"
-                    role="switch"
-                    checked={isItineraryShown}
-                    onChange={checkboxHandler}
-                  />
-                </div>
+          <div
+            className={`card-header ${!isItineraryShown ? 'border-bottom-0' : ''}`}>
+            <AppCardTitle text="Itinerary" />
+            <div className="form-check form-switch">
+              <input
+                style={{ marginLeft: '-20px' }}
+                className="form-check-input"
+                type="checkbox"
+                role="switch"
+                checked={isItineraryShown}
+                onChange={checkboxHandler}
+              />
+            </div>
+          </div>
+          {isItineraryShown ? (
+            <div className="card-body">
+              {fields.length > 0 &&
+                fields.map((item, index) => (
+                  <Fragment key={item.id}>
+                    <ItineraryItem
+                      key={item.id}
+                      control={control}
+                      register={register}
+                      setValue={setValue}
+                      totalDays={totalDays}
+                      watch={watch}
+                      itineraryElements={itineraryElements}
+                      fieldsLength={fields?.length}
+                      index={index}
+                      remove={remove}
+                      isLoadingContent={loadingContent.stepThree}
+                    />
+                    {errors && (
+                      <p className="text-danger m-0">
+                        {
+                          errors.itineraries?.[index]?.itineraryContents
+                            ?.message
+                        }
+                      </p>
+                    )}
+                  </Fragment>
+                ))}
+
+              <div className="d-flex justify-content-end">
+                <button
+                  className="btn btn-primary"
+                  type="button"
+                  onClick={() => append({ itineraryContents: [{}] })}>
+                  Add Itinerary
+                </button>
               </div>
             </div>
-
-            {isItineraryShown ? (
-              <div>
-                <hr />
-                {fields.length > 0 &&
-                  fields.map((item, index) => (
-                    <Fragment key={item.id}>
-                      <ItineraryItem
-                        key={item.id}
-                        control={control}
-                        register={register}
-                        setValue={setValue}
-                        totalDays={totalDays}
-                        watch={watch}
-                        itineraryElements={itineraryElements}
-                        fieldsLength={fields?.length}
-                        index={index}
-                        remove={remove}
-                        isLoadingContent={loadingContent.stepThree}
-                      />
-                      {errors && (
-                        <p className="text-danger m-0">
-                          {
-                            errors.itineraries?.[index]?.itineraryContents
-                              ?.message
-                          }
-                        </p>
-                      )}
-                    </Fragment>
-                  ))}
-
-                <div className="d-flex justify-content-end">
-                  <button
-                    className="btn btn-primary"
-                    type="button"
-                    onClick={() => append({ itineraryContents: [{}] })}>
-                    Add Itinerary
-                  </button>
-                </div>
-              </div>
-            ) : null}
-          </div>
+          ) : null}
         </div>
 
         <div className="d-flex gap-3 float-end">

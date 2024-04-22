@@ -438,9 +438,10 @@ const StepFour = ({
         // Update by Shourov. noValidate disables browser validation, so fraction inputs get accepted by the browser.
         noValidate>
         <div className="card">
-          <div className="card-body">
+          <div className="card-header">
             <AppCardTitle text="Policy Setup" />
-            <hr />
+          </div>
+          <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6">
                 <CustomSelect
@@ -720,8 +721,6 @@ const StepFour = ({
             {packageId ? 'Update' : 'Confirm'}
           </Button>
         </div>
-        {/* </div>
-        </div> */}
       </form>
     </>
   );

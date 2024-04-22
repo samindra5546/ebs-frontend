@@ -41,29 +41,32 @@ function PackageImageTable({
   );
 
   return (
-    <div>
-      <h3></h3>
-      <AppCardTitle
-        text={sectionTitle ? sectionTitle : 'Package Image Upload'}
-      />
-      <hr />
-      {fields?.map((item, index) => {
-        return (
-          <ImageItem
-            key={item.id}
-            name={name}
-            control={control}
-            index={index}
-            handleRemove={handleRemove}
-            append={append}
-            setValue={setValue}
-            allImagePosition={allImagePosition}
-            fieldsLength={fields?.length}
-            isEditMode={isEditMode}
-            trigger={trigger}
-          />
-        );
-      })}
+    <div className="card mb-0">
+      <div className="card-header">
+        <AppCardTitle
+          text={sectionTitle ? sectionTitle : 'Package Image Upload'}
+          hasSeparator
+        />
+      </div>
+      <div className="card-body">
+        {fields?.map((item, index) => {
+          return (
+            <ImageItem
+              key={item.id}
+              name={name}
+              control={control}
+              index={index}
+              handleRemove={handleRemove}
+              append={append}
+              setValue={setValue}
+              allImagePosition={allImagePosition}
+              fieldsLength={fields?.length}
+              isEditMode={isEditMode}
+              trigger={trigger}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 }

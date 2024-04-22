@@ -126,44 +126,42 @@ const StepOne = ({
     <div>
       <form className="form-valide" onSubmit={handleSubmit(onSubmit)}>
         <div className="card">
-          <div className="card-body">
-            <div className="d-flex justify-content-between align-items-center">
-              <AppCardTitle text="Package Details" />
+          <div className="card-header">
+            <AppCardTitle text="Package Details" />
 
-              <div className="form-group d-flex align-items-center gap-2 mb-3">
-                <FormLabel title="Hajj/Umrah" />
-                <div className="form-check form-switch mb-1">
-                  <Controller
-                    name="isHajjUmrahPackage"
-                    control={control}
-                    defaultValue={stepOneData?.isHajjUmrahPackage}
-                    render={({ field }) => (
-                      <>
-                        <input
-                          {...field}
-                          onChange={(e) =>
-                            handleIsHajjUmrahToggle(e, field.onChange)
-                          }
-                          style={{ marginLeft: '-20px' }}
-                          className="form-check-input"
-                          type="checkbox"
-                          role="switch"
-                          id="isHajjUmrahPackage"
-                          defaultChecked={stepOneData?.isHajjUmrahPackage}
-                        />
-                        {errors && (
-                          <p className="text-danger m-0">
-                            {errors.isHajjUmrahPackage?.message}
-                          </p>
-                        )}
-                      </>
-                    )}
-                  />
-                </div>
+            <div className="form-group d-flex align-items-center gap-2">
+              <FormLabel title="Hajj/Umrah" />
+              <div className="form-check form-switch mb-1">
+                <Controller
+                  name="isHajjUmrahPackage"
+                  control={control}
+                  defaultValue={stepOneData?.isHajjUmrahPackage}
+                  render={({ field }) => (
+                    <>
+                      <input
+                        {...field}
+                        onChange={(e) =>
+                          handleIsHajjUmrahToggle(e, field.onChange)
+                        }
+                        style={{ marginLeft: '-20px' }}
+                        className="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                        id="isHajjUmrahPackage"
+                        defaultChecked={stepOneData?.isHajjUmrahPackage}
+                      />
+                      {errors && (
+                        <p className="text-danger m-0">
+                          {errors.isHajjUmrahPackage?.message}
+                        </p>
+                      )}
+                    </>
+                  )}
+                />
               </div>
             </div>
-
-            <hr />
+          </div>
+          <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6">
                 <CustomInput
@@ -329,10 +327,10 @@ const StepOne = ({
         </div>
 
         <div className="card">
-          <div className="card-body">
+          <div className="card-header">
             <AppCardTitle text="Validity Period" />
-            <hr />
-
+          </div>
+          <div className="card-body">
             <div className="row mb-3">
               <div className="col-lg-6">
                 <CustomSelect
@@ -561,6 +559,10 @@ const StepOne = ({
         </div>
 
         <div className="card">
+          <div className="card-header">
+            <AppCardTitle text="Brochure & Video" />
+          </div>
+
           <div className="card-body position-relative">
             {loadingContent?.stepOne?.brochure ? (
               <div
@@ -573,8 +575,6 @@ const StepOne = ({
               </div>
             ) : null}
 
-            <AppCardTitle text="Brochure & Video" />
-            <hr />
             <div className="row align-items-center">
               <div className="col-lg-6">
                 <div className="row align-items-center">
@@ -604,32 +604,32 @@ const StepOne = ({
           </div>
         </div>
 
-        <div className="card">
-          <div className="card-body position-relative">
-            {loadingContent?.stepOne?.images ? (
+        {loadingContent?.stepOne?.images ? (
+          <div className="card">
+            <div className="card-body position-relative">
               <Loader />
-            ) : (
-              <div>
-                <PackageImageTable
-                  control={control}
-                  setValue={setValue}
-                  watch={watch}
-                  name="image"
-                  errors={errors}
-                  isEditMode={false}
-                  trigger={trigger}
-                />
-                {errors && (
-                  <p className="text-danger m-0">
-                    {errors.image?.message || errors.image?.root?.message}
-                  </p>
-                )}
-              </div>
-            )}
+            </div>
           </div>
-        </div>
+        ) : (
+          <>
+            <PackageImageTable
+              control={control}
+              setValue={setValue}
+              watch={watch}
+              name="image"
+              errors={errors}
+              isEditMode={false}
+              trigger={trigger}
+            />
+            {errors && (
+              <p className="text-danger m-0">
+                {errors.image?.message || errors.image?.root?.message}
+              </p>
+            )}
+          </>
+        )}
 
-        <div className="d-flex justify-content-end align-items-center gap-2">
+        <div className="d-flex justify-content-end align-items-center gap-2 mt-4">
           <button type="submit" className="btn btn-secondary float-end px-5">
             Continue
           </button>

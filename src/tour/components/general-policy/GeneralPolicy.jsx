@@ -156,9 +156,10 @@ const GeneralPolicy = () => {
 
       <div className="col-lg-12">
         <div className="card">
-          <div className="card-body">
-            <AppCardTitle text="General Policy Setup" />
-            <hr />
+          <div className="card-header">
+            <AppCardTitle text="General Policy Setup" hasSeparator />
+          </div>
+          <div className="card-body" style={{ paddingTop: '10px' }}>
             <div className="form-validation">
               <form
                 className="form-valide"
