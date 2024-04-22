@@ -2,6 +2,10 @@ import React, { forwardRef, useMemo } from 'react';
 import Barcode from 'react-barcode';
 import FirstTripLogo from '../../../../../images/ticket/FirstTrip_Ticket_Logo.png';
 import { prettyDateTime } from '../../../../../utilities/dateFormatter';
+import ContactUser from './Common/ContactUser';
+import FlightItinenary from './Common/FlightItinenary';
+import PassengerInfo from './Common/PassengerInfo';
+import SectionHeader from './Common/SectionHeader';
 
 const EticketCopyTemplate = ({ ticketData = {} }, ref) => {
   console.log(ticketData);
@@ -41,13 +45,25 @@ const EticketCopyTemplate = ({ ticketData = {} }, ref) => {
                 value={ticketData?.airlinePNR ?? 'N/A'}
                 height={40}
                 width={1.1}
-                marginRight={0}
+                marginRight={-1}
                 fontOptions="bold"
               />
             </div>
             <p className="fs-2 fw-bold text-accent">Flights</p>
           </div>
         </div>
+
+        {/* Passenger Info */}
+        <SectionHeader headerText="Passenger Info" />
+        <PassengerInfo passengerList={ticketData?.eTicketPassengerInfoReport} />
+
+        {/* B2C User contact */}
+        <SectionHeader headerText="Contact" />
+        <ContactUser />
+
+        {/* Flight Itinenary */}
+        <SectionHeader headerText="Itinenary" />
+        <FlightItinenary flightList={ticketData?.eTicketFlightDetailsReport} />
       </div>
     ),
     [ticketData]

@@ -1,0 +1,29 @@
+import React from 'react';
+import { Table } from 'react-bootstrap';
+
+const ContactUser = ({ contactUser = {} }) => {
+  return (
+    <div className="invoice-table-container table-first-cell-dashed-border">
+      <Table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>User ID</th>
+            <th>Email Address</th>
+            <th>Contact Number</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{contactUser?.name || 'N/A'}</td>
+            <td>{contactUser?.userId || 'N/A'}</td>
+            <td>{contactUser?.email || 'N/A'}</td>
+            <td>{contactUser?.phone || 'N/A'}</td>
+          </tr>
+        </tbody>
+      </Table>
+    </div>
+  );
+};
+
+export default ContactUser;
