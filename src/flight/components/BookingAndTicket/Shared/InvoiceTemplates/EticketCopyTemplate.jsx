@@ -46,8 +46,8 @@ const EticketCopyTemplate = ({ ticketData = {} }, ref) => {
               <h6 className="fw-bold">PNR</h6>
               <Barcode
                 value={ticketData?.airlinePNR ?? 'N/A'}
-                height={40}
-                width={1.1}
+                height={35}
+                width={1}
                 marginRight={-1}
                 fontOptions="bold"
               />
