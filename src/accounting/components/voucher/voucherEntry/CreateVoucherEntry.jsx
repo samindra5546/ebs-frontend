@@ -655,7 +655,7 @@ function CreateVoucherEntry({ closebtn, editItem, gotoVoucherList }) {
   // Function to check if a date is weekend
   const isWeekend = (date, weekend) => {
     const abbreviatedDayName = format(date, 'EEE');
-    return !weekend.includes(abbreviatedDayName);
+    return !weekend?.includes(abbreviatedDayName);
   };
 
   useEffect(() => {
