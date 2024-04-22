@@ -13,12 +13,20 @@ import useGET from '../../hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import { exportToExcel } from '../../utils/exportToExcel';
 
+//pdfMake
+//importing pdfmake to generate our PDF file
+import pdfMake from 'pdfmake/build/pdfmake';
+//importing the fonts whichever present inside vfs_fonts file
+import pdfFonts from 'pdfmake/build/vfs_fonts';
+pdfMake.vfs = pdfFonts.pdfMake.vfs;
+
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
   currency: 'BDT'
 });
 
-const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } = BREADCRUMB_TEXT.report;
+const { REPORT_TITLE_TXT, LEDGER_PREVIEW_TXT, LEDGER_TXT } =
+  BREADCRUMB_TEXT.report;
 
 const LedgerReportPreview = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -82,7 +90,7 @@ const LedgerReportPreview = () => {
     },
     { label: 'Balance', className: 'w-auto', key: 'runningBalance' }
   ];
-  
+
   const handleExportExcel = () => {
     const transformProperties = (obj) => {
       return {
@@ -110,6 +118,233 @@ const LedgerReportPreview = () => {
     );
   };
 
+  const tableColumns = [
+    {
+      text: 'TNX Date',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Value Date',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'TNX No',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Account No',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Account Name',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Dr Amount',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Cr Amount',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Balance',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    }
+  ];
+
+  const dataArr = data?.data || [];
+
+  const tableRows = dataArr?.map(
+    ({
+      transNo,
+      transactionDate,
+      valueDate,
+      accountNo,
+      accName,
+      transactionAmount,
+      runningBalance
+    }) => ({
+      transactionDate: dateFormatter(transactionDate) || '',
+      valueDate: dateFormatter(valueDate) || '',
+      transNo: transNo || '',
+      accountNo: accountNo || '',
+      accName: accName || '',
+      drAmount: transactionAmount > 0 ? transactionAmount : 0,
+      crAmount: transactionAmount < 0 ? Math.abs(transactionAmount) : 0,
+      runningBalance: runningBalance || ''
+    })
+  );
+
+  // console.log(tableRows.map((item) => Object.values(item)));
+
+  const tableBody = [
+    tableColumns,
+    ...tableRows.map((item) => Object.values(item))
+  ];
+
+  // console.log(tableBody);
+
+  var docDef = {
+    pageSize: 'A4',
+    pageOrientation: 'landscape',
+    styles: {
+      header: {
+        fontSize: 14,
+        bold: true,
+        margin: [5, 10, 5, 10]
+      }
+    },
+    content: [
+      {
+        fontSize: 10,
+        table: {
+          widths: [70, 70, '*', '*', '*', 60, 60, 60],
+          body: [
+            [
+              {
+                text: 'Subsidiary GL Wise Details Ledger Report',
+                colSpan: 8,
+                alignment: 'center',
+                style: 'header'
+              },
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            [
+              {
+                text: `Branch Code: ${data?.data[0]?.branchCode}`,
+                alignment: 'left',
+                colSpan: 2
+              },
+              {},
+              {
+                text: `Account No: ${data?.data[0]?.accountNo}`,
+                alignment: 'center',
+                colSpan: 3
+              },
+              {},
+              {},
+              {
+                text: `Previous Amount: ${data?.data[0]?.previousAmount}`,
+                alignment: 'right',
+                colSpan: 3
+              },
+              {},
+              {}
+            ],
+            [
+              {
+                text: `Branch Name: ${data?.data[0]?.branchName}`,
+                alignment: 'left',
+                colSpan: 2
+              },
+              {},
+              {
+                text: `Account Name: ${data?.data[0]?.accName}`,
+                alignment: 'center',
+                colSpan: 3
+              },
+              {},
+              {},
+              {
+                text: `Date Range: ${queryParams?.fromDate}-${queryParams?.toDate}`,
+                alignment: 'right',
+                colSpan: 3
+              },
+              {},
+              {}
+            ]
+          ]
+        },
+        layout: {
+          hLineColor: function (i, node) {
+            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          },
+          vLineColor: function (i, node) {
+            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          }
+        }
+      },
+      { text: '.', color: '#fff' },
+      {
+        // layout: 'lightHorizontalLines', // optional
+        fontSize: 10,
+        table: {
+          headerRows: 1,
+          widths: [70, 70, '*', 'auto', '*', 60, 60, 60],
+          // heights: [20, 50, 70],
+
+          body: tableBody
+        },
+        layout: {
+          // hLineWidth: function (i, node) {
+          //   return i === 0 || i === node.table.body.length ? 2 : 1;
+          // },
+          // vLineWidth: function (i, node) {
+          //   return i === 0 || i === node.table.widths.length ? 2 : 1;
+          // },
+          // hLineColor: function (i, node) {
+          //   return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          // },
+          // vLineColor: function (i, node) {
+          //   return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          // },
+          hLineColor: 'gray',
+          vLineColor: 'gray'
+          // hLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
+          // vLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
+          // paddingLeft: function(i, node) { return 4; },
+          // paddingRight: function(i, node) { return 4; },
+          // paddingTop: function(i, node) { return 2; },
+          // paddingBottom: function(i, node) { return 2; },
+          // fillColor: function (rowIndex, node, columnIndex) { return null; }
+        }
+      }
+    ]
+  };
+
+  const printPDF = (content, fileName) => {
+    pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
+  };
+
   return (
     <div>
       <PageTitle
@@ -123,11 +358,11 @@ const LedgerReportPreview = () => {
           <CommonTooltip text={'PDF'}>
             <button
               onClick={() =>
-                exportPdfAndSaveAsync(reportRef, LEDGER_TXT)
+                // exportPdfAndSaveAsync(reportRef, LEDGER_TXT)
+                printPDF(docDef, LEDGER_TXT)
               }
               className={`btn btn-success shadow sharp me-1`}
-              disabled={isLoading || ledgerDataLoading}
-              >
+              disabled={isLoading || ledgerDataLoading}>
               <BsFiletypePdf className="fs-3" />
             </button>
           </CommonTooltip>
@@ -199,3 +434,4 @@ const LedgerReportPreview = () => {
 };
 
 export default LedgerReportPreview;
+

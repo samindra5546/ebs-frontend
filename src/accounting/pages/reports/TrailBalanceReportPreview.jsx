@@ -14,6 +14,11 @@ import { exportToExcel } from '../../utils/exportToExcel';
 import TableNoDataFound from '../../components/common/TableNoDataFound';
 import TableDataLoader from '../../components/common/TableDataLoader';
 
+//pdfMake
+import pdfMake from 'pdfmake/build/pdfmake';
+import pdfFonts from 'pdfmake/build/vfs_fonts';
+pdfMake.vfs = pdfFonts.pdfMake.vfs;
+
 const formatter = new Intl.NumberFormat('en-US', {
   style: 'decimal',
   currency: 'BDT'
@@ -49,7 +54,7 @@ const TrailBalanceReportPreview = () => {
       items?.length > 0 &&
       items?.map((item) => {
         return (
-          <React.Fragment key={item.accountNo}>
+          <React.Fragment key={item.accountNo + Math.random()}>
             <tr
               style={{
                 background: `${level === 0 ? '#e1e1e3' : 'none'} `
@@ -133,6 +138,153 @@ const TrailBalanceReportPreview = () => {
     [data?.data?.chartofAccountTree]
   );
 
+  const tableColumns = [
+    {
+      text: 'Account Information',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Dr Amount',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    },
+    {
+      text: 'Cr Amount',
+      bold: true,
+      alignment: 'center',
+      color: '#fff',
+      fillColor: '#9568ff',
+      border: [false, false, false, false]
+    }
+  ];
+
+  const dataArr = data?.data?.chartofAccountTree || [];
+
+  const tableRows = dataArr?.map(
+    ({ accountName, accountNo, parentAccountBalance }) => ({
+      accountInfo: accountName ? `${accountName} (${accountNo})` : '',
+      drAmount:
+        parentAccountBalance > 0 ? formatter.format(parentAccountBalance) : 0,
+      crAmount:
+        parentAccountBalance < 0
+          ? formatter.format(Math.abs(parentAccountBalance))
+          : 0
+    })
+  );
+
+  // console.log(tableRows.map((item) => Object.values(item)));
+
+  const tableBody = [
+    tableColumns,
+    ...tableRows.map((item) => Object.values(item)),
+    [
+      { text: `Total Amount`, alignment: 'right', bold: true },
+      {
+        text: `${data?.data?.crAmmount || ''}`,
+        alignment: 'right',
+        bold: true
+      },
+      { text: `${data?.data?.drAmmount || ''}`, alignment: 'right', bold: true }
+    ]
+  ];
+
+  // console.log(tableBody);
+
+  var docDef = {
+    pageSize: 'A4',
+    // pageOrientation: 'landscape',
+    styles: {
+      header: {
+        fontSize: 14,
+        bold: true,
+        margin: [5, 10, 5, 10]
+      }
+    },
+    content: [
+      {
+        fontSize: 10,
+        table: {
+          widths: ['*', 70, 70],
+          body: [
+            [
+              {
+                text: 'Trail Balance Report',
+                colSpan: 3,
+                alignment: 'center',
+                style: 'header'
+              },
+              {},
+              {}
+            ],
+            [
+              {
+                text: `${dateFormatter(queryParams?.fromDate)} To ${dateFormatter(queryParams?.toDate)}`,
+                colSpan: 3,
+                alignment: 'center'
+              },
+              {},
+              {}
+            ]
+          ]
+        },
+        layout: {
+          hLineColor: function (i, node) {
+            return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          },
+          vLineColor: function (i, node) {
+            return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          }
+        }
+      },
+      { text: '.', color: '#fff' },
+      {
+        // layout: 'lightHorizontalLines', // optional
+        fontSize: 10,
+        table: {
+          headerRows: 1,
+          widths: ['*', 70, 70],
+          // heights: [20, 50, 70],
+
+          body: tableBody
+        },
+        layout: {
+          // hLineWidth: function (i, node) {
+          //   return i === 0 || i === node.table.body.length ? 2 : 1;
+          // },
+          // vLineWidth: function (i, node) {
+          //   return i === 0 || i === node.table.widths.length ? 2 : 1;
+          // },
+          // hLineColor: function (i, node) {
+          //   return i === 0 || i === node.table.body.length ? 'black' : 'gray';
+          // },
+          // vLineColor: function (i, node) {
+          //   return i === 0 || i === node.table.widths.length ? 'black' : 'gray';
+          // },
+          hLineColor: 'gray',
+          vLineColor: 'gray'
+          // hLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
+          // vLineStyle: function (i, node) { return {dash: { length: 10, space: 4 }}; },
+          // paddingLeft: function(i, node) { return 4; },
+          // paddingRight: function(i, node) { return 4; },
+          // paddingTop: function(i, node) { return 2; },
+          // paddingBottom: function(i, node) { return 2; },
+          // fillColor: function (rowIndex, node, columnIndex) { return null; }
+        }
+      }
+    ]
+  };
+
+  const printPDF = (content, fileName) => {
+    pdfMake.createPdf(content).download(`${fileName + Date.now()}.pdf`);
+  };
+
   return (
     <div>
       <PageTitle
@@ -146,7 +298,8 @@ const TrailBalanceReportPreview = () => {
           <CommonTooltip text={'PDF'}>
             <button
               onClick={() =>
-                exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                // exportPdfAndSaveAsync(reportRef, 'Trail Balance Preview')
+                printPDF(docDef, 'Trail Balance Preview')
               }
               className={`btn btn-success shadow sharp me-1`}
               disabled={isLoading || trialBalanceDataLoading}>
@@ -191,7 +344,7 @@ const TrailBalanceReportPreview = () => {
             </thead>
 
             <tbody>
-              {trialBalanceDataLoading && <TableDataLoader/>}
+              {trialBalanceDataLoading && <TableDataLoader />}
               {renderRows(
                 queryParams?.accType === 'c'
                   ? filteredBySubGlList
@@ -199,21 +352,20 @@ const TrailBalanceReportPreview = () => {
                 queryParams?.accType === 'c' ? 1 : 0
               )}
               {data?.data?.chartofAccountTree &&
-                !data?.data?.chartofAccountTree.length && (
-                  <TableNoDataFound/>
-                )}
-              {!trialBalanceDataLoading &&  data?.data?.chartofAccountTree &&
-              (<tr>
-                <td className="text-end fw-bold" colSpan={1}>
-                  Total Amount
-                </td>
-                <td className="p-2 text-end fw-bold">
-                  {formatter.format(data?.data?.drAmmount ?? 0)}
-                </td>
-                <td className="p-2 text-end fw-bold">
-                  {formatter.format(data?.data?.crAmmount ?? 0)}
-                </td>
-              </tr>)}
+                !data?.data?.chartofAccountTree.length && <TableNoDataFound />}
+              {!trialBalanceDataLoading && data?.data?.chartofAccountTree && (
+                <tr>
+                  <td className="text-end fw-bold" colSpan={1}>
+                    Total Amount
+                  </td>
+                  <td className="p-2 text-end fw-bold">
+                    {formatter.format(data?.data?.drAmmount ?? 0)}
+                  </td>
+                  <td className="p-2 text-end fw-bold">
+                    {formatter.format(data?.data?.crAmmount ?? 0)}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </Table>
         </div>
@@ -223,3 +375,4 @@ const TrailBalanceReportPreview = () => {
 };
 
 export default TrailBalanceReportPreview;
+
