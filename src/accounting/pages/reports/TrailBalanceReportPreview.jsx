@@ -225,7 +225,7 @@ const TrailBalanceReportPreview = () => {
             ],
             [
               {
-                text: `${dateFormatter(queryParams?.fromDate)} To ${dateFormatter(queryParams?.toDate)}`,
+                text: `${dateFormatter(queryParams?.fromDate) || ''} To ${dateFormatter(queryParams?.toDate) || ''}`,
                 colSpan: 3,
                 alignment: 'center'
               },
