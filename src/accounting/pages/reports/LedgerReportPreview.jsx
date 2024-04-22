@@ -250,20 +250,20 @@ const LedgerReportPreview = () => {
             ],
             [
               {
-                text: `Branch Code: ${data?.data[0]?.branchCode}`,
+                text: `Branch Code: ${data?.data[0]?.branchCode || ''}`,
                 alignment: 'left',
                 colSpan: 2
               },
               {},
               {
-                text: `Account No: ${data?.data[0]?.accountNo}`,
+                text: `Account No: ${data?.data[0]?.accountNo || ''}`,
                 alignment: 'center',
                 colSpan: 3
               },
               {},
               {},
               {
-                text: `Previous Amount: ${data?.data[0]?.previousAmount}`,
+                text: `Previous Amount: ${data?.data[0]?.previousAmount || ''}`,
                 alignment: 'right',
                 colSpan: 3
               },
@@ -272,20 +272,20 @@ const LedgerReportPreview = () => {
             ],
             [
               {
-                text: `Branch Name: ${data?.data[0]?.branchName}`,
+                text: `Branch Name: ${data?.data[0]?.branchName || ''}`,
                 alignment: 'left',
                 colSpan: 2
               },
               {},
               {
-                text: `Account Name: ${data?.data[0]?.accName}`,
+                text: `Account Name: ${data?.data[0]?.accName || ''}`,
                 alignment: 'center',
                 colSpan: 3
               },
               {},
               {},
               {
-                text: `Date Range: ${queryParams?.fromDate}-${queryParams?.toDate}`,
+                text: `Date Range: ${queryParams?.fromDate || ''}-${queryParams?.toDate || ''}`,
                 alignment: 'right',
                 colSpan: 3
               },
