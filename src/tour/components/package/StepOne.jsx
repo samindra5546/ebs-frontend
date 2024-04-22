@@ -1,17 +1,18 @@
-import FormLabel from '../common/FormLabel';
 import React from 'react';
 import { Controller } from 'react-hook-form';
+import Loader from '../../../flight/components/SharedLayouts/Loader';
+import { useGetQuery } from '../../../shared/api/Mutations';
+import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import {
+  CustomDatePicker,
+  CustomInput,
+  CustomSelect
+} from '../../../shared/hook-form-components/index';
+import useHookForm from '../../../shared/hooks/useHookForm';
+import FormLabel from '../common/FormLabel';
 import { BrochureUpload } from './BrochureUpload';
 import PackageImageTable from './PackageImageTable';
 import { packageStepOneSchema } from './packageSchema';
-import {
-  CustomInput,
-  CustomSelect,
-  CustomDatePicker
-} from '../../../shared/hook-form-components/index';
-import Loader from '../../../flight/components/SharedLayouts/Loader';
-import { useGetQuery } from '../../../shared/api/Mutations';
-import useHookForm from '../../../shared/hooks/useHookForm';
 
 const StepOne = ({
   nextStep,
@@ -127,7 +128,7 @@ const StepOne = ({
         <div className="card">
           <div className="card-body">
             <div className="d-flex justify-content-between align-items-center">
-              <h3>Package Details</h3>
+              <AppCardTitle text="Package Details" />
 
               <div className="form-group d-flex align-items-center gap-2 mb-3">
                 <FormLabel title="Hajj/Umrah" />
@@ -329,7 +330,7 @@ const StepOne = ({
 
         <div className="card">
           <div className="card-body">
-            <h3>Validity Period</h3>
+            <AppCardTitle text="Validity Period" />
             <hr />
 
             <div className="row mb-3">
@@ -572,7 +573,7 @@ const StepOne = ({
               </div>
             ) : null}
 
-            <h3>Brochure & Video</h3>
+            <AppCardTitle text="Brochure & Video" />
             <hr />
             <div className="row align-items-center">
               <div className="col-lg-6">

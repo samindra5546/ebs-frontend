@@ -3,18 +3,18 @@ import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import CustomLoader from '../../../flight/components/SharedLayouts/Loader';
+import {
+  useGetQuery,
+  usePostMutation,
+  usePutFormData
+} from '../../../shared/api/Mutations';
+import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import PageTitle from '../../../shared/components/Pagetitle';
+import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 import LocationImageTable from '../dynamic-image-table/LocationImageTable';
 import PointsOfInterest from '../dynamic-point-of-interest-form/pointOfInterestForm.component';
 import locationSetupScheme from './LocationSchema';
 import LocationTagSorts from './LocationTagSorts';
-import {
-  useGetQuery,
-  usePostMutation,
-  usePutFormData,
-  usePutMutation
-} from '../../../shared/api/Mutations';
-import PageTitle from '../../../shared/components/Pagetitle';
-import { CreateOrBackToList } from '../../../shared/components/table/CustomTableActions';
 
 export const LocationSetup = () => {
   const { state } = useLocation();
@@ -46,9 +46,12 @@ export const LocationSetup = () => {
 
   // location update mutation
   const { mutate: locationUpdateMutate, isLoading: locationUpdateLoading } =
-    usePutFormData({apiEndPoint : `/locations/${locationSetupId}`, options:{
-      onSuccess: (data) => {}
-    }});
+    usePutFormData({
+      apiEndPoint: `/locations/${locationSetupId}`,
+      options: {
+        onSuccess: (data) => {}
+      }
+    });
 
   const { data: tagIdentifierResponse, refetch } = useGetQuery(
     ['tag_identifier'],
@@ -360,9 +363,9 @@ export const LocationSetup = () => {
             <div className="col-lg-12">
               <div className="card">
                 <div className="card-header">
-                  <h4 className="card-title">
-                    {locationSetupId ? 'Update' : 'Create'} Location Info
-                  </h4>
+                  <AppCardTitle
+                    text={`${locationSetupId ? 'Update' : 'Create'} Location Info`}
+                  />
                 </div>
 
                 <div className="card-body">
@@ -686,9 +689,9 @@ export const LocationSetup = () => {
             ) : (
               <Fragment>
                 <div className="card-header">
-                  <h4 className="card-title">
-                    {locationSetupId ? 'Update' : 'Upload'} Location Image
-                  </h4>
+                  <AppCardTitle
+                    text={`${locationSetupId ? 'Update' : 'Upload'} Location Image`}
+                  />
                 </div>
                 <div className="py-2 px-4">
                   <LocationImageTable
@@ -711,9 +714,9 @@ export const LocationSetup = () => {
 
           <div className="card">
             <div className="card-header">
-              <h4 className="fs-3 fst-normal">
-                {locationSetupId ? 'Update' : 'Create'} Point of Interest
-              </h4>
+              <AppCardTitle
+                text={`${locationSetupId ? 'Update' : 'Create'} Point of Interest`}
+              />
 
               <div className="form-check form-switch">
                 <input
@@ -794,3 +797,4 @@ export const LocationSetup = () => {
     </>
   );
 };
+

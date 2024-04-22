@@ -1,15 +1,16 @@
-import {
-  MAX_IMAGE_SIZE,
-  isValidFileType
-} from '../../../shared/utils/validation';
 import React, { Fragment, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray } from 'react-hook-form';
 import * as yup from 'yup';
-import ItineraryItem from './ItineraryItem';
-import { configs } from '../../tour-configs/config';
 import { useGetQuery } from '../../../shared/api/Mutations';
+import { AppCardTitle } from '../../../shared/components/card/CardTitle';
 import useHookForm from '../../../shared/hooks/useHookForm';
+import {
+  MAX_IMAGE_SIZE,
+  isValidFileType
+} from '../../../shared/utils/validation';
+import { configs } from '../../tour-configs/config';
+import ItineraryItem from './ItineraryItem';
 
 const StepThree = ({
   nextStep,
@@ -174,7 +175,7 @@ const StepThree = ({
           <div className="card-body">
             <div className="d-flex justify-content-between">
               <div>
-                <h3>Itinerary</h3>
+                <AppCardTitle text="Itinerary" />
               </div>
               <div>
                 <div className=" form-check form-switch">

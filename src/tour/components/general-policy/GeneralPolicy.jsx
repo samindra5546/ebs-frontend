@@ -3,8 +3,9 @@ import { Table } from 'react-bootstrap';
 import { Controller, useWatch } from 'react-hook-form';
 import * as yup from 'yup';
 import { useGetQuery, usePutMutation } from '../../../shared/api/Mutations';
+import { AppCardTitle } from '../../../shared/components/card/CardTitle';
 import PageTitle from '../../../shared/components/Pagetitle';
-import useHookForm from '../../../shared/hooks/useHookForm'
+import useHookForm from '../../../shared/hooks/useHookForm';
 
 const GeneralPolicy = () => {
   const [generalPolicyId, setGeneralPolicyId] = useState(null);
@@ -24,7 +25,7 @@ const GeneralPolicy = () => {
         .transform((val, orig) => (orig == '' ? undefined : val)),
       priceRange1: yup
         .number()
-        .required("Price Range 1 is required")
+        .required('Price Range 1 is required')
         .typeError('Must be a number')
         .min(0, 'Cannot be less than 0')
         .max(1000000000, 'Cannot be greater than 1000000000')
@@ -38,7 +39,7 @@ const GeneralPolicy = () => {
         ),
       priceRange2: yup
         .number()
-        .required("Price Range 2 is required")
+        .required('Price Range 2 is required')
         .typeError('Must be a number')
         .min(0, 'Cannot be less than 0')
         .max(1000000000, 'Cannot be greater than 1000000000')
@@ -53,7 +54,7 @@ const GeneralPolicy = () => {
         ),
       priceRange3: yup
         .number()
-        .required("Price Range 3 is required")
+        .required('Price Range 3 is required')
         .typeError('Must be a number')
         .min(0, 'Cannot be less than 0')
         .max(1000000000, 'Cannot be greater than 1000000000')
@@ -149,13 +150,15 @@ const GeneralPolicy = () => {
         pageContent="General Policy"
       />
 
-      <div className="d-flex justify-content-between align-items-center p-1">
+      {/* <div className="d-flex justify-content-between align-items-center p-1">
         <h2>General Policy Setup</h2>
-      </div>
+      </div> */}
 
       <div className="col-lg-12">
         <div className="card">
           <div className="card-body">
+            <AppCardTitle text="General Policy Setup" />
+            <hr />
             <div className="form-validation">
               <form
                 className="form-valide"
@@ -291,7 +294,10 @@ const GeneralPolicy = () => {
                       </tr>
                       <tr>
                         <td>2</td>
-                        <td><span className="text-danger pe-1">*</span>Price Range 1 For Package Filtering</td>
+                        <td>
+                          <span className="text-danger pe-1">*</span>Price Range
+                          1 For Package Filtering
+                        </td>
                         <td>
                           <div className="form-group row">
                             <div className="col-lg-6">
@@ -317,7 +323,10 @@ const GeneralPolicy = () => {
                       </tr>
                       <tr>
                         <td>3</td>
-                        <td><span className="text-danger pe-1">*</span>Price Range 2 For Package Filtering</td>
+                        <td>
+                          <span className="text-danger pe-1">*</span>Price Range
+                          2 For Package Filtering
+                        </td>
                         <td>
                           <div className="form-group row">
                             <div className="col-lg-6">
@@ -343,7 +352,10 @@ const GeneralPolicy = () => {
                       </tr>
                       <tr>
                         <td>4</td>
-                        <td><span className="text-danger pe-1">*</span>Price Range 3 For Package Filtering </td>
+                        <td>
+                          <span className="text-danger pe-1">*</span>Price Range
+                          3 For Package Filtering{' '}
+                        </td>
                         <td>
                           <div className="form-group row">
                             <div className="col-lg-6">
@@ -391,3 +403,4 @@ const GeneralPolicy = () => {
 };
 
 export default GeneralPolicy;
+

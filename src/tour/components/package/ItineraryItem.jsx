@@ -1,10 +1,7 @@
-import FormLabel from '../common/FormLabel';
-import {
-  CustomEditor,
-  CustomInput,
-  CustomSelect
-} from '../hook-form-components/index';
 import React, { useEffect } from 'react';
+import { AppCardTitle } from '../../../shared/components/card/CardTitle';
+import FormLabel from '../common/FormLabel';
+import { CustomInput, CustomSelect } from '../hook-form-components/index';
 import PackageImageTable from './PackageImageTable';
 
 const ItineraryItem = ({
@@ -26,7 +23,9 @@ const ItineraryItem = ({
   return (
     <section className="card shadow-sm rounded my-5">
       <div className="d-flex justify-content-between align-items-center p-2">
-        <h3>Itinerary {index + 1 < 10 ? `0${index + 1}` : index + 1}</h3>
+        <AppCardTitle
+          text={`Itinerary ${index + 1 < 10 ? `0${index + 1}` : index + 1}`}
+        />
         <button
           className="btn btn-danger"
           disabled={fieldsLength === 1}
@@ -54,7 +53,7 @@ const ItineraryItem = ({
               name={`itineraries.${index}.itineraryTitle`}
               control={control}
               placeholder="Enter Tour Code"
-              label="Itinerary Tittle"
+              label="Itinerary Title"
               isRequired
             />
           </div>
