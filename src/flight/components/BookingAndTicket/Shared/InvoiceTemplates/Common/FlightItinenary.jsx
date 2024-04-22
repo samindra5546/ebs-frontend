@@ -28,8 +28,8 @@ const FlightItinenary = ({ flightList = [] }) => {
                     <div className="airline-logo">
                       <img src="https://placehold.co/400" alt="" />
                     </div>
-                    <p className="fw-bold fs-14 lh-sm">BG-386</p>
-                    <p className="fs-12">Boeing 738</p>
+                    <h5 className="fw-bold lh-sm m-0">BG-386</h5>
+                    <h6>Boeing 738</h6>
                   </div>
                 </td>
                 <td>

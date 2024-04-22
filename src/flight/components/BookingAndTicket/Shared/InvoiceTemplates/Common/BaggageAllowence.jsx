@@ -19,11 +19,11 @@ const BaggageAllowence = ({ flightList = [] }) => {
               <tr key={index}>
                 <td>
                   <div className="d-flex align-items-center justify-content-between px-2">
-                    <p className="fw-bold">DAC</p>
+                    <h5 className="m-0 fw-bold">DAC</h5>
                     <div className="flight-icon-container">
                       <img src={FlightIcon} alt="" />
                     </div>
-                    <p className="fw-bold">DXB</p>
+                    <h5 className="m-0 fw-bold">DXB</h5>
                   </div>
                 </td>
                 <td>

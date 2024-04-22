@@ -43,7 +43,7 @@ const EticketCopyTemplate = ({ ticketData = {} }, ref) => {
           <div className="col-6 d-flex flex-column justify-content-between align-items-end">
             <p>www.firsttrip.com</p>
             <div className="airline-pnr-container d-flex align-items-end">
-              <p className="fw-bold fs-4">PNR</p>
+              <h6 className="fw-bold">PNR</h6>
               <Barcode
                 value={ticketData?.airlinePNR ?? 'N/A'}
                 height={40}
@@ -52,7 +52,7 @@ const EticketCopyTemplate = ({ ticketData = {} }, ref) => {
                 fontOptions="bold"
               />
             </div>
-            <p className="fs-2 fw-bold text-accent">Flights</p>
+            <h3 className="fw-bold text-accent">Flights</h3>
           </div>
         </div>
 
@@ -75,6 +75,7 @@ const EticketCopyTemplate = ({ ticketData = {} }, ref) => {
         <SectionHeader headerText="Document Details" />
         <DocumentDetails flightList={ticketData?.eTicketFlightDetailsReport} />
 
+        {/* Notice For Travellers */}
         <NoticeForTravellers />
       </div>
     ),
